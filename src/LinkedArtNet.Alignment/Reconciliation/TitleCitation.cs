@@ -55,13 +55,22 @@ public static class TitleCitation
         cited == titled || (cited.Length >= 3 && titled.StartsWith(cited, StringComparison.Ordinal)) || (titled.Length >= 3 && cited.StartsWith(titled, StringComparison.Ordinal) && cited.Length - titled.Length <= 2);
 
     /// <summary>Whether the citation holds the title's words, in order and together, allowing the variation described on the class.</summary>
-    public static bool Cites(string? citation, string? title)
+    /// <param name="name">
+    /// The name the string is of ("Morris, William"). A title that is only that name ("William Morris : ornamentation and illustration",
+    /// looked for as "William Morris") is no title to look for: every namesake's citation gives the name as it stands on a title page,
+    /// "(William Morris)", and nine William Morrises cited the book (the first measure over the store, 2026-11-28).
+    /// </param>
+    public static bool Cites(string? citation, string? title, string? name = null)
     {
         var sought = Sought(title);
         // enough to be a title: two words of substance, and a dozen letters between them all
         if (sought.Count(w => w.Length >= 4 && !Small.Contains(w)) < 2 || sought.Sum(w => w.Length) < 12) return false;
+        if (name is not null && Words(name) is { Count: > 0 } named && sought.All(w => named.Contains(w, StringComparer.Ordinal))) return false;
         var cited = Words(citation);
-        for (var at = 0; at < cited.Count; at++)
+        // a title of two words is too easily a place or a body named in passing ("... is 11th Duke of Rutland, of Belvoir Castle"
+        // for the guide "Belvoir Castle"): it is looked for only where a citation names its work, at its head
+        var last = sought.Count <= 2 ? Math.Min(cited.Count, 6) : cited.Count;
+        for (var at = 0; at < last; at++)
         {
             var i = 0;
             while (i < sought.Count && at + i < cited.Count && Same(cited[at + i], sought[i])) i++;

@@ -196,7 +196,7 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
         {
             if (!Item.Records.TryGetValue(m.Uri, out var rec) || SourcePull.Read(rec) is not { } pulled) continue;
             var cited = pulled.Facts.Where(f => f.Key == "Found in").Select(f => f.Value).ToList();
-            if (titles.FirstOrDefault(t => cited.Any(w => TitleCitation.Cites(w, t))) is { } title) NamesRecord[m.Uri] = title.Split(" / ")[0].Trim();
+            if (titles.FirstOrDefault(t => cited.Any(w => TitleCitation.Cites(w, t, Item.String.Raw))) is { } title) NamesRecord[m.Uri] = title.Split(" / ")[0].Trim();
         }
     }
 

@@ -52,7 +52,8 @@ public sealed partial class LocNamesLoader(PostgresAlignmentStore store)
     private const string RdfNil = "http://www.w3.org/1999/02/22-rdf-syntax-ns#nil";
 
     /// <summary>What differs between the two files: where the headings live, which classes they take, which index they fill, and whether personal headings carry dates to split off.</summary>
-    private sealed record Profile(string Prefix, Dictionary<string, string> Types, string Source, bool Components, bool Collections = false);
+    /// <param name="Citations">Whether each record's source citations are kept (see <see cref="WantedForCitations"/>).</param>
+    private sealed record Profile(string Prefix, Dictionary<string, string> Types, string Source, bool Components, bool Collections = false, bool Citations = false);
 
     private static readonly Profile Names = new("http://id.loc.gov/authorities/names/", new(StringComparer.Ordinal)
     {
@@ -61,7 +62,7 @@ public sealed partial class LocNamesLoader(PostgresAlignmentStore store)
         [Mads + "ConferenceName"] = nameof(EntityClass.Event),
         [Mads + "FamilyName"] = nameof(EntityClass.Group),
         [Mads + "Geographic"] = nameof(EntityClass.Place),
-    }, "loc", Components: false);
+    }, "loc", Components: false, Citations: true);
 
     private static readonly Profile Subjects = new("http://id.loc.gov/authorities/subjects/", new(StringComparer.Ordinal)
     {
@@ -86,6 +87,18 @@ public sealed partial class LocNamesLoader(PostgresAlignmentStore store)
         Mads + "identifiesRWO", Mads + "birthDate", Mads + "deathDate", Mads + "occupation", Mads + "hasBroaderAuthority",
     };
     // the subjects file's component lists are RDF lists; the names file has lists too (element lists on every heading), not wanted there
+    /// <summary>
+    /// A name record's source citations (MARC 670, "found in"): <c>madsrdf:hasSource</c> to blank nodes carrying
+    /// <c>citationSource</c> ("Smith, Lindsay. Pre-Raphaelitism, 2013:") and <c>citationNote</c> ("title page (Lindsay Smith) back
+    /// cover (she is Professor of English at the University of Sussex)"). The works a heading was made from are what tells
+    /// namesakes apart, and a heading made from a book a project's string stands in is the best evidence there is for an author.
+    /// Kept for every name record as <c>sources</c> (<see cref="SourcePull.SourcesKey"/>), forty at most (the famous have
+    /// hundreds), so that no project has to ask for its own (the owner, 2026-11-28: about 19 million citations, some 3 GB,
+    /// sized and agreed). Not for subject headings, whose citations are of reference works.
+    /// </summary>
+    private static readonly HashSet<string> WantedForCitations = new(StringComparer.Ordinal) { Mads + "hasSource", Mads + "citationSource", Mads + "citationNote" };
+    /// <summary>The most citations kept for one record.</summary>
+    public const int MostCitations = 40;
     private static readonly HashSet<string> WantedForComponents = new(StringComparer.Ordinal) { Mads + "componentList", RdfFirst, RdfRest };
 
     public Task<LocLoadResult> LoadAsync(string path, string? sourceVersion = null, IProgress<string>? progress = null, CancellationToken ct = default) =>
@@ -111,7 +124,8 @@ public sealed partial class LocNamesLoader(PostgresAlignmentStore store)
             // types are kept only for headings under the file's prefix (variants are typed too, as blank nodes); labels of
             // headings and variants, the links, the RWO's dates and occupations, and for subjects the component lists
             var (read, kept) = await TripleStaging.StageAsync(store, table, triples,
-                t => (WantedAlways.Contains(t.Predicate) || (profile.Components && WantedForComponents.Contains(t.Predicate)) || (profile.Collections && t.Predicate == Mads + "isMemberOfMADSCollection"))
+                t => (WantedAlways.Contains(t.Predicate) || (profile.Components && WantedForComponents.Contains(t.Predicate)) || (profile.Collections && t.Predicate == Mads + "isMemberOfMADSCollection")
+                      || (profile.Citations && WantedForCitations.Contains(t.Predicate)))
                      && (t.Predicate != RdfType || (profile.Types.ContainsKey(t.Object) && t.Subject.StartsWith(profile.Prefix, StringComparison.Ordinal))),
                 progress, ct);
             progress?.Report("building records");
@@ -149,6 +163,14 @@ public sealed partial class LocNamesLoader(PostgresAlignmentStore store)
             select s as uri, array_agg(distinct o) as same_as from {table}
             where p in ('{Mads}hasExactExternalAuthority', '{Mads}hasCloseExternalAuthority', '{Skos}exactMatch', '{Skos}closeMatch') group by s
         ),
+        citations as (
+            -- one text a citation, its source and its note together, in the file's order of its nodes
+            select hs.s as uri, array_agg(trim(coalesce(cs.o, '') || ' ' || coalesce(cn.o, '')) order by hs.o) as sources
+            from {table} hs
+            left join {table} cs on cs.s = hs.o and cs.p = '{Mads}citationSource'
+            left join {table} cn on cn.s = hs.o and cn.p = '{Mads}citationNote'
+            where hs.p = '{Mads}hasSource' group by hs.s
+        ),
         rwo as (select s as uri, min(o) as rwo from {table} where p = '{Mads}identifiesRWO' group by s),
         rwoinfo as (
             select rwo.uri,
@@ -157,8 +179,9 @@ public sealed partial class LocNamesLoader(PostgresAlignmentStore store)
                    array_remove(array_agg(distinct case when x.p = '{Mads}occupation' then x.o end), null) as occupations
             from rwo join {table} x on x.s = rwo.rwo group by rwo.uri
         )
-        select h.uri, h.type, auth.label, variants.labels, links.same_as, rwoinfo.birth, rwoinfo.death, rwoinfo.occupations, broader.broader, components.components, collections.collections
+        select h.uri, h.type, auth.label, variants.labels, links.same_as, rwoinfo.birth, rwoinfo.death, rwoinfo.occupations, broader.broader, components.components, collections.collections, citations.sources
         from headings h
+        left join citations on citations.uri = h.uri
         left join auth on auth.uri = h.uri
         left join variants on variants.uri = h.uri
         left join links on links.uri = h.uri
@@ -192,6 +215,7 @@ public sealed partial class LocNamesLoader(PostgresAlignmentStore store)
             var broader = r.IsDBNull(8) ? [] : r.GetFieldValue<string[]>(8);
             var components = r.IsDBNull(9) ? [] : r.GetFieldValue<string[]>(9);
             var collections = r.IsDBNull(10) ? [] : r.GetFieldValue<string[]>(10);
+            var citations = r.IsDBNull(11) ? [] : r.GetFieldValue<string[]>(11);
             if (label is null) continue;
 
             // only a personal-name heading embeds dates; a subject heading's numbers ("Great Britain--History--1800-1837") are not a lifespan
@@ -208,6 +232,7 @@ public sealed partial class LocNamesLoader(PostgresAlignmentStore store)
             if (broader.Length > 0) data["broader"] = broader;
             if (components.Length > 0) data["components"] = components;
             if (collections.Length > 0) data["collections"] = collections.Select(CollectionName).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
+            if (citations.Where(c => c.Length > 0).Distinct(StringComparer.Ordinal).Take(MostCitations).ToArray() is { Length: > 0 } sources) data[SourcePull.SourcesKey] = sources;
             data["madsClass"] = madsClass[Mads.Length..];
             yield return new AuthorityRecord(uri, profile.Source, label, labels.Distinct(StringComparer.Ordinal).ToList(), type, lifespan, sameAs, data.Count == 0 ? null : JsonSerializer.Serialize(data), now, sourceVersion);
         }

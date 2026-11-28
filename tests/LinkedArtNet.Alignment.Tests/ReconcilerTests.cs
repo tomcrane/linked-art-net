@@ -1004,6 +1004,12 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         <http://id.loc.gov/authorities/names/n79118011> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.loc.gov/mads/rdf/v1#PersonalName> .
         <http://id.loc.gov/authorities/names/n79118011> <http://www.loc.gov/mads/rdf/v1#authoritativeLabel> "D\u00FCrer, Albrecht, 1471-1528" .
         <http://id.loc.gov/authorities/names/n79118011> <http://www.loc.gov/mads/rdf/v1#hasVariant> _:v1 .
+        <http://id.loc.gov/authorities/names/n79118011> <http://www.loc.gov/mads/rdf/v1#hasSource> _:c1 .
+        _:c1 <http://www.loc.gov/mads/rdf/v1#citationSource> "His Underweysung der Messung, 1525:" .
+        _:c1 <http://www.loc.gov/mads/rdf/v1#citationNote> "t.p. (Albrecht D\u00FCrer)" .
+        _:c1 <http://www.loc.gov/mads/rdf/v1#citationStatus> "found" .
+        <http://id.loc.gov/authorities/names/n79118011> <http://www.loc.gov/mads/rdf/v1#hasSource> _:c2 .
+        _:c2 <http://www.loc.gov/mads/rdf/v1#citationSource> "Panofsky, E. The life and art of Albrecht D\u00FCrer, 1955" .
         _:v1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.loc.gov/mads/rdf/v1#PersonalName> .
         _:v1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.loc.gov/mads/rdf/v1#Variant> .
         _:v1 <http://www.loc.gov/mads/rdf/v1#variantLabel> "Durero, Alberto, 1471-1528" .
@@ -1040,6 +1046,10 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         Assert.Equal(1528, durer.Lifespan.EndLatest!.Value.Year);
         Assert.Equal(["http://viaf.org/viaf/54146219", "http://www.wikidata.org/entity/Q5580"], durer.SameAs.OrderBy(x => x));
         Assert.Contains("sh85104291", durer.DataJson);
+        // its source citations come with it, a source and its note one text, and read as a pull's "found in" would
+        var cited = SourcePull.Read(durer)!;
+        Assert.Equal(["His Underweysung der Messung, 1525: t.p. (Albrecht Dürer)", "Panofsky, E. The life and art of Albrecht Dürer, 1955"], cited.Facts.Select(f => f.Value));
+        Assert.All(cited.Facts, f => Assert.Equal("Found in", f.Key));
         Assert.Equal("Group", (await pg.Store.GetAuthorityAsync("http://id.loc.gov/authorities/names/n50063091"))!.Type);
         Assert.Equal("Place", (await pg.Store.GetAuthorityAsync("http://id.loc.gov/authorities/names/n79021164"))!.Type);
         Assert.Null(await pg.Store.GetAuthorityAsync("http://id.loc.gov/authorities/names/n80000000"));

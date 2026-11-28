@@ -17,6 +17,7 @@
 //                                                                              decide undecided strings from overrides, the store and the local indexes;
 //                                                                              --verbose prints a line per string, --candidates the top candidates too
 //   dotnet run --project tools/Align -- load-loc-citations <names.madsrdf.nt.gz> [--dataset pmc]   the "found in" citations of the dataset's LoC candidates, from the bulk file
+//   dotnet run --project tools/Align -- citations-report [--context persauthorfull,corpauthor] [--out reports]   measure: candidates whose LoC citations cite a record of the string, against what was decided
 //   dotnet run --project tools/Align -- shadow [--dataset pmc] [--method imported] [--context c] [--limit n | --sample n] [--out reports] [--all]
 //                                                                              re-judge old decisions from scratch and compare; writes a CSV, decides nothing
 //   dotnet run --project tools/Align -- audit [--dataset pmc] [--out reports]  check entities with ULAN ids against the local ULAN index; writes a CSV
@@ -116,8 +117,25 @@ switch (args[0])
         if (path is null || !File.Exists(path)) { Console.Error.WriteLine("Give the LC Name Authority File MADS/RDF N-Triples download (.nt or .nt.gz)."); return 2; }
         await store.InitialiseAsync();
         var progress = new Progress<string>(m => Console.Error.WriteLine($"  {DateTime.Now:HH:mm:ss} {m}"));
-        var wanted = await store.CandidateUrisAsync(dataset, "loc");
+        var wanted = new HashSet<string>(await store.CandidateUrisAsync(dataset, "loc"), StringComparer.Ordinal);
         Console.Error.WriteLine($"  {wanted.Count:N0} LoC records are candidates or identifiers in {dataset}");
+        // --namesakes persauthorfull: and every LoC record of the name of each decided string of the field, so that a measure can ask
+        // whether a namesake that was NOT chosen cites the string's records too
+        if (Option("--namesakes") is { } fields)
+        {
+            var reader = new Reconciler(store, scheme, await SourcesAsync(store, dataset), (await ManifestAsync(store, dataset)).ToOptions());
+            foreach (var field in fields.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                long after = 0;
+                while (await store.DecidedStringsAsync(dataset, null, field, after, 500) is { Count: > 0 } page)
+                    foreach (var item in page)
+                    {
+                        after = item.String.Id;
+                        foreach (var r in await store.FindAuthoritiesByLabelsAsync(reader.Read(item.String).Keys, "loc", null, 30)) wanted.Add(r.Uri);
+                    }
+                Console.Error.WriteLine($"  {wanted.Count:N0} with the namesakes of the strings of {field}");
+            }
+        }
         var result = await new LocCitationsLoader(store).LoadAsync(path, wanted, progress);
         Console.WriteLine($"LoC citations: {result.TriplesRead:N0} triples read; {result.Records:N0} of {result.Wanted:N0} records given {result.Citations:N0} citations in {result.Elapsed:hh\\:mm\\:ss}; {result.Unplaced:N0} citations passed out of the window unclaimed");
         return 0;
@@ -237,6 +255,79 @@ switch (args[0])
         await csv.FlushAsync();
         Console.WriteLine(report);
         Console.WriteLine($"flagged entities written to {Path.GetFullPath(csvPath)}");
+        return 0;
+    }
+
+    case "citations-report":
+    {
+        // a measure, nothing decided: for each decided string of a field, the LoC candidates (its evidence's, and its entity's own
+        // identifiers) whose source citations cite a record the string stands in, and whether that candidate is the one decided on
+        await store.InitialiseAsync();
+        var outDir = Option("--out") ?? "reports";
+        Directory.CreateDirectory(outDir);
+        var contexts = (Option("--context") ?? "persauthorfull").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var csvPath = Path.Combine(outDir, $"citations-{dataset}-{DateTime.UtcNow:yyyyMMdd-HHmmss}.csv");
+        await using var csv = new StreamWriter(csvPath, false, new System.Text.UTF8Encoding(true));
+        await csv.WriteLineAsync("context,string_id,string,method,entity,entity_label,records,cited_uri,cited_label,title,citation,chosen,citing_candidates");
+        static string Q(string? x) => x is null ? "" : "\"" + x.Replace("\"", "\"\"") + "\"";
+        var tally = new SortedDictionary<string, int[]>(StringComparer.Ordinal);   // context|method -> strings, with a candidate, citing, citing the chosen, citing another, several citing
+        // --namesakes: every LoC record of the string's name is a candidate, not only those the evidence kept
+        var namesakes = args.Contains("--namesakes") ? new Reconciler(store, scheme, await SourcesAsync(store, dataset), (await ManifestAsync(store, dataset)).ToOptions()) : null;
+        var records = new Dictionary<string, AuthorityRecord?>(StringComparer.Ordinal);
+        foreach (var context in contexts)
+        {
+            long after = 0;
+            while (true)
+            {
+                var page = await store.DecidedStringsAsync(dataset, null, context, after, 500);
+                if (page.Count == 0) break;
+                foreach (var item in page)
+                {
+                    after = item.String.Id;
+                    var key = context + "|" + item.Decision.Method;
+                    if (!tally.TryGetValue(key, out var t)) tally[key] = t = new int[6];
+                    t[0]++;
+                    var uris = new List<string>();
+                    if (item.Decision.EvidenceJson is { } ev)
+                    {
+                        using var doc = System.Text.Json.JsonDocument.Parse(ev);
+                        if (doc.RootElement.TryGetProperty("groups", out var groups) && groups.ValueKind == System.Text.Json.JsonValueKind.Array)
+                            foreach (var g in groups.EnumerateArray())
+                                foreach (var m in g.GetProperty("members").EnumerateArray())
+                                    if (m.TryGetProperty("source", out var src) && src.GetString() == "loc" && m.GetProperty("uri").GetString() is { } u) uris.Add(u);
+                    }
+                    var entity = item.Decision.EntityId is { } eid ? await store.ResolveEntityAsync(eid) : null;
+                    var own = entity?.Equivalents.Where(q => q.Source == "loc").Select(q => q.Uri).ToHashSet(StringComparer.Ordinal) ?? [];
+                    if (namesakes is not null) uris.AddRange((await store.FindAuthoritiesByLabelsAsync(namesakes.Read(item.String).Keys, "loc", null, 30)).Select(r => r.Uri));
+                    uris = uris.Concat(own).Distinct(StringComparer.Ordinal).ToList();
+                    if (uris.Count == 0) continue;
+                    t[1]++;
+                    var titles = (await store.ExamplesForAsync(item.String.Id, 41)).Where(x => x.StringId == item.String.Id).Select(x => x.Title).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                    if (titles.Count == 0) continue;
+                    var citing = new List<(string Uri, string? Label, string Title, string Citation)>();
+                    foreach (var uri in uris)
+                    {
+                        if (!records.TryGetValue(uri, out var rec)) { if (records.Count > 200_000) records.Clear(); records[uri] = rec = await store.GetAuthorityAsync(uri); }
+                        if (SourcePull.Read(rec) is not { } pulled) continue;
+                        foreach (var f in pulled.Facts.Where(f => f.Key == "Found in"))
+                            if (titles.FirstOrDefault(x => TitleCitation.Cites(f.Value, x, item.String.Raw)) is { } title) { citing.Add((uri, rec!.Label, title, f.Value)); break; }
+                    }
+                    if (citing.Count == 0) continue;
+                    t[2]++;
+                    var decided = entity is not null && own.Count > 0;
+                    if (citing.Any(c => own.Contains(c.Uri))) t[3]++; else if (decided) t[4]++;
+                    if (citing.Count > 1) t[5]++;
+                    foreach (var c in citing)
+                        await csv.WriteLineAsync(string.Join(",", context, item.String.Id, Q(item.String.Raw), item.Decision.Method, Q(entity?.Id), Q(entity?.Label), titles.Count, Q(c.Uri), Q(c.Label), Q(c.Title), Q(c.Citation.Length > 240 ? c.Citation[..240] : c.Citation),
+                            !decided ? "" : own.Contains(c.Uri) ? "yes" : "NO", citing.Count));
+                }
+                Console.Error.WriteLine($"  {context}: through string {after}");
+            }
+        }
+        await csv.FlushAsync();
+        Console.WriteLine($"{"context|method",-30} {"strings",8} {"with LoC",9} {"cited",7} {"= chosen",9} {"another",8} {"several",8}");
+        foreach (var (k, t) in tally) Console.WriteLine($"{k,-30} {t[0],8} {t[1],9} {t[2],7} {t[3],9} {t[4],8} {t[5],8}");
+        Console.WriteLine($"rows written to {Path.GetFullPath(csvPath)}");
         return 0;
     }
 

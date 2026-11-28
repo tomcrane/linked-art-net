@@ -28,6 +28,13 @@ public class TitleCitationTests(PostgresFixture pg)
         Assert.False(TitleCitation.Cites("Catalogue of the pictures at Petworth, 1920", "Catalogue of the pictures in the Gallery of Alleyn's College"));
         Assert.False(TitleCitation.Cites("Clothing in colonial Russian America, 1976", "John Middleton : Victorian, provincial architect"));
         Assert.False(TitleCitation.Cites(null, "Victorian photography, painting and poetry"));
+        // a title that is only the string's own name is in every namesake's citation
+        Assert.True(TitleCitation.Cites("Psukikos, 1860: t.p. (William Morris)", "William Morris : ornamentation and illustration"));
+        Assert.False(TitleCitation.Cites("Psukikos, 1860: t.p. (William Morris)", "William Morris : ornamentation and illustration", "Morris, William (author)"));
+        Assert.True(TitleCitation.Cites("His Herbert Collins, 1885-1975, 1985: t.p. (Robert Williams)", "Herbert Collins 1885-1975", "Williams, Robert (author)"));
+        // a title of two words only at the head of a citation, where it names its work
+        Assert.True(TitleCitation.Cites("His Belvoir Castle, 1975: t.p.", "Belvoir Castle : an illustrated survey"));
+        Assert.False(TitleCitation.Cites("Resolution, 2017: title page (David Rutland) flap (David Rutland is 11th Duke of Rutland; he lives at Belvoir Castle)", "Belvoir Castle : an illustrated survey"));
     }
 
     [PostgresFact]

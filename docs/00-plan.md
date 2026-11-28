@@ -784,6 +784,32 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   entries and the second Opus round.
 
 
+- FOR ITEM 7, READ AT THE OWNER'S ASKING 2026-11-28 ("this doesn't necessarily change our approach, but it is possibly
+  complementary"): a LinkedIn post by Robert Sanderson (Yale; LUX is his) of about a week before, read through a
+  fetch of the public page, and the repository it links, github.com/yale-ch/chai-engine (Apache 2.0, Python; its
+  README read, its code not). WHAT IT SAYS, his claims and not checked by me: small fine-tuned "System One" models do
+  two jobs inside a data pipeline. EXTRACTION: an authority name with its dates, role and other text, surname first
+  or natural order, split into fields; a 4B model fine-tuned on 60,000 names at 99.3 per cent on his held-out set and
+  18 ms a name on a new laptop, seven errors, six of them arguably unanswerable. DECISION: typed questions (a
+  choice, a score, or "no answer") answered with calibrated probabilities, as classifiers, gates and extractors in
+  the engine. The engine itself is a tree of components with every intermediate result kept, traceable and open to
+  a person's correction, stored as rows.
+  WHAT IS COMPLEMENTARY HERE, my view: (1) a second reader of names beside `LinkedArtNet.Agents`: our parser is rules
+  and profiles, and the archive's collect this very day found three forms it misread ("Colvin; Sir; Howard Montagu",
+  "active 1740, died 1779", "born 1757, died 1780 or 1782"); where a learned reader and the rules disagree is a list
+  worth reading, and our corpus and trainer are a test set for either. (2) THE ASSISTANT THE OWNER ASKED FOR, in a
+  cheap and local form: "is this candidate the person this record means?" as a decision with a probability, asked
+  before a press on a risky card, and its record of disagreement with the reviewer the training he described; our
+  store holds what such a model would be trained and measured on (tens of thousands of decisions with their
+  evidence, and now checks that say which were wrong). (3) LUX's own direction: what feeds LUX may come to be
+  reconciled this way, so evidence we can hand over (which record cites which book; the cataloguer's identifier)
+  is worth keeping in a shape others can read. NOT a reason to change the approach: rules that say why, counted
+  and read, decide; a model's place is the residue and the second opinion. BEFORE ANY OF IT, as always, a measure:
+  export a few thousand decided pairs (string, record, candidate, right or wrong) and see what a model says of
+  them; and the practical questions not answered by the post: whether the weights and their licence are as open as
+  said, what machine they need, and how a .NET tool calls them (a served model, as the trainer already calls one).
+
+
 **Held for Fable** (append below; newest last):
 
 - 2026-11-25, carried over from Fable's own list of the night before, as the first things to take up: the

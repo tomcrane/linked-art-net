@@ -838,6 +838,35 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   mechanical one and marked as such.
 
 
+- A DESIGN NOTE FROM THE OWNER, 2026-11-28, "for adding to design notes for consideration" (item 7; nothing to build
+  now). HIS WORDS: "the linkedart.net site can run 24/7 with the mechanical parts, the linked art model etc. But I can
+  have another server, an API server, that is the backing for the 'knowing' authority playground, and for the
+  workbench, and projects, etc. But that server can be spun up on demand, when someone needs to use it. So it could
+  be on for a few hours a day intermittently when a project is under way, or when I want to demo something. The
+  front end, the actual site, doesn't break when the server is offline, it just makes those features unavailable.
+  The mechanism for turning the server on can be determined later but can be manual at first. This conversation
+  implies a clear API between the front end asp.net site and the back end functionality of the workbench."
+  WHAT IT IMPLIES, set down for the conversation and not decided:
+  - TWO TIERS. Always on, small: the site, the model library's examples, the dates parser, the mechanical name
+    reading. On demand, large: the store (22 GB and growing, the authority indexes), the workbench's functions, the
+    knowing reading's model. The second can be off, and the first must say so plainly and lose nothing by it.
+  - AN API BETWEEN THEM. Today the workbench is one ASP.NET app whose pages call the alignment library and the store
+    directly (`ProjectServices`, `ReviewService`, `CurationService` in process). A back end that can be switched off
+    wants those calls behind an HTTP surface: the desk's reads and acts, the checks, the searches, the playground's
+    readings; and the front end a client of it that knows how to be told "not now".
+  - WHAT THE FRONT END DOES WHEN THE BACK END IS OFF: says it is off and since when; shows what it can from what it
+    holds (for the playground, readings made beforehand); never queues a decision to send later without saying so.
+  - THINGS TO SETTLE THEN: who is signed in where (the sign-in is the front end's; the back end must know the
+    reviewer, since every decision carries one); long work (a reconcile, a load) as jobs the back end runs and
+    reports, which doc 12 step 3 already asks for; whether the workbench's own pages move to the front end or stay
+    with the back end and only the public pages call the API; cold start (the store's first queries after a start
+    are slow: the checks' lists take a minute to make); and that "on demand" suits the laptop too, which is the back
+    end today.
+  - WHAT ALREADY POINTS THIS WAY: the dates service is a separate small app with an HTTP API the site calls; the
+    interpreter is behind a setting and the page works without it; the alignment library has no dependence on the
+    web app. So the seam exists in the code; what is missing is the surface.
+
+
 **Held for Fable** (append below; newest last):
 
 - 2026-11-25, carried over from Fable's own list of the night before, as the first things to take up: the

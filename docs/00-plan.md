@@ -599,8 +599,13 @@ date and single-candidate rules, 6 the card's wording and buttons, 7 the design 
   the same names LoC and others already give, and it is large. What is wanted of it is its LINKS: which LoC, ULAN,
   Wikidata, ISNI and national-library records one cluster joins. A table of those links (cluster, source, id), from
   the last dump, would let a VIAF number on an archive authority or an imported entity resolve to records the store
-  has, and would say when two of the store's records are one person. Count first how many VIAF identifiers the
-  store cannot already resolve through LoC's and Wikidata's own links (the count was running at the time of writing).
+  has, and would say when two of the store's records are one person. COUNTED 2026-11-28: of the project's 23,548
+  entities with a VIAF identifier only 164 have no LoC, ULAN or Wikidata identifier beside it, so for the import VIAF
+  adds little; of the archive's 949 VIAF numbers 320 are already on a project entity (each with a local record), and
+  629 are on none. Whether those 629 resolve through the VIAF links the LoC records carry could not be counted: the
+  store has no index on `same_as`, and the scan of ten million records timed out. So the first step is that index
+  (useful anyway: "which record links to this identifier" is asked in several places), then the count, and a table
+  of VIAF's links only if many of the 629 are still out of reach.
 
 
 **Held for Fable** (append below; newest last):

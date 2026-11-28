@@ -856,8 +856,21 @@ else
             <form method="get" data-keep-place>
                 <input type="hidden" name="method" value="@Model.Method" /><input type="hidden" name="context" value="@Model.Context" /><input type="hidden" name="id" value="@item.String.Id" />
                 <label for="q">Search the store's entities and the local indexes</label>
-                <div class="row"><input type="search" id="q" name="q" value="@(Model.Q ?? reading?.Text ?? item.String.Raw)" style="flex:1" /><button type="submit" class="secondary">Search</button></div>
+                <div class="row"><input type="search" id="q" name="q" value="@(Model.Q ?? reading?.Text ?? item.String.Raw)" style="flex:1" />
+                    <select name="kind" aria-label="The kind of thing to look for" style="width:auto">
+                        <option value="">any kind</option>
+                        <option value="Person" selected="@(Model.Kind == "Person")">people</option>
+                        <option value="Group" selected="@(Model.Kind == "Group")">bodies</option>
+                        <option value="Place" selected="@(Model.Kind == "Place")">places</option>
+                        <option value="Type" selected="@(Model.Kind == "Type")">subjects</option>
+                    </select>
+                    <button type="submit" class="secondary">Search</button></div>
+                <p class="small muted" style="margin-top:.3rem">A name, or a name and a word of where or what it is; or the address of a record you have found (a Library of Congress, Getty or Wikidata page), which finds that record itself.</p>
             </form>
+            @if (Model.Pasted is { } pasted)
+            {
+                <p class="small">@if (pasted.Known) { <text>The record at <a href="@pasted.Uri" target="_blank" rel="noopener">@pasted.Uri</a>@(Model.EntityMatches.Count > 0 ? ", which the project already holds:" : ":")</text> } else { <text><strong>That record is not in the local indexes</strong> (@pasted.Uri). If it is the right one, keep the string as a local authority and give its address as "Known elsewhere", or add it on an entity's page, which fetches it.</text> }</p>
+            }
             @if (Model.Q is not null)
             {
                 @* what was just done, said where the reader lands after "the record is wrong" *@

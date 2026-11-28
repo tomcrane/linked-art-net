@@ -572,13 +572,16 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
     /// heading or of the chain of places it is in (the desk's own notice had long advised "Plymouth Devon", which found nothing: seen
     /// by the assistant as a user, 2026-11-19, at "Heaton, Bradford").
     /// </summary>
-    public async Task<IReadOnlyList<AuthorityRecord>> SearchIndexesAsync(string text, string? source = null, int limit = 20, CancellationToken ct = default)
+    public Task<IReadOnlyList<AuthorityRecord>> SearchIndexesAsync(string text, string? source = null, int limit = 20, CancellationToken ct = default) => SearchIndexesAsync(text, source, null, limit, ct);
+
+    /// <param name="type">Only records of this kind ("Person", "Group", "Place", "Type"); null for any.</param>
+    public async Task<IReadOnlyList<AuthorityRecord>> SearchIndexesAsync(string text, string? source, string? type, int limit = 20, CancellationToken ct = default)
     {
         var words = (text ?? "").Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
         for (var k = words.Length; k >= 1; k--)
         {
             var telling = words[k..];
-            var found = await store.FindAuthoritiesByLabelsAsync(SearchKeys(string.Join(' ', words[..k])), source, null, telling.Length == 0 ? limit : 300, ct);
+            var found = await store.FindAuthoritiesByLabelsAsync(SearchKeys(string.Join(' ', words[..k])), source, type, telling.Length == 0 ? limit : 300, ct);
             if (telling.Length > 0) found = found.Where(r => telling.All(w => ((ChainOf(r) ?? "") + " " + (Authorities.RecordSummary.Says(r) ?? "") + " " + r.Label + " " + string.Join(' ', r.Labels)).Contains(w.Trim(',', '(', ')'), StringComparison.OrdinalIgnoreCase))).Take(limit).ToList();
             if (found.Count > 0) return found;
         }

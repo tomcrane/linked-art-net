@@ -18,6 +18,12 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
     [BindProperty(SupportsGet = true)] public long After { get; set; }
     [BindProperty(SupportsGet = true)] public long? Id { get; set; }
     [BindProperty(SupportsGet = true)] public string? Q { get; set; }
+    /// <summary>The kind the card's search is narrowed to ("Person", "Group", "Place", "Type"); none for every kind (the desk run of 2026-11-25: ULAN's auction house "Greenwood" lost among the painters of the name).</summary>
+    [BindProperty(SupportsGet = true)] public string? Kind { get; set; }
+    /// <summary>Set when the search box held an identifier's address and not a name: the address as the store keeps it, and whether the store has the record.</summary>
+    public (string Uri, bool Known)? Pasted { get; private set; }
+
+    private static readonly string[] Kinds = [nameof(EntityClass.Person), nameof(EntityClass.Group), nameof(EntityClass.Place), nameof(EntityClass.Type)];
     /// <summary>The search was run by the desk, not asked for: the card had no candidates.</summary>
     public bool Searched { get; private set; }
     /// <summary>Show the string's evidence as today's rules would give it, deciding nothing.</summary>
@@ -311,8 +317,28 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
             // (the owner, 2026-11-05, "Lawrence" beside its own provisional entity; the desk's form of finding 104)
             // the string's own kind first: a search for a place named "Heaton" opened with five people of that name (seen as a user, 2026-11-19)
             var kind = Project.Reconciler.Read(Item.String).Classes is [var first, ..] ? first : (EntityClass?)null;
-            EntityMatches = (await Project.Desk.SearchEntitiesAsync(Dataset, Q)).Where(e => e.Id != Item.Entity?.Id).OrderByDescending(e => e.Class == kind ? 1 : 0).ToList();
-            IndexMatches = (await Project.Desk.SearchIndexesAsync(Q)).OrderByDescending(r => kind is not null && string.Equals(r.Type, kind.ToString(), StringComparison.OrdinalIgnoreCase) ? 1 : 0).ToList();
+            var only = Kinds.FirstOrDefault(k => string.Equals(k, Kind, StringComparison.OrdinalIgnoreCase));
+            Kind = only;
+            // an identifier's address pasted into the box is that record and nothing else: the reviewer found it outside and wants it here
+            // (the desk run of 2026-11-25: a record known by its address could be reached only by guessing the name it is filed under)
+            if (Q.Trim() is var pasted && (pasted.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || pasted.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) && !pasted.Contains(' '))
+            {
+                var uri = AuthorityUris.Canonical(pasted);
+                // the forms a browser's address bar gives that the store does not key by
+                if (uri.EndsWith(".html", StringComparison.OrdinalIgnoreCase)) uri = uri[..^5];
+                foreach (var host in new[] { "id.loc.gov/", "vocab.getty.edu/", "viaf.org/", "www.wikidata.org/" })
+                    if (uri.StartsWith("https://" + host, StringComparison.OrdinalIgnoreCase)) uri = "http://" + uri[8..];
+                uri = uri.Replace("http://www.wikidata.org/wiki/", AuthorityUris.Wikidata, StringComparison.OrdinalIgnoreCase).Replace("http://vocab.getty.edu/page/", "http://vocab.getty.edu/", StringComparison.OrdinalIgnoreCase).TrimEnd('/');
+                var record = await Services.Store.GetAuthorityAsync(uri, HttpContext.RequestAborted);
+                Pasted = (uri, record is not null);
+                EntityMatches = (await Services.Store.FindEntitiesByEquivalentAsync(uri, HttpContext.RequestAborted)).Where(e => e.Dataset == Dataset && e.MergedInto is null && e.Id != Item.Entity?.Id).ToList();
+                IndexMatches = record is null ? [] : [record];
+                foreach (var e in EntityMatches) MatchClues[e.Id] = await Project.Desk.ClueAsync(e, HttpContext.RequestAborted);
+                await LoadSharesAsync();
+                return;
+            }
+            EntityMatches = (await Project.Desk.SearchEntitiesAsync(Dataset, Q)).Where(e => e.Id != Item.Entity?.Id && (only is null || e.Class.ToString() == only)).OrderByDescending(e => e.Class == kind ? 1 : 0).ToList();
+            IndexMatches = (await Project.Desk.SearchIndexesAsync(Q, null, only)).OrderByDescending(r => kind is not null && string.Equals(r.Type, kind.ToString(), StringComparison.OrdinalIgnoreCase) ? 1 : 0).ToList();
             foreach (var e in EntityMatches.Take(15)) MatchClues[e.Id] = await Project.Desk.ClueAsync(e, HttpContext.RequestAborted);
             var words = Q.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
             // a name and a word of where it is ("Newport Wales") finds the project's entity of the name that is there, as it finds an

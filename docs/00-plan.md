@@ -637,6 +637,22 @@ date and single-candidate rules, 6 the card's wording and buttons, 7 the design 
   then the pass over Opus's entries and the second Opus round; then item 7.
 
 
+- ITEM 6, MORE OF IT, 2026-11-28 afternoon (310157e and the commit after), each seen on a card unless said:
+  - The project home: 3 s to about half a second (an index for the last decisions a person made, schema 18; it was
+    reading every decision to find thirty).
+  - "Why it waits": where one source does not carry a string, the card says so by what the string has (its dates and
+    the record's of different kinds; a place the record does not say; neither), and where the dates or the place do
+    bear it out, that it waits for another reason its row gives. Seen on "Sidaner, Le, 1862-1939" and "Chequers Court
+    (Buckinghamshire)".
+  - A card's log for the cataloguers is shown on it while open or sent, with its suggested reading as a search. Seen.
+  - "Same as X" once where an entity holds two of a card's records in groups of their own. NOT SEEN on a card.
+  - The card's search: an identifier's address pasted in (LoC, Getty, Wikidata page forms) finds that record and the
+    entity that holds it; a kind filter (people, bodies, places, subjects): "Greenwood" 38 results, 9 as bodies.
+  STILL OPEN IN ITEM 6: auctioneers first on a sale catalogue's card; the jump after a decision and role variants;
+  the misspelling hint on a real name; a record outside the shown groups; labels (natural order, bare names made
+  before 2026-11-27); merge confirmation and unmerge, the same-label merge rows; the duplicates met.
+
+
 **Held for Fable** (append below; newest last):
 
 - 2026-11-25, carried over from Fable's own list of the night before, as the first things to take up: the

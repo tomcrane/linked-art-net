@@ -694,6 +694,40 @@ date and single-candidate rules, 6 the card's wording and buttons, 7 the design 
   entries and the second Opus round, then item 7.
 
 
+- THE ARCHIVE'S COLLECTOR, THE DESIGN PUT TO THE OWNER 2026-11-28 evening (nothing written yet; his answers to be
+  added). READ FIRST (the files under C:\pmc\2024-03-18\2024-03-11_archive, and pmc-2's `Archive/`):
+  - `archive-authorities.xml`, 2,121 DScribe records, all public: 2,103 Person, 18 Family, no Corporate. Filled:
+    PersonName (all; "Abbott; Lemuel Francis (ca.1760-1803)", "Stephenson; Timothy (active 1700-1701)"), Code (all;
+    "DS/UK/45"), RecordID (all; a GUID), Surname 2,102, Dates 2,090, Forenames 2,036, Activity 1,882 ("British painter"),
+    Text 968 (the cataloguers' identifier: "VIAF: n" 922, "VIAF ID: n" 25, "ULAN: n" 15, six slips of the pen),
+    ParallelEntry 275 (another form of the name), NonPreferredTerm 115, PreTitle 63, Title 59, Epithet 34.
+  - `archive-descriptions.xml`, 9,422 descriptions (File 7,785, Item 1,338, Series and above about 300), each with
+    RefNo, Title, Date, Level; RelatedNameCode on 5,094 (the authority's Code); CreatorName on 19 (collections).
+  - The old pipeline published each authority as `<base>archive-authority/<RecordID>` ("for interim reconciliation")
+    and each description as `<base>archive/<id>`: those addresses are in LUX.
+  THE DESIGN:
+  1. Two source systems beside `library`, in the one dataset: `archive-authority` (a record an authority: its Code
+     the record's identifier, its name the title, its dates the date; fields name, dates, activity, epithet, title,
+     other forms, the cataloguers' identifier as written, and the RecordID) and `archive` (a record a description:
+     RefNo, title, date, level).
+  2. One new field, `archive.name` (people and families; read with the `dscribe` name profile, which the parser has):
+     each authority's PersonName is a string of it, CREATED by the collect (the library's collect only finds strings
+     the 2024 import had made; the archive has none). It stands in its own authority record and in every description
+     that relates to it by code, so a card shows the files about the person. A Family is a body.
+  3. The cataloguers' identifier is THEIR DECISION, not a candidate: a rule "asserted" decides the string as the
+     record that identifier names (ULAN directly; VIAF through the project entity that already carries it, 320 of
+     949, or through the LoC, ULAN or Wikidata record whose own links name that VIAF number), where the dates do not
+     conflict; where they conflict, or the number reaches nothing the store has, the string waits at the desk with
+     the number shown. The 1,153 authorities with no identifier are reconciled as any dated name is.
+  4. For (3), an index on the authority records' links (which record links to this identifier): the count that
+     timed out today needs it, and so do several pages. No VIAF load.
+  5. Nothing is published differently yet: the RecordID is kept on the record so that the output stage can give the
+     old `archive-authority/` address as the entity's former address.
+  NOT IN THIS STEP: the persons and places named in the descriptions' free text; the photographic archive (its EAD,
+  LIDO and the constituents spreadsheet, not yet opened); the collection prior ("the institution holds this
+  person's papers") as a hint on library cards, which wants the archive in the store first and a count after.
+
+
 **Held for Fable** (append below; newest last):
 
 - 2026-11-25, carried over from Fable's own list of the night before, as the first things to take up: the

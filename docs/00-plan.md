@@ -501,6 +501,32 @@ date and single-candidate rules, 6 the card's wording and buttons, 7 the design 
   setting, checked before the work begins.
 
 
+- THE CITATIONS MEASURED, 2026-11-28 (reports/citations-pmc-20261128-135322.csv; `citations-report --namesakes`).
+  Loaded first for the project's candidates and identifiers (39,014 of 42,777 records, 102,121 citations, 20 minutes),
+  then for every LoC namesake of every personal-author string too (66,122 of 69,898 records, 166,536 citations, 15
+  minutes). Personal authors, a candidate being any LoC record of the string's name:
+      decided by      strings   a candidate cites a record of the string   it is the one chosen   it is another
+      the import       19,690        4,272                                     3,782                 460
+      exact-name          319           60                                        30                  29
+      exact-single        648          156                                       156                   0
+      vote, single        114           18                                        18                   0
+      a person             32            8                                         8                   0
+      queued            1,082          269  (10 with more than one citing)
+  THE 460 ARE THE IMPORT'S ERRORS, NOT THE MATCH'S: forty read (a random sample), and in every one the citing record is
+  the author and the import's choice a namesake or the bare undated heading beside the dated one ("Vollmer, Hans" on
+  1871-1941 where the Lexikon's is 1878-1969; "Cipriani, Giovanni Battista" on 1727-1785 for a book of the man of
+  1766-1839; "Armstrong, Barrie" on "(Poet)"; "Howse, Martin" on "(Musician)" where "(Photographer)" cites the book;
+  "Livie, John" on "active 1654-1659" for an edition of 1762). The 29 by exact-name follow the import's entities.
+  Where a rule or a person decided, the citing record is always the one chosen. So: (a) the match is good enough to
+  act on for personal authors, after the two tightenings of the morning (a title that is only the string's name; a
+  two-word title only at a citation's head); (b) A SIXTH CHECK is here, "another record of the name cites this
+  string's book": some 490 entities, each row the string, its book, the record the import chose and the record that
+  cites; (c) THE RULE for the queue: in a field that names makers, the one candidate whose source cites a record of
+  the string decides it, where no other candidate cites one: about 259 queued personal authors. NOT BUILT: put to
+  the owner first. Ten queued strings have two citing candidates: two people in one string (Macaulay, Williams) or
+  LoC's own duplicates (Reeves): for the by-record panel, which should say which record each cites.
+
+
 **Held for Fable** (append below; newest last):
 
 - 2026-11-25, carried over from Fable's own list of the night before, as the first things to take up: the

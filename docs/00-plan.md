@@ -881,6 +881,112 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
     backed up today. The line to hold: nothing a reviewer decides lives only there.
 
 
+- THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
+  only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
+  record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN
+  or OPEN and not called done. THIS IS ALSO THE BRIEF FOR THE SECOND OPUS ROUND: A is what to trust, B what to try and
+  report on, C what will still be met, D the rows waiting to be worked, E what is not the desk's.
+  A. DONE (built, and seen or measured):
+  - Undo of "Same as" unfolds the placeholder (Pearson, Derry, Garland tried); "Reopen" from an entity's page decides
+    afresh from the authorities; the four residues taken off (Houses of Parliament, Palace of Westminster, Alfa, Arts
+    Council Collection). Decisions older than 2026-11-27 are not unfolded.
+  - Ticks: Keep as local honours ticked records and ticked spellings (Pitman's Petone record; the Bowyers and Stewart
+    twins); the whole-string acts say they are whole-string while records are ticked.
+  - The hyphen: the splitter's three rules, the fragments and their wrong places removed (Pre, Self, Post, Still, Avant,
+    Clayton, Lennox ...), "It is half of a hyphenated name" on a part's card (the missing "split wrongly"), 16 names kept.
+  - The minting class by field (corporate authors as persons 241 to 40, publishers 1,453 to 55); co-publishers at ";"
+    as lists (275).
+  - The list: "after=" a skipped string begins again from the front and says so; "just this one" keeps the field.
+  - "op"/"fl" against ULAN's "active" dates; a birth year against the life-span estimate (Gillick); "1728 or 1732"
+    (Barret; Rooker's description); the one candidate whose dates agree with undated namesakes beside it (Morgan);
+    an undated author onto a dated heading whose life holds the records (146); "House (County)" by the town inside the
+    county (some forty; not historic counties).
+  - The fifth check, "People aligned to a namesake" (76 rows, 73 left), and the born-too-late rule in the rules; "Smith,
+    W N" and "Winter, C" are the cases it catches.
+  - The fetch of what each heading was made from, unasked on opening (six records); the citing candidate first; the
+    rule "cited" and the sixth check; LoC's citations from the bulk file for every record (the stretch's load).
+  - "names a record of this string" no longer fires in subject fields, nor on a title that is only the name.
+  - AAT in English only ("Ark" and the Scandinavian "ark (sheet)"; the gown "mantuas" is English and stays).
+  - A concept whose brackets say its kind ("White ladies (Plants)") is not a placed string.
+  - The Checks index (counts kept) and the project home (3 s to half a second).
+  - "Why it waits" where the string has dates or a place (Gillespie, Stafford House, Lindner).
+  - A card's log for the cataloguers shown on it, with its suggested reading (Tyrone/Tryon, "Hall,").
+  - The search: a pasted identifier, a filter by kind (Greenwood, Stewart; "Colchester" the town for an auctioneer
+    is answered by the filter, not by the hint), initials ("TS Eliot").
+  - Auction houses first on a sale catalogue's card, and ULAN's of the surname listed ("Mr Abbott", "Mr Sharpe").
+  - The misspelling hint not shown where the project has an entity of the name (Hertford).
+  - A record outside the shown groups (Athens' thirteenth; Kenneth Powell's 13 titles): the by-record panel lists up
+    to forty records.
+  - Merge from an entity's page goes through Compare; results of one label told apart by dates and identifier.
+  - New persons labelled with the dated heading and in catalogue order (from 2026-11-27 only).
+  - The carried ticks across a search (Opus's own mend); "Stewart, Ann (author)" and "Colvin; Sir; Howard Montagu"
+    read with their forenames (the second mended today; THE FIRST NOT CHECKED: try it).
+  B. BUILT, NOT YET PRESSED OR SEEN LIVE: for the round to try and say whether it answers the note:
+  - "Same as the entity just chosen" at the head of the card the desk jumps to (role variants; the publisher twin
+    after Keep as local), and its warning where only a candidate links the two (Pope, St Andrew's, Photo London).
+  - One "Same as X" where an entity holds two of a card's rows (Claude Lorrain, Ethel Walker).
+  - The by-record panel: its lookahead, "none of these: keep as a local authority", search results as choices, and
+    which candidate cites which record.
+  - The reprint sign and the edition and series fields on a card.
+  - The sale-catalogue block where ULAN has two of the name (Abbott, Jones, Wright, Eyre): does it help choose?
+  - The fifth and sixth checks worked in volume (73 and 519 rows): the first real test of both screens.
+  - An archive name's card (after the stretch): the cataloguer's identifier, "at odds", "not in the local indexes".
+  C. OPEN, SMALL, NOT BUILT (each a card or page matter; none counted yet):
+  - With a record ticked, nothing by the candidates says the press decides only it; ticking moves the page.
+  - The search box: select on focus; a page of the project's entities hides the index rows ("Church"); ", S" ignored.
+  - "Same as this" on a placeholder row and on search rows names no target.
+  - Place groups split on spelling (Boston, Boston Mass); a decided group still says "decide only these"; "1 record
+    or group ticked" for a group of 13.
+  - The first row tinted as the lead among several level; "written another way" lists strings without their records.
+  - Ruled-out rows have no "together" box (Soldi); a group row's "Same as" brings the group's other identifiers
+    unsaid (Cole).
+  - Keep as local: the class defaults to Person in a body's field; the kept entity keeps a person/ path; the label
+    box drops the string's dates; "Known elsewhere" refuses an archive's own page.
+  - Logs: no "stray characters" kind; a truncated name needs Log and then Set aside; "pe[Neue Staatsgalerie]" read
+    as "pe".
+  - Banners with one label twice ("Merged X into X"); "seen 1 time" for 13 records; ALIGNED over "None: a local
+    authority"; a refusal to add an identifier that shows nothing; after a merge from a check, back to the entity
+    and not the check's list.
+  - "Report the entity" only where the entity is a candidate, not where the hint offers it (Penguin).
+  - The publisher's place hint not reading the entity's own label ("Morris Museum of Art (Augusta, Ga.)").
+  - The jump out of the chosen list into another field without asking.
+  - "event (not usual in this field)" in subject headings.
+  - In the rules: the string's own qualifier in the ranking (Museum of Modern Art (Oxford)); a clashing place as a
+    rule-out (St Peter's, Helperthorpe); an unqualified string onto a variant with a kind (Gothic style); a "ca." a few
+    years out (Pugin); historic counties (Middlesex, Lancashire) and the 372 minted "House (County)"; "Name (City)" as
+    the dealer form (Leger, Miles); a subdivision after a place is a place; "(London)" between a body and its unit;
+    the record's other fields (Lamport's keyword, Beeston's title); century dates read as the year 2000.
+  D. ROWS TO WORK (data, at the desk or the checks; nothing to build first):
+  - Wrong alignments on publishers: Penguin Books (N.Z.), Jonathan Cape & Harrison Smith, Country Life Academy,
+    Pilgrim Press (Auckland), John Donald Robb Archive, Merrell & Associates, Black and White Band, Pall Mall Press
+    (Paris), Black Dog, ICA Jaipur, Unicorn Press (Bryan), Longman & Co.; Forde Abbey; the 93 bodies of the check not
+    ruled on.
+  - Duplicates: the 18 with only the import's identifiers (reports/w1.sql: Derby, Manchester twice, Leicester, Newark,
+    Amherst ...); Edinburgh City Art Centre, Thomas Nelson, George Bell, Arts décoratifs, Nottingham Castle Museum,
+    Virtue, Sutton, Sims Reed, Athens twice over; the entities holding two LoC records (Clark Art Institute and its
+    library, Gemäldegalerie, Bethnal Green, Modern Art Oxford, Galleria Borghese); the Liverpool Biennial placeholders.
+  - Topics under place/ (Castles 43 records, Prisons, Archaeology, Americans, Princes; "some 28"): the imported LUX
+    place identifier to be checked. NOT LOOKED AT.
+  - Still waiting: the places not found (Botley, Kirstead, Moggerhanger, Mount Stuart, Brook, Grosmont ...); several
+    places in one field (the owner's call: log or first place); the counties (Galway, Wexford, Kerry ...); "Mr Wright",
+    "Mr Tait" and the auctioneers of several of the name; Christie, Sharp and Harper (class Person on a ULAN group);
+    the six transliteration faults for the cataloguers; "Politics"; "Christian church".
+  - The owner's: person/rf8uf86m "Quick, Richard, 1943-2009"; the 490 clear rows of the sixth check.
+  E. FOR ITEM 7 (design or modelling; not the desk's):
+  - Ask-an-AI: the prompt's inputs and the cases where judgement earns its place (body or building, which namesake,
+    a heading against its title, the inversion "Guy, Head", a reprint); the lookups it needs (LoC by title, now the
+    citations; an exact LCSH label; an ISBN registrant).
+  - The publisher overview and pre-canned views against a query builder.
+  - Modelling: one firm under successive names (Longman, Marlborough, Seeley, Libson); a person or the firm named for
+    him (Tyas); a body and its building (settled case by case so far); an edition and its series (Photo London, the
+    Biennale, the Summer Exhibition); works (no class: De profundis, Rake's progress, Ark); form subdivisions and
+    which vocabulary a flattened subdivision goes to; LCSH's changed headings as a table.
+  - Labels: TGN's vernacular, bare places, the place on a generic name (Museum of Fine Arts), an old firm name, the
+    3,000 persons counted; unmerge and its journal.
+  THE COUNT: of some 150 separate notes, about 60 done, 12 built and waiting to be tried, 40 small and open, 25 rows
+  of data, 15 for item 7. MY VIEW OF C: it is too long to build before the round and should not all be built; the
+  round should say which of C still cost a reviewer time now that A and B are in, and those are built after it.
+
 **Held for Fable** (append below; newest last):
 
 - 2026-11-25, carried over from Fable's own list of the night before, as the first things to take up: the

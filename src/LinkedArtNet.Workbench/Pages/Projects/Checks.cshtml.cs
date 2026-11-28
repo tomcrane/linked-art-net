@@ -227,6 +227,18 @@ public sealed class ChecksModel(ProjectServices services, ProjectAccess access) 
         return Flash($"{moved.Count} string{(moved.Count == 1 ? "" : "s")} decided as the record that cites {(moved.Count == 1 ? "its" : "their")} book: {string.Join("; ", moved.Take(12))}{(moved.Count > 12 ? $" and {moved.Count - 12} more" : "")}.{(refused.Count > 0 ? " Not moved: " + string.Join("; ", refused.Take(5)) + "." : "")} Each one's card can undo it.", new { dataset = Dataset, check = "cited" });
     }
 
+    /// <summary>The sixth check, where the entity is the person and lacks only the record: the record that cites the string's book is added to the entity, and the string stays.</summary>
+    public async Task<IActionResult> OnPostCitedGiveAsync(string id, string uri)
+    {
+        try
+        {
+            var entity = await Project.Curation.AddEquivalentAsync(Dataset, id, uri, Reviewer, HttpContext.RequestAborted);
+            CheckLists.Forget(Dataset);
+            return Flash($"\"{entity.Label}\" given the record that cites its string's book. Its page can remove it.", new { dataset = Dataset, check = "cited" }, entity);
+        }
+        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException or IdentifierInUseException) { return Flash(e.Message, new { dataset = Dataset, check = "cited" }); }
+    }
+
     /// <summary>The sixth check: the string is right where it is; its rows leave the list and are not brought back.</summary>
     public async Task<IActionResult> OnPostCitedStaysAsync(long id)
     {

@@ -443,9 +443,13 @@ else if (Model.Check == "cited")
                 var first = g.First();
                 var several = g.Count() > 1;
                 <tr>
-                    <td>@if (!several) { <input type="checkbox" name="move" value="@(first.StringId)|@(first.CitedUri)" form="move-cited" data-cited /> }</td>
+                    @* an entity with no record of that source may be the person, lacking only the record: no tick for those, its own button *@
+                    <td>@if (!several && first.EntityHasSource && !first.Linked) { <input type="checkbox" name="move" value="@(first.StringId)|@(first.CitedUri)" form="move-cited" data-cited /> }</td>
                     <td class="small"><a href="/p/@Model.Dataset/review?id=@first.StringId" target="_blank" rel="noopener" title="The string's card, with its records"><strong>“@first.Raw”</strong></a><br />@first.Title<br /><span class="muted">@first.Records record@(first.Records == 1 ? "" : "s")</span></td>
-                    <td class="small"><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(first.EntityId)" target="_blank" rel="noopener">@(first.EntityLabel ?? first.EntityId)</a></td>
+                    <td class="small"><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(first.EntityId)" target="_blank" rel="noopener">@(first.EntityLabel ?? first.EntityId)</a>
+                        @if (first.Linked) { <br /><span class="muted">one of its identifiers and the record that cites are linked in their sources: the same person</span> }
+                        else if (!first.EntityHasSource) { <br /><span class="muted">it has no record of that source: it may be this person, lacking only the record. Open it and see.</span> }
+                    </td>
                     <td class="small">
                         @foreach (var c in g)
                         {
@@ -453,7 +457,13 @@ else if (Model.Check == "cited")
                         }
                         @if (several) { <span class="muted">Two records cite its books: perhaps two people in one string, or one person twice in the source. Tick one, or decide it by record on its card.</span> }
                     </td>
-                    <td class="small"><form method="post" asp-page-handler="CitedStays" class="inline"><input type="hidden" name="id" value="@first.StringId" /><button type="submit" class="quiet small" style="white-space:nowrap">It is right as it is</button></form></td>
+                    <td class="small">
+                        @if (!several && (!first.EntityHasSource || first.Linked))
+                        {
+                            <form method="post" asp-page-handler="CitedGive" class="inline" style="display:block; margin-bottom:.4rem"><input type="hidden" name="id" value="@first.EntityId" /><input type="hidden" name="uri" value="@first.CitedUri" /><button type="submit" class="secondary small">It is this person: give the entity this record</button></form>
+                            @if (!first.Linked) { <label style="display:block; font-weight:normal; text-transform:none; letter-spacing:0; margin-bottom:.4rem"><input type="checkbox" name="move" value="@(first.StringId)|@(first.CitedUri)" form="move-cited" data-cited data-one="@first.StringId" /> or another person: move the string</label> }
+                        }
+                        <form method="post" asp-page-handler="CitedStays" class="inline"><input type="hidden" name="id" value="@first.StringId" /><button type="submit" class="quiet small" style="white-space:nowrap">It is right as it is</button></form></td>
                 </tr>
             }
             </tbody>

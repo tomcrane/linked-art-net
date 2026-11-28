@@ -306,7 +306,9 @@ public sealed record StringExample(long StringId, string RecordId, string Source
 public sealed record Decision(long Id, long SourceStringId, string? EntityId, string Method, string? EvidenceJson, string? Reviewer, DateTimeOffset DecidedAt, string? DatasetVersion, string? RunId, bool Valid, long? Supersedes = null);
 
 /// <summary>A row of the sixth check: a string on an entity none of whose records cites its books, and a record of the name that does (<see cref="Reconciliation.CitedElsewhereFinder"/>).</summary>
-public sealed record CitedElsewhereRow(long StringId, string Raw, string Context, string EntityId, string? EntityLabel, string CitedUri, string? CitedLabel, string Title, string Citation, int Records);
+/// <param name="EntityHasSource">Whether the entity has a record of the citing record's own source: if it has, it is on another person of the name; if not, it may be this person, lacking only this record.</param>
+/// <param name="Linked">One of the entity's identifiers and the citing record link to each other in their sources: the same person, and the record is the entity's to have.</param>
+public sealed record CitedElsewhereRow(long StringId, string Raw, string Context, string EntityId, string? EntityLabel, string CitedUri, string? CitedLabel, string Title, string Citation, int Records, bool EntityHasSource = true, bool Linked = false);
 
 /// <summary>A cached copy of an external authority's record, so reconciliation reads locally and fetches once.</summary>
 public sealed record AuthorityRecord(string Uri, string Source, string? Label, IReadOnlyList<string> Labels, string? Type, Lifespan? Lifespan, IReadOnlyList<string> SameAs, string? DataJson, DateTimeOffset FetchedAt, string? SourceVersion);

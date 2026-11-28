@@ -1552,7 +1552,10 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         await using var cmd = _db.CreateCommand(
             """
             select c.string_id, s.raw, s.context, c.entity_id, e.label, c.cited_uri, c.cited_label, c.title, c.citation,
-                   (select count(*)::int from occurrences o where o.string_id = s.id)
+                   (select count(*)::int from occurrences o where o.string_id = s.id),
+                   exists (select 1 from entity_equivalents q join authority_records a on a.uri = c.cited_uri where q.entity_id = c.entity_id and q.source = a.source),
+                   exists (select 1 from entity_equivalents q join authority_records a on a.uri = c.cited_uri where q.entity_id = c.entity_id and a.same_as @> array[q.uri])
+                   or exists (select 1 from entity_equivalents q join authority_records a on a.uri = q.uri where q.entity_id = c.entity_id and a.same_as @> array[c.cited_uri])
             from cited_elsewhere c
             join source_strings s on s.id = c.string_id
             join decisions d on d.source_string_id = s.id and d.valid and d.entity_id = c.entity_id
@@ -1565,7 +1568,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         var list = new List<CitedElsewhereRow>();
         await using var r = await cmd.ExecuteReaderAsync(ct);
         while (await r.ReadAsync(ct))
-            list.Add(new CitedElsewhereRow(r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetString(3), Str(r, 4), r.GetString(5), Str(r, 6), r.GetString(7), r.GetString(8), r.GetInt32(9)));
+            list.Add(new CitedElsewhereRow(r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetString(3), Str(r, 4), r.GetString(5), Str(r, 6), r.GetString(7), r.GetString(8), r.GetInt32(9), r.GetBoolean(10), r.GetBoolean(11)));
         return list;
     }
 

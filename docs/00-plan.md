@@ -483,6 +483,17 @@ date and single-candidate rules, 6 the card's wording and buttons, 7 the design 
   candidates are still to read and gives the command. The workbench says the same of a card whose candidates have none.
 
 
+- THE CITATIONS AND MORE THAN ONE PROJECT (the owner, 2026-11-28, while the namesakes' load ran): the citations are
+  LoC's own data, kept on the shared authority records by URI; only the CHOICE of which records to read them for comes
+  from a project (its candidates). So another project (Wellcome) finds those already read, adds its own, and the store
+  fills in as projects are added: his understanding, and right, with three things to hold to. (1) Not yet lasting: a
+  reload of the LoC names replaces a record's data and drops its citations (to mend: the load keeps them, or carries
+  them over). (2) What is per project is only the match of a citation to that project's record titles, made when a
+  card or a rule reads it and never stored on the shared record. (3) On a server the source files are always there,
+  so the simpler design is open again: read every record's citations at load time and have no selection at all; the
+  size is the question (count it), and the selective load stays for a laptop with the files on a drive.
+
+
 **Held for Fable** (append below; newest last):
 
 - 2026-11-25, carried over from Fable's own list of the night before, as the first things to take up: the

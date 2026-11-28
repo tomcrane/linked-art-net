@@ -607,6 +607,16 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             live = groups.Where(g => !g.Vetoed).ToList();
             top = live.FirstOrDefault();
         }
+        // the one candidate whose own source cites a record of the string decides it, whatever stands beside it (DecisionMethod.Cited):
+        // the heading told apart by a qualifier that sat third under its undated namesakes ("Smith, Lindsay (Professor of English)").
+        // Not where two candidates cite (two people in one string, or a source's own duplicates: the desk's, by record), nor one of age
+        // for only some of the records
+        var citing = live.Where(g => g.Members.Any(m => !m.Veto && !m.SetAside && m.CitesRecord is not null)).ToList();
+        if (citing.Count == 1 && !truncated && !citing[0].Members.Any(m => !m.Veto && m.SomeRecordsOnly))
+        {
+            if (includeStore && await HoldersAsync(dataset, citing[0].Uris, ct) > 1) return new Evaluation(Outcome.Queued, reading, groups, Truncated: truncated);
+            return new Evaluation(Outcome.Accepted, reading, groups, Accepted: citing[0], AcceptedMethod: DecisionMethod.Cited);
+        }
         // at acceptance score, a group two independent sources carry outranks one source's higher-scoring record (TGN's Waihou at 1.00
         // through its variant "Thames River", against TGN's Thames with LCSH's heading at 0.97): the owner's outvoted-rivals policy,
         // read at acceptance score rather than at an equal score (finding 50, 2026-10-22)
@@ -1135,7 +1145,29 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
     /// rhf5rg: 25 of the 186 queued place strings, all rightly.
     /// </summary>
     private async Task<IReadOnlyList<ScoredCandidate>> ScoreWithNearbyAsync(StringReading reading, IReadOnlyList<Candidate> candidates, CancellationToken ct) =>
-        await NotYetBornAsync(reading, await ScoreNearbyAsync(reading, candidates, ct), ct);
+        await CitingAsync(reading, await NotYetBornAsync(reading, await ScoreNearbyAsync(reading, candidates, ct), ct), ct);
+
+    /// <summary>The most records of a string whose titles are looked for in a candidate's citations.</summary>
+    public const int CitedTitles = 40;
+
+    /// <summary>
+    /// In a field that names who made the item, marks each candidate whose own source cites a record the string stands in
+    /// (<see cref="TitleCitation.Cites"/>): see <see cref="DecisionMethod.Cited"/>. The titles are read only where a candidate has
+    /// citations at all.
+    /// </summary>
+    private async Task<IReadOnlyList<ScoredCandidate>> CitingAsync(StringReading reading, IReadOnlyList<ScoredCandidate> scored, CancellationToken ct)
+    {
+        if (reading.String.Id <= 0 || !(_options.Contexts.TryGetValue(reading.String.Context, out var rule) && rule.NamesMakers)) return scored;
+        if (!scored.Any(m => !m.Veto && m.Candidate.Citations is { Count: > 0 })) return scored;
+        var titles = (await store.ExamplesForAsync(reading.String.Id, CitedTitles + 1, ct)).Where(x => x.StringId == reading.String.Id).Select(x => x.Title).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (titles.Count == 0) return scored;
+        return scored.Select(m =>
+        {
+            if (m.Veto || m.Candidate.Citations is not { Count: > 0 } citations) return m;
+            var title = titles.FirstOrDefault(t => citations.Any(c => TitleCitation.Cites(c, t, reading.String.Raw)));
+            return title is null ? m : m with { CitesRecord = title, Reason = m.Reason + $"; its own source cites a record of this string (\"{title.Split(" / ")[0].Trim()}\")" };
+        }).ToList();
+    }
 
     /// <summary>The year a candidate's source states it was born: both edges given and a year or so apart, not the window an active date is widened to, and not a "twentieth century" read as the year 2000.</summary>
     public static int? StatedBirthYear(Lifespan? life) =>

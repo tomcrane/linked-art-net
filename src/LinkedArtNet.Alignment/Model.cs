@@ -20,6 +20,13 @@ public static class DecisionMethod
     public const string ExactSingle = "exact-single";
     /// <summary>One source alone, carried by what the string says about itself: dates that agree with the record's, or a qualifier the record's placement bears out ("Hammersmith, London" on TGN's Hammersmith under London). Kept apart from vote so carried singles can be reviewed as a set.</summary>
     public const string Single = "single";
+    /// <summary>
+    /// The one candidate whose own source cites a record the string stands in, in a field that names who made the item: the Library of
+    /// Congress made the heading from that very book ("found in"). Measured 2026-11-28 over the personal authors with every namesake a
+    /// candidate: where a rule or a person had decided afresh the citing record was the one chosen, 182 of 182, and the 460 of the
+    /// 2024 import's where it was not were the import's errors (forty read).
+    /// </summary>
+    public const string Cited = "cited";
     /// <summary>The string names several things ("Dublin; New York"): decided as its parts, which are strings of their own (source_string_parts); no entity of its own.</summary>
     public const string List = "list";
     /// <summary>

@@ -874,6 +874,11 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
     Two things the note above must be squared with: the sign-in (where a signed-in reviewer is remembered if the
     front end keeps no state: a cookie it can check without a store, or the back end's own sign-in), and the dates
     trainer's queue and submissions, which the public site keeps in files today.
+    AND HIS ANSWER TO THAT, at once: "I guess there could be sqlite or even some simple file-based mechanism for state
+    management in the front end." So "no database of its own" means no database SERVER and none of the project's
+    data: a little local state is allowed (who is signed in, the trainer's queue and submissions as now, what the
+    front end last heard of the back end), in files or SQLite, small enough to back up as the site's data folder is
+    backed up today. The line to hold: nothing a reviewer decides lives only there.
 
 
 **Held for Fable** (append below; newest last):

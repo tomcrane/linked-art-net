@@ -492,6 +492,13 @@ date and single-candidate rules, 6 the card's wording and buttons, 7 the design 
   card or a rule reads it and never stored on the shared record. (3) On a server the source files are always there,
   so the simpler design is open again: read every record's citations at load time and have no selection at all; the
   size is the question (count it), and the selective load stays for a laptop with the files on a drive.
+  SIZED AND SETTLED THE SAME DAY: the names file holds some 19 million citations (counted by the morning's pass) at
+  129 bytes each as loaded (measured on 102,121): about 3 GB on a store of 22 GB (authority records 20 GB, PMC's own
+  data about 2). The owner: the laptop has 165 GB free, "this sounds viable, especially if we do the linked art exports
+  to the external drive when the time comes". SO: EVERY RECORD'S CITATIONS, READ BY `load-loc` ITSELF, written with the
+  record and not as an update of ten million rows afterwards (which would want another 11 GB and a vacuum). The
+  selective command stays as it is until then. And the Linked Art output goes to the external drive: its path is a
+  setting, checked before the work begins.
 
 
 **Held for Fable** (append below; newest last):

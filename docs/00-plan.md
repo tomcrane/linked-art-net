@@ -810,6 +810,25 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   said, what machine they need, and how a .NET tool calls them (a served model, as the trainer already calls one).
 
 
+- THE OWNER ON THAT READING, 2026-11-28, for item 7 (his words first): "we are building a tool for humans to use, even if
+  the bulk of the work is still automated. I am interested in the UI aspects of the work, the surfacing of the
+  process." "A model such as mentioned could run on a server locally rather than use claude tokens (although that
+  API usage could still be a second opinion, with more general knowledge)." "The post is really about parsing out
+  the parts of a free text record (name, role, dates etc) which is something we're going to come back to in the UI
+  to sit alongside the timespan parser. The difference is that there are two flavours of the authority entity
+  parser; one that mechanically parsed out the parts based on rules, and a more complex flavour that has knowledge
+  of the world and can recognise more complex forms, and recognise who the authority might be."
+  SO, AS A DESIGN TO HAVE WITH HIM: the name parser comes back to the public site beside the dates parser (it has a
+  playground and an API already, /agents and /v1/agent, and a trainer kind), in TWO FLAVOURS shown as two: (a) the
+  mechanical reading, by rules and profiles, which says which rule read which part; (b) the knowing reading, a model
+  (a local served one first; a hosted one as a second opinion with wider knowledge), which reads forms the rules do
+  not and may say WHO it might be. What the tool is for is showing both: where they agree, where they differ, and
+  why each says what it says. My note on (b): "who it might be" is what the reconciler already does from the
+  indexes, with a reason on every candidate; a model adds what no index holds (that a Lindsay Smith who writes on
+  Victorian photography is the one at Sussex) and cannot show its evidence the same way, so in the UI its
+  suggestion is a lead to check against the records and the indexes, never a decision.
+
+
 **Held for Fable** (append below; newest last):
 
 - 2026-11-25, carried over from Fable's own list of the night before, as the first things to take up: the

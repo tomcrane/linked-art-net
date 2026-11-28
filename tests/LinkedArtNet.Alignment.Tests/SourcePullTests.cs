@@ -216,4 +216,17 @@ public class SourcePullTests(PostgresFixture pg)
         Assert.Equal((51.5, -0.12), SourcePull.Centroid("POINT (-0.12 51.5)"));
         Assert.Null(SourcePull.Centroid("nothing"));
     }
+
+    [Fact]
+    public void A_long_object_is_staged_cut_to_what_the_index_holds()
+    {
+        Assert.Equal("short", TripleStaging.Indexable("short"));
+        var note = new string('a', 5000);
+        Assert.Equal(TripleStaging.MostObjectBytes, TripleStaging.Indexable(note).Length);
+        var accented = TripleStaging.Indexable(new string('é', 5000));
+        Assert.Equal(TripleStaging.MostObjectBytes, System.Text.Encoding.UTF8.GetByteCount(accented));
+        var astral = TripleStaging.Indexable(string.Concat(Enumerable.Repeat("😀", 1000)) );
+        Assert.True(System.Text.Encoding.UTF8.GetByteCount(astral) <= TripleStaging.MostObjectBytes);
+        Assert.False(char.IsHighSurrogate(astral[^1]));
+    }
 }

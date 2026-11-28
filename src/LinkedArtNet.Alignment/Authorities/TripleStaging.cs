@@ -35,7 +35,7 @@ public static class TripleStaging
                 await writer.StartRowAsync(ct);
                 await writer.WriteAsync(t.Subject, NpgsqlDbType.Text, ct);
                 await writer.WriteAsync(t.Predicate, NpgsqlDbType.Text, ct);
-                await writer.WriteAsync(t.Object, NpgsqlDbType.Text, ct);
+                await writer.WriteAsync(Indexable(t.Object), NpgsqlDbType.Text, ct);
                 if (t.Lang is null) await writer.WriteNullAsync(ct); else await writer.WriteAsync(t.Lang, NpgsqlDbType.Text, ct);
             }
             await writer.CompleteAsync(ct);
@@ -47,6 +47,30 @@ public static class TripleStaging
             await cmd.ExecuteNonQueryAsync(ct);
         }
         return (read, kept);
+    }
+
+    /// <summary>The most bytes of an object that are staged: a row of the (p, o) index must stay under a third of a page (2,704 bytes).</summary>
+    public const int MostObjectBytes = 2000;
+
+    /// <summary>
+    /// An object as it is staged: whole, unless it is longer than the index on (p, o) can hold, when it is cut at a character. Only long
+    /// notes are (a LoC citation's note of several thousand characters stopped the load of 2026-11-28 after 77 minutes); identifiers and
+    /// labels never are.
+    /// </summary>
+    public static string Indexable(string o)
+    {
+        if (o.Length * 3 <= MostObjectBytes) return o;
+        var bytes = 0;
+        var i = 0;
+        while (i < o.Length)
+        {
+            var pair = char.IsHighSurrogate(o[i]) && i + 1 < o.Length;
+            var size = pair ? 4 : o[i] < 0x80 ? 1 : o[i] < 0x800 ? 2 : 3;
+            if (bytes + size > MostObjectBytes) return o[..i];
+            bytes += size;
+            i += pair ? 2 : 1;
+        }
+        return o;
     }
 
     /// <summary>Drops the load's staging table. Called whether the load succeeded or failed.</summary>

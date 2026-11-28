@@ -608,6 +608,27 @@ date and single-candidate rules, 6 the card's wording and buttons, 7 the design 
   of VIAF's links only if many of the 629 are still out of reach.
 
 
+- BUILT AND SEEN, 2026-11-28 afternoon, in the order the owner agreed:
+  - THE RULE "cited" (9f2247d; `DecisionMethod.Cited`, `Reconciler.CitingAsync`): in a field the manifest marks
+    `namesMakers`, the one candidate whose own source cites a record of the string decides it; not where two
+    candidates cite, nor one of age for only some records. DRY RUN over the 1,087 queued personal authors
+    (reports/shadow-cited): 260 decided by it, 827 still queued; forty read, all right. (The dry run's report named
+    the first candidate beside the accepted one's reason, which made "Petit, J L" look as if it went to the surgeon of
+    1674-1750; the citing record is John Louis Petit, 1801-1868. The report now names the accepted candidate.)
+    IT TAKES EFFECT AT THE NEXT RECONCILE, which is not run: it is due with the archive's collect or the LoC reload.
+  - THE SIXTH CHECK, "Authors whose book another record cites" (4b38a3e, 2cad102; schema 17, table
+    `cited_elsewhere`; `CitedElsewhereFinder`; Align `find-cited`, some minutes over the 20,000 personal authors, to be
+    run after a load of citations or a reconcile): 527 rows, 520 strings, 499 entities. 490 rows are on an entity with
+    another LoC record (tick, and one press moves them to the record that cites: the string decided as it by the
+    reviewer); 32 on an entity with no LoC record and 5 linked to the citing record in the sources, which may be the
+    person lacking only the record ("It is this person: give the entity this record"; not in "tick all"). "It is
+    right as it is" keeps a row off the list for good. Seen in the browser; one row moved as `claude` ("Adams, Steven
+    (author)" off "(Producer)" onto "Adams, Steven, 1955-"). 519 LEFT, the owner's, or mine on his word.
+  - The by-record panel says under each record which candidate's source cites it, and opens with it where two
+    candidates cite different records. Not seen live.
+  - Citations at every LoC load: the loader keeps them for every name record (487ca6a); the full load not run.
+
+
 **Held for Fable** (append below; newest last):
 
 - 2026-11-25, carried over from Fable's own list of the night before, as the first things to take up: the

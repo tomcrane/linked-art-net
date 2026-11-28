@@ -120,7 +120,8 @@ public sealed class ShadowRun(IAlignmentStore store, Reconciler reconciler)
     public static string CsvLine(ShadowItem item)
     {
         static string Q(string? s) => s is null ? "" : "\"" + (s.Length > 0 && "=+-@\t\r".Contains(s[0]) ? "'" + s : s).Replace("\"", "\"\"") + "\""; // a leading formula character would run when the report is opened in a spreadsheet
-        var top = item.New.Groups.FirstOrDefault();
+        // the group accepted, where one was: it is not always the first (the rule "cited" takes the one whose source cites a record)
+        var top = item.New.Accepted ?? item.New.Groups.FirstOrDefault();
         var second = item.New.Groups.Skip(1).FirstOrDefault();
         var ids = item.OldEntity is null ? "" : string.Join(" ", item.OldEntity.Equivalents.Select(q => q.Uri));
         return string.Join(",",
@@ -128,6 +129,6 @@ public sealed class ShadowRun(IAlignmentStore store, Reconciler reconciler)
             item.New.Outcome.ToString(), Q(item.New.Reading.Text), Q(item.New.Reading.Lifespan?.Text),
             Q(top?.Best.Candidate.Uri), Q(top?.Best.Candidate.Label), top is null ? "" : top.Score.ToString("0.00", CultureInfo.InvariantCulture), Q(top is null ? null : string.Join(" ", top.Sources)),
             Q(second?.Best.Candidate.Uri), Q(second?.Best.Candidate.Label), second is null ? "" : second.Score.ToString("0.00", CultureInfo.InvariantCulture),
-            Q(item.New.AcceptedMethod), Q((item.New.Accepted ?? top)?.Best.Reason));
+            Q(item.New.AcceptedMethod), Q(top?.Best.Reason));
     }
 }

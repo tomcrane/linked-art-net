@@ -29,8 +29,13 @@ public sealed class DScribeArchiveCollector(IAlignmentStore store)
 
     public sealed record Report(int Authorities, int NewStrings, int Descriptions, int Occurrences, int Related, int UnknownCodes, int GoneAuthorities, int GoneDescriptions);
 
+    private static readonly System.Text.RegularExpressions.Regex NamedCharacter = new(@"&([A-Za-z][A-Za-z0-9]{1,10});", System.Text.RegularExpressions.RegexOptions.Compiled);
+
     private static IEnumerable<string> Values(XElement record, string field) =>
         record.Elements().Where(e => e.Name.LocalName == field).Select(e => e.Value.Trim()).Where(v => v.Length > 0);
+
+    private static List<SourceRecord> Once(List<SourceRecord> rows) => rows.GroupBy(r => (r.System, r.RecordId)).Select(g => g.Last()).ToList();
+    private static List<StringExample> Once(List<StringExample> examples) => examples.GroupBy(x => (x.StringId, x.Source, x.RecordId, x.Field)).Select(g => g.Last()).ToList();
 
     private static string Json(params (string Name, IEnumerable<string> Values)[] fields)
     {
@@ -43,7 +48,15 @@ public sealed class DScribeArchiveCollector(IAlignmentStore store)
     private static async IAsyncEnumerable<XElement> RecordsAsync(string path, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
     {
         // read as UTF-8 with invalid bytes replaced, not refused, as the library's export is
-        using var text = new StreamReader(path, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: false), detectEncodingFromByteOrderMarks: true);
+        // and with the named characters of HTML turned into themselves: the export writes "Haldin; Daphne Louise (1899&ndash;1973)",
+        // which XML does not know without the DTD's declarations (the first collect stopped at the fifth record, 2026-11-28). The five
+        // XML knows are left for the reader. The files are tens of megabytes, read whole
+        string all;
+        using (var file = new StreamReader(path, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: false), detectEncodingFromByteOrderMarks: true))
+            all = await file.ReadToEndAsync(ct);
+        all = NamedCharacter.Replace(all, m => m.Groups[1].Value is "amp" or "lt" or "gt" or "quot" or "apos" ? m.Value
+            : System.Net.WebUtility.HtmlDecode(m.Value) is var decoded && decoded != m.Value ? System.Security.SecurityElement.Escape(decoded) : " ");
+        using var text = new StringReader(all);
         using var reader = XmlReader.Create(text, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, IgnoreWhitespace = true, Async = true });
         while (!reader.EOF)
         {
@@ -76,16 +89,19 @@ public sealed class DScribeArchiveCollector(IAlignmentStore store)
             var s = await store.CollectAsync(dataset, context, name, ct: ct, count: isNew);
             if (isNew) created++;
             byCode[code] = (s.Id, name);
-            var dates = Values(record, "Dates").FirstOrDefault();
             var json = Json(("name", [name]), ("dates", Values(record, "Dates")), ("activity", Values(record, "Activity")), ("epithet", Values(record, "Epithet")),
                 ("title", Values(record, "PreTitle").Concat(Values(record, "Title"))), ("otherforms", Values(record, "ParallelEntry").Concat(Values(record, "NonPreferredTerm"))),
                 ("nationality", Values(record, "Nationality")), (IdentifierField, Values(record, "Text")), ("kind", [type]), ("recordid", Values(record, "RecordID")));
-            rows.Add(new SourceRecord(AuthoritySystem, code, name, dates, json, HeritageExampleCollector.Fingerprint(json)));
-            examples.Add(new StringExample(s.Id, code, AuthoritySystem, name, dates, "name", json));
+            // an authority record has no date of its own: the person's dates are a field of it, and are not when the record was made
+            // (the first preview read "1774-1837" as the year of a record and ruled its own person out as born too late for it)
+            rows.Add(new SourceRecord(AuthoritySystem, code, name, null, json, HeritageExampleCollector.Fingerprint(json)));
+            examples.Add(new StringExample(s.Id, code, AuthoritySystem, name, null, "name", json));
             occurrences++;
         }
-        await store.PutRecordsAsync(dataset, collect, rows, ct);
-        await store.PutExamplesAsync(examples, ct);
+        // an export may give one code or reference number twice (the Centre's authority file has a code on two records): the later
+        // record is the one kept, as a later collect's would be
+        await store.PutRecordsAsync(dataset, collect, Once(rows), ct);
+        await store.PutExamplesAsync(Once(examples), ct);
         progress?.Report($"{authorities:N0} authority records, {created:N0} new strings");
         var goneAuthorities = await store.MarkRecordsGoneAsync(dataset, AuthoritySystem, collect, ct);
 
@@ -113,13 +129,13 @@ public sealed class DScribeArchiveCollector(IAlignmentStore store)
                 }
                 if (rows.Count >= 500)
                 {
-                    await store.PutRecordsAsync(dataset, collect, rows, ct); rows.Clear();
-                    await store.PutExamplesAsync(examples, ct); examples.Clear();
+                    await store.PutRecordsAsync(dataset, collect, Once(rows), ct); rows.Clear();
+                    await store.PutExamplesAsync(Once(examples), ct); examples.Clear();
                 }
                 if (descriptions % 2000 == 0) progress?.Report($"{descriptions:N0} descriptions read, {related:N0} relations to an authority");
             }
-            await store.PutRecordsAsync(dataset, collect, rows, ct);
-            if (examples.Count > 0) await store.PutExamplesAsync(examples, ct);
+            await store.PutRecordsAsync(dataset, collect, Once(rows), ct);
+            if (examples.Count > 0) await store.PutExamplesAsync(Once(examples), ct);
             goneDescriptions = await store.MarkRecordsGoneAsync(dataset, DescriptionSystem, collect, ct);
         }
         return new Report(authorities, created, descriptions, occurrences, related, unknown, goneAuthorities, goneDescriptions);

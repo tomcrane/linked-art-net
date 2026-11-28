@@ -64,7 +64,7 @@ current in their status lines.
 
 ## 0. Resume point (written 2026-11-24 night; the one place to read first)
 
-**State.** (2026-11-27 evening: the last full run is `run-20261127-150511-bdamw3`, schema version 16, 2,682 queued at the run; AAT loaded again with English labels only; what follows is the state of 2026-11-24.) The last full run was kfg394 (`run-20261124-131349-kfg394`); the pass through the headings is
+**State.** (2026-11-27 evening: the last full run is `run-20261127-150511-bdamw3`, schema version 19, 2,682 queued at the run, the archive collected and not yet reconciled; AAT loaded again with English labels only; what follows is the state of 2026-11-24.) The last full run was kfg394 (`run-20261124-131349-kfg394`); the pass through the headings is
 `run-20261124-122043-y6bp64` (252 places given a record; undo-run takes it back). Schema version 14. 3,676 strings
 queued, 92 of them places. 63 findings open on the cataloguers' list. The workbench is stopped. The way of working
 is the assistant driving the workbench as a user, signed in as `claude` (the browser has one sign-in, and on
@@ -726,6 +726,46 @@ date and single-candidate rules, 6 the card's wording and buttons, 7 the design 
   NOT IN THIS STEP: the persons and places named in the descriptions' free text; the photographic archive (its EAD,
   LIDO and the constituents spreadsheet, not yet opened); the collection prior ("the institution holds this
   person's papers") as a hint on library cards, which wants the archive in the store first and a count after.
+
+
+- THE ARCHIVE COLLECTED, 2026-11-28 evening (d64dace and the commit after). THE OWNER'S RULINGS on the design: the
+  cataloguers' identifier "defers to PMC archivists - but there is still the possibility to add to the list of things
+  you think might be wrong in source records"; the index is "ok".
+  BUILT: `DScribeArchiveCollector` and Align `collect-archive --authorities <xml> [--descriptions <xml>]`; two systems
+  (`archive-authority`, `archive`) and two fields (`archive.name` for persons, `archive.family` for families: the
+  file has no corporate bodies) in the PMC manifest, read with the `ead` name profile; the rule "asserted"
+  (`DecisionMethod.Asserted`, `Reconciler.AssertedAsync`, the manifest's `assertedField`); the index on the
+  authority records' links (schema 19; about seven minutes to build over ten million records, once); Align
+  `preview`, which says what a reconcile would do with the strings no run has decided, and writes nothing.
+  COLLECTED: 2,121 authority records, 2,100 strings (21 names stand on two records), 9,422 descriptions, 5,091
+  relations of a description to an authority (3 codes the authority file does not have), 7,212 occurrences.
+  WHAT THE FIRST RUNS TAUGHT, each mended and tested:
+  - the export writes HTML's named characters ("1899&ndash;1973"), which XML does not know: the reader stopped at
+    the fifth record; they are turned into themselves;
+  - an export may repeat a code or reference number: the later record is kept;
+  - the name parser read "Colvin; Sir; Howard Montagu (1919-2007)" as "Colvin": a title between surname and forenames
+    is now a title (LinkedArtNet.Agents, the `ead` form);
+  - an authority record has no date of its own: with the person's dates as its date, the born-too-late rule ruled
+    each person out of their own record;
+  - a field that names what a record is ABOUT (a subject heading, an archive name) rules a person out only when born
+    after the latest year the records' dates reach, with no fifteen years: a file dated "1920-1990" is about a
+    sculptor born in 1914. THIS CHANGES ITEM 4'S RULE FOR SUBJECT HEADINGS TOO, at the next reconcile;
+  - "at odds" was too strict for a cataloguer's own choice: 50 conflicts, 45 of them a year or a decade between
+    sources or dates the archive writes in words ("active 1740, died 1779"); now only a birth or a death more than
+    ten years apart is at odds (`AssertedYearsApart`, my figure).
+  THE PREVIEW (reports/preview-pmc-20261128-183532.csv), of 2,100: asserted 828; matched in the store 211 (the
+  project's own entity of the name and dates); vote 422, single 262, exact-single 41 (the 1,153 names with no
+  identifier, reconciled as any dated name); queued 207 (117 "the identifier is not in the local indexes", 19 at
+  odds, 71 the ordinary queue); minted 129, nearly all with no candidate at all (collectors, scholars, families).
+  THE 19 AT ODDS ARE THE FIRST OF THE LIST FOR THE CATALOGUERS, to log at the desk after the reconcile: VIAF numbers
+  that name someone else ("Boultbee; John (1753-1812)" given Thomas Pownall Boultbee's; "Campbell; Lord; Colin" and
+  "Lawrence; Lord; John Laird Mair" both given Alexander Graham Bell's; "Webb; William (1780-1846)" given William
+  James Webbe's; "Sandby; Thomas (1721-1798)" given Thomas Paul Sandby's), dates that look mistyped ("Hearst; William
+  Randolph (1836-1951)" for 1863; "Birley; Sir; Robert (1903-1922)" for 1982; "Finberg ... (1886-1939)" for 1866;
+  "Chippendale; Thomas (1718-1797)" for 1779), and a body in the persons' file ("Jennens & Bettridge").
+  NOTHING IS DECIDED YET: the archive's strings wait for the stretch's one reconcile. NOT DONE: the 117 VIAF numbers
+  the store cannot follow (a table of VIAF's links would reach them: count again with the index, then decide); the
+  card for an archive name seen in the browser; the photographic archive.
 
 
 **Held for Fable** (append below; newest last):

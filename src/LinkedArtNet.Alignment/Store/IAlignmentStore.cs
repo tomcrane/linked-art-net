@@ -139,8 +139,12 @@ public interface IAlignmentStore
     /// own copies are all it knows. Titles of fifteen letters or more.
     /// </summary>
     Task<IReadOnlyDictionary<string, int>> EarlierCopiesAsync(long stringId, CancellationToken ct = default);
-    /// <summary>The years of the earliest and the latest record a string stands in, read from the records' dates; null when it stands in none or none is dated.</summary>
-    Task<(int First, int Last)?> RecordYearsAsync(long stringId, CancellationToken ct = default);
+    /// <summary>
+    /// The years of the earliest and the latest record a string stands in, each record by the first year its date gives, and the latest
+    /// year any of the dates names ("1920-1990", a file's span, gives 1920 as the record's year and 1990 as the latest); null when it
+    /// stands in none or none is dated.
+    /// </summary>
+    Task<(int First, int Last, int Latest)?> RecordYearsAsync(long stringId, CancellationToken ct = default);
     /// <summary>What a field says across the records a string stands in, each value once: the identifier a source's cataloguers wrote on an authority record, say.</summary>
     Task<IReadOnlyList<string>> RecordFieldValuesAsync(long stringId, string field, CancellationToken ct = default);
     /// <summary>

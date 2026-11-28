@@ -20,6 +20,7 @@
 //   dotnet run --project tools/Align -- find-cited [--context persauthorfull]      the sixth check's list made again (after a load of citations, or a reconcile)
 //   dotnet run --project tools/Align -- citations-report [--context persauthorfull,corpauthor] [--out reports]   measure: candidates whose LoC citations cite a record of the string, against what was decided
 //   dotnet run --project tools/Align -- collect-archive --authorities <authorities.xml> [--descriptions <descriptions.xml>] [--collect name]   a DScribe archive's names and the records they stand in
+//   dotnet run --project tools/Align -- preview [--context c1,c2] [--out reports]    what a reconcile would do with the strings not yet decided; writes a CSV, decides nothing
 //   dotnet run --project tools/Align -- shadow [--dataset pmc] [--method imported] [--context c] [--limit n | --sample n] [--out reports] [--all]
 //                                                                              re-judge old decisions from scratch and compare; writes a CSV, decides nothing
 //   dotnet run --project tools/Align -- audit [--dataset pmc] [--out reports]  check entities with ULAN ids against the local ULAN index; writes a CSV
@@ -395,6 +396,37 @@ switch (args[0])
         var progress = new Progress<string>(m => Console.Error.WriteLine($"  {m}"));
         var report = await new LinkedArtNet.Alignment.Import.DScribeArchiveCollector(store).CollectAsync(dataset, authorities, descriptions, collect, progress);
         Console.WriteLine($"archive, collect {collect}: {report.Authorities:N0} authority records ({report.NewStrings:N0} new strings), {report.Descriptions:N0} descriptions, {report.Related:N0} of them related to an authority ({report.UnknownCodes:N0} codes the authority file does not have); {report.Occurrences:N0} occurrences written" + (cleared > 0 ? $" ({cleared:N0} earlier ones replaced)" : "") + $"; gone since the last collect: {report.GoneAuthorities} authorities, {report.GoneDescriptions} descriptions");
+        return 0;
+    }
+
+    case "preview":
+    {
+        // what a reconcile would do with the strings no run has decided yet (a source just collected), written to a file and not to
+        // the store: outcome, rule, the candidate taken or first offered, its reason, and the evaluation's own note
+        await store.InitialiseAsync();
+        var only = Option("--context")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var outDir = Option("--out") ?? "reports";
+        Directory.CreateDirectory(outDir);
+        var reconciler = new Reconciler(store, scheme, await SourcesAsync(store, dataset), (await ManifestAsync(store, dataset)).ToOptions());
+        var csvPath = Path.Combine(outDir, $"preview-{dataset}-{DateTime.UtcNow:yyyyMMdd-HHmmss}.csv");
+        await using var csv = new StreamWriter(csvPath, false, new System.Text.UTF8Encoding(true));
+        await csv.WriteLineAsync("context,string_id,string,outcome,method,label,uri,sources,reason,note");
+        static string Q(string? x) => x is null ? "" : "\"" + x.Replace("\"", "\"\"") + "\"";
+        var tally = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var n = 0;
+        foreach (var s in (await store.UndecidedAsync(dataset, int.MaxValue)).Where(s => only is null || only.Contains(s.Context, StringComparer.OrdinalIgnoreCase)))
+        {
+            var e = await reconciler.EvaluateAsync(dataset, s);
+            var top = e.Accepted ?? e.Groups.FirstOrDefault();
+            var label = e.Outcome == Outcome.MatchedStore ? e.StoreMatch?.Label : top?.Best.Candidate.Label;
+            var key = $"{s.Context,-16} {e.Outcome,-13} {e.AcceptedMethod}";
+            tally[key] = tally.GetValueOrDefault(key) + 1;
+            await csv.WriteLineAsync(string.Join(",", s.Context, s.Id, Q(s.Raw), e.Outcome, e.AcceptedMethod, Q(label), Q(e.Outcome == Outcome.MatchedStore ? e.StoreMatch?.Id : top?.Best.Candidate.Uri), Q(top is null ? null : string.Join(" ", top.Sources)), Q(top?.Best.Reason), Q(e.Note)));
+            if (++n % 500 == 0) Console.Error.WriteLine($"  {n:N0} strings");
+        }
+        await csv.FlushAsync();
+        foreach (var (k, v) in tally) Console.WriteLine($"{k,-48} {v,6}");
+        Console.WriteLine($"{n:N0} undecided strings previewed; rows written to {Path.GetFullPath(csvPath)}");
         return 0;
     }
 

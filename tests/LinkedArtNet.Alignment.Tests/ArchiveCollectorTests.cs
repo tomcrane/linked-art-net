@@ -31,6 +31,12 @@ public class ArchiveCollectorTests(PostgresFixture pg)
         Assert.Equal(["http://vocab.getty.edu/ulan/500124477"], Reconciler.AssertedIdentifiers("ULAN: 500124477"));
         Assert.Empty(Reconciler.AssertedIdentifiers("VIA: 12345678"));   // a slip: nothing is guessed
         Assert.Empty(Reconciler.AssertedIdentifiers(null));
+        // a year or a decade between two sources' dates is the sources differing; more is another person
+        static Lifespan Life(string b, string e) => GettyVocabLoader.LifespanFromYears(b, e)!;
+        Assert.False(Reconciler.FarApart(Life("1760", "1803"), Life("1760", "1802")));
+        Assert.False(Reconciler.FarApart(Life("1730", "1787"), Life("1720", "1787")));
+        Assert.True(Reconciler.FarApart(Life("1753", "1812"), Life("1818", "1884")));
+        Assert.True(Reconciler.FarApart(Life("1622", "1670"), Life("1540", "1583")));
     }
 
     [PostgresFact]
@@ -55,6 +61,7 @@ public class ArchiveCollectorTests(PostgresFixture pg)
                 {Authority("DS/UK/2", $"Rooker{tag}; Michael (1743-1801)", "1743-1801", $"ULAN: {ulan}")}
                 {Authority("DS/UK/3", $"Guys{tag}; Constantin (1802-1892)", "1802-1892", $"VIAF: {viafOdd}")}
                 {Authority("DS/UK/4", $"Surry{tag}; Nigel W (1936-)", "1936-", $"VIAF: {viafNowhere}")}
+                {Authority("DS/UK/6", $"Haldin{tag}; Daphne Louise (1899&ndash;1973)", "1899&ndash;1973", "")}
                 {Authority("DS/UK/5", $"Oppe{tag} family", "", "", "Family")}
                 </DScribeDatabase>
                 """);
@@ -76,7 +83,8 @@ public class ArchiveCollectorTests(PostgresFixture pg)
                 GettyVocabLoader.LifespanFromYears("1602", "1692"), [AuthorityUris.Viaf + viafOdd], null, DateTimeOffset.UtcNow, "test"));
 
             var report = await new DScribeArchiveCollector(pg.Store).CollectAsync(ds, authorities, descriptions, "test");
-            Assert.Equal((5, 5, 2, 1, 1), (report.Authorities, report.NewStrings, report.Descriptions, report.Related, report.UnknownCodes));
+            Assert.Equal((6, 6, 2, 1, 1), (report.Authorities, report.NewStrings, report.Descriptions, report.Related, report.UnknownCodes));
+            Assert.Contains((DScribeArchiveCollector.NameContext, StringKey.Normalise($"Haldin{tag}; Daphne Louise (1899–1973)")), (await pg.Store.StringKeysAsync(ds)).Keys);   // a named character of HTML, which the export uses
             var keys = await pg.Store.StringKeysAsync(ds);
             long Id(string context, string raw) => keys[(context, StringKey.Normalise(raw))];
             var abbott = (await pg.Store.GetSourceStringAsync(Id(DScribeArchiveCollector.NameContext, $"Abbott{tag}; Lemuel Francis (1760-1803)")))!;

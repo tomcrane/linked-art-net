@@ -517,6 +517,18 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
     /// the card, where they conflict, where two numbers reach two things, or where the number reaches nothing the store has and no
     /// entity of the project carries it. Null when the string's records give no identifier, and the string is reconciled as any other.
     /// </summary>
+    /// <summary>The most years between two sources' dates for one person's birth, or death, that an asserted identifier lets pass: the assistant's figure.</summary>
+    public const int AssertedYearsApart = 10;
+
+    /// <summary>Whether two lifespans put a birth or a death more than <see cref="AssertedYearsApart"/> years apart, on a side both date to a year or a few.</summary>
+    public static bool FarApart(Lifespan? a, Lifespan? b)
+    {
+        if (a is null || b is null) return false;
+        static bool Far(DateTimeOffset? a1, DateTimeOffset? a2, DateTimeOffset? b1, DateTimeOffset? b2) =>
+            Lifespan.Tight(a1, a2) && Lifespan.Tight(b1, b2) && (a1!.Value.Year - b2!.Value.Year > AssertedYearsApart || b1!.Value.Year - a2!.Value.Year > AssertedYearsApart);
+        return Far(a.BeginEarliest, a.BeginLatest, b.BeginEarliest, b.BeginLatest) || Far(a.EndEarliest, a.EndLatest, b.EndEarliest, b.EndLatest);
+    }
+
     private async Task<Evaluation?> AssertedAsync(string dataset, SourceString s, StringReading reading, string field, bool includeStore, CancellationToken ct)
     {
         var uris = (await store.RecordFieldValuesAsync(s.Id, field, ct)).SelectMany(AssertedIdentifiers).Distinct(StringComparer.Ordinal).ToList();
@@ -535,12 +547,25 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             foreach (var record in linked.Where(r => r.Uri != uri)) candidates.Add(LocalIndexSource.ToCandidate(record, reading, "asserted") with { NameScore = 1.0 });
         }
         var said = $"; the identifier its own record gives ({string.Join(", ", uris.Select(u => u[(u.LastIndexOf('/') + 1)..]))})";
-        var scored = Score(reading, candidates.DistinctBy(c => c.Uri).ToList(), _options.MaxPersonLifetimeYears, null, _options.HomePlace).Select(m => m with { Reason = m.Reason + said }).ToList();
+        // the cataloguers chose the record knowing the person: a year or a decade between their dates and a source's is the sources
+        // differing, as they do ("Abbott; Lemuel Francis (ca.1760-1803)" against Wikidata's 1760-1802, "Astley; John (ca.1730-1787)"
+        // against 1720-1787), and is not at odds. A birth or a death more than ten years out is (the first preview, 2026-11-28: of 50
+        // conflicts 45 were such differences or dates the archive writes in words, and the rest real: "Boultbee; John (1753-1812)"
+        // given the number of Thomas Pownall Boultbee, 1818-1884)
+        var scored = Score(reading, candidates.DistinctBy(c => c.Uri).ToList(), _options.MaxPersonLifetimeYears, null, _options.HomePlace)
+            .Select(m => m.DatesConflict && !FarApart(reading.Lifespan, m.Candidate.Lifespan)
+                ? m with { Veto = false, DatesConflict = false, Reason = m.Reason.Replace("dates conflict", "dates differ a little", StringComparison.Ordinal) }
+                : m)
+            .Select(m => m with { Reason = m.Reason + said }).ToList();
         var groups = Groups(scored);
         var reached = groups.Where(g => g.Uris.Intersect(uris, StringComparer.Ordinal).Any()).ToList();
         if (reached.Count != 1) return new Evaluation(Outcome.Queued, reading, groups, Note: "the identifiers its record gives reach more than one thing");
         var group = reached[0];
-        if (group.Vetoed || group.Members.Any(m => m.Veto || m.DatesConflict)) return new Evaluation(Outcome.Queued, reading, groups, Note: "the identifier its record gives names a record at odds with the string");
+        if (group.Vetoed || group.Members.Any(m => m.Veto || m.DatesConflict))
+        {
+            var odd = group.Members.FirstOrDefault(m => m.Veto || m.DatesConflict);
+            return new Evaluation(Outcome.Queued, reading, groups, Note: "the identifier its record gives names a record at odds with the string" + (odd is null ? "" : $": {odd.Candidate.Source} {odd.Candidate.Label}: {odd.Reason}"));
+        }
         // nothing but the bare number, and no entity of the project carries it: nothing to decide it as yet
         if (!held && group.Members.All(m => uris.Contains(m.Candidate.Uri) && m.Candidate.Label == reading.Text && m.Candidate.Class is null))
             return new Evaluation(Outcome.Queued, reading, groups, Note: "the identifier its record gives is not in the local indexes");
@@ -1236,12 +1261,19 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         int? Year(ScoredCandidate m) => NamesakePerson.BirthInHeading(m.Candidate.Label) ?? StatedBirthYear(m.Candidate.Lifespan);
         bool Born(ScoredCandidate m) => !m.Veto && m.Candidate.Source != "store" && (m.Candidate.Class ?? reading.Classes[0]) == EntityClass.Person && Year(m) is not null;
         if (reading.String.Id <= 0 || !scored.Any(Born) || await store.RecordYearsAsync(reading.String.Id, ct) is not { } years) return scored;
-        var (first, last) = years;
+        var (first, last, latest) = years;
         // and in a field that names who made the item, a life that holds every record's date is what an undated name has to check a dated
         // heading by: "Fenwick, K. M." on a catalogue of 1960 is LoC's one "Fenwick, Kathleen M., 1901-1973" (see the exact-single rule).
         // The last year a life holds is the death its source states, or ninety-five years from the birth where it states none
         var makers = _options.Contexts.TryGetValue(reading.String.Context, out var rule) && rule.NamesMakers;
         static int? Died(Lifespan? life) => life is { EndEarliest: { } from, EndLatest: { } to } && (to - from).TotalDays <= 800 ? to.Year : null;
+        // a field that does not name makers names what the record is ABOUT (a subject heading, a name an archive file relates to):
+        // its person need only have been born by the latest year the records' dates reach, with no years of growing up to allow, and a
+        // file dated "1920-1990" is about a sculptor born in 1914 (the archive's first preview, 2026-11-28: "Chadwick; Lynn Russell
+        // (1914-2003)" ruled out as born too late for a record "of 1920")
+        if (!makers)
+            return scored.Select(m => Born(m) && Year(m) is { } born && born > latest
+                ? m with { Veto = true, Reason = m.Reason + $"; born {born}, after every record this string is in (the latest of {latest})" } : m).ToList();
         return scored.Select(m =>
         {
             if (!Born(m) || Year(m) is not { } b) return m;

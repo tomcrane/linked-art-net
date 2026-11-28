@@ -559,6 +559,50 @@ date and single-candidate rules, 6 the card's wording and buttons, 7 the design 
   queue is.
 
 
+- THE WIDER PICTURE, asked by the owner 2026-11-28 ("are we still on the old list of findings or are we at the end of
+  them? ... I just don't want to lose sight of the wider picture"; "at what point ... would it be better to start
+  over from a clean slate of data"; "collect the archive before item 7"). MY ANSWERS, given to him; his rulings to
+  be added here as he makes them.
+  WHERE WE ARE ON OPUS'S FINDINGS (its summary's 17 lines, 2026-11-25):
+      done: 1 Undo; 2 ticks; 3 and 14 the hyphen splitter and its wrong decisions; 6 the fetch unasked (and now the
+        citations from the bulk file); 10 the Checks index and the list's "after="; 11 the active dates and the
+        life-span estimate; 15 the minting class and the co-publishers; 16 the one clear candidate and the active
+        dates; 17 the namesake check.
+      partly: 9 labels (the dated heading; not natural order, vernacular place labels, old firm names); 12 (the
+        kind qualifier and the "names a record" signal mended; a clashing place not; the pairing left on evidence);
+        15's topics filed as places and the 372 "House (County)" (three moved; historic counties).
+      open: 4 auctioneers first; 5 ask-an-AI (design); 7 role variants in the jump; 8 the wrong alignments and the
+        duplicates met; 13 the jump after a decision and a card's log; 10's project home.
+  So about two thirds of the summary; item 6's list holds most of the rest. NOT DONE: a pass through the 750 lines of
+  the entries themselves marking each small note done or open; due before the next Opus round, so that the round is
+  briefed on what changed and what to try again.
+  SINCE THEN, NOT FROM OPUS'S LIST but from the owner's own cards and questions: one string for two people and the
+  by-record panel; the reprint sign and the edition field; the citations (the loader, the rule "cited", the sixth
+  check of some 500 wrong authors of the import); the archive.
+  THE ORDER NOW: (a) finish what is open today: see the sixth check in the browser, dry-run "cited" over the queue;
+  (b) item 6's remainder; (c) COLLECT THE ARCHIVE (the owner's ruling), and the photographic archive looked at; (d)
+  the LoC reload with every record's citations; (e) the pass over Opus's entries, then THE SECOND OPUS ROUND at the
+  desk; (f) item 7's design conversations.
+  A CLEAN SLATE, my view: not yet, and not by wiping. The trigger is when the inputs have changed more than the
+  rules: after the archive is collected and LoC is reloaded with citations, every rule of the last weeks will have
+  been measured only on a store shaped by the 2024 import. Then run BOTH as he says, each as a project of its own
+  beside `pmc` in the one store (the authorities are shared; a project's own data is about 2 GB): `pmc-2024`, the
+  import as baseline and then the rules; `pmc-fresh`, the sources seen for the first time. Compare string by
+  string (the shadow's machinery), and choose which goes forward on what the comparison shows; today's sixth check
+  says the import carries errors a fresh run would not make, and the import carries nine months of his decisions
+  that a fresh run must not lose. NEEDED FIRST, and not built: (1) the hand decisions (773 by a person, the
+  by-record ones, the joined hyphens, the notes) exported and replayed onto another project, since nothing decided
+  by hand is to be asked twice; (2) the published identifiers kept (PMC's URIs are in LUX): a fresh project mints
+  new ones unless it is told the old ones by string; (3) one command that builds a project from its sources end to
+  end, which is doc 10's pipeline runner (step 4), still open.
+  VIAF IN THE LOCAL STORE, my view: not as a fourth name index. Its dumps stopped in August 2024, a cluster is mostly
+  the same names LoC and others already give, and it is large. What is wanted of it is its LINKS: which LoC, ULAN,
+  Wikidata, ISNI and national-library records one cluster joins. A table of those links (cluster, source, id), from
+  the last dump, would let a VIAF number on an archive authority or an imported entity resolve to records the store
+  has, and would say when two of the store's records are one person. Count first how many VIAF identifiers the
+  store cannot already resolve through LoC's and Wikidata's own links (the count was running at the time of writing).
+
+
 **Held for Fable** (append below; newest last):
 
 - 2026-11-25, carried over from Fable's own list of the night before, as the first things to take up: the

@@ -827,6 +827,15 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   indexes, with a reason on every candidate; a model adds what no index holds (that a Lindsay Smith who writes on
   Victorian photography is the one at Sussex) and cannot show its evidence the same way, so in the UI its
   suggestion is a lead to check against the records and the indexes, never a decision.
+  AND, the same evening: "yes I would very much like to make a playground for authorities. The mechanical one can run
+  very cheaply on the existing low-powered host at linkedart.net, but the 'knowing' one ... would need more
+  horsepower to run." SO THE PLAYGROUND FOR AUTHORITIES IS WANTED (item 7, to design with him). Hosting as it bears on
+  the design: the mechanical reading is live for anyone on the present host, as the dates parser is; the knowing
+  reading is an interpreter the page calls only where one is configured (the pattern the dates trainer has: the
+  public service deterministic, the model behind a setting), which leaves open where it runs (a served model on a
+  machine with a GPU, his laptop for a demonstration, or a hosted model under a budget) without the page changing.
+  For a visitor with no model behind the page: readings made beforehand for a set of examples, shown beside the
+  mechanical one and marked as such.
 
 
 **Held for Fable** (append below; newest last):

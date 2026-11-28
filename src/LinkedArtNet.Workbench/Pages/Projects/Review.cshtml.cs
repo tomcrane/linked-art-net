@@ -234,6 +234,9 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
         return EarlierCopies.TryGetValue(x.Source + "|" + x.RecordId, out var year) ? $"the catalogue has a record of this title from {year}" : null;
     }
 
+    /// <summary>What has been logged for the cataloguers from this string and is still open or sent (the desk run of 2026-11-25: a card logged, skipped and met again said nothing of the log or its suggested reading, and the research was done twice).</summary>
+    public IReadOnlyList<Finding> Logged { get; private set; } = [];
+
     /// <summary>The decisions single records of this string have, by "system|record".</summary>
     public Dictionary<string, RecordDecision> RecordDecisions { get; } = new(StringComparer.Ordinal);
     /// <summary>Queued strings that may be this one written another way: under its name, or a candidate on its card. Ticked, they are decided with it in one act (seen as a user, 2026-11-23: five London street addresses, one card after another).</summary>
@@ -283,6 +286,7 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
         if (Item is not null)
         {
             foreach (var d in await Services.Store.RecordDecisionsForStringAsync(Item.String.Id, HttpContext.RequestAborted)) RecordDecisions[d.System + "|" + d.RecordId] = d;
+            Logged = await Services.Store.FindingsForStringAsync(Item.String.Id, HttpContext.RequestAborted);
             if (Item.Decision.Method is DecisionMethod.Queued or DecisionMethod.Minted) EarlierCopies = await Services.Store.EarlierCopiesAsync(Item.String.Id, HttpContext.RequestAborted);
             if (HeadingResplit.PartContexts(Project.Reconciler.Options).Contains(Item.String.Context)) HyphenJoins = await new HeadingResplit(Services.Store).ProposedJoinsAsync(Item.String, HttpContext.RequestAborted);
             if (Item.Decision.Method == DecisionMethod.Queued)

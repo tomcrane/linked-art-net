@@ -389,3 +389,9 @@ create table if not exists cited_elsewhere (
 );
 
 insert into schema_version (version) values (17) on conflict do nothing;
+
+-- Version 18 (2026-11-28): the decisions a person made, newest first, for the project's home page: without it the page read every
+-- decision to find the last thirty (1.4 seconds of its 3).
+create index if not exists decisions_by_reviewer on decisions (decided_at desc, id desc) where reviewer is not null;
+
+insert into schema_version (version) values (18) on conflict do nothing;

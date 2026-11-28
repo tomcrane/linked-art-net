@@ -1902,6 +1902,21 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         r.IsDBNull(9) ? null : r.GetInt64(9), Str(r, 10), r.GetFieldValue<DateTimeOffset>(11), r.GetString(12), Str(r, 13), r.IsDBNull(14) ? null : r.GetFieldValue<DateTimeOffset>(14), Str(r, 15),
         withRecord ? Str(r, 16) : null, withRecord ? Str(r, 17) : null);
 
+    public async Task<IReadOnlyList<Finding>> FindingsForStringAsync(long stringId, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            $"""
+            select distinct on (f.kind, coalesce(f.suggestion, ''), f.status) {FindingColumns}
+            from findings f where f.string_id = @id and f.status in ('open', 'sent')
+            order by f.kind, coalesce(f.suggestion, ''), f.status, f.raised_at desc
+            """);
+        Add(cmd, "id", stringId);
+        var list = new List<Finding>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) list.Add(ReadFinding(r, false));
+        return list;
+    }
+
     public async Task<IReadOnlyList<Finding>> FindingsAsync(string dataset, string? status = null, int limit = 500, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand(

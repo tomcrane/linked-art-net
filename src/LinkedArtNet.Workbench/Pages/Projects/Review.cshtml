@@ -444,6 +444,18 @@ else
     var recordTitles = recs.Groups.SelectMany(g => g.First).Select(x => x.Title).OfType<string>().Select(t => t.Split(':')[0].Trim()).Where(t => t.Length >= 12).Distinct().ToList();
     // LoC's and ULAN's records among the candidates that have not been pulled: a pull brings what each heading was made from
     var unpulled = ev.Groups.Where(g => g.Members.Any(m => m.Veto != true)).SelectMany(g => g.Members).Where(m => !m.IsStore && m.Source is "loc" or "ulan" && item.Records.TryGetValue(m.Uri, out var ur) && LinkedArtNet.Alignment.Authorities.SourcePull.Read(ur) is null).Select(m => m.Uri).Distinct().Take(12).ToList();
+    @if (Model.Logged.Count > 0)
+    {
+        <div class="notice small">
+            <strong>Logged for the cataloguers from this string:</strong>
+            @foreach (var f in Model.Logged)
+            {
+                <div>@f.Kind@(string.IsNullOrWhiteSpace(f.Suggestion) ? "" : $": should read \"{f.Suggestion}\"")@(string.IsNullOrWhiteSpace(f.Why) ? "" : $" ({f.Why})") <span class="muted">· @(f.RaisedBy ?? "a reviewer"), @f.RaisedAt.ToString("yyyy-MM-dd")@(f.Status == Finding.Sent ? ", sent" : "")</span>
+                    @if (!string.IsNullOrWhiteSpace(f.Suggestion)) { <a data-keep-place href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id, q = f.Suggestion })">search for "@f.Suggestion"</a> }</div>
+            }
+            <span class="muted">The log does not decide the string: it still waits here, to be decided as what it should have said.</span>
+        </div>
+    }
     <h2>@(chosenGroup is not null ? "What it was decided as" : "Candidates")</h2>
     @if (chosenGroup is null && item.Decision.Method == DecisionMethod.Queued && item.LookedAgain is null)
     {
@@ -453,13 +465,30 @@ else
         var topScore = liveGroups.Count == 0 ? 0 : liveGroups.Max(g => g.Score);
         var level = liveGroups.Count(g => g.Score >= topScore - 0.001);
         var acceptAt = Model.Project.Manifest.AcceptScore;
+        // one source carries a string only where the string's own date or place bears the record out; said by what this string has
+        // (the desk run of 2026-11-25: "Gillespie, Michael, 1929-" was told it carried no date, and "Stafford House (London)" no place)
+        Func<LinkedArtNet.Alignment.Reconciliation.EvidenceGroup, string> oneSource = g =>
+        {
+            var said = string.Join("; ", g.Members.Where(m => m.Veto != true && m.SetAside != true).Select(m => m.Reason ?? ""));
+            var rule = "A rule accepts on one source only where the string's own date or place bears the record out";
+            if (!string.IsNullOrWhiteSpace(reading?.Lifespan))
+                return said.Contains("dates near", StringComparison.Ordinal) ? $"{rule}. The string's dates ({reading.Lifespan}) are a year or two from the record's, which is no conflict and no agreement, so a person confirms it."
+                    : said.Contains("dates not comparable", StringComparison.Ordinal) ? $"{rule}. The string has dates ({reading.Lifespan}) and so has the record, but of different kinds (a life against working years, or one side each), so neither bears the other out and a person confirms it."
+                    : said.Contains("dates agree", StringComparison.Ordinal) ? $"The dates agree; it waits for another reason, which its row gives."
+                    : $"{rule}. The string has dates ({reading.Lifespan}) and the record gives none to compare them with, so a person confirms it.";
+            if (!string.IsNullOrWhiteSpace(reading?.Qualifier))
+                return said.Contains("qualifier places it", StringComparison.Ordinal) ? "The string's place bears it out; it waits for another reason, which its row gives."
+                    : said.Contains("qualifier not placed", StringComparison.Ordinal) ? $"{rule}. The string says where it is ({reading.Qualifier}) and the record says somewhere the two cannot be told to agree on, so a person confirms it."
+                    : $"{rule}. The string says where it is ({reading.Qualifier}) and the record does not say where it is, so a person confirms it.";
+            return $"{rule}; this string carries neither, so a person confirms it.";
+        };
         var why = ev.Groups.Count == 0 ? "the indexes and the project's entities offered nothing for it."
             : liveGroups.Count == 0 ? "every candidate found was ruled out, each for the reason it gives."
             : level >= 2 ? $"{level} candidates are level at {topScore:0.00}, and nothing in the string tells them apart" + (saidOnce.Count > 0 ? ": " + string.Join("; ", saidOnce) + "." : ". The records above may.")
             : topScore < acceptAt ? $"its best candidate scores {topScore:0.00}, under the {acceptAt:0.00} at which a rule may accept."
             : liveGroups.First(g => g.Score >= topScore - 0.001).Sources.Count == 0 && liveGroups.First(g => g.Score >= topScore - 0.001).Members.Any(m => Model.CandidateEntity.ContainsKey(m.Uri)) ? $"its top candidate at {topScore:0.00} was another string's placeholder when this card was written; that string has since been decided, and the entity it went to is offered below."
             : liveGroups.First(g => g.Score >= topScore - 0.001).Sources.Count == 0 ? $"its top candidate at {topScore:0.00} is another string's placeholder in this project, which carries no identifier: a person says whether the two strings are one thing, or which of the records below both are."
-            : liveGroups.First(g => g.Score >= topScore - 0.001).Sources.Count < 2 ? $"its one candidate at {topScore:0.00} comes from a single source ({string.Join(", ", liveGroups.First(g => g.Score >= topScore - 0.001).Sources)}). A rule accepts on one source only where the string carries something to check it by, a date or a place; this one does not, so a person confirms it."
+            : liveGroups.First(g => g.Score >= topScore - 0.001).Sources.Count < 2 ? $"its one candidate at {topScore:0.00} comes from a single source ({string.Join(", ", liveGroups.First(g => g.Score >= topScore - 0.001).Sources)}). " + oneSource(liveGroups.First(g => g.Score >= topScore - 0.001))
             : "the rules did not accept its best candidate" + (saidOnce.Count > 0 ? ": " + string.Join("; ", saidOnce) + "." : ".");
         <p class="small"><strong>Why it waits for a person:</strong> @why</p>
     }
@@ -521,6 +550,9 @@ else
             .Select(kv => (Was: ev.Groups.SelectMany(g => g.Members).FirstOrDefault(m => m.Uri == kv.Key)?.Label ?? kv.Key, Now: kv.Value.Entity))
             .DistinctBy(o => (o.Was, o.Now.Id)).ToList(); // two placeholders of one label say it once
         var seenEntities = new HashSet<string>(StringComparer.Ordinal);
+        // the project's entities a "Same as" button has already been drawn for: an entity that holds two of the card's records, each a
+        // group of its own, is offered once (the desk run of 2026-11-25: "Same as Lorrain, Claude" on the ULAN row and on the LoC row)
+        var sameAsDrawn = new HashSet<string>(StringComparer.Ordinal);
     @if (overtaken.Count > 0 && item.LookedAgain is null)
     {
         <p class="flash small">The store has changed since this evidence was written: @string.Join("; ", overtaken.Select(o => $"\"{o.Was}\" has merged into {o.Now.Label ?? o.Now.Id}")). The rows below say which.
@@ -778,7 +810,7 @@ else
                         @* a group of one record: the row's actions are the group's *@
                         @if (!m.IsStore && !(chosenGroup is not null && ReferenceEquals(group, chosenGroup)))
                         {
-                            @if (isSettled) { <span class="small muted">settled by the button at the head of this card</span> } else { <form method="post" asp-page-handler="Accept" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline">
+                            @if (isSettled) { <span class="small muted">settled by the button at the head of this card</span> } else if (heldNow is { } drawn && !sameAsDrawn.Add(drawn.Id)) { <span class="small muted">a record of @NamedById(drawn.Id, drawn.Label) too: the button on its row above decides it</span> } else { <form method="post" asp-page-handler="Accept" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline">
                                 <input type="hidden" name="id" value="@item.String.Id" /><input type="hidden" name="target" value="@m.Uri" />
                                 @* a record the project already holds: accepting it is saying the string is that entity, and the button says so *@
                                 <button type="submit" title="@(heldNow is null ? "The string is this record: an entity is made for it, or found if the project has one" : "This record belongs to the project's entity already: the string is decided onto that entity")">@(heldNow is { } hb ? $"Same as {NamedById(hb.Id, hb.Label)}" : "Accept")</button>

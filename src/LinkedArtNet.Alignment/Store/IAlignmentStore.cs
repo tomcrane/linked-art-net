@@ -199,6 +199,8 @@ public interface IAlignmentStore
     Task<int> RemoveOpenFindingsForStringAsync(long stringId, string kind, CancellationToken ct = default);
     /// <summary>The dataset's findings, one record's together, the newest record first; of one status when given.</summary>
     Task<IReadOnlyList<Finding>> FindingsAsync(string dataset, string? status = null, int limit = 500, CancellationToken ct = default);
+    /// <summary>What has been logged for the cataloguers from one string, still open or sent: one row a kind and suggestion, however many records it was raised on.</summary>
+    Task<IReadOnlyList<Finding>> FindingsForStringAsync(long stringId, CancellationToken ct = default);
     /// <summary>How many findings the dataset has, by status.</summary>
     Task<IReadOnlyDictionary<string, int>> FindingCountsAsync(string dataset, CancellationToken ct = default);
     /// <summary>Sets a finding's status, by whom and when, with a note when given. False when the dataset has no such finding.</summary>

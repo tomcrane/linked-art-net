@@ -865,6 +865,15 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   - WHAT ALREADY POINTS THIS WAY: the dates service is a separate small app with an HTTP API the site calls; the
     interpreter is behind a setting and the page works without it; the alignment library has no dependence on the
     web app. So the seam exists in the code; what is missing is the surface.
+  - TWO MORE FROM HIM, the same evening ("we can discuss all this in depth later"): "the front end wouldn't have a
+    database of its own"; and "the 'server' could be a machine under my desk, with the API served via tailscale,
+    initially, and for experimentation." So: nothing kept in the front end but files that ship with it (the examples,
+    readings made beforehand, as the corpus is today), every decision and every piece of state in the back end, and
+    so nothing to reconcile between two stores when the back end comes back; and the first back end a machine of his
+    own reached over a private network, which settles nothing about a later host and needs no public address.
+    Two things the note above must be squared with: the sign-in (where a signed-in reviewer is remembered if the
+    front end keeps no state: a cookie it can check without a store, or the back end's own sign-in), and the dates
+    trainer's queue and submissions, which the public site keeps in files today.
 
 
 **Held for Fable** (append below; newest last):

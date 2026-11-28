@@ -527,6 +527,38 @@ date and single-candidate rules, 6 the card's wording and buttons, 7 the design 
   LoC's own duplicates (Reeves): for the by-record panel, which should say which record each cites.
 
 
+- THE ARCHIVE'S AUTHORITY FILE AS EVIDENCE (the owner, 2026-11-28: "in a real world reconcile, I assume you'd want to
+  load all data sources first. Some of the people and groups identified in the archive are in the library records ...
+  the presence of the same person in the archives and in the library records is perhaps another sort of evidence";
+  and "not sure where the archive stuff came in the plan"). WHERE IT STANDS: the archive and the photographic archive
+  are in the design (doc 10: one PMC instance of three sources; plan section 7 "Store": one dataset `pmc`, the
+  source said in the context, `archive.creator`) and in the old pipeline (pmc-2 `Archive/Authorities.cs`,
+  `Processor.cs`), and NOT in any step with a date: nothing of the archive is collected, and the agreed order of
+  seven items does not hold it. LOOKED AT THE SAME DAY (`C:\\pmc\\2024-03-18\\2024-03-11_archive`, read-only):
+  - `archive-authorities.xml`: 2,121 DScribe authority records (2,103 persons, 18 families), each a structured name
+    ("Abbott; Lemuel Francis (ca.1760-1803)"), surname, dates, epithet, nationality, activity ("British painter"),
+    and a free-text field holding the cataloguers' identifiers: VIAF on 951, ULAN on only 15 (he remembered ULAN; it
+    is mostly VIAF). `archive-descriptions.xml`: 9,422 descriptions that name creators by the authority's code.
+  - The old pipeline made each authority an actor with those identifiers and joined it to the library's entities
+    where they shared an equivalent (`FindByEquivalence`), with a hand table of creator names that would not match.
+  - COUNTED (reports/arch1.py, arch1.sql; the name as "surname, forenames" against the library's strings with dates
+    and roles stripped, a rough key): 621 of the 2,081 archive names are also in the library, on 1,576 strings:
+    subject headings 573 names (whole) and 245 (main heading), personal authors 171; and among them still WAITING: 35
+    + 8 subject strings and 25 personal-author strings (16 names). So the overlap is large and mostly already
+    decided: its first use is as a CHECK of what stands, its second as evidence for the 68 that wait.
+  MY VIEW, for the design with him: (1) all of a project's sources are collected before a full reconcile: the archive
+  authorities as strings of a context of their own with their fields as the record, the descriptions as their
+  records; (2) an identifier a cataloguer wrote on an authority record is not a candidate to score but a decision of
+  theirs, imported as such (and the VIAF ids reach LoC, ULAN and Wikidata through the links already in the store);
+  (3) the same name with agreeing dates in the archive and the library is the project's own entity, which the store
+  stage already prefers; (4) a prior of the collection, like the home place: a person whose papers the institution
+  holds, or whom it has its own authority record for, is likelier meant by a bare name in its library than a namesake
+  is, shown on the card and counted before it is let decide; (5) a seventh check falls out: a library string decided
+  onto another record than the archive's own authority of that name and dates. NOT BUILT. To place in the order with
+  the owner: I would put the collect of the archive before item 7's design conversations, since it changes what the
+  queue is.
+
+
 **Held for Fable** (append below; newest last):
 
 - 2026-11-25, carried over from Fable's own list of the night before, as the first things to take up: the

@@ -768,6 +768,22 @@ date and single-candidate rules, 6 the card's wording and buttons, 7 the design 
   card for an archive name seen in the browser; the photographic archive.
 
 
+- THE STRETCH STARTED, 2026-11-28 about 18:40, on the owner's word ("drive is plugged in, start the LoC reload now"),
+  the workbench stopped. One script, reports/stretch.sh (reports/ is not in git: the steps are these), its progress in
+  reports/stretch/progress.txt and each step's output beside it:
+      1. `load-loc "D:\datadumps
+ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and more)
+      2. `undo-run --run run-20261127-150511-bdamw3`, then `reconcile`
+      3. `collect-records` (the library) and `collect-archive`
+      4. `find-cited --context persauthorfull`
+  IF A SESSION FINDS THIS UNFINISHED: read progress.txt; a step that failed says FAILED and the script stopped (the
+  load and the reconcile) or went on (the collects, find-cited). The store after a finished load and an unfinished
+  reconcile is whole: run step 2 on. AFTER IT: the method diff of the new run against bdamw3 (section 0, command 4),
+  read by kind (asserted, cited, the archive's fields, the subject headings the born-too-late change moves); the
+  19 archive names at odds logged at the desk for the cataloguers; the workbench started; then the pass over Opus's
+  entries and the second Opus round.
+
+
 **Held for Fable** (append below; newest last):
 
 - 2026-11-25, carried over from Fable's own list of the night before, as the first things to take up: the

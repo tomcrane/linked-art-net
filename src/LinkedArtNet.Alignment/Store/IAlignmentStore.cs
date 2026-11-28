@@ -216,6 +216,12 @@ public interface IAlignmentStore
     /// <summary>The fifth check: persons with an identifier whose source says they were born after, or fewer than <see cref="NamesakePerson.YearsBefore"/> years before, the earliest record their strings stand in. An entity with a note beginning <paramref name="rightPrefix"/> has been said to be right and is left out.</summary>
     /// <param name="only">One entity asked of alone, for the mend of its row: the whole list takes seconds.</param>
     Task<IReadOnlyList<NamesakePerson>> NamesakePeopleAsync(string dataset, string rightPrefix, CancellationToken ct = default, string? only = null);
+    /// <summary>The sixth check's list is made again: the rows not dismissed are replaced by these; a dismissed row stays as it is.</summary>
+    Task<int> ReplaceCitedElsewhereAsync(string dataset, IReadOnlyList<CitedElsewhereRow> rows, CancellationToken ct = default);
+    /// <summary>The sixth check's rows that still hold: not dismissed, the string still decided on that entity, and the entity still without the record that cites.</summary>
+    Task<IReadOnlyList<CitedElsewhereRow>> CitedElsewhereAsync(string dataset, CancellationToken ct = default);
+    /// <summary>A reviewer says the string is right where it is: its rows leave the list and are not brought back.</summary>
+    Task<int> DismissCitedElsewhereAsync(string dataset, long stringId, string reviewer, CancellationToken ct = default);
     Task<IReadOnlyList<NotNameEntity>> NotNameEntitiesAsync(string dataset, string pattern, CancellationToken ct = default);
 
     /// <summary>The dataset's records whose title contains the text given, or whose identifier is it, with the strings in each.</summary>

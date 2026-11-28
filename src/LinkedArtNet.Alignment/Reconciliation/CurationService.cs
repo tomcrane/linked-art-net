@@ -364,6 +364,9 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
     /// <summary>The check "people aligned to a namesake": persons an identifier of whose was born after, or too soon before, the first record that names them.</summary>
     public Task<IReadOnlyList<NamesakePerson>> NamesakePeopleAsync(string dataset, CancellationToken ct = default) => store.NamesakePeopleAsync(dataset, NotANamesake, ct);
 
+    /// <summary>The sixth check's list as it was last made (<see cref="CitedElsewhereFinder"/>), less what has been mended or dismissed since.</summary>
+    public Task<IReadOnlyList<CitedElsewhereRow>> CitedElsewhereAsync(string dataset, CancellationToken ct = default) => store.CitedElsewhereAsync(dataset, ct);
+
     /// <summary>
     /// The mend of a row: the identifiers not kept are removed. Where none is left the entity was another person's altogether, and its
     /// strings a rule or the import put there are decided again from the authorities alone (a person's own decision is left, with the

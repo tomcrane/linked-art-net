@@ -351,6 +351,7 @@ else
                         <tr>
                             <td style="width:4.5rem; vertical-align:top"><strong>@(r.Year?.ToString() ?? r.Date ?? "no date")</strong></td>
                             <td style="vertical-align:top">@(r.Title ?? "(no title)")
+                                @if (r.Title is not null && Model.ShareChoices.Where(c => c.Cites is not null && c.Cites.Contains(r.Title)).ToList() is { Count: > 0 } citers) { <br /><strong>its own source cites this record: @string.Join(" · ", citers.Select(c => c.Label))</strong> }
                                 @if (r.Reprint is not null) { <br /><span class="hint">a reprint or a later edition, perhaps: @r.Reprint</span> }
                                 @if (r.Own is null && known) { <br /><span class="muted">@(fits.Count == 0 ? "none of the dated candidates was alive and of age then" : "alive and of age then: " + string.Join(" · ", fits.Select(c => c.Label)))</span> }
                             </td>

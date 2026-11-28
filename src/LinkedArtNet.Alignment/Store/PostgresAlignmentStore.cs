@@ -76,7 +76,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
     /// <summary>Drops every table of the store. For disposable test databases only.</summary>
     internal async Task DropAllAsync(CancellationToken ct = default)
     {
-        await using var cmd = _db.CreateCommand("drop table if exists decisions, hyphenated_names, entity_equivalents, overrides, source_strings, authority_records, authority_sources, runs, entities, schema_version, getty_staging, triple_staging, memberships, notes, projects, users cascade; do $$ declare t text; begin for t in select tablename from pg_tables where schemaname = current_schema() and tablename like 'triple_staging_%' loop execute 'drop table if exists ' || quote_ident(t); end loop; end $$");
+        await using var cmd = _db.CreateCommand("drop table if exists cited_elsewhere, decisions, hyphenated_names, entity_equivalents, overrides, source_strings, authority_records, authority_sources, runs, entities, schema_version, getty_staging, triple_staging, memberships, notes, projects, users cascade; do $$ declare t text; begin for t in select tablename from pg_tables where schemaname = current_schema() and tablename like 'triple_staging_%' loop execute 'drop table if exists ' || quote_ident(t); end loop; end $$");
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
@@ -1518,6 +1518,62 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
             written += await cmd.ExecuteNonQueryAsync(ct);
         }
         return written;
+    }
+
+    public async Task<int> ReplaceCitedElsewhereAsync(string dataset, IReadOnlyList<CitedElsewhereRow> rows, CancellationToken ct = default)
+    {
+        await using var conn = await _db.OpenConnectionAsync(ct);
+        await using var tx = await conn.BeginTransactionAsync(ct);
+        await using (var clear = new NpgsqlCommand("delete from cited_elsewhere where dataset = @dataset and dismissed_at is null", conn, tx))
+        {
+            clear.Parameters.AddWithValue("dataset", dataset);
+            await clear.ExecuteNonQueryAsync(ct);
+        }
+        var written = 0;
+        await using var cmd = new NpgsqlCommand(
+            """
+            insert into cited_elsewhere (dataset, string_id, cited_uri, entity_id, cited_label, title, citation)
+            values (@dataset, @string, @uri, @entity, @label, @title, @citation) on conflict do nothing
+            """, conn, tx);
+        cmd.Parameters.AddWithValue("dataset", dataset);
+        var str = cmd.Parameters.Add("string", NpgsqlDbType.Bigint); var uri = cmd.Parameters.Add("uri", NpgsqlDbType.Text); var entity = cmd.Parameters.Add("entity", NpgsqlDbType.Text);
+        var label = cmd.Parameters.Add("label", NpgsqlDbType.Text); var title = cmd.Parameters.Add("title", NpgsqlDbType.Text); var citation = cmd.Parameters.Add("citation", NpgsqlDbType.Text);
+        foreach (var row in rows)
+        {
+            str.Value = row.StringId; uri.Value = row.CitedUri; entity.Value = row.EntityId; label.Value = (object?)row.CitedLabel ?? DBNull.Value; title.Value = row.Title; citation.Value = row.Citation;
+            written += await cmd.ExecuteNonQueryAsync(ct);
+        }
+        await tx.CommitAsync(ct);
+        return written;
+    }
+
+    public async Task<IReadOnlyList<CitedElsewhereRow>> CitedElsewhereAsync(string dataset, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            """
+            select c.string_id, s.raw, s.context, c.entity_id, e.label, c.cited_uri, c.cited_label, c.title, c.citation,
+                   (select count(*)::int from occurrences o where o.string_id = s.id)
+            from cited_elsewhere c
+            join source_strings s on s.id = c.string_id
+            join decisions d on d.source_string_id = s.id and d.valid and d.entity_id = c.entity_id
+            left join entities e on e.id = c.entity_id
+            where c.dataset = @dataset and c.dismissed_at is null
+              and not exists (select 1 from entity_equivalents q where q.entity_id = c.entity_id and q.uri = c.cited_uri)
+            order by s.raw, c.cited_label
+            """);
+        Add(cmd, "dataset", dataset);
+        var list = new List<CitedElsewhereRow>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct))
+            list.Add(new CitedElsewhereRow(r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetString(3), Str(r, 4), r.GetString(5), Str(r, 6), r.GetString(7), r.GetString(8), r.GetInt32(9)));
+        return list;
+    }
+
+    public async Task<int> DismissCitedElsewhereAsync(string dataset, long stringId, string reviewer, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand("update cited_elsewhere set dismissed_at = now(), dismissed_by = @reviewer where dataset = @dataset and string_id = @id and dismissed_at is null");
+        Add(cmd, "dataset", dataset); Add(cmd, "id", stringId); Add(cmd, "reviewer", reviewer);
+        return await cmd.ExecuteNonQueryAsync(ct);
     }
 
     public async Task<IReadOnlyDictionary<string, int>> EarlierCopiesAsync(long stringId, CancellationToken ct = default)

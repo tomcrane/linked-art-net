@@ -23,6 +23,8 @@ public sealed class ChecksModel(ProjectServices services, ProjectAccess access) 
     [BindProperty(SupportsGet = true)] public string? Mend { get; set; }
     /// <summary>Which check's list to show: null for the first, the places; "duplicates" for the entities that may be one thing (the second check, 2026-11-20).</summary>
     [BindProperty(SupportsGet = true)] public string? Check { get; set; }
+    /// <summary>The sixth check: strings on an entity none of whose records cites their books, where another record of the name does.</summary>
+    public IReadOnlyList<CitedElsewhereRow> Cited { get; private set; } = [];
     /// <summary>When the list of checks' counts were made, where they come from the kept lists.</summary>
     public DateTimeOffset? CountedAt { get; private set; }
     public IReadOnlyList<PossibleDuplicate> Duplicates { get; private set; } = [];
@@ -115,12 +117,14 @@ public sealed class ChecksModel(ProjectServices services, ProjectAccess access) 
         {
             var kept = await CheckLists.ListsAsync(Project, HttpContext.RequestAborted);
             (Duplicates, Away, NotNames, Namesakes, Thin, CountedAt) = (kept.Duplicates, kept.Away, kept.NotNames, kept.Namesakes, kept.Thin, kept.At);
+            Cited = kept.Cited;
             return;
         }
         if (Check is null or "duplicates") Duplicates = await Project.Curation.PossibleDuplicatesAsync(Dataset, HttpContext.RequestAborted);
         if (Check is null or "places") Away = await Project.Curation.PlacesAlignedAwayAsync(Dataset, HomePlace, HttpContext.RequestAborted);
         if (Check is null or "notnames") NotNames = await Project.Curation.NotNameEntitiesAsync(Dataset, HttpContext.RequestAborted);
         if (Check is null or "namesakes") Namesakes = await Project.Curation.NamesakePeopleAsync(Dataset, HttpContext.RequestAborted);
+        if (Check is "cited") Cited = await Services.Store.CitedElsewhereAsync(Dataset, HttpContext.RequestAborted);
         if (Check is null or "thin") Thin = await Project.Curation.ThinPlacesAsync(Dataset, HomePlace, HttpContext.RequestAborted);
     }
 
@@ -198,6 +202,37 @@ public sealed class ChecksModel(ProjectServices services, ProjectAccess access) 
             return Flash($"\"{entity.Label}\" noted as rightly aligned; it is off the list.", new { dataset = Dataset, check = "namesakes" }, entity);
         }
         catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { return Flash(e.Message, new { dataset = Dataset, check = "namesakes" }); }
+    }
+
+    /// <summary>
+    /// The sixth check's mend: each string ticked is decided as the record whose source cites its book, as "Accept" on its card would
+    /// decide it, by this reviewer. The entity it leaves keeps its identifiers and its other strings.
+    /// </summary>
+    public async Task<IActionResult> OnPostMoveCitedAsync(string[]? move)
+    {
+        var moved = new List<string>(); var refused = new List<string>();
+        foreach (var pair in (move ?? []).Where(m => !string.IsNullOrWhiteSpace(m)).Distinct(StringComparer.Ordinal))
+        {
+            var cut = pair.IndexOf('|');
+            if (cut <= 0 || !long.TryParse(pair[..cut], out var stringId)) continue;
+            try
+            {
+                var entity = await Project.Desk.AcceptAsync(Dataset, stringId, pair[(cut + 1)..], Reviewer, "At the checks: the source of this record cites a record of the string.");
+                moved.Add(entity.Label ?? entity.Id);
+            }
+            catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { refused.Add(e.Message); }
+        }
+        CheckLists.Forget(Dataset);
+        if (moved.Count == 0 && refused.Count == 0) return Flash("Tick the strings to move first.", new { dataset = Dataset, check = "cited" });
+        return Flash($"{moved.Count} string{(moved.Count == 1 ? "" : "s")} decided as the record that cites {(moved.Count == 1 ? "its" : "their")} book: {string.Join("; ", moved.Take(12))}{(moved.Count > 12 ? $" and {moved.Count - 12} more" : "")}.{(refused.Count > 0 ? " Not moved: " + string.Join("; ", refused.Take(5)) + "." : "")} Each one's card can undo it.", new { dataset = Dataset, check = "cited" });
+    }
+
+    /// <summary>The sixth check: the string is right where it is; its rows leave the list and are not brought back.</summary>
+    public async Task<IActionResult> OnPostCitedStaysAsync(long id)
+    {
+        await Services.Store.DismissCitedElsewhereAsync(Dataset, id, Reviewer, HttpContext.RequestAborted);
+        CheckLists.Forget(Dataset);
+        return Flash("Left where it is; the row is off the list.", new { dataset = Dataset, check = "cited" });
     }
 
     public async Task<IActionResult> OnPostNotANameAsync(string id, string reason)

@@ -17,6 +17,7 @@
 //                                                                              decide undecided strings from overrides, the store and the local indexes;
 //                                                                              --verbose prints a line per string, --candidates the top candidates too
 //   dotnet run --project tools/Align -- load-loc-citations <names.madsrdf.nt.gz> [--dataset pmc]   the "found in" citations of the dataset's LoC candidates, from the bulk file
+//   dotnet run --project tools/Align -- find-cited [--context persauthorfull]      the sixth check's list made again (after a load of citations, or a reconcile)
 //   dotnet run --project tools/Align -- citations-report [--context persauthorfull,corpauthor] [--out reports]   measure: candidates whose LoC citations cite a record of the string, against what was decided
 //   dotnet run --project tools/Align -- shadow [--dataset pmc] [--method imported] [--context c] [--limit n | --sample n] [--out reports] [--all]
 //                                                                              re-judge old decisions from scratch and compare; writes a CSV, decides nothing
@@ -255,6 +256,19 @@ switch (args[0])
         await csv.FlushAsync();
         Console.WriteLine(report);
         Console.WriteLine($"flagged entities written to {Path.GetFullPath(csvPath)}");
+        return 0;
+    }
+
+    case "find-cited":
+    {
+        // the sixth check's list made again: strings on an entity none of whose records cites their books, where another of the name does
+        await store.InitialiseAsync();
+        var contexts = (Option("--context") ?? "persauthorfull").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var progress = new Progress<string>(m => Console.Error.WriteLine($"  {m}"));
+        var finder = new CitedElsewhereFinder(store, new Reconciler(store, scheme, await SourcesAsync(store, dataset), (await ManifestAsync(store, dataset)).ToOptions()));
+        var rows = await finder.FindAsync(dataset, contexts, progress);
+        var written = await store.ReplaceCitedElsewhereAsync(dataset, rows);
+        Console.WriteLine($"find-cited: {rows.Count:N0} rows found for {rows.Select(r => r.StringId).Distinct().Count():N0} strings of {string.Join(", ", contexts)}; {written:N0} written (a row a reviewer dismissed is kept as it was)");
         return 0;
     }
 

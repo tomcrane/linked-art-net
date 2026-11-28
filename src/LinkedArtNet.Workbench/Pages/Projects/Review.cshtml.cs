@@ -64,7 +64,8 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
 
     /// <summary>Something a record of the string may be given to in the panel "Give each record its own": a candidate group of the card, by the entity or record a press would name.</summary>
     /// <param name="Found">Not one of the card's candidates: a result of the search run on the card.</param>
-    public sealed record ShareChoice(string Target, string Label, int? Born, int? Died, bool Found = false)
+    /// <param name="Cites">The titles of the string's records that the choice's own source cites.</param>
+    public sealed record ShareChoice(string Target, string Label, int? Born, int? Died, bool Found = false, IReadOnlySet<string>? Cites = null)
     {
         /// <summary>Whether a person of these dates was of an age to have made something in the year: fifteen at least, and alive (95 where no death is stated).</summary>
         public bool? OfAge(int year) => Born is not { } b ? null : year >= b + NamesakePerson.YearsBefore && year <= (Died ?? b + Reconciler.MakerLifeYears);
@@ -115,7 +116,8 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
             Item.Records.TryGetValue(first.Uri, out var firstRec);
             var label = held.Count == 1 ? held[0].Label ?? held[0].Id : dated ?? (first.Label ?? firstRec?.Label ?? first.Uri) + (firstRec?.Lifespan?.Display is { } life ? ", " + life : "");
             var target = held.Count == 1 ? held[0].Id : first.Uri;
-            if (choices.All(c => c.Target != target)) choices.Add(new ShareChoice(target, label + (held.Count == 1 ? "" : $" ({string.Join(" + ", live.Where(m => !m.IsStore).Select(m => m.Source).Distinct())})"), born, died));
+            var cites = live.Where(m => CitedTitles.ContainsKey(m.Uri)).SelectMany(m => CitedTitles[m.Uri]).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (choices.All(c => c.Target != target)) choices.Add(new ShareChoice(target, label + (held.Count == 1 ? "" : $" ({string.Join(" + ", live.Where(m => !m.IsStore).Select(m => m.Source).Distinct())})"), born, died, Cites: cites.Count > 0 ? cites : null));
         }
         // what the card's search found, the project's own entities first: the right answer is often not among the candidates (the owner,
         // 2026-11-27: Richard Quick the curator, found by search, could not be given to a record from the panel). A few of each, so
@@ -139,8 +141,13 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
         ShareRecords = records.OrderBy(x => YearOf(x.Date) ?? int.MaxValue).ThenBy(x => x.Title, StringComparer.Ordinal)
             .Select(x => new ShareRecord($"rec|{x.Source}|{x.RecordId}", x.Title, x.Date, YearOf(x.Date), RecordDecisions.GetValueOrDefault(x.Source + "|" + x.RecordId), ReprintSign(x))).ToList();
         var years = ShareRecords.Select(r => r.Year).OfType<int>().ToList();
+        // two candidates each citing a different record of the string say more than any date: two people, and which record is whose
+        var citing = choices.Where(c => c.Cites is { Count: > 0 }).ToList();
+        if (citing.Count >= 2 && citing.Select(c => string.Join("|", c.Cites!.Order(StringComparer.OrdinalIgnoreCase))).Distinct().Count() >= 2)
+            TwoPeople = $"This string may name {(citing.Count == 2 ? "two" : "several")} people: the sources of {string.Join(" and ", citing.Take(3).Select(c => c.Label))} each cite a different record of it. Under each record below is the one whose source cites it.";
         foreach (var c in choices.Where(c => c.Born is not null && !c.Found))
         {
+            if (TwoPeople is not null) break;
             var could = years.Where(y => c.OfAge(y) == true).Distinct().Order().ToList();
             var tooYoung = years.Where(y => y < c.Born + NamesakePerson.YearsBefore).Distinct().Order().ToList();
             if (could.Count == 0 || tooYoung.Count == 0) continue;
@@ -157,6 +164,8 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
     /// where a book about a person has the name in its title and the test fires on that alone (the desk run of 2026-11-25).
     /// </summary>
     public Dictionary<string, string> NamesRecord { get; } = new(StringComparer.Ordinal);
+    /// <summary>By a candidate record's URI: every title of the string's records that its source cites, whole, for the panel that gives each record its own.</summary>
+    public Dictionary<string, HashSet<string>> CitedTitles { get; } = new(StringComparer.Ordinal);
     /// <summary>How many candidate records were fetched from their sources on opening this card, unasked.</summary>
     public int AutoFetched { get; private set; }
     /// <summary>The most records a card fetches unasked, and how long it will wait for them all.</summary>
@@ -196,7 +205,10 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
         {
             if (!Item.Records.TryGetValue(m.Uri, out var rec) || SourcePull.Read(rec) is not { } pulled) continue;
             var cited = pulled.Facts.Where(f => f.Key == "Found in").Select(f => f.Value).ToList();
-            if (titles.FirstOrDefault(t => cited.Any(w => TitleCitation.Cites(w, t, Item.String.Raw))) is { } title) NamesRecord[m.Uri] = title.Split(" / ")[0].Trim();
+            var all = titles.Where(t => cited.Any(w => TitleCitation.Cites(w, t, Item.String.Raw))).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (all.Count == 0) continue;
+            CitedTitles[m.Uri] = all;
+            NamesRecord[m.Uri] = all.First().Split(" / ")[0].Trim();
         }
     }
 

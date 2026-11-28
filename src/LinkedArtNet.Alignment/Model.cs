@@ -305,6 +305,9 @@ public sealed record StringExample(long StringId, string RecordId, string Source
 /// <param name="Supersedes">The decision this one replaced when it was made, so an undo restores exactly that one.</param>
 public sealed record Decision(long Id, long SourceStringId, string? EntityId, string Method, string? EvidenceJson, string? Reviewer, DateTimeOffset DecidedAt, string? DatasetVersion, string? RunId, bool Valid, long? Supersedes = null);
 
+/// <summary>A row of the sixth check: a string on an entity none of whose records cites its books, and a record of the name that does (<see cref="Reconciliation.CitedElsewhereFinder"/>).</summary>
+public sealed record CitedElsewhereRow(long StringId, string Raw, string Context, string EntityId, string? EntityLabel, string CitedUri, string? CitedLabel, string Title, string Citation, int Records);
+
 /// <summary>A cached copy of an external authority's record, so reconciliation reads locally and fetches once.</summary>
 public sealed record AuthorityRecord(string Uri, string Source, string? Label, IReadOnlyList<string> Labels, string? Type, Lifespan? Lifespan, IReadOnlyList<string> SameAs, string? DataJson, DateTimeOffset FetchedAt, string? SourceVersion);
 

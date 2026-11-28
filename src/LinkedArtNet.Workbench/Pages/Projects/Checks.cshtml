@@ -422,6 +422,59 @@ else if (Model.Check == "namesakes")
         </script>
     }
 }
+else if (Model.Check == "cited")
+{
+    @* the sixth check (2026-11-28): the Library of Congress says what each heading was made from, and where another record of a string's
+       name was made from the string's own book, the string is on the wrong person. Counted with every namesake a candidate: 460 of
+       the import's personal authors, forty read, every one the import's error. Ticked is moved; nothing opens ticked *@
+    var byString = Model.Cited.GroupBy(c => c.StringId).ToList();
+    <h2>Authors whose book another record cites <span class="muted small">@byString.Count</span></h2>
+    <p class="small muted">A string decided as one record of a name, where the source of <em>another</em> record of that name cites a book the string is in, and none of the first one's records does. The Library of Congress made that other heading from the very book, so it is almost always the author, and the string was put on a namesake or on a bare heading beside the dated one. Tick the strings to move and press once; each is decided as the record that cites its book, and its card can undo it. A list made by <code>find-cited</code>, as it stood when that last ran.</p>
+    @if (byString.Count == 0) { <p class="notice">Nothing is listed.</p> }
+    else
+    {
+        <form method="post" asp-page-handler="MoveCited" id="move-cited"></form>
+        <p><button type="submit" form="move-cited">Move the ticked to the record that cites their book</button> <span class="small muted"><span id="cited-count">0</span> ticked · <button type="button" class="link small" id="cited-page">tick all @Math.Min(byString.Count, 50) on this page</button></span></p>
+        <table class="checks">
+            <thead><tr><th></th><th>String and its book</th><th>Decided as</th><th>The record that cites the book</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var g in byString.Take(50))
+            {
+                var first = g.First();
+                var several = g.Count() > 1;
+                <tr>
+                    <td>@if (!several) { <input type="checkbox" name="move" value="@(first.StringId)|@(first.CitedUri)" form="move-cited" data-cited /> }</td>
+                    <td class="small"><a href="/p/@Model.Dataset/review?id=@first.StringId" target="_blank" rel="noopener" title="The string's card, with its records"><strong>“@first.Raw”</strong></a><br />@first.Title<br /><span class="muted">@first.Records record@(first.Records == 1 ? "" : "s")</span></td>
+                    <td class="small"><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(first.EntityId)" target="_blank" rel="noopener">@(first.EntityLabel ?? first.EntityId)</a></td>
+                    <td class="small">
+                        @foreach (var c in g)
+                        {
+                            <div style="margin-bottom:.4rem">@if (several) { <input type="checkbox" name="move" value="@(c.StringId)|@(c.CitedUri)" form="move-cited" data-cited data-one="@c.StringId" /> }<a href="@c.CitedUri" target="_blank" rel="noopener"><strong>@(c.CitedLabel ?? c.CitedUri)</strong></a><br /><span class="muted">made from:</span> @c.Citation</div>
+                        }
+                        @if (several) { <span class="muted">Two records cite its books: perhaps two people in one string, or one person twice in the source. Tick one, or decide it by record on its card.</span> }
+                    </td>
+                    <td class="small"><form method="post" asp-page-handler="CitedStays" class="inline"><input type="hidden" name="id" value="@first.StringId" /><button type="submit" class="quiet small" style="white-space:nowrap">It is right as it is</button></form></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        @if (byString.Count > 50) { <p class="small muted">The first 50 of @byString.Count; the rest follow as these are decided.</p> }
+        <script>
+        (function () {
+            function boxes() { return Array.prototype.slice.call(document.querySelectorAll("input[data-cited]")); }
+            function count() { document.getElementById("cited-count").textContent = boxes().filter(function (c) { return c.checked; }).length; }
+            document.addEventListener("change", function (e) {
+                var c = e.target; if (!c || !c.hasAttribute || !c.hasAttribute("data-cited")) return;
+                // of two records for one string, one at most
+                var one = c.getAttribute("data-one");
+                if (one && c.checked) boxes().forEach(function (o) { if (o !== c && o.getAttribute("data-one") === one) o.checked = false; });
+                count();
+            });
+            document.getElementById("cited-page").addEventListener("click", function () { boxes().forEach(function (c) { if (!c.hasAttribute("data-one")) c.checked = true; }); count(); });
+        })();
+        </script>
+    }
+}
 else if (Model.Check == "thin")
 {
     @* the fourth check (the owner, 2026-11-23, "entities that say too little"; 2026-11-24, as a pass and then this list): a place with a
@@ -556,6 +609,11 @@ else
                 <td><a href="/p/@Model.Dataset/checks?check=namesakes"><strong>People aligned to a namesake</strong></a></td>
                 <td class="small">A person with an identifier whose source says they were born after the first record that names them, or too few years before it. The identifiers of the namesake are removed, and the strings decided again where none is left.</td>
                 <td><strong>@Model.Namesakes.Count.ToString("N0")</strong> @(Model.Namesakes.Count == 1 ? "person" : "people")<br /><span class="small muted">@Model.Namesakes.Count(p => p.Kept.Count == 0) with no identifier born in time</span></td>
+            </tr>
+            <tr>
+                <td><a href="/p/@Model.Dataset/checks?check=cited"><strong>Authors whose book another record cites</strong></a></td>
+                <td class="small">A string decided as one record of a name, where the source of another record of that name cites a book the string is in. The string is moved to the record that cites its book.</td>
+                <td><strong>@Model.Cited.Select(c => c.StringId).Distinct().Count().ToString("N0")</strong> string@(Model.Cited.Select(c => c.StringId).Distinct().Count() == 1 ? "" : "s")<br /><span class="small muted">as the list was last made</span></td>
             </tr>
             <tr>
                 <td><a href="/p/@Model.Dataset/checks?check=thin"><strong>Places that say too little</strong></a></td>

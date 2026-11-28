@@ -370,3 +370,22 @@ insert into schema_version (version) values (15) on conflict do nothing;
 create index if not exists records_title on records (dataset, lower(title));
 
 insert into schema_version (version) values (16) on conflict do nothing;
+
+-- Version 17 (2026-11-28): the sixth check's list, kept because it takes minutes to make (Align find-cited): a string decided onto an
+-- entity none of whose records cites the string's books, and a record of the same name that does. A row a reviewer says is right as it
+-- is stays, marked, so that the next making does not bring it back.
+create table if not exists cited_elsewhere (
+    dataset       text not null,
+    string_id     bigint not null references source_strings(id) on delete cascade,
+    cited_uri     text not null,
+    entity_id     text not null,
+    cited_label   text,
+    title         text not null,
+    citation      text not null,
+    found_at      timestamptz not null default now(),
+    dismissed_at  timestamptz,
+    dismissed_by  text,
+    primary key (dataset, string_id, cited_uri)
+);
+
+insert into schema_version (version) values (17) on conflict do nothing;

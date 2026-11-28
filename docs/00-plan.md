@@ -674,6 +674,26 @@ date and single-candidate rules, 6 the card's wording and buttons, 7 the design 
   TGN's vernacular, old firm names): count them, then a check or a pass.
 
 
+- ITEM 6 CLOSED, 2026-11-28 evening, with what is handed on:
+  - MERGE: from an entity's page a merge goes through the Compare page ("Compare and merge…"), which sets the two side
+    by side and takes the merge; a placeholder with no identifier merges from the page as before. Results of one
+    label are told apart by their dates and, where two share a name, the end of each one's identifier. Seen.
+    UNMERGE IS NOT BUILT, and is a design of its own: a merge keeps no account of what it moved (strings, labels,
+    identifiers, record decisions), so an exact way back needs a journal written at the merge. For item 7.
+  - THE DUPLICATES OPUS MET, counted as a kind (reports/w1.sql): entities whose only identifiers are VIAF and LUX (the
+    import's) beside a better-identified entity of the same label and class: 18 (14 places: Derby, Manchester twice,
+    Leicester, Newark, Amherst ...; 2 bodies, 2 persons), 21 strings. Too few for a check; each wants its records read
+    (a VIAF "Manchester" may be New Hampshire's). A LIST FOR THE DESK, for the second Opus round: the query is the list.
+  - LABELS MADE BEFORE 2026-11-27, counted (reports/w2.sql), NOT CHANGED: of 22,110 persons 16,013 have no year in
+    their label; 1,001 of them (1,141 strings) have a LoC identifier whose heading is the same name with dates; 1,946
+    are in natural order with an inverted string on them. A pass that relabels three thousand entities is a
+    decision about what a label is for and whose form wins, which the owner listed under item 7 ("labels"): the
+    counts are its evidence.
+  SO THE ORDER STANDS AT: the one stretch (the archive's collector built and run; the LoC names reloaded with every
+  record's citations; `find-cited`; one full reconcile, its diff read against bdamw3), then the pass over Opus's
+  entries and the second Opus round, then item 7.
+
+
 **Held for Fable** (append below; newest last):
 
 - 2026-11-25, carried over from Fable's own list of the night before, as the first things to take up: the

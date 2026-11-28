@@ -20,6 +20,17 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
     [BindProperty(SupportsGet = true)] public string? Q { get; set; }
     /// <summary>The kind the card's search is narrowed to ("Person", "Group", "Place", "Type"); none for every kind (the desk run of 2026-11-25: ULAN's auction house "Greenwood" lost among the painters of the name).</summary>
     [BindProperty(SupportsGet = true)] public string? Kind { get; set; }
+    /// <summary>
+    /// The entity the card before this one was decided as, when the desk came here straight from it: this string is under the same
+    /// name (a role variant, "(author)" then "(compiler)") or was a spelling among that card's candidates. Offered at the head of the
+    /// card, once, as "Same as" (the desk run of 2026-11-25: role variants decided one at a time with the entity just chosen nowhere
+    /// on the next card; and the jump to a candidate spelling read as if it were the same thing, another year's fair, another Pope).
+    /// </summary>
+    [BindProperty(SupportsGet = true)] public string? Just { get; set; }
+    /// <summary>With <see cref="Just"/>: the desk came by a spelling among the last card's candidates, not by the same name, so the two may well be different things.</summary>
+    [BindProperty(SupportsGet = true)] public bool Near { get; set; }
+    public Entity? JustEntity { get; private set; }
+
     /// <summary>Set when the search box held an identifier's address and not a name: the address as the store keeps it, and whether the store has the record.</summary>
     public (string Uri, bool Known)? Pasted { get; private set; }
 
@@ -240,6 +251,41 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
         return EarlierCopies.TryGetValue(x.Source + "|" + x.RecordId, out var year) ? $"the catalogue has a record of this title from {year}" : null;
     }
 
+    /// <summary>Most of the string's records are sale catalogues (their medium says "Auction catalogue"): the name on them is an auctioneer's.</summary>
+    public bool SaleCatalogues { get; private set; }
+    /// <summary>
+    /// For a queued name on sale catalogues: ULAN's auction houses of the surname that are not among the card's candidates (the Getty
+    /// Provenance Index's sale-catalogue houses are in ULAN as bodies; the desk run of 2026-11-25 found "Mr Stanley" of 61 catalogues
+    /// to be ULAN's George Stanley, with painters named Stanley on the card and the house reachable only by guessing its first name).
+    /// A hint to read, as the fuller names are: nothing scores or chooses it. Counted 2026-11-28: 62 queued publisher and
+    /// corporate-author strings stand mostly on sale catalogues, 16 with an auction house among their candidates and 9 of those
+    /// with it below the first row.
+    /// </summary>
+    public IReadOnlyList<AuthorityRecord> AuctionHouses { get; private set; } = [];
+
+    private static readonly HashSet<string> NotASurname = new(StringComparer.OrdinalIgnoreCase) { "mr", "mrs", "messrs", "mm", "and", "son", "sons", "co", "company", "the", "auctioneer", "auctioneers" };
+
+    /// <summary>Whether a record is one of ULAN's auction houses, by its own description.</summary>
+    public static bool IsAuctionHouse(AuthorityRecord? r) => r is { Source: "ulan", DataJson: { } data } && data.Contains("auction", StringComparison.OrdinalIgnoreCase);
+
+    private async Task LoadAuctionHousesAsync()
+    {
+        if (Item is null || Item.Decision.Method != DecisionMethod.Queued) return;
+        if (!(Project.Reconciler.Options.Contexts.TryGetValue(Item.String.Context, out var rule) && rule.Classes.Contains(EntityClass.Group))) return;
+        var media = (await Services.Store.ExamplesForAsync(Item.String.Id, ShareMost + 1, HttpContext.RequestAborted)).Where(x => x.StringId == Item.String.Id)
+            .Select(x => string.Join(' ', x.NamingFields().Where(f => f.Name == "medium").SelectMany(f => f.Values))).ToList();
+        SaleCatalogues = media.Count > 0 && media.Count(m => m.Contains("auction", StringComparison.OrdinalIgnoreCase)) * 2 > media.Count;
+        if (!SaleCatalogues) return;
+        var name = Item.Evidence.Reading?.Text is { Length: > 0 } read ? read : Item.String.Raw;
+        var surname = name.Split([' ', ',', '&', '.'], StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(w => w.Length >= 3 && !NotASurname.Contains(w));
+        if (surname is null) return;
+        var onCard = Item.Evidence.Groups.SelectMany(g => g.Members).Select(m => m.Uri).ToHashSet(StringComparer.Ordinal);
+        // the Provenance Index files a house under the name its catalogues gave ("Mr. Sharpe" for Charles Sharpe of Dublin), so the
+        // surname is asked for with the styles a sale catalogue uses as well as bare
+        var keys = new[] { surname, "Mr " + surname, "Messrs " + surname, "Mr. " + surname, Item.String.Raw }.SelectMany(NameMatcher.Keys).Distinct(StringComparer.Ordinal).ToList();
+        AuctionHouses = (await Services.Store.FindAuthoritiesByLabelsAsync(keys, "ulan", nameof(EntityClass.Group), 80, HttpContext.RequestAborted)).Where(r => IsAuctionHouse(r) && !onCard.Contains(r.Uri)).Take(8).ToList();
+    }
+
     /// <summary>What has been logged for the cataloguers from this string and is still open or sent (the desk run of 2026-11-25: a card logged, skipped and met again said nothing of the log or its suggested reading, and the research was done twice).</summary>
     public IReadOnlyList<Finding> Logged { get; private set; } = [];
 
@@ -269,6 +315,9 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
         if (Item is not null && Item.String.Dataset != Dataset) Item = null;
         await FetchSourcesAsync();
         await FindNamedRecordsAsync();
+        await LoadAuctionHousesAsync();
+        if (Item is { Decision.Method: DecisionMethod.Queued } && !string.IsNullOrWhiteSpace(Just) && await Services.Store.ResolveEntityAsync(Just, HttpContext.RequestAborted) is { } just && just.Dataset == Dataset && just.Id != Item.Entity?.Id)
+            JustEntity = just;
         if (Item?.Entity is { } stands) OnChecks = await CheckLists.ForAsync(Project, stands.Id, HttpContext.RequestAborted);
         // a card with no candidate at all is searched for the reviewer under the string's name (the owner, 2026-11-14, sent from the
         // placeholder "Osterley Park" to its publisher string: "there's nothing to do at the desk"). The rules look only among the
@@ -302,6 +351,15 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
                 var held = CandidateEntity.Values.Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
                 NearSpellings = (await Project.Desk.NearSpellingsAsync(Dataset, Item.Evidence.Reading?.Text is { Length: > 0 } read2 ? read2 : Item.String.Raw, Project.Reconciler.Read(Item.String).Classes, HttpContext.RequestAborted))
                     .Where(n => !held.Contains(n.Id)).ToList();
+                // a name the project itself uses is no misspelling of its neighbour: "Hertford (England)", the project's own entity, was told
+                // it might be Hereford, one letter away (the desk run of 2026-11-25)
+                if (NearSpellings.Count > 0)
+                {
+                    var asRead = Item.Evidence.Reading?.Text is { Length: > 0 } read3 ? read3 : Item.String.Raw;
+                    if ((await Project.Desk.SearchEntitiesAsync(Dataset, asRead, 20)).Any(e => e.Status != EntityStatus.Provisional && e.MergedInto is null
+                        && (string.Equals(e.Label, asRead, StringComparison.OrdinalIgnoreCase) || (e.Label ?? "").StartsWith(asRead + " (", StringComparison.OrdinalIgnoreCase) || (e.Label ?? "").StartsWith(asRead + ",", StringComparison.OrdinalIgnoreCase))))
+                        NearSpellings = [];
+                }
             }
         }
         if (Item is not null && string.IsNullOrWhiteSpace(Q) && Item.Evidence.Groups.Count == 0)
@@ -647,12 +705,12 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
             {
                 // still waiting, the decision just made not having settled it too
                 if (await Project.Desk.GetAsync(mate.String.Id) is not { Decision.Method: DecisionMethod.Queued }) continue;
-                return Flash($"{done.Message} Next: \"{mate.String.Raw}\" in {mate.String.Context}, a spelling that was among that card's candidates.", new { dataset = Dataset, method = Method, context = Context, id = mate.String.Id }, done.Entity);
+                return Flash($"{done.Message} Next: \"{mate.String.Raw}\" in {mate.String.Context}, a spelling that was among that card's candidates.", new { dataset = Dataset, method = Method, context = Context, id = mate.String.Id, just = done.Entity.Id, near = true }, done.Entity);
             }
             return Flash(done.Message, new { dataset = Dataset, method = Method, context = Context, after = id }, done.Entity);
         }
         var next = siblings[0];
         var more = siblings.Count - 1;
-        return Flash($"{done.Message} Next: \"{next.String.Raw}\" in {next.String.Context}, also under this name{(more == 0 ? "" : $" ({more} more)")}.", new { dataset = Dataset, method = Method, context = Context, id = next.String.Id }, done.Entity);
+        return Flash($"{done.Message} Next: \"{next.String.Raw}\" in {next.String.Context}, also under this name{(more == 0 ? "" : $" ({more} more)")}.", new { dataset = Dataset, method = Method, context = Context, id = next.String.Id, just = done.Entity.Id }, done.Entity);
     }
 }

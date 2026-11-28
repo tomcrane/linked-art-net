@@ -25,6 +25,10 @@ public class DescribedDatesTests(PostgresFixture pg)
         Assert.Equal("Adam, Robert, 1728-1792", Reconciler.DatedHeading("Adam, Robert, 1728-1792", ["Adam, Robert, 1948-"]));   // dated already
         Assert.Equal("Adam, Robert", Reconciler.DatedHeading("Adam, Robert", ["Adam, Robert (Architect)", "Adam, Roberta, 1950-", "Adam, Robert, Sir"])); // not the same name with dates
         Assert.Equal("Scott, Samuel, 1702?-1772", Reconciler.DatedHeading("Scott, Samuel", ["Scott, Samuel, 1702?-1772"]));
+        // and a record that gives the name in natural order is labelled as the catalogue writes it, where the words are the same
+        Assert.Equal("Quick, Richard", Reconciler.InCatalogueOrder("Richard Quick", "Quick, Richard"));
+        Assert.Equal("Charles Lamb RHA", Reconciler.InCatalogueOrder("Charles Lamb RHA", "Lamb, Charles"));   // not the same words
+        Assert.Equal("Quick, Richard, 1943-2009", Reconciler.InCatalogueOrder("Quick, Richard, 1943-2009", "Quick, Richard"));
     }
 
     [Fact]

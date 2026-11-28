@@ -384,6 +384,25 @@ else
             </form>
         </details>
     }
+    @if (Model.SaleCatalogues && (Model.AuctionHouses.Count > 0 || ev.Groups.Any(House)))
+    {
+        <div class="card">
+            <h3 style="margin-top:0">On sale catalogues <span class="muted small">· most of this string's records are auction catalogues, so the name is likely an auctioneer's</span></h3>
+            @if (ev.Groups.Any(House)) { <p class="small">An auction house is among the candidates below, and is put before others of the same score.</p> }
+            @if (Model.AuctionHouses.Count > 0)
+            {
+                <p class="small"><strong>Auction houses of this surname in ULAN, not among the candidates.</strong> Found by the surname alone; nothing was scored, and no rule chose them. Set each one's place and years against the records above before accepting it.</p>
+                @foreach (var r in Model.AuctionHouses)
+                {
+                    var says = LinkedArtNet.Alignment.Authorities.RecordSummary.Says(r);
+                    <div class="row result"><div style="flex:1"><strong>@r.Label</strong> <span class="tag">@r.Source</span>
+                        @if (says is not null && says != r.Label) { <div class="small muted">@says</div> } else { <br /> }
+                        <a class="small" href="@r.Uri" target="_blank" rel="noopener" title="Open the record and read it before accepting">@r.Uri</a></div>
+                        <form method="post" asp-page-handler="Accept" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline"><input type="hidden" name="id" value="@item.String.Id" /><input type="hidden" name="target" value="@r.Uri" /><button type="submit" class="secondary" title="Decides this string onto this record. Read the record first.">Accept, having checked</button></form></div>
+                }
+            }
+        </div>
+    }
     @if (Model.FullerNames.Count > 0)
     {
         @* a publisher's fuller name in the indexes (the owner, 2026-11-19: yes, "though with enough caveats that the user doesn't lean on it too heavily -
@@ -432,7 +451,9 @@ else
     var rulesOrdered = ev.Groups.Any(g => g.Members.Any(m => (m.Reason ?? "").Contains("sitelinks", StringComparison.Ordinal)));
     // a record whose own source cites a record of this string leads, whatever its score: see ReviewModel.NamesRecord
     bool Cited(LinkedArtNet.Alignment.Reconciliation.EvidenceGroup g) => g.Members.Any(m => m.Veto != true && m.SetAside != true && Model.NamesRecord.ContainsKey(m.Uri));
-    var inOrder = ev.Groups.Select((g, i) => (g, i)).OrderByDescending(x => Cited(x.g) ? 1 : 0).ThenByDescending(x => Math.Round(x.g.Score, 2)).ThenByDescending(x => !rulesOrdered && AtHome(x.g) ? 1 : 0).ThenBy(x => x.i).Select(x => x.g).ToList();
+    // on sale catalogues, an auction house among level candidates before the painters of its name (ReviewModel.AuctionHouses)
+    bool House(LinkedArtNet.Alignment.Reconciliation.EvidenceGroup g) => Model.SaleCatalogues && g.Members.Any(m => m.Veto != true && m.SetAside != true && item.Records.TryGetValue(m.Uri, out var hr2) && ReviewModel.IsAuctionHouse(hr2));
+    var inOrder = ev.Groups.Select((g, i) => (g, i)).OrderByDescending(x => Cited(x.g) ? 1 : 0).ThenByDescending(x => Math.Round(x.g.Score, 2)).ThenByDescending(x => House(x.g) ? 1 : 0).ThenByDescending(x => !rulesOrdered && AtHome(x.g) ? 1 : 0).ThenBy(x => x.i).Select(x => x.g).ToList();
     var shownGroups = chosenGroup is null ? inOrder : ev.Groups.Where(g => ReferenceEquals(g, chosenGroup)).Concat(ev.Groups.Where(g => !ReferenceEquals(g, chosenGroup))).ToList();
     var foldOpen = false;
     // a reason every candidate shares is said once for the card and not on each (the assistant as a user, 2026-11-19: "Athens" said one
@@ -444,6 +465,21 @@ else
     var recordTitles = recs.Groups.SelectMany(g => g.First).Select(x => x.Title).OfType<string>().Select(t => t.Split(':')[0].Trim()).Where(t => t.Length >= 12).Distinct().ToList();
     // LoC's and ULAN's records among the candidates that have not been pulled: a pull brings what each heading was made from
     var unpulled = ev.Groups.Where(g => g.Members.Any(m => m.Veto != true)).SelectMany(g => g.Members).Where(m => !m.IsStore && m.Source is "loc" or "ulan" && item.Records.TryGetValue(m.Uri, out var ur) && LinkedArtNet.Alignment.Authorities.SourcePull.Read(ur) is null).Select(m => m.Uri).Distinct().Take(12).ToList();
+    @if (Model.JustEntity is { } justNow)
+    {
+        <form method="post" asp-page-handler="SameAs" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="notice small">
+            <input type="hidden" name="id" value="@item.String.Id" /><input type="hidden" name="entity" value="@justNow.Id" />
+            @if (Model.Near)
+            {
+                <text><strong>You came here from a card you decided as <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(justNow.Id)" target="_blank" rel="noopener">@NamedById(justNow.Id, justNow.Label)</a>.</strong> This string was a spelling among that card's candidates, which is all that links them: it may be the same thing written another way, or another thing of a like name (another year, another place, another person). Read its records first.</text>
+            }
+            else
+            {
+                <text><strong>You have just decided another string of this name as <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(justNow.Id)" target="_blank" rel="noopener">@NamedById(justNow.Id, justNow.Label)</a>.</strong> If this one is the same, in another role or written another way:</text>
+            }
+            <button type="submit" style="margin-left:.5rem">Same as @NamedById(justNow.Id, justNow.Label)</button>
+        </form>
+    }
     @if (Model.Logged.Count > 0)
     {
         <div class="notice small">
@@ -553,6 +589,8 @@ else
         // the project's entities a "Same as" button has already been drawn for: an entity that holds two of the card's records, each a
         // group of its own, is offered once (the desk run of 2026-11-25: "Same as Lorrain, Claude" on the ULAN row and on the LoC row)
         var sameAsDrawn = new HashSet<string>(StringComparer.Ordinal);
+        // the entity the card before was decided as has its button at the head of this card
+        if (Model.JustEntity is not null) { sameAsDrawn.Add(Model.JustEntity.Id); }
     @if (overtaken.Count > 0 && item.LookedAgain is null)
     {
         <p class="flash small">The store has changed since this evidence was written: @string.Join("; ", overtaken.Select(o => $"\"{o.Was}\" has merged into {o.Now.Label ?? o.Now.Id}")). The rows below say which.
@@ -810,7 +848,7 @@ else
                         @* a group of one record: the row's actions are the group's *@
                         @if (!m.IsStore && !(chosenGroup is not null && ReferenceEquals(group, chosenGroup)))
                         {
-                            @if (isSettled) { <span class="small muted">settled by the button at the head of this card</span> } else if (heldNow is { } drawn && !sameAsDrawn.Add(drawn.Id)) { <span class="small muted">a record of @NamedById(drawn.Id, drawn.Label) too: the button on its row above decides it</span> } else { <form method="post" asp-page-handler="Accept" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline">
+                            @if (isSettled) { <span class="small muted">settled by the button at the head of this card</span> } else if (heldNow is { } drawn && !sameAsDrawn.Add(drawn.Id)) { <span class="small muted">a record of @NamedById(drawn.Id, drawn.Label) too: its button above decides it</span> } else { <form method="post" asp-page-handler="Accept" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline">
                                 <input type="hidden" name="id" value="@item.String.Id" /><input type="hidden" name="target" value="@m.Uri" />
                                 @* a record the project already holds: accepting it is saying the string is that entity, and the button says so *@
                                 <button type="submit" title="@(heldNow is null ? "The string is this record: an entity is made for it, or found if the project has one" : "This record belongs to the project's entity already: the string is decided onto that entity")">@(heldNow is { } hb ? $"Same as {NamedById(hb.Id, hb.Label)}" : "Accept")</button>

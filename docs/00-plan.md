@@ -653,6 +653,27 @@ date and single-candidate rules, 6 the card's wording and buttons, 7 the design 
   before 2026-11-27); merge confirmation and unmerge, the same-label merge rows; the duplicates met.
 
 
+- ITEM 6, A THIRD BATCH, 2026-11-28 late afternoon:
+  - AUCTIONEERS ON SALE CATALOGUES. Counted first (reports/u1.sql): 62 queued publisher and corporate-author strings
+    stand mostly on records whose medium is "Auction catalogue"; 16 have an auction house among their candidates, 9 of
+    those below the first row. So small now (Opus decided most by hand), and built for the next collection too: a
+    card whose records are mostly sale catalogues says so, puts an auction house among level candidates first, and
+    lists ULAN's auction houses of the surname that are not on the card ("Accept, having checked"), asked for under
+    the styles a catalogue uses ("Mr. Sharpe" is how the Provenance Index files Charles Sharpe of Dublin: the bare
+    surname did not find him). Seen on "Mr Abbott" and "Mr Sharpe". ULAN has none for "Mr Tait".
+  - THE JUMP AFTER A DECISION: the card the desk goes to next carries, at its head, "Same as" the entity just chosen:
+    for another string of the name (a role variant) plainly; for a spelling that was among the last card's
+    candidates with the warning that this is all that links them (another year, another place, another person). The
+    rows of that entity do not repeat the button. The block seen; not pressed.
+  - The misspelling hint is not shown where the project has an entity of the string's own name ("Hertford").
+  - A record outside the groups a card shows: the by-record panel lists every record up to forty, which answers it.
+  - A person made from a record in natural order ("Richard Quick", Wikidata) is labelled as the catalogue writes the
+    name where the words are the same (`Reconciler.InCatalogueOrder`). Entities made before are as they were.
+  LEFT IN ITEM 6: merge confirmation and unmerge, and the merge search's rows of one label; the duplicates met
+  (Great Britain, Amherst, Newark, Manchester, Derby); labels made before 2026-11-27 (bare names, natural order,
+  TGN's vernacular, old firm names): count them, then a check or a pass.
+
+
 **Held for Fable** (append below; newest last):
 
 - 2026-11-25, carried over from Fable's own list of the night before, as the first things to take up: the

@@ -2009,6 +2009,18 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
     /// by its name (the owner's desk, 2026-11-27; the desk run of 2026-11-25 met "Scott, Samuel", "White, John"). Only a heading that is
     /// the same name with dates after it; a label that has a year already is left.
     /// </summary>
+    /// <summary>
+    /// A person's name as the catalogue writes it, surname first, where the record chosen gives the same words in natural order: Wikidata's
+    /// "Richard Quick" for the string "Quick, Richard" is labelled "Quick, Richard", beside the inverted headings every other source
+    /// gives (the owner's desk, 2026-11-27; the desk run of 2026-11-25 met "Charles Lamb"). Only the same words, neither more nor fewer.
+    /// </summary>
+    public static string InCatalogueOrder(string label, string asRead)
+    {
+        if (label.Contains(',') || !asRead.Contains(',')) return label;
+        static string[] Words(string x) => x.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries).Select(w => w.Trim('.').ToLowerInvariant()).Where(w => w.Length > 0).Order(StringComparer.Ordinal).ToArray();
+        return Words(label).SequenceEqual(Words(asRead)) ? asRead.Trim() : label;
+    }
+
     public static string DatedHeading(string label, IEnumerable<string?> others)
     {
         if (label.Any(char.IsDigit)) return label;
@@ -2037,7 +2049,7 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         {
             var linked = new List<string?>();
             foreach (var same in record.SameAs.Take(12)) linked.Add((await store.GetAuthorityAsync(same, ct))?.Label);
-            newLabel = DatedHeading(newLabel, linked);
+            newLabel = InCatalogueOrder(DatedHeading(newLabel, linked), reading.Text);
         }
         var entity = await store.AddEntityAsync(dataset, new NewEntity(recordClass, newLabel, labels, record?.Lifespan ?? reading.Lifespan, reading.Nationalities, reading.Roles, EntityStatus.Confirmed, RunId: runId), scheme, ct);
         var now = DateTimeOffset.UtcNow;

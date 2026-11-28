@@ -629,6 +629,14 @@ date and single-candidate rules, 6 the card's wording and buttons, 7 the design 
   - Citations at every LoC load: the loader keeps them for every name record (487ca6a); the full load not run.
 
 
+- THE OWNER'S RULING ON THE ORDER, 2026-11-28 afternoon: "Can we do the archive collect, the loc reload and then the
+  reconcile all in one stretch? Which probably makes sense to do after item 2 [the rest of item 6], which you can
+  start now." SO: (2) the rest of item 6, now; then ONE STRETCH: the archive's collector built and run, the LoC names
+  reloaded with every record's citations (three hours and more, the drive in), `find-cited` again, and one full
+  reconcile that measures the archive, the citations and the rule "cited" together, its diff read against bdamw3;
+  then the pass over Opus's entries and the second Opus round; then item 7.
+
+
 **Held for Fable** (append below; newest last):
 
 - 2026-11-25, carried over from Fable's own list of the night before, as the first things to take up: the

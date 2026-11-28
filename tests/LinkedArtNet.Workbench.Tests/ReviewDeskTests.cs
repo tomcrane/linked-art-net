@@ -202,7 +202,7 @@ public class ReviewDeskTests(WorkbenchFixture wb)
         var offered = await owner.GetStringAsync(refused.Headers.Location!.ToString());
         Assert.Contains("is already held by", offered);
         Assert.Contains("Smith, J.", offered);
-        Assert.Contains("Merge into this", offered);
+        Assert.Contains("Compare and merge", offered);   // a merge is made where the two are set side by side (2026-11-28), not by one press here
         Assert.DoesNotContain((await store.GetEntityAsync(kept.Id))!.Equivalents, q => q.Uri == "http://viaf.org/viaf/424242");
         // From the sources (plan section 7): the panel reads the records' cache and fetches nothing; a cached pull shows its facts, its
         // picture with the attribution Commons requires, and the LUX self-echo as a notice

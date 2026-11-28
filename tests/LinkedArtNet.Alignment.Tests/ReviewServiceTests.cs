@@ -191,7 +191,7 @@ public class ReviewServiceTests(PostgresFixture pg)
         await pg.Store.UpsertProjectAsync(new Project(ds, "Test project", "a description", "https://data.example.org/" + ds, ProjectManifest.PmcDefault.ToJson(), DateTimeOffset.UtcNow, DateTimeOffset.UtcNow));
         var project = (await pg.Store.GetProjectAsync(ds))!;
         Assert.Equal("Test project", project.Name);
-        Assert.Equal(7, ProjectManifest.FromJson(project.ManifestJson).Contexts.Count); // the five PMC fields and the two derived keyword contexts
+        Assert.Equal(9, ProjectManifest.FromJson(project.ManifestJson).Contexts.Count); // the five PMC library fields, the two derived keyword contexts, and the archive's names and families
         Assert.Contains(await pg.Store.ListProjectsAsync(), p => p.Dataset == ds);
 
         await pg.Store.UpsertUserAsync("alice", "Alice");

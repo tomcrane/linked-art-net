@@ -2025,6 +2025,22 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return list;
     }
 
+    public async Task<IReadOnlyList<string>> RecordFieldValuesAsync(long stringId, string field, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            """
+            select distinct v from occurrences o
+            join records r on r.dataset = o.dataset and r.system = o.system and r.record_id = o.record_id
+            cross join lateral jsonb_array_elements_text(case when jsonb_typeof(r.fields->@field) = 'array' then r.fields->@field else '[]'::jsonb end) v
+            where o.string_id = @id order by v
+            """);
+        Add(cmd, "id", stringId); Add(cmd, "field", field);
+        var list = new List<string>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) list.Add(r.GetString(0));
+        return list;
+    }
+
     public async Task<(int First, int Last)?> RecordYearsAsync(long stringId, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand(

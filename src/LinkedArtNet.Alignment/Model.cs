@@ -27,6 +27,12 @@ public static class DecisionMethod
     /// 2024 import's where it was not were the import's errors (forty read).
     /// </summary>
     public const string Cited = "cited";
+    /// <summary>
+    /// The record an identifier names that the source's own cataloguers wrote on the string's record (the archive's authorities carry a
+    /// VIAF or ULAN number in a text field): their decision, taken as it stands where the dates do not conflict (the owner,
+    /// 2026-11-28: "defers to PMC archivists"). A number that conflicts, or reaches nothing the store has, waits at the desk.
+    /// </summary>
+    public const string Asserted = "asserted";
     /// <summary>The string names several things ("Dublin; New York"): decided as its parts, which are strings of their own (source_string_parts); no entity of its own.</summary>
     public const string List = "list";
     /// <summary>

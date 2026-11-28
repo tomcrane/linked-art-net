@@ -395,3 +395,10 @@ insert into schema_version (version) values (17) on conflict do nothing;
 create index if not exists decisions_by_reviewer on decisions (decided_at desc, id desc) where reviewer is not null;
 
 insert into schema_version (version) values (18) on conflict do nothing;
+
+-- Version 19 (2026-11-28): which authority record links to an identifier ("the LoC or Wikidata record whose own links name this VIAF
+-- number"): asked for an identifier a source's cataloguers gave (the archive's authorities carry VIAF numbers, which the store has
+-- no index of its own for) and by several pages; without it the question read ten million records.
+create index if not exists authority_same_as on authority_records using gin (same_as);
+
+insert into schema_version (version) values (19) on conflict do nothing;

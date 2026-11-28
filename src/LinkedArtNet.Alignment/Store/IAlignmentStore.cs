@@ -141,6 +141,8 @@ public interface IAlignmentStore
     Task<IReadOnlyDictionary<string, int>> EarlierCopiesAsync(long stringId, CancellationToken ct = default);
     /// <summary>The years of the earliest and the latest record a string stands in, read from the records' dates; null when it stands in none or none is dated.</summary>
     Task<(int First, int Last)?> RecordYearsAsync(long stringId, CancellationToken ct = default);
+    /// <summary>What a field says across the records a string stands in, each value once: the identifier a source's cataloguers wrote on an authority record, say.</summary>
+    Task<IReadOnlyList<string>> RecordFieldValuesAsync(long stringId, string field, CancellationToken ct = default);
     /// <summary>
     /// The records a string occurs in, grouped by what one of their naming fields says (the field's values joined), the largest
     /// groups first, each with its count and its first few records (design doc 12 section 14.6).

@@ -13,7 +13,8 @@ namespace LinkedArtNet.Alignment.Reconciliation;
 /// <param name="ParseDatedOnly">Use the agent profile only for strings that carry dates ("Tuke, Henry Scott, 1858-1929"), so a topical heading ("Art, Modern") in the same context is not read as a person.</param>
 /// <param name="Collections">The vocabulary's own collections the strings here belong to, in order of preference: LCSH holds "Catalogs" as a topic heading (LCSHAuthorizedHeadings), a topical subdivision and a form subdivision (GenreFormSubdivisions, both in Subdivisions), and among a source's exact matches those in the earliest named collection stand while the rest are vetoed.</param>
 /// <param name="NamesMakers">The field names who made the record's item (its author, its editor): a person named here was alive at the record's date, which the rules may check a candidate's life against.</param>
-public sealed record ContextRule(IReadOnlyList<EntityClass> Classes, string? AgentProfile = null, bool Qualified = false, PartsRule? Parts = null, string? Home = null, bool ParseDatedOnly = false, IReadOnlyList<string>? Collections = null, bool NamesMakers = false)
+/// <param name="AssertedField">The field of a string's own record in which the source's cataloguers wrote an identifier for it in another authority ("VIAF: 12345"): read as their decision (<see cref="DecisionMethod.Asserted"/>).</param>
+public sealed record ContextRule(IReadOnlyList<EntityClass> Classes, string? AgentProfile = null, bool Qualified = false, PartsRule? Parts = null, string? Home = null, bool ParseDatedOnly = false, IReadOnlyList<string>? Collections = null, bool NamesMakers = false, string? AssertedField = null)
 {
     public static readonly ContextRule Anything = new([EntityClass.Person, EntityClass.Group, EntityClass.Place, EntityClass.Type]);
 }

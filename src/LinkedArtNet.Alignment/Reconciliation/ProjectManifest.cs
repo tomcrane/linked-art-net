@@ -85,7 +85,13 @@ public sealed record ProjectManifest
         HomePlace = "United Kingdom", // a British art library's places (finding 71)
         // the Heritage library catalogue; its record identifier is the standard number (an ISBN where the book has one, else a lettered
         // number by kind of material: profiled 2026-11-15). No template: the assistant does not know of a page per record to link to
-        Systems = new Dictionary<string, SourceSystemJson>(StringComparer.OrdinalIgnoreCase) { ["library"] = new("Library catalogue", "standard number") },
+        Systems = new Dictionary<string, SourceSystemJson>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["library"] = new("Library catalogue", "standard number"),
+            // the archive, catalogued in DScribe (collected 2026-11-28): its authority file and its descriptions
+            [Import.DScribeArchiveCollector.AuthoritySystem] = new("Archive authority file", "authority code"),
+            [Import.DScribeArchiveCollector.DescriptionSystem] = new("Archive catalogue", "reference number"),
+        },
         // AACR2's forms and RDA's, as the PMC records write them (counted 2026-11-22: some 1,280 records); the list was put to the owner first
         NotNames = ["s.n.", "s.l.", "publisher not identified", "place of publication not identified"],
         Trades = ["auction", "dealer", "bookseller", "book seller", "printseller", "print seller", "publisher", "stationer"], // the sale catalogues' own trades (finding 109)
@@ -94,6 +100,10 @@ public sealed record ProjectManifest
             // the labels and sentences are the assistant's reading of the PMC library export's field names and of the records seen in
             // them (2026-11-13), not the library's own documentation: the cataloguers' to correct
             ["persauthorfull"] = new([EntityClass.Person], "default", NamesMakers: true, Label: "personal author", About: "A person named on the record as author, editor or other contributor, with the role when given."),
+            // the archive's authority file: a name as ISAAR writes it ("Abbott; Lemuel Francis (ca.1760-1803)"), with the identifier a
+            // cataloguer gave it in the record's own field; a family is a body
+            [Import.DScribeArchiveCollector.NameContext] = new([EntityClass.Person], "ead", AssertedField: Import.DScribeArchiveCollector.IdentifierField, GroupBy: "level", Label: "archive name", About: "A person the archive has an authority record for: someone whose papers it holds, or who is named in them."),
+            [Import.DScribeArchiveCollector.FamilyContext] = new([EntityClass.Group], "ead", AssertedField: Import.DScribeArchiveCollector.IdentifierField, GroupBy: "level", Label: "archive family", About: "A family the archive has an authority record for."),
             ["corpauthor"] = new([EntityClass.Group, EntityClass.Person], "default", Parts: new(PartsShape.List, ";"), Label: "corporate author", About: "A body named as the record's author: a gallery, a society, and on a sale catalogue the auction house or dealer."),
             ["publisher"] = new([EntityClass.Group, EntityClass.Person], "default", Parts: new(PartsShape.List, ";"), Label: "publisher", About: "Who published the item, as the record gives it; on a sale catalogue often the auctioneer."),
             ["place"] = new([EntityClass.Place], Qualified: true, Parts: new(PartsShape.List, ";"), Label: "place of publication", About: "Where the item was published, as the record gives it; several places are separated by semicolons."),
@@ -139,9 +149,9 @@ public sealed record ProjectManifest
 /// <param name="About">A sentence on what the field holds in this catalogue, for the desk's and the entity page's help.</param>
 /// <param name="NamesMakers">The field names who made the item (author, editor), so a person named in it was alive at the record's date (see <see cref="ContextRule"/>).</param>
 /// <param name="GroupBy">The record field a string's records are grouped by at the desk (design doc 12 section 14.6): the field that most often tells two things of one name apart.</param>
-public sealed record ContextRuleJson(List<EntityClass> Classes, string? AgentProfile = null, bool? Qualified = null, PartsRuleJson? Parts = null, string? Home = null, bool? ParseDatedOnly = null, List<string>? Collections = null, string? Label = null, string? About = null, string? GroupBy = null, bool? NamesMakers = null)
+public sealed record ContextRuleJson(List<EntityClass> Classes, string? AgentProfile = null, bool? Qualified = null, PartsRuleJson? Parts = null, string? Home = null, bool? ParseDatedOnly = null, List<string>? Collections = null, string? Label = null, string? About = null, string? GroupBy = null, bool? NamesMakers = null, string? AssertedField = null)
 {
-    public ContextRule ToRule() => new(Classes, AgentProfile, Qualified ?? false, Parts?.ToRule(), Home, ParseDatedOnly ?? false, Collections, NamesMakers ?? false);
+    public ContextRule ToRule() => new(Classes, AgentProfile, Qualified ?? false, Parts?.ToRule(), Home, ParseDatedOnly ?? false, Collections, NamesMakers ?? false, AssertedField);
 }
 
 /// <summary>A source system as the manifest describes it (design doc 12 section 14.1).</summary>

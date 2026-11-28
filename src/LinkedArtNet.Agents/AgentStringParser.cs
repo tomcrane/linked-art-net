@@ -91,9 +91,15 @@ public sealed partial class AgentStringParser
         if (_profile.SemicolonForm && core.Contains(';'))
         {
             var parts = core.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            core = parts.Length >= 2 ? $"{parts[0]}, {parts[1]}" : parts[0];
-            foreach (var epithet in parts.Skip(2))
+            // a title may stand between the surname and the forenames ("Colvin; Sir; Howard Montagu (1919-2007)", as the Paul Mellon
+            // Centre's archive authorities write a knight): the forenames are the first part after the surname that is not an honorific
+            // (2026-11-28; read so, the name was "Colvin" alone)
+            var forenamesAt = Enumerable.Range(1, parts.Length - 1).Cast<int?>().FirstOrDefault(i => Classify(parts[i!.Value], AllMeanings, inGroup: false).Kind != SegmentKind.Honorific);
+            core = forenamesAt is { } g ? $"{parts[0]}, {parts[g]}" : parts[0];
+            for (var i = 1; i < parts.Length; i++)
             {
+                if (i == forenamesAt) continue;
+                var epithet = parts[i];
                 var segment = Classify(epithet, AllMeanings, inGroup: false);
                 Take(segment.Kind == SegmentKind.Unknown ? segment with { Kind = SegmentKind.Role, Payload = new AgentRole(epithet, AgentTables.Key(epithet), null, false) } : segment, fromGroup: true);
             }

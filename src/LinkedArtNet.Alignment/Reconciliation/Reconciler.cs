@@ -499,6 +499,55 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         return second.Outcome is Outcome.MatchedStore or Outcome.Accepted ? second : first;
     }
 
+    private static readonly System.Text.RegularExpressions.Regex AssertedViaf = new(@"\bVIAF(?:\s*ID)?\s*:?\s*(\d{4,22})\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+    private static readonly System.Text.RegularExpressions.Regex AssertedUlan = new(@"\bULAN(?:\s*ID)?\s*:?\s*(\d{6,12})\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>The identifiers a cataloguer's note names, as the store keys them: "VIAF: 12345", "VIAF ID: 12345", "ULAN: 500124477". A note that names none (a slip of the pen, "VIA: 123") gives none.</summary>
+    public static IReadOnlyList<string> AssertedIdentifiers(string? written)
+    {
+        if (string.IsNullOrWhiteSpace(written)) return [];
+        return AssertedViaf.Matches(written).Select(m => AuthorityUris.Viaf + m.Groups[1].Value).Concat(AssertedUlan.Matches(written).Select(m => AuthorityUris.Ulan + m.Groups[1].Value)).Distinct(StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>
+    /// <see cref="DecisionMethod.Asserted"/>. The identifier is looked for as a record of the store, and through the records whose own
+    /// links name it (a VIAF number has no index of its own: the Library of Congress's, ULAN's and Wikidata's records say which
+    /// cluster they are in); the commit then finds the project entity that already carries any of them. Accepted where the records
+    /// it reaches are one thing and their dates do not conflict with the string's; queued, with the number and what it reached on
+    /// the card, where they conflict, where two numbers reach two things, or where the number reaches nothing the store has and no
+    /// entity of the project carries it. Null when the string's records give no identifier, and the string is reconciled as any other.
+    /// </summary>
+    private async Task<Evaluation?> AssertedAsync(string dataset, SourceString s, StringReading reading, string field, bool includeStore, CancellationToken ct)
+    {
+        var uris = (await store.RecordFieldValuesAsync(s.Id, field, ct)).SelectMany(AssertedIdentifiers).Distinct(StringComparer.Ordinal).ToList();
+        if (uris.Count == 0) return null;
+        var candidates = new List<Candidate>();
+        var held = false;
+        foreach (var uri in uris)
+        {
+            var own = await store.GetAuthorityAsync(uri, ct);
+            var linked = (await store.FindAuthoritiesBySameAsAsync(uri, ct)).Take(12).ToList();
+            if (includeStore && (await store.FindEntitiesByEquivalentAsync(uri, ct)).Any(e => e.Dataset == dataset && e.MergedInto is null)) held = true;
+            // the identifier itself, as a record where the store has it and as a bare address where it has not: either way a member of
+            // the group, so that the entity made or found carries it
+            candidates.Add(own is not null ? LocalIndexSource.ToCandidate(own, reading, "asserted") with { NameScore = 1.0 }
+                : new Candidate(uri, AuthorityUris.SourceOf(uri), reading.Text, null, null, [], "asserted", 1.0, null, null));
+            foreach (var record in linked.Where(r => r.Uri != uri)) candidates.Add(LocalIndexSource.ToCandidate(record, reading, "asserted") with { NameScore = 1.0 });
+        }
+        var said = $"; the identifier its own record gives ({string.Join(", ", uris.Select(u => u[(u.LastIndexOf('/') + 1)..]))})";
+        var scored = Score(reading, candidates.DistinctBy(c => c.Uri).ToList(), _options.MaxPersonLifetimeYears, null, _options.HomePlace).Select(m => m with { Reason = m.Reason + said }).ToList();
+        var groups = Groups(scored);
+        var reached = groups.Where(g => g.Uris.Intersect(uris, StringComparer.Ordinal).Any()).ToList();
+        if (reached.Count != 1) return new Evaluation(Outcome.Queued, reading, groups, Note: "the identifiers its record gives reach more than one thing");
+        var group = reached[0];
+        if (group.Vetoed || group.Members.Any(m => m.Veto || m.DatesConflict)) return new Evaluation(Outcome.Queued, reading, groups, Note: "the identifier its record gives names a record at odds with the string");
+        // nothing but the bare number, and no entity of the project carries it: nothing to decide it as yet
+        if (!held && group.Members.All(m => uris.Contains(m.Candidate.Uri) && m.Candidate.Label == reading.Text && m.Candidate.Class is null))
+            return new Evaluation(Outcome.Queued, reading, groups, Note: "the identifier its record gives is not in the local indexes");
+        if (includeStore && await HoldersAsync(dataset, group.Uris, ct) > 1) return new Evaluation(Outcome.Queued, reading, groups, Note: "the identifier its record gives is on two of the project's entities");
+        return new Evaluation(Outcome.Accepted, reading, groups, Accepted: group, AcceptedMethod: DecisionMethod.Asserted);
+    }
+
     private async Task<Evaluation> EvaluateReadingAsync(string dataset, SourceString s, StringReading reading, bool includeStore, CancellationToken ct)
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -509,6 +558,9 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         if (over is null && reading.Key != s.Normalised) over = await store.OverrideForAsync(dataset, s.Context, reading.Key, ct);
         Time("overrides", sw);
         if (over is not null) return new Evaluation(Outcome.Overridden, reading, [], Override: over);
+        // 1b. an identifier the source's own cataloguers wrote on the string's record is their decision (DecisionMethod.Asserted)
+        if (s.Id > 0 && _options.Contexts.TryGetValue(s.Context, out var assertedRule) && assertedRule.AssertedField is { } assertedField
+            && await AssertedAsync(dataset, s, reading, assertedField, includeStore, ct) is { } asserted) return asserted;
         // a list is not looked up itself (an override on the whole still wins above): its parts are, by DecomposeAsync. A compound
         // heading is looked up whole first, and decomposes below when nothing holds it
         if (reading.Shape == PartsShape.List) return new Evaluation(Outcome.Decomposed, reading, []);

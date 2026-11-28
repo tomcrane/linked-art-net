@@ -19,6 +19,7 @@
 //   dotnet run --project tools/Align -- load-loc-citations <names.madsrdf.nt.gz> [--dataset pmc]   the "found in" citations of the dataset's LoC candidates, from the bulk file
 //   dotnet run --project tools/Align -- find-cited [--context persauthorfull]      the sixth check's list made again (after a load of citations, or a reconcile)
 //   dotnet run --project tools/Align -- citations-report [--context persauthorfull,corpauthor] [--out reports]   measure: candidates whose LoC citations cite a record of the string, against what was decided
+//   dotnet run --project tools/Align -- collect-archive --authorities <authorities.xml> [--descriptions <descriptions.xml>] [--collect name]   a DScribe archive's names and the records they stand in
 //   dotnet run --project tools/Align -- shadow [--dataset pmc] [--method imported] [--context c] [--limit n | --sample n] [--out reports] [--all]
 //                                                                              re-judge old decisions from scratch and compare; writes a CSV, decides nothing
 //   dotnet run --project tools/Align -- audit [--dataset pmc] [--out reports]  check entities with ULAN ids against the local ULAN index; writes a CSV
@@ -380,6 +381,20 @@ switch (args[0])
         Console.WriteLine($"system {system}, collect {collect}: {report.Records:N0} records read, {report.Examples:N0} occurrences written for {report.StringsCovered:N0} strings" + (cleared > 0 ? $" ({cleared:N0} earlier occurrences of this system replaced)" : "") + (collector.Gone > 0 ? $"; {collector.Gone:N0} records of the system are no longer in the export and are marked gone" : ""));
         foreach (var (context, (coveredCount, total)) in report.ByContext.OrderByDescending(kv => kv.Value.Strings))
             Console.WriteLine($"  {context,-16} {coveredCount,7:N0} of {total,7:N0} strings have a record");
+        return 0;
+    }
+
+    case "collect-archive":
+    {
+        // the collect of a DScribe archive: its authority file (which makes the strings) and its descriptions (their records)
+        var authorities = Option("--authorities") ?? throw new ArgumentException("--authorities <archive authorities .xml> is required");
+        var descriptions = Option("--descriptions");
+        var collect = Option("--collect") ?? Path.GetFileNameWithoutExtension(authorities);
+        await store.InitialiseAsync();
+        var cleared = await store.ClearExamplesAsync(dataset, LinkedArtNet.Alignment.Import.DScribeArchiveCollector.AuthoritySystem) + await store.ClearExamplesAsync(dataset, LinkedArtNet.Alignment.Import.DScribeArchiveCollector.DescriptionSystem);
+        var progress = new Progress<string>(m => Console.Error.WriteLine($"  {m}"));
+        var report = await new LinkedArtNet.Alignment.Import.DScribeArchiveCollector(store).CollectAsync(dataset, authorities, descriptions, collect, progress);
+        Console.WriteLine($"archive, collect {collect}: {report.Authorities:N0} authority records ({report.NewStrings:N0} new strings), {report.Descriptions:N0} descriptions, {report.Related:N0} of them related to an authority ({report.UnknownCodes:N0} codes the authority file does not have); {report.Occurrences:N0} occurrences written" + (cleared > 0 ? $" ({cleared:N0} earlier ones replaced)" : "") + $"; gone since the last collect: {report.GoneAuthorities} authorities, {report.GoneDescriptions} descriptions");
         return 0;
     }
 

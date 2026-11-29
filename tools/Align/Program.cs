@@ -113,6 +113,16 @@ switch (args[0])
         return 0;
     }
 
+    case "date-loc-through-wikidata":
+    {
+        // the step a load of LoC names ends with, by itself: for after a load of Wikidata, or a load made before the step was the loader's
+        await store.InitialiseAsync();
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var dated = await store.DateLocPersonsThroughWikidataAsync();
+        Console.WriteLine($"{dated:N0} undated LoC persons dated through the one Wikidata item that names each, in {sw.Elapsed:hh\\:mm\\:ss}; run vacuum next");
+        return 0;
+    }
+
     case "load-loc-citations":
     {
         // the source citations ("found in") of the LoC name records this project's strings have as candidates, from the bulk file

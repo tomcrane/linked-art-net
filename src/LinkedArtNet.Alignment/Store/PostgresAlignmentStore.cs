@@ -436,6 +436,38 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return await cmd.ExecuteNonQueryAsync(ct);
     }
 
+    /// <summary>
+    /// Gives an undated LoC person the dates of the one Wikidata item that names it (doc 10 section 7.6, written by hand on
+    /// 2026-10-24: 354,991 records; the owner's sample of twenty read right). Half of LoC's personal headings carry no dates, and
+    /// the item that links to one usually has them. The filter is the measured one: the item is a person with dates and carries
+    /// one LoC id only (a merged item spreads nothing), and the heading's surname stands in one of the item's labels. The item is
+    /// kept on the record as <c>datesFrom</c>, so the dates' provenance shows and the step can be taken back. Only records with
+    /// no dates are written, so it may be run again at any time; a load of LoC names runs it at its end, because a load writes
+    /// each record afresh (the reload of 2026-11-28 lost every one of these dates, and the reconcile after it read 106 records
+    /// of the run before as undated). Returns how many records were dated.
+    /// </summary>
+    public async Task<int> DateLocPersonsThroughWikidataAsync(CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            """
+            with links as (
+              select w.uri as item, w.normalised_labels as wlabels, w.begin_earliest, w.begin_latest, w.end_earliest, w.end_latest, w.lifespan_text, u.loc_uri
+              from authority_records w cross join lateral unnest(w.same_as) as u(loc_uri)
+              where w.source = 'wikidata' and w.type = 'Person' and u.loc_uri like 'http://id.loc.gov/%'
+                and (w.begin_earliest is not null or w.end_latest is not null)
+                and cardinality(array(select x from unnest(w.same_as) x where x like 'http://id.loc.gov/%')) = 1)
+            update authority_records a
+               set begin_earliest = l.begin_earliest, begin_latest = l.begin_latest, end_earliest = l.end_earliest, end_latest = l.end_latest,
+                   lifespan_text = l.lifespan_text, data = coalesce(a.data, '{}'::jsonb) || jsonb_build_object('datesFrom', l.item)
+              from links l
+             where a.uri = l.loc_uri and a.source = 'loc' and a.type = 'Person'
+               and a.begin_earliest is null and a.begin_latest is null and a.end_earliest is null and a.end_latest is null
+               and exists (select 1 from unnest(l.wlabels) wl where wl like '%' || lower(split_part(a.label, ',', 1)) || '%')
+            """);
+        cmd.CommandTimeout = 0;
+        return await cmd.ExecuteNonQueryAsync(ct);
+    }
+
     public async Task<bool> RemoveEquivalentAsync(string entityId, string uri, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand("delete from entity_equivalents where entity_id = @e and uri = @uri");

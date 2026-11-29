@@ -371,4 +371,29 @@ public class StoreTests(PostgresFixture pg)
         Assert.Equal($"https://data.example.org/{ds}/group/small003", christies.Id);
         Assert.Equal("legacy-small", (await pg.Store.DecisionForAsync((await pg.Store.FindSourceStringAsync(ds, "corpauthor", "Christie's East (Firm)"))!.Id))!.DatasetVersion);
     }
+
+    [PostgresFact]
+    public async Task An_undated_LoC_person_takes_the_dates_of_the_one_Wikidata_item_that_names_it()
+    {
+        var n = Guid.NewGuid().ToString("N")[..8];
+        string loc = $"http://id.loc.gov/authorities/names/nt{n}", other = $"http://id.loc.gov/authorities/names/nu{n}", dated = $"http://id.loc.gov/authorities/names/nv{n}";
+        var life = LinkedArtNet.Alignment.Authorities.GettyVocabLoader.LifespanFromYears("1786", "1877")!;
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(loc, "loc", $"Grindlay{n}, Robert Melville", [], "Person", null, [], "{\"madsClass\":\"PersonalName\"}", DateTimeOffset.UtcNow, "test"));
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(other, "loc", $"Stranger{n}, Robert", [], "Person", null, [], null, DateTimeOffset.UtcNow, "test"));
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(dated, "loc", $"Dated{n}, Ann, 1700-1760", [], "Person", LinkedArtNet.Alignment.Authorities.GettyVocabLoader.LifespanFromYears("1700", "1760"), [], null, DateTimeOffset.UtcNow, "test"));
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord($"http://www.wikidata.org/entity/Q1{n}", "wikidata", $"Robert Melville Grindlay{n}", [], "Person", life, [loc], null, DateTimeOffset.UtcNow, "test"));
+        // an item whose labels do not hold the heading's surname lends nothing; nor does any item to a record with dates of its own
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord($"http://www.wikidata.org/entity/Q2{n}", "wikidata", $"Someone Else{n}", [], "Person", life, [other], null, DateTimeOffset.UtcNow, "test"));
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord($"http://www.wikidata.org/entity/Q3{n}", "wikidata", $"Ann Dated{n}", [], "Person", life, [dated], null, DateTimeOffset.UtcNow, "test"));
+
+        Assert.True(await pg.Store.DateLocPersonsThroughWikidataAsync() >= 1);
+        var got = (await pg.Store.GetAuthorityAsync(loc))!;
+        Assert.Equal(1877, got.Lifespan!.EndLatest!.Value.Year);
+        Assert.Contains($"Q1{n}", got.DataJson);                       // where the dates came from
+        Assert.Contains("madsClass", got.DataJson);                    // what the record had is kept
+        Assert.Null((await pg.Store.GetAuthorityAsync(other))!.Lifespan);
+        Assert.Equal(1760, (await pg.Store.GetAuthorityAsync(dated))!.Lifespan!.EndLatest!.Value.Year);
+        Assert.Equal(0, await CountDatedAgainAsync());
+        async Task<int> CountDatedAgainAsync() { await pg.Store.DateLocPersonsThroughWikidataAsync(); return await pg.Store.DateLocPersonsThroughWikidataAsync(); }
+    }
 }

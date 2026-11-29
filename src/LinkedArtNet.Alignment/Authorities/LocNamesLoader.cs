@@ -131,6 +131,13 @@ public sealed partial class LocNamesLoader(PostgresAlignmentStore store)
             progress?.Report("building records");
             var records = await store.PutAuthoritiesAsync(ReadRecordsAsync(store.DataSource, table, profile, sourceVersion, ct), ct);
             if (records > 0) await store.RetireAuthoritiesAsync(profile.Source, started, ct);
+            // a load writes each record afresh, and with it goes what was written onto the record since: the dates an undated
+            // person takes from the Wikidata item that names it are given again
+            if (records > 0 && file == LocFile.Names)
+            {
+                progress?.Report("dating undated persons through Wikidata");
+                progress?.Report($"{await store.DateLocPersonsThroughWikidataAsync(ct):N0} undated persons dated through Wikidata");
+            }
             return new LocLoadResult(read, kept, records, DateTimeOffset.UtcNow - started);
         }
         finally { await TripleStaging.DropAsync(store, table, ct); }

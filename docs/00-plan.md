@@ -1895,6 +1895,37 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   8. The "Known elsewhere" box's placeholder is one particular site's address (manuscripts.nls.uk/agents/...).
      Page text that names one project's data? Not PMC's, but a real archive's page; worth a look.
 
+- 2026-11-29 afternoon, Opus, the second round continued: the archive names whose VIAF number "is not in the local
+  indexes" (112 at the start). 57 decided at the desk as `claude`, each by the card's own search: "Same as" the
+  project's entity where it had him (Mantegna, Titian, Botticelli, Correggio, Holman Hunt, Brian Sewell, Colen
+  Campbell, Perronneau, Polack, Siberechts, Victors, Thomas Jenkins, Samuel Scott, Samuel Howitt, John White Abbott,
+  George Cuitt the elder, Paul Sandby), otherwise LoC, ULAN and Wikidata ticked together (Lippi, Weyden, Carpaccio,
+  Pascin, Baegert, Baldassare d'Este, Bartolo di Fredi, Calcar, Cappelle, Cariani, Catena, Sanchez Coello, Lorenzo
+  Costa the elder, Daddi, Decker, Dubordieu, Duck, Geertgen, Giambono, Isenbrandt, Jan Griffier I, Jervas, Lanscroon,
+  Le Nain, Master of the Legend of Saint Lucy, Matteo di Giovanni, Ter Brugghen, Vermeyen, Rastrelli, Vliet, Benedetto
+  Diana, Giovanni di Pietro (Lo Spagna), Taddeo di Bartolo, Neefs the elder, Orley), or one record alone where only
+  one was plainly him (Croos: ULAN only, Wikidata's death 1670 against the archive's "1677 or 1701"; Geest the elder;
+  Antonis Mor, ULAN only, Wikidata's "Antonio Moro 1597-1662" another man; Coninxloo the elder). Left out: ULAN's two
+  records for Brescianino (which one is not plain).
+  SKIPPED: "Master of the Magdalen Legend (active 14th century)" (that master is Flemish of about 1500; three ULAN
+  records); "Herring, Senior; John Frederick" (three project entities of the name, two provisional with nothing on
+  them: a duplicates tangle for the checks).
+  WHY THESE WAIT, MEASURED ON ONE (Mantegna): the archive's VIAF number (95706403) is not the cluster Wikidata,
+  ULAN's links and the project's entity use (27084155). It looks like a VIAF cluster since merged into another, so the
+  store cannot follow it even for the most famous painters. Fable's: VIAF's redirects (its "abandoned" or merged
+  clusters) would reach most of the 112; a count of how many of the archive's VIAF numbers are such.
+  THE OWNER ASKED, part-way ("are you using db queries to help you decide? they wouldn't be available to a user"):
+  yes, three times, read-only, to see what a project entity in the search results held (Mantegna's VIAF number,
+  the bare "Scott, Samuel", which Cuitt was the elder), and the list of the 112. Each answer was on the entity's page
+  too; the queries skipped a click a reviewer must make. THE FINDING IN IT: a search row for a project entity shows
+  its label and the names of its sources ("ulan loc wikidata") but not the dates or labels of the records behind
+  them, so a bare label ("Scott, Samuel", "George Cuitt", "Boughton, H.") means opening the entity to know whose it
+  is. From here the round opens entity pages instead.
+  ALSO MET: "Same as" from a search row does not carry the card's own identifier (the cataloguers' VIAF) to the
+  entity (Hearst, then added by hand; for the rest, which are probably merged clusters, not added); labels taken from
+  LoC's odd forms ("Bartolo, di Fredi, 1330-1410", "Spagna (Artist), approximately 1450-1528") and natural order
+  ("Antonis Mor" though ULAN writes "Mor, Antonis"), for the labels pass.
+
 **The owner's standing word** (2026-11-24 evening): "you can continue working through things yourself. You can
 store up interesting things for me to look at - but don't let something's presence on the list stop you from making
 fixes that might then take it off the list. We are still aiming for something that is pleasurable to use, and as

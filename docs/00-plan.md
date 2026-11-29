@@ -1280,6 +1280,22 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   entity whose records state none while a record of the name with those years exists.
   NEXT: the 7,625 strings `pmc` never had; then build `pmc-2024`.
 
+- THE 7,625 STRINGS `pmc` NEVER HAD, LOOKED AT, 2026-11-29 evening (reports/c9.sql to c12.sql). `pmc` has every one
+  of their records; what it lacks is the strings. THREE CAUSES: (1) THE PHOTOGRAPHIC ARCHIVE, 3,415 subject
+  headings: the library export holds 3,598 records of class "PHOTOGRAPHIC ARCHIVE" (record ids E...), one an artist
+  ("Mackenzie, Frederick, ?1788-1854", "Patten, William II, op.1817-1843", "Benazech, C"), each with the artist as
+  its keyword and "Paul Mellon Centre for Studies in British Art photographic archive" as corporate author. The 2024
+  process left the class out, so `pmc` has these records with NO strings at all. They are artists, many minor and
+  with "op." years: the kind ULAN knows. (2) RECORDS NOT YET ON THE SHELF IN 2024'S MAP: class "IN PROCESS" (785
+  headings, 623 authors, 263 publishers), "ORDERED", "MISSING", "Library Store 2". (3) the remainder, publishers
+  above all (pamphlets 285; "Printed by Biddles Ltd", "Printed for J. Johnson", "White and Cochrane"), which the
+  2024 map did not hold for a reason not found.
+  FOR THE OWNER: are the photographic archive's 3,598 artist records wanted in the alignment? In `pmc-fresh` they
+  are in; adding them to `pmc` is `collect-records --create` there and a reconcile.
+  `pmc-2024` NOT STARTED: `LINKEDART_LEGACY_PG` is not set in this machine's environment (process, user or machine),
+  and the import reads the earlier database through it. The owner's to set; then `build-project --dataset pmc-2024
+  --base https://data.paul-mellon-centre.ac.uk/pmc-2024/ --import-legacy` with the first build's files.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

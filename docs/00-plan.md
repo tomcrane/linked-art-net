@@ -1308,6 +1308,18 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   checkout -- .` brings them back). `LINKEDART_LEGACY_PG` is composed in the shell for the one command, written
   nowhere. `pmc-2024` STARTED in the background (reports/build-pmc-2024.txt), with `--import-legacy`.
 
+- THE MISSING STRINGS EXPLAINED BY THE 2024 CODE, as the owner said (branch `pmc-2`,
+  `LinkedArt/PmcTransformer/Library/Helpers.cs`, `ShouldSkipRecord`, and `Processor.cs`): the 2024 process SKIPPED A
+  RECORD whose id is "Q$", whose title starts "*", whose medium is "Journal", or whose class is PHOTOGRAPHIC ARCHIVE
+  with a corporate author starting "Paul Mellon Centre" ("will be dealt with separately"), MISSING, ORDERED,
+  UNAVAILABLE or IN QUARANTINE; and it made NO GROUP of a publisher starting "Printed for" (a publication statement)
+  nor a Person of a former owner or donor (a provenance statement). That is the three causes of the 7,625 and the
+  "Printed for J. Johnson" remainder. `Primaries` (2026-11-29) copied the strings' forms and not these exclusions.
+  TO BUILD (after `pmc-2024`'s run, which uses the built tool): the exclusions as a project's own rule in its
+  manifest (records to leave out by class, medium, title or id; publishers that are statements), read by
+  `collect-records --create`; then `pmc-fresh`'s extra strings are a count of what the rule removes, and the
+  photographic archive is one line of it to lift when it is added as a source.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

@@ -909,8 +909,11 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   not in the local indexes, 19 at odds, 68 the ordinary queue); of 18 families, minted 10, exact-single 4,
   exact-name 2, asserted 1, vote 1. As the preview said, within a few.
   THE QUEUE: 2,586 valid queued decisions in all; without the archive's 204 the library's is 2,382 (it was 2,706).
-  NOT DONE YET, in order: the 19 at odds logged for the cataloguers; the 19 moves marked TO READ above; the
-  workbench started; then the second Opus round, briefed by "THE PASS OVER OPUS'S ENTRIES" above.
+  READ 2026-11-29 (reports/x3.sql): the 7 exact-name to cited are right (Margaret F. MacDonald of Whistler; Edward
+  Jones, 1939-; James Stuart, 1713-1788; Hoppus by his own citation; Baker, Fisher, Edwards by ULAN).
+  NOT DONE YET, in order: the 12 moves into the queue read; the 19 at odds looked at and logged for the cataloguers
+  (some are dates in words, "active 1740, died 1779", and may be no slip); the workbench started (stopped since
+  the stretch; the owner shut down at 00:25); then the second Opus round, briefed by "THE PASS OVER OPUS'S ENTRIES" above.
 
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own

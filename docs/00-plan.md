@@ -1419,6 +1419,20 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   NOT DONE: the 254 and the 652 read; the 117 and 22 for the desk given a check; the exclusions as a manifest rule
   (both new projects have the photographic archive in, against the owner's "leave out for now").
 
+- THE OWNER LEANS TO `pmc-fresh`, 2026-11-29 night: "I lean to pmc-fresh. But that goes against the idea of providing
+  data to LUX for correcting the problems of the 2024 run. Don't build this now either way, I'll do this in the
+  morning." NOTHING TO BE BUILT TONIGHT; the choice is taken up with him in the morning.
+  MY ANSWER, for that conversation: the two do not pull against each other. The LUX corrections set is the
+  DIFFERENCE between what 2024 published and what the chosen project now says, and it needs both sides: the import
+  is the record of what was sent (it stays in the earlier database and in `pmc-2024`, which can be kept as that
+  record and worked on by no one), and `pmc-fresh` is an answer made without it, which is the better witness because
+  it cannot have inherited the mistake it reports. The join is already made: `match-published` gave 64,126 fresh
+  entities the address 2024 published and listed 1,200 pairs that share strings and differ; the 1,250 clashes read
+  on 2026-11-29 are the first body of it. What is still to design is the set's form (per published address: the
+  identifiers to drop and to add, and why), as a one-off report and not a workbench feature, as he said.
+  FOR THE MORNING, in order: (1) his choice; (2) the 2024 exclusions as a manifest rule, and the chosen project
+  built again without the photographic archive; (3) a check for the dated strings left to the desk.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

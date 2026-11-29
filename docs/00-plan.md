@@ -1250,6 +1250,36 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   NEXT, in the agreed order: read the 1,837 "different things" by kind; look at the 7,625 strings `pmc` never had;
   build `pmc-2024`.
 
+- THE "DIFFERENT THINGS" READ BY KIND, 2026-11-29 evening (reports/c7.sql, c8.sql and their .txt; after the replay
+  the figure is 1,795 strings where both projects decide and the two entities share no identifier).
+  FOUR KINDS: (1) A CLASH, 1,250: the two entities hold different records of ONE source (nearly always two LoC
+  headings), so they cannot both be right or the source has two records of one thing. Imported 962, by a rule in
+  `pmc` 280, by a person 8. (2) NO SOURCE IN COMMON AND THE SAME LABEL, 342: one thing under two records ("Exhibitions"
+  on AAT in one and LoC in the other; "Abertillery" on VIAF and LUX against LoC and TGN). Not a disagreement. (3)
+  ANOTHER CLASS, 99 ("Neri Pozza" the firm or the man; "Towns" as `pmc`'s Towns County, Georgia). (4) no source in
+  common and another label, 104 (mostly one thing: "William Hoare" on VIAF, "Hoare, William, 1707-1792" on LoC).
+  THE CLASHES, split by which side has dates: THE LARGEST PART, about 560, IS `pmc` ON AN UNDATED HEADING AND THE
+  FRESH PROJECT ON A DATED ONE (personal authors 417, main headings 100, subject headings 29). Read on five: the
+  import put "Burke, Edmund (author)" on LoC nr96027480, an undated "Burke, Edmund" who is another man, and "Cannon,
+  John (author)" on the undated n82014199; and where the import had made such an entity, `pmc`'s OWN RULES then put a
+  DATED heading onto it by its name: "Parr, Martin, 1952-" stands in `pmc` on nb2023013697 "Parr, Martin" (a record
+  of 2023, not the photographer), "Johnson, Samuel, 1709-1784" on n90717845, "Walker, Barbara, 1964-" on n91015438.
+  The fresh project has the photographer, the Doctor and the artist. THIS IS THE FAULT OF 2026-11-29's name-match
+  finding SEEN FROM THE OTHER SIDE, and it is in the working project: a dated string taken by name onto an undated
+  namesake the import chose. The 2024 process seems to have preferred the heading whose text equals the bare name.
+  Of the 400 authors of this kind matched by name, 358 fresh entities were alive at the string's records.
+  The rest of the clashes, by the examples read (about 130, not a count): the fresh project is right more often
+  ("Working class in art" where `pmc` has "Working class in literature"; "Bucks" as Buckinghamshire where `pmc` has
+  Bucks County; "Tate Gallery?" where `pmc` has a Tate Gallery of Sandpoint, Idaho; "Glasgow Museums" where `pmc` has
+  Kelvingrove) and wrong sometimes ("Durham" as Durham, N.C.; "Attleborough" as Langhorne; "Medici Gallery" as
+  Galerie Medici). 52 authors on a person of OTHER YEARS and 15 more by exact-single are the desk's to read.
+  WHAT IT MEANS: the import is not the safer of the two. Where the two projects clash the import is often the one
+  in error, and its errors have drawn dated headings to them in `pmc`. These 1,250 are the first body of the LUX
+  corrections set (decision 15), and they weigh for the fresh project in the clean-slate choice.
+  A RULE TO CONSIDER (not built, the owner's to hear first): a string that states years never takes by name an
+  entity whose records state none while a record of the name with those years exists.
+  NEXT: the 7,625 strings `pmc` never had; then build `pmc-2024`.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

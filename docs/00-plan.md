@@ -1856,6 +1856,45 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
       Ltd"; "Seeley and Co." then "Seeley, Service & Co.") other than skipping: these are one body under two names, which
       the project holds as two entities.
 
+- 2026-11-29 afternoon, Opus, THE SECOND ROUND begins (briefed by "THE PASS OVER OPUS'S ENTRIES"; the owner: "drive the
+  workbench, following the plan and also noting anything else you spot as a user"). As `claude`, each card read first.
+  ARCHIVE CARDS, the ten that could be accepted (each opened with "Look again" first):
+  - Accepted the cataloguers' group as it stood: Eccardt (VIAF + Wikidata 1720-1779), Ferrers (VIAF + Wikidata), Phelps
+    (ULAN + Wikidata, ULAN's own words "active ca. 1736, died 1785"). The mend for "active X, died Y" shows: all three
+    now read "dates agree".
+  - Gaddi: the group was VIAF + Wikidata only; ULAN (500115669, "active mid-1320s, died 1366", the archive's very
+    wording) and LoC (n82045951) found by the card's search and added on the entity page. Four identifiers.
+  - Griffier, Robert: "accept anyway" exists only on the Wikidata row, not on the group (the Soldi gap again), so the
+    VIAF row was accepted and ULAN 500001157 ("Dutch painter, 1688-1760, active in Great Britain") and Wikidata
+    Q1919659 ("English painter in Amsterdam, 1675-1727") added on the entity page; the page says the three cite one
+    another. Two date traditions for the one painter; the records are the Griffier family's file (Jan I, Jan II, Robert).
+  - Lopez, Gasparo: VIAF accepted; ULAN 500017655 (1650-1732) and Wikidata Q5526608 (1677-1732) added. LEFT OUT, with a
+    note on the entity: Wikidata Q53508661 "Gaspare Lopez, -1740" and LoC no2011091383 "Lopez, Gaspar, -1740", which
+    may be him under another death date or another man. A possible Wikidata duplicate, not mine to judge.
+  - Hearst: "Same as" the project's entity (ULAN, LoC, Wikidata) from the search; the cataloguers' VIAF 84064 added
+    by hand, since "Same as" from a search row does not carry the card's own identifier across.
+  - Birley: LoC and Wikidata ticked together from the search, then VIAF added by hand.
+  - Finberg and Chippendale: the card itself offered "Same as" the project's entity that already holds the
+    cataloguers' VIAF number (16 and 19 records): one press each. The best archive card of the ten.
+  WHAT AN ARCHIVE CARD LACKS (as a user):
+  1. The asserted group shows only what the identifier reaches. The ordinary candidates of the name (ULAN's Gaddi,
+     LoC's Gaddi) are not on the card at all, so a reviewer who accepts the group as it stands publishes the painter
+     without his ULAN record. Six of the ten needed a search to complete them.
+  2. The search's "Accept the ticked as one" boxes cannot include the card's own group, so the cataloguers' VIAF
+     number and a found ULAN record cannot be taken in one press: accept, open the entity, paste each URI. Three
+     screens for one act, five times.
+  3. "Add identifier" on the entity page answers with "Identifier added." at the top, off-screen; the list does show
+     it. Fine once known.
+  4. The card search "Birley, Robert" did not find LoC's "Birley, Robert, Sir, 1903-1982"; "Birley, Robert, Sir" did.
+     A title between the forename and the dates hides a heading from the plain name.
+  5. Two wordings for "Same as": "Marked as the same entity" (from a search row) and "Accepted." (from the card's own
+     "Same as <entity>" button).
+  6. The authority record's own row under "In the records" is the "(none given)" level group, with nothing in it
+     but a box: the record that carries the identifier is the one a reviewer most wants to read, and it is folded.
+  7. The entity page still says "seen 1 time" for a string in 11 records (Birley), as in the first round.
+  8. The "Known elsewhere" box's placeholder is one particular site's address (manuscripts.nls.uk/agents/...).
+     Page text that names one project's data? Not PMC's, but a real archive's page; worth a look.
+
 **The owner's standing word** (2026-11-24 evening): "you can continue working through things yourself. You can
 store up interesting things for me to look at - but don't let something's presence on the list stop you from making
 fixes that might then take it off the list. We are still aiming for something that is pleasurable to use, and as

@@ -32,6 +32,9 @@ public sealed class HeritageExampleCollector(IAlignmentStore store, IReadOnlyDic
     /// <summary>What a collection did: records read, examples written, strings covered, and per context the strings covered of those the store has.</summary>
     public sealed record Report(string Source, int Records, int Examples, int StringsCovered, IReadOnlyDictionary<string, (int Covered, int Strings)> ByContext);
 
+    /// <summary>The strings the last collect made, when asked to make those the store lacked.</summary>
+    public int Created { get; private set; }
+
     /// <summary>The records of the system that the last collect did not read, and marked gone.</summary>
     public int Gone { get; private set; }
 
@@ -45,13 +48,15 @@ public sealed class HeritageExampleCollector(IAlignmentStore store, IReadOnlyDic
     /// that this collect did not read is marked gone. <paramref name="perString"/> caps the occurrences kept per string, for a test
     /// or a quick look; the default keeps them all.
     /// </summary>
-    public async Task<Report> CollectAsync(string dataset, string path, string source, int perString = int.MaxValue, IProgress<string>? progress = null, CancellationToken ct = default, string? collect = null)
+    /// <param name="create">
+    /// Make the strings the export yields that the store does not have (<see cref="Primaries"/>): for a project that sees the source
+    /// for the first time. Without it only the strings already known gain their records, as when the strings came from an import.
+    /// </param>
+    public async Task<Report> CollectAsync(string dataset, string path, string source, int perString = int.MaxValue, IProgress<string>? progress = null, CancellationToken ct = default, string? collect = null, bool create = false)
     {
         collect ??= Path.GetFileNameWithoutExtension(path);
         var rows = new List<SourceRecord>();
-        var keys = await store.StringKeysAsync(dataset, ct);
-        var contextOf = keys.ToDictionary(kv => kv.Value, kv => kv.Key.Context);
-        var totals = keys.Keys.GroupBy(k => k.Context, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
+        var keys = new Dictionary<(string Context, string Normalised), long>(await store.StringKeysAsync(dataset, ct));
         var taken = new Dictionary<long, int>();
         var covered = new HashSet<long>();
         var batch = new List<StringExample>();
@@ -70,6 +75,10 @@ public sealed class HeritageExampleCollector(IAlignmentStore store, IReadOnlyDic
             var year = Values(record, "year").FirstOrDefault();
             var json = NamingFieldsJson(record);
             rows.Add(new SourceRecord(source, id, title, year, json, Fingerprint(json)));
+            if (create)
+                foreach (var (context, value) in Primaries(record, cleanedKeywords))
+                    if (StringKey.Normalise(value) is { Length: > 0 } key && !keys.ContainsKey((context, key)))
+                    { keys[(context, key)] = (await store.CollectAsync(dataset, context, value, ct: ct, count: false)).Id; Created++; }
             var seen = new HashSet<long>();
             var position = 0;
             foreach (var (context, value, field, whole) in Candidates(record, cleanedKeywords))
@@ -95,6 +104,8 @@ public sealed class HeritageExampleCollector(IAlignmentStore store, IReadOnlyDic
         await store.PutRecordsAsync(dataset, collect, rows, ct);
         if (batch.Count > 0) await store.PutExamplesAsync(batch, ct);
         Gone = await store.MarkRecordsGoneAsync(dataset, source, collect, ct);
+        var contextOf = keys.ToDictionary(kv => kv.Value, kv => kv.Key.Context);
+        var totals = keys.Keys.GroupBy(k => k.Context, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
         var byContext = totals.ToDictionary(kv => kv.Key, kv => (covered.Count(s => contextOf[s] == kv.Key), kv.Value), StringComparer.Ordinal);
         return new Report(source, records, examples, covered.Count, byContext);
     }
@@ -197,6 +208,25 @@ public sealed class HeritageExampleCollector(IAlignmentStore store, IReadOnlyDic
             if (parts.Length < 2) continue;
             foreach (var part in parts) yield return ("place", part, "place", ("place", v));
         }
+    }
+
+    /// <summary>
+    /// The strings a record yields to a project that has none yet: one a value, in the one field it belongs to, in the form the 2024
+    /// process kept (counted on its strings, 2026-11-29: a personal or corporate author whose role is "(publisher)" is a publisher's
+    /// string and no author's, 303 of them; an addressee is a subject; a publisher, a corporate author and a place stand without the
+    /// cataloguer's square brackets; a keyword stands in its cleaned form where the cleaned table has one). The parts of a list or a
+    /// compound heading are not made here: the reconcile makes them as it decides the whole.
+    /// </summary>
+    public static IEnumerable<(string Context, string Value)> Primaries(XElement record, IReadOnlyDictionary<string, string>? cleanedKeywords = null)
+    {
+        foreach (var v in Values(record, "persauthorfull"))
+            yield return Role(v) switch { "publisher" => ("publisher", v), "addressee" => ("keywords", TrimOuterBrackets(v)), _ => ("persauthorfull", v) };
+        foreach (var v in Values(record, "corpauthor"))
+            yield return Role(v) == "publisher" ? ("publisher", v) : ("corpauthor", TrimOuterBrackets(v));
+        foreach (var v in Values(record, "publisher")) yield return ("publisher", TrimOuterBrackets(v));
+        foreach (var raw in Values(record, "keywords"))
+            yield return ("keywords", cleanedKeywords is not null && cleanedKeywords.TryGetValue(raw, out var cleaned) ? cleaned : raw);
+        foreach (var v in Values(record, "place").Select(TrimOuterBrackets).Concat(HierarchicalPlaces(record))) yield return ("place", v);
     }
 
     /// <summary>The members of a value that lists several, parted by semicolons; none when it names one.</summary>

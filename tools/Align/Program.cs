@@ -397,7 +397,8 @@ switch (args[0])
         var cleaned = Option("--keywords") is { } keywordsPath ? LinkedArtNet.Alignment.Import.HeritageExampleCollector.ReadCleanedKeywords(keywordsPath) : null;
         if (cleaned is not null) Console.Error.WriteLine($"  {cleaned.Count:N0} cleaned keywords read");
         var collector = new LinkedArtNet.Alignment.Import.HeritageExampleCollector(store, cleaned);
-        var report = await collector.CollectAsync(dataset, file, system, perString, progress, collect: collect);
+        var report = await collector.CollectAsync(dataset, file, system, perString, progress, collect: collect, create: args.Contains("--create"));
+        if (args.Contains("--create")) Console.WriteLine($"system {system}: {collector.Created:N0} strings made that the project did not have");
         Console.WriteLine($"system {system}, collect {collect}: {report.Records:N0} records read, {report.Examples:N0} occurrences written for {report.StringsCovered:N0} strings" + (cleared > 0 ? $" ({cleared:N0} earlier occurrences of this system replaced)" : "") + (collector.Gone > 0 ? $"; {collector.Gone:N0} records of the system are no longer in the export and are marked gone" : ""));
         foreach (var (context, (coveredCount, total)) in report.ByContext.OrderByDescending(kv => kv.Value.Strings))
             Console.WriteLine($"  {context,-16} {coveredCount,7:N0} of {total,7:N0} strings have a record");
@@ -502,6 +503,59 @@ switch (args[0])
     {
         var removed = await store.RemoveOrphanProvisionalsAsync(dataset);
         Console.WriteLine($"dataset {dataset}: {removed} orphaned provisional entities removed");
+        return 0;
+    }
+
+    case "build-project":
+    {
+        // a project built from its sources end to end (doc 10's pipeline runner, step 4; the clean slate's third prerequisite,
+        // 2026-11-29): the project made under its own address, its strings collected (or imported first), one reconcile, the
+        // records collected again for the parts the reconcile made, and the sixth check's list. Each step is this tool run again
+        // with that step's arguments, its output to a file of its own; the first step to fail stops the build.
+        var address = Option("--base");
+        var library = Option("--library"); var keywords = Option("--keywords");
+        var archiveAuthorities = Option("--archive-authorities"); var archiveDescriptions = Option("--archive-descriptions");
+        var collect = Option("--collect") ?? DateTime.Now.ToString("yyyy-MM-dd");
+        if (library is null && archiveAuthorities is null) { Console.Error.WriteLine("Give --library <export.xml> and/or --archive-authorities <authorities.xml>."); return 2; }
+        if (await store.GetProjectAsync(dataset) is null && address is null) { Console.Error.WriteLine($"Project {dataset} is new: give --base <the address its entities are minted under>."); return 2; }
+        if (dataset == "pmc" && !args.Contains("--yes")) { Console.Error.WriteLine("That is the working project. A build takes back nothing but adds strings and runs a reconcile: say --yes if it is meant."); return 2; }
+        var log = Path.Combine(Option("--out") ?? "reports", $"build-{dataset}-{DateTime.Now:yyyyMMdd-HHmmss}");
+        Directory.CreateDirectory(log);
+        var self = Environment.GetCommandLineArgs()[0];
+        var steps = new List<(string Name, string[] Args)>();
+        var common = new[] { "--dataset", dataset }.Concat(address is null ? [] : new[] { "--base", address }).ToArray();
+        steps.Add(("project", ["manifest", "--use-default", .. common]));
+        if (args.Contains("--import-legacy")) steps.Add(("import", ["import-legacy", .. common]));
+        string[] Library(bool create) => ["collect-records", "--file", library!, "--system", "library", "--collect", collect, .. keywords is null ? [] : new[] { "--keywords", keywords }, .. create ? new[] { "--create" } : [], .. common];
+        string[] Archive() => ["collect-archive", "--authorities", archiveAuthorities!, .. archiveDescriptions is null ? [] : new[] { "--descriptions", archiveDescriptions }, "--collect", collect, .. common];
+        if (library is not null) steps.Add(("collect-library", Library(create: true)));
+        if (archiveAuthorities is not null) steps.Add(("collect-archive", Archive()));
+        steps.Add(("reconcile", ["reconcile", .. common]));
+        if (library is not null) steps.Add(("collect-library-again", Library(create: false)));
+        if (archiveAuthorities is not null) steps.Add(("collect-archive-again", Archive()));
+        steps.Add(("find-cited", ["find-cited", "--context", "persauthorfull", .. common]));
+        steps.Add(("stats", ["stats", .. common]));
+        var n = 0;
+        foreach (var (name, stepArgs) in steps)
+        {
+            n++;
+            var file = Path.Combine(log, $"{n}-{name}.txt");
+            var started = DateTime.Now;
+            Console.WriteLine($"{started:HH:mm:ss} {n} of {steps.Count}: {name}");
+            using var p = new System.Diagnostics.Process { StartInfo = new System.Diagnostics.ProcessStartInfo("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false } };
+            p.StartInfo.ArgumentList.Add(self);
+            foreach (var a in stepArgs) p.StartInfo.ArgumentList.Add(a);
+            await using var writer = new StreamWriter(file) { AutoFlush = true };
+            string? last = null;
+            p.OutputDataReceived += (_, e) => { if (e.Data is not null) { lock (writer) writer.WriteLine(e.Data); last = e.Data; } };
+            p.ErrorDataReceived += (_, e) => { if (e.Data is not null) lock (writer) writer.WriteLine(e.Data); };
+            p.Start(); p.BeginOutputReadLine(); p.BeginErrorReadLine();
+            await p.WaitForExitAsync();
+            p.WaitForExit();
+            Console.WriteLine($"{DateTime.Now:HH:mm:ss}   {(p.ExitCode == 0 ? "done" : "FAILED")} in {DateTime.Now - started:hh\\:mm\\:ss}: {(last is null ? "" : last.Length > 220 ? last[..220] : last)}");
+            if (p.ExitCode != 0) { Console.Error.WriteLine($"The build stopped at {name}: see {Path.GetFullPath(file)}"); return 1; }
+        }
+        Console.WriteLine($"project {dataset} built; each step's output is in {Path.GetFullPath(log)}");
         return 0;
     }
 

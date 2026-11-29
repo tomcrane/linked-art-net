@@ -225,4 +225,36 @@ public class ExamplesTests(PostgresFixture pg)
         }
         finally { File.Delete(path); File.Delete(dump); }
     }
+
+    [Fact]
+    public void A_record_yields_one_string_a_value_to_a_project_that_has_none()
+    {
+        var record = System.Xml.Linq.XElement.Parse("""
+            <record ID="R1">
+              <persauthorfull>Smith, Ann (author)</persauthorfull>
+              <persauthorfull>Taride, Alphonse (publisher)</persauthorfull>
+              <persauthorfull>[Jones, Mary] (addressee)</persauthorfull>
+              <corpauthor>[Tate Gallery]</corpauthor>
+              <publisher>[Osterley Park]</publisher>
+              <publisher>Tate ; Ipswich Borough Council</publisher>
+              <keywords>Hodgkin, Eliot, 1905-1987-Exhibitions</keywords>
+              <keywords>Art, Modern</keywords>
+              <place>[London]</place>
+            </record>
+            """);
+        var cleaned = new Dictionary<string, string> { ["Hodgkin, Eliot, 1905-1987-Exhibitions"] = "Hodgkin, Eliot, 1905-1987--Exhibitions" };
+        var made = HeritageExampleCollector.Primaries(record, cleaned).ToList();
+        Assert.Equal(
+        [
+            ("persauthorfull", "Smith, Ann (author)"),
+            ("publisher", "Taride, Alphonse (publisher)"),               // a publisher's string, and no author's
+            ("keywords", "[Jones, Mary] (addressee)"),                   // a subject (its outer brackets are not a pair around the whole)
+            ("corpauthor", "Tate Gallery"),
+            ("publisher", "Osterley Park"),
+            ("publisher", "Tate ; Ipswich Borough Council"),             // the list whole: the reconcile makes its members
+            ("keywords", "Hodgkin, Eliot, 1905-1987--Exhibitions"),      // the cleaned form, whole: no head or subdivision here
+            ("keywords", "Art, Modern"),
+            ("place", "London"),
+        ], made);
+    }
 }

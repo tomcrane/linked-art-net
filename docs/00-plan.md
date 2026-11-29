@@ -881,6 +881,37 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
     backed up today. The line to hold: nothing a reviewer decides lives only there.
 
 
+- THE STRETCH DONE, 2026-11-29 00:11. THE LAST FULL RUN IS NOW `run-20261128-233140-u38ysc` (37 minutes).
+  WHAT HAPPENED: the first LoC load failed after 77 minutes at the third staging index (a citation note of several
+  thousand characters; an index row holds 2,704 bytes), before anything was written to the store; a staged object is
+  now cut at 2,000 bytes (`TripleStaging.Indexable`, f549555) and the load ran again from 19:59: 724,396,296 triples
+  read, 138,269,226 staged, 10,493,874 records, 3 h 32 min (read 12 min, three indexes 71, build 41, write and
+  retire 87). The drive is not needed after the read. Then undo of bdamw3, the reconcile, both collects, `find-cited`
+  (526 rows for 519 strings: about as before, since the 2026-11-28 list was made with the namesakes' citations
+  already loaded). Outputs in reports/stretch/.
+  THE RUN: considered 47,215: overridden 84, matched in store 6,531, accepted 11,442 (vote 5,810, single 2,434,
+  exact-single 3,198), queued 2,556, minted 10,551, lists 698, compounds 15,353; second pass settled 97.
+  THE DIFF AGAINST bdamw3 (reports/diff-20261129.txt, by field and method; reports/x1.sql, x2.sql), read:
+  - personal authors: 267 queued to "cited" and 43 queued to exact-name (strings of the same people); 180 that a rule
+    had already decided are now decided by "cited" instead, and for 173 of them it is THE SAME RECORD (exact-single
+    156, vote 14, single 3): the citation confirms the rule's choice, the label of the method changes. The other 7
+    were exact-name onto a project entity ("Jones, Edward", "Stuart, James" now "5th Baronet of Allanbank", "Fisher,
+    John", "Baker, John", "Edwards, John", "MacDonald, Margaret", "Hoppus"): TO READ, whether the cited record is the
+    entity's own or another man.
+  - subject headings: some eighty moves in all, in tens and ones, mostly between single, vote and exact-single on the
+    reloaded LoC records, and 30 out of the queue; 12 INTO the queue or out of a decision ("Vettriano, Jack, 1951-",
+    "Day, Lucienne, 1917-2010" exact-name to queued on another entity; "Grindlay", "Sunderland", "Pierce", "Artur",
+    "Heaton" single to queued; "Armanni", "William Helburn", "Burt Franklin", "Parsons", "Bishop", "Leigh" minted to
+    queued): TO READ, each.
+  - nothing moved in publisher, corporate author or place beyond those three.
+  THE ARCHIVE, decided for the first time: of 2,082 names, asserted 827 (the cataloguers' identifier taken as
+  their decision), vote 419, single 258, exact-name 217, exact-single 39, minted 118, queued 204 (117 an identifier
+  not in the local indexes, 19 at odds, 68 the ordinary queue); of 18 families, minted 10, exact-single 4,
+  exact-name 2, asserted 1, vote 1. As the preview said, within a few.
+  THE QUEUE: 2,586 valid queued decisions in all; without the archive's 204 the library's is 2,382 (it was 2,706).
+  NOT DONE YET, in order: the 19 at odds logged for the cataloguers; the 19 moves marked TO READ above; the
+  workbench started; then the second Opus round, briefed by "THE PASS OVER OPUS'S ENTRIES" above.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

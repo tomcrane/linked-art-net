@@ -999,6 +999,50 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   entry; its order is in the memory note "READ FIRST if you are not Fable" (archive cards, group B, the fifth and
   sixth checks, group D, the general queue).
 
+- FABLE ON THE SECOND ROUND, 2026-11-29 evening (the round's own summary is "THE SECOND ROUND, IN BRIEF" in the block
+  below; its eight points taken in the order of what could be wrong in the store). COUNTED FIRST, then built (e22feab;
+  alignment tests 216, workbench 3):
+  - 2, CATCH-ALL HEADINGS. COUNTED (reports/z1.sql): 42,053 LoC name records carry a bracketed "[Author of ...]" line; of
+    the 383 strings standing by the rule "cited", 7 stand on one ("Lloyd, David", "Lord, John", "P, R", "Rogers, Alan",
+    "Spencer, Catherine", "Williamson, Elizabeth", "Williamson, Paul"). So small, and real. BUILT:
+    `TitleCitation.CatchAll`; a candidate made from such a record carries no citations (so neither the rule nor the
+    card's "its own source cites" reads them); the sixth check's finder leaves such records out. THE SEVEN are the
+    last run's decisions and are decided again at the next reconcile; not touched by hand.
+  - 5, THE SIXTH CHECK'S OTHER HOLES. BUILT: the citing record must be of a kind the string may name (a firm is not its
+    founder: Nahum, Libson, Mould, Cooke); a title that is the name with the person's years is no title (Palmer).
+    `find-cited` run again: 10 rows, 9 written. NOT BUILT, each one or two rows: the editor's heading for the author's
+    book (Gilbert Scott), "family" in a title (Carline), a forename that differs (Gross), and the move that makes a
+    twin of an import entity that is the person already.
+  - 3, WRONG WIKIDATA ITEMS. COUNTED (reports/z2.sql, z4.sql), AND IT IS NOT ONE FAULT OF THE IMPORT: of 7,606 imported
+    Wikidata items on person entities, 80 neither link to the entity's other records nor are linked from them; read,
+    most are the right person whom the sources do not join (Patrick Heron, Ben Nicholson, Oscar Wilde, Sean Scully),
+    some ten are namesakes by their descriptions (an actress, an astrophysicist, a police chief, a botanist: "Carlisle,
+    Anne", "Cole, Shaun", "Stalker, John", "Davies, William", "Wolff, Janet", "Green, Anthony", "Duncan Macmillan"),
+    and two are another name altogether ("Couturier, Sonia, 1969-" holding SONIA RYKIEL; "Richardson, J. S." holding
+    a John Richardson of special effects). With the three the round removed, five of that last kind in all. NO CHECK
+    BUILT: a dozen rows, for the desk by name.
+  - 4, THE FIFTH CHECK. BUILT: a string in a field that names neither a maker nor an agent is read by the latest year
+    its record's date reaches (the store's query takes the manifest's actor fields), so an archive file that begins
+    before its subject's birth is no sign; and by each string of an entity with several, "not this person": the
+    string is taken off and decided again without the entity (Fraser, Boswell, Burke, Gifford).
+  - 7, ON THE CARD. BUILT: "None of these: it is real and local" on a string that stands on an aligned entity is
+    prefilled from the string, and says it makes a new authority and what the string leaves (the method already did
+    so; only the page said otherwise). The reprint sign no longer says "long before". "Same as" from a search row
+    answers "Accepted: the same as the project's entity."
+  - 6, EMPTIED ENTITIES. COUNTED: 386 aligned or confirmed entities stand for no string and no record (371 persons):
+    older than the round, and much added to by it (every move off an import entity). NOT BUILT: what becomes of them
+    is the owner's (left as they are and kept out of the export; or a check that lists them to remove or merge).
+  - 1, THE ARCHIVE'S VIAF NUMBERS. NOT BUILT, AND WHY: the round decided all but 84 by hand, so a rule now would
+    measure nothing here. For the next collection, and for the clean slate: (a) VIAF's merged clusters, which is the
+    table of VIAF's links again (item 7), and (b) the round's rule in waiting, "an unreachable identifier and one ULAN
+    record whose description states the string's dates in its own words", to dry-run on a fresh project.
+  STILL OPEN FROM THE ROUND, small, for the next batch: an archive card shows only what the cataloguers' identifier
+  reaches (the name's ordinary candidates beside it); the search's "together" boxes cannot take in the card's own
+  group; a search row for a project entity does not show its records' dates; the project search does not find a
+  name written "Surname; Forename"; a log for an archive name lands on every record it stands in; the publishers
+  still wrong (Pilgrim Press of Derby, John Donald of Edinburgh, and the rest of the first round's list), now that
+  the local-authority form says what it does.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

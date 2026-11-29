@@ -1354,6 +1354,24 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   don't have time to dig deep again into the edge cases." So they are kept and replayed into every project as they
   are; the question is closed, and the edge cases are not gone over again unless something new points at one.
 
+- THE DATED-STRING RULE BUILT, 2026-11-29 evening (the owner: "yes build the rule"; alignment tests 221, workbench 3).
+  In the store stage (`Reconciler`): a string that states a person's years does not take by its name an entity that
+  states none (neither the entity nor its ULAN or LoC records) WHILE A SOURCE HAS A RECORD OF THE NAME WITH THOSE
+  YEARS that is not the entity's own. The entity is held, the indexes are read, and where they have no such record
+  it answers as before. Persons only (what was measured).
+  DRY RUN on `pmc` (`shadow --with-store`, over the main headings matched by name, the old tool as the baseline): 2
+  strings on another record before the rule, 97 with it; queued 13 before, 27 with it.
+  THE STANDING CASES LISTED, `Align redecide-dated --dataset pmc` (new; dry unless `--apply`;
+  reports/redecide-dated-pmc-20261129-175818.csv): of 1,132 strings that state years and stand by their name on an
+  entity, 167 are on one that states none while a source has the dated record (main headings 126, subject headings
+  30, archive names 9, authors 2). THE RULES WOULD NOW ACCEPT 145 onto the dated record ("Parr, Martin, 1952-",
+  "Johnson, Samuel, 1709-1784", "Milton, John 1608-1674", "Latham, John, 1921-2006") AND LEAVE 22 TO THE DESK
+  ("Constable, John, 1776-1837" on the import's "John Constable", which has only VIAF and LUX: probably the same man
+  under another record, a merge; "Smith, John, 1952-" and "Smith, John, 1781-1855" BOTH on one "John Smith").
+  NOTHING MOVED YET: `--apply` decides the 145 again and leaves the 22 standing; the owner to see the list first, as
+  promised. The cost said beforehand holds: where the undated entity was the same person, a second entity is made
+  and wants merging.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

@@ -680,6 +680,49 @@ switch (args[0])
         return 0;
     }
 
+    // the strings standing by their name on an entity that states no years, where the string states years and a source has a record of
+    // the name with them: listed, and with --apply the ones the rules now accept are decided again (the rest are the desk's and stand)
+    case "redecide-dated":
+    {
+        await store.InitialiseAsync();
+        var apply = args.Contains("--apply");
+        var reconciler = new Reconciler(store, scheme, await SourcesAsync(store, dataset), (await ManifestAsync(store, dataset)).ToOptions());
+        var outDir = Option("--out") ?? "reports";
+        Directory.CreateDirectory(outDir);
+        var path = Path.Combine(outDir, $"redecide-dated-{dataset}-{DateTime.Now:yyyyMMdd-HHmmss}.csv");
+        await using var csv = new StreamWriter(path, false, new System.Text.UTF8Encoding(true));
+        static string Q(string? v) => "\"" + (v ?? "").Replace("\"", "\"\"") + "\"";
+        await csv.WriteLineAsync("context,string,stands_on,rules_now,would_choose,done");
+        int read = 0, found = 0, accepted = 0, moved = 0;
+        long after = 0;
+        while (true)
+        {
+            var page = await store.DecidedStringsAsync(dataset, DecisionMethod.ExactName, null, after, 500);
+            if (page.Count == 0) break;
+            foreach (var item in page)
+            {
+                after = item.String.Id;
+                if (!reconciler.Read(item.String).HasLifespan) continue;
+                read++;
+                var e = await reconciler.EvaluateAsync(dataset, item.String);
+                if (!e.Groups.SelectMany(g => g.Members).Any(m => m.Reason.Contains("which states no years", StringComparison.Ordinal))) continue;
+                found++;
+                var old = await store.ResolveEntityAsync(item.Decision.EntityId!);
+                var best = (e.Accepted ?? e.Groups.FirstOrDefault(g => !g.Vetoed))?.Best.Candidate;
+                var done = "";
+                if (e.Outcome == Outcome.Accepted)
+                {
+                    accepted++;
+                    if (apply) { await store.ReopenStringAsync(item.String.Id); await reconciler.ReconcileOneAsync(dataset, item.String); moved++; done = "decided again"; }
+                }
+                await csv.WriteLineAsync(string.Join(",", Q(item.String.Context), Q(item.String.Raw), Q(old?.Label), Q(e.Outcome.ToString()), Q(best?.Label), Q(done)));
+            }
+        }
+        await csv.FlushAsync();
+        Console.WriteLine($"dataset {dataset}: {read:N0} strings that state years stand by their name on an entity; {found:N0} of them on one that states none while a source has the dated record; the rules would now accept {accepted:N0} and leave {found - accepted:N0} to the desk; " + (apply ? $"{moved:N0} decided again" : "nothing changed (--apply decides the accepted ones again)") + $". Listed in {path}");
+        return 0;
+    }
+
     case "undo-run":
     {
         var runId = Option("--run");

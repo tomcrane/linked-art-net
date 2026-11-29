@@ -1870,4 +1870,30 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         // one who owned the book was not its maker, and may be born long after it
         Assert.Equal(Outcome.MatchedStore, (await Author($"Wright{tag}, Edward (former owner)", "1648")).Outcome);
     }
+
+    [PostgresFact]
+    public async Task A_string_with_years_does_not_take_an_undated_entity_by_name_while_a_source_has_the_dated_record()
+    {
+        var ds = "dy-" + Guid.NewGuid().ToString("N")[..6];
+        var tag = new string(ds[3..].Select(ch => char.IsDigit(ch) ? (char)('g' + (ch - '0')) : ch).ToArray());
+        var now = DateTimeOffset.UtcNow;
+        var reconciler = new Reconciler(pg.Store, new IdentifierScheme("https://data.example.org/" + ds + "/"), [new LocalIndexSource(pg.Store, "loc")], ProjectManifest.PmcDefault.ToOptions());
+        string Loc(string id) => "http://id.loc.gov/authorities/names/" + id + tag;
+        // the project knows two people from undated author strings, each on the one undated record its source then had
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(Loc("nu1"), "loc", $"Parr{tag}, Martin", [$"Parr{tag}, Martin"], "Person", null, [], null, now, "test"));
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(Loc("nu2"), "loc", $"Bone{tag}, Ann", [$"Bone{tag}, Ann"], "Person", null, [], null, now, "test"));
+        foreach (var author in new[] { $"Parr{tag}, Martin (author)", $"Bone{tag}, Ann (author)" })
+            await reconciler.ReconcileOneAsync(ds, await pg.Store.CollectAsync(ds, "persauthorfull", author));
+        var undated = Assert.Single(await pg.Store.FindEntitiesByEquivalentAsync(Loc("nu1")));
+        // the source has another record of the first name, with years
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(Loc("nd1"), "loc", $"Parr{tag}, Martin, 1952-2025", [$"Parr{tag}, Martin, 1952-2025", $"Parr{tag}, Martin"], "Person", GettyVocabLoader.LifespanFromYears("1952", "2025"), [], null, now, "test"));
+
+        // a heading with those years is the dated record's, not the undated entity's by its name
+        var dated = await reconciler.EvaluateAsync(ds, await pg.Store.CollectAsync(ds, "keywords", $"Parr{tag}, Martin, 1952-2025"));
+        Assert.NotEqual(Outcome.MatchedStore, dated.Outcome);
+        Assert.DoesNotContain(undated.Id, dated.TargetUris);
+        Assert.Contains(dated.Groups.SelectMany(g => g.Members), m => m.Candidate.EntityId == undated.Id && m.Reason.Contains("states no years"));
+        // where no source has a record with the years, the entity answers as before
+        Assert.Equal(Outcome.MatchedStore, (await reconciler.EvaluateAsync(ds, await pg.Store.CollectAsync(ds, "keywords", $"Bone{tag}, Ann, 1900-1980"))).Outcome);
+    }
 }

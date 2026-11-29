@@ -607,6 +607,7 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         // 2. the store: entities already minted whose labels match
         var candidates = new List<Candidate>();
         var storeMatches = new Dictionary<string, Entity>(StringComparer.Ordinal);
+        ScoredCandidate? undatedForDated = null; // the store's one answer to a string that states years, an entity that states none, held until the indexes are read
         ScoredCandidate? fromTheTop = null; // the store's one answer to a queued string, held until the indexes say it is at the top (finding 110)
         if (includeStore)
         {
@@ -662,6 +663,13 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             // so the desk reads all seven). An entity with no records, a lookalike minted for a name nothing knew, answers as before: the
             // same unknown name across contexts is one local authority
             if (chosen is not null && standing is { Method: DecisionMethod.Queued } && storeMatches[chosen.Candidate.EntityId!].Equivalents.Count > 0) { fromTheTop = chosen; chosen = null; }
+            // a string that states a person's years does not take by its name an entity that states none while a source has a record of
+            // the name with those years (the owner, 2026-11-29, after the first build of a project with no import: in the working
+            // project "Parr, Martin, 1952-" stood on an entity the import had made of LoC's undated "Parr, Martin", another man, with
+            // LoC's "Parr, Martin, 1952-2025" never looked for; "Johnson, Samuel, 1709-1784" and "Walker, Barbara, 1964-" the same;
+            // about 130 such strings). Nothing in an undated entity contradicts the years, so nothing stopped it. Where the indexes
+            // have no such record the entity answers as before: the same person may be known here without dates
+            if (chosen is not null && reading.HasLifespan && chosen.Candidate.Lifespan is null && (chosen.Candidate.Class ?? reading.Classes[0]) == EntityClass.Person) { undatedForDated = chosen; chosen = null; }
             if (chosen is not null)
                 return new Evaluation(Outcome.MatchedStore, reading, [Group([chosen])], StoreMatch: storeMatches[chosen.Candidate.EntityId!], StoreChoice: chosen);
         }
@@ -680,6 +688,18 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         Time("score", sw);
         var live = groups.Where(g => !g.Vetoed).ToList();
         var top = live.FirstOrDefault();
+        if (undatedForDated is not null)
+        {
+            var entityId = undatedForDated.Candidate.EntityId!;
+            var own = storeMatches[entityId].Equivalents.Select(q => q.Uri).ToHashSet(StringComparer.Ordinal);
+            var dated = live.SelectMany(g => g.Members).Where(m => !m.Veto && !m.SetAside && m.Candidate.EntityId is null && m.DatesAgree && !own.Contains(m.Candidate.Uri)).ToList();
+            if (dated.Count == 0)
+                return new Evaluation(Outcome.MatchedStore, reading, [Group([undatedForDated])], StoreMatch: storeMatches[entityId], StoreChoice: undatedForDated);
+            var named = dated.OrderByDescending(m => m.Score).First().Candidate.Label;
+            groups = groups.Select(g => g with { Members = g.Members.Select(m => m.Candidate.EntityId == entityId ? m with { Reason = m.Reason + $"; the project's entity of the name, which states no years, while a source has '{named}' with the years this string states: no silent answer" } : m).ToList() }).ToList();
+            live = groups.Where(g => !g.Vetoed).ToList();
+            top = live.FirstOrDefault();
+        }
         if (fromTheTop is not null && top is not null)
         {
             // the entity's own label scores as a member too, and would lift its group to the top by the very name in question ("Apollo" among

@@ -2096,6 +2096,27 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
     right in itself: moving the string makes a twin, as it did for William Adam. For these the row wants "give the
     entity this record" (which it offers only where the entity has no LoC record at all, or where the sources link).
 
+- 2026-11-29 night, Opus, THE SIXTH CHECK FINISHED as far as it can be at the desk: 517 at the start of the round, 12
+  now. About 490 strings moved to the record that cites their book, 7 entities given the citing record ("It is this
+  person": Compton, Greig, Lane, Sharples, Tom Turner, Sylvia Wolf ...), 7 rows marked "It is right as it is" where
+  the string's present entity is plainly the person and only the check's suggestion was wrong (Gordon Cooke, Lowell
+  Libson, Philip Mould, Peter Nahum twice: the check offered their FIRMS; Richard Fisher, 1809-1890: it offered a
+  catch-all; Sir George Gilbert Scott: it offered his son, the editor of his memoir).
+  GOOD CATCHES ON THE WAY (wrong before, right now): Richard Wilson's "Creating paradise" (on the country house) had
+  been on Richard Wilson the PAINTER, 1713-1782; Alison Smith's "The Victorian nude" on Wikidata's political scientist;
+  John Shute (d. 1563) off a namesake of 1828; Thomas West's Guide to the Lakes off a missionary; Peter Tomory off a
+  Hungarian "Tömöry, Péter"; George Scharf the son off the father.
+  THE 12 LEFT, FOR FABLE OR THE OWNER (each named in the entries above): Alexander, Brooks, Mackay (catch-alls with no
+  better record offered); Boswell, James (author) (the biographer's Correspondence, now on the painter James Boswell
+  1906-1971 and offered his son 1806-1857: neither is right; a tangle of three Boswells); Carline (the "family" match);
+  Gross (forename differs); Palmer, Samuel, Purkis, Reddaway (the present entity probably the person, with another
+  record); and the rest as listed.
+  "NOT A NATURAL-ORDER ENTITY'S OWN": where the present entity had no LoC record ("it has no record of that source"),
+  I moved the string when the entity's identifiers named no record the store could read (Kate Sloan, William Vaughan,
+  Roger White, Michael Turner, Victoria Walsh, Daniel Wolf), and gave the entity the record when its page showed it
+  was the person (Joseph Sharples). Moving may leave an import entity that is the same person with no strings: a
+  twin for the duplicates check, the William Adam kind. FABLE'S: the move could offer to merge such an entity.
+
 **The owner's standing word** (2026-11-24 evening): "you can continue working through things yourself. You can
 store up interesting things for me to look at - but don't let something's presence on the list stop you from making
 fixes that might then take it off the list. We are still aiming for something that is pleasurable to use, and as

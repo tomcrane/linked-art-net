@@ -1350,6 +1350,10 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   is changed or a note written); a filter by field.
   FOR THE OWNER: read the 39 at /p/pmc/by-hand?by=local&differing=true.
 
+- THE HAND DECISIONS STAND, the owner, 2026-11-29 evening, after the page: "my decisions look mostly sound, and I
+  don't have time to dig deep again into the edge cases." So they are kept and replayed into every project as they
+  are; the question is closed, and the edge cases are not gone over again unless something new points at one.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

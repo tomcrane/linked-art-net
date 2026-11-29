@@ -983,6 +983,22 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   (Hearst, Birley, Finberg, Chippendale: the same), and the rest of the archive's queue (117 with an identifier the
   store cannot follow, 68 ordinary). THE WORKBENCH IS UP (started 11:35, 2026-11-29).
 
+- THE TWO SMALL MENDS, 2026-11-29 early afternoon, on the owner's word ("do the small rule fixes then start the opus
+  round"), 4fdf0cf; alignment tests 213, workbench 3:
+  - WHO MUST HAVE BEEN OF AGE: the manifest's `namesAgents` (publisher, corporate author): a person named there acted at
+    the record's date and is ruled out when born fewer than fifteen years before it, as a maker is, without the rules
+    that rest on an author's own works. A field with neither flag says what a record is about. The manifest saved
+    again ("context corpauthor is read differently; context publisher is read differently").
+  - "ACTIVE 1740, DIED 1779" GIVES NO BIRTH YEAR: the first year is when the person is first heard of (born no later),
+    as "active by 1353" already read. COUNTED: 36 strings carry the form, 34 of them archive names, 12 queued.
+    NOT REACHED: "active in England from 1765, died 1775" and "active 1784-1789, died 1795", which the dates parser does
+    not read at all (two flavours of the parser, item 7).
+  NO RECONCILE RUN FOR THEM: some forty strings; a card shows the new reading by "Look again", and the next reconcile
+  settles them. The workbench restarted on the new build.
+  THE SECOND OPUS ROUND STARTS HERE. The owner switches the model himself, as on 2026-11-25. Its brief is the next
+  entry; its order is in the memory note "READ FIRST if you are not Fable" (archive cards, group B, the fifth and
+  sixth checks, group D, the general queue).
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

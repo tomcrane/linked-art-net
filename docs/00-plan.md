@@ -915,6 +915,27 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   (some are dates in words, "active 1740, died 1779", and may be no slip); the workbench started (stopped since
   the stretch; the owner shut down at 00:25); then the second Opus round, briefed by "THE PASS OVER OPUS'S ENTRIES" above.
 
+- WHAT THE RELOAD LOST, FOUND 2026-11-29 morning reading the 12 strings the diff showed moving INTO the queue. Seven of
+  them ("Grindlay, Melville, 1786-1877", "Pierce, Stephen Rowland, 1896-1966", "Sunderland", "Heaton", "Artur",
+  "Vettriano", "Day, Lucienne") stood on an undated LoC heading whose dates had agreed in bdamw3 and were gone. THE
+  CAUSE: on 2026-10-24 a step run once by hand gave 354,991 undated LoC persons the dates of the one Wikidata item that
+  names each (doc 10 section 7.6, with the SQL and the warning "a reload loses the dates until [the loader] does
+  [it] (open item)"). The reload of 2026-11-28 was the first since, and I did not read that warning before it. Of the
+  2,729 LoC records that agreed on dates in bdamw3, 106 had none after it (reports/x6.sql). So run u38ysc was measured
+  WITHOUT those dates: the moves into the queue are the visible part, and a date that would have ruled a namesake out
+  was missing too. MENDED (46f9ba1): the step is the store's (`DateLocPersonsThroughWikidataAsync`), a load of LoC
+  names runs it at its end, and Align `date-loc-through-wikidata` runs it by itself (for after a Wikidata load);
+  tested. RUNNING NOW (reports/stretch2.sh, started about 10:05, the drive not needed): the dates given again, vacuum,
+  u38ysc taken back, the reconcile, both collects, `find-cited`. THE DIFF OF u38ysc ABOVE IS THEREFORE PROVISIONAL: the
+  new run's is to be read against bdamw3 in its place, and against u38ysc to see what the dates changed.
+  THE OTHER FIVE of the twelve, read: "Armanni, Mario (publisher)", "William Helburn", "Burt Franklin" (publishers
+  minted before, now queued beside a LoC person of the name: the born-too-late veto no longer rules the person out
+  where its dates were these; to read again after the new run), "Bishop, Jeremy" and "Parsons, Elizabeth, 1953-"
+  (minted before, queued now beside an undated heading), "Leigh, Samuel, c 1780-1841" (the heading's "?-1832" gone).
+  A LESSON FOR THE NEXT LOAD OF ANY SOURCE: before a reload, search the docs for every write made to
+  `authority_records` outside its loader (doc 10 and doc 11 have the Wikidata type updates too, which the Wikidata
+  loader would lose the same way: NOT CHECKED whether its loader has since learnt them).
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

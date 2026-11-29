@@ -1819,4 +1819,25 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         Assert.NotEmpty((await pg.Store.GetEntityAsync(kept.Id))!.Equivalents);
         Assert.Null(await pg.Store.DecisionForAsync(vera.Id));
     }
+
+    [PostgresFact]
+    public async Task A_publisher_born_after_the_book_is_ruled_out_and_a_subject_born_before_the_latest_record_is_not()
+    {
+        var ds = "na-" + Guid.NewGuid().ToString("N")[..6];
+        var tag = new string(ds[3..].Select(ch => char.IsDigit(ch) ? (char)('g' + (ch - '0')) : ch).ToArray());
+        var uri = $"http://id.loc.gov/authorities/names/nna{tag}";
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(uri, "loc", $"Franklin{tag}, Burt, 1903-1972", [$"Franklin{tag}, Burt"], "Person",
+            LinkedArtNet.Alignment.Authorities.GettyVocabLoader.LifespanFromYears("1903", "1972"), [], null, DateTimeOffset.UtcNow, "test"));
+        var reconciler = new Reconciler(pg.Store, new IdentifierScheme("https://data.example.org/" + ds), [new LocalIndexSource(pg.Store, "loc")], ProjectManifest.PmcDefault.ToOptions());
+        async Task<Evaluation> In(string context, string record, string raw)
+        {
+            var s = await pg.Store.CollectAsync(ds, context, raw);
+            await pg.Store.PutExamplesAsync([new StringExample(s.Id, record + tag, "library", "A book", "1905", context, "{}")]);
+            return await reconciler.EvaluateAsync(ds, s);
+        }
+        var published = await In("publisher", "p1", $"Franklin{tag}, Burt");
+        Assert.Contains(published.Groups.SelectMany(g => g.Members), m => m.Veto && m.Reason.Contains("too late"));
+        var about = await In(LinkedArtNet.Alignment.Import.DScribeArchiveCollector.NameContext, "k1", $"Franklin{tag}; Burt");
+        Assert.DoesNotContain(about.Groups.SelectMany(g => g.Members), m => m.Veto && m.Reason.Contains("born"));
+    }
 }

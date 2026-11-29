@@ -13,8 +13,9 @@ namespace LinkedArtNet.Alignment.Reconciliation;
 /// <param name="ParseDatedOnly">Use the agent profile only for strings that carry dates ("Tuke, Henry Scott, 1858-1929"), so a topical heading ("Art, Modern") in the same context is not read as a person.</param>
 /// <param name="Collections">The vocabulary's own collections the strings here belong to, in order of preference: LCSH holds "Catalogs" as a topic heading (LCSHAuthorizedHeadings), a topical subdivision and a form subdivision (GenreFormSubdivisions, both in Subdivisions), and among a source's exact matches those in the earliest named collection stand while the rest are vetoed.</param>
 /// <param name="NamesMakers">The field names who made the record's item (its author, its editor): a person named here was alive at the record's date, which the rules may check a candidate's life against.</param>
+/// <param name="NamesAgents">The field names someone who acted on the record's item at its date without being its maker (its publisher, the body it was issued by): a person named here was of an age to act then, as a maker was, but the rules that rest on an author's own works (<see cref="DecisionMethod.Cited"/>, a life that holds the records) are not read for it. A field with neither flag says what a record is about, and its person need only have been born by the record's latest year.</param>
 /// <param name="AssertedField">The field of a string's own record in which the source's cataloguers wrote an identifier for it in another authority ("VIAF: 12345"): read as their decision (<see cref="DecisionMethod.Asserted"/>).</param>
-public sealed record ContextRule(IReadOnlyList<EntityClass> Classes, string? AgentProfile = null, bool Qualified = false, PartsRule? Parts = null, string? Home = null, bool ParseDatedOnly = false, IReadOnlyList<string>? Collections = null, bool NamesMakers = false, string? AssertedField = null)
+public sealed record ContextRule(IReadOnlyList<EntityClass> Classes, string? AgentProfile = null, bool Qualified = false, PartsRule? Parts = null, string? Home = null, bool ParseDatedOnly = false, IReadOnlyList<string>? Collections = null, bool NamesMakers = false, string? AssertedField = null, bool NamesAgents = false)
 {
     public static readonly ContextRule Anything = new([EntityClass.Person, EntityClass.Group, EntityClass.Place, EntityClass.Type]);
 }
@@ -122,6 +123,12 @@ public sealed record StringReading(
     private static readonly System.Text.RegularExpressions.Regex ApproximateMarker = new(@"(?i)(?<![a-z])(c|ca|circa|approx\w*|about)(?![a-z])|\?|~", System.Text.RegularExpressions.RegexOptions.Compiled);
 
     /// <summary>Which side of a dates text carries an approximate or uncertain marker: "c.1716-1799" the begin, "1859-c.1927" the end, "c 1816- c 1875" both; a text with no range is read as the begin (finding 97).</summary>
+    private static readonly System.Text.RegularExpressions.Regex ActiveThenDiedPattern = new(
+        @"^\s*(active|flourished|fl\.?|op\.?)\b.*\b(died|d\.)\s", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>Dates that open with when a person was active and end with when they died ("active 1740, died 1779").</summary>
+    private static System.Text.RegularExpressions.Regex ActiveThenDied() => ActiveThenDiedPattern;
+
     public static (bool Begin, bool End) ApproximateSides(string dateText)
     {
         var m = System.Text.RegularExpressions.Regex.Match(dateText, @"^(?<a>.*?\d{3,4}\??)\s*-\s*(?<b>.*\d.*)$");
@@ -193,6 +200,11 @@ public sealed record StringReading(
             if (agent.Dates is { Kind: Dates.ResultKind.BirthDeath or Dates.ResultKind.FormationDissolution } d)
             {
                 lifespan = Lifespan.From(d.Begin, d.End, agent.DateText);
+                // "active 1740, died 1779", "active mid 1320s-died 1366" (an archive's authority file): the first year is when the person is
+                // first heard of, not a birth, so the birth is no later than it and otherwise unknown, as "active by 1353" already reads
+                // (the archive's first reconcile, 2026-11-29: Eccardt, Ferrers, Gaddi and Phelps each at odds with the record their own
+                // cataloguers had named, for a birth "in" the year they were first active; 36 strings carry the form)
+                if (lifespan is not null && agent.DateText is { } working && ActiveThenDied().IsMatch(working)) lifespan = lifespan with { BeginEarliest = null };
                 // "c.1716-1799", "1733?-1810", "c 1816- c 1875": an approximate or uncertain year in a lifespan is widened by four years each
                 // way, as the lone year is (finding 82); the parser flags the whole, so the side the marker sits on is read from the text
                 // (finding 97, 2026-10-26, run k22erz: LoC's "Cavaceppi, Bartolomeo, 1717-1799" was vetoed against "c.1716-1799", a vote lost)

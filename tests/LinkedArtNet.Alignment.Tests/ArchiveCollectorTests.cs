@@ -21,6 +21,14 @@ public class ArchiveCollectorTests(PostgresFixture pg)
         Assert.True(Read("Stephenson; Timothy (active 1700-1701)").Lifespan!.IsWorking);
         Assert.Equal("Colvin, Howard Montagu", Read("Colvin; Sir; Howard Montagu (1919-2007)").Text);      // was "Colvin"
         Assert.Equal("Waterfield, Derick Humphrey", Read("Waterfield; Derick Humphrey (1908-1971); Mr").Text);
+        // "active 1740, died 1779": first heard of in 1740, not born then; a source's birth of 1720 agrees
+        var eccardt = Read("Eccardt; John Giles (active 1740, died 1779)").Lifespan!;
+        Assert.Null(eccardt.BeginEarliest);
+        Assert.Equal((1740, 1779), (eccardt.BeginLatest!.Value.Year, eccardt.EndLatest!.Value.Year));
+        Assert.NotEqual(DateAgreement.Conflict, GettyVocabLoader.LifespanFromYears("1720", "1779")!.Compare(eccardt, 110));
+        Assert.Equal(DateAgreement.Conflict, GettyVocabLoader.LifespanFromYears("1760", "1820")!.Compare(eccardt, 110));   // born after he was active
+        Assert.Null(Read("Gaddi; Taddeo (active mid 1320s-died 1366)").Lifespan!.BeginEarliest);
+        Assert.Equal(1608, Read("Cooper; Samuel (born 1608 or 1609, died 1672)").Lifespan!.BeginEarliest!.Value.Year);          // a birth is a birth
     }
 
     [Fact]

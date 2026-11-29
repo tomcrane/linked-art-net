@@ -1271,7 +1271,10 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         // its person need only have been born by the latest year the records' dates reach, with no years of growing up to allow, and a
         // file dated "1920-1990" is about a sculptor born in 1914 (the archive's first preview, 2026-11-28: "Chadwick; Lynn Russell
         // (1914-2003)" ruled out as born too late for a record "of 1920")
-        if (!makers)
+        // a publisher or a corporate author acted at the record's date and was of an age to, as a maker was: only the fields that
+        // are neither are about a thing (2026-11-29: the first form of this took every field but the makers', and "Burt Franklin",
+        // "William Helburn" and "Armanni, Mario (publisher)" came back to the desk beside persons born after their books)
+        if (!makers && !(rule?.NamesAgents ?? false))
             return scored.Select(m => Born(m) && Year(m) is { } born && born > latest
                 ? m with { Veto = true, Reason = m.Reason + $"; born {born}, after every record this string is in (the latest of {latest})" } : m).ToList();
         return scored.Select(m =>

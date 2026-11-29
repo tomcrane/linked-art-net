@@ -104,8 +104,8 @@ public sealed record ProjectManifest
             // cataloguer gave it in the record's own field; a family is a body
             [Import.DScribeArchiveCollector.NameContext] = new([EntityClass.Person], "ead", AssertedField: Import.DScribeArchiveCollector.IdentifierField, GroupBy: "level", Label: "archive name", About: "A person the archive has an authority record for: someone whose papers it holds, or who is named in them."),
             [Import.DScribeArchiveCollector.FamilyContext] = new([EntityClass.Group], "ead", AssertedField: Import.DScribeArchiveCollector.IdentifierField, GroupBy: "level", Label: "archive family", About: "A family the archive has an authority record for."),
-            ["corpauthor"] = new([EntityClass.Group, EntityClass.Person], "default", Parts: new(PartsShape.List, ";"), Label: "corporate author", About: "A body named as the record's author: a gallery, a society, and on a sale catalogue the auction house or dealer."),
-            ["publisher"] = new([EntityClass.Group, EntityClass.Person], "default", Parts: new(PartsShape.List, ";"), Label: "publisher", About: "Who published the item, as the record gives it; on a sale catalogue often the auctioneer."),
+            ["corpauthor"] = new([EntityClass.Group, EntityClass.Person], "default", Parts: new(PartsShape.List, ";"), NamesAgents: true, Label: "corporate author", About: "A body named as the record's author: a gallery, a society, and on a sale catalogue the auction house or dealer."),
+            ["publisher"] = new([EntityClass.Group, EntityClass.Person], "default", Parts: new(PartsShape.List, ";"), NamesAgents: true, Label: "publisher", About: "Who published the item, as the record gives it; on a sale catalogue often the auctioneer."),
             ["place"] = new([EntityClass.Place], Qualified: true, Parts: new(PartsShape.List, ";"), Label: "place of publication", About: "Where the item was published, as the record gives it; several places are separated by semicolons."),
             // a precoordinated LCSH heading: looked up whole, else decided as its parts; the head may be a dated name heading
             // a heading without "--" is decided whole, and a dated name heading ("Atken, J, fl 1783", "Reuss, Albert, 1889-1975") reads
@@ -149,9 +149,9 @@ public sealed record ProjectManifest
 /// <param name="About">A sentence on what the field holds in this catalogue, for the desk's and the entity page's help.</param>
 /// <param name="NamesMakers">The field names who made the item (author, editor), so a person named in it was alive at the record's date (see <see cref="ContextRule"/>).</param>
 /// <param name="GroupBy">The record field a string's records are grouped by at the desk (design doc 12 section 14.6): the field that most often tells two things of one name apart.</param>
-public sealed record ContextRuleJson(List<EntityClass> Classes, string? AgentProfile = null, bool? Qualified = null, PartsRuleJson? Parts = null, string? Home = null, bool? ParseDatedOnly = null, List<string>? Collections = null, string? Label = null, string? About = null, string? GroupBy = null, bool? NamesMakers = null, string? AssertedField = null)
+public sealed record ContextRuleJson(List<EntityClass> Classes, string? AgentProfile = null, bool? Qualified = null, PartsRuleJson? Parts = null, string? Home = null, bool? ParseDatedOnly = null, List<string>? Collections = null, string? Label = null, string? About = null, string? GroupBy = null, bool? NamesMakers = null, string? AssertedField = null, bool? NamesAgents = null)
 {
-    public ContextRule ToRule() => new(Classes, AgentProfile, Qualified ?? false, Parts?.ToRule(), Home, ParseDatedOnly ?? false, Collections, NamesMakers ?? false, AssertedField);
+    public ContextRule ToRule() => new(Classes, AgentProfile, Qualified ?? false, Parts?.ToRule(), Home, ParseDatedOnly ?? false, Collections, NamesMakers ?? false, AssertedField, NamesAgents ?? false);
 }
 
 /// <summary>A source system as the manifest describes it (design doc 12 section 14.1).</summary>

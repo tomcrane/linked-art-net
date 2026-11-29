@@ -2067,6 +2067,35 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   - The pull was worth the press: the entity page showed only "no record of it in the store" for the Wikidata item,
     and one press said what it was. A reviewer would not think to press it on an entity that looks aligned.
 
+- 2026-11-29 late evening, Opus, THE SIXTH CHECK worked through A to S (514 to 123), a screenful at a time: each row's
+  string, book, current entity and citing heading read, the plain ones ticked and moved in one press (seven or eight
+  a press, the banner naming each), the others left with the reason below. About 380 strings moved; three rows given
+  the citing record by "It is this person: give the entity this record" (Compton, Greig, Lane: the row said their
+  identifiers and the citing record are linked in their sources; Joseph Sharples: the entity is the Pevsner author,
+  lacking only the record).
+  THE CHECK IS RIGHT ALMOST ALWAYS: the citing record is made from the very book, nearly always on its title page.
+  Its catches are good ones: George Scharf the son (1820-1895) off the father; Paul Rumsey b. 1956 off a namesake of
+  1948; Mrs Delany for "Granville, Mary"; Sarah Brown for "Crewe, Sarah" (her earlier name); mis-inverted catalogue
+  names put right ("Boyd, Alexander" to Boyd Alexander, "Mary, Stevens" to Mary Stevens).
+  LEFT ALONE, WITH THE KIND (FABLE'S, each a hole in the check or the rule "cited", which reads the same citations):
+  - THE CATCH-ALL HEADING (5): Alexander, David; Brooks, Alan; Fisher, Richard; Mackay, Margaret; and Morrison (on
+    his card). LoC's undifferentiated records list books in square brackets: "[Author of ...]", and also "[Compiler
+    of ...]". Leave out of both any heading whose citations open with a bracketed "[... of".
+  - A FIRM FOR A PERSON (4): Cooke, Gordon (Gordon Cooke (Firm)); Libson, Lowell (Lowell Libson Ltd); Nahum, Peter
+    twice (Peter Nahum (Firm)); Mould, Philip (Philip Mould Ltd). The check does not compare classes.
+  - A TITLE THAT MATCHED WITHOUT BEING THE BOOK (2): Carline, Richard ("The Carline family" matched a citation "DNB
+    entry for Carline family" on a namesake of 1806-1863); Palmer, Samuel (author) on "Samuel Palmer 1805-1881 : loan
+    exhibition" (a title that is the name with dates, which slipped past the name-only guard).
+  - THE EDITOR'S HEADING FOR THE AUTHOR'S BOOK (2): Scott, George Gilbert (author) of "Personal and professional
+    recollections" (1879), the father's memoir, which the son of 1839-1897 edited; LoC made the son's heading from its
+    title page. The string is rightly on Sir George Gilbert Scott, 1811-1878, and the check would move it to the son.
+    Boswell, James (author) of the Yale "Correspondence of James Boswell", offered the son of 1806-1857.
+  - THE FORENAME DIFFERS (1): Gross, Peter (editor) offered "Gross, Jean-Pierre".
+  - THE ENTITY IS PROBABLY THE PERSON ALREADY, WITH ANOTHER RECORD (3): Purkis, John ("John Arthur Purkis"), Reddaway, T F
+    ("Thomas Fiddian Reddaway"), Palmer, Samuel ("Samuel Palmer"). A natural-order label is the import's entity, often
+    right in itself: moving the string makes a twin, as it did for William Adam. For these the row wants "give the
+    entity this record" (which it offers only where the entity has no LoC record at all, or where the sources link).
+
 **The owner's standing word** (2026-11-24 evening): "you can continue working through things yourself. You can
 store up interesting things for me to look at - but don't let something's presence on the list stop you from making
 fixes that might then take it off the list. We are still aiming for something that is pleasurable to use, and as

@@ -705,12 +705,16 @@ switch (args[0])
                 if (!reconciler.Read(item.String).HasLifespan) continue;
                 read++;
                 var e = await reconciler.EvaluateAsync(dataset, item.String);
-                if (!e.Groups.SelectMany(g => g.Members).Any(m => m.Reason.Contains("which states no years", StringComparison.Ordinal))) continue;
-                found++;
                 var old = await store.ResolveEntityAsync(item.Decision.EntityId!);
+                // or the rules now take it by its name onto ANOTHER entity, a dated one a sibling string made when it was decided again
+                // (the first --apply, 2026-11-29: twelve strings fell off the list this way and stood where they were)
+                var toDated = old is not null && old.Lifespan is not { IsEmpty: false } && e.Outcome is Outcome.MatchedStore or Outcome.Accepted && ShadowRun.Judge(old, e) is not (Verdict.Agree or Verdict.OldLocal)
+                    && (e.StoreChoice ?? (e.Accepted ?? e.Groups.FirstOrDefault(g => !g.Vetoed))?.Best) is { DatesAgree: true };
+                if (!toDated && !e.Groups.SelectMany(g => g.Members).Any(m => m.Reason.Contains("which states no years", StringComparison.Ordinal))) continue;
+                found++;
                 var best = (e.Accepted ?? e.Groups.FirstOrDefault(g => !g.Vetoed))?.Best.Candidate;
                 var done = "";
-                if (e.Outcome == Outcome.Accepted)
+                if (e.Outcome == Outcome.Accepted || toDated)
                 {
                     accepted++;
                     if (apply) { await store.ReopenStringAsync(item.String.Id); await reconciler.ReconcileOneAsync(dataset, item.String); moved++; done = "decided again"; }

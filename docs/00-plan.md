@@ -1372,6 +1372,20 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   promised. The cost said beforehand holds: where the undated entity was the same person, a second entity is made
   and wants merging.
 
+- THE 145 DECIDED AGAIN IN `pmc`, 2026-11-29 evening (the owner: "yes apply the 145"). `redecide-dated --apply`
+  moved 133, and 12 fell off its list unmoved: once a sibling string had made the dated entity, the undated and the
+  dated entity both answered by the name, neither silently, and the string was no longer one the rule's own words
+  marked. The command now also lists a dated string whose standing entity states no years where the rules accept a
+  dated record that is not that entity's; run again it found exactly the 12 ("Read, Simon, 1949-", "Sims; Charles
+  (1873-1928)", "Morrison, James, 1932-") and moved them. 145 in all, by the rules (vote, single), no person's
+  decision touched. THE 22 FOR THE DESK STAND WHERE THEY WERE and are in no queue: they are in
+  reports/redecide-dated-pmc-20261129-180627.csv only ("Constable, John, 1776-1837", three "Smith, John" with
+  different years on one "John Smith", "Scott, Walter, Sir, 1771-1832", "Knight, Laura, 1877-1970"). TO DO: a check
+  on the Checks page for them, or their cards opened one by one.
+  ALSO LEFT: the undated entities the 145 came off still hold their undated author strings (the import's choice, 417
+  of them by the count of the clashes): whether "Parr, Martin (author)" is the photographer too is the next question
+  of this kind, and is the fifth check's sort of reading, not a rule yet.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

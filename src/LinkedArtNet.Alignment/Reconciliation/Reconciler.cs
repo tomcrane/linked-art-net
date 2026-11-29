@@ -573,7 +573,7 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         return new Evaluation(Outcome.Accepted, reading, groups, Accepted: group, AcceptedMethod: DecisionMethod.Asserted);
     }
 
-    private async Task<Evaluation> EvaluateReadingAsync(string dataset, SourceString s, StringReading reading, bool includeStore, CancellationToken ct)
+    private async Task<Evaluation> EvaluateReadingAsync(string dataset, SourceString s, StringReading reading, bool includeStore, CancellationToken ct, bool readAsserted = true)
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
         if (reading.Key.Length == 0) return new Evaluation(Outcome.Skipped, reading, []);
@@ -584,8 +584,18 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         Time("overrides", sw);
         if (over is not null) return new Evaluation(Outcome.Overridden, reading, [], Override: over);
         // 1b. an identifier the source's own cataloguers wrote on the string's record is their decision (DecisionMethod.Asserted)
-        if (s.Id > 0 && _options.Contexts.TryGetValue(s.Context, out var assertedRule) && assertedRule.AssertedField is { } assertedField
-            && await AssertedAsync(dataset, s, reading, assertedField, includeStore, ct) is { } asserted) return asserted;
+        if (readAsserted && s.Id > 0 && _options.Contexts.TryGetValue(s.Context, out var assertedRule) && assertedRule.AssertedField is { } assertedField
+            && await AssertedAsync(dataset, s, reading, assertedField, includeStore, ct) is { } asserted)
+        {
+            if (asserted.Outcome != Outcome.Queued) return asserted;
+            // the desk's: beside what the identifier reached, the name's ordinary candidates, which a reviewer otherwise searches for
+            // (the second desk round, 2026-11-29: "Gaddi; Taddeo" waited on a VIAF number and a Wikidata item, with ULAN's and the
+            // Library of Congress's records of him a search away; six of the first ten archive cards needed that search). Nothing is
+            // accepted for them: the string waits for the reason the identifier gave
+            var ordinary = await EvaluateReadingAsync(dataset, s, reading, includeStore, ct, readAsserted: false);
+            var reached = asserted.Groups.SelectMany(g => g.Uris).ToHashSet(StringComparer.Ordinal);
+            return asserted with { Groups = [.. asserted.Groups, .. ordinary.Groups.Where(g => !g.Uris.Any(reached.Contains))] };
+        }
         // a list is not looked up itself (an override on the whole still wins above): its parts are, by DecomposeAsync. A compound
         // heading is looked up whole first, and decomposes below when nothing holds it
         if (reading.Shape == PartsShape.List) return new Evaluation(Outcome.Decomposed, reading, []);

@@ -56,6 +56,8 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
     public IReadOnlyList<AuthorityRecord> IndexMatches { get; private set; } = [];
     /// <summary>For the entities a search found: where a place is, and how many strings stand on each, so that two of one name can be told apart.</summary>
     public Dictionary<string, (string? Placement, int Strings)> MatchClues { get; } = new(StringComparer.Ordinal);
+    /// <summary>For the search's entities shown by a bare label: what one of its own records says it is (<see cref="ReviewService.SaysAsync"/>).</summary>
+    public Dictionary<string, string> MatchSays { get; } = new(StringComparer.Ordinal);
     /// <summary>Longer forms of the card's string, in its field, that the project has already decided: "Arno Press" for "Arno".</summary>
     public IReadOnlyList<LongerForm> LongerForms { get; private set; } = [];
     /// <summary>For a queued publisher's string: bodies the indexes hold under its fuller name ("Arno Press" for "Arno"), not already on the card.</summary>
@@ -420,6 +422,7 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
             bool Exactly(Entity e) => e.Labels.Append(e.Label ?? "").Any(l => l.Length > 0 && NameMatcher.Keys(l).Any(asked.Contains));
             EntityMatches = EntityMatches.OrderBy(e => Exactly(e) ? 0 : 1).ThenBy(e => e.Class == kind ? 0 : 1).ThenBy(e => e.Status == EntityStatus.Provisional ? 1 : 0).ToList();
             foreach (var e in EntityMatches.Take(15)) if (!MatchClues.ContainsKey(e.Id)) MatchClues[e.Id] = await Project.Desk.ClueAsync(e, HttpContext.RequestAborted);
+            foreach (var e in EntityMatches.Take(15)) if (await Project.Desk.SaysAsync(e, HttpContext.RequestAborted) is { } says) MatchSays[e.Id] = says;
             for (var k = words.Length - 1; k >= 1 && EntityMatches.Count == 0 && IndexMatches.Count == 0; k--)
             {
                 var name = string.Join(' ', words[..k]);

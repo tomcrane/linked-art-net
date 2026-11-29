@@ -427,6 +427,29 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
 
     /// <summary>Where an entity is, for telling namesakes apart: LoC's parenthetical first ("Ala."), else the first two of its TGN record's parents ("Jefferson, Alabama"); null when the entity's own label carries a qualifier or nothing says.</summary>
     /// <summary>What tells one entity from another of its name in a list to choose from (the owner, 2026-11-15, at the merge search: "Cardiff", and nothing to say which): where it is, if a source places it, and how many strings stand on it.</summary>
+    /// <summary>
+    /// What one of a person's or a body's own records says it is, for a row that shows the entity by a bare label ("Scott, Samuel",
+    /// "George Cuitt", "Boughton, H."): the first of its Getty, Wikidata or Library of Congress records to describe or date it, as
+    /// "ulan: British painter, active 1780-1801". Null where the label carries a year already, or nothing says.
+    /// </summary>
+    public async Task<string?> SaysAsync(Entity entity, CancellationToken ct = default)
+    {
+        if (entity.Class == EntityClass.Place || (entity.Label?.Any(char.IsDigit) ?? false)) return null;
+        foreach (var q in entity.Equivalents.Where(q => q.Source == "ulan").Concat(entity.Equivalents.Where(q => q.Source == "wikidata")).Concat(entity.Equivalents.Where(q => q.Source == "loc")).Take(4))
+        {
+            if (await store.GetAuthorityAsync(q.Uri, ct) is not { } r) continue;
+            string? described = null;
+            if (r.DataJson is { } d)
+                try { using var doc = System.Text.Json.JsonDocument.Parse(d); if (doc.RootElement.TryGetProperty("description", out var ds) && ds.ValueKind == System.Text.Json.JsonValueKind.String) described = ds.GetString(); }
+                catch (System.Text.Json.JsonException) { }
+            var dates = r.Lifespan is { IsEmpty: false, Text: { Length: > 0 } text } ? text : null;
+            if (described is not null) return $"{q.Source}: {described}" + (dates is not null && !described.Any(char.IsDigit) ? $" ({dates})" : "");
+            if (r.Label is { } l && l.Any(char.IsDigit) && l != entity.Label) return $"{q.Source}: {l}";
+            if (dates is not null) return $"{q.Source}: {dates}";
+        }
+        return null;
+    }
+
     public async Task<(string? Placement, int Strings)> ClueAsync(Entity entity, CancellationToken ct = default) =>
         (await PlacementAsync(entity, ct), (await store.StringsForEntityAsync(entity.Id, 200, ct)).Count);
 

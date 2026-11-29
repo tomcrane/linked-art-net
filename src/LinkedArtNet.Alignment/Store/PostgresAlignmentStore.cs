@@ -1736,7 +1736,8 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
             select s.id, s.dataset, s.context, s.raw, s.normalised, s.parsed::text, s.first_seen, s.last_seen, s.occurrences, d.method, d.entity_id,
                    (select count(*) from occurrences o where o.string_id = s.id)
             from source_strings s left join decisions d on d.source_string_id = s.id and d.valid
-            where s.dataset = @dataset and s.raw ilike @pattern
+            -- an archive writes "Surname; Forename (dates)" where a library writes "Surname, Forename": one search finds both
+            where s.dataset = @dataset and (s.raw ilike @pattern or (position(';' in s.raw) > 0 and replace(s.raw, ';', ',') ilike @pattern))
             order by (lower(s.raw) = lower(@text)) desc, length(s.raw), s.raw, s.context limit @limit
             """);
         Add(cmd, "dataset", dataset); Add(cmd, "pattern", Like(text)); Add(cmd, "text", text); Add(cmd, "limit", limit);
@@ -1914,6 +1915,11 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
             select o.dataset, o.system, o.record_id, o.field, @value, @kind, @suggestion, @why, o.string_id, @by
             from occurrences o
             where o.string_id = @string
+              -- a name with a record of its own (an archive's authority record, whose title is the name) is wrong there, not in
+              -- every file that refers to it: one slip in "Birley; Sir; Robert (1903-1922)" was listed eleven times (2026-11-29)
+              and (not exists (select 1 from occurrences o2 join records r2 on r2.dataset = o2.dataset and r2.system = o2.system and r2.record_id = o2.record_id
+                               where o2.string_id = @string and r2.title = @value)
+                   or exists (select 1 from records r where r.dataset = o.dataset and r.system = o.system and r.record_id = o.record_id and r.title = @value))
               and not exists (select 1 from findings f where f.dataset = o.dataset and f.system = o.system and f.record_id = o.record_id
                                 and f.string_id = o.string_id and f.kind = @kind and f.status in ('open', 'sent'))
             """);

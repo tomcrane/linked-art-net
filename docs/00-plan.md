@@ -1296,6 +1296,18 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   and the import reads the earlier database through it. The owner's to set; then `build-project --dataset pmc-2024
   --base https://data.paul-mellon-centre.ac.uk/pmc-2024/ --import-legacy` with the first build's files.
 
+- THE OWNER ON THE MISSING STRINGS, 2026-11-29 evening: (1) THE PHOTOGRAPHIC ARCHIVE IS LEFT OUT FOR NOW: "it makes a
+  good use case for adding an additional source later". So: a project's collect needs a way to leave a class of
+  record out (today `pmc-fresh` has the 3,598 in; `pmc` does not), and "add a source to a standing project" is a
+  feature to design with this as its example (item 7). (2) the unexplained remainder "will be explained by the
+  original document(s) ... right from the start of the project": TO DO, read the 2024 process's own notes (branch
+  `pmc-2`, `LinkedArt/PmcTransformer`) for what it left out and why.
+  THE EARLIER DATABASE'S CONNECTION, found in branch `pmc-2` (`LinkedArt/PmcTransformer/DbCon.cs`): the local
+  Postgres, database `pmc-linked-art`, the password from the environment's `pmc-db-pwd`. The worktree at
+  Temp/pmc-2-worktree has lost its files (a cleaning of Temp, it seems); the branch has them all (`git -C <worktree>
+  checkout -- .` brings them back). `LINKEDART_LEGACY_PG` is composed in the shell for the one command, written
+  nowhere. `pmc-2024` STARTED in the background (reports/build-pmc-2024.txt), with `--import-legacy`.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

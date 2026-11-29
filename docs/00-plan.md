@@ -1386,6 +1386,39 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   of them by the count of the clashes): whether "Parr, Martin (author)" is the photographer too is the next question
   of this kind, and is the fifth check's sort of reading, not a rule yet.
 
+- `pmc-2024` BUILT, REPLAYED, MATCHED AND COMPARED, 2026-11-29 evening (the build 17:13 to 19:08, the reconcile 1 h 48;
+  outputs in reports/build-pmc-2024-20261129-171320/; run `run-20261129-171745-e7vb8s`; built with the tool as it
+  was BEFORE the dated-string rule, which was then run over it).
+  THE IMPORT: 27,443 entities, 76,152 identifiers, 72,904 strings of which 35,407 decided. The collect then made the
+  strings the import never had (91,711 in all, the photographic archive's among them, as in `pmc-fresh`).
+  THE RUN, 46,682 considered: matched in its store 6,899, accepted 14,921 (vote 7,113, single 3,675, exact-single
+  4,133), queued 4,556, minted 13,072, lists 753, compounds 16,165; find-cited 709 rows for 701 strings.
+  THE HAND DECISIONS, DRY (reports/replay-pmc-2024-20261129-190828.csv): agree 99, DIFFER 530, undecided 796. Of the
+  530, 494 are personal authors: the import's author on one person, a person's decision on another (the sixth
+  check's work). Set beside `pmc-fresh`'s 45 differing: where a person has decided, the import starts further from
+  the decision than the rules alone do. APPLIED: 1,326 decisions, none refused; 113 overrides, 98 record decisions,
+  16 hyphenated names, 574 notes.
+  THE DATED-STRING RULE THERE (`redecide-dated --apply`, twice): 427 dated strings stood on an undated entity with a
+  dated record to be had; 310 decided again, 117 left to the desk (in `pmc` 145 and 22: more here because `pmc` had
+  months of other repairs).
+  PUBLISHED ADDRESSES (`match-published --from pmc`): 65,634 entities take one (36,623 by identifier, 29,011 by
+  strings); 193 pairs differ; 7,162 entities in use without; 428 of `pmc`'s claimed by none.
+  THE THREE PROJECTS (reports/c13.sql; each new project against `pmc`, strings in both):
+    `pmc-2024`: the same thing 52,068; one side no identifier 17,232; both undecided 13,079; only it undecided 652;
+    only `pmc` undecided 88; DIFFERENT THINGS 254.
+    `pmc-fresh`: the same thing 43,665; one side no identifier 17,262; both undecided 12,719; only it undecided
+    7,562; only `pmc` undecided 420; DIFFERENT THINGS 1,678.
+    THE DESKS: `pmc` 84,131 strings, queued 2,487, minted 10,682; `pmc-2024` 91,686, queued 3,727, minted 13,045;
+    `pmc-fresh` 91,624, queued 9,275, minted 14,101. (The two new ones carry some 7,600 strings `pmc` leaves out.)
+  MY READING: `pmc-2024` is `pmc` made again cleanly: one import, one run, the hand decisions, and it lands within
+  254 strings of the working project, with a desk of the same order. So the months of digressions in `pmc` left
+  little that a clean build does not reproduce, and `pmc` itself could be replaced by a build. `pmc-fresh` costs
+  about 5,500 more cards at the desk and differs on 1,678, of which the clashes read so far favour it more often
+  than not. THE CHOICE IS THE OWNER'S and is now between two things that can each be built in two hours: the import
+  kept (a smaller desk, its errors found one check at a time) or left out (a larger desk, nothing inherited).
+  NOT DONE: the 254 and the 652 read; the 117 and 22 for the desk given a check; the exclusions as a manifest rule
+  (both new projects have the photographic archive in, against the owner's "leave out for now").
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

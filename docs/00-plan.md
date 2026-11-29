@@ -936,6 +936,43 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   `authority_records` outside its loader (doc 10 and doc 11 have the Wikidata type updates too, which the Wikidata
   loader would lose the same way: NOT CHECKED whether its loader has since learnt them).
 
+- THE RUN WITH THE DATES BACK, 2026-11-29 11:25. THE LAST FULL RUN IS NOW `run-20261129-103725-aump4w` (46 minutes);
+  u38ysc was taken back. 354,980 undated LoC persons dated through Wikidata (354,991 in October), then vacuum, the
+  reconcile, both collects, `find-cited` (526 rows, 519 strings). Outputs in reports/stretch2/.
+  THE RUN: considered 47,215: overridden 84, matched in store 6,514, accepted 11,445 (vote 5,803, single 2,465,
+  exact-single 3,177), queued 2,566, minted 10,555.
+  THE DIFF AGAINST bdamw3 (reports/diff-20261129b.txt), which replaces the provisional one above, IS CLEAN: 17 kinds of
+  move, all but 30 strings in the personal authors: 266 queued to "cited", 41 queued to exact-name, 180 already
+  decided now by "cited" (173 the same record, the 7 read and right); in the subject headings 11 queued to exact-name
+  and a handful of ones. INTO THE QUEUE, four: "Armanni, Mario (publisher)", "William Helburn", "Burt Franklin"
+  (minted as firms in bdamw3 because the LoC person of the name was born too late for the book) and "Bishop, Jeremy".
+  THE CAUSE IS MINE, of 2026-11-28: for a field that does not name makers a person is now ruled out only when born
+  after the LATEST record, with no years of growing up; that was meant for fields that say what a record is ABOUT
+  (subject headings, archive names) and it took publishers and corporate authors with it, who act. TO MEND before the
+  next reconcile: the manifest to say which fields are about a thing (or the maker's rule to hold wherever the field
+  is not), counted first. Four strings; not worth a reconcile by itself.
+  AGAINST u38ysc (reports/diff-20261129c.txt), what the dates were worth: 82 strings moved, nearly all subject headings
+  back to the method they had in bdamw3; "Vettriano", "Day, Lucienne", "Grindlay", "Pierce", "Sunderland", "Heaton",
+  "Artur" decided again.
+  THE ARCHIVE in this run: asserted 828, vote 420, single 260, exact-name 217, exact-single 41, minted 128, queued
+  206. THE QUEUE: 2,596 valid queued decisions; without the archive's 206 the library's is 2,390 (2,706 before).
+  THE 19 AT ODDS, READ (each row's reason in the run's evidence), in four kinds:
+  - the cataloguers' identifier names someone else (7): "Boultbee; John (1753-1812)" (Thomas Pownall Boultbee,
+    1818-1884); "Campbell; Lord; Colin" and "Lawrence; Lord; John Laird Mair" (both Alexander Graham Bell's);
+    "Webb; William (1780-1846)" (William James Webbe, 1830-1904); "Sandby; Thomas (1721-1798)" (Thomas Paul Sandby,
+    d. 1832); "Alken; Samuel Jnr (1784-ca.1825)" (the elder Samuel Alken, 1756-1815); "Bronckorst; Arnold (ca.
+    1622-ca. 1670)" (the Arnold Bronckorst who died in 1583);
+  - dates that look mistyped (5): "Hearst ... (1836-1951)" for 1863; "Birley ... (1903-1922)" for 1982; "Finberg ...
+    (1886-1939)" for 1866; "Chippendale; Thomas (1718-1797)" for 1779; "Runciman; John (Scottish painter, 1736-1785)",
+    which are his brother Alexander's dates (John: 1744-1768 or so);
+  - a body in the persons' file (1): "Jennens & Bettridge (fl. 1815-1864)";
+  - NOT THE CATALOGUERS' (6), the rule's or the sources': dates in words read as a life ("Eccardt ... (active 1740,
+    died 1779)" against 1720-1779, "Ferrers ... (active 1695, died 1732)", "Gaddi ... (active mid 1320s-died 1366)",
+    "Phelps ... (active ca. 1736, died 1785)": the reading takes "active X, died Y" for born X; A PARSER GAP, for the
+    two-flavours conversation and a rule meanwhile), and sources that differ ("Griffier; Robert (1688-1760)" against
+    Wikidata's 1675-1727; "Lopez; Gasparo (1650-1732)" against 1677): to accept at the desk.
+  So 13 to log and 6 to decide.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

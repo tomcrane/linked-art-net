@@ -1064,6 +1064,32 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   Black Dog, ICA Jaipur, Unicorn, Longman & Co.), each wanting its records read; kinds for the cataloguers' log ("the
   identifier is wrong", "the dates are wrong").
 
+- ITEM 7 OPENED WITH THE CLEAN SLATE, 2026-11-29 night. THE DESIGN PUT TO THE OWNER AND HIS RULINGS ("yes to all"):
+  - TWO NEW PROJECTS in the one store beside `pmc`, the authority indexes shared, about 2.5 GB each (measured: the
+    project's own tables are 2,565 MB): `pmc-fresh`, the library and archive exports seen for the first time, no
+    import; `pmc-2024`, the 2024 import and then today's rules. `pmc` is left as the working project. BOTH are run:
+    `pmc-2024` tells "the import was wrong" from "our repairs were wrong".
+  - THE COMPARISON is string by string (the shadow's machinery): what each project decided and by which rule, the
+    disagreements read by kind.
+  - HAND DECISIONS ARE REPLAYED AFTER THE RULES RUN, in each project, so that how often the rules alone reach what a
+    person decided is counted: the best measure of the rules there is.
+  - THE PHOTOGRAPHIC ARCHIVE IS NOT IN THE FIRST RUN (no collector; a new source would blur the comparison).
+  - WHICH PROJECT GOES FORWARD is decided on what the disagreements show, no threshold set beforehand.
+  - `pmc-fresh` is where the two archive ideas are measured (VIAF's merged clusters; ULAN's own wording of dates).
+  TO BUILD FIRST, in this order: (1) THE HAND DECISIONS EXPORTED AND REPLAYED, keyed by a string's text and field and
+  not by ids (counted 2026-11-29 in `pmc`: 1,397 decisions by a person, 91 overrides, 28 not-a-name, some 100 record
+  decisions, 16 hyphenated names, 1,426 notes), the replay saying what it could not apply; (2) THE PUBLISHED
+  IDENTIFIERS KEPT: which string stood on which published URI in `pmc`, asked when a fresh entity is made (PMC's URIs
+  are in LUX); (3) ONE COMMAND THAT BUILDS A PROJECT END TO END (collect, reconcile, collect records, the checks'
+  lists: the stretch script made a command). Then `pmc-fresh` first.
+  THE OWNER, the same evening, ON LUX: "One consideration is an ad hoc data set we could provide to the LUX team to
+  fix the records. But that's a special consideration arising out of the history of the project, not a general
+  purpose feature that would be a normal part of the platform." SO: where PMC's published records in LUX are wrong
+  (the import's errors the checks have found, identifiers withdrawn or replaced), a one-off data set of corrections
+  for the LUX team may be made from the store, written as a script or report for this project and NOT as a workbench
+  feature. It belongs with decision 15 (the export's shape) and is made once the comparison says which project goes
+  forward.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

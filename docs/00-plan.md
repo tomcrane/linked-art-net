@@ -1141,6 +1141,31 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   kept as second addresses.
   NEXT: prerequisite 3, the one command that builds a project from its sources; then `pmc-fresh`.
 
+- THE CLEAN SLATE, PREREQUISITE 3 BUILT AND `pmc-fresh` STARTED, 2026-11-29 late night (533cc98; alignment tests 219).
+  THE OWNER on the addresses: "those addresses are fine".
+  - WHAT WAS MISSING, found reading the collector: the library collect made NO strings. It gave records to the strings
+    the store already had, and those came from the 2024 import. So a project with no import had nothing to
+    reconcile. BUILT: `collect-records --create` (`HeritageExampleCollector.Primaries`): one string a value, in the
+    one field it belongs to, in the form the 2024 process kept, each counted on `pmc`'s strings first: a personal or
+    corporate author whose role is "(publisher)" is a publisher's string and no author's (303); an addressee is a
+    subject; publishers, corporate authors and places stand without the cataloguer's square brackets; a keyword
+    stands in its cleaned form. The parts of lists and compound headings are the reconcile's to make.
+  - A THING TO KNOW ABOUT "FRESH": the keywords are read through the owner's cleaned-subjects table
+    (`pmc_subjects_csv.sql`, the 2024 process's mending of the hyphens). That table is itself a product of 2024. It is
+    used so that the two projects' strings can be set side by side; a collection with no such table would be read
+    raw, and the hyphen rules of 2026-11-27 would have more to do. Put to the owner.
+  - `build-project` (Align): the project made under its address, [the import], the library collected with its
+    strings made, the archive collected, one reconcile, both collected again (the parts the reconcile made get their
+    records), `find-cited`, `stats`. Each step is the tool run again, its output in a file of its own under
+    reports/build-<project>-<time>/; the first failure stops it. It refuses the working project without `--yes`.
+  - RUNNING: `pmc-fresh` from the library and archive exports of 2024-03-11, started about 22:45 on 2026-11-29 in the
+    background (reports/build-pmc-fresh.txt says each step as it ends). An hour or more.
+  WHEN IT ENDS, in order: (1) the fresh project's strings set beside `pmc`'s by field and text (how many each has
+  that the other lacks: the test of `Primaries`); (2) `replay-decisions --dataset pmc-fresh --file
+  reports/hand-pmc-20261129.json`, DRY: the measure of the rules against 1,437 hand decisions; (3) read the
+  "differs"; (4) `--apply`; (5) `match-published --dataset pmc-fresh --from pmc`; (6) the string-by-string comparison
+  of the two projects' decisions, by kind. Then `pmc-2024` with `--import-legacy`.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

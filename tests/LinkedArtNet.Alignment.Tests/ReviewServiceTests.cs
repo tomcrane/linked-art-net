@@ -360,4 +360,46 @@ public class ReviewServiceTests(PostgresFixture pg)
         var again = await hand.ReplayAsync(b, file, apply: false);
         Assert.Contains(again.Outcomes, o => o.Raw == $"Morland{tag} (painter)" && o.Standing == "agrees");
     }
+
+    [PostgresFact]
+    public async Task A_fresh_projects_entities_take_the_addresses_another_published_the_same_things_under()
+    {
+        var tag = Guid.NewGuid().ToString("N")[..6];
+        string a = "pa-" + tag, b = "pb-" + tag;
+        var n = Math.Abs(tag.GetHashCode()) % 9_000_000 + 1_000_000;
+        string u1 = $"http://vocab.getty.edu/ulan/7{n}1", u2 = $"http://vocab.getty.edu/ulan/7{n}2", u3 = $"http://vocab.getty.edu/ulan/7{n}3";
+        foreach (var (u, name) in new[] { (u1, "Morland"), (u2, "Wardold"), (u3, "Wardnew") })
+            await pg.Store.PutAuthorityAsync(new AuthorityRecord(u, "ulan", $"{name}{tag}, George", [$"{name}{tag}, George"], "Person", null, [], null, DateTimeOffset.UtcNow, "test"));
+        IdentifierScheme Scheme(string ds) => new($"https://data.example.org/{ds}/");
+        Reconciler For(string ds) => new(pg.Store, Scheme(ds), [new LocalIndexSource(pg.Store, "ulan")], ProjectManifest.PmcDefault.ToOptions());
+        async Task<(string Painter, string Firm, string Ward)> BuildAsync(string ds, string wardUri)
+        {
+            var desk = new ReviewService(pg.Store, Scheme(ds), For(ds));
+            var ids = new List<long>();
+            foreach (var raw in new[] { $"Painter{tag} (engraver)", $"Firm{tag} and Sons", $"Ward{tag} (author)" })
+            {
+                var str = await pg.Store.CollectAsync(ds, "publisher", raw);
+                await For(ds).ReconcileOneAsync(ds, str);
+                ids.Add(str.Id);
+            }
+            var painter = await desk.AcceptAsync(ds, ids[0], u1, "ann");
+            var firm = await desk.KeepLocalAsync(ds, ids[1], "ann", $"Firm{tag} & Sons", cls: EntityClass.Group);
+            var ward = await desk.AcceptAsync(ds, ids[2], wardUri, "ann");
+            return (painter.Id, firm.Id, ward.Id);
+        }
+        var first = await BuildAsync(a, u2);
+        var fresh = await BuildAsync(b, u3);                       // the fresh project reads "Ward" as another man
+
+        var m = await pg.Store.MatchPublishedAsync(b, a);
+        Assert.Equal((1, 1, 1), (m.ByIdentifier, m.ByStrings, m.Differs));
+        Assert.Equal(first.Painter, (await pg.Store.PublishedAsAsync(fresh.Painter))!.Uri);      // the same record of the source
+        var firm = (await pg.Store.PublishedAsAsync(fresh.Firm))!;
+        Assert.Equal((first.Firm, "strings", a), (firm.Uri, firm.How, firm.FromDataset));        // a local authority, by its string
+        Assert.Null(await pg.Store.PublishedAsAsync(fresh.Ward));                                 // two different men: the address is not carried
+        Assert.Equal(1, m.EntitiesWithout);
+        Assert.Equal(1, m.AddressesUnclaimed);
+        // matched again, the same
+        Assert.Equal(m, await pg.Store.MatchPublishedAsync(b, a));
+        await Assert.ThrowsAsync<ArgumentException>(() => pg.Store.MatchPublishedAsync(a, a));
+    }
 }

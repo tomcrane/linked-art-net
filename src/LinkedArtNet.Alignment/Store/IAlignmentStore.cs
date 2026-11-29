@@ -194,6 +194,18 @@ public interface IAlignmentStore
 
     Task<IReadOnlyList<RecordDecision>> RecordDecisionsForStringAsync(long stringId, CancellationToken ct = default);
 
+    /// <summary>
+    /// Gives a project's entities the addresses another project published the same things under, and says what it found. Two entities
+    /// are the same thing when strings of the same field and text stand on both and they share an identifier of a source, or one of
+    /// them has no such identifier at all (a local authority, a placeholder). Each address goes to one entity, the one that shares most
+    /// strings with it, and each entity takes one address; earlier matches of the project are replaced. Where the two share strings
+    /// and are aligned to different things, nothing is carried and the pair is counted.
+    /// </summary>
+    Task<PublishedMatch> MatchPublishedAsync(string dataset, string fromDataset, CancellationToken ct = default);
+
+    /// <summary>The address an entity is published under where it is not its own, or null.</summary>
+    Task<PublishedAs?> PublishedAsAsync(string entityId, CancellationToken ct = default);
+
     /// <summary>The strings of a project some record of which is decided for itself.</summary>
     Task<IReadOnlyList<long>> StringsWithRecordDecisionsAsync(string dataset, CancellationToken ct = default);
     /// <summary>Takes back a record's decision: the string's own stands for that record again. False when the dataset has no such valid decision.</summary>

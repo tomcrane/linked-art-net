@@ -324,6 +324,16 @@ public sealed record Run(string Id, string Dataset, string? ManifestJson, string
 
 /// <summary>A curated answer for a string: this normalised text in this dataset (and context, or any context when null) is this entity or authority URI. Always wins.</summary>
 /// <summary>A name written with a hyphen that a compound heading's split broke, joined at the desk: read joined wherever a heading of the dataset carries it.</summary>
+/// <summary>
+/// What matching a project's entities to another's published addresses found (<see cref="Store.IAlignmentStore.MatchPublishedAsync"/>).
+/// <see cref="Differs"/> are pairs that share their strings and are aligned to different things in the sources: the two projects
+/// disagree about who or what the strings name, and no address is carried.
+/// </summary>
+public sealed record PublishedMatch(int ByIdentifier, int ByStrings, int Differs, int EntitiesWithout, int AddressesUnclaimed);
+
+/// <summary>The address an entity is published under, and the project it was first published in.</summary>
+public sealed record PublishedAs(string Uri, string FromDataset, string How, int SharedStrings);
+
 public sealed record HyphenatedName(string Dataset, string Written, string? Reviewer, DateTimeOffset AddedAt)
 {
     /// <summary>How a name is compared: lower case, no surrounding space.</summary>

@@ -402,3 +402,19 @@ insert into schema_version (version) values (18) on conflict do nothing;
 create index if not exists authority_same_as on authority_records using gin (same_as);
 
 insert into schema_version (version) values (19) on conflict do nothing;
+
+-- version 20 (2026-11-29): the address an entity is published under, where that is not its own. A project built afresh beside
+-- another in the one store cannot reuse the other's entity ids (they are the store's keys), and what the other project published
+-- (PMC's entities are in LUX under their 2024 addresses) must keep its address when the fresh project goes forward. One row an
+-- entity, one entity an address: filled by matching (PostgresAlignmentStore.MatchPublishedAsync), read when the project is written out.
+create table if not exists published_as (
+    entity_id      text primary key references entities(id) on delete cascade,
+    dataset        text not null,
+    uri            text not null,
+    from_dataset   text not null,
+    how            text not null,            -- 'identifier': the two share an identifier of a source; 'strings': one of them has none, and they share strings
+    shared_strings integer not null,
+    matched_at     timestamptz not null default now(),
+    unique (dataset, uri)
+);
+insert into schema_version (version) values (20) on conflict do nothing;

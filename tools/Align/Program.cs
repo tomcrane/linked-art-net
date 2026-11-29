@@ -46,6 +46,15 @@ var connection = Environment.GetEnvironmentVariable("LINKEDART_PG");
 if (string.IsNullOrWhiteSpace(connection)) { Console.Error.WriteLine("Set LINKEDART_PG to the store's connection string."); return 2; }
 await using var store = new PostgresAlignmentStore(connection);
 store.SlowLookupReported = m => Console.Error.WriteLine("  " + m);
+// a project's entities are minted under the project's own address: its saved one where none is given, and for a project other than
+// the first none is assumed (two projects in one store that minted under one address would take each other's entities for their own)
+if (Option("--base") is null && args[0] is not ("init" or "stats" or "vacuum" or "load-getty" or "load-loc" or "load-wikidata" or "load-loc-citations" or "date-loc-through-wikidata"))
+{
+    Project? saved = null;
+    try { saved = await store.GetProjectAsync(dataset); } catch (Npgsql.PostgresException) { }
+    if (saved is not null) scheme = new IdentifierScheme(saved.IdentifierBase);
+    else if (dataset != "pmc") { Console.Error.WriteLine($"Project {dataset} is not in the store yet: give --base <the address its entities are minted under> the first time (manifest --use-default --dataset {dataset} --base ... makes it)."); return 2; }
+}
 
 switch (args[0])
 {
@@ -493,6 +502,17 @@ switch (args[0])
     {
         var removed = await store.RemoveOrphanProvisionalsAsync(dataset);
         Console.WriteLine($"dataset {dataset}: {removed} orphaned provisional entities removed");
+        return 0;
+    }
+
+    case "match-published":
+    {
+        // the addresses another project published the same things under, given to this project's entities
+        var from = Option("--from");
+        if (from is null) { Console.Error.WriteLine("Give --from <the project whose addresses are published>."); return 2; }
+        await store.InitialiseAsync();
+        var m = await store.MatchPublishedAsync(dataset, from);
+        Console.WriteLine($"dataset {dataset}, against {from}: {m.ByIdentifier + m.ByStrings:N0} entities take a published address ({m.ByIdentifier:N0} sharing an identifier of a source, {m.ByStrings:N0} by their strings where one has none); {m.Differs:N0} pairs share strings and are aligned to different things (nothing carried); {m.EntitiesWithout:N0} of this project's entities in use have no published address; {m.AddressesUnclaimed:N0} of {from}'s entities in use are claimed by none.");
         return 0;
     }
 

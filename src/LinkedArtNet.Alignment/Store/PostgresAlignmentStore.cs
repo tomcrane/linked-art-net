@@ -1846,6 +1846,79 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return list;
     }
 
+    public async Task<PublishedMatch> MatchPublishedAsync(string dataset, string fromDataset, CancellationToken ct = default)
+    {
+        if (dataset == fromDataset) throw new ArgumentException("A project is not matched to itself.");
+        await using var conn = await _db.OpenConnectionAsync(ct);
+        await using var tx = await conn.BeginTransactionAsync(ct);
+        // identifiers that are a source's, not another project's or a cluster of everything: VIAF and LUX join namesakes too readily to
+        // say two entities are one thing by themselves, but they are what many imported entities have, so they count
+        const string pairs =
+            """
+            create temp table published_pairs on commit drop as
+            with x as (select d.entity_id as x, s.context, s.normalised from source_strings s join decisions d on d.source_string_id = s.id and d.valid and d.entity_id is not null where s.dataset = @dataset),
+                 p as (select coalesce(m.merged_into, d.entity_id) as p, s.context, s.normalised
+                       from source_strings s join decisions d on d.source_string_id = s.id and d.valid and d.entity_id is not null
+                       join entities m on m.id = d.entity_id where s.dataset = @from),
+                 shared as (select x.x, p.p, count(*)::int as n from x join p on p.context = x.context and p.normalised = x.normalised group by 1, 2)
+            select sh.x, sh.p, sh.n,
+                   exists (select 1 from entity_equivalents a join entity_equivalents b on b.uri = a.uri where a.entity_id = sh.x and b.entity_id = sh.p) as same_id,
+                   exists (select 1 from entity_equivalents a where a.entity_id = sh.x) as x_ids,
+                   exists (select 1 from entity_equivalents b where b.entity_id = sh.p) as p_ids
+            from shared sh join entities ex on ex.id = sh.x join entities ep on ep.id = sh.p
+            where ex.merged_into is null and ep.merged_into is null and ex.class = ep.class
+            """;
+        await using (var cmd = new NpgsqlCommand(pairs, conn, tx) { CommandTimeout = 0 })
+        {
+            cmd.Parameters.AddWithValue("dataset", dataset); cmd.Parameters.AddWithValue("from", fromDataset);
+            await cmd.ExecuteNonQueryAsync(ct);
+        }
+        const string write =
+            """
+            delete from published_as where dataset = @dataset;
+            with ok as (select *, case when same_id then 'identifier' else 'strings' end as how from published_pairs where same_id or not x_ids or not p_ids),
+                 best as (select *, row_number() over (partition by p order by same_id desc, n desc, x) as rp,
+                                    row_number() over (partition by x order by same_id desc, n desc, p) as rx from ok)
+            insert into published_as (entity_id, dataset, uri, from_dataset, how, shared_strings)
+            select x, @dataset, p, @from, how, n from best where rp = 1 and rx = 1;
+            """;
+        await using (var cmd = new NpgsqlCommand(write, conn, tx) { CommandTimeout = 0 })
+        {
+            cmd.Parameters.AddWithValue("dataset", dataset); cmd.Parameters.AddWithValue("from", fromDataset);
+            await cmd.ExecuteNonQueryAsync(ct);
+        }
+        const string count =
+            """
+            select (select count(*) from published_as where dataset = @dataset and how = 'identifier'),
+                   (select count(*) from published_as where dataset = @dataset and how = 'strings'),
+                   (select count(distinct (x, p)) from published_pairs where not same_id and x_ids and p_ids),
+                   (select count(*) from entities e where e.dataset = @dataset and e.merged_into is null
+                      and exists (select 1 from decisions d where d.entity_id = e.id and d.valid)
+                      and not exists (select 1 from published_as a where a.entity_id = e.id)),
+                   (select count(*) from entities e where e.dataset = @from and e.merged_into is null
+                      and exists (select 1 from decisions d where d.entity_id = e.id and d.valid)
+                      and not exists (select 1 from published_as a where a.dataset = @dataset and a.uri = e.id))
+            """;
+        PublishedMatch result;
+        await using (var cmd = new NpgsqlCommand(count, conn, tx) { CommandTimeout = 0 })
+        {
+            cmd.Parameters.AddWithValue("dataset", dataset); cmd.Parameters.AddWithValue("from", fromDataset);
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            await r.ReadAsync(ct);
+            result = new PublishedMatch(Convert.ToInt32(r.GetInt64(0)), Convert.ToInt32(r.GetInt64(1)), Convert.ToInt32(r.GetInt64(2)), Convert.ToInt32(r.GetInt64(3)), Convert.ToInt32(r.GetInt64(4)));
+        }
+        await tx.CommitAsync(ct);
+        return result;
+    }
+
+    public async Task<PublishedAs?> PublishedAsAsync(string entityId, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand("select uri, from_dataset, how, shared_strings from published_as where entity_id = @id");
+        Add(cmd, "id", entityId);
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        return await r.ReadAsync(ct) ? new PublishedAs(r.GetString(0), r.GetString(1), r.GetString(2), r.GetInt32(3)) : null;
+    }
+
     public async Task<IReadOnlyList<long>> StringsWithRecordDecisionsAsync(string dataset, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand(

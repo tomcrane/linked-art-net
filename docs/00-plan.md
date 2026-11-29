@@ -1118,6 +1118,29 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   are the store's keys: so a table of "this entity is published as", filled by matching, and each new project its own
   base address); then 3, the one command that builds a project.
 
+- THE CLEAN SLATE, PREREQUISITE 2 BUILT, 2026-11-29 night: THE PUBLISHED IDENTIFIERS (schema 20, applied to the store;
+  alignment tests 218, workbench 3).
+  - EACH PROJECT ITS OWN ADDRESS. Entity ids are the store's keys, so a second project cannot mint under `pmc`'s
+    address nor reuse its ids. The Align tool now takes a project's saved address where none is given, and for a
+    project other than `pmc` that is not yet in the store it stops and asks for `--base` (before, it would have
+    minted the new project's entities under PMC's address without a word). A project is made by `manifest
+    --use-default --dataset <name> --base <address>`. THE ADDRESSES I MEAN TO USE, not PMC's to publish:
+    https://data.paul-mellon-centre.ac.uk/pmc-fresh/ and .../pmc-2024/ (the owner may say otherwise before the run).
+  - "PUBLISHED AS" (table `published_as`; `MatchPublishedAsync`; Align `match-published --dataset <new> --from pmc`):
+    an entity of the new project takes the address `pmc` published the same thing under. THE SAME THING: strings of
+    the same field and text stand on both, the two are of one class, and they share an identifier of a source, or one
+    of them has none at all (a local authority, a placeholder: then the strings alone say so). Each address goes to
+    one entity (the one sharing most strings, an identifier first) and each entity takes one. WHERE THE TWO SHARE
+    STRINGS AND ARE ALIGNED TO DIFFERENT THINGS, NOTHING IS CARRIED and the pair is counted: those are the two projects
+    disagreeing about who a string names, which is the comparison's own subject and the raw material of the
+    corrections for LUX. The command says how many matched each way, how many differ, how many of the new project's
+    entities have no published address, and how many of `pmc`'s are claimed by none.
+  NOT DONE, and it does not hold up the run: the address is shown on no page and read by no export (there is no
+  export yet: decision 15); which of `pmc`'s entities are in fact in LUX (those the 2024 import made, 27,770 created
+  on 2026-10-18) is not marked in the table; `pmc`'s merged-away ids (1,308) are followed to their survivor and not
+  kept as second addresses.
+  NEXT: prerequisite 3, the one command that builds a project from its sources; then `pmc-fresh`.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

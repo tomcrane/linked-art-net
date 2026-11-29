@@ -2025,6 +2025,29 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
     check can only remove identifiers, so it offers the wrong cure: "Remove the unticked" would strip the right ones.
     A check row wants "this string is not this person" beside its identifier boxes.)
 
+- 2026-11-29 evening, Opus, the fifth check continued (72 to 62):
+  - REMOVED (plain, born 13 to 70 years after the record): Hill, Joseph (LoC's musician b. 1949, 1920); Marshall,
+    Arthur (1910, 1888); Hubbard, Elbert (LoC's Elbert C. b. 1920 for 1902: the string went afresh to Hubbard, Elbert,
+    1856-1915, rightly); Clement, Walter (1950, 1937); William Gibson (1959, 1946: two strings to the desk); McClure,
+    David (1987, 1976); Chase, Michael (1976, 1969).
+  - THREE WRONG WIKIDATA ITEMS ON RIGHT ENTITIES, each the only unticked identifier among right ones, removed:
+    Aubrey Beardsley held JEAN-MICHEL BASQUIAT (b. 1960), Lincoln Kirstein held WILLIE COLE (b. 1955), Francis Bacon
+    (1909-1992) held TRENTON DOYLE HANCOCK (b. 1974). All three items are of contemporary American artists, so they look
+    like one fault, not three slips: an imported Wikidata identifier taken from the wrong row (the old PMC import or
+    LUX's mapping?). FABLE'S: how many imported Wikidata items on person entities disagree with the entity's other
+    identifiers, which the store can count where the item names no record the entity holds.
+  - SKIPPED, each because the row could not tell: Kahrl (Wikidata "George M. Kahrl b. 1993"), Fraser, John and
+    Boswell, James and Burke, John and John Gifford (an entity right for one string and wrong for another, which the
+    check cannot mend: Boswell's entity is the painter of 1906-1971 and also carries "Boswell, James (author)" of 1887,
+    the biographer), Gravier, Yves (printer, 19 years), Goldie, George (bookseller, 14 years), Monaldini, Venanzio
+    (bookseller, 10 years), Johnson, Hugh (LoC "born 2000": a century as a year, the loader fault Fable found on
+    2026-11-27), Mary Dorothy George (a record of 1870: probably the British Museum satires catalogue whose first
+    volumes are F. G. Stephens's), Davies, William (no birth to read on the row).
+  THE CASE THE CHECK CANNOT MEND, now met five times (Fraser, Boswell, Burke, Gifford, and Sewell's archive file): the
+  identifiers are right and one STRING on the entity is another person. The row offers only "Remove the unticked"
+  and "It is right as it is". It wants a third: "this string is someone else", which takes the string off and
+  decides it afresh, as "Decide it differently" does on the string's card.
+
 **The owner's standing word** (2026-11-24 evening): "you can continue working through things yourself. You can
 store up interesting things for me to look at - but don't let something's presence on the list stop you from making
 fixes that might then take it off the list. We are still aiming for something that is pleasurable to use, and as

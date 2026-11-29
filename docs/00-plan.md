@@ -2048,6 +2048,25 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   and "It is right as it is". It wants a third: "this string is someone else", which takes the string off and
   decides it afresh, as "Decide it differently" does on the string's card.
 
+- 2026-11-29 evening, Opus, THE SIXTH CHECK ("Authors whose book another record cites"), first rows, a row at a time
+  (the owner has not said to move the clear ones in bulk): 517 to 514.
+  - MOVED (one press for three ticked, read first): "Adam, William (author)" (Vitruvius Scoticus) to Adam, William,
+    1689-1748; "Adams, Walter (editor)" (the Hooke diary) to Adams, Walter, 1906-1975; "Adamson, John (editor)" (Silver
+    from a gilded age, 2005) to Adamson, John, 1949-. The banner names each and says its card can undo it.
+  - NOT MOVED: "Alexander, David (author)" (Henry Raeburn and his printmakers, 12 records): the record that cites the
+    book is LoC's "Alexander, David", made from "[Author of Henry Raeburn and his printmakers]", the bracketed form of
+    an UNDIFFERENTIATED record, as Morrison's was. The check, like the rule "cited", treats a catch-all heading as the
+    author's own. FABLE'S: leave such headings out of both (the bracketed "[Author of ...]" citation is the sign).
+  - AN UNTANGLING MET ON THE WAY: after Adam's move the project holds two William Adams. The other, "William Adam", is
+    the subject heading of a guide to Mellerstain, Berwickshire, which the import had aligned to Wikidata Q8004131
+    (William Constable Adam, English painter, 1846-1931, of California: found by "Pull in from the sources", since
+    the store had no record of the item) and to LoC no2020101299 (made from the LinkedIn page of Bill Adam, a data
+    manager). Both REMOVED on the entity page, with a note. NOT MERGED into Adam, William, 1689-1748: that the guide's
+    William Adam is the architect rests on knowing the house, not on the card. It stays a person entity with the
+    import's VIAF and LUX only, which nothing in the store can read. A merge for someone who knows.
+  - The pull was worth the press: the entity page showed only "no record of it in the store" for the Wikidata item,
+    and one press said what it was. A reviewer would not think to press it on an entity that looks aligned.
+
 **The owner's standing word** (2026-11-24 evening): "you can continue working through things yourself. You can
 store up interesting things for me to look at - but don't let something's presence on the list stop you from making
 fixes that might then take it off the list. We are still aiming for something that is pleasurable to use, and as

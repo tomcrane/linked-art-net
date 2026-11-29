@@ -1955,6 +1955,50 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   1795" (the Wikidata dates look wrong); after "Ross, William" the desk jumped to "Ross, William" in keywords (group B:
   to try next, deliberately).
 
+- 2026-11-29 evening, Opus, GROUP B TRIED (the things built and not yet seen live), and more archive cards:
+  - THE CITING CANDIDATE LEADS THE CARD: seen live for the first time, on "Morrison, John (author)" (string 14593):
+    "One candidate's own source cites a record of this string. The heading "Morrison, John" was made from "William
+    Allan : artist adventurer" ... It is first below". Clear. BUT THAT HEADING IS LoC'S UNDIFFERENTIATED RECORD
+    (n84008171): its "made from" lines are "[Author of The Ulster cover-up]", "Corporate finance for legal assistants"
+    and "and 8 more": several men under one heading. The citation is real and the record is a catch-all. FABLE'S, AND
+    MAY MATTER: how many of the 266 strings the rule "cited" decided in run aump4w rest on such a record (LoC marks
+    them; the bracketed "[Author of ...]" lines are the sign in the citations). Not decided by me.
+    Same card: ULAN's "Morrison, John, British painter, born 1904" grouped with LoC's "Morrison, John, 1904-1998",
+    whose sources make him an Australian writer born in Sunderland ("Stories of the waterfront"): the same birth year,
+    almost certainly two men; the "one record each" pairing again.
+  - THE BY-RECORD PANEL AND ITS LOOKAHEAD, on "Young, John (author)" (14284): "This string may name two people. Young,
+    John, 1909-1997 ... was of an age for the record of 1981 and not for those of 1820, 1825." The three catalogues of
+    1820-1825 (Grosvenor House, the Stafford and Leicester collections) given to John Young, 1755-1825, in one press;
+    the banner exact ("3 records decided, each for itself ... the other one waits here"). The 1981 record left: the
+    1909 man is a guess. Rough edges: the lookahead sentence is unchanged after the three are decided; the choices
+    list "Young, John, 1755-1825 (ulan + loc)" AND "Young, John, 1755-1825 (ulan)", two groups for one man (a second
+    ULAN record of him?).
+  - THE REPRINT SIGN, on "Davies, Peter (author)" (14321): "the catalogue has a record of this title from 2008. Its
+    author may have died long before 2011". For a gap of three years the sentence misleads: a reprint soon after is
+    no sign of a dead author. The wording wants the gap to be long before it says "long before". Seen on 9 of 70
+    personal-author cards paged through; the two-people lookahead on 9, the citing candidate on 2.
+  - ONE "Same as" WHERE AN ENTITY HOLDS SEVERAL ROWS: Barret the elder's card had one button, "Same as Barret, George,
+    the elder", for the project's entity holding ULAN and LoC. As built.
+  - THE JUMP AFTER A DECISION: after the archive's "Ross; William (active 1753)" the desk went to "Ross, William" in
+    keywords (a Tate Photographic Archive record with no dates). That card now leads with "In this project already:
+    the entity Ross, William holds this record ... Same as Ross, William": the painter of 1753 offered at the top of
+    twelve level candidates for a photograph record that is more likely another Ross. Not pressed. It is the easy
+    wrong press the first round warned of, now made by the card's own "project already holds" line, not the jump.
+    The jump banner itself was not read (my next press came first): STILL TO SEE.
+  - NOT YET TRIED: the sale-catalogue block where ULAN has two of the name.
+  ARCHIVE, MORE: John Boultbee (the logged wrong VIAF) decided by "Same as" the project's "Boultbee, John, 1753-1812"
+  without the wrong number; Barret the elder "Same as" the project's entity, though the card said "dates conflict
+  (1732-1784 vs 1728-1784)": the entity holds ULAN's "1728 or 1732-1784", and the rule that reads "the other year of a
+  doubt" reads ULAN's record but not a project entity dated from it (FABLE'S); "Clark, of Eton" on the cataloguers'
+  VIAF. SKIPPED: "Brooks; William (1818-1892)" (the project's "Brooks, William" is ULAN's "active 1780-1801", another
+  man; nothing of 1818-1892), Bronckorst (logged). ALSO SEEN: two project entities hold ULAN 500029224 ("Brooks,
+  William" and "Brooks, William Tray"): for the duplicates list.
+  THE PROJECT SEARCH ("Search this project") for "Ross, William" does not find the archive's "Ross; William (active
+  1753)": the archive's strings are written "Surname; Forename" and the search takes the text as written. A user
+  looking for an archive person by name will not find their string.
+  "SAME AS" HAS THREE BANNERS: "Marked as the same entity." (a search row), "Accepted." (the card's own "Same as X"),
+  "Accepted together, with 3 identifiers." (Barret). One act, three wordings.
+
 **The owner's standing word** (2026-11-24 evening): "you can continue working through things yourself. You can
 store up interesting things for me to look at - but don't let something's presence on the list stop you from making
 fixes that might then take it off the list. We are still aiming for something that is pleasurable to use, and as

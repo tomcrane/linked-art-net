@@ -1141,7 +1141,7 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   kept as second addresses.
   NEXT: prerequisite 3, the one command that builds a project from its sources; then `pmc-fresh`.
 
-- THE CLEAN SLATE, PREREQUISITE 3 BUILT AND `pmc-fresh` STARTED, 2026-11-29 late night (533cc98; alignment tests 219).
+- THE CLEAN SLATE, PREREQUISITE 3 BUILT AND `pmc-fresh` STARTED, 2026-11-29 afternoon (533cc98; alignment tests 219).
   THE OWNER on the addresses: "those addresses are fine".
   - WHAT WAS MISSING, found reading the collector: the library collect made NO strings. It gave records to the strings
     the store already had, and those came from the 2024 import. So a project with no import had nothing to
@@ -1158,7 +1158,7 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
     strings made, the archive collected, one reconcile, both collected again (the parts the reconcile made get their
     records), `find-cited`, `stats`. Each step is the tool run again, its output in a file of its own under
     reports/build-<project>-<time>/; the first failure stops it. It refuses the working project without `--yes`.
-  - RUNNING: `pmc-fresh` from the library and archive exports of 2024-03-11, started about 22:45 on 2026-11-29 in the
+  - RUNNING: `pmc-fresh` from the library and archive exports of 2024-03-11, started 14:21 on 2026-11-29 in the
     background (reports/build-pmc-fresh.txt says each step as it ends). An hour or more.
   WHEN IT ENDS, in order: (1) the fresh project's strings set beside `pmc`'s by field and text (how many each has
   that the other lacks: the test of `Primaries`); (2) `replay-decisions --dataset pmc-fresh --file

@@ -2117,6 +2117,46 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   was the person (Joseph Sharples). Moving may leave an import entity that is the same person with no strings: a
   twin for the duplicates check, the William Adam kind. FABLE'S: the move could offer to merge such an entity.
 
+- 2026-11-29 night, Opus, GROUP D, the first round's wrong publisher alignments:
+  - UNTANGLED from the string's decided card ("decide it differently": search by kind, then press), each record set
+    read first: "Penguin Books" (16 records, London and Harmondsworth) off LoC's Penguin Books (Firm : N.Z.) onto LoC
+    "Penguin (Firm)" with Wikidata's Penguin Books (1935-); "Jonathan Cape" (25 records, London) off Jonathan Cape &
+    Harrison Smith (Firm) onto LoC "Jonathan Cape (Firm)" with Wikidata's English firm of 1921; "Country Life"
+    (publisher, 88 records, London) and "Country Life" (corporate author, 2) off Country Life Academy (Star, N.C.)
+    "Same as" the project's Country Life Limited, which the first round had used for the variants.
+  - NOT DONE, AND WHY: "Pilgrim Press" (23 records, Derby) and "John Donald" (7, Edinburgh): the right firm is in no
+    index, so the answer is a local authority, and on a string the import has DECIDED onto a wrong entity the card's
+    "Keep as local authority" is prefilled with the wrong entity's label ("Pilgrim Press (Auckland, N.Z.)") and says
+    it "keeps the entity", that is the wrong one with its LoC identifier. There is no plain "none of these, and not
+    the one it is on now". The first round met the same prefilled label. The rest of the list (Merrell, Black and
+    White, Pall Mall, Black Dog, ICA Jaipur, Unicorn) is likely the same kind and is left.
+  - RESIDUE: the emptied wrong entities stay (Penguin Books (Firm : N.Z.), Jonathan Cape & Harrison Smith, Country Life
+    Academy), aligned and standing for nothing, as after the fifth check.
+
+THE SECOND ROUND, IN BRIEF, for Fable (2026-11-29; the entries above, in order):
+  1. THE ARCHIVE'S VIAF NUMBERS are mostly merged clusters the store cannot follow (Mantegna's is not the cluster his
+     other records use); the archive's dates are ULAN's own words, so a rule on that would have taken most of the 112.
+  2. CATCH-ALL LoC HEADINGS ("[Author of ...]", "[Compiler of ...]") are trusted by the rule "cited" and the sixth check
+     alike (Morrison, Alexander, Brooks, Fisher, Mackay). Count how many of run aump4w's 266 "cited" rest on one.
+  3. THREE WRONG WIKIDATA ITEMS ON RIGHT ENTITIES, all contemporary American artists (Basquiat on Beardsley, Willie
+     Cole on Kirstein, Trenton Doyle Hancock on Francis Bacon): one import fault, to count.
+  4. THE FIFTH CHECK reads an archive file's first year (Sewell) and cannot take a wrong STRING off a right entity
+     (Fraser, Boswell, Burke, Gifford): it wants "this string is someone else".
+  5. THE SIXTH CHECK is right almost always; its holes: catch-alls, firms for persons, the editor's heading for the
+     author's book (Gilbert Scott), title matches that are not the book (Carline family), and moves that make a twin
+     where the present entity is the person already (Palmer, Purkis, Reddaway; William Adam).
+  6. EMPTIED ENTITIES are left aligned and standing for nothing, after every remove and move (some 25 tonight).
+  7. ON THE CARD: an archive card shows only what the cataloguers' identifier reaches; a search's "together" boxes
+     cannot take in the card's own group; a search row for a project entity does not show its records' dates; the
+     project search does not find "Surname; Forename"; "Same as" has three banners; "Keep as local authority" on a
+     decided string keeps the wrong entity; the reprint sign says "long before" for three years.
+  8. WHAT WORKED WELL: the by-record panel and its lookahead (John Young); the citing candidate leading the card; the
+     archive cards whose project entity already held the cataloguers' VIAF (Finberg, Chippendale: one press); "Pull in
+     from the sources" on an entity, which told a Californian painter from the architect William Adam.
+  NUMBERS: archive queue 206 to 84; fifth check 88 to 62; sixth check 517 to 12; whole queue 2,596 to about 2,490
+  (it rises again as the checks send strings back to the desk).
+  NOT TRIED: the jump banner "Same as the entity just chosen" (seen once, not read); the general queue.
+
 **The owner's standing word** (2026-11-24 evening): "you can continue working through things yourself. You can
 store up interesting things for me to look at - but don't let something's presence on the list stop you from making
 fixes that might then take it off the list. We are still aiming for something that is pleasurable to use, and as

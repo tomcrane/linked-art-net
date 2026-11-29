@@ -121,8 +121,17 @@ public sealed class HandDecisions(IAlignmentStore store, IdentifierScheme scheme
             // the entity the target is, here: found by an identifier it shares, or made by the desk's own act on this string
             if (t.Uris.Count > 0)
             {
-                var e = t.Uris.Count == 1 ? await desk.AcceptAsync(dataset, stringId, t.Uris[0], reviewer, ct: ct) : await desk.AcceptTogetherAsync(dataset, stringId, t.Uris, reviewer, ct: ct);
-                return e.Id;
+                // the desk accepts a record the store has; an identifier it has no record of (a VIAF cluster a cataloguer gave, an
+                // imported LUX address) is followed to the entity here that already carries it, or kept as the identifier of a
+                // local authority, as the desk's "known elsewhere" does (the first replay, 2026-11-29: 239 of 757 refused for this)
+                var known = new List<string>();
+                foreach (var u in t.Uris) if (await store.GetAuthorityAsync(u, ct) is not null) known.Add(u);
+                if (known.Count == 1) return (await desk.AcceptAsync(dataset, stringId, known[0], reviewer, ct: ct)).Id;
+                if (known.Count > 1) return (await desk.AcceptTogetherAsync(dataset, stringId, known, reviewer, ct: ct)).Id;
+                foreach (var u in t.Uris)
+                    if ((await store.FindEntitiesByEquivalentAsync(u, ct)).FirstOrDefault(x => x.Dataset == dataset && x.MergedInto is null) is { } holder)
+                        return (await desk.SameAsAsync(dataset, stringId, holder.Id, reviewer, ct: ct)).Id;
+                return (await desk.KeepLocalAsync(dataset, stringId, reviewer, t.Label, null, t.Uris[0], Enum.TryParse<EntityClass>(t.Class, out var kind) ? kind : null, ct)).Id;
             }
             if (t.Published is { } was && locals.TryGetValue(was, out var here)) return (await desk.SameAsAsync(dataset, stringId, here, reviewer, ct: ct)).Id;
             var made = await desk.KeepLocalAsync(dataset, stringId, reviewer, t.Label, null, null, Enum.TryParse<EntityClass>(t.Class, out var cls) ? cls : null, ct);

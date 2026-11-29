@@ -1166,6 +1166,59 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   "differs"; (4) `--apply`; (5) `match-published --dataset pmc-fresh --from pmc`; (6) the string-by-string comparison
   of the two projects' decisions, by kind. Then `pmc-2024` with `--import-legacy`.
 
+- `pmc-fresh` BUILT AND MEASURED, 2026-11-29 afternoon (the build 14:21 to 16:26, the reconcile two hours of it; outputs in
+  reports/build-pmc-fresh-20261129-142124/; run `run-20261129-142331-emuuk5`).
+  THE STRINGS (reports/c1.sql): the fresh collect made nearly every string `pmc` has (107 of `pmc`'s 84,000 it did not:
+  keywords 42, corporate authors 28, places 22, others 15), so `Primaries` reads the export as the 2024 process did.
+  AND IT MADE 7,625 THAT `pmc` NEVER HAD (keywords 4,375, publishers 1,466, personal authors 1,078, and the rest), each
+  with a record: real headings ("Arundale, Francis Vyvyan Jago, 1807-1853", "Art and history--Wales", "Vollon, Antoine,
+  1833-1900") that the 2024 string map did not hold. `pmc` HAS BEEN WORKING WITHOUT THEM. To look at: which records they
+  are (the photographic archive's? added after the map was made?).
+  THE RUN, 81,955 strings considered where `pmc`'s considers 47,215 (the import had decided the rest): matched in its
+  own store 15,010, accepted 35,516 (vote 15,415, single 5,150, exact-single 14,951; of them by "cited" 4,154, by the
+  archive's identifier 832), compounds 16,191, lists 746, MINTED 14,132, QUEUED 10,042.
+  THE MEASURE THE OWNER ASKED FOR, the rules alone against 1,437 hand decisions (the dry replay,
+  reports/replay-pmc-fresh-20261129-162654.csv): AGREE 667, DIFFER 45, UNDECIDED 706 (the rules left it at the desk or
+  minted it, as they had in `pmc`: these were the desk's cards), local authorities 6, by record only 12, one string
+  missing. So where the fresh rules decide a string a person also decided, they agree 667 times in 712 (94 per cent).
+  BY FIELD: personal authors 490 agree, 16 differ, 20 undecided (the sixth check's moves, which the rule "cited" now
+  makes by itself); publishers 29 agree, 8 differ, 319 undecided; places 46, 8, 104; archive names 5 agree, 117
+  undecided (the unreachable VIAF numbers).
+  THE 45 THAT DIFFER, READ, in three kinds: (a) THE FRESH PROJECT'S OWN ENTITIES TAKING UNDATED AUTHORS BY NAME
+  ("exact-name"): "Gay, John (author)" onto a John Gay of 1909-1999 where the hand says the poet; "Charlton, John" onto
+  1849-1917 for 1909-2004; Buchanan, Gray, Stanley, Walker, Turnbull, Phillips. An undated author string meets an
+  entity made minutes earlier in the same run from a dated subject heading, and is taken onto it by its name. In
+  `pmc` the import's entities hid this. THIS IS THE RUN'S FIRST FINDING ABOUT THE RULES: the store stage matched 15,010
+  strings, and how many of them are an undated name on a dated namesake is to be counted. (b) the same thing under
+  another record ("Hannover", "Peterborough", "Middletown, C T", "Mr Colchester", "Hazlitt, Gooden and Fox": the
+  verdict compares identifiers, and the two hold different ones of one thing). (c) real differences of reading
+  ("Chatsworth" the place or the Trust; "Bohn, Henry G" the man or his firm; "Christopher Wood" the painter or the
+  gallery; "Charterhouse" for Godalming).
+  THE TWO PROJECTS STRING BY STRING (reports/c2.sql, before the replay; 84,024 strings in both): the same thing 42,808;
+  one of the two has no identifier 17,199 (mostly both minted or local); both undecided 12,710; undecided only in
+  the fresh project 8,339 (6,597 of them strings the import had decided); DIFFERENT THINGS 1,837; undecided only in
+  `pmc` 424. Of the import's 34,886 strings met: 26,823 the same thing (77 per cent), 6,597 the fresh rules leave
+  undecided, 1,298 on something else. "Different things" is an UPPER figure: it says the two hold no identifier in
+  common, and an import entity with only VIAF and LUX beside a fresh one with LoC and ULAN reads so ("Historic
+  England", "Glasgow Museums", "Fine Arts Museums of San Francisco"). By field: personal authors 629, subject
+  headings 368, places 250, main headings 232, publishers 148. NOT YET READ beyond the examples.
+  THE REPLAY APPLIED (`--apply`, twice): the first refused 239 of 757, every one because the target was an identifier
+  the store has no record of (a cataloguer's VIAF number, an imported LUX address), which the desk's "accept" does
+  not take. MENDED in the replay: such a target is followed to the entity here that already carries it, or kept as
+  the identifier of a local authority. The second applied all, none refused; 113 overrides, 98 of 100 record
+  decisions, the 16 hyphenated names, 574 notes. After it: 740 strings stand by a person, the queue 9,275, minted
+  14,101.
+  THE PUBLISHED ADDRESSES (`match-published`, after the replay): 64,126 of the fresh project's entities take the
+  address `pmc` has for the same thing (30,584 by a shared identifier, 33,542 by their strings where one has none);
+  1,200 pairs share strings and are aligned to different things (nothing carried: the raw list for the comparison and
+  for LUX); 9,729 fresh entities in use have no published address; 1,888 of `pmc`'s in use are claimed by none.
+  WHAT IT SAYS SO FAR, my reading for the owner: the rules alone reproduce three quarters of the import and agree
+  with a person's decision nineteen times in twenty where they decide at all; they leave a desk FOUR TIMES the size
+  (9,275 against some 2,500), most of it strings the import had decided on evidence the rules do not have; and
+  they have at least one fault the import was hiding (a). Neither project is ready to go forward on this alone.
+  NEXT: count and mend (a), since it is in the rules and in both projects; read the 1,837 by kind (how many are one
+  thing under two records); look at the 7,625 new strings; then build `pmc-2024`.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

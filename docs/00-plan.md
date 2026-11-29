@@ -1219,6 +1219,37 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   NEXT: count and mend (a), since it is in the rules and in both projects; read the 1,837 by kind (how many are one
   thing under two records); look at the 7,625 new strings; then build `pmc-2024`.
 
+- THE NAME-MATCH FAULT COUNTED AND MENDED, 2026-11-29 evening (alignment tests 220, workbench 3).
+  COUNTED FIRST (reports/c3.sql to c6.sql): the fresh run made 15,010 matches in its own store. By field and against
+  `pmc` they are overwhelmingly the same thing; the fault is in ONE kind, an undated personal author on a dated entity
+  (3,012 strings): 2,105 the same record as `pmc`, 390 where `pmc`'s entity has no dates to compare, 52 on a person of
+  OTHER YEARS. Read by the life against the string's records: 9 born too late for every record ("Wright, Edward [Esq.]
+  (author)" of 1730 onto 1912-1988; "Jackson, John (printer)" of 1786 onto 1778-1831), 7 too late for the first, 349
+  dead before the first record, of which the author-like roles are almost all right (the author of a reprint: Soane,
+  Palladio, Burckhardt) and the wrong ones are in the parts only the living play ("Wood, Christopher (curator)" of 1989
+  and "(introduction by)" of 1984 onto the painter who died in 1930; "Martin, John (preface by)" of 2002 onto
+  1789-1854; "Griffiths, John (essay by)" of 1990 onto 1837-1918).
+  SO THE FAULT IS SMALL: tens of strings in 5,064, not thousands. The store stage is sound for the rest.
+  TWO RULES, both in the born-too-late step (`Reconciler`), and the store stage now leaves out a candidate marked
+  "some records only": (1) in a field that names who made or issued the record, the project's own entities are tested
+  by birth as the sources' records already were (they had been exempt); (2) a person dead more than `LongDeadYears`
+  (25, my figure) before the string's first record, where the string's role is introduction, foreword, preface,
+  afterword, essay, commentary, interview, curator or interviewer, is shown and not accepted: "a namesake, perhaps".
+  THE DRY RUN CAUGHT TWO MISTAKES OF MINE before the commit (`shadow --with-store`, new: the dry run had always left
+  the project's own entities out, so it could not try a rule of that stage): "Sargent, John Singer [1856-1925] (former
+  owner)" of a book of 1648 was turned away as born too late, so an owner, donor or collector is not tested by birth
+  (this also mends the same test on the sources' records, which had the fault before today); and "Smith, Edwin
+  (photographer)", 1912-1971, whose photographs fill books made after his death, so photographer and designer are not
+  among the living's parts.
+  WHAT IT MOVES: in `pmc-fresh` 51 of 5,064 name-matched authors (12 long dead, 4 two people, the rest born too late
+  or changed by the replay since the run); in `pmc` 19 of 404, two of them by the long-dead rule ("Campbell, James
+  (essay by)", "Stevenson, James (essay by)"). NOTHING IS MOVED IN EITHER PROJECT YET: a standing decision is not
+  reconsidered by a run. They are the fifth check's kind of card; `pmc-2024` will be built with the rules in.
+  NOT DONE: the same reading for the 390 where `pmc`'s entity is undated (they need the import's entity given dates,
+  which is the labels topic of item 7).
+  NEXT, in the agreed order: read the 1,837 "different things" by kind; look at the 7,625 strings `pmc` never had;
+  build `pmc-2024`.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

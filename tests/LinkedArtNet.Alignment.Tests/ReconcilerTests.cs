@@ -1840,4 +1840,34 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         var about = await In(LinkedArtNet.Alignment.Import.DScribeArchiveCollector.NameContext, "k1", $"Franklin{tag}; Burt");
         Assert.DoesNotContain(about.Groups.SelectMany(g => g.Members), m => m.Veto && m.Reason.Contains("born"));
     }
+
+    [PostgresFact]
+    public async Task An_undated_author_does_not_take_the_projects_own_namesake_by_name_where_the_life_does_not_fit()
+    {
+        var ds = "sn-" + Guid.NewGuid().ToString("N")[..6];
+        var tag = new string(ds[3..].Select(ch => char.IsDigit(ch) ? (char)('g' + (ch - '0')) : ch).ToArray());
+        var reconciler = new Reconciler(pg.Store, new IdentifierScheme("https://data.example.org/" + ds + "/"), [], ProjectManifest.PmcDefault.ToOptions());
+        // two people the project knows from dated subject headings, each an entity of its own
+        foreach (var heading in new[] { $"Wright{tag}, Edward, 1912-1988", $"Wood{tag}, Christopher, 1901-1930" })
+            await reconciler.ReconcileOneAsync(ds, await pg.Store.CollectAsync(ds, "keywords", heading));
+        async Task<Evaluation> Author(string raw, string year)
+        {
+            var s = await pg.Store.CollectAsync(ds, "persauthorfull", raw);
+            await pg.Store.PutExamplesAsync([new StringExample(s.Id, "r" + Guid.NewGuid().ToString("N")[..8], "library", "A book", year, "persauthorfull", "{}")]);
+            return await reconciler.EvaluateAsync(ds, s);
+        }
+        // born long after the book: a namesake
+        Assert.NotEqual(Outcome.MatchedStore, (await Author($"Wright{tag}, Edward (author)", "1730")).Outcome);
+        // an author long dead is the author of a reprint
+        Assert.Equal(Outcome.MatchedStore, (await Author($"Wood{tag}, Christopher (author)", "1984")).Outcome);
+        // the writer of its introduction is not
+        var intro = await Author($"Wood{tag}, Christopher (introduction by)", "1984");
+        Assert.NotEqual(Outcome.MatchedStore, intro.Outcome);
+        Assert.Contains(intro.Groups.SelectMany(g => g.Members), m => m.SomeRecordsOnly && m.Reason.Contains("a namesake, perhaps"));
+        // nor its curator; a foreword written within living memory of the death is left to the name
+        Assert.NotEqual(Outcome.MatchedStore, (await Author($"Wood{tag}, Christopher (curator)", "1989")).Outcome);
+        Assert.Equal(Outcome.MatchedStore, (await Author($"Wood{tag}, Christopher (foreword by)", "1950")).Outcome);
+        // one who owned the book was not its maker, and may be born long after it
+        Assert.Equal(Outcome.MatchedStore, (await Author($"Wright{tag}, Edward (former owner)", "1648")).Outcome);
+    }
 }

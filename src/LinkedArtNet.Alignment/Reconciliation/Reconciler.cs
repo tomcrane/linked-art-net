@@ -627,7 +627,7 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             // one acceptable entity, or one acceptable entity with authority behind it among provisional lookalikes. An entity
             // minted for a string that is itself awaiting review never answers silently; an entity minted because nothing
             // was found anywhere does, so the same unknown name across contexts becomes one local authority.
-            var storeScored = (await ScoreWithNearbyAsync(reading, candidates, ct)).Where(c => !c.Veto && !c.SetAside && c.Score >= _options.AcceptScore && !c.Candidate.ByPossessive).ToList(); // a firm named for the man is the desk's, never a silent match (finding 105)
+            var storeScored = (await ScoreWithNearbyAsync(reading, candidates, ct)).Where(c => !c.Veto && !c.SetAside && !c.SomeRecordsOnly && c.Score >= _options.AcceptScore && !c.Candidate.ByPossessive).ToList(); // a firm named for the man is the desk's, never a silent match (finding 105)
             // in a qualified context ("Heaton, Bradford") an entity answers silently only when its qualifier agrees with the string's, or
             // neither has one: a bare "Heaton" must meet the namesakes in the indexes, not fall to whichever Heaton was aligned first
             if (reading.IsQualified) storeScored = storeScored.Where(c => c.QualifierAgrees == true || (reading.Qualifier is null && c.Candidate.Placement is null)).ToList();
@@ -1269,14 +1269,27 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
     private async Task<IReadOnlyList<ScoredCandidate>> NotYetBornAsync(StringReading reading, IReadOnlyList<ScoredCandidate> scored, CancellationToken ct)
     {
         int? Year(ScoredCandidate m) => NamesakePerson.BirthInHeading(m.Candidate.Label) ?? StatedBirthYear(m.Candidate.Lifespan);
-        bool Born(ScoredCandidate m) => !m.Veto && m.Candidate.Source != "store" && (m.Candidate.Class ?? reading.Classes[0]) == EntityClass.Person && Year(m) is not null;
-        if (reading.String.Id <= 0 || !scored.Any(Born) || await store.RecordYearsAsync(reading.String.Id, ct) is not { } years) return scored;
+        var makers = _options.Contexts.TryGetValue(reading.String.Context, out var rule) && rule.NamesMakers;
+        var actors = makers || (rule?.NamesAgents ?? false);
+        static int? Died(Lifespan? life) => life is { EndEarliest: { } from, EndLatest: { } to } && (to - from).TotalDays <= 800 ? to.Year : null;
+        bool Person(ScoredCandidate m) => !m.Veto && (m.Candidate.Class ?? reading.Classes[0]) == EntityClass.Person;
+        // the project's own entities are read as the sources' records are, in a field that names who made or issued the record: an
+        // undated author met an entity of the name made earlier in the same run from a dated heading, and was taken onto it by the
+        // name alone (the first build of a project with no import, 2026-11-29: "Wright, Edward [Esq.] (author)" of a book of 1730 onto
+        // the project's "Wright, Edward, 1912-1988"; sixteen such among 4,400 authors matched by name, and in the working project the
+        // import's entities had hidden it). In other fields an entity is not tested: its dates may be a record's of something else
+        // one who owned or gave the item need not have been born when it was made: "Sargent, John Singer [1856-1925] (former owner)" of a
+        // book of 1648 is the painter (the dry run of this change, 2026-11-29, which would have turned him and five others away)
+        var keeper = KeeperRole.IsMatch(reading.String.Raw);
+        bool Born(ScoredCandidate m) => !keeper && Person(m) && (actors || m.Candidate.Source != "store") && Year(m) is not null;
+        // a part that only the living play ("introduction by", "foreword by", "curator"), in a record made long after a person died
+        var living = makers ? LivingRole().Match(reading.String.Raw) is { Success: true } part ? part.Groups[1].Value.ToLowerInvariant() : null : null;
+        bool LongDead(ScoredCandidate m) => living is not null && Person(m) && Died(m.Candidate.Lifespan) is not null;
+        if (reading.String.Id <= 0 || !scored.Any(m => Born(m) || LongDead(m)) || await store.RecordYearsAsync(reading.String.Id, ct) is not { } years) return scored;
         var (first, last, latest) = years;
         // and in a field that names who made the item, a life that holds every record's date is what an undated name has to check a dated
         // heading by: "Fenwick, K. M." on a catalogue of 1960 is LoC's one "Fenwick, Kathleen M., 1901-1973" (see the exact-single rule).
         // The last year a life holds is the death its source states, or ninety-five years from the birth where it states none
-        var makers = _options.Contexts.TryGetValue(reading.String.Context, out var rule) && rule.NamesMakers;
-        static int? Died(Lifespan? life) => life is { EndEarliest: { } from, EndLatest: { } to } && (to - from).TotalDays <= 800 ? to.Year : null;
         // a field that does not name makers names what the record is ABOUT (a subject heading, a name an archive file relates to):
         // its person need only have been born by the latest year the records' dates reach, with no years of growing up to allow, and a
         // file dated "1920-1990" is about a sculptor born in 1914 (the archive's first preview, 2026-11-28: "Chadwick; Lynn Russell
@@ -1284,11 +1297,17 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         // a publisher or a corporate author acted at the record's date and was of an age to, as a maker was: only the fields that
         // are neither are about a thing (2026-11-29: the first form of this took every field but the makers', and "Burt Franklin",
         // "William Helburn" and "Armanni, Mario (publisher)" came back to the desk beside persons born after their books)
-        if (!makers && !(rule?.NamesAgents ?? false))
+        if (!actors)
             return scored.Select(m => Born(m) && Year(m) is { } born && born > latest
                 ? m with { Veto = true, Reason = m.Reason + $"; born {born}, after every record this string is in (the latest of {latest})" } : m).ToList();
         return scored.Select(m =>
         {
+            // an author long dead is the author of a reprint; the writer of its introduction is not (the same build: "Wood,
+            // Christopher (curator)" of 1989 and "(introduction by)" of 1984 onto the painter who died in 1930, "Martin, John (preface
+            // by)" of 2002 onto the painter of 1789-1854; of 77 such strings with a role other than the author's, the ones read wrong
+            // were all of these parts). Shown, and the desk's: a namesake is likelier, and a reissued preface is possible
+            if (LongDead(m) && Died(m.Candidate.Lifespan) is { } dead && first - dead > LongDeadYears)
+                return m with { SomeRecordsOnly = true, Reason = m.Reason + $"; died {dead}, {first - dead} years before the first record this string is in, which names its \"{living}\": a namesake, perhaps" };
             if (!Born(m) || Year(m) is not { } b) return m;
             // too late for every record: a namesake. Too late for the earlier ones and of age for the later: the string may name two
             // people, as "Adam, Robert (author)" does, the architect of 1728-1792 on books of 1931 and 1975 and the architect born in
@@ -1302,6 +1321,13 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             return m with { AliveAtRecords = true, Reason = m.Reason + (first == last ? $"; alive at its record's date ({first})" : $"; alive at its records' dates ({first} to {last})") };
         }).ToList();
     }
+
+    /// <summary>The years after a death beyond which the writer of a record's introduction, foreword or the like is not taken to be that person by a rule: the assistant's figure.</summary>
+    public const int LongDeadYears = 25;
+
+    private static readonly System.Text.RegularExpressions.Regex KeeperRole = new(@"\((?:former owner|owner|donor|collector)\)\s*$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+    private static System.Text.RegularExpressions.Regex LivingRole() => LivingRoleBoth;
+    private static readonly System.Text.RegularExpressions.Regex LivingRoleBoth = new(@"\(((?:introduction|foreword|preface|afterword|essays?|commentary|interview)(?: by)?|curator|interviewer)\)\s*$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
 
     /// <summary>How long after a stated birth a person with no stated death is taken to have been alive to write or edit: the assistant's figure, not a sourced one.</summary>
     public const int MakerLifeYears = 95;

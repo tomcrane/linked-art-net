@@ -255,7 +255,7 @@ switch (args[0])
         await csv.WriteLineAsync(ShadowRun.CsvHeader);
         var progress = new Progress<string>(m => Console.Error.WriteLine($"  {m}"));
         var report = await new ShadowRun(store, reconciler).RunAsync(dataset, method, Option("--context"), limit, sample > 0,
-            onItem: item => !everyLine && item.Verdict is Verdict.Agree or Verdict.OldLocal ? Task.CompletedTask : csv.WriteLineAsync(ShadowRun.CsvLine(item)), progress: progress);
+            onItem: item => !everyLine && item.Verdict is Verdict.Agree or Verdict.OldLocal ? Task.CompletedTask : csv.WriteLineAsync(ShadowRun.CsvLine(item)), progress: progress, withStore: args.Contains("--with-store"));
         await csv.FlushAsync();
         var text = report.ToString() + "\n" + string.Join("\n", report.ByContext.Select(x => $"  {x.Context,-16} {x.Verdict,-18} {x.Count}"));
         await store.FinishRunAsync(run.Id, System.Text.Json.JsonSerializer.Serialize(report.Totals.ToDictionary(kv => kv.Key.ToString(), kv => kv.Value)), text);

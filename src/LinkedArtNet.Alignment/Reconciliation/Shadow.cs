@@ -53,7 +53,7 @@ public sealed record ShadowReport(int Considered, IReadOnlyDictionary<Verdict, i
 public sealed class ShadowRun(IAlignmentStore store, Reconciler reconciler)
 {
     public async Task<ShadowReport> RunAsync(string dataset, string method = DecisionMethod.Imported, string? context = null, int limit = 100_000, bool sample = false,
-        Func<ShadowItem, Task>? onItem = null, IProgress<string>? progress = null, CancellationToken ct = default)
+        Func<ShadowItem, Task>? onItem = null, IProgress<string>? progress = null, CancellationToken ct = default, bool withStore = false)
     {
         var totals = new Dictionary<Verdict, int>();
         var byContext = new Dictionary<(string, Verdict), int>();
@@ -68,7 +68,7 @@ public sealed class ShadowRun(IAlignmentStore store, Reconciler reconciler)
                 ct.ThrowIfCancellationRequested();
                 after = item.String.Id;
                 var old = item.Decision.EntityId is null ? null : await store.ResolveEntityAsync(item.Decision.EntityId, ct);
-                var evaluation = await reconciler.EvaluateAsync(dataset, item.String, includeStore: false, ct);
+                var evaluation = await reconciler.EvaluateAsync(dataset, item.String, includeStore: withStore, ct); // withStore: the project's own entities answer too, to try a rule of that stage
                 var verdict = Judge(old, evaluation);
                 totals[verdict] = totals.GetValueOrDefault(verdict) + 1;
                 byContext[(item.String.Context, verdict)] = byContext.GetValueOrDefault((item.String.Context, verdict)) + 1;

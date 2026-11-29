@@ -1043,6 +1043,27 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   still wrong (Pilgrim Press of Derby, John Donald of Edinburgh, and the rest of the first round's list), now that
   the local-authority form says what it does.
 
+- THE ROUND'S SMALL ITEMS, 2026-11-29 night (ac3fd35 and the commit after; alignment tests 216, workbench 3), each seen in
+  the browser. THE OWNER'S RULING on the 386 entities that stand for nothing: "leave them out for now" (kept out of the
+  export when it is designed; no check).
+  - AN ARCHIVE CARD SHOWS THE NAME'S ORDINARY CANDIDATES beside what the cataloguers' identifier reached, where the
+    string waits (`EvaluateReadingAsync`, `readAsserted`): nothing is accepted for them. Seen on "Gaugain; Thomas
+    (1748-ca.1805)" with "Look again": the VIAF number, then ULAN's and LoC's Gaugain, each with its dates conflict.
+    Stored evidence shows it after the next reconcile. This also answers the "together" boxes: the ordinary groups have
+    them, with the identifier's group.
+  - A SEARCH ROW FOR AN ENTITY WITH A BARE LABEL SAYS WHAT ONE OF ITS RECORDS SAYS (`ReviewService.SaysAsync`): "Scott,
+    Samuel ... ulan: English painter, about 1702-1772".
+  - THE PROJECT SEARCH finds "Ross; William (active 1753)" for "Ross, William".
+  - A LOG FOR A NAME WITH A RECORD OF ITS OWN (a record whose title is the name: an archive's authority record) goes on
+    that record alone. The 13 logged this morning stand as they were made (38 rows): NOT TIDIED.
+  - AT THE DESK as `claude`: "Pilgrim Press" (23 records, Derby) kept as the local authority "Pilgrim Press (Derby,
+    England)", off LoC's Auckland firm; "John Donald" (7, Edinburgh) as "John Donald (Edinburgh, Scotland)", off the
+    John Donald Robb Archive of Southwestern Music. The form said what it would do; its label box came up EMPTY on a
+    decided card (no reading there): mended, it falls back to the string.
+  NOT DONE of the round's list: the other wrong publishers of the first round (Merrell, Black and White, Pall Mall,
+  Black Dog, ICA Jaipur, Unicorn, Longman & Co.), each wanting its records read; kinds for the cataloguers' log ("the
+  identifier is wrong", "the dates are wrong").
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

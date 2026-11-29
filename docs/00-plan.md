@@ -972,6 +972,16 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
     two-flavours conversation and a rule meanwhile), and sources that differ ("Griffier; Robert (1688-1760)" against
     Wikidata's 1675-1727; "Lopez; Gasparo (1650-1732)" against 1677): to accept at the desk.
   So 13 to log and 6 to decide.
+  LOGGED 2026-11-29 midday, at the desk as `claude` ("The record is wrong", kind "other", each with a note saying what
+  the identifier or the dates name; the four date slips and Finberg with the reading they should have): the 13, on 38
+  records. SEEN DOING IT: the log goes on every record the name stands in, so a wrong VIAF number on ONE authority
+  record is listed against the files that relate to it too (Birley: 11 rows for one slip): for an archive name the
+  log wants to be on the authority record alone. And the kinds have nothing for "the identifier is wrong" or "the
+  dates are wrong" (all 13 are "other"). Both small, for group C of the pass below.
+  NOT DECIDED, LEFT FOR THE SECOND OPUS ROUND as its first archive cards: the six that are not the cataloguers'
+  (Eccardt, Ferrers, Gaddi, Phelps, Griffier, Lopez: "accept anyway"), the four date slips whose identifier is right
+  (Hearst, Birley, Finberg, Chippendale: the same), and the rest of the archive's queue (117 with an identifier the
+  store cannot follow, 68 ordinary). THE WORKBENCH IS UP (started 11:35, 2026-11-29).
 
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own

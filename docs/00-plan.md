@@ -1320,6 +1320,22 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   `collect-records --create`; then `pmc-fresh`'s extra strings are a count of what the rule removes, and the
   photographic archive is one line of it to lift when it is added as a source.
 
+- ARE THE HAND DECISIONS RIGHT? The owner, 2026-11-29: "what if my hand decisions were wrong, from inexperience of
+  the tool, and they should start fresh too?" AGREED: not discarded, SAMPLED. (He also checked that "fresh" uses
+  nothing from before 2026: it does in four ways, the cleaned-subjects table, the replayed decisions' imported
+  identifiers, the published addresses, the 2024 string forms; a strictly raw build is one more build and the
+  hand-free baseline.)
+  THE SAMPLE, drawn (reports/early71.txt): the store tells the owner's own earliest decisions apart, the 71 made
+  signed in as "local" from 2026-10-26 to 2026-11-15, before the desk was shared with the assistant's sign-in
+  ("claude", 1,323 from 2026-11-19, his and the assistant's together and not separable). Of the 71 the fresh rules
+  alone AGREE with 32, DIFFER on 5 (Peterborough twice, Worcester, "Landscapes in art", "Hamilton, Thomas
+  [(Bookseller)]": by my reading the same thing under another record, to confirm) and had NO ANSWER for 34, which
+  nothing independent checks: corporate authors and publishers by a person's name ("Christopher Gibbs Ltd" on ULAN's
+  Gibbs, Christopher; "Christopher Cock"; "Mr Dowell"), bare places ("Reading", "Dudley", "Plymouth", "Tain"), and
+  nine kept with no identifier. THE OWNER TO RE-READ THE 39 at the desk; if they stand, the decisions stay.
+  A PAGE FOR THIS IS WANTED, not built: a project's hand decisions listed by reviewer and date, each with what the
+  rules alone now say, so a decision can be read again and taken back (the workbench has no such view).
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

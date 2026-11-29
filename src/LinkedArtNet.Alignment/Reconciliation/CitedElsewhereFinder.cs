@@ -33,9 +33,15 @@ public sealed class CitedElsewhereFinder(IAlignmentStore store, Reconciler recon
                     if (named.Count == 0) continue;
                     var titles = (await store.ExamplesForAsync(item.String.Id, Reconciler.CitedTitles + 1, ct)).Where(x => x.StringId == item.String.Id).Select(x => x.Title).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
                     if (titles.Count == 0) continue;
+                    var classes = reconciler.Read(item.String).Classes.Select(c => c.ToString()).ToHashSet(StringComparer.Ordinal);
                     (string Title, string Citation)? Cited(AuthorityRecord? rec)
                     {
                         if (SourcePull.Read(rec) is not { } pulled) return null;
+                        // a heading for several namesakes ("[Author of ...]") cites each one's work, and a firm named for a person
+                        // ("Peter Nahum (Firm)", "Lowell Libson Ltd") cites the books that person wrote: neither is the author (the
+                        // second desk round, 2026-11-29: five rows of each kind among 517)
+                        if (TitleCitation.CatchAll(pulled.Facts.Where(f => f.Key == "Found in").Select(f => f.Value))) return null;
+                        if (rec!.Type is { } type && !classes.Contains(type)) return null;
                         foreach (var f in pulled.Facts.Where(f => f.Key == "Found in"))
                             if (titles.FirstOrDefault(t => TitleCitation.Cites(f.Value, t, item.String.Raw)) is { } title) return (title, f.Value);
                         return null;

@@ -223,7 +223,8 @@ public interface IAlignmentStore
 
     /// <summary>The fifth check: persons with an identifier whose source says they were born after, or fewer than <see cref="NamesakePerson.YearsBefore"/> years before, the earliest record their strings stand in. An entity with a note beginning <paramref name="rightPrefix"/> has been said to be right and is left out.</summary>
     /// <param name="only">One entity asked of alone, for the mend of its row: the whole list takes seconds.</param>
-    Task<IReadOnlyList<NamesakePerson>> NamesakePeopleAsync(string dataset, string rightPrefix, CancellationToken ct = default, string? only = null);
+    /// <param name="actorContexts">The fields that name who made or issued a record (author, publisher): a string there is read by the first year its record's date gives. A string in any other field says what a record is about, and is read by the latest year its date reaches (an archive's "Personal papers ([1900s-2015])" is about a man born in 1931). Null reads every field by the first year.</param>
+    Task<IReadOnlyList<NamesakePerson>> NamesakePeopleAsync(string dataset, string rightPrefix, CancellationToken ct = default, string? only = null, IReadOnlyCollection<string>? actorContexts = null);
     /// <summary>The sixth check's list is made again: the rows not dismissed are replaced by these; a dismissed row stays as it is.</summary>
     Task<int> ReplaceCitedElsewhereAsync(string dataset, IReadOnlyList<CitedElsewhereRow> rows, CancellationToken ct = default);
     /// <summary>The sixth check's rows that still hold: not dismissed, the string still decided on that entity, and the entity still without the record that cites.</summary>

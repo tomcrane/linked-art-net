@@ -193,6 +193,23 @@ public sealed class ChecksModel(ProjectServices services, ProjectAccess access) 
     }
 
     /// <summary>The fifth check: the row is right as it stands, and leaves the list with a note saying so.</summary>
+    /// <summary>
+    /// The entity and its identifiers are right, and one string on it is another person's (the second desk round, 2026-11-29: "Mr John
+    /// Fraser" of a sale of 1829 on the painter of 1858-1927; the biographer's book of 1887 on the painter James Boswell of 1906-1971).
+    /// The string is taken off and decided again from the authorities alone, as from the entity's own page.
+    /// </summary>
+    public async Task<IActionResult> OnPostNamesakeStringAsync(string id, long sid)
+    {
+        try
+        {
+            var s = await Services.Store.GetSourceStringAsync(sid, HttpContext.RequestAborted);
+            var n = await Project.Curation.ReopenAsync(Dataset, [sid], Reviewer, id, HttpContext.RequestAborted, decideAfresh: true);
+            CheckLists.Forget(Dataset);
+            return Flash(n == 0 ? "Nothing was changed." : $"\"{s?.Raw}\" taken off this entity and decided again without it: if the rules could not settle it, it is at the desk.", new { dataset = Dataset, check = "namesakes" });
+        }
+        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { return Flash(e.Message, new { dataset = Dataset, check = "namesakes" }); }
+    }
+
     public async Task<IActionResult> OnPostNotANamesakeAsync(string id, string? why)
     {
         try

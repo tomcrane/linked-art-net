@@ -531,7 +531,7 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
 
     public Task<IActionResult> OnPostSameAsAsync(long id, string entity, string? note, string[]? records, long[]? also) =>
         records is { Length: > 0 } ? ByRecord(id, records, entity, note)
-        : Act(id, async () => ("Marked as the same entity.", await Project.Desk.SameAsAsync(Dataset, id, entity, Reviewer, note)), also);
+        : Act(id, async () => ("Accepted: the same as the project's entity.", await Project.Desk.SameAsAsync(Dataset, id, entity, Reviewer, note)), also);
 
     /// <summary>Pulls the records named (LoC's and ULAN's among a card's candidates, twelve at most) so that the card can show what each heading was made from; decides nothing.</summary>
     public async Task<IActionResult> OnPostWorksAsync(long id, string[]? uris)

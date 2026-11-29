@@ -377,6 +377,8 @@ public sealed class LocalIndexSource(IAlignmentStore store, string source, int l
                 if (doc.RootElement.TryGetProperty("description", out var ds) && ds.ValueKind == System.Text.Json.JsonValueKind.String) description = ds.GetString();
                 if (doc.RootElement.TryGetProperty(Authorities.SourcePull.SourcesKey, out var cs) && cs.ValueKind == System.Text.Json.JsonValueKind.Array)
                     citations = cs.EnumerateArray().Select(e => e.GetString()).OfType<string>().ToArray();
+                // a heading that stands for several namesakes cites each one's work: none of it says who the record is
+                if (TitleCitation.CatchAll(citations)) citations = null;
                 if (doc.RootElement.TryGetProperty("placeType", out var pt) && pt.ValueKind == System.Text.Json.JsonValueKind.String) placeTypeUri = pt.GetString();
                 if (doc.RootElement.TryGetProperty("collections", out var col) && col.ValueKind == System.Text.Json.JsonValueKind.Array)
                     collections = col.EnumerateArray().Select(e => e.GetString()).OfType<string>().ToArray();

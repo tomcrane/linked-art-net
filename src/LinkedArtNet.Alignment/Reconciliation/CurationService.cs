@@ -362,7 +362,11 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
     public const string NotANamesake = "At the checks, not a namesake: ";
 
     /// <summary>The check "people aligned to a namesake": persons an identifier of whose was born after, or too soon before, the first record that names them.</summary>
-    public Task<IReadOnlyList<NamesakePerson>> NamesakePeopleAsync(string dataset, CancellationToken ct = default) => store.NamesakePeopleAsync(dataset, NotANamesake, ct);
+    /// <summary>The fields the project's rules mark as naming who made or issued a record; null when they mark none, and every field is then read alike.</summary>
+    private IReadOnlyCollection<string>? ActorContexts =>
+        reconciler.Options.Contexts.Where(c => c.Value.NamesMakers || c.Value.NamesAgents).Select(c => c.Key).ToArray() is { Length: > 0 } actors ? actors : null;
+
+    public Task<IReadOnlyList<NamesakePerson>> NamesakePeopleAsync(string dataset, CancellationToken ct = default) => store.NamesakePeopleAsync(dataset, NotANamesake, ct, null, ActorContexts);
 
     /// <summary>The sixth check's list as it was last made (<see cref="CitedElsewhereFinder"/>), less what has been mended or dismissed since.</summary>
     public Task<IReadOnlyList<CitedElsewhereRow>> CitedElsewhereAsync(string dataset, CancellationToken ct = default) => store.CitedElsewhereAsync(dataset, ct);
@@ -374,7 +378,7 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
     /// </summary>
     public async Task<(int Removed, int Redecided, int Settled)> MendNamesakeAsync(string dataset, string entityId, IReadOnlyCollection<string> keep, string reviewer, CancellationToken ct = default)
     {
-        var listed = (await store.NamesakePeopleAsync(dataset, NotANamesake, ct, entityId)).FirstOrDefault() ?? throw new InvalidOperationException("That entity is not on the list any more.");
+        var listed = (await store.NamesakePeopleAsync(dataset, NotANamesake, ct, entityId, ActorContexts)).FirstOrDefault() ?? throw new InvalidOperationException("That entity is not on the list any more.");
         var entity = await OwnEntityAsync(dataset, entityId, ct);
         var going = entity.Equivalents.Where(q => !keep.Contains(q.Uri, StringComparer.Ordinal)).ToList();
         if (going.Count == 0) throw new InvalidOperationException("Untick the identifiers that are another person's first; or say the entity is right as it is.");

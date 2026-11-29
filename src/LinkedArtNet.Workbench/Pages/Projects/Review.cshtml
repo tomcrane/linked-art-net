@@ -317,7 +317,7 @@ else
                     <span class="muted">· look up the title: <a href="https://discover.libraryhub.jisc.ac.uk/search?q=@Uri.EscapeDataString(lookFor)" target="_blank" rel="noopener" title="Searches Jisc Library Hub Discover, the union catalogue of UK research libraries, for this title: its records give the publisher's full name and place">Library Hub</a> · <a href="https://www.google.com/search?q=@Uri.EscapeDataString("\"" + lookFor + "\"")" target="_blank" rel="noopener" title="Searches the web for this title, in quotes">web</a> · <a href="https://www.google.com/search?q=@Uri.EscapeDataString("\"" + lookFor + "\" " + item.String.Raw)" target="_blank" rel="noopener" title="Searches the web for this title, in quotes, together with the card's string: for a title that is not the only one of its name (the owner, 2026-11-19: &quot;souvenir white rabbit&quot;)">web, with "@item.String.Raw"</a></span>
                 }
                 @foreach (var (name, values) in x.NamingFields()) { <br /><span class="muted">@name:</span> @string.Join(" · ", values) }
-                @if (Model.ReprintSign(x) is { } reprint) { <br /><span class="hint" title="A sign, not a decision. The store has no edition statement for a record: only its title and the catalogue's other records.">A reprint or a later edition, perhaps: @reprint. Its author may have died long before @(x.Date ?? "its date"), and a namesake alive then is not the author for that alone.</span> }
+                @if (Model.ReprintSign(x) is { } reprint) { <br /><span class="hint" title="A sign, not a decision. The store has no edition statement for a record: only its title and the catalogue's other records.">A reprint or a later edition, perhaps: @reprint. If so, its author may have been dead by @(x.Date ?? "its date"), and a namesake alive then is not the author for that alone.</span> }
                 </p>
             }
             @if (g.Records > g.First.Count) { <p class="small muted">and @((g.Records - g.First.Count).ToString("N0")) more@(recs.Groups.Count > 1 ? " in this group" : "")</p> }
@@ -946,9 +946,14 @@ else
         <form method="post" asp-page-handler="Local" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="card">
             <input type="hidden" name="id" value="@item.String.Id" />
             <h3 style="margin-top:0">None of these: it is real and local</h3>
-            <p class="small muted">Keeps the entity as a confirmed local authority, in no external source. The pipeline stops asking.</p>
+            @* a string that stands on an entity aligned to an authority gets an authority of its own, named from the string: the label
+               of the entity it is leaving was offered here, and read as if that entity were kept (the desk rounds of 2026-11-25 and
+               2026-11-29: "Pilgrim Press" of Derby on LoC's "Pilgrim Press (Auckland, N.Z.)") *@
+            @{ var leaves = item.Entity is { Equivalents.Count: > 0, Status: EntityStatus.Aligned or EntityStatus.Confirmed } ? item.Entity : null; }
+            @if (leaves is null) { <p class="small muted">Keeps the entity as a confirmed local authority, in no external source. The pipeline stops asking.</p> }
+            else { <p class="small muted">Makes a new local authority for this string, in no external source, and takes the string off <strong>@(leaves.Label ?? leaves.Id)</strong>, which keeps its identifiers and its other strings.</p> }
             <label for="label">Label (as it should be published)</label>
-            <input type="text" id="label" name="label" value="@(item.Entity?.Label ?? reading?.Text)" />
+            <input type="text" id="label" name="label" value="@(leaves is null ? item.Entity?.Label ?? reading?.Text : reading?.Text)" />
             @* what kind of thing it is: the field's kinds first, then the rest, since a publisher may be a house and a subject anything
                (the owner, 2026-11-14, keeping the publisher "Osterley Park": "should I be able to choose the class?") *@
             @{

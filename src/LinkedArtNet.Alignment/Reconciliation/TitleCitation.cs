@@ -51,6 +51,18 @@ public static class TitleCitation
         return words;
     }
 
+    private static readonly System.Text.RegularExpressions.Regex Bracketed = new(@"^\s*\[[A-Z][A-Za-z ]{2,30} (of|in) ", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>
+    /// Whether a record's citations are those of a heading that stands for several people of one name. The Library of Congress keeps
+    /// such an undifferentiated record for namesakes it cannot tell apart and lists each one's work in square brackets: "[Author of
+    /// Henry Raeburn and his printmakers]", "[Compiler of ...]", "[Added entry of ...]". That one of them wrote a book says nothing of
+    /// who the record is: it is no evidence for an author (the second desk round, 2026-11-29: "Morrison, John" led its card on such a
+    /// record, whose other lines were "The Ulster cover-up" and "Corporate finance for legal assistants"; counted the same day, 42,053
+    /// name records carry such a line, and 7 of the 383 strings the rule "cited" had decided stood on one).
+    /// </summary>
+    public static bool CatchAll(IEnumerable<string>? citations) => citations is not null && citations.Any(c => Bracketed.IsMatch(c));
+
     private static bool Same(string cited, string titled) =>
         cited == titled || (cited.Length >= 3 && titled.StartsWith(cited, StringComparison.Ordinal)) || (titled.Length >= 3 && cited.StartsWith(titled, StringComparison.Ordinal) && cited.Length - titled.Length <= 2);
 
@@ -65,7 +77,8 @@ public static class TitleCitation
         var sought = Sought(title);
         // enough to be a title: two words of substance, and a dozen letters between them all
         if (sought.Count(w => w.Length >= 4 && !Small.Contains(w)) < 2 || sought.Sum(w => w.Length) < 12) return false;
-        if (name is not null && Words(name) is { Count: > 0 } named && sought.All(w => named.Contains(w, StringComparer.Ordinal))) return false;
+        // and a title that is the name with the person's years ("Samuel Palmer 1805-1881 : loan exhibition ...") is still only the name
+        if (name is not null && Words(name) is { Count: > 0 } named && sought.Where(w => !w.All(char.IsDigit)).All(w => named.Contains(w, StringComparer.Ordinal))) return false;
         var cited = Words(citation);
         // a title of two words is too easily a place or a body named in passing ("... is 11th Duke of Rutland, of Belvoir Castle"
         // for the guide "Belvoir Castle"): it is looked for only where a citation names its work, at its head

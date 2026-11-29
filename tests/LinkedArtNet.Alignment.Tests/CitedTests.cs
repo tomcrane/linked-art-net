@@ -41,4 +41,20 @@ public class CitedTests(PostgresFixture pg)
         Assert.NotEqual(DecisionMethod.Cited, about.AcceptedMethod);
         Assert.DoesNotContain(about.Groups.SelectMany(g => g.Members), m => m.CitesRecord is not null);
     }
+
+    [PostgresFact]
+    public async Task A_heading_for_several_namesakes_does_not_cite_for_any_of_them()
+    {
+        var ds = "ca-" + Guid.NewGuid().ToString("N")[..6];
+        var tag = new string(ds[3..].Select(ch => char.IsDigit(ch) ? (char)('g' + (ch - '0')) : ch).ToArray());
+        var reconciler = new Reconciler(pg.Store, new IdentifierScheme("https://data.example.org/" + ds), [new LocalIndexSource(pg.Store, "loc")], ProjectManifest.PmcDefault.ToOptions());
+        var name = $"Morrison{tag}, John";
+        var json = System.Text.Json.JsonSerializer.Serialize(new { sources = new[] { "William Allan, 2001: t.p. (John Morrison)", "[Author of The Ulster cover-up]", "[Author of William Allan]" } });
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord($"http://id.loc.gov/authorities/names/{tag}u", "loc", name, [name], "Person", null, [], json, DateTimeOffset.UtcNow, "test"));
+        var s = await pg.Store.CollectAsync(ds, "persauthorfull", name + " (author)");
+        await pg.Store.PutExamplesAsync([new StringExample(s.Id, "w" + tag, "library", "William Allan : artist adventurer", "2001", "persauthorfull", "{}")]);
+        var e = await reconciler.EvaluateAsync(ds, s);
+        Assert.NotEqual(DecisionMethod.Cited, e.AcceptedMethod);
+        Assert.DoesNotContain(e.Groups.SelectMany(g => g.Members), m => m.CitesRecord is not null);
+    }
 }

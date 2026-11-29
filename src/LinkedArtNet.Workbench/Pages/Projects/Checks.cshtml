@@ -383,7 +383,7 @@ else if (Model.Check == "namesakes")
        source's "twentieth century" read as the year 2000 and left out. Ticked is kept (the owner's convention): the identifiers born too
        late open unticked and struck through, and where no identifier was born in time all of them do *@
     <h2>People aligned to a namesake <span class="muted small">@Model.Namesakes.Count</span></h2>
-    <p class="small muted">A person one of whose identifiers says they were born after the first record that names them, or fewer than @NamesakePerson.YearsBefore years before it: the identifier is another person's of the same name. The identifiers ticked are kept and the rest removed. Where none is kept, the entity's strings are decided again without it, and what the rules cannot settle goes to the desk. If the source's date is the one that is wrong, say the entity is right.</p>
+    <p class="small muted">A person one of whose identifiers says they were born after the first record that names them, or fewer than @NamesakePerson.YearsBefore years before it: the identifier is another person's of the same name. The identifiers ticked are kept and the rest removed. Where none is kept, the entity's strings are decided again without it, and what the rules cannot settle goes to the desk. If the source's date is the one that is wrong, say the entity is right. Where the identifiers are right and one of several strings is another person of the name, say so by that string: it is taken off and decided again.</p>
     @if (Model.Namesakes.Count == 0) { <p class="notice">Nothing is listed.</p> }
     else
     {
@@ -396,7 +396,7 @@ else if (Model.Check == "namesakes")
                 var formId = "ns-" + p.EntityId.GetHashCode().ToString("x");
                 <tr>
                     <td><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(p.EntityId)" target="_blank" rel="noopener"><strong>@(p.Label ?? p.EntityId)</strong></a></td>
-                    <td class="small">first in a record of <strong>@p.FirstYear</strong><br />@for (var k = 0; k < Math.Min(p.Strings.Count, 4); k++) { <a href="/p/@Model.Dataset/review?id=@p.StringIds[k]" target="_blank" rel="noopener" title="The string's card, with its records">“@p.Strings[k]”</a>@(k < Math.Min(p.Strings.Count, 4) - 1 ? " · " : "") }@if (p.Strings.Count > 4) { <span class="muted"> and @(p.Strings.Count - 4) more</span> }</td>
+                    <td class="small">first in a record of <strong>@p.FirstYear</strong><br />@for (var k = 0; k < Math.Min(p.Strings.Count, 4); k++) { <a href="/p/@Model.Dataset/review?id=@p.StringIds[k]" target="_blank" rel="noopener" title="The string's card, with its records">“@p.Strings[k]”</a>@if (p.Strings.Count > 1) { <form method="post" asp-page-handler="NamesakeString" class="inline"><input type="hidden" name="id" value="@p.EntityId" /><input type="hidden" name="sid" value="@p.StringIds[k]" /> <button type="submit" class="quiet small" title="The entity and its identifiers are right, and this string is another person of the name: it is taken off and decided again without this entity">not this person</button></form> }@(k < Math.Min(p.Strings.Count, 4) - 1 ? " · " : "") }@if (p.Strings.Count > 4) { <span class="muted"> and @(p.Strings.Count - 4) more</span> }</td>
                     <td class="small">
                         @foreach (var i in p.Identifiers)
                         {

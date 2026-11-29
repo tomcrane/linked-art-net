@@ -67,4 +67,23 @@ public class TitleCitationTests(PostgresFixture pg)
         Assert.Contains(read.Facts, f => TitleCitation.Cites(f.Value, "Victorian photography, painting and poetry : the enigma of visibility"));
         Assert.Null(SourcePull.Read(await pg.Store.GetAuthorityAsync(other)));          // not wanted: untouched
     }
+
+    [Fact]
+    public void A_heading_for_several_namesakes_is_told_by_its_bracketed_citations()
+    {
+        Assert.True(TitleCitation.CatchAll(["William Allan, 2001: t.p. (John Morrison)", "[Author of The Ulster cover-up]"]));
+        Assert.True(TitleCitation.CatchAll(["[Compiler of Scot. Nat. Gal. of Mod. Art. Catalogue]"]));
+        Assert.True(TitleCitation.CatchAll(["[Added entry of Corporate finance for legal assistants]"]));
+        Assert.False(TitleCitation.CatchAll(["Smith, Lindsay. Pre-Raphaelitism, 2013: title page (Lindsay Smith)"]));
+        Assert.False(TitleCitation.CatchAll(["LC database, [1996] (hdg.: Smith, Lindsay)"]));   // a bracket that is not "[X of ...]"
+        Assert.False(TitleCitation.CatchAll(null));
+    }
+
+    [Fact]
+    public void A_title_that_is_the_name_with_the_persons_years_is_no_title()
+    {
+        // the second desk round, 2026-11-29: the painter's loan exhibition matched a record made from another book of that title
+        Assert.False(TitleCitation.Cites("Samuel Palmer, 1805-1881, c2005: p. 66 (b. 1805, London)", "Samuel Palmer 1805-1881 : loan exhibition from the Ashmolean Museum Oxford", "Palmer, Samuel (author)"));
+        Assert.True(TitleCitation.Cites("The life and letters of Samuel Palmer, 1892: t.p. (A.H. Palmer)", "The life and letters of Samuel Palmer, painter and etcher", "Palmer, A. H. (author)"));
+    }
 }

@@ -1926,6 +1926,35 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   LoC's odd forms ("Bartolo, di Fredi, 1330-1410", "Spagna (Artist), approximately 1450-1528") and natural order
   ("Antonis Mor" though ULAN writes "Mor, Antonis"), for the labels pass.
 
+- 2026-11-29 later, Opus, the archive's unreachable-VIAF names finished: the archive's queue 206 to 87, the whole
+  queue 2,596 to 2,477; all but eight of the 112 decided at the desk, each from the card's search and, where a project
+  entity's label did not say whose it was, from that entity's page (no store queries after the owner's question).
+  - THE ARCHIVE'S DATES ARE ULAN'S WORDS, nearly always for the minor British painters: "British painter, active
+    1739-1753", "Irish painter ... active in England from 1765, died 1775", "English portrait painter, 1740-active
+    1804". So the ULAN record is plain once seen, and some forty were taken on it alone (Baylis, Bellin, Berridge,
+    Brownover, Castro, Colone, Comer, Dellow, Eycke, Ffaringdon, Freeth, Gardiner, Geest, Hedges, Herberte, Longastre,
+    Lovejoy, Pybourne, Ross, Salisbury, Singleton, Sommers, Beshaw, Wheelwright, Walker, Benjamin Herring I ...), with
+    Wikidata where it had the same person (Cole, Cradock, Delacour, Lockey, Luttrell, Rhys James, Shackleton, Tilson,
+    Trinquesse, Stephen Carlton Clark). A RULE IN WAITING, FABLE'S: where the cataloguers' VIAF number is unreachable
+    and one ULAN record's description states the string's dates in the same words, that record is theirs. On this
+    evidence it would have taken most of the 112.
+  - "Same as" the project's entity for the rest that it held (Alleyne, Boughton, Carleton, Collings, Derby, Dillon,
+    Gemell, Kondracki, Prades, Wallis, Thomas Clark), checked on the entity's page where the label was bare.
+  - The cataloguers' VIAF alone where nothing else was found (James Clark, J. N. Downman, R. Schroder): the card says
+    "a person confirms it", and the person can only take the cataloguers' word.
+  - Francis Calcraft Turner: "Same as" the import's weak entity (VIAF and LUX only), then ULAN, Wikidata and LoC added
+    on its page; the page then says the four cite one another. One of the "18 weak duplicates" kind, mended in place
+    rather than twinned.
+  SKIPPED (8), each for a reason the card showed: Master of the Magdalen Legend (century), Herring senior John
+  Frederick (three entities of the name), William De La Cour active 1716-1750 (ULAN has only the other, active 1747,
+  died 1767, which was given to the other string), Gaugain (the archive's 1748 against 1756 in both sources), John
+  Green ca. 1729-1757 (nothing of his dates), J. Pringle (the project's Pringles are others), Clifton Tomson (the
+  project's 1775-1828 against a ULAN record of the name dying 1831: a possible duplicate), "Clark (active 18th
+  century); of Eton".
+  NOTED ON THE WAY: the project's Collings holds a Wikidata item dated 1738-1838 beside ULAN's "active 1784-1789, died
+  1795" (the Wikidata dates look wrong); after "Ross, William" the desk jumped to "Ross, William" in keywords (group B:
+  to try next, deliberately).
+
 **The owner's standing word** (2026-11-24 evening): "you can continue working through things yourself. You can
 store up interesting things for me to look at - but don't let something's presence on the list stop you from making
 fixes that might then take it off the list. We are still aiming for something that is pleasurable to use, and as

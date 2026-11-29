@@ -1999,6 +1999,32 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   "SAME AS" HAS THREE BANNERS: "Marked as the same entity." (a search row), "Accepted." (the card's own "Same as X"),
   "Accepted together, with 3 identifiers." (Barret). One act, three wordings.
 
+- 2026-11-29 evening, Opus, THE FIFTH CHECK ("People aligned to a namesake") worked a row at a time: 88 rows at the
+  start (76 on Saturday: the LoC dates given back this morning brought more), 72 now.
+  - REMOVED, the namesake's identifiers, where every stated birth falls 45 to 155 years after the record (13): Bowles,
+    Thomas (LoC b. 1926 for 1720); Dart, John (1921 for 1723); Dugdale, William (1872 for 1718: the string went by the
+    rules to the project's William Dugdale, 1605-1686, rightly); Milton, Henry; Heidegger, Heinrich; Rossini, Pietro
+    (afresh by "cited", his own guide of 1741: right); Burgess, James; Gibson, Frank; Pownall, Henry; Todhunter, John
+    (afresh to Todhunter, John, 1839-1916: right); Aitken, Charles; Bennett, Arnold (the novelist's essay of 1920, not
+    LoC's Arnold Anthony Bennett b. 1966); Sadler, Michael. And ONE identifier off a right entity: Aubrey Beardsley
+    held Wikidata's JEAN-MICHEL BASQUIAT (b. 1960).
+    The banner after each says it plainly ('"Gibson, Frank": 2 identifiers of a namesake removed. Its 1 string decided
+    again without it: 0 settled by the rules, 1 at the desk'). Most go to the desk: ten new cards there.
+  - RESIDUE: each emptied entity stays, "aligned" and standing for 0 strings, with nothing on it ("Bowles, Thomas",
+    "Dugdale, William Francis Stratford, 1872-1965" ...): the same as the Quick entity of 2026-11-27. Ten more now.
+  - "IT IS RIGHT AS IT IS" (2): Harold Donaldson Eberlein (LoC AND Wikidata both say born 1964, the year he died:
+    LoC's date came this morning from that Wikidata item, so one wrong value in Wikidata as loaded made both; a loader
+    or source fault for Fable); Brian Sewell (the "record of 1900" is the archive's "Personal papers ([1900s-2015])",
+    which I put on him this afternoon from the archive's queue).
+  - FOR FABLE, from Sewell: THE FIFTH CHECK READS THE FIRST YEAR OF EVERY FIELD. Saturday's mend reads an archive name
+    (a field about a person) by its latest year in the rules, but the check still lists a person whose archive file
+    begins before his birth. As archive names are decided, more of these will appear.
+  - SKIPPED: Kahrl, George M. (the unticked is Wikidata's "George M. Kahrl, born 1993": his exact name, so his item
+    with a wrong date or a young namesake; the row cannot tell); Fraser, John (the entity is the painter of 1858-1927
+    and its identifiers are right: what is wrong is a SECOND STRING on it, "Mr John Fraser" of a sale of 1829. The
+    check can only remove identifiers, so it offers the wrong cure: "Remove the unticked" would strip the right ones.
+    A check row wants "this string is not this person" beside its identifier boxes.)
+
 **The owner's standing word** (2026-11-24 evening): "you can continue working through things yourself. You can
 store up interesting things for me to look at - but don't let something's presence on the list stop you from making
 fixes that might then take it off the list. We are still aiming for something that is pleasurable to use, and as

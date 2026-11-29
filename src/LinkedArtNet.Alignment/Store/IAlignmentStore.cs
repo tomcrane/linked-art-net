@@ -278,6 +278,12 @@ public interface IAlignmentStore
     Task<Entity?> ResolveAsync(string dataset, string context, string raw, CancellationToken ct = default);
 
     /// <summary>Strings of the dataset with a valid decision to an entity, by string id after <paramref name="afterStringId"/>, optionally of one method and context; <paramref name="sample"/> returns a random page instead.</summary>
+    /// <summary>Who has decided this project's strings by hand (a card accepted, a string said not to be a name, a string decided by record), counting the decisions that stand.</summary>
+    Task<IReadOnlyList<HandReviewer>> HandReviewersAsync(string dataset, CancellationToken ct = default);
+
+    /// <summary>The project's standing decisions made by hand, the earliest first, of one reviewer or of all: to read again what a person decided.</summary>
+    Task<IReadOnlyList<DecidedString>> HandDecisionsAsync(string dataset, string? reviewer = null, int limit = 100, int offset = 0, CancellationToken ct = default);
+
     Task<IReadOnlyList<DecidedString>> DecidedStringsAsync(string dataset, string? method = null, string? context = null, long afterStringId = 0, int limit = 500, bool sample = false, CancellationToken ct = default, bool withoutEntity = false);
     /// <summary>The desk's next string: the unskipped in id order, then the skipped in the order they were skipped; <paramref name="afterStringId"/> is the string the desk is leaving, so the next is the one after it in that order.</summary>
     Task<DecidedString?> NextForDeskAsync(string dataset, string method, string? context = null, long afterStringId = 0, CancellationToken ct = default);

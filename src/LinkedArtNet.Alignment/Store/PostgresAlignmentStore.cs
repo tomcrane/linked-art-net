@@ -758,6 +758,38 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return list;
     }
 
+    private const string ByHand = "d.valid and d.method in ('human', 'not-a-name', 'by-record') and d.reviewer is not null";
+
+    public async Task<IReadOnlyList<HandReviewer>> HandReviewersAsync(string dataset, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            "select d.reviewer, count(*)::int, min(d.decided_at), max(d.decided_at) from decisions d join source_strings s on s.id = d.source_string_id " +
+            $"where s.dataset = @dataset and {ByHand} group by d.reviewer order by min(d.decided_at)");
+        Add(cmd, "dataset", dataset);
+        var list = new List<HandReviewer>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) list.Add(new HandReviewer(r.GetString(0), r.GetInt32(1), r.GetFieldValue<DateTimeOffset>(2), r.GetFieldValue<DateTimeOffset>(3)));
+        return list;
+    }
+
+    public async Task<IReadOnlyList<DecidedString>> HandDecisionsAsync(string dataset, string? reviewer = null, int limit = 100, int offset = 0, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            $"select s.id, s.dataset, s.context, s.raw, s.normalised, s.parsed::text, s.first_seen, s.last_seen, s.occurrences, {DecisionColumns} " +
+            $"from source_strings s join decisions d on d.source_string_id = s.id where s.dataset = @dataset and {ByHand}" + (reviewer is null ? "" : " and d.reviewer = @reviewer") +
+            " order by d.decided_at, d.id limit @limit offset @offset");
+        Add(cmd, "dataset", dataset); if (reviewer is not null) Add(cmd, "reviewer", reviewer); Add(cmd, "limit", limit); Add(cmd, "offset", offset);
+        var list = new List<DecidedString>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct))
+        {
+            var s = ReadString(r);
+            var d = new Decision(r.GetInt64(9), r.GetInt64(10), Str(r, 11), r.GetString(12), Str(r, 13), Str(r, 14), r.GetFieldValue<DateTimeOffset>(15), Str(r, 16), Str(r, 17), r.GetBoolean(18), r.IsDBNull(19) ? null : r.GetInt64(19));
+            list.Add(new DecidedString(s, d));
+        }
+        return list;
+    }
+
     public async Task<IReadOnlyList<DecidedString>> QueuedByKeysAsync(string dataset, IReadOnlyList<string> keys, int limit = 20, CancellationToken ct = default)
     {
         if (keys.Count == 0) return [];

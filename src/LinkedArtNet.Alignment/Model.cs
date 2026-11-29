@@ -348,6 +348,9 @@ public sealed record Waiting(SourceString String, int Records, StringExample? Ex
 
 public sealed record DecidedString(SourceString String, Decision Decision);
 
+/// <summary>One who has decided strings of a project by hand, with how many of those decisions stand and when the first and the last were made.</summary>
+public sealed record HandReviewer(string Reviewer, int Count, DateTimeOffset First, DateTimeOffset Last);
+
 /// <summary>What undoing a run removed.</summary>
 public sealed record UndoResult(int DecisionsInvalidated, int ProvisionalEntitiesRemoved);
 

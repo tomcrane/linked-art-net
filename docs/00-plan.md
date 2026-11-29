@@ -1336,6 +1336,20 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   A PAGE FOR THIS IS WANTED, not built: a project's hand decisions listed by reviewer and date, each with what the
   rules alone now say, so a decision can be read again and taken back (the workbench has no such view).
 
+- THE PAGE "DECIDED BY HAND" BUILT, 2026-11-29 evening (`/p/<project>/by-hand`, in the navigation as "By hand";
+  `ByHand.cshtml`, store `HandReviewersAsync` and `HandDecisionsAsync`; alignment tests 220, workbench 3). A
+  project's standing hand decisions (accepted on a card, "not a name", decided by record), the earliest first, a
+  hundred a page, of everyone or of one reviewer (each named with its count and its first and last day). Beside each
+  what the rules alone would do with the string now, asked WITHOUT the project's own entities so that what the
+  decision made does not answer for itself, in plain words from the dry run's verdicts ("choose the same", "would
+  leave it to the desk; what was chosen is among their candidates", "would accept X: another record of a source this
+  entity has an identifier from"). "Leave those out" hides the ones the rules agree with. NOTHING IS DECIDED ON THE
+  PAGE: the string opens its card, where a decision is changed (one button for one act).
+  SEEN IN THE BROWSER on `pmc`: reviewer "local", 71 decisions, 32 the same, 39 listed, as counted beforehand.
+  NOT BUILT: a test of the page; a mark for "read again and stands" (today a re-read leaves no trace unless the card
+  is changed or a note written); a filter by field.
+  FOR THE OWNER: read the 39 at /p/pmc/by-hand?by=local&differing=true.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

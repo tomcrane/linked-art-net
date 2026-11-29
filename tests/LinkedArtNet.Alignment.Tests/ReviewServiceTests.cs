@@ -304,4 +304,60 @@ public class ReviewServiceTests(PostgresFixture pg)
         Assert.Null(await pg.Store.OverrideForAsync(ds, "publisher", pub.Normalised));
         Assert.Equal(DecisionMethod.Queued, (await pg.Store.DecisionForAsync(pub.Id))!.Method);
     }
+
+    [PostgresFact]
+    public async Task Hand_decisions_are_exported_by_text_and_replayed_onto_another_project()
+    {
+        var tag = Guid.NewGuid().ToString("N")[..6];
+        string a = "ha-" + tag, b = "hb-" + tag;
+        var uri = $"http://vocab.getty.edu/ulan/9{Math.Abs(tag.GetHashCode()) % 9_000_000 + 1_000_000}";
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(uri, "ulan", $"Morland{tag}, George", [$"Morland{tag}, George"], "Person", null, [], null, DateTimeOffset.UtcNow, "test"));
+        Reconciler For(string ds) => new(pg.Store, new IdentifierScheme($"https://data.example.org/{ds}/"), [new LocalIndexSource(pg.Store, "ulan")], ProjectManifest.PmcDefault.ToOptions());
+        async Task<(long Painter, long Dealer, long Twin, long Nothing)> SeedAsync(string ds)
+        {
+            var r = For(ds);
+            var ids = new List<long>();
+            foreach (var raw in new[] { $"Morland{tag} (painter)", $"Dealer{tag} and Sons", $"Dealer{tag} Sons Limited", $"s.n.{tag}" })
+            {
+                var s = await pg.Store.CollectAsync(ds, "publisher", raw);
+                await r.ReconcileOneAsync(ds, s);
+                ids.Add(s.Id);
+            }
+            return (ids[0], ids[1], ids[2], ids[3]);
+        }
+        var one = await SeedAsync(a);
+        var deskA = new ReviewService(pg.Store, new IdentifierScheme($"https://data.example.org/{a}/"), For(a));
+        await deskA.AcceptAsync(a, one.Painter, uri, "ann");
+        var local = await deskA.KeepLocalAsync(a, one.Dealer, "ann", $"Dealer{tag} & Sons (London)", cls: EntityClass.Group);
+        await deskA.SameAsAsync(a, one.Twin, local.Id, "ann");
+        await new CurationService(pg.Store, new IdentifierScheme($"https://data.example.org/{a}/"), For(a)).NotANameAsync(a, one.Nothing, "ann", CurationService.NothingKnown);
+
+        var file = await new HandDecisions(pg.Store, new IdentifierScheme($"https://data.example.org/{a}/"), For(a)).ExportAsync(a);
+        Assert.Equal(4, file.Decisions.Count);
+        Assert.Contains(file.Decisions, d => d.Raw == $"Morland{tag} (painter)" && d.Target!.Uris.SequenceEqual([uri]));
+        Assert.Contains(file.Decisions, d => d.Kind == "not-a-name" && d.Reason == CurationService.NothingKnown);
+        // the file names nothing by an id of the project it came from but the published address
+        file = System.Text.Json.JsonSerializer.Deserialize<HandFile>(System.Text.Json.JsonSerializer.Serialize(file, HandDecisions.Json), HandDecisions.Json)!;
+
+        var two = await SeedAsync(b);
+        var hand = new HandDecisions(pg.Store, new IdentifierScheme($"https://data.example.org/{b}/"), For(b));
+        var dry = await hand.ReplayAsync(b, file, apply: false);
+        Assert.Equal(4, dry.Outcomes.Count);
+        Assert.All(dry.Outcomes, o => Assert.Null(o.Applied));
+        Assert.Null((await pg.Store.DecidedStringAsync(two.Dealer))!.Decision.Reviewer);     // a dry run writes nothing
+
+        var done = await hand.ReplayAsync(b, file, apply: true);
+        Assert.DoesNotContain(done.Outcomes, o => o.Applied is { } x && x.StartsWith("NOT APPLIED"));
+        var painter = (await pg.Store.DecidedStringAsync(two.Painter))!;
+        Assert.Equal("ann", painter.Decision.Reviewer);
+        Assert.Contains(uri, (await pg.Store.ResolveEntityAsync(painter.Decision.EntityId!))!.Equivalents.Select(q => q.Uri));
+        // the two strings that stood on one local authority stand on one here, an entity of this project's own
+        var dealer = (await pg.Store.DecidedStringAsync(two.Dealer))!.Decision.EntityId;
+        Assert.Equal(dealer, (await pg.Store.DecidedStringAsync(two.Twin))!.Decision.EntityId);
+        Assert.StartsWith($"https://data.example.org/{b}/", dealer);
+        Assert.Equal(DecisionMethod.NotAName, (await pg.Store.DecidedStringAsync(two.Nothing))!.Decision.Method);
+        // and a second replay finds them agreeing
+        var again = await hand.ReplayAsync(b, file, apply: false);
+        Assert.Contains(again.Outcomes, o => o.Raw == $"Morland{tag} (painter)" && o.Standing == "agrees");
+    }
 }

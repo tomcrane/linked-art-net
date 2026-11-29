@@ -1090,6 +1090,34 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   feature. It belongs with decision 15 (the export's shape) and is made once the comparison says which project goes
   forward.
 
+- THE CLEAN SLATE, PREREQUISITE 1 BUILT, 2026-11-29 late: THE HAND DECISIONS EXPORTED AND REPLAYED (`HandDecisions`,
+  Reconciliation/HandDecisions.cs; Align `export-decisions [--out file]` and `replay-decisions --dataset <other> --file
+  <json> [--apply]`; alignment tests 217).
+  - THE FILE says each decision by the string's field and text and by what the entity IS: its identifiers in the
+    sources, or for a local authority its label and class, with the entity's address in the project it came from
+    (`published`). Also: strings that are no name, with the reason; records decided for themselves; overrides; the
+    hyphenated names; notes left on strings. Nothing in it is an id of the store's.
+  - THE REPLAY first sets each decision beside what the other project's rules made of the same string ("agrees",
+    "differs", "undecided", "local", "no such string"), by field, and writes every string to a CSV; with `--apply` it
+    makes those that do not agree, through the desk's own methods and under the reviewer who made them (one record
+    accepted, several accepted together, a local authority kept and shared by every string that stood on the same
+    one, not a name). A dry run writes nothing.
+  - EXPORTED FROM `pmc` (reports/hand-pmc-20261129.json; `reports/` is not in git): 1,437 decisions (1,406 onto an
+    entity: 1,317 with source identifiers, 80 local authorities, 9 decided by record alone; 28 not a name; 3 with only
+    some records decided), 100 records decided for themselves, 127 overrides (123 with a source identifier), 16
+    hyphenated names, 574 notes on strings. By field: personal authors 529, publishers 361, places 161, archive names
+    122, subject headings 109, corporate authors 70, main headings 50, subdivisions 35. By reviewer: claude 1,360,
+    local 71.
+  - FOUND BY ITS TEST: the store's list of decided strings left out those with no entity (not a name, by record): an
+    option reads them.
+  NOT CARRIED, by design: what was done to ENTITIES (merges, identifiers removed or added on an entity's page, a class
+  or a label changed). A string decision carries the entity's identifiers as they stood at the export, which is the
+  result of those acts for that string; an entity no person's string decision stands on (the fifth check's removals
+  from an import entity) is not in the file. For `pmc-2024` that matters and is to be counted when it is built.
+  NEXT: prerequisite 2, the published identifiers (a project in the same store cannot reuse `pmc`'s entity ids, which
+  are the store's keys: so a table of "this entity is published as", filled by matching, and each new project its own
+  base address); then 3, the one command that builds a project.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

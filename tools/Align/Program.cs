@@ -496,6 +496,40 @@ switch (args[0])
         return 0;
     }
 
+    case "export-decisions":
+    {
+        // what people decided at the desk, said by field and text and by what each entity is, for another project to replay
+        var project = await store.GetProjectAsync(dataset);
+        var hand = new HandDecisions(store, scheme, new Reconciler(store, scheme, [], (project is null ? ProjectManifest.PmcDefault : ProjectManifest.FromJson(project.ManifestJson)).ToOptions()));
+        var file = await hand.ExportAsync(dataset);
+        var outPath = Option("--out") ?? Path.Combine("reports", $"hand-{dataset}-{DateTime.Now:yyyyMMdd-HHmmss}.json");
+        await File.WriteAllTextAsync(outPath, System.Text.Json.JsonSerializer.Serialize(file, HandDecisions.Json));
+        Console.WriteLine($"dataset {dataset}: {file.Decisions.Count:N0} decisions ({string.Join(", ", file.Decisions.GroupBy(d => d.Kind).Select(g => $"{g.Key} {g.Count():N0}"))}; {file.Decisions.Sum(d => d.Records.Count):N0} records decided for themselves), {file.Overrides.Count:N0} overrides, {file.HyphenatedNames.Count:N0} hyphenated names, {file.Notes.Count:N0} notes on strings; written to {Path.GetFullPath(outPath)}");
+        return 0;
+    }
+
+    case "replay-decisions":
+    {
+        // the file's decisions set beside this project's own; --apply makes those that do not already agree
+        var path = Option("--file");
+        if (path is null || !File.Exists(path)) { Console.Error.WriteLine("Give --file <the json export-decisions wrote>."); return 2; }
+        var file = System.Text.Json.JsonSerializer.Deserialize<HandFile>(await File.ReadAllTextAsync(path), HandDecisions.Json)!;
+        if (file.Dataset == dataset) { Console.Error.WriteLine($"The file is {dataset}'s own decisions: replay them onto another project (--dataset)."); return 2; }
+        var project = await store.GetProjectAsync(dataset);
+        var manifest = project is null ? ProjectManifest.PmcDefault : ProjectManifest.FromJson(project.ManifestJson);
+        var hand = new HandDecisions(store, scheme, new Reconciler(store, scheme, await SourcesAsync(store, dataset), manifest.ToOptions()));
+        var apply = args.Contains("--apply");
+        var report = await hand.ReplayAsync(dataset, file, apply, new Progress<string>(m => Console.Error.WriteLine("  " + m)));
+        Console.WriteLine(apply ? $"dataset {dataset}: the decisions of {file.Dataset} replayed" : $"dataset {dataset}: the decisions of {file.Dataset} compared, nothing written (--apply writes)");
+        foreach (var (context, standing, count) in report.ByStanding()) Console.WriteLine($"  {context,-16} {standing,-16} {count,6:N0}");
+        Console.WriteLine($"  overrides: {report.OverridesApplied:N0} applied, {report.OverridesMissing:N0} without a string or a source identifier; records decided for themselves: {report.RecordsApplied:N0} applied, {report.RecordsMissing:N0} not; hyphenated names: {report.HyphensApplied:N0}; notes: {report.NotesApplied:N0} applied, {report.NotesMissing:N0} without a string");
+        var outPath = Path.Combine(Option("--out") ?? "reports", $"replay-{dataset}-{DateTime.Now:yyyyMMdd-HHmmss}.csv");
+        static string Csv(string? v) => v is null ? "" : "\"" + v.Replace("\"", "\"\"") + "\"";
+        await File.WriteAllLinesAsync(outPath, new[] { "context,raw,standing,rule_method,rule_label,hand_label,applied" }.Concat(report.Outcomes.Select(o => string.Join(",", Csv(o.Context), Csv(o.Raw), Csv(o.Standing), Csv(o.RuleMethod), Csv(o.RuleLabel), Csv(o.HandLabel), Csv(o.Applied)))));
+        Console.WriteLine($"  each string: {Path.GetFullPath(outPath)}");
+        return 0;
+    }
+
     case "export-overrides":
     {
         var project = await store.GetProjectAsync(dataset);

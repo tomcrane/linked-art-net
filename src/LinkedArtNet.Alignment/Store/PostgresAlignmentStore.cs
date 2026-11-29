@@ -739,11 +739,11 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return v is DateTimeOffset t ? t : v is DateTime d ? new DateTimeOffset(d, TimeSpan.Zero) : null;
     }
 
-    public async Task<IReadOnlyList<DecidedString>> DecidedStringsAsync(string dataset, string? method = null, string? context = null, long afterStringId = 0, int limit = 500, bool sample = false, CancellationToken ct = default)
+    public async Task<IReadOnlyList<DecidedString>> DecidedStringsAsync(string dataset, string? method = null, string? context = null, long afterStringId = 0, int limit = 500, bool sample = false, CancellationToken ct = default, bool withoutEntity = false)
     {
         await using var cmd = _db.CreateCommand(
             $"select s.id, s.dataset, s.context, s.raw, s.normalised, s.parsed::text, s.first_seen, s.last_seen, s.occurrences, {DecisionColumns} " +
-            "from source_strings s join decisions d on d.source_string_id = s.id and d.valid and d.entity_id is not null where s.dataset = @dataset and s.id > @after"
+            "from source_strings s join decisions d on d.source_string_id = s.id and d.valid" + (withoutEntity ? "" : " and d.entity_id is not null") + " where s.dataset = @dataset and s.id > @after"
             + (method is null ? "" : " and d.method = @method") + (context is null ? "" : " and s.context = @context")
             + (sample ? " order by random()" : " order by s.id") + " limit @limit");
         Add(cmd, "dataset", dataset); Add(cmd, "after", afterStringId); if (method is not null) Add(cmd, "method", method); if (context is not null) Add(cmd, "context", context); Add(cmd, "limit", limit);
@@ -1843,6 +1843,22 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         var list = new List<EntityRecord>();
         await using var r = await cmd.ExecuteReaderAsync(ct);
         while (await r.ReadAsync(ct)) list.Add(new EntityRecord(r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetString(3), r.IsDBNull(4) ? null : r.GetInt64(4), Str(r, 5), Str(r, 6), r.GetFieldValue<DateTimeOffset>(7)));
+        return list;
+    }
+
+    public async Task<IReadOnlyList<long>> StringsWithRecordDecisionsAsync(string dataset, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            """
+            select distinct s.id
+            from record_decisions d join occurrences o on o.dataset = d.dataset and o.system = d.system and o.record_id = d.record_id and o.field = d.field
+                 join source_strings s on s.id = o.string_id and s.normalised = d.normalised
+            where d.dataset = @dataset and d.valid order by 1
+            """);
+        Add(cmd, "dataset", dataset);
+        var list = new List<long>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) list.Add(r.GetInt64(0));
         return list;
     }
 

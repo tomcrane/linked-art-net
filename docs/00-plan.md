@@ -1572,6 +1572,41 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   NEXT: read B (why the only candidate was not taken) and F (why the search finds nothing); count the two-sources
   kind over the whole queue; then the namesake rule; then the LUX set's form.
 
+- THE REST OF THE 7,615 READ, AND THREE THINGS BUILT FROM IT, 2026-11-30 afternoon (alignment tests 224, workbench 3;
+  7bb9966, 6553c0d). NOTHING APPLIED TO `pmc-2026` YET: the dry runs are going.
+  "THE ONLY CANDIDATE, NOT TAKEN" (reports/e5.sql, e6.sql): over the whole queue 1,104 of 8,616 cards have one
+  candidate, and most are held for a reason (an author long dead at the record; a short name against a longer,
+  "Mackays" and "Mackays of Chatham"; dates in conflict). ONE SLICE LOOKS WRONGLY HELD, not mended: 56 corporate
+  authors whose whole label IS the heading ("Maclaurin Art Gallery (Ayr, Scotland)") scored 0.85. The queue by
+  candidates: one 1,104, two 2,024, three 1,389, four 830, five 1,542, six or more 1,722.
+  "THE SEARCH FINDS NOTHING" (reports/e7.sql, e8.sql; 1,041 the import had on a record the indexes hold): a middle
+  initial in the heading 202 ("Cunliffe, Barry" and "Cunliffe, Barry W."); a fuller forename or other 194; A LEADING
+  "THE" 101; A TITLE OF HONOUR IN THE HEADING 100 ("Davy, Humphry, 1778-1829" and LoC's "Davy, Humphry, Sir,
+  1778-1829", indexed as "davy, humphry, sir"); places written "England-Ipswich" 78; other 325; no local record 34.
+  Some of the import's were wrong and rightly not found ("Kingsmead" as a cricket ground in Durban).
+  BUILT (1) THE ARTICLE: a reading that may be a body, with no comma, beginning "The " and two words or more after
+  it, is read without the article; the entity keeps the name as written. In `pmc-2026` 578 publishers beginning "The"
+  were minted, 254 beside a string of the same name without it. `pmc` has the same fault.
+  BUILT (2) TITLES: a person's "surname, forename" is also looked for under ", sir", ", dame", ", lady", ", lord"
+  (`NameMatcher.TitlesAfterAName`, my list), and a title after the name is no part of it when names are compared.
+  BUILT (3) THE NAMESAKE RULE, the owner: "Do the namesake rule now as well". COUNTED FIRST (reports/n1.sql, n2.sql):
+  4,157 undated authors stand by their name on an entity of the project. For 3,127 LoC has one person headed by the
+  name. For 708 it has TWO OR MORE DATED PEOPLE WHOSE LIVES FIT THE STRING'S RECORDS, and among the hand decisions
+  there the rule's answer was right 21 times and wrong 15; among all the rest right 20 and wrong once ("Scharf,
+  George", father and son). So the rule is drawn there and no wider: in a field that names makers, an undated
+  person's name does not take the project's entity silently where two or more dated candidates of the name are alive
+  at its records, or where the only one alive is not the entity's own record. The entity is shown with the reason.
+  Expected to send some 700 authors to the desk; the dry run will say.
+  NOT BUILT: the middle initial and fuller forename (a search by forename's beginning, its candidates for the desk
+  and never silent); "England-Ipswich"; the 56 whole-label corporate authors.
+- THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
+  undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
+  "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to
+  him: a row a published address (label and identifiers published, identifiers now, the kind: a clash, an addition,
+  a withdrawal; the evidence and whether a person or a rule decided), compared against what 2024 published (the
+  import), not `pmc` as it stands.
+- HOW WE WORK, the owner, 2026-11-30: "Generally I am keen to parallelise our work to use up time spent on long runs."
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

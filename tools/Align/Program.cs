@@ -760,6 +760,14 @@ switch (args[0])
                 read++;
                 var e = await reconciler.EvaluateAsync(dataset, item.String);
                 var old = await store.ResolveEntityAsync(item.Decision.EntityId!);
+                // a minted string's own entity answers for it by its name: what the sources now say is asked without the project's
+                // entities, and such a string is then decided afresh, from the sources alone
+                var afresh = false;
+                if (method == DecisionMethod.Minted && old is not null && e.Outcome == Outcome.MatchedStore && e.StoreMatch?.Id == old.Id)
+                {
+                    e = await reconciler.EvaluateAsync(dataset, item.String, includeStore: false);
+                    afresh = true;
+                }
                 var same = method == DecisionMethod.Minted ? e.Outcome == Outcome.Minted
                     : old is not null && (e.Outcome == Outcome.MatchedStore && e.StoreMatch?.Id == old.Id
                         || e.Outcome is Outcome.Accepted or Outcome.Overridden && e.TargetUris.Any(u => u == old.Id || old.Equivalents.Any(q => q.Uri == u)));
@@ -770,7 +778,7 @@ switch (args[0])
                 if (apply)
                 {
                     await store.ReopenStringAsync(item.String.Id);
-                    now = (await reconciler.ReconcileOneAsync(dataset, item.String)).ToString();
+                    now = afresh ? (await reconciler.ReconcileOneAfreshAsync(dataset, item.String)).Outcome.ToString() : (await reconciler.ReconcileOneAsync(dataset, item.String)).ToString();
                     became[now] = became.GetValueOrDefault(now) + 1;
                 }
                 await csv.WriteLineAsync(string.Join(",", Q(item.String.Context), Q(item.String.Raw), Q(old?.Label), Q(e.Outcome.ToString()), Q(e.Outcome == Outcome.Accepted ? e.AcceptedMethod : ""), Q(best?.Label), Q(now)));

@@ -34,6 +34,44 @@ public sealed record ProjectManifest
     /// conventions, so they are the project's to list. Empty, nothing is so decided.
     /// </summary>
     public List<string> NotNames { get; init; } = [];
+    /// <summary>
+    /// The records a collect makes no strings of: a class of material the project does not align yet, records that are not on the
+    /// shelf. The record itself is kept, and a string known from another record still has its occurrence there; lifting a rule and
+    /// collecting again is how such a class is added later (the owner, 2026-11-29, of a photographic archive held in a library's
+    /// catalogue: "a good use case for adding an additional source later"). Empty, every record yields its strings.
+    /// </summary>
+    public List<LeaveOutRule> LeaveOut { get; init; } = [];
+    /// <summary>Roles of a personal name ("former owner", "donor") whose strings are not made: the name is the item's history, not its making.</summary>
+    public List<string> RolesNotMade { get; init; } = [];
+    /// <summary>What a publisher value begins with when it is a statement and no name ("Printed for", "Printed by"): no string is made of it.</summary>
+    public List<string> PublisherStatements { get; init; } = [];
+
+    private static string Plain(string s) => s.Replace("(", "").Replace(")", "").Trim().ToUpperInvariant();
+
+    /// <summary>Why a record is left out, in the rule's own words, or null when it is not. <paramref name="field"/> gives the record's values of a field ("id" for its identifier).</summary>
+    public string? LeftOut(Func<string, IReadOnlyList<string>> field)
+    {
+        foreach (var rule in LeaveOut)
+        {
+            bool Meets(string name, string? equal, string? starts) => field(name).Select(Plain).Any(v =>
+                (equal is null || v == Plain(equal)) && (starts is null || v.StartsWith(Plain(starts), StringComparison.Ordinal)));
+            if ((rule.Is is null && rule.StartsWith is null) || !Meets(rule.Field, rule.Is, rule.StartsWith)) continue;
+            if (rule.AndField is not null && !Meets(rule.AndField, null, rule.AndStartsWith)) continue;
+            return rule.Why ?? $"{rule.Field} {rule.Is ?? rule.StartsWith + "..."}";
+        }
+        return null;
+    }
+
+    /// <summary>Whether a value of a field is made a string of: not a publisher that is a statement, nor a personal name in a role the project does not make.</summary>
+    public bool Makes(string context, string value)
+    {
+        if (context == "publisher" && PublisherStatements.Any(p => value.TrimStart('[', ' ').StartsWith(p, StringComparison.OrdinalIgnoreCase))) return false;
+        var v = value.TrimEnd();
+        if (context == "persauthorfull" && RolesNotMade.Count > 0 && v.EndsWith(')') && v.LastIndexOf('(') is >= 0 and var open
+            && RolesNotMade.Contains(v[(open + 1)..^1].Trim(), StringComparer.OrdinalIgnoreCase)) return false;
+        return true;
+    }
+
     /// <summary>The local indexes to consult, in order.</summary>
     public List<string> Sources { get; init; } = ["ulan", "aat", "tgn", "loc", "lcsh"];
     /// <summary>
@@ -94,6 +132,24 @@ public sealed record ProjectManifest
         },
         // AACR2's forms and RDA's, as the PMC records write them (counted 2026-11-22: some 1,280 records); the list was put to the owner first
         NotNames = ["s.n.", "s.l.", "publisher not identified", "place of publication not identified"],
+        // what the 2024 process left out (branch pmc-2, PmcTransformer/Library/Helpers.cs ShouldSkipRecord and Processor.cs), each
+        // counted on the first build of a project with no import, 2026-11-30: 6,579 records of the photographic archive (3,423
+        // strings only they have), journals 523 (492), missing 298 (198), ordered 90 (96), unavailable 4, in quarantine 1; nearly
+        // none of those strings is in the working project. Its rule for a title starting "*" is NOT taken: 44 of the 45 strings
+        // of such records are in the working project
+        LeaveOut =
+        [
+            new("class", Is: "PHOTOGRAPHIC ARCHIVE", AndField: "corpauthor", AndStartsWith: "Paul Mellon Centre", Why: "the photographic archive, to be added as a source of its own"),
+            new("medium", Is: "Journal", Why: "a journal"),
+            new("class", StartsWith: "JOURNALS", Why: "a journal"),
+            new("class", Is: "MISSING", Why: "missing from the shelf"),
+            new("class", Is: "ORDERED", Why: "ordered, not yet held"),
+            new("class", Is: "UNAVAILABLE", Why: "unavailable"),
+            new("class", Is: "IN QUARANTINE", Why: "in quarantine"),
+            new("id", Is: "Q$", Why: "a record made by the catalogue's verification program"),
+        ],
+        RolesNotMade = ["former owner", "donor"],       // 153 and 48 strings, none in the working project
+        PublisherStatements = ["Printed for", "Printed by"], // 792 strings, 21 in the working project
         Trades = ["auction", "dealer", "bookseller", "book seller", "printseller", "print seller", "publisher", "stationer"], // the sale catalogues' own trades (finding 109)
         Contexts = new Dictionary<string, ContextRuleJson>(StringComparer.OrdinalIgnoreCase)
         {
@@ -165,3 +221,10 @@ public sealed record PartsRuleJson(PartsShape Shape, string Separator, string? C
 {
     public PartsRule ToRule() => new(Shape, Separator, Context, HeadContext);
 }
+
+/// <summary>
+/// One kind of record a collect makes no strings of: a field ("class", "medium", "id" for the record's identifier) whose value is, or
+/// starts with, the text given, case and round brackets apart; with <paramref name="AndField"/>, only where that field too has a
+/// value starting with <paramref name="AndStartsWith"/>. <paramref name="Why"/> is said in the collect's report.
+/// </summary>
+public sealed record LeaveOutRule(string Field, string? Is = null, string? StartsWith = null, string? AndField = null, string? AndStartsWith = null, string? Why = null);

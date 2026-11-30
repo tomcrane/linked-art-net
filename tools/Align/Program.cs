@@ -396,9 +396,11 @@ switch (args[0])
         var progress = new Progress<string>(m => Console.Error.WriteLine($"  {m}"));
         var cleaned = Option("--keywords") is { } keywordsPath ? LinkedArtNet.Alignment.Import.HeritageExampleCollector.ReadCleanedKeywords(keywordsPath) : null;
         if (cleaned is not null) Console.Error.WriteLine($"  {cleaned.Count:N0} cleaned keywords read");
-        var collector = new LinkedArtNet.Alignment.Import.HeritageExampleCollector(store, cleaned);
+        var collector = new LinkedArtNet.Alignment.Import.HeritageExampleCollector(store, cleaned, args.Contains("--create") ? await ManifestAsync(store, dataset) : null);
         var report = await collector.CollectAsync(dataset, file, system, perString, progress, collect: collect, create: args.Contains("--create"));
-        if (args.Contains("--create")) Console.WriteLine($"system {system}: {collector.Created:N0} strings made that the project did not have");
+        if (args.Contains("--create")) Console.WriteLine($"system {system}: {collector.Created:N0} strings made that the project did not have"
+            + (collector.LeftOut.Count == 0 ? "" : "; records the manifest leaves out: " + string.Join(", ", collector.LeftOut.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Value:N0} {kv.Key}")))
+            + (collector.NotMade == 0 ? "" : $"; {collector.NotMade:N0} values no string is made of (a publisher that is a statement, a role not made)"));
         Console.WriteLine($"system {system}, collect {collect}: {report.Records:N0} records read, {report.Examples:N0} occurrences written for {report.StringsCovered:N0} strings" + (cleared > 0 ? $" ({cleared:N0} earlier occurrences of this system replaced)" : "") + (collector.Gone > 0 ? $"; {collector.Gone:N0} records of the system are no longer in the export and are marked gone" : ""));
         foreach (var (context, (coveredCount, total)) in report.ByContext.OrderByDescending(kv => kv.Value.Strings))
             Console.WriteLine($"  {context,-16} {coveredCount,7:N0} of {total,7:N0} strings have a record");

@@ -257,4 +257,39 @@ public class ExamplesTests(PostgresFixture pg)
             ("place", "London"),
         ], made);
     }
+
+    [Fact]
+    public void A_manifest_says_which_records_and_values_a_collect_makes_no_strings_of()
+    {
+        var manifest = LinkedArtNet.Alignment.Reconciliation.ProjectManifest.PmcDefault;
+        string? Out(string xml)
+        {
+            var record = System.Xml.Linq.XElement.Parse(xml);
+            return manifest.LeftOut(f => f == "id" ? [record.Attribute("ID")!.Value] : record.Elements(f).Select(e => e.Value.Trim()).ToList());
+        }
+        // a class of material, only where a second field agrees
+        Assert.Contains("photographic archive", Out("<record ID='E1'><class>PHOTOGRAPHIC ARCHIVE</class><corpauthor>Paul Mellon Centre for Studies in British Art photographic archive</corpauthor></record>"));
+        Assert.Null(Out("<record ID='E2'><class>PHOTOGRAPHIC ARCHIVE</class><corpauthor>Tate Photographic Archive</corpauthor></record>"));
+        // case and round brackets apart; a value that starts with the text
+        Assert.Equal("missing from the shelf", Out("<record ID='M1'><class>(Missing)</class></record>"));
+        Assert.Equal("a journal", Out("<record ID='P1'><class>JOURNALS - V</class><class>Library Store 2</class></record>"));
+        Assert.Equal("a journal", Out("<record ID='P2'><medium>Journal</medium></record>"));
+        Assert.NotNull(Out("<record ID='Q$'><medium>Text</medium></record>"));
+        // a record on the shelf, and one still being catalogued, yield their strings
+        Assert.Null(Out("<record ID='B1'><class>IN PROCESS</class><medium>Text</medium></record>"));
+
+        Assert.False(manifest.Makes("publisher", "Printed for J. Johnson"));
+        Assert.False(manifest.Makes("publisher", "[printed by W Hawkes Smith"));
+        Assert.True(manifest.Makes("publisher", "Printworks"));
+        Assert.False(manifest.Makes("persauthorfull", "Sargent, John Singer [1856-1925] (former owner)"));
+        Assert.False(manifest.Makes("persauthorfull", "Croft-Murray, Edward (donor)"));
+        Assert.True(manifest.Makes("persauthorfull", "Smith, Ann (author)"));
+        Assert.True(manifest.Makes("keywords", "Printed for the author"));
+        // a manifest that lists nothing leaves nothing out
+        Assert.Null(new LinkedArtNet.Alignment.Reconciliation.ProjectManifest().LeftOut(f => ["MISSING"]));
+        // and the rules travel in the project's saved manifest
+        var again = LinkedArtNet.Alignment.Reconciliation.ProjectManifest.FromJson(manifest.ToJson());
+        Assert.Equal(manifest.LeaveOut.Count, again.LeaveOut.Count);
+        Assert.Equal(manifest.RolesNotMade, again.RolesNotMade);
+    }
 }

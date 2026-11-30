@@ -1433,6 +1433,33 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   FOR THE MORNING, in order: (1) his choice; (2) the 2024 exclusions as a manifest rule, and the chosen project
   built again without the photographic archive; (3) a check for the dated strings left to the desk.
 
+- THE OWNER CHOOSES `pmc-fresh`, 2026-11-30 morning: "pmc-fresh I think, from what we discussed last time." The
+  import is left out of the project that goes forward; it is kept (the earlier database, and `pmc-2024` as the record
+  of what 2024 published) for the LUX corrections, which are the difference between the two.
+- THE 2024 EXCLUSIONS AS A MANIFEST RULE, BUILT, 2026-11-30 (alignment tests 222, workbench 3).
+  COUNTED FIRST on `pmc-fresh` (reports/d1.sql): the records each of the 2024 code's exclusions matches, and the
+  strings only those records have: the photographic archive 6,579 records (3,423 strings), medium "Journal" 343
+  (331), class JOURNALS 180 (161), MISSING 298 (198), ORDERED 90 (96), UNAVAILABLE 4 (3), IN QUARANTINE 1, id "Q$" 1.
+  Of those 4,212 strings TWO are in `pmc`: the rules are confirmed as what 2024 did. NOT TAKEN: its rule for a title
+  starting "*" (50 records, 45 strings, 44 of them in `pmc`: the 2024 code tested another title than the one
+  kept here). Also counted: personal names with the role "former owner" 153 and "donor" 48, none in `pmc`; publishers
+  starting "Printed for" or "Printed by" 792, 21 in `pmc`.
+  So about 5,200 of the 7,625 are explained. THE REST, some 2,400, are mostly records of class IN PROCESS, which the
+  2024 code did not leave out: still unexplained (records catalogued after the import's own export, perhaps).
+  BUILT: `ProjectManifest.LeaveOut` (a list of `LeaveOutRule`: a field, "is" or "starts with", optionally a second
+  field that must agree, and the reason said in the collect's report), `RolesNotMade`, `PublisherStatements`;
+  `LeftOut(record)` and `Makes(context, value)`; `collect-records --create` reads them from the project's manifest
+  and says how many records each reason left out. The PMC default lists the rules above. A RECORD LEFT OUT IS KEPT,
+  and a string known from another record still has its occurrence there, as in `pmc` today; it only yields no
+  strings of its own. Lifting a line and collecting again is how the photographic archive is added later.
+  NOT DONE: the rules have no page (they are in the manifest's JSON only); a left-out record's occurrences still
+  feed the rules that read a string's records (a journal's run of years, say): the same as `pmc`, to be looked at.
+  THE REBUILD WAITS ON THE OWNER: there is no way to empty a project, so `pmc-fresh` cannot be built again under its
+  name. Either a new project under a name and address he gives, or a command to remove a project (destructive, his
+  word needed). And whether the keywords are read raw or through the 2024 cleaned table.
+  THE CHECK FOR THE DATED STRINGS LEFT TO THE DESK (22 in `pmc`, 117 in `pmc-2024`) IS NOT NEEDED for the project
+  that goes forward: built with the dated-string rule in, such a string goes to the queue by itself.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

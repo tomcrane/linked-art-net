@@ -25,7 +25,7 @@ namespace LinkedArtNet.Alignment.Import;
 /// owner's `pmc_subjects_csv`, a dump of insert statements: record id, raw keywords, cleaned keywords), the cleaned form is tried
 /// too, with its parts.
 /// </summary>
-public sealed class HeritageExampleCollector(IAlignmentStore store, IReadOnlyDictionary<string, string>? cleanedKeywords = null)
+public sealed class HeritageExampleCollector(IAlignmentStore store, IReadOnlyDictionary<string, string>? cleanedKeywords = null, LinkedArtNet.Alignment.Reconciliation.ProjectManifest? manifest = null)
 {
     private static readonly Regex TrailingRole = new(@"\(([^()]*)\)\s*$", RegexOptions.Compiled);
 
@@ -34,6 +34,10 @@ public sealed class HeritageExampleCollector(IAlignmentStore store, IReadOnlyDic
 
     /// <summary>The strings the last collect made, when asked to make those the store lacked.</summary>
     public int Created { get; private set; }
+    /// <summary>Records the manifest left out of the last collect that made strings, by the rule's reason.</summary>
+    public Dictionary<string, int> LeftOut { get; } = new(StringComparer.Ordinal);
+    /// <summary>Values the manifest made no string of in that collect (a publisher that is a statement, a role not made).</summary>
+    public int NotMade { get; private set; }
 
     /// <summary>The records of the system that the last collect did not read, and marked gone.</summary>
     public int Gone { get; private set; }
@@ -75,9 +79,14 @@ public sealed class HeritageExampleCollector(IAlignmentStore store, IReadOnlyDic
             var year = Values(record, "year").FirstOrDefault();
             var json = NamingFieldsJson(record);
             rows.Add(new SourceRecord(source, id, title, year, json, Fingerprint(json)));
-            if (create)
+            // a record the project's manifest leaves out yields no strings; it is kept, and a string known from another record still
+            // has its occurrence here
+            var leftOut = create ? manifest?.LeftOut(f => f == "id" ? [id] : Values(record, f).ToList()) : null;
+            if (leftOut is not null) LeftOut[leftOut] = LeftOut.GetValueOrDefault(leftOut) + 1;
+            if (create && leftOut is null)
                 foreach (var (context, value) in Primaries(record, cleanedKeywords))
-                    if (StringKey.Normalise(value) is { Length: > 0 } key && !keys.ContainsKey((context, key)))
+                    if (manifest is not null && !manifest.Makes(context, value)) NotMade++;
+                    else if (StringKey.Normalise(value) is { Length: > 0 } key && !keys.ContainsKey((context, key)))
                     { keys[(context, key)] = (await store.CollectAsync(dataset, context, value, ct: ct, count: false)).Id; Created++; }
             var seen = new HashSet<long>();
             var position = 0;

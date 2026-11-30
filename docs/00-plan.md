@@ -1544,6 +1544,34 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   identifier alone? a record the indexes hold and the rules would not choose?), and how many would a rule settle.
   (2) the namesake rule above, counted. (3) the LUX corrections set's form. (4) the address confirmed.
 
+- THE 7,615 READ BY KIND, 2026-11-30 afternoon (strings `pmc` has decided and `pmc-2026` has queued or minted;
+  reports/e1.sql to e4.sql; each sorted by what `pmc`'s entity holds and what the card in `pmc-2026` shows, read from
+  the queued decision's own evidence).
+  A. `pmc`'s entity HAS NO IDENTIFIER, 598: a local authority there, queued or minted here. Not a difference (382 are
+     minted in both).
+  B. `pmc`'s answer is THE ONLY CANDIDATE on the card, 457 (authors 223, corporate authors 97, publishers 96): the
+     rules found it and would not take it. TO READ: why not.
+  C. `pmc`'s answer is THE TOP CANDIDATE AMONG SEVERAL, 1,875 (authors 1,343).
+  D. `pmc`'s answer is A LOWER CANDIDATE, 2,826 (authors 2,040).
+  E. `pmc` knows it BY VIAF OR LUX ONLY, 66: nothing here to compare.
+  F. `pmc` has a record the indexes hold AND THE RULES FIND NO CANDIDATE AT ALL, 1,051 (authors 497, publishers 297):
+     the import reached a record the name search does not ("Cunliffe, Barry (author)"). TO READ: how the names
+     differ; this is the search's gap, not the desk's work.
+  G. `pmc` has a record that is NOT AMONG THE CANDIDATES, 740 (authors 341, publishers 222).
+  ALMOST ALL ARE THE IMPORT'S (6,600); personal authors are 4,444 of them.
+  WHAT THE IMPORT'S ANSWER WAS, in C and D (read on 34, then counted): of 3,502 authors where the import's answer is
+  on the card, 3,141 are an UNDATED string on an UNDATED heading, and 2,354 of those stand beside dated namesakes on
+  the same card ("McLeod, Fiona (editor)" of 1990: the import has LoC's bare "McLeod, Fiona"; the card has also
+  McLeod, Fiona, 1951-, 1953- and 1956-). Only 354 of the import's answers are dated. SO THE IMPORT DID NOT KNOW
+  MORE HERE: the 2024 process took the heading whose text is the bare name. That is a guess the rules decline, right
+  or wrong case by case, and it is the same habit that put dated headings on undated namesakes. THE LARGER DESK IS
+  NOT KNOWLEDGE LOST; it is some 4,700 guesses not taken.
+  ONE THING THE RULES MIGHT DO: 245 cards are exactly two candidates with the same label from two different sources
+  ("Latour, Bruno" in ULAN and in LoC; "Schjeldahl, Peter"; "Kersting, Rita"): one person in two sources that
+  nothing joins. To count across the whole queue and read before proposing.
+  NEXT: read B (why the only candidate was not taken) and F (why the search finds nothing); count the two-sources
+  kind over the whole queue; then the namesake rule; then the LUX set's form.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

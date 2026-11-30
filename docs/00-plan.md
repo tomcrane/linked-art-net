@@ -1599,6 +1599,16 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   Expected to send some 700 authors to the desk; the dry run will say.
   NOT BUILT: the middle initial and fuller forename (a search by forename's beginning, its candidates for the desk
   and never silent); "England-Ipswich"; the 56 whole-label corporate authors.
+- THE NAMESAKE RULE'S DRY RUN on `pmc-2026` (`shadow --with-store`, 4,889 authors standing by their name;
+  reports/shadow-names/shadow-run-20261130-133024-baa6ta.csv): 4,157 as before; 721 TO THE DESK (687 with the
+  entity among the candidates, 34 with other records ahead of it); 10 DECIDED ANOTHER WAY, nine of them by the rule
+  "cited" once the entity no longer answers first ("Reeves, John (author)" off the John Reeves who died in 1767
+  onto John Anthony Reeves, 1933-, whose LoC record cites the book; "Jones, David (editor)" off 1895-1974 onto
+  1959-; "Cooper, John (curator)" off 1945- onto 1984-). Among the 721 are plainly right ones a person will only
+  confirm ("Burke, Edmund (author)" on 1729-1797, "Hoyland, John", "Jones, Allen"). NOT APPLIED: the owner to say
+  whether 721 cards are worth it (in his hand sample that group was wrong 15 times in 36, a sample drawn from
+  problem cases).
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

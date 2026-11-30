@@ -1617,6 +1617,33 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   to the desk, 9 accepted by "cited", 1 by "single", 1 onto another entity of the project
   (reports/redecide-pmc-2026-exact-name-20261130-134242.csv). THE DESK IS NOW 9,338 (8,616 before); minted 12,417.
 
+- THE SEARCH FIXES, DRY RUN AND A PART APPLIED; STOPPED FOR THE DAY, 2026-11-30 14:15 (alignment tests 225, workbench
+  3; latest c1a6e3b, nothing pushed by me).
+  THE DRY RUN, from the indexes alone (`shadow --method minted --all`, NOT `--with-store`: a minted string's own
+  entity answers for it, so the first dry run saw nothing of the titles;
+  reports/shadow-minted2/): of 12,417 minted strings 378 now find something: accepted 280, queued 94, 4 by an
+  override. "The": 202 accepted, 80 queued. A title in the heading and none in the string: 21 accepted, 7 queued
+  ("Davy, Humphry, 1778-1829" on LoC's "Davy, Humphry, Sir, 1778-1829"). The with-store run showed some 207 "The X"
+  joining the project's "X".
+  THE OWNER: "yes, do it now". `redecide --dataset pmc-2026 --method minted --apply` (mended first, 0c3eb42: a minted
+  string is asked of the sources without its own entity and decided afresh) WAS STOPPED PART WAY at his word, for a
+  shutdown: about 1,900 of 12,417 read, 126 decided again (67 onto an entity of the project, 38 queued, 18 accepted,
+  2 by an override; reports/redecide-pmc-2026-minted-20261130-140912.csv). CHECKED AFTER THE STOP: the tool is not
+  running, and no string of `pmc-2026` is without a decision. Desk 9,382, minted 12,270.
+  TO RESUME: run the same command again; it reads every minted string again and decides only those that come out
+  otherwise, so what is done is not done twice. About half an hour.
+  ALSO BUILT, NOT APPLIED (c1a6e3b): a string as written that is a candidate's whole heading scores as exact also
+  where the name parser split it ("Maclaurin Art Gallery (Ayr, Scotland)", 56 corporate authors, each the only
+  candidate on its card at 0.85). Its strings are QUEUED, and `redecide` does not take queued strings: to extend it
+  (or a reconcile reconsiders them).
+  A DESIGN ITEM, not started: the middle initial and the fuller forename (some 400 strings: "Cunliffe, Barry" and
+  LoC's "Cunliffe, Barry W.") need a search by the forename's beginning, which the index of whole labels cannot
+  do: a new index over 19 million records, for candidates at the desk and never a silent answer. The owner to say.
+  THE ORDER WHEN WORK RESUMES: (1) finish the minted redecide; (2) redecide for queued strings, and the whole-heading
+  fix applied; (3) the same search fixes are owed to `pmc` only if `pmc` is still worked on; (4) the LUX corrections
+  set (he is to ask LUX for the form); (5) the address confirmed; (6) the vanilla project and the forename index as
+  design topics.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

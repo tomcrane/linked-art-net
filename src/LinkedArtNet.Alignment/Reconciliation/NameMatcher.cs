@@ -37,6 +37,22 @@ public static class NameMatcher
         return keys;
     }
 
+    /// <summary>The titles of honour a heading writes after a person's name ("Davy, Humphry, Sir"), lower case: the assistant's list of the common British ones, from LoC's headings.</summary>
+    public static readonly string[] TitlesAfterAName = ["sir", "dame", "lady", "lord"];
+
+    /// <summary>A normalised label without a title of honour after the name ("davy, humphry, sir, 1778-1829" to "davy, humphry, 1778-1829"); null when it has none.</summary>
+    public static string? WithoutTitle(string normalised)
+    {
+        foreach (var t in TitlesAfterAName)
+        {
+            var at = normalised.IndexOf(", " + t, StringComparison.Ordinal);
+            if (at <= 0) continue;
+            var end = at + t.Length + 2;
+            if (end == normalised.Length || normalised[end] == ',') return normalised[..at] + normalised[end..];
+        }
+        return null;
+    }
+
     /// <summary>The best score of the name against any of the labels.</summary>
     public static double Score(string name, IEnumerable<string> labels) => Best(name, labels).Score;
 
@@ -48,7 +64,10 @@ public static class NameMatcher
         var best = 0.0; string? bestLabel = null;
         foreach (var label in labels)
         {
-            var s = Score(key, StringKey.Normalise(label));
+            var normal = StringKey.Normalise(label);
+            var s = Score(key, normal);
+            // a title after the name is no part of it: "Davy, Humphry, Sir" is the name "Davy, Humphry"
+            if (s < 1 && WithoutTitle(normal) is { } untitled) s = Math.Max(s, Score(key, untitled));
             if (s > best) { best = s; bestLabel = label; }
             if (best >= 1) break;
         }

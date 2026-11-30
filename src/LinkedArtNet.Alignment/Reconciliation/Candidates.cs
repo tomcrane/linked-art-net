@@ -238,7 +238,19 @@ public sealed record StringReading(
             var (name, inParentheses) = Qualified.SplitParenthetical(text);
             if (inParentheses is not null) { text = name; qualifier = inParentheses; labelOverride = s.Raw.Trim(); }
         }
+        // a body written with its article ("The British Council", "The Montreal Museum of Fine Arts") is looked for without it, as the
+        // sources head it; the entity keeps the name as written. Two words or more after the article: "The Gallery" and "The Minories"
+        // stay whole (the first build of a project with no import, 2026-11-30: 578 publishers beginning "The" were minted, 254 of them
+        // beside a string of the same name without it, and 101 where the import had LoC's heading)
+        if (classes.Contains(EntityClass.Group) && !text.Contains(',') && text.StartsWith("The ", StringComparison.OrdinalIgnoreCase)
+            && text[4..].TrimStart() is { } bare && bare.Count(char.IsWhiteSpace) >= 1 && char.IsLetterOrDigit(bare[0]))
+        { text = bare; labelOverride ??= s.Raw.Trim(); }
         var keys = NameMatcher.Keys(text);
+        // a person's name is looked for under the titles a heading may carry after it too: LoC's "Davy, Humphry, Sir, 1778-1829" is
+        // indexed as "davy, humphry, sir" and was never met by "Davy, Humphry, 1778-1829" (the same build: 100 strings the import had
+        // on such a heading and the search found nothing for)
+        if (classes.Contains(EntityClass.Person) && keys.Count > 0 && keys[0].IndexOf(',') is > 0 and var c1 && keys[0].IndexOf(',', c1 + 1) < 0)
+            keys = [.. keys, .. NameMatcher.TitlesAfterAName.Select(t => keys[0] + ", " + t)];
         // a reading that may be a body looks for the firm named for the man too: "Mr Dowell" for "Dowell's Ltd" (finding 105, 2026-10-26)
         if (classes.Contains(EntityClass.Group) && NameMatcher.PossessiveKey(text) is { } possessive && !keys.Contains(possessive, StringComparer.Ordinal)) keys = [.. keys, possessive];
         return new StringReading(s, text, keys, classes, lifespan, nationalities, roles, agent, qualifier, rule.Qualified, parts, rule.Parts, rule.Home, rule.Collections, labelOverride);

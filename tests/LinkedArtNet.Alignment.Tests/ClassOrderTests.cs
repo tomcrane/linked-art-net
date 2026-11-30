@@ -39,4 +39,28 @@ public class ClassOrderTests(PostgresFixture pg)
         Assert.Equal(["Tate", "Ipswich Borough Council"], list.Parts);
         Assert.Null(reconciler.Read(new SourceString(0, "co", "publisher", "North West Pattern Book Project;", "north west pattern book project;", null, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, 1)).Parts);
     }
+
+    [PostgresFact]
+    public void A_body_is_looked_for_without_its_article_and_a_person_under_a_title_after_the_name()
+    {
+        var reconciler = new Reconciler(pg.Store, new IdentifierScheme("https://data.example.org/co"), [], ProjectManifest.PmcDefault.ToOptions());
+        StringReading Read(string context, string raw) => reconciler.Read(new SourceString(0, "co", context, raw, StringKey.Normalise(raw), null, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, 1));
+
+        var council = Read("publisher", "The British Council");
+        Assert.Equal("British Council", council.Text);
+        Assert.Contains("british council", council.Keys);
+        Assert.Equal("The British Council", council.LabelOverride); // the entity keeps the name as written
+        // one word after the article is the name itself
+        Assert.Equal("The Minories", Read("publisher", "The Minories").Text);
+        Assert.Equal("The Gallery", Read("publisher", "The Gallery").Text);
+
+        // LoC's "Davy, Humphry, Sir, 1778-1829" is indexed under "davy, humphry, sir"
+        Assert.Contains("davy, humphry, sir", Read("keywords", "Davy, Humphry, 1778-1829").Keys);
+        Assert.Contains("jackson, charles james, sir", Read("persauthorfull", "Jackson, Charles James (author)").Keys);
+        // and the title is no part of the name when the two are compared
+        Assert.Equal(1.0, NameMatcher.Score("Davy, Humphry", ["Davy, Humphry, Sir, 1778-1829", "Davy, Humphry, Sir"]));
+        Assert.Equal("davy, humphry, 1778-1829", NameMatcher.WithoutTitle("davy, humphry, sir, 1778-1829"));
+        Assert.Null(NameMatcher.WithoutTitle("sirett, john"));
+        Assert.Null(NameMatcher.WithoutTitle("smith, lordship"));
+    }
 }

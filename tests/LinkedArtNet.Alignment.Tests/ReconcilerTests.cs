@@ -1896,4 +1896,39 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         // where no source has a record with the years, the entity answers as before
         Assert.Equal(Outcome.MatchedStore, (await reconciler.EvaluateAsync(ds, await pg.Store.CollectAsync(ds, "keywords", $"Bone{tag}, Ann, 1900-1980"))).Outcome);
     }
+
+    [PostgresFact]
+    public async Task An_undated_author_does_not_take_the_projects_entity_silently_among_dated_namesakes_alive_at_its_records()
+    {
+        var ds = "nk-" + Guid.NewGuid().ToString("N")[..6];
+        var tag = new string(ds[3..].Select(ch => char.IsDigit(ch) ? (char)('g' + (ch - '0')) : ch).ToArray());
+        var now = DateTimeOffset.UtcNow;
+        var reconciler = new Reconciler(pg.Store, new IdentifierScheme("https://data.example.org/" + ds + "/"), [new LocalIndexSource(pg.Store, "loc")], ProjectManifest.PmcDefault.ToOptions());
+        string Loc(string id) => "http://id.loc.gov/authorities/names/" + id + tag;
+        Task Person(string id, string name, string born, string died) => pg.Store.PutAuthorityAsync(new AuthorityRecord(Loc(id), "loc", $"{name}, {born}-{died}", [$"{name}, {born}-{died}", name], "Person", GettyVocabLoader.LifespanFromYears(born, died), [], null, now, "test"));
+        // two people named Gay, both alive in 1997; one person named Bone
+        await Person("ng1", $"Gay{tag}, John", "1909", "1999");
+        await Person("ng2", $"Gay{tag}, John", "1925", "2010");
+        await Person("nb1", $"Bone{tag}, Ann", "1930", "2005");
+        // the project knows one of each from a dated subject heading
+        foreach (var heading in new[] { $"Gay{tag}, John, 1909-1999", $"Bone{tag}, Ann, 1930-2005" })
+            await reconciler.ReconcileOneAsync(ds, await pg.Store.CollectAsync(ds, "keywords", heading));
+        var gay = Assert.Single(await pg.Store.FindEntitiesByEquivalentAsync(Loc("ng1")));
+        async Task<Evaluation> Author(string raw, string year)
+        {
+            var s = await pg.Store.CollectAsync(ds, "persauthorfull", raw);
+            await pg.Store.PutExamplesAsync([new StringExample(s.Id, "r" + Guid.NewGuid().ToString("N")[..8], "library", "A book", year, "persauthorfull", "{}")]);
+            return await reconciler.EvaluateAsync(ds, s);
+        }
+        // which John Gay the run met first is no evidence
+        var among = await Author($"Gay{tag}, John (author)", "1997");
+        Assert.NotEqual(Outcome.MatchedStore, among.Outcome);
+        Assert.Contains(among.Groups.SelectMany(g => g.Members), m => m.Candidate.EntityId == gay.Id && m.Reason.Contains("no silent answer"));
+        // one person of the name: the entity answers as before
+        Assert.Equal(Outcome.MatchedStore, (await Author($"Bone{tag}, Ann (author)", "1997")).Outcome);
+        // where the entity's own person is the only one of age at the record, as before
+        Assert.Equal(Outcome.MatchedStore, (await Author($"Gay{tag}, John (editor)", "1935")).Outcome);
+        // where the only one alive at the record is the other, the entity is not the answer
+        Assert.NotEqual(Outcome.MatchedStore, (await Author($"Gay{tag}, John (compiler)", "2005")).Outcome);
+    }
 }

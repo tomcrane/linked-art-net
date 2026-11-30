@@ -607,6 +607,7 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         // 2. the store: entities already minted whose labels match
         var candidates = new List<Candidate>();
         var storeMatches = new Dictionary<string, Entity>(StringComparer.Ordinal);
+        ScoredCandidate? amongNamesakes = null; // the store's one answer to an undated maker's name, held until the indexes say how many people of the name lived at its records
         ScoredCandidate? undatedForDated = null; // the store's one answer to a string that states years, an entity that states none, held until the indexes are read
         ScoredCandidate? fromTheTop = null; // the store's one answer to a queued string, held until the indexes say it is at the top (finding 110)
         if (includeStore)
@@ -670,6 +671,13 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             // about 130 such strings). Nothing in an undated entity contradicts the years, so nothing stopped it. Where the indexes
             // have no such record the entity answers as before: the same person may be known here without dates
             if (chosen is not null && reading.HasLifespan && chosen.Candidate.Lifespan is null && (chosen.Candidate.Class ?? reading.Classes[0]) == EntityClass.Person) { undatedForDated = chosen; chosen = null; }
+            // an undated maker's name does not take the project's entity of the name silently where the sources have two or more dated
+            // people of the name who were alive at the string's records: which of them the run met first is no evidence (the builds of
+            // 2026-11-29 and 30: "Gay, John (author)" on the John Gay of 1909-1999 made minutes earlier from a subject heading, where a
+            // person had said the poet; counted on 4,157 such authors and the hand decisions among them: 708 have two or more dated
+            // namesakes that fit, and there the rule's answer was wrong 15 times in 36; among the other 3,449 once in 21)
+            if (chosen is not null && !reading.HasLifespan && (chosen.Candidate.Class ?? reading.Classes[0]) == EntityClass.Person
+                && _options.Contexts.TryGetValue(reading.String.Context, out var makerRule) && makerRule.NamesMakers) { amongNamesakes = chosen; chosen = null; }
             if (chosen is not null)
                 return new Evaluation(Outcome.MatchedStore, reading, [Group([chosen])], StoreMatch: storeMatches[chosen.Candidate.EntityId!], StoreChoice: chosen);
         }
@@ -688,6 +696,20 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         Time("score", sw);
         var live = groups.Where(g => !g.Vetoed).ToList();
         var top = live.FirstOrDefault();
+        if (amongNamesakes is not null)
+        {
+            var entityId = amongNamesakes.Candidate.EntityId!;
+            var fitting = live.Where(g => g.Members.Any(m => !m.Veto && !m.SetAside && m.Candidate.EntityId is null && m.AliveAtRecords && m.Candidate.Lifespan is not null)).ToList();
+            // one who fits, and it is another than the entity's own record: the entity is not the answer either
+            var held = storeMatches[entityId].Equivalents.Select(q => q.Uri).ToHashSet(StringComparer.Ordinal);
+            var another = fitting.Count == 1 && held.Count > 0 && !fitting[0].Members.Any(m => held.Contains(m.Candidate.Uri));
+            if (fitting.Count < 2 && !another)
+                return new Evaluation(Outcome.MatchedStore, reading, [Group([amongNamesakes])], StoreMatch: storeMatches[entityId], StoreChoice: amongNamesakes);
+            var why = another ? "the one dated person of the name alive at this string's records is another" : $"the sources have {fitting.Count} dated people of the name alive at this string's records";
+            groups = groups.Select(g => g with { Members = g.Members.Select(m => m.Candidate.EntityId == entityId ? m with { Reason = m.Reason + $"; the project's entity of the name, but {why}: no silent answer" } : m).ToList() }).ToList();
+            live = groups.Where(g => !g.Vetoed).ToList();
+            top = live.FirstOrDefault();
+        }
         if (undatedForDated is not null)
         {
             var entityId = undatedForDated.Candidate.EntityId!;

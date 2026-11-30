@@ -1497,6 +1497,16 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   PLACED IN THE ORDER: item 7's design topics, before the on-demand back end; not before `pmc-2026` is settled.
   THE RULE FOR NOW: anything new that is the PMC's own goes in the project's manifest or files, never in the
   reconciler or a page's text; and say when a thing built is PMC-shaped.
+- THE OWNER ON THE SAME, 2026-11-30: "It's tricky because we've yet to see another data source, so we can't see the
+  boundaries of the rules yet." AGREED, and so NOT to be settled by thought: the line between the toolkit's rules and
+  a project's cannot be drawn from one catalogue. What can be had before a second collection exists, cheapest first
+  (my proposals, none agreed): (a) the same export built with an EMPTY manifest: it shows what is the PMC's
+  knowledge, not where the reconciler's rules stop holding; (b) the sources already here that are not the library:
+  the archive was a second shape and did force changes, the photographic archive will be a third; (c) an openly
+  licensed set of MARC records from another art library, run through with nothing set, for the desk it leaves: the
+  only real test, and it needs the MARC reader first. Meanwhile each rule keeps the case it came from in its
+  comment (as now), so that when a second source contradicts one it can be moved to the manifest without archaeology.
+
 - `pmc-2026`'s COLLECT, as it ran (09:47, 2026-11-30): 74,669 strings made; records left out: 6,588 the photographic
   archive, 523 journals, 298 missing, 90 ordered, 4 unavailable, 1 in quarantine, 1 by the verification program;
   2,704 values no string is made of. The record counts are the ones counted beforehand (the archive 6,579 then: nine

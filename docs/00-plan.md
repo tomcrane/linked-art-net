@@ -1460,6 +1460,21 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   THE CHECK FOR THE DATED STRINGS LEFT TO THE DESK (22 in `pmc`, 117 in `pmc-2024`) IS NOT NEEDED for the project
   that goes forward: built with the dated-string rule in, such a string goes to the queue by itself.
 
+- `pmc-2026` NAMED AND STARTED, 2026-11-30 morning. The owner: "How about `pmc-2026` (if we are optimistic that this
+  is 'the one')? Leave the cleaned table, it reflects work done by Yale to help us."
+  A CREDIT PUT RIGHT: the cleaned-subjects table (`pmc_subjects_csv.sql`) is YALE'S work for the project, not a
+  by-product of the 2024 process as the entries of 2026-11-29 call it. To say so wherever the table is described
+  (the collector's comment, doc 10) and in whatever is published from it.
+  THE BUILD: `build-project --dataset pmc-2026 --base https://data.paul-mellon-centre.ac.uk/pmc-2026/` (the address
+  by the pattern he approved for the other two; he named the project, not the address: to confirm), no import, the
+  exports of 2024-03-11, the cleaned table, the manifest's exclusions (the photographic archive, journals, missing,
+  ordered; former owners and donors; "Printed for/by"), the dated-string rule and the name-match rules of 2026-11-29
+  in from the start. Started in the background (reports/build-pmc-2026.txt); two hours by the first build.
+  WHEN IT ENDS, in order: (1) the collect's own count of what was left out, against the count made beforehand; (2)
+  its strings beside `pmc`'s (the 7,625 extra should fall to about 2,400); (3) `replay-decisions` DRY then `--apply`;
+  (4) `match-published --from pmc`; (5) the three-way count again with `pmc-2026` in `pmc-fresh`'s place; (6) the
+  LUX corrections set's form. `pmc-fresh` stays as the measured baseline, worked on by no one.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

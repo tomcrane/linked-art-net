@@ -1533,7 +1533,9 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             // a heading split by its parenthetical (finding 13) still names the record whose label is the whole heading: LCSH's
             // "Grand tours (Education)" is exact for the string "Grand tours (Education)", not an 0.85 lookalike of "Grand tours"
             // (doc 10 section 7.6 finding 19)
-            if (reading.LabelOverride is { } whole && c.NameScore < 0.97 && c.Label is not null && NameMatcher.Score(whole, [c.Label]) >= 0.97)
+            // and so where the name parser split it and kept no whole label: "Maclaurin Art Gallery (Ayr, Scotland)" in a field of
+            // bodies is LoC's heading letter for letter (2026-11-30: 56 corporate authors so, each the only candidate on its card at 0.85)
+            if ((reading.LabelOverride ?? (reading.String.Raw.Trim() is var written && written != reading.Text ? written : null)) is { } whole && c.NameScore < 0.97 && c.Label is not null && NameMatcher.Score(whole, [c.Label]) >= 0.97)
             { c = c with { NameScore = 1.0 }; notes.Add("the whole heading"); }
             var score = c.NameScore;
             var reasons = new List<string> { $"name {c.NameScore:0.00}" };

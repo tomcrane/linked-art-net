@@ -1931,4 +1931,17 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         // where the only one alive at the record is the other, the entity is not the answer
         Assert.NotEqual(Outcome.MatchedStore, (await Author($"Gay{tag}, John (compiler)", "2005")).Outcome);
     }
+
+    [PostgresFact]
+    public async Task A_body_written_as_its_sources_whole_heading_is_that_record_exactly()
+    {
+        var ds = "wh-" + Guid.NewGuid().ToString("N")[..6];
+        var tag = new string(ds[3..].Select(ch => char.IsDigit(ch) ? (char)('g' + (ch - '0')) : ch).ToArray());
+        var heading = $"Maclaurin{tag} Art Gallery (Ayr, Scotland)";
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord("http://id.loc.gov/authorities/names/nwh" + tag, "loc", heading, [heading], "Group", null, [], null, DateTimeOffset.UtcNow, "test"));
+        var reconciler = new Reconciler(pg.Store, new IdentifierScheme("https://data.example.org/" + ds + "/"), [new LocalIndexSource(pg.Store, "loc")], ProjectManifest.PmcDefault.ToOptions());
+        var e = await reconciler.EvaluateAsync(ds, await pg.Store.CollectAsync(ds, "corpauthor", heading));
+        Assert.True(e.Outcome == Outcome.Accepted, $"{e.Outcome}: text '{e.Reading.Text}' qualifier '{e.Reading.Qualifier}' override '{e.Reading.LabelOverride}' | " + string.Join(" || ", e.Groups.SelectMany(g => g.Members).Select(m => $"{m.Score:0.00} {m.Reason}")));
+        Assert.Contains(e.Groups.SelectMany(g => g.Members), m => m.Reason.Contains("the whole heading"));
+    }
 }

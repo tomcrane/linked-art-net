@@ -1475,6 +1475,33 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   (4) `match-published --from pmc`; (5) the three-way count again with `pmc-2026` in `pmc-fresh`'s place; (6) the
   LUX corrections set's form. `pmc-fresh` stays as the measured baseline, worked on by no one.
 
+- THE VANILLA PROJECT, a thing to hold everything against, the owner, 2026-11-30: "One thing to bear in mind through all
+  this is what a vanilla project for someone else looks like - just a dump of MARC records initially with no other
+  special information or rules. That special information or rules would have to evolve through usage of the
+  workbench."
+  WHAT `pmc-2026` HAS THAT A VANILLA PROJECT WOULD NOT, and where each lives today (my list, 2026-11-30):
+  (1) a reader of ITS export: `HeritageExampleCollector` reads the Heritage XML and `Primaries` knows its fields and
+  its habits (a role in brackets after a name, square brackets, "(HIE)" in the notes); the archive has a collector of
+  its own. A MARC reader does not exist. (2) THE MANIFEST, `ProjectManifest.PmcDefault`, WRITTEN IN CODE: which
+  fields there are and what each may name, which name makers or agents, the home place, the trades, the not-names,
+  and since today the records left out. A new project is given this by `manifest --use-default`: the "default" IS
+  the PMC's. (3) Yale's cleaned-subjects table. (4) rules in the reconciler written from this catalogue's cases but
+  held to be general (the roles only the living play, owners and donors, "op." years): each is a guess about other
+  catalogues until one is tried. (5) the hand decisions and overrides.
+  WHAT IT ASKS, none of it built: an EMPTY default manifest and a PMC manifest that is a file of the project's; the
+  manifest readable and changeable ON A PAGE (today it is JSON through the Align tool: fields, not-names, trades and
+  leave-out rules have no screen), each rule born from a moment at the desk ("this is not a name: never for this
+  project", "leave this class of record out"), as "not a name" already is in part; a MARC reader whose field map is
+  the project's; and a first run of a project with nothing set, to see what the desk looks like. A TEST OF IT: a
+  project built from the same export with an empty manifest, the count of what the desk then has to teach it.
+  PLACED IN THE ORDER: item 7's design topics, before the on-demand back end; not before `pmc-2026` is settled.
+  THE RULE FOR NOW: anything new that is the PMC's own goes in the project's manifest or files, never in the
+  reconciler or a page's text; and say when a thing built is PMC-shaped.
+- `pmc-2026`'s COLLECT, as it ran (09:47, 2026-11-30): 74,669 strings made; records left out: 6,588 the photographic
+  archive, 523 journals, 298 missing, 90 ordered, 4 unavailable, 1 in quarantine, 1 by the verification program;
+  2,704 values no string is made of. The record counts are the ones counted beforehand (the archive 6,579 then: nine
+  more, not looked into).
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

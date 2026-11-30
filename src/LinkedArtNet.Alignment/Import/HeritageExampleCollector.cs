@@ -19,7 +19,8 @@ namespace LinkedArtNet.Alignment.Import;
 /// the record as an example, up to the limit per string. Liberal on purpose: a value tried in a context the store has no string for
 /// costs a dictionary lookup and nothing else. The export is read as UTF-8 with invalid bytes replaced, not refused: the March 2024
 /// library file carries one stray byte (0x9D, in a series field) in 71 MB, and the XML reader's own decoder threw on it.
-/// The 2024 process cleaned the keywords before the string map was made ("Hodgkin, Eliot, 1905-1987-Exhibitions" became "Hodgkin,
+/// CREDIT: the cleaned keywords are work done by Yale for the project (the owner, 2026-11-30), and the table that holds them is theirs.
+/// The keywords were cleaned before the 2024 string map was made ("Hodgkin, Eliot, 1905-1987-Exhibitions" became "Hodgkin,
 /// Eliot, 1905-1987--Exhibitions", the subdivisions marked by a double hyphen), so the store's keywords strings are the cleaned forms
 /// and the export's raw ones reach 41 per cent of them (the first collection, 2026-10-26); given the cleaned-subjects table (the
 /// owner's `pmc_subjects_csv`, a dump of insert statements: record id, raw keywords, cleaned keywords), the cleaned form is tried
@@ -120,7 +121,7 @@ public sealed class HeritageExampleCollector(IAlignmentStore store, IReadOnlyDic
     }
 
     /// <summary>
-    /// The raw-to-cleaned keywords of the 2024 process, read from a dump of insert statements into <c>pmc_subjects_csv</c> (record id,
+    /// The raw-to-cleaned keywords (Yale's work for the project, used by the 2024 process), read from a dump of insert statements into <c>pmc_subjects_csv</c> (record id,
     /// raw keywords, cleaned keywords, ...; SQL string literals with doubled quotes). The raw form keys the map; a raw form cleaned two
     /// ways keeps the first.
     /// </summary>

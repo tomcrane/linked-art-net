@@ -811,7 +811,7 @@ static void Usage() => Console.WriteLine(
       collect-records --file <export.xml> [--system library] [--collect name] [--per-string n] [--keywords <pmc_subjects_csv.sql>] [--dataset]
                                              the records behind the strings, for the desk: reads a Heritage library export and keeps up
                                              to three example records per string the store knows; a source collected again is replaced;
-                                             --keywords reads the 2024 process's cleaned keywords so the cleaned forms match too
+                                             --keywords reads the cleaned keywords (Yale's work for the project) so the cleaned forms match too
       reindex-labels [--source s]            recompute lookup keys after the key rules change; --source limits the records to one
                                              index (ulan, loc, aat, tgn); rows already current are not rewritten
       merge-duplicates [--dataset] [--class Place,Type] [--apply] [--reviewer r] [--out f]

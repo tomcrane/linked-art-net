@@ -1512,6 +1512,38 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   2,704 values no string is made of. The record counts are the ones counted beforehand (the archive 6,579 then: nine
   more, not looked into).
 
+- `pmc-2026` BUILT, REPLAYED, MATCHED AND COMPARED, 2026-11-30 (the build 09:47 to 12:40, the reconcile 2 h 47, of it
+  the second pass 44 minutes; outputs in reports/build-pmc-2026-20261130-094715/; run `run-20261130-094908-bp7xk4`).
+  THE RUN, 76,769 considered: matched in its store 14,446, accepted 33,253 (vote 14,508, single 4,157, exact-single
+  14,588), queued 9,380, minted 12,449, lists 724, compounds 16,084; the second pass settled 810 of 10,190;
+  find-cited 26 rows. Entities 69,571; strings 86,348.
+  ITS STRINGS BESIDE `pmc`'s: 2,069 that `pmc` has not (subject headings 820, authors 622, publishers 425, places
+  145, corporate authors 57), where `pmc-fresh` had 7,625: the exclusions took out what was counted. `pmc` has 116
+  it has not.
+  THE HAND DECISIONS, DRY (reports/replay-pmc-2026-20261130-124031.csv): agree 666, differ 49, undecided 704, local
+  5, by record 12, one string missing. The same measure as `pmc-fresh` (667, 45, 706): the rules of 2026-11-29 did
+  not move it. THE AUTHORS THAT DIFFER (20) ARE STILL THE NAMESAKES TAKEN BY NAME: "Gay, John (author)" onto
+  1909-1999, "Charlton, John" onto 1849-1917, "Buchanan, William" onto 1777-1864, "Gray, Robert", "Stanley,
+  Michael", "Turnbull, William", "Walker, Barbara". The mend of 2026-11-29 tests the life against the records, and
+  these lives fit or are an author's long dead: it caught the few it was counted on and not these. THE FAULT IS
+  WIDER THAN THAT MEND: an undated author is taken onto whichever dated person of the name the run met first, though
+  the sources hold several of the name. A RULE TO COUNT AND PUT TO THE OWNER: the store answers an undated personal
+  name silently only where the sources have no other person of that name (as finding 110 asks of a queued string).
+  APPLIED: 758 decisions, none refused; 113 overrides, 98 record decisions, 16 hyphenated names, 574 notes.
+  `redecide-dated`: ONE string on the list, for the desk (427 in `pmc-2024`, 167 in `pmc`): built with the rule in,
+  the fault does not arise.
+  PUBLISHED ADDRESSES (`match-published --from pmc`): 64,185 entities take one (30,632 by identifier, 33,553 by
+  strings); 1,164 pairs differ; 5,084 entities in use without (9,729 in `pmc-fresh`); 1,877 of `pmc`'s claimed by
+  none.
+  AGAINST `pmc`, strings in both (reports/c14.sql): the same thing 43,657; one side no identifier 17,258; both
+  undecided 12,723; ONLY `pmc-2026` UNDECIDED 7,615; only `pmc` undecided 396; DIFFERENT THINGS 1,638.
+  THE DESKS: `pmc` 84,131 strings, queued 2,487, minted 10,682; `pmc-2026` 86,323, queued 8,616, minted 12,417.
+  WHAT THIS LEAVES, in my order: (1) THE 7,615: strings `pmc` has decided and `pmc-2026` has not, nearly all of them
+  the import's. They are the cost of leaving the import out, some 6,100 more cards than `pmc`'s desk, and are to be
+  read BY KIND before anyone opens a card: what did the import have for them that the rules have not (a VIAF or LUX
+  identifier alone? a record the indexes hold and the rules would not choose?), and how many would a rule settle.
+  (2) the namesake rule above, counted. (3) the LUX corrections set's form. (4) the address confirmed.
+
 - THE PASS OVER OPUS'S ENTRIES, 2026-11-28 night (step 4 of the order, done while the stretch's LoC load ran, reading
   only). Every note of the "Held for Fable" block below, by what became of it. The status is from this block's own
   record of what was built; where the record does not say and I did not look at the page, the note is under TRY AGAIN

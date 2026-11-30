@@ -729,6 +729,60 @@ switch (args[0])
         return 0;
     }
 
+    // the standing decisions of one rule read again under the rules as they now are, and with --apply the ones that come out
+    // otherwise decided again (a string a rule changed after it was decided stands where it was until this is run: a reconcile
+    // does not reconsider a decision). Never a person's decision, an override or the import's.
+    case "redecide":
+    {
+        var method = Option("--method");
+        string[] rules = [DecisionMethod.ExactName, DecisionMethod.Minted, DecisionMethod.Vote, DecisionMethod.Single, DecisionMethod.ExactSingle, DecisionMethod.Cited];
+        if (method is null || !rules.Contains(method)) { Console.Error.WriteLine($"Give --method, one of: {string.Join(", ", rules)}."); return 2; }
+        await store.InitialiseAsync();
+        var apply = args.Contains("--apply");
+        var only = Option("--context");
+        var reconciler = new Reconciler(store, scheme, await SourcesAsync(store, dataset), (await ManifestAsync(store, dataset)).ToOptions());
+        var outDir = Option("--out") ?? "reports";
+        Directory.CreateDirectory(outDir);
+        var path = Path.Combine(outDir, $"redecide-{dataset}-{method}-{DateTime.Now:yyyyMMdd-HHmmss}.csv");
+        await using var csv = new StreamWriter(path, false, new System.Text.UTF8Encoding(true));
+        static string Q(string? v) => "\"" + (v ?? "").Replace("\"", "\"\"") + "\"";
+        await csv.WriteLineAsync("context,string,stood_on,rules_now,by,would_choose,became");
+        int read = 0, changed = 0;
+        var became = new Dictionary<string, int>(StringComparer.Ordinal);
+        long after = 0;
+        while (true)
+        {
+            var page = await store.DecidedStringsAsync(dataset, method, only, after, 500);
+            if (page.Count == 0) break;
+            foreach (var item in page)
+            {
+                after = item.String.Id;
+                read++;
+                var e = await reconciler.EvaluateAsync(dataset, item.String);
+                var old = await store.ResolveEntityAsync(item.Decision.EntityId!);
+                var same = method == DecisionMethod.Minted ? e.Outcome == Outcome.Minted
+                    : old is not null && (e.Outcome == Outcome.MatchedStore && e.StoreMatch?.Id == old.Id
+                        || e.Outcome is Outcome.Accepted or Outcome.Overridden && e.TargetUris.Any(u => u == old.Id || old.Equivalents.Any(q => q.Uri == u)));
+                if (same) continue;
+                changed++;
+                var best = (e.StoreChoice ?? (e.Accepted ?? e.Groups.FirstOrDefault(g => !g.Vetoed))?.Best)?.Candidate;
+                var now = "";
+                if (apply)
+                {
+                    await store.ReopenStringAsync(item.String.Id);
+                    now = (await reconciler.ReconcileOneAsync(dataset, item.String)).ToString();
+                    became[now] = became.GetValueOrDefault(now) + 1;
+                }
+                await csv.WriteLineAsync(string.Join(",", Q(item.String.Context), Q(item.String.Raw), Q(old?.Label), Q(e.Outcome.ToString()), Q(e.Outcome == Outcome.Accepted ? e.AcceptedMethod : ""), Q(best?.Label), Q(now)));
+                if (changed % 100 == 0) Console.Error.WriteLine($"  {read:N0} read, {changed:N0} come out otherwise");
+            }
+        }
+        await csv.FlushAsync();
+        Console.WriteLine($"dataset {dataset}, decisions by {method}{(only is null ? "" : " in " + only)}: {read:N0} read again, {changed:N0} come out otherwise under the rules as they are; "
+            + (apply ? "decided again: " + string.Join(", ", became.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Value:N0} {kv.Key}")) : "nothing changed (--apply decides them again)") + $". Listed in {path}");
+        return 0;
+    }
+
     case "undo-run":
     {
         var runId = Option("--run");

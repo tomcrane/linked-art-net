@@ -1609,6 +1609,14 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   whether 721 cards are worth it (in his hand sample that group was wrong 15 times in 36, a sample drawn from
   problem cases).
 
+- THE NAMESAKE RULE APPLIED TO `pmc-2026`, 2026-11-30 (the owner: "apply it"). A COMMAND FOR IT, general: `Align
+  redecide --dataset X --method <a rule's> [--context c] [--apply]` reads a rule's standing decisions again under the
+  rules as they now are and, with `--apply`, decides again the ones that come out otherwise; never a person's
+  decision, an override or the import's; a file of each string to reports/. (`redecide-dated` is the same idea for
+  one rule and could be folded into it.) RUN: of 4,889 authors standing by their name, 733 came out otherwise: 722
+  to the desk, 9 accepted by "cited", 1 by "single", 1 onto another entity of the project
+  (reports/redecide-pmc-2026-exact-name-20261130-134242.csv). THE DESK IS NOW 9,338 (8,616 before); minted 12,417.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

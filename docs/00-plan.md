@@ -1823,7 +1823,9 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   ("Exhibitions", "Edinburgh", "Ireland": 72 by the dry run) to merge; whether settling after an act feels right
   (to watch with him); a link from a card to "this entity is the same thing, wrongly typed" without leaving it;
   the Checks page's lists made behind it, as the card's now are.
-  THE RULES: cards of exactly two candidates with one label from two sources (245 counted, to count over the queue
+  THE RULES: a string that is nothing but a bracketed qualifier ("(Firm)") as no name, to count; an author with no
+  candidate given the desk's search by words; the word index for the other sources and made by a load;
+  cards of exactly two candidates with one label from two sources (245 counted, to count over the queue
   and read); places written "England-Ipswich" (78); the records of class IN PROCESS that `pmc` lacks (some 2,400
   strings, unexplained); `redecide-dated` folded into `redecide`, and tests of `redecide`.
   THE BUILD: `redecide --method exact-name` as a step after the reconcile (the order of the build); a built project
@@ -1839,6 +1841,26 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   clusters; the name-parser playground. AND AFTER ALIGNMENT, his to open: the Linked Art output.
   SMALL DEBTS: doc 10's credit to Yale for the cleaned keywords; the full loop over every test project (last run
   2026-11-29 night); pictures in doc 16 after today's changes to the card and the merge page.
+
+- THE FULL-TEXT TRIAL, DONE AND WIRED TO THE DESK, 2026-12-01 (9f3ec2d; alignment tests 229, workbench 3).
+  `Align index-words --source X` makes an index of the WORDS of a source's labels (`to_tsvector('simple', ...)` over
+  the labels joined, GIN, a source at a time); `search-words` tries it. MEASURED: ULAN, 405 thousand records, 51
+  seconds, 27 MB; LoC, 10.5 million, 597 seconds, 418 MB; a search 20 to 50 ms. FOUND: "barrington hill" finds LoC's
+  "Hill, B. J. W. (Barrington Julian Warren)"; "barry cunliffe" "Cunliffe, Barry W."; "humphry davy" the chemist
+  and one Humphry Davy Rolleston; "gooden fox" the three ULAN records of the firm; "norman reid" eight people, among
+  them "Norman, Reid L.": words in any order, so for a person to read and never a silent answer.
+  THE DESK'S SEARCH now asks by words too (LoC and ULAN), after the names found whole and those with a middle initial.
+  MY FAULT: LoC's index was built plainly, which holds off writes to the authority table for the ten minutes of it,
+  and the owner's card, fetching what its candidates' headings were made from, waited on it. Builds are now
+  CONCURRENT. NOT DONE: Wikidata, TGN, LCSH and AAT are not indexed by word; the rules do not use the index (an
+  author with no candidate could be given the desk's by it: the 400 of the middle initial and fuller forename);
+  the index is a trial and is not made by a load or by `init`.
+- THE OWNER'S AFTERNOON AT THE DESK read against the records, 34 decisions, all sound ("Smith, Graham" three times on
+  the art historian of Michigan and St Andrews; "Castle Museum and Art Gallery" bare on Nottingham's, its records
+  all of Nottingham; Marlborough Fine Art's seven spellings; "Manchester Art Gallery" with ULAN's "Manchester City
+  Art Gallery", one body under two names, as he did Hazlitt's). No identifier on two entities by it (still 5).
+  A RULE IDEA from "(Firm)" as a corporate author (a Sotheby's sale of 1993, the name lost and the qualifier left):
+  a string that is nothing but a bracketed qualifier is no name; to count. ADDED TO THE LIST OF IDEAS.
 
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:

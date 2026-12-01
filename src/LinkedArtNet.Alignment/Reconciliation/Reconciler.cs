@@ -35,6 +35,8 @@ public sealed record ReconcilerOptions
     public string? HomePlace { get; init; }
     /// <summary>The trades of the catalogue, as a record's biography names them ("auctioneer", "dealer"), from the project's manifest: a person of one of them bearing a name with an honorific whole is carried by finding 109; empty, persons never are.</summary>
     public IReadOnlyList<string> Trades { get; init; } = [];
+    /// <summary>The project's words that say a name is a body's (see <see cref="ProjectManifest.BodyWords"/>).</summary>
+    public IReadOnlyList<string> BodyWords { get; init; } = [];
     /// <summary>The cataloguer's forms for "the item does not say" ("s.n.", "S.l."), from the project's manifest: a string that is one of them is decided as not a name, with no entity.</summary>
     public IReadOnlyList<string> NotNames { get; init; } = [];
     /// <summary>
@@ -503,15 +505,60 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         var plain = await WithWholeConceptAsync(s, await WithHyphenatedHeadAsync(s, Read(s), ct), ct);
         var reading = await WithQualifierAncestorsAsync(plain, ct);
         Time("read", sw);
-        var first = await EvaluateReadingAsync(dataset, s, reading, includeStore, ct);
+        var first = await NoPersonForABodyAsync(dataset, s, reading, await EvaluateReadingAsync(dataset, s, reading, includeStore, ct), ct);
         if (first.Outcome is not (Outcome.Queued or Outcome.Minted)) return first;
         // finding 114 as a tie-breaker, not a reading: a sibling part's place qualifies the string only when the plain reading could not
         // settle it, since a country qualifier placed every English Hull and Nottingham equally and queued what the project's one entity
         // of the name had taken (the second run of the rule, m6dfm6, 2026-11-08)
         var sibling = await WithSiblingPlacementAsync(s, plain, ct);
         if (sibling.Qualifier is null) return first;
-        var second = await EvaluateReadingAsync(dataset, s, await WithQualifierAncestorsAsync(sibling, ct), includeStore, ct);
+        var placedReading = await WithQualifierAncestorsAsync(sibling, ct);
+        var second = await NoPersonForABodyAsync(dataset, s, placedReading, await EvaluateReadingAsync(dataset, s, placedReading, includeStore, ct), ct);
         return second.Outcome is Outcome.MatchedStore or Outcome.Accepted ? second : first;
+    }
+
+    /// <summary>
+    /// Whether a name read in a field of bodies is plainly a body's by its wording: a legal suffix ("Matthiesen Ltd"), an ampersand
+    /// ("Arnold &amp; Tripp", "Bennett &amp; Son"), "Messrs", or one of the project's body words after the first word ("The Henry Moore
+    /// Foundation", "Herbert Press"; not "Press, Herbert").
+    /// </summary>
+    public bool PlainlyABodyByWording(StringReading reading)
+    {
+        if (reading.Classes.Count == 0 || reading.Classes[0] != EntityClass.Group) return false;
+        var key = StringKey.Normalise(reading.Text);
+        if (key.Length == 0) return false;
+        if (NameForms.HasLegalSuffix(key) || key.Contains(" & ", StringComparison.Ordinal) || key.StartsWith("messrs", StringComparison.Ordinal)) return true;
+        var words = key.Split([' ', ',', '.', '(', ')'], StringSplitOptions.RemoveEmptyEntries);
+        return words.Skip(1).Any(w => _options.BodyWords.Contains(w, StringComparer.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// A string plainly a body's by its wording does not take, without a person's say, a record its source types as a person, nor an
+    /// entity of the project classed a person that no person has confirmed (the owner's desk, 2026-12-01: "Gooden &amp; Fox Ltd" on
+    /// ULAN's "Hazlitt, Gooden and Fox", typed a person, "Owner, fl. 1940s-present", and the entity made a person; "The Henry Moore
+    /// Foundation" and "The Fine Art Society Plc" the same; and "Herbert Press" the publisher on "Press, Herbert, 1933-", a person
+    /// indeed). The rule cannot tell the firm wrongly typed from the wrong thing, so both go to the desk, the candidates shown.
+    /// </summary>
+    private async Task<Evaluation> NoPersonForABodyAsync(string dataset, SourceString s, StringReading reading, Evaluation e, CancellationToken ct)
+    {
+        if (e.Outcome is not (Outcome.Accepted or Outcome.MatchedStore) || !PlainlyABodyByWording(reading)) return e;
+        const string why = "the string is a body's by its wording and this is a person: the desk's";
+        IReadOnlyList<CandidateGroup> Marked(IReadOnlyList<CandidateGroup> groups) => groups.Select(g => g with
+        {
+            Members = g.Members.Select(m => !m.Veto && m.Candidate.Class == EntityClass.Person && !m.Reason.Contains(why, StringComparison.Ordinal) ? m with { Reason = m.Reason + "; " + why } : m).ToList(),
+        }).ToList();
+        if (e.Outcome == Outcome.Accepted)
+        {
+            if (e.Accepted is not { } accepted) return e;
+            var live = accepted.Members.Where(m => !m.Veto && !m.SetAside).ToList();
+            if (live.Count == 0 || live.Any(m => m.Candidate.Class != EntityClass.Person)) return e;
+            return new Evaluation(Outcome.Queued, reading, Marked(e.Groups), Note: "a body by its wording; the record is of a person");
+        }
+        if (e.StoreMatch is not { Class: EntityClass.Person } entity || entity.Status == EntityStatus.Confirmed) return e;
+        // the card shows what the sources have beside the project's entity
+        var fromSources = await EvaluateReadingAsync(dataset, s, reading, includeStore: false, ct);
+        var groups = e.Groups.Concat(fromSources.Groups.Where(g => g.Members.All(m => m.Candidate.EntityId != entity.Id))).ToList();
+        return new Evaluation(Outcome.Queued, reading, Marked(groups), Note: "a body by its wording; the project's entity of the name is a person");
     }
 
     private static readonly System.Text.RegularExpressions.Regex AssertedViaf = new(@"\bVIAF(?:\s*ID)?\s*:?\s*(\d{4,22})\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);

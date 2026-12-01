@@ -87,6 +87,12 @@
 </div>
 @if (Model.Plan is { } waiting) { <p class="notice"><strong>Confirm first:</strong> @waiting.Ours.Count of the project's own entities are ticked and would become one. <a href="#confirm-together">What will happen, and the choice, is under the candidates</a>; nothing is done until you press Merge and accept there.</p> }
 @if (Model.Message is not null) { <p class="notice" data-flash>@Model.Message @if (Model.Decided is { } d) { <text>· </text><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(d.Id)"><strong>@d.Label</strong></a><text>, to add identifiers or notes before going on</text> }</p> }
+@if (Model.Settled.Count > 0)
+{
+    <p class="flash" data-flash>The rules then decided @(Model.Settled.Count == 1 ? "one more string" : Model.Settled.Count + " more strings") of this name, which had been waiting:
+        @for (var k = 0; k < Model.Settled.Count; k++) { var st = Model.Settled[k]; <text>@(k > 0 ? "; " : "")</text><a href="/p/@Model.Dataset/review?id=@st.Id" target="_blank" rel="noopener"><strong>@st.Raw</strong></a> <span class="muted">(@st.Field)</span> }.
+        Open one to see what it was put on; its card has Undo if that is wrong.</p>
+}
 
 <details class="help">
     <summary>What am I supposed to do here?</summary>
@@ -115,9 +121,13 @@ else
     <p class="small muted">@Model.Remaining in this list · string <a href="/p/@Model.Dataset/review?id=@item.String.Id" title="This card's own address, to keep or to send: it opens this string wherever it stands in the list">@item.String.Id</a> · seen @item.String.Occurrences time@(item.String.Occurrences == 1 ? "" : "s") as <strong>@Field(item.String.Context)</strong> · decided <em>@item.Decision.Method</em>@(item.Decision.Reviewer is null ? "" : $" by {item.Decision.Reviewer}") @item.Decision.DecidedAt.ToString("yyyy-MM-dd")
     <text>· </text><a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id, pictures = !Model.Pictures })" title="Thumbnails on the cards whose records have been pulled from the sources with a picture; off by default">@(Model.Pictures ? "hide pictures" : "show pictures")</a>
     @if (item.LookedAgain is null) { <text>· </text><a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id, look = true })" title="Show what today's rules would offer for this string, without deciding anything">Look again</a> }</p>
-    @if (item.LookedAgain is { } outcome)
+    @if (item.LookedAgain is { } outcome && (Model.Look || outcome != "queued"))
     {
-        <p class="flash">Looked at again under today's rules: it would be <strong>@(outcome switch { "matchedstore" => "matched to an entity the project already has", "accepted" => "accepted", "queued" => "queued for review", "minted" => "minted, nothing found", "overridden" => "decided by a standing override", _ => outcome })</strong>. The stored decision is unchanged; the actions below act on what you see. <a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id })">Back to the stored evidence</a></p>
+        <p class="flash">@(Model.Look ? "Looked at again under today's rules" : "As the rules read it now"): it would be <strong>@(outcome switch { "matchedstore" => "matched to an entity the project already has", "accepted" => "accepted", "queued" => "queued for review", "minted" => "minted, nothing found", "overridden" => "decided by a standing override", _ => outcome })</strong>. The stored decision is unchanged; the actions below act on what you see. <a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id, stored = true })">The card as it was queued</a></p>
+    }
+    @if (item.LookedAgain is "queued" && !Model.Look)
+    {
+        <p class="small muted" style="margin:.25rem 0">The candidates are as the rules read this string now. <a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id, stored = true })">The card as it was queued</a></p>
     }
     @if (item.LookedAgain is null && item.Decision.Method is not (DecisionMethod.Queued or "minted") && Model.Plan is null)
     {

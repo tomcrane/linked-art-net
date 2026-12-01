@@ -28,6 +28,12 @@ public sealed record ProjectManifest
     /// </summary>
     public List<string> Trades { get; init; } = [];
     /// <summary>
+    /// Words that say a name is a body's ("Gallery", "Foundation", "Press"), as this catalogue writes them: in a field of bodies a
+    /// string with one of them (not as its first word, where it is a surname) does not take a record its source types as a person
+    /// without a person's say. A legal suffix ("Ltd"), an ampersand and "Messrs" say so in any project; these are the project's own.
+    /// </summary>
+    public List<string> BodyWords { get; init; } = [];
+    /// <summary>
     /// What a cataloguer writes when the item does not say: "s.n." (sine nomine, no publisher named), "S.l." (sine loco, no place),
     /// RDA's "publisher not identified". A string that is one of these, whatever its case, spacing and brackets, is decided as not a
     /// name (<see cref="DecisionMethod.NotAName"/>) and no entity is made of it (the owner, 2026-11-22). The forms are a catalogue's
@@ -113,6 +119,7 @@ public sealed record ProjectManifest
         MintWhenNothingFound = MintWhenNothingFound,
         HomePlace = HomePlace,
         Trades = Trades,
+        BodyWords = BodyWords,
         NotNames = NotNames,
         Contexts = Contexts.ToDictionary(kv => kv.Key, kv => kv.Value.ToRule(), StringComparer.OrdinalIgnoreCase),
     };
@@ -150,6 +157,9 @@ public sealed record ProjectManifest
         ],
         RolesNotMade = ["former owner", "donor"],       // 153 and 48 strings, none in the working project
         PublisherStatements = ["Printed for", "Printed by"], // 792 strings, 21 in the working project
+        // the assistant's list, from this catalogue's corporate authors and publishers (2026-12-01)
+        BodyWords = ["gallery", "galleries", "museum", "museums", "society", "foundation", "trust", "press", "institute", "institution", "council", "university",
+            "association", "company", "club", "library", "centre", "center", "academy", "college", "school", "publications", "publishers", "books", "editions"],
         Trades = ["auction", "dealer", "bookseller", "book seller", "printseller", "print seller", "publisher", "stationer"], // the sale catalogues' own trades (finding 109)
         Contexts = new Dictionary<string, ContextRuleJson>(StringComparer.OrdinalIgnoreCase)
         {

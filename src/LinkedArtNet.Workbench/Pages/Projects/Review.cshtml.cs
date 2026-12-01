@@ -39,6 +39,14 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
     public bool Searched { get; private set; }
     /// <summary>Show the string's evidence as today's rules would give it, deciding nothing.</summary>
     [BindProperty(SupportsGet = true)] public bool Look { get; set; }
+    /// <summary>
+    /// Show a waiting card as it was when it was queued. Without it a waiting card is shown as the rules read the string NOW (the
+    /// owner, 2026-12-01: the card for a spelling of a firm he had just accepted and merged showed the candidates of the day before,
+    /// and "Look again" showed the one entity it now is: "It's almost always what you're going to want to see").
+    /// </summary>
+    [BindProperty(SupportsGet = true)] public bool Stored { get; set; }
+    /// <summary>The strings the rules settled after the last action, being of the name just decided: each to open and, if wrong, to undo.</summary>
+    public IReadOnlyList<(long Id, string Raw, string Field)> Settled { get; private set; } = [];
     /// <summary>Accepting the ticked together with two or more of the project's own entities among them comes here first: the plan is shown and the reviewer confirms (the owner, 2026-11-06, at "Chris Beetles Ltd").</summary>
     [BindProperty(SupportsGet = true)] public bool Confirm { get; set; }
     [BindProperty(SupportsGet = true)] public string[]? Targets { get; set; }
@@ -310,10 +318,18 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
         if (string.IsNullOrWhiteSpace(Context)) Context = null;
         Queue = await Project.Desk.QueueCountsAsync(Dataset, Method);
         Item = Id is { } id ? (Look ? await Project.Desk.LookAgainAsync(Dataset, id) : await Project.Desk.GetAsync(id)) : await Project.Desk.NextAsync(Dataset, Method, Context, After);
+        if (TempData["FlashSettled"] is string settledText)
+            Settled = settledText.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.Split('\t')).Where(p => p.Length == 3 && long.TryParse(p[0], out _))
+                .Select(p => (long.Parse(p[0]), p[1], p[2])).ToList();
         // past the last of the list while strings still wait in it (the last ones skipped, or the place lost by a jump to another
         // field): the list begins again, and says so; "Nothing waiting" beside a count of 1,270 was false (the desk run of 2026-11-25)
         if (Item is null && Id is null && After > 0 && (Item = await Project.Desk.NextAsync(Dataset, Method, Context, 0)) is not null)
             Message = (Message is null ? "" : Message + " ") + "That was the end of this list; it begins again here with what is still waiting.";
+        if (Item is { Decision.Method: DecisionMethod.Queued, LookedAgain: null } waitingCard && !Stored)
+        {
+            try { Item = await Project.Desk.LookAgainAsync(Dataset, waitingCard.String.Id); }
+            catch (Exception e) when (e is not OperationCanceledException) { /* the card as it was queued is shown */ }
+        }
         if (Item is not null && Item.String.Dataset != Dataset) Item = null;
         await FetchSourcesAsync();
         await FindNamedRecordsAsync();
@@ -701,6 +717,24 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
         }
         if (with > 0) done = (done.Message + $" {with} more string{(with == 1 ? "" : "s")} decided with it.", done.Entity);
         if (correcting) return Flash(done.Message + " This card shows it as it now stands.", new { dataset = Dataset, method = Method, context = Context, id }, done.Entity);
+        // what the act has settled besides: the strings still waiting under this name, and the spellings that were among the card's
+        // candidates, are looked at again as a run's second pass looks at them, and those the rules now decide are decided, each
+        // named in the banner so that it can be opened and undone (the owner, 2026-12-01: a subject heading of the firm he had just
+        // accepted and merged still waited, though the rules would by then have matched it; "as long as it reports what it just did
+        // clearly, the user can see and decide whether to undo the automatic actions")
+        var settledNow = new List<string>();
+        foreach (var waiting in (await Project.Desk.SiblingsAsync(Dataset, id, done.Entity)).Concat(cardmates).DistinctBy(x => x.String.Id).Take(25))
+        {
+            try
+            {
+                if (await Project.Desk.GetAsync(waiting.String.Id) is not { Decision.Method: DecisionMethod.Queued }) continue;
+                var again = await Project.Reconciler.ReconsiderQueuedAsync(Dataset, waiting.String, ct: HttpContext.RequestAborted);
+                if (again.Outcome is Outcome.MatchedStore or Outcome.Accepted)
+                    settledNow.Add($"{waiting.String.Id}\t{waiting.String.Raw.Replace('\t', ' ').Replace('\n', ' ')}\t{Project.Manifest.FieldName(waiting.String.Context)}");
+            }
+            catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { }
+        }
+        if (settledNow.Count > 0) TempData["FlashSettled"] = string.Join('\n', settledNow);
         var siblings = await Project.Desk.SiblingsAsync(Dataset, id, done.Entity);
         if (siblings.Count == 0)
         {

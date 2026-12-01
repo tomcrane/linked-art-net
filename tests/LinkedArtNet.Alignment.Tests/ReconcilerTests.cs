@@ -1977,4 +1977,36 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         Assert.NotEqual(DecisionMethod.Queued, settled!.Method);
         Assert.Equal(entity.Id, (await pg.Store.ResolveEntityAsync(settled.EntityId!))!.Id);
     }
+
+    [PostgresFact]
+    public async Task A_string_plainly_a_bodys_does_not_take_a_person_typed_record_silently()
+    {
+        var ds = "pb-" + Guid.NewGuid().ToString("N")[..6];
+        var tag = new string(ds[3..].Select(ch => char.IsDigit(ch) ? (char)('g' + (ch - '0')) : ch).ToArray());
+        var now = DateTimeOffset.UtcNow;
+        var reconciler = new Reconciler(pg.Store, new IdentifierScheme("https://data.example.org/" + ds + "/"), [new LocalIndexSource(pg.Store, "ulan")], ProjectManifest.PmcDefault.ToOptions());
+        string Ulan(string id) => "http://vocab.getty.edu/ulan/97" + id + tag;
+        Task Put(string id, string label, string type) => pg.Store.PutAuthorityAsync(new AuthorityRecord(Ulan(id), "ulan", label, [label], type, null, [], null, now, "test"));
+        await Put("1", $"Gooden{tag} & Fox Ltd", "Person");          // a firm its source types as a person
+        await Put("2", $"Moore{tag} Foundation", "Person");
+        await Put("3", $"Matthiesen{tag} Ltd", "Group");             // a firm typed a firm
+        await Put("4", $"Gibbs{tag}, Christopher", "Person");        // a man trading under his own name
+        async Task<Evaluation> Read(string context, string raw) => await reconciler.EvaluateAsync(ds, await pg.Store.CollectAsync(ds, context, raw));
+
+        var firm = await Read("corpauthor", $"Gooden{tag} & Fox Ltd");
+        Assert.Equal(Outcome.Queued, firm.Outcome);
+        Assert.Contains(firm.Groups.SelectMany(g => g.Members), m => m.Candidate.Uri == Ulan("1") && m.Reason.Contains("a body's by its wording"));
+        Assert.Equal(Outcome.Queued, (await Read("publisher", $"The Moore{tag} Foundation")).Outcome);
+        // a body typed a body, and a name with nothing of a body in it, are taken as before
+        Assert.Equal(Outcome.Accepted, (await Read("corpauthor", $"Matthiesen{tag} Ltd")).Outcome);
+        Assert.DoesNotContain((await Read("corpauthor", $"Christopher Gibbs{tag}")).Groups.SelectMany(g => g.Members), m => m.Reason.Contains("a body's by its wording"));
+        // and the project's own person-classed entity of the name does not answer for it either, until a person has confirmed it
+        var twin = await pg.Store.CollectAsync(ds, "publisher", $"Gooden{tag} & Fox Ltd");
+        var scheme = new IdentifierScheme("https://data.example.org/" + ds + "/");
+        var first = await pg.Store.CollectAsync(ds, "corpauthor", $"Gooden{tag} & Fox Ltd");
+        await reconciler.ReconcileOneAsync(ds, first);
+        var entity = await new ReviewService(pg.Store, scheme, reconciler).AcceptAsync(ds, first.Id, Ulan("1"), "tester");
+        Assert.Equal(EntityStatus.Confirmed, (await pg.Store.GetEntityAsync(entity.Id))!.Status);
+        Assert.Equal(Outcome.MatchedStore, (await reconciler.EvaluateAsync(ds, twin)).Outcome);
+    }
 }

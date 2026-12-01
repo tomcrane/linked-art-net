@@ -94,12 +94,22 @@
             <p><strong>The helper's answer</strong> <span class="muted">(@advice.Model, @advice.At.ToLocalTime().ToString("d MMM HH:mm")@(advice.Checked is { } was ? $", checking {was.Model}'s answer" : ""); from general knowledge, not checked against any source)</span>: @advice.Summary</p>
             @if (advice.Checked is { } first)
             {
-                if (advice.Changes.Count == 0) { <p><strong>It agrees with @first.Model throughout.</strong></p> }
+                var moved = advice.SortedOtherwise();
+                var chain = advice.Before();
+                var settled = chain.Count(a => a.Sorting() == advice.Sorting());
+                if (moved.Count == 0)
+                {
+                    <p><strong>It sorts every name as @first.Model did</strong>@(settled > 1 ? $": the last {settled + 1} answers all sort the names alike, so another check is unlikely to move one" : "").@(advice.Changes.Count > 0 ? " What it says below differs only in facts given in the reasons, or in what to check; no name moves." : " It agrees throughout.")</p>
+                }
                 else
                 {
-                    <p><strong>Where it differs from @first.Model:</strong></p>
+                    <p><strong>It sorts @moved.Count name@(moved.Count == 1 ? "" : "s") otherwise than @first.Model did:</strong> @string.Join("; ", moved.Select(m => f.Names.FirstOrDefault(n => n.Folded == m)?.Raw ?? m)).</p>
+                }
+                if (advice.Changes.Count > 0)
+                {
                     <ul>@foreach (var change in advice.Changes) { <li>@change</li> }</ul>
                 }
+                if (chain.Count > 1) { <p class="muted">@(chain.Count + 1) answers so far: @string.Join(", then ", chain.Append(advice).Select(a => a.Model)).</p> }
             }
             @if (advice.ByPlace.Length > 0) { <p><strong>By place:</strong> @advice.ByPlace</p> }
             @if (advice.Records.Count > 0)

@@ -18,6 +18,24 @@ public sealed record FamilyAdvice(string Key, IReadOnlyList<AdvisedThing> Things
 {
     /// <summary>What the helper said of SOME records of a name, by where they were published ("the 2 Prague records most probably mean the National Gallery in Prague"): to be met at the desk on that name's card.</summary>
     public IReadOnlyList<AdvisedRecords> Records { get; init; } = [];
+    /// <summary>
+    /// How this answer sorts the names, to compare with another answer whatever either says in prose: each thing by its names,
+    /// the names apart, the names not of the family.
+    /// </summary>
+    public string Sorting() => string.Join(" | ", Things.Select(t => string.Join(";", t.Names.Order(StringComparer.Ordinal))).Order(StringComparer.Ordinal))
+        + " || " + string.Join(";", NotOfFamily.Select(x => x.Name).Order(StringComparer.Ordinal));
+    /// <summary>The answers before this one, the first asked first: each checked by the next.</summary>
+    public IReadOnlyList<FamilyAdvice> Before() { var list = new List<FamilyAdvice>(); for (var a = Checked; a is not null; a = a.Checked) list.Insert(0, a); return list; }
+    /// <summary>The names this answer sorts otherwise than the answer it checked (into another thing, apart, or out of the family); empty when it checked none.</summary>
+    public IReadOnlyList<string> SortedOtherwise()
+    {
+        if (Checked is null) return [];
+        string Where(FamilyAdvice a, string name) => a.Things.FirstOrDefault(t => t.Names.Contains(name)) is { } t ? "with " + string.Join(";", t.Names.Where(n => n != name).Order(StringComparer.Ordinal))
+            : a.NotOfFamily.Any(x => x.Name == name) ? "not of the family" : "apart";
+        var names = Things.SelectMany(t => t.Names).Concat(Apart.Select(x => x.Name)).Concat(NotOfFamily.Select(x => x.Name))
+            .Concat(Checked.Things.SelectMany(t => t.Names)).Concat(Checked.Apart.Select(x => x.Name)).Concat(Checked.NotOfFamily.Select(x => x.Name)).Distinct(StringComparer.Ordinal);
+        return names.Where(n => Where(this, n) != Where(Checked, n)).Order(StringComparer.Ordinal).ToList();
+    }
     /// <summary>What the call took: the tokens sent and returned (the model's thinking is among those returned) and the seconds it ran.</summary>
     public long InputTokens { get; init; }
     public long OutputTokens { get; init; }
@@ -183,7 +201,7 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
             // the other model's answer, by the same numbers, to be checked and not deferred to
             var number = names.Select((n, k) => (n.Folded, k)).ToDictionary(x => x.Folded, x => x.k + 1, StringComparer.Ordinal);
             string Numbers(IEnumerable<string> folded) => string.Join(", ", folded.Where(number.ContainsKey).Select(f => number[f]));
-            sb.AppendLine().AppendLine("ANOTHER MODEL HAS ALREADY ANSWERED, as below. Check its answer; do not defer to it. First work out your own answer from the names above, then compare. Keep what it got right. Where you differ, give your own answer and say in \"changes\" what you changed and why, one point each; if it was right throughout, \"changes\" is empty. Look especially for different bodies it put together, names it wrongly set aside, and facts it stated that you believe are wrong. Your answer replaces it.").AppendLine();
+            sb.AppendLine().AppendLine("ANOTHER MODEL HAS ALREADY ANSWERED, as below. Check its answer; do not defer to it. First work out your own answer from the names above, then compare. Keep what it got right. Where you differ, give your own answer and say in \"changes\" what you changed and why, one point each; if it was right throughout, \"changes\" is empty. Begin each point with \"SORTING: \" when it moves a name (into a thing, apart, or out of the family) and with \"FACT: \" when it only corrects or doubts something said in a reason and moves no name. Do not list a difference of wording, or a date you merely remember differently and cannot settle: say once that it needs checking. Look especially for different bodies it put together, names it wrongly set aside, and facts it stated that you believe are wrong. Your answer replaces it.").AppendLine();
             sb.AppendLine("Its summary: " + check.Summary);
             foreach (var t in check.Things) sb.AppendLine($"It put together as \"{t.Label}\": names {Numbers(t.Names)}. Its reason: {t.Reason}");
             foreach (var a in check.Apart) sb.AppendLine($"It kept apart name {Numbers([a.Name])}: {a.Reason}");

@@ -131,9 +131,11 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
             Suggested = Families.SuggestThings(One).Take(Letters.Length).SelectMany((names, k) => names.Select(n => (n.Folded, Letter: Letters[k].ToString()))).ToDictionary(x => x.Folded, x => x.Letter, StringComparer.Ordinal);
         PlaceField = FamilyFields.PlaceField(Project.Manifest);
         if (One is null || PlaceField is null) return;
-        var owner = One.Names.SelectMany(n => n.StringIds.Select(id => (id, n.Folded))).ToDictionary(x => x.id, x => x.Folded);
-        var rows = await Services.Store.FieldOfRecordsAsync(owner.Keys.ToList(), PlaceField, ct);
-        Places = rows.GroupBy(r => owner[r.StringId], StringComparer.Ordinal).ToDictionary(g => g.Key,
+        // one string may hold two names of the family (a list: "Tate Gallery; Tate Publishing"), and one name may be met twice in a
+        // string: its records count for each name it holds, once (the Tate family's page failed on a string counted twice, 2026-12-01)
+        var owners = One.Names.SelectMany(n => n.StringIds.Distinct().Select(id => (id, n.Folded))).ToLookup(x => x.id, x => x.Folded);
+        var rows = await Services.Store.FieldOfRecordsAsync(owners.Select(g => g.Key).ToList(), PlaceField, ct);
+        Places = rows.SelectMany(r => owners[r.StringId].Distinct(StringComparer.Ordinal).Select(name => (Name: name, r.Value, r.Records))).GroupBy(r => r.Name, StringComparer.Ordinal).ToDictionary(g => g.Key,
             g => (IReadOnlyList<(string, int)>)g.GroupBy(r => r.Value, StringComparer.Ordinal).Select(v => (v.Key, v.Sum(x => x.Records))).OrderByDescending(v => v.Item2).ThenBy(v => v.Key, StringComparer.Ordinal).ToList(), StringComparer.Ordinal);
     }
 }

@@ -1133,6 +1133,39 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return list;
     }
 
+    public async Task<(TimeSpan Took, string Size)> EnsureWordIndexAsync(string source, CancellationToken ct = default)
+    {
+        var name = $"authority_records_words_{source}";
+        var started = Stopwatch.GetTimestamp();
+        await using var conn = await _db.OpenConnectionAsync(ct);
+        // array_to_string is not immutable (a type's output may depend on settings), and an index wants an immutable expression: the
+        // usual wrapper, sound here since the array is of text
+        await using (var fn = new NpgsqlCommand("create or replace function labels_text(text[]) returns text language sql immutable parallel safe as $$ select array_to_string($1, ' ; ') $$", conn))
+            await fn.ExecuteNonQueryAsync(ct);
+        // CONCURRENTLY: a plain build holds off every write to the table while it runs, and the desk writes there when a card fetches
+        // what its candidates' headings were made from (the first build of LoC's, ten minutes, 2026-12-01: the owner's card waited on it)
+        await using (var cmd = new NpgsqlCommand($"create index concurrently if not exists {name} on authority_records using gin (to_tsvector('simple', labels_text(labels))) where source = {Literal(source)}", conn) { CommandTimeout = 0 })
+            await cmd.ExecuteNonQueryAsync(ct);
+        await using var size = new NpgsqlCommand($"select pg_size_pretty(pg_relation_size('{name}'))", conn);
+        return (Stopwatch.GetElapsedTime(started), (string)(await size.ExecuteScalarAsync(ct))!);
+    }
+
+    public async Task<IReadOnlyList<AuthorityRecord>> FindAuthoritiesByWordsAsync(IReadOnlyCollection<string> words, string source, string? type = null, int limit = 50, bool lastIsPrefix = false, CancellationToken ct = default)
+    {
+        // letters and digits only: a word is a term of the query, never a part of its syntax
+        var terms = words.Select(w => new string(w.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant()).Where(w => w.Length > 0).ToList();
+        if (terms.Count == 0) return [];
+        await using (var has = _db.CreateCommand("select 1 from pg_indexes where indexname = @name"))
+        {
+            Add(has, "name", $"authority_records_words_{source}");
+            if (await has.ExecuteScalarAsync(ct) is null) return [];
+        }
+        var query = string.Join(" & ", terms.Select((t, i) => lastIsPrefix && i == terms.Count - 1 ? t + ":*" : t));
+        var sql = $"with h as materialized (select * from authority_records x where to_tsvector('simple', labels_text(x.labels)) @@ to_tsquery('simple', @query) and x.source = {Literal(source)}"
+            + (type is null ? "" : " and x.type = @type") + $" limit 2000) select {AuthorityColumns} from h a order by length(a.label), a.label limit @limit";
+        return await QueryAuthoritiesAsync(sql, cmd => { Add(cmd, "query", query); if (type is not null) Add(cmd, "type", type); Add(cmd, "limit", limit); }, ct);
+    }
+
     /// <summary>Makes sure each source has its partial label index and an authority_sources row with a fresh count.</summary>
     private async Task EnsureSourceIndexesAsync(NpgsqlConnection conn, IEnumerable<string> sources, CancellationToken ct)
     {

@@ -453,6 +453,10 @@ public class ReviewServiceTests(PostgresFixture pg)
         // and a name written with an initial finds the heading without it
         Assert.Contains(await desk.SearchIndexesAsync($"Cunliffe{tag}, Barry W.", "loc"), r => r.Uri == Loc("3"));
 
+        // by its words, once the source's labels are indexed by word: a forename and the surname, in the order a person says them
+        await Put("4", $"Hill{tag}, B. J. W. (Barrington Julian Warren)");
+        await pg.Store.EnsureWordIndexAsync("loc");
+        Assert.Contains(await desk.SearchIndexesAsync($"Barrington Hill{tag}", "loc"), r => r.Uri == Loc("4"));
         Assert.Contains("reid, norman h", NameMatcher.InitialVariants("Reid, Norman"));
         Assert.Contains("reid, norman h", NameMatcher.InitialVariants("Norman Reid"));
         Assert.Equal(["cunliffe, barry", "barry cunliffe"], NameMatcher.InitialVariants("Cunliffe, Barry W."));

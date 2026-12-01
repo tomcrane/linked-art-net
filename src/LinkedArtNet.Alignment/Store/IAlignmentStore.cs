@@ -278,6 +278,17 @@ public interface IAlignmentStore
     Task<Entity?> ResolveAsync(string dataset, string context, string raw, CancellationToken ct = default);
 
     /// <summary>Strings of the dataset with a valid decision to an entity, by string id after <paramref name="afterStringId"/>, optionally of one method and context; <paramref name="sample"/> returns a random page instead.</summary>
+    /// <summary>
+    /// A TRIAL (2026-12-01): an index of the WORDS of a source's labels (Postgres full-text search, the "simple" configuration: words
+    /// as written, lower case, no stemming), beside the index of whole names. Made for one source at a time; returns how long it took
+    /// and its size. The whole-name index answers "is there a record named exactly so"; this answers "which records' names have
+    /// these words", so a forename without the surname, a fuller forename, a middle initial.
+    /// </summary>
+    Task<(TimeSpan Took, string Size)> EnsureWordIndexAsync(string source, CancellationToken ct = default);
+
+    /// <summary>The records of a source one of whose labels has every one of these words; empty where the source has no word index. The last word may be a beginning ("barr" for Barrington) when <paramref name="lastIsPrefix"/>.</summary>
+    Task<IReadOnlyList<AuthorityRecord>> FindAuthoritiesByWordsAsync(IReadOnlyCollection<string> words, string source, string? type = null, int limit = 50, bool lastIsPrefix = false, CancellationToken ct = default);
+
     /// <summary>Who has decided this project's strings by hand (a card accepted, a string said not to be a name, a string decided by record), counting the decisions that stand.</summary>
     Task<IReadOnlyList<HandReviewer>> HandReviewersAsync(string dataset, CancellationToken ct = default);
 

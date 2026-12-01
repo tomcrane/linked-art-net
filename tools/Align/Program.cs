@@ -625,6 +625,28 @@ switch (args[0])
         return 0;
     }
 
+    // a trial (2026-12-01): the words of a source's labels indexed, and a search by words to try it
+    case "index-words":
+    {
+        var src = Option("--source") ?? throw new ArgumentException("--source <ulan|loc|...> is required");
+        await store.InitialiseAsync();
+        var (took, size) = await store.EnsureWordIndexAsync(src);
+        Console.WriteLine($"source {src}: the words of its labels are indexed; {took.TotalSeconds:N0} s, {size}");
+        return 0;
+    }
+
+    case "search-words":
+    {
+        var src = Option("--source") ?? throw new ArgumentException("--source is required");
+        var q = Option("--q") ?? throw new ArgumentException("--q \"words\" is required");
+        await store.InitialiseAsync();
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        var found = await store.FindAuthoritiesByWordsAsync(q.Split(' ', StringSplitOptions.RemoveEmptyEntries), src, Option("--type"), 25, args.Contains("--prefix"));
+        Console.WriteLine($"\"{q}\" in {src}: {found.Count} found in {sw.ElapsedMilliseconds} ms");
+        foreach (var r in found) Console.WriteLine($"  {r.Label}  [{r.Type}]  {r.Uri}");
+        return 0;
+    }
+
     case "manifest":
     {
         if (args.Contains("--use-default"))

@@ -611,11 +611,29 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
                 var withInitial = (await store.FindAuthoritiesByLabelsAsync(initials, source, nameof(EntityClass.Person), limit, ct)).Where(r => found.All(f => f.Uri != r.Uri)).ToList();
                 if (withInitial.Count > 0) found = [.. found, .. withInitial.Take(Math.Max(0, limit + 10 - found.Count))];
             }
+            // and by its words, wherever a source's labels have been indexed by word: a forename without the surname the catalogue
+            // files it under, a fuller forename, a name the heading inverts ("Barrington Hill" for LoC's "Hill, B. J. W. (Barrington
+            // Julian Warren)", whom the owner knew on 2026-12-01 from LoC's page of the work and could not give to the desk). After the
+            // names found whole, and for a person to read: words in any order find other people too ("Norman, Reid L." for "Norman Reid")
+            if (telling.Length == 0 && words.Length >= 2)
+            {
+                var terms = words.Select(w => w.Trim(',', '.', '(', ')', '[', ']', ';', ':')).Where(w => w.Length > 1).ToList();
+                if (terms.Count >= 2)
+                    foreach (var src in source is null ? WordIndexed : [source])
+                    {
+                        if (found.Count >= limit + 15) break;
+                        var byWords = (await store.FindAuthoritiesByWordsAsync(terms, src, type, 15, ct: ct)).Where(r => found.All(f => f.Uri != r.Uri)).ToList();
+                        if (byWords.Count > 0) found = [.. found, .. byWords.Take(limit + 15 - found.Count)];
+                    }
+            }
             if (telling.Length > 0) found = found.Where(r => telling.All(w => ((ChainOf(r) ?? "") + " " + (Authorities.RecordSummary.Says(r) ?? "") + " " + r.Label + " " + string.Join(' ', r.Labels)).Contains(w.Trim(',', '(', ')'), StringComparison.OrdinalIgnoreCase))).Take(limit).ToList();
             if (found.Count > 0) return found;
         }
         return [];
     }
+
+    /// <summary>The sources asked by word when a search names none; one whose labels are not indexed by word answers nothing.</summary>
+    private static readonly string[] WordIndexed = ["loc", "ulan"];
 
     /// <summary>The words a publisher's short name is often written without: "Arno" for Arno Press, "Weiss" for the Weiss Gallery.</summary>
     // "& Co" was among them and is not: "Murray" was offered F.J. Murray Co., C.W. Murray and Co. and B.C. Murray & Co. (seen at the card, 2026-11-19)

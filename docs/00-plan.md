@@ -1830,6 +1830,8 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   cards of exactly two candidates with one label from two sources (245 counted, to count over the queue
   and read); places written "England-Ipswich" (78); the records of class IN PROCESS that `pmc` lacks (some 2,400
   strings, unexplained); `redecide-dated` folded into `redecide`, and tests of `redecide`.
+  A PROJECT'S SPECIAL CASES: the auction houses, several entities and branches (his ruling): a HOUSE RULE in the
+  manifest, one string decided to several entities by its records' places; made at the desk.
   THE BUILD: `redecide --method exact-name` as a step after the reconcile (the order of the build); a built project
   given members; a command to remove a project; the exclusions and body words on a page.
   THE VANILLA PROJECT: an empty default manifest and the PMC's as the project's own file; the manifest read and
@@ -1934,6 +1936,30 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   a test that no page has two handlers of one name; workbench tests 4).
   FROM THE OWNER, for after: "I have done a few of the Christies but there are some equally valid approaches to that
   string": Christie's as a thing to give the agent too, to set its way beside his.
+
+- THE AUCTION HOUSES AS A PROJECT'S SPECIAL CASE, the owner, 2026-12-01: "For PMC, Christie's would probably warrant a
+  special case"; and, asked one entity or several: "for this (and for Phillips etc) it would be several entities,
+  several branches, as the distinctions are probably more important here."
+  COUNTED on `pmc-2026` (corporate author and publisher): "Christie, Manson & Woods" in some 5,770 records, nearly all
+  London; the plain "Christie's" in some 2,400: London 1,650, South Kensington 280, New York 175, no place 160,
+  King Street 47, Edinburgh 12, Paris 11, Glasgow 10; and some fifty other strings of the name in 5,449 records (the
+  first count, which left out the strings beginning "Christie,"). Sotheby 62 strings in 4,706 records, 36
+  undecided; Foster 16 in 2,069; Phillips 29 in 1,532; Bonhams 6 in 799; Agnew 37 in 595; Colnaghi 25 in 212.
+  AS IT STANDS: the plain "Christie's" as a corporate author is on "Christie's International PLC" (LoC no97020660,
+  the parent company) by overrides from the working project; as a publisher on "Christie's (general entity)", which
+  a hand decision made of TWO LoC records together, "Christie, Manson & Woods" (n50076801, London) and "Christie,
+  Manson & Woods International Inc." (n78030892, New York), with ULAN's general record. Under his ruling those two
+  are two entities, and the parent company is neither. LoC has a heading a branch (Amsterdam, Scotland, South
+  Kensington, East, Monaco, Hong Kong, Paris and thirty more) and the earlier firms ("Christie & Manson", "Christie
+  and Ansell (London, England)").
+  WHAT THE RULING NEEDS THAT THE TOOL HAS NOT: ONE STRING, SEVERAL ENTITIES, BY THE RECORD'S PLACE. "Christie's" on a
+  sale at New York is one house and at South Kensington another; a decision a string cannot say it, and the desk's
+  "different in different records" is one record at a time (2,400 of them). So: a project's HOUSE RULE in its
+  manifest, not in the reconciler (the vanilla project): the strings it covers, and for each a table of place to
+  entity with a default, deciding its records by rule as "by-record" decisions are kept; shown on the string's card
+  as what it is, and made at the desk from a card ("decide this string by its records' places"). NOT BUILT; put to
+  him with the questions it leaves: the default where a record has no place (160); "King Street" as London;
+  whether the general ULAN record stands for any of them; the same for Sotheby's and Phillips.
 
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:

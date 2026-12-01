@@ -2258,6 +2258,15 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   an environment variable; the key is only in his shell and the server's .env), cost per family, and whether the
   first is a button on the page or a batch over the top fifty families before he looks.
 
+- THE FAMILIES PAGE HELPS SORT, 2026-12-01 (220c2c9; the owner: "the UI has to help you partition strings into the
+  correct buckets - there may be several strings for one subdivision"). For a family not yet spoken of the letters
+  are PRE-SET AS A FIRST GUESS (`Families.SuggestThings`): each longer phrase of the family that is in no more than
+  half its names gathers the names holding it, the longest phrase first, sets of two or more only; the page says
+  the letters are a guess and nothing is kept until the press; the names are listed thing by thing, those apart
+  last. KNOWN ROUGH: "Christie, Manson & Woods International Inc." falls in with "Christie, Manson & Woods"; the
+  name alone and its "(Great Britain)" form are not guessed together; twelve letters at most. The AI helper is to
+  better this guess. Still to do on the page: moving many names at once; a thing's label.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

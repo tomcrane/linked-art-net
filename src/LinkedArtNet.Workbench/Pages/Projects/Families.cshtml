@@ -6,7 +6,7 @@
 }
 <h1>Families of names</h1>
 @if (Model.Message is not null) { <p class="notice" data-flash>@Model.Message</p> }
-<p class="muted">Names in @string.Join(" and ", Model.Fields) that hold the same word or phrase, found from the strings alone: no authority was asked and no decision read. A word in very many names is passed over, and so is a word mostly met in the names of people and places; what is left gathers a house under all the ways it was written, and beside it some gatherings of nothing, which a person passes over. Open a family to say which of its names are one thing written several ways and which stand apart. What is said is kept with the project's rules; it does not yet change what the reconcile does.</p>
+<p class="muted">Names in @string.Join(" and ", Model.Fields) that hold the same word or phrase, found from the strings alone: no authority was asked and no decision read. A word in very many names is passed over, and so is a word mostly met in the names of people and places; a string that lists several bodies, or joins two with a phrase such as “in association with”, is taken as each of them. What is left gathers a house under all the ways it was written, and beside it some gatherings of nothing, which a person passes over. Open a family to say which of its names are one thing written several ways and which stand apart. What is said is kept with the project's rules; it does not yet change what the reconcile does.</p>
 @if (Model.One is { } f)
 {
     <p><a href="/p/@Model.Dataset/families">All @Model.All.Count.ToString("N0") families</a></p>
@@ -20,6 +20,30 @@
     if (Model.MaySay)
     {
         <p>Give the same letter to names that are <strong>one thing written several ways</strong>. A name with no letter <strong>stands apart</strong>: it is its own thing, and is not to be taken for another name of the family because the two look alike. A name that does not belong to the family at all needs no letter either.@if (said is null && Model.Suggested.Count > 0) { <text> <strong>The letters shown are a first guess</strong>, from the longer phrases some of the names share: correct them; nothing is kept until you press.</text> } The names are listed thing by thing, those standing apart last.</p>
+    }
+    if (Model.MaySay)
+    {
+        <form method="post" action="/p/@Model.Dataset/families?handler=Ask">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="seed" value="@f.Key" />
+            <p><button type="submit" class="quiet" disabled="@(!Model.Advisor.HasKey)">Ask AI about this family</button>
+            <span class="muted">@(Model.Advisor.HasKey ? $"Sends these names, their fields, record counts and places to {Model.Advisor.Model}, which answers from what it knows of the bodies; it may take a minute or two. It proposes letters and reasons and keeps nothing." : "The helper has no key (ANTHROPIC_API_KEY in a file named .env at the top of the repository).")</span></p>
+        </form>
+    }
+    if (Model.Advice is { } advice)
+    {
+        <div class="notice" data-advice>
+            <p><strong>The helper's answer</strong> <span class="muted">(@advice.Model, @advice.At.ToLocalTime().ToString("HH:mm"); from its general knowledge, not checked against any source)</span>: @advice.Summary</p>
+            @if (advice.Things.Count > 0)
+            {
+                <ul>
+                @for (var k = 0; k < advice.Things.Count && k < FamiliesModel.Letters.Length; k++) { var t = advice.Things[k]; <li><strong>@FamiliesModel.Letters[k]: @t.Label</strong> (@t.Names.Count names). @t.Reason</li> }
+                </ul>
+            }
+            @if (advice.ByPlace.Length > 0) { <p><strong>By place:</strong> @advice.ByPlace</p> }
+            @if (advice.AlsoLookFor.Count > 0) { <p><strong>Also written as, and not among these names:</strong> @string.Join("; ", advice.AlsoLookFor)</p> }
+            <p class="muted">Its letters are set below in place of what was there, and what it said of a name is on the name's row. Nothing is kept until you press.</p>
+        </div>
     }
     <form method="post" action="/p/@Model.Dataset/families?handler=Say">
     @Html.AntiForgeryToken()
@@ -38,7 +62,7 @@
                         @foreach (var c in FamiliesModel.Letters) { <option value="@c" selected="@(mine == c.ToString())">@c</option> }
                     </select></td>
                 }
-                <td><a href="/p/@Model.Dataset/review?id=@n.StringIds[0]"><strong>@n.Raw</strong></a>@if (n.Bare) { <span class="tag">the name alone</span> }@if (said is not null && !said.Names.Contains(n.Folded)) { <span class="tag">new</span> }</td>
+                <td><a href="/p/@Model.Dataset/review?id=@n.StringIds[0]"><strong>@n.Raw</strong></a>@if (n.Bare) { <span class="tag">the name alone</span> }@if (said is not null && !said.Names.Contains(n.Folded)) { <span class="tag">new</span> }@if (Model.Advised(n.Folded) is { } word) { <br /><span class="muted"><em>Helper: @word.Kind.</em> @word.Reason</span> }</td>
                 <td class="muted">@string.Join(", ", n.Fields.Select(Model.Project.Manifest.FieldName))</td>
                 <td class="num">@n.Records.ToString("N0")</td>
                 @if (Model.PlaceField is not null)

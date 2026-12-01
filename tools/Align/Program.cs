@@ -711,7 +711,7 @@ switch (args[0])
         await store.InitialiseAsync();
         var manifest = await ManifestAsync(store, dataset);
         var (bodies, others) = FamilyFields.Of(manifest);
-        var found = Families.Find(await store.StringsWithRecordsAsync(dataset, bodies), await store.StringTextsAsync(dataset, others));
+        var found = Families.Find(FamilyFields.Names(manifest, await store.StringsWithRecordsAsync(dataset, bodies)), await store.StringTextsAsync(dataset, others));
         var seed = Option("--seed") is { } wanted ? string.Join(' ', Families.Fold(wanted)) : null;
         var top = int.TryParse(Option("--top"), out var n) ? n : 30;
         Console.WriteLine($"project {dataset}: {found.Count:N0} families among the names in {string.Join(", ", bodies)}");

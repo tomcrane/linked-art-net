@@ -11,6 +11,26 @@ public static class FamilyFields
         return (bodies, others);
     }
 
+    /// <summary>
+    /// The names in a project's strings of the fields that name bodies, for the families: a string that is a list by its field's
+    /// rule ("Metropolitan Museum of Art; National Gallery of Art; Yale University Press") is each of its parts, and a name of two
+    /// bodies joined by a phrase of the manifest is each of the two. Each name keeps the string it came from and its records.
+    /// </summary>
+    public static IEnumerable<(long Id, string Field, string Raw, int Records)> Names(ProjectManifest manifest, IEnumerable<(long Id, string Field, string Raw, int Records)> strings)
+    {
+        var rules = manifest.ToOptions().Contexts;
+        var joiners = manifest.Joiners.Where(j => !string.IsNullOrWhiteSpace(j)).OrderByDescending(j => j.Length).ToList();
+        foreach (var (id, field, raw, records) in strings)
+        {
+            IEnumerable<string> parts = [raw];
+            if (rules.TryGetValue(field, out var rule) && rule.Parts is { Shape: PartsShape.List, Separator.Length: > 0 } list) parts = raw.Split(list.Separator);
+            foreach (var joiner in joiners)
+                parts = parts.SelectMany(p => System.Text.RegularExpressions.Regex.Split(p, @"\s+" + System.Text.RegularExpressions.Regex.Escape(joiner) + @"\s+", System.Text.RegularExpressions.RegexOptions.IgnoreCase)).ToList();
+            foreach (var part in parts.Select(p => p.Trim(' ', ',', ';', ':', '.')).Where(p => p.Length > 0).Distinct(StringComparer.Ordinal))
+                yield return (id, field, part, records);
+        }
+    }
+
     /// <summary>The field that says where a record was published: the first that names places and nothing else, and is a field of records.</summary>
     public static string? PlaceField(ProjectManifest manifest) =>
         manifest.ToOptions().Contexts.Where(c => c.Value.Classes.Count == 1 && c.Value.Classes[0] == EntityClass.Place && !c.Key.Contains(':')).Select(c => c.Key).OrderBy(k => k, StringComparer.Ordinal).FirstOrDefault();

@@ -10,6 +10,29 @@ using LinkedArtNet.Workbench.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
+// a file named .env beside the repository's root or the workbench's own folder, never committed, may hold what the process
+// needs and a person would otherwise set by hand each time (the owner, 2026-12-01: the key the "ask AI" helper calls with).
+// A variable already set in the environment is left as it is.
+for (var dir = new DirectoryInfo(Directory.GetCurrentDirectory()); dir is not null; dir = dir.Parent)
+{
+    var env = Path.Combine(dir.FullName, ".env");
+    if (File.Exists(env))
+    {
+        foreach (var line in File.ReadAllLines(env))
+        {
+            var text = line.Trim();
+            var eq = text.IndexOf('=');
+            if (text.Length == 0 || text[0] == '#' || eq <= 0) continue;
+            var name = text[..eq].Trim();
+            if (name.StartsWith("export ", StringComparison.Ordinal)) name = name[7..].Trim();
+            var value = text[(eq + 1)..].Trim().Trim('"', '\'');
+            if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(name))) Environment.SetEnvironmentVariable(name, value);
+        }
+        break;
+    }
+    if (Directory.Exists(Path.Combine(dir.FullName, ".git"))) break;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 var options = builder.Configuration.GetSection("Workbench").Get<WorkbenchOptions>() ?? new WorkbenchOptions();
 
@@ -26,6 +49,7 @@ builder.Services.AddSingleton<IAlignmentStore>(sp =>
 builder.Services.AddSingleton<LinkedArtNet.Alignment.Authorities.IWebFetch>(_ => new LinkedArtNet.Alignment.Authorities.HttpWebFetch(new HttpClient()));
 builder.Services.AddSingleton<ProjectServices>();
 builder.Services.AddSingleton<ProjectAccess>();
+builder.Services.AddSingleton<FamilyAdvisor>();
 builder.Services.AddRazorPages(o =>
 {
     o.Conventions.AuthorizeFolder("/Projects");

@@ -92,6 +92,13 @@ public sealed record ProjectManifest
     /// </summary>
     public List<FamilyRule> Families { get; init; } = [];
 
+    /// <summary>
+    /// The phrases that join two bodies in one name ("Irish Academic Press in association with the National Gallery of Ireland":
+    /// the owner, 2026-12-01, "that's kind of two publishers"). The families are found from each side by itself. General English
+    /// of imprints; a project of another language writes its own. The reconcile does not yet split a name at them.
+    /// </summary>
+    public List<string> Joiners { get; init; } = ["in association with", "in conjunction with", "in collaboration with", "in partnership with", "in co-operation with", "in cooperation with"];
+
     /// <summary>The local indexes to consult, in order.</summary>
     public List<string> Sources { get; init; } = ["ulan", "aat", "tgn", "loc", "lcsh"];
     /// <summary>

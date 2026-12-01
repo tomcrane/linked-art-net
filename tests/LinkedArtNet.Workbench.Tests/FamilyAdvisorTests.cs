@@ -1,0 +1,32 @@
+using LinkedArtNet.Alignment.Reconciliation;
+using LinkedArtNet.Workbench.Services;
+using Microsoft.Extensions.Configuration;
+
+namespace LinkedArtNet.Workbench.Tests;
+
+public class FamilyAdvisorTests
+{
+    [Fact]
+    public void The_helpers_answer_is_read_by_the_names_numbers()
+    {
+        FamilyName Name(string folded, string raw, int records) => new(folded, raw, [1], ["publisher"], records, false);
+        var family = new Family(["national gallery"], [Name("national gallery", "National Gallery", 181), Name("national gallery great britain", "National Gallery (Great Britain)", 30),
+            Name("national gallery of art", "National Gallery of Art", 67), Name("national gallery of art washington", "National Gallery of Art, Washington", 16), Name("gallery national of nowhere", "Gallery National", 1)]);
+        var advisor = new FamilyAdvisor(new ConfigurationBuilder().Build());
+        Assert.Equal("claude-opus-5-5", advisor.Model);
+        var advice = advisor.Parse(family,
+            """
+            {"summary":"Two galleries.","things":[{"label":"National Gallery (London)","names":[1,2],"reason":"The London gallery, with LoC's qualifier."},
+              {"label":"National Gallery of Art (Washington)","names":[3,4,4,99],"reason":"Washington."},{"label":"One alone","names":[5],"reason":"x"}],
+             "apart":[{"name":1,"reason":"already placed"}],"not_of_family":[{"name":5,"reason":"A stray."}],"also_look_for":["NG"],"by_place":""}
+            """);
+        Assert.Null(advice.Failed);
+        Assert.Equal(2, advice.Things.Count);                                             // a thing of one name is no thing
+        Assert.Equal(["national gallery", "national gallery great britain"], advice.Things[0].Names);
+        Assert.Equal(2, advice.Things[1].Names.Count);                                    // a number given twice, and one out of range, are dropped
+        Assert.Empty(advice.Apart);                                                       // a name answered twice keeps its first answer
+        Assert.Equal("gallery national of nowhere", advice.NotOfFamily.Single().Name);
+        Assert.Equal(["NG"], advice.AlsoLookFor);
+        Assert.NotNull(advisor.Parse(family, "not json").Failed);
+    }
+}

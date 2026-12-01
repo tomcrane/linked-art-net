@@ -12,7 +12,7 @@ namespace LinkedArtNet.Workbench.Pages.Projects;
 /// written several ways (each such set a "thing", lettered on the page), which stand apart, or that the family is left. What is
 /// said is kept in the project's manifest; the reconcile does not yet read it.
 /// </summary>
-public sealed class FamiliesModel(ProjectServices services, ProjectAccess access) : ProjectPageModel(services, access)
+public sealed class FamiliesModel(ProjectServices services, ProjectAccess access, FamilyAdvisor advisor) : ProjectPageModel(services, access)
 {
     public const int PageSize = 50;
 
@@ -33,12 +33,37 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
     public IReadOnlyDictionary<string, FamilyRule> Said { get; private set; } = new Dictionary<string, FamilyRule>();
     public bool MaySay => Can(ProjectRole.Operator);
 
+    public FamilyAdvisor Advisor => advisor;
+    /// <summary>What the helper last proposed for the family shown, since the workbench started.</summary>
+    public FamilyAdvice? Advice { get; private set; }
+    /// <summary>What the helper said of a name, to show on its row.</summary>
+    public (string Kind, string Reason)? Advised(string folded)
+    {
+        if (Advice is null) return null;
+        if (Advice.Things.FirstOrDefault(t => t.Names.Contains(folded)) is { } thing) return ("one of " + thing.Label, thing.Reason);
+        if (Advice.NotOfFamily.FirstOrDefault(x => x.Name == folded) is { } not) return ("not of this family", not.Reason);
+        if (Advice.Apart.FirstOrDefault(x => x.Name == folded) is { } apart) return ("apart", apart.Reason);
+        return null;
+    }
+
+    /// <summary>The helper is asked about the family shown. It proposes; nothing is kept until a person presses.</summary>
+    public async Task<IActionResult> OnPostAskAsync(string seed)
+    {
+        if (!Can(ProjectRole.Operator)) return Forbid();
+        Seed = seed;
+        await OnGetAsync();
+        if (One is null) return Flash("No family holds that word.", new { dataset = Dataset });
+        if (!advisor.HasKey) return Flash("The helper has no key: put ANTHROPIC_API_KEY=... in a file named .env at the top of the repository and start the workbench again.", new { dataset = Dataset, seed = One.Key });
+        var advice = await advisor.AskAsync(Dataset, One, Places, Project.Project.Description, Project.Manifest.FieldName, HttpContext.RequestAborted);
+        return Flash(advice.Failed ?? "The helper has answered: its letters are set below, with its reasons. Nothing is kept until you press.", new { dataset = Dataset, seed = One.Key });
+    }
+
     /// <summary>For a family not yet spoken of: a first sorting of its names, to correct. Name to letter.</summary>
     public IReadOnlyDictionary<string, string> Suggested { get; private set; } = new Dictionary<string, string>();
 
     /// <summary>The letter of the thing a name was put in when the family was last spoken of (none where it stands apart); the suggested one where it has not been spoken of.</summary>
     public string LetterOf(FamilyRule? rule, string folded) =>
-        rule is null ? Suggested.GetValueOrDefault(folded, "") : rule.Things.FindIndex(t => t.Names.Contains(folded, StringComparer.Ordinal)) is >= 0 and var k && k < Letters.Length ? Letters[k].ToString() : "";
+        rule is null || Advice is not null ? Suggested.GetValueOrDefault(folded, "") : rule.Things.FindIndex(t => t.Names.Contains(folded, StringComparer.Ordinal)) is >= 0 and var k && k < Letters.Length ? Letters[k].ToString() : "";
 
     /// <summary>
     /// The names given the same letter are one thing; a name with no letter stands apart. Nothing is decided at the desk by this:
@@ -74,11 +99,14 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         var ct = HttpContext.RequestAborted;
         var (bodies, others) = FamilyFields.Of(Project.Manifest);
         Fields = bodies.Select(Project.Manifest.FieldName).ToList();
-        All = Families.Find(await Services.Store.StringsWithRecordsAsync(Dataset, bodies, ct), await Services.Store.StringTextsAsync(Dataset, others, ct));
+        All = Families.Find(FamilyFields.Names(Project.Manifest, await Services.Store.StringsWithRecordsAsync(Dataset, bodies, ct)), await Services.Store.StringTextsAsync(Dataset, others, ct));
         if (string.IsNullOrWhiteSpace(Seed)) return;
         var wanted = string.Join(' ', Families.Fold(Seed));
         One = All.FirstOrDefault(f => f.Seeds.Contains(wanted));
-        if (One is not null)
+        Advice = One is null ? null : advisor.Latest(Dataset, One.Key) is { Failed: null } a ? a : null;
+        if (Advice is not null)
+            Suggested = Advice.Things.Take(Letters.Length).SelectMany((t, k) => t.Names.Select(n => (Folded: n, Letter: Letters[k].ToString()))).ToDictionary(x => x.Folded, x => x.Letter, StringComparer.Ordinal);
+        else if (One is not null)
             Suggested = Families.SuggestThings(One).Take(Letters.Length).SelectMany((names, k) => names.Select(n => (n.Folded, Letter: Letters[k].ToString()))).ToDictionary(x => x.Folded, x => x.Letter, StringComparer.Ordinal);
         PlaceField = FamilyFields.PlaceField(Project.Manifest);
         if (One is null || PlaceField is null) return;

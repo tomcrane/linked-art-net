@@ -2100,6 +2100,10 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         Assert.False(gallery.Names.Single(n => n.Raw == "National Gallery of Ireland").Bare);
         Assert.DoesNotContain(found, f => f.Seeds.Contains("gallery") || f.Seeds.Contains("national"));   // common words are no family
         Assert.DoesNotContain(found, f => f.Seeds.Contains("william"));                                    // a word of the persons' fields
+        // a list is each of its parts, and two bodies joined by a phrase are each of the two
+        var split = FamilyFields.Names(ProjectManifest.PmcDefault, [(1L, "publisher", "Metropolitan Museum of Art; National Gallery of Art; Yale University Press", 3),
+            (2L, "publisher", "Irish Academic Press in association with the National Gallery of Ireland", 1), (3L, "publisher", "Tate Gallery", 9)]).Select(n => n.Raw).ToList();
+        Assert.Equal(["Metropolitan Museum of Art", "National Gallery of Art", "Yale University Press", "Irish Academic Press", "the National Gallery of Ireland", "Tate Gallery"], split);
         // a first sorting to correct: a longer phrase shared by a few of the names gathers them; the rest are left to the person
         var more = names.Concat([(9001L, "publisher", "National Gallery of Ireland", 20), (9002L, "publisher", "National Gallery of Ireland (Dublin)", 6), (9003L, "publisher", "Friends of the National Gallery of Ireland", 5),
             (9004L, "corpauthor", "National Gallery of Ireland Publications", 2), (9005L, "publisher", "Press of the National Gallery of Ireland", 1)]).ToList();

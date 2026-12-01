@@ -152,7 +152,7 @@ public class GrammarTests
     [InlineData("1776 Summ", "1776-22")]
     [InlineData("July 21st, 1776", "1776-07-21")]
     [InlineData("July 21st 1776", "1776-07-21")]
-    [InlineData("ca.1610-aft.1635", "1610~/1635")]
+    [InlineData("ca.1610-aft.1635", "1610~/after 1635")]
     // parentheticals: bounds, bands, editions
     [InlineData("Early 20th century (before 1923)", "early century 20/1922")]
     [InlineData("1932 (printed between 1963 and 1981)", "1963/1981")]
@@ -174,7 +174,7 @@ public class GrammarTests
     [InlineData("After 1580, probably 1584.", "1584?")]
     // ULAN abbreviations: op. (active), m. (died), p. (post)
     [InlineData("op.1430-m.1462", "fl 1430/died 1462")]
-    [InlineData("c.1610-p.1635", "1610~/1635")]
+    [InlineData("c.1610-p.1635", "1610~/after 1635")]
     [InlineData("op.1730-, d.1772", "fl 1730/died 1772")]
     [InlineData("A.P., 2005", "2005")]
     // the backlog: word ordinals, months from other languages, a middle dot as a dash, prose remarks
@@ -222,6 +222,11 @@ public class GrammarTests
     // a second lifecycle marker after a comma
     [InlineData("active 1430, died 1462", "fl 1430/died 1462")]
     [InlineData("born 1700, died after 1776", "born 1700/died after 1776")]
+    // lives as authority files write them: a bound on one side of a date, a start that is one of two years
+    [InlineData("1793-after 1847", "1793/after 1847")]
+    [InlineData("ca. 1533-before 1588", "1533~/before 1588")]
+    [InlineData("1756 or 1757-1827", "[1756,1757]/1827")]
+    [InlineData("ca. 1690-1749 or 1750", "1690~/[1749,1750]")]
     public void Reads_free_text(string text, string canonical)
     {
         Assert.Equal(canonical, Canonical(text));

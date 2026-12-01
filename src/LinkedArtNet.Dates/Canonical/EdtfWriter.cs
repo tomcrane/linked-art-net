@@ -21,6 +21,18 @@ public static class EdtfWriter
                 return Write(c.Correction, realise);
             case Lifecycle l:
                 return Write(l.Inner, realise);
+            // EDTF has no bound "after a date" or "one of two years": the named date, and the outer year of the set, stand for them
+            case Interval { Start: Relative or OneOf } or Interval { End: Relative or OneOf }:
+            {
+                var i = (Interval)expression;
+                DateExpression? Plain(DateExpression? b, bool start) => b switch
+                {
+                    Relative r => r.Inner,
+                    OneOf set when (start ? realise(set).Start : realise(set).End) is { } d => new YearPoint(d.Year),
+                    _ => b,
+                };
+                return Write(new Interval(Plain(i.Start, true), Plain(i.End, false)), realise);
+            }
             case Interval i:
                 return $"{Bound(i.Start, true, realise)}/{Bound(i.End, false, realise)}";
             case OneOf set:
@@ -66,6 +78,7 @@ public static class EdtfWriter
     {
         YearPoint or MonthPoint or DayPoint or SeasonPoint or Decade or UnspecifiedDigits => true,
         Qualified q => IsPureEdtf(q.Inner),
+        Interval { Start: OneOf } or Interval { End: OneOf } => false,
         Interval i => (i.Start is null || IsPureEdtf(i.Start)) && (i.End is null || IsPureEdtf(i.End)),
         OneOf set => set.Members.All(IsPureEdtf),
         Corrected c => IsPureEdtf(c.Correction),

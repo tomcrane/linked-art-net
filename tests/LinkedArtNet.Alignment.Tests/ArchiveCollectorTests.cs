@@ -29,6 +29,22 @@ public class ArchiveCollectorTests(PostgresFixture pg)
         Assert.Equal(DateAgreement.Conflict, GettyVocabLoader.LifespanFromYears("1760", "1820")!.Compare(eccardt, 110));   // born after he was active
         Assert.Null(Read("Gaddi; Taddeo (active mid 1320s-died 1366)").Lifespan!.BeginEarliest);
         Assert.Equal(1608, Read("Cooper; Samuel (born 1608 or 1609, died 1672)").Lifespan!.BeginEarliest!.Value.Year);          // a birth is a birth
+        // a bound on one side of a date (a user's run, 2026-12-01): the death is after the year and open, or by the year with a year's
+        // grace; a start that is one of two years is a birth; working dates within a record's working dates agree
+        var arlaud = Read("Arlaud; Benjamin (ca. 1670-after 1731)").Lifespan!;
+        Assert.Equal(1731, arlaud.EndEarliest!.Value.Year);
+        Assert.Null(arlaud.EndLatest);
+        Assert.NotEqual(DateAgreement.Conflict, GettyVocabLoader.LifespanFromYears("1668", "1751")!.Compare(arlaud, 110));
+        var cock = Read("Cock; Jan de (active by 1506, died before 1527)").Lifespan!;
+        Assert.Equal(1527, cock.EndLatest!.Value.Year);
+        Assert.NotEqual(DateAgreement.Conflict, GettyVocabLoader.LifespanFromYears("1470", "1527")!.Compare(cock, 110));
+        Assert.Equal(1510, Read("Hemessen; Jan van (ca. 1500-before 1510)").Lifespan!.EndLatest!.Value.Year);
+        var either = Read("Smith; John (1747 or 1748-1815)").Lifespan!;
+        Assert.Equal((1747, 1748, 1815), (either.BeginEarliest!.Value.Year, either.BeginLatest!.Value.Year, either.EndLatest!.Value.Year));
+        var bartolommeo = Read("Bartolommeo di Giovanni (active 1488-ca.1500)").Lifespan!;
+        Assert.Equal(DateAgreement.Agree, bartolommeo.Compare(Read("Bartolommeo di Giovanni (active 1475-ca. 1500)").Lifespan!, 110));
+        Assert.NotEqual(DateAgreement.Agree, bartolommeo.Compare(Read("Bartolommeo di Giovanni (active 1520-1560)").Lifespan!, 110));
+        Assert.NotEqual(DateAgreement.Agree, Read("Quigley; David (active 1773)").Lifespan!.Compare(Read("Quigley; David (active 1740-1790)").Lifespan!, 110)); // a lone year says little
     }
 
     [Fact]

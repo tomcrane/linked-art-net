@@ -236,8 +236,11 @@ public sealed class TimeSpanRealiser
                 return Realise(l.Inner, flags, notes, alternatives);
             case Interval iv:
             {
-                RealisedSpan? start = iv.Start is null ? null : Realise(iv.Start, flags, notes, alternatives);
-                RealisedSpan? end = iv.End is null ? null : Realise(iv.End, flags, notes, alternatives);
+                // a bound on one side of a date ("1793-after 1847"): as one span the named date is the bound
+                RealisedSpan? start = iv.Start is null ? null : Realise(iv.Start is Relative rs ? rs.Inner : iv.Start, flags, notes, alternatives);
+                RealisedSpan? end = iv.End is null ? null : Realise(iv.End is Relative re ? re.Inner : iv.End, flags, notes, alternatives);
+                if (iv.Start is Relative { Relation: Relation.Before or Relation.NotAfter or Relation.By or Relation.Until }) flags.Add(DateFlag.OpenStart);
+                if (iv.End is Relative { Relation: Relation.After or Relation.NotBefore }) flags.Add(DateFlag.OpenEnd);
                 if (start is null) flags.Add(DateFlag.OpenStart);
                 if (end is null) flags.Add(DateFlag.OpenEnd);
                 var s = start?.Start; var en = end?.End;

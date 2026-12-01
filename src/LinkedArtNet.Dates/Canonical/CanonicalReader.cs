@@ -118,8 +118,8 @@ public static partial class CanonicalReader
             var inner = rest.StartsWith('[') ? ParseExpression(rest) : ParsePrefixed(rest);
             return inner is Interval or Undated ? throw new FormatException($"'{text}' cannot be an interval bound.") : new Lifecycle(marker, inner);
         }
-        var bound = ParsePrefixed(text);
-        return bound is Interval or OneOf or Undated or Relative ? throw new FormatException($"'{text}' cannot be an interval bound.") : bound;
+        var bound = text.StartsWith('[') ? ParseExpression(text) : ParsePrefixed(text);
+        return bound is Interval or Undated ? throw new FormatException($"'{text}' cannot be an interval bound.") : bound;
     }
 
     // prefixed := (lifecycle | relation | band)* single

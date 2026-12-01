@@ -4931,7 +4931,7 @@
       "tags": [
         "bracketed"
       ],
-      "expect": {"status":"parsed","kind":"single","canonical":"1946/1989","edtf":"1946/1989","timespan":{"begin_of_the_begin":"1946-01-01T00:00:00Z","end_of_the_end":"1989-12-31T23:59:59Z"}}, "sourceExpectation": "status parsed; years 1946..1946", "notes": "Accepted the parser\u0027s reading on 2026-10-14; the expectation had been: status parsed; years 1946..1946."
+      "expect": {"status":"parsed","kind":"single","canonical":"1946/after 1989","edtf":"1946/1989","timespan":{"begin_of_the_begin":"1946-01-01T00:00:00Z","end_of_the_end":"1989-12-31T23:59:59Z"}}, "sourceExpectation": "status parsed; years 1946..1946", "notes": "Accepted the parser\u0027s reading on 2026-10-14; the expectation had been: status parsed; years 1946..1946."
     },
     {
       "id": "yr-0344",
@@ -9822,7 +9822,7 @@
       "tags": [
         "bracketed"
       ],
-      "expect": {"status":"parsed","kind":"single","canonical":"1928/1945","edtf":"1928/1945","timespan":{"begin_of_the_begin":"1928-01-01T00:00:00Z","end_of_the_end":"1945-12-31T23:59:59Z"}}, "sourceExpectation": "status parsed; years 1928..1928", "notes": "Accepted the parser\u0027s reading on 2026-10-14; the expectation had been: status parsed; years 1928..1928."
+      "expect": {"status":"parsed","kind":"single","canonical":"1928/after 1945","edtf":"1928/1945","timespan":{"begin_of_the_begin":"1928-01-01T00:00:00Z","end_of_the_end":"1945-12-31T23:59:59Z"}}, "sourceExpectation": "status parsed; years 1928..1928", "notes": "Accepted the parser\u0027s reading on 2026-10-14; the expectation had been: status parsed; years 1928..1928."
     },
     {
       "id": "yr-0711", "status": "verified",
@@ -20104,7 +20104,7 @@
       "tags": [
         "bracketed"
       ],
-      "expect": {"status":"parsed","kind":"single","canonical":"1933/1945","edtf":"1933/1945","timespan":{"begin_of_the_begin":"1933-01-01T00:00:00Z","end_of_the_end":"1945-12-31T23:59:59Z"}}, "sourceExpectation": "status parsed; years 1933..1933", "notes": "Accepted the parser\u0027s reading on 2026-10-14; the expectation had been: status parsed; years 1933..1933."
+      "expect": {"status":"parsed","kind":"single","canonical":"1933/after 1945","edtf":"1933/1945","timespan":{"begin_of_the_begin":"1933-01-01T00:00:00Z","end_of_the_end":"1945-12-31T23:59:59Z"}}, "sourceExpectation": "status parsed; years 1933..1933", "notes": "Accepted the parser\u0027s reading on 2026-10-14; the expectation had been: status parsed; years 1933..1933."
     },
     {
       "id": "yr-1497",

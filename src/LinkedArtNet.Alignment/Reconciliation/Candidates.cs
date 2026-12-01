@@ -200,6 +200,16 @@ public sealed record StringReading(
             if (agent.Dates is { Kind: Dates.ResultKind.BirthDeath or Dates.ResultKind.FormationDissolution } d)
             {
                 lifespan = Lifespan.From(d.Begin, d.End, agent.DateText);
+                // "died before 1527", "1793-after 1847": an authority's bound is the year of the document that shows it, and the event
+                // may fall in that year ("Cock; Jan de (active by 1506, died before 1527)" was at odds with ULAN's death in 1527: a
+                // user's run, 2026-12-01). The parser's "before" ends as the year begins, so a half open on one side has a year's grace.
+                if (lifespan is not null)
+                {
+                    if (d.Begin is { BeginOfTheBegin: null, EndOfTheEnd: not null }) lifespan = lifespan with { BeginLatest = lifespan.BeginLatest?.AddYears(1) };
+                    if (d.Begin is { BeginOfTheBegin: not null, EndOfTheEnd: null }) lifespan = lifespan with { BeginEarliest = lifespan.BeginEarliest?.AddYears(-1) };
+                    if (d.End is { BeginOfTheBegin: null, EndOfTheEnd: not null }) lifespan = lifespan with { EndLatest = lifespan.EndLatest?.AddYears(1) };
+                    if (d.End is { BeginOfTheBegin: not null, EndOfTheEnd: null }) lifespan = lifespan with { EndEarliest = lifespan.EndEarliest?.AddYears(-1) };
+                }
                 // "active 1740, died 1779", "active mid 1320s-died 1366" (an archive's authority file): the first year is when the person is
                 // first heard of, not a birth, so the birth is no later than it and otherwise unknown, as "active by 1353" already reads
                 // (the archive's first reconcile, 2026-11-29: Eccardt, Ferrers, Gaddi and Phelps each at odds with the record their own

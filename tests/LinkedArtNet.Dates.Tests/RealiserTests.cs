@@ -367,6 +367,19 @@ public class RealiserTests
         Assert.Equal("1609-12-31T23:59:59Z", bothOpen.Begin!.EndOfTheEnd!.ToString());
         Assert.Equal("1641-01-01T00:00:00Z", bothOpen.End!.BeginOfTheBegin!.ToString());
         Assert.Equal("born [1600,1604]/died 1687", DateExpression.Parse("born [1600,1604]/died 1687").Canonical);
+        // an unmarked life with a bound on one side of a date: as a pair the death is after it and open, as one span it is the bound
+        var after = Realise("1793/after 1847", intent: Intent.Pair);
+        Assert.Equal(ResultKind.BirthDeath, after.Kind);
+        Assert.Equal("1793-01-01T00:00:00Z", after.Begin!.BeginOfTheBegin!.ToString());
+        Assert.Equal("1848-01-01T00:00:00Z", after.End!.BeginOfTheBegin!.ToString());
+        Assert.Null(after.End.EndOfTheEnd);
+        Assert.Equal("1847-12-31T23:59:59Z", Realise("1793/after 1847").TimeSpan!.EndOfTheEnd!.ToString());
+        Assert.Equal("1793/1847", Realise("1793/after 1847").Edtf);
+        var either = Realise("[1756,1757]/1827", intent: Intent.Pair);
+        Assert.Equal("1756-01-01T00:00:00Z", either.Begin!.BeginOfTheBegin!.ToString());
+        Assert.Equal("1757-12-31T23:59:59Z", either.Begin.EndOfTheEnd!.ToString());
+        Assert.Equal("1827-12-31T23:59:59Z", either.End!.EndOfTheEnd!.ToString());
+        Assert.Equal("1756/1827", either.Edtf);
         // asked for as a pair, the two events are separate spans and the whole is not given
         var pair = Realise("born before 1426/died before 1451-06", intent: Intent.Pair);
         Assert.Null(pair.TimeSpan);

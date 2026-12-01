@@ -537,6 +537,19 @@ internal sealed class DateParser
             if (e is null) return null;
             completed.Add(e);
         }
+        // "1756 or 1757-1827": two years for the start of one range, not a year or else a range (the span is the same either
+        // way; a pair gets its two halves). Likewise "1644-1681 or 1682" for the end.
+        static bool Year(DateExpression? e) => e is YearPoint or Qualified { Inner: YearPoint };
+        if (completed.Count >= 2 && completed[^1] is Interval { Start: { } lastStart, HasMarkedBounds: false } lastRange && Year(lastStart) && completed.Take(completed.Count - 1).All(Year))
+        {
+            _notes.Add("The text offers alternatives for the start of a range.");
+            return new Interval(new OneOf(completed.Take(completed.Count - 1).Append(lastStart)), lastRange.End);
+        }
+        if (completed.Count >= 2 && completed[0] is Interval { End: { } firstEnd, HasMarkedBounds: false } firstRange && Year(firstEnd) && completed.Skip(1).All(Year))
+        {
+            _notes.Add("The text offers alternatives for the end of a range.");
+            return new Interval(firstRange.Start, new OneOf(completed.Skip(1).Prepend(firstEnd)));
+        }
         _notes.Add("The text offers alternatives.");
         return new OneOf(completed);
     }
@@ -699,10 +712,12 @@ internal sealed class DateParser
         var sb = Finish(b);
         if (sa is null || sb is null) return null;
         // "ca. 1440-after 1470": the named date is the bound and the end is open beyond it.
-        if (sb is Relative { Relation: Relation.After or Relation.NotBefore } rb) { sb = rb.Inner; _flags.Add(DateFlag.OpenEnd); _notes.Add("The end is 'after' a date; that date is used as the bound."); }
-        if (sa is Relative { Relation: Relation.Before or Relation.NotAfter } ra) { sa = ra.Inner; _flags.Add(DateFlag.OpenStart); _notes.Add("The start is 'before' a date; that date is used as the bound."); }
-        if (sa is Relative || sb is Relative) return null;
-        if (Order(sa) > Order(sb) && Order(sb) != long.MinValue) Penalise(0.2, "The bounds are in the wrong order.");
+        // The relation stays on the bound: as one span the named date is the bound, as a pair (a life) the half keeps its reading.
+        if (sb is Relative { Relation: Relation.After or Relation.NotBefore }) { _flags.Add(DateFlag.OpenEnd); _notes.Add("The end is 'after' a date; that date is used as the bound of the whole."); }
+        if (sa is Relative { Relation: Relation.Before or Relation.NotAfter }) { _flags.Add(DateFlag.OpenStart); _notes.Add("The start is 'before' a date; that date is used as the bound of the whole."); }
+        if (sa is Relative { Inner: Lifecycle or Relative or Interval or OneOf } || sb is Relative { Inner: Lifecycle or Relative or Interval or OneOf }) return null;
+        static DateExpression Plain(DateExpression e) => e is Relative r ? r.Inner : e;
+        if (Order(Plain(sa)) > Order(Plain(sb)) && Order(Plain(sb)) != long.MinValue) Penalise(0.2, "The bounds are in the wrong order.");
         return new Interval(sa, sb);
     }
 

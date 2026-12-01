@@ -140,6 +140,8 @@ public sealed record Lifespan(DateTimeOffset? BeginEarliest, DateTimeOffset? Beg
         return (begin is >= 1 && begin <= years && end == 0) || (end is >= 1 && end <= years && begin == 0);
     }
 
+    private const int WorkingSlackYears = 4;
+
     public DateAgreement Compare(Lifespan other, int? maxLifetimeYears = null)
     {
         static bool Known(DateTimeOffset? a, DateTimeOffset? b) => a is not null || b is not null;
@@ -162,6 +164,13 @@ public sealed record Lifespan(DateTimeOffset? BeginEarliest, DateTimeOffset? Beg
             var hull = Math.Max(EndEarliest!.Value.Year, other.EndEarliest!.Value.Year) - Math.Min(BeginLatest!.Value.Year, other.BeginLatest!.Value.Year);
             if (hull > MaxWorkingYears) return DateAgreement.Conflict;
             if (Tight(Earlier(BeginLatest, other.BeginLatest), Later(BeginLatest, other.BeginLatest)) && Tight(Earlier(EndEarliest, other.EndEarliest), Later(EndEarliest, other.EndEarliest))) return DateAgreement.Agree;
+            // one working period within the other, a few years' slack at each end: "active 1488-ca.1500" is within a record's
+            // "active 1475-ca. 1500" (a user's run, 2026-12-01: the two were "not comparable"). A lone year within a long period
+            // says little, so the shorter period is at least five years
+            static bool Within(Lifespan a, Lifespan b) =>
+                a.EndEarliest!.Value.Year - a.BeginLatest!.Value.Year >= 5
+                && a.BeginLatest.Value.Year >= b.BeginLatest!.Value.Year - WorkingSlackYears && a.EndEarliest.Value.Year <= b.EndEarliest!.Value.Year + WorkingSlackYears;
+            if (Within(this, other) || Within(other, this)) return DateAgreement.Agree;
             return DateAgreement.Incomparable;
         }
         // agreement needs a tight bound on both sides: a window of possibility (ULAN's 1850-2080) overlaps anything and proves nothing

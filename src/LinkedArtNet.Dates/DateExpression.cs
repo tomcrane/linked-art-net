@@ -184,9 +184,19 @@ public sealed record Interval(DateExpression? Start, DateExpression? End) : Date
             ? throw new ArgumentException("Either both bounds carry a lifecycle marker or neither does.", nameof(Start))
             : false;
 
+    /// <summary>A bound on one side of a date, or one of several dates, bounds a range that has its other end.</summary>
+    private readonly bool _bothWhereNeeded = (Start is not (Relative or OneOf) || End is not null) && (End is not (Relative or OneOf) || Start is not null)
+        ? true : throw new ArgumentException("A bound that is before or after a date, or one of several, needs the other bound.", nameof(Start));
+
     private static DateExpression? Check(DateExpression? bound) => bound switch
     {
-        Interval or OneOf or Undated or Relative => throw new ArgumentException("An interval bound is a single date; relations apply to the whole expression.", nameof(bound)),
+        // "1793-after 1847", "ca. 1533-before 1588", "1756 or 1757-1827" (lives, as authority files write them): a bound may be
+        // on one side of a date, or one of several single dates. As one span the named date is the bound; as a pair each half
+        // keeps its own reading (2026-12-01)
+        Relative { Inner: Interval or OneOf or Undated or Relative or Lifecycle } => throw new ArgumentException("A relation on an interval bound applies to a single date.", nameof(bound)),
+        Relative => bound,
+        OneOf o when o.Members.All(m => m is not (Interval or Relative)) => bound,
+        Interval or OneOf or Undated => throw new ArgumentException("An interval bound is a single date, a date it is before or after, or one of several single dates.", nameof(bound)),
         Lifecycle { Inner: Interval } => throw new ArgumentException("A marked interval bound holds a single date.", nameof(bound)),
         _ => bound,
     };

@@ -81,8 +81,9 @@ public static class NameMatcher
         var keys = new List<string>();
         var parts = given.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         static bool Initial(string w) => w.TrimEnd('.').Length == 1 && char.IsLetter(w[0]);
-        if (parts.Length >= 2 && Initial(parts[^1]) && !Initial(parts[0])) keys.Add($"{family}, {string.Join(' ', parts[..^1])}"); // the initial taken out
-        if (!Initial(parts[^1])) for (var c = 'a'; c <= 'z'; c++) keys.Add($"{family}, {given} {c}");                              // one put in
+        if (parts.Length >= 2 && Initial(parts[^1]) && !Initial(parts[0])) { keys.Add($"{family}, {string.Join(' ', parts[..^1])}"); keys.Add($"{string.Join(' ', parts[..^1])} {family}"); } // the initial taken out
+        // one put in, as a heading writes it and as a name is said ("Norman H. Reid", which is how Wikidata labels a person)
+        if (!Initial(parts[^1])) for (var c = 'a'; c <= 'z'; c++) { keys.Add($"{family}, {given} {c}"); keys.Add($"{given} {c} {family}"); keys.Add($"{given} {c}. {family}"); }
         return keys;
     }
 

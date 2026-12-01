@@ -455,7 +455,8 @@ public class ReviewServiceTests(PostgresFixture pg)
 
         Assert.Contains("reid, norman h", NameMatcher.InitialVariants("Reid, Norman"));
         Assert.Contains("reid, norman h", NameMatcher.InitialVariants("Norman Reid"));
-        Assert.Equal(["cunliffe, barry"], NameMatcher.InitialVariants("Cunliffe, Barry W."));
+        Assert.Equal(["cunliffe, barry", "barry cunliffe"], NameMatcher.InitialVariants("Cunliffe, Barry W."));
+        Assert.Contains("norman h. reid", NameMatcher.InitialVariants("Reid, Norman"));
         Assert.Empty(NameMatcher.InitialVariants("Reid, Norman, 1915-2007"));
         Assert.Empty(NameMatcher.InitialVariants("Tate"));
     }

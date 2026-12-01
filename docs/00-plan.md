@@ -2334,6 +2334,18 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   rules. Alignment tests 235; the workbench compiles and was NOT restarted for it (he was using the helper, whose
   answers a restart loses): the button's change is live at the next restart, the workbench tests owed then.
 
+- HELPER ANSWERS KEPT ACROSS RESTARTS; THE PAGE LANDS ON WHAT WAS KEPT, 2026-12-01 (7bb20d3, 0cde63d; alignment 235,
+  workbench 5; SCHEMA 22, table `family_advice`, one row a family: the latest answer with the one it checked; a
+  failed call is not kept; `remove-project` removes a project's). The store is at 22. NOT TRIED end to end (ask,
+  restart, see it again): his next ask is the trial. After "Keep" the page lands at its top (#kept).
+  THE OWNER'S QUESTION: do a few families or a lot before a reconcile is tried? MY ANSWER: a few, of different
+  kinds (one thing; several with a default, National Gallery; a house by place; one with strays), because the
+  reconcile does not read them yet and the first thing to learn is whether its reading of them is right; a lot is
+  for after that, and the helper can go before him over the top fifty.
+  NEXT, AGREED IN OUTLINE: the reconcile reads `Families` (names of one thing one entity; names apart never settled
+  onto each other by likeness), tried as a DRY RUN over the strings of the families he has spoken of, shown before
+  anything is applied.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

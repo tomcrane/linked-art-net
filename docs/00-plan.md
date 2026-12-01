@@ -2393,6 +2393,16 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   form or page that ASKS keeps its place, as the script's own comment says. Also in this commit: no "just this one"
   on the group a string already stands on (his question; it would quietly undo part of a decision).
 
+- WHAT A HELPER CALL COSTS, the owner, 2026-12-01: "These AI queries are quite heavyweight (understandably as it has
+  to consider a lot of things). The per-string ones might be cheaper." NOT MEASURED until now: nothing recorded what
+  a call took. IN THE WORKING TREE, UNCOMMITTED AND NOT LIVE (the workbench left up while he works; to test, commit
+  and bring in at the next restart): each answer keeps its tokens sent and returned and its seconds, and the page
+  says them with a rough cost at list prices (Opus 5.5 4 and 20 dollars a million, Fable 5.2 8 and 40; from the
+  API skill's table of 2026-11, to be checked against the bill). THE LEVERS, for when the numbers are seen: a
+  per-string call is one name and a handful of candidates, a fraction of a family; effort (now high for both);
+  Fable only as the checker, and only where it matters; a fixed instruction cached across calls; a before-he-looks
+  pass over many families through the batch interface at half price.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

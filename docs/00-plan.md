@@ -1714,6 +1714,8 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   never showed a first run's conditions. THE OWNER ON ITS SHAPE: "it's more than just one firm or person to aim at,
   because it's also about establishing rhythm, seeing patterns over many entities - the things it would take me a
   long time to do."
+  BEFORE IT RUNS, the owner, 2026-12-01: "consider whether indexing the other sources by word would help" (Wikidata,
+  TGN, LCSH, AAT are not; LoC and ULAN are): to decide then, by what the agent's searches would otherwise miss.
   SO, MY DRAFT OF THE BRIEF, for him to change before it runs: on `pmc-2026`, signed in as "claude"; an agent with none
   of this conversation, given the address, a paragraph on what the workbench is for, and GOALS, not cards: "make
   this thing one entity everywhere in the project and leave none of its strings waiting", for some tens of things

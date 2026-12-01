@@ -14,7 +14,13 @@ namespace LinkedArtNet.Workbench.Services;
 /// <param name="AlsoLookFor">Other ways the things may be written that are not among the names (an abbreviation, an earlier name).</param>
 /// <param name="ByPlace">Where a name means different things by where a record was published, how; empty otherwise.</param>
 public sealed record FamilyAdvice(string Key, IReadOnlyList<AdvisedThing> Things, IReadOnlyList<AdvisedName> Apart, IReadOnlyList<AdvisedName> NotOfFamily,
-    IReadOnlyList<string> AlsoLookFor, string ByPlace, string Summary, string Model, DateTimeOffset At, string? Failed = null);
+    IReadOnlyList<string> AlsoLookFor, string ByPlace, string Summary, string Model, DateTimeOffset At, string? Failed = null)
+{
+    /// <summary>Where this answer differs from the one it was asked to check, each with its reason; empty when it checked none or agrees throughout.</summary>
+    public IReadOnlyList<string> Changes { get; init; } = [];
+    /// <summary>The answer this one was asked to check: another model's, so that one checks the other (the owner, 2026-12-01).</summary>
+    public FamilyAdvice? Checked { get; init; }
+}
 
 public sealed record AdvisedThing(string Label, IReadOnlyList<string> Names, string Reason);
 public sealed record AdvisedName(string Name, string Reason);
@@ -31,6 +37,10 @@ public sealed class FamilyAdvisor(IConfiguration configuration)
     private readonly Lazy<AnthropicClient> _client = new(() => new AnthropicClient());
 
     public string Model => configuration["Workbench:AdvisorModel"] is { Length: > 0 } m ? m : "claude-opus-5-5";
+    /// <summary>The second model, which checks the first's answer or is asked first and checked by it.</summary>
+    public string CheckModel => configuration["Workbench:AdvisorCheckModel"] is { Length: > 0 } m ? m : "claude-fable-5-2";
+    /// <summary>The model that is not the one given: the one to check its answer.</summary>
+    public string Other(string model) => model == Model ? CheckModel : Model;
     public bool HasKey => !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY"));
     public FamilyAdvice? Latest(string dataset, string key) => _latest.TryGetValue(dataset + "|" + key, out var a) ? a : null;
 
@@ -43,15 +53,16 @@ public sealed class FamilyAdvisor(IConfiguration configuration)
     /// 2026-12-01: "the long wait may cause a timeout in some environments, maybe the call is more than a POST"). A family
     /// already being asked about is not asked twice. False when it was already being asked.
     /// </summary>
-    public bool Start(string dataset, Family family, IReadOnlyDictionary<string, IReadOnlyList<(string Place, int Records)>> places, string? about, Func<string, string> fieldName)
+    public bool Start(string dataset, Family family, IReadOnlyDictionary<string, IReadOnlyList<(string Place, int Records)>> places, string? about, Func<string, string> fieldName, string? model = null, FamilyAdvice? check = null)
     {
+        model = model == CheckModel ? CheckModel : Model;   // only the two configured models are ever asked
         var id = dataset + "|" + family.Key;
         if (!_asking.TryAdd(id, DateTimeOffset.UtcNow)) return false;
-        _latest.TryRemove(id, out _);
+        if (check is null) _latest.TryRemove(id, out _);
         _ = Task.Run(async () =>
         {
-            try { await AskAsync(dataset, family, places, about, fieldName, CancellationToken.None); }
-            catch (Exception e) { _latest[id] = new FamilyAdvice(family.Key, [], [], [], [], "", "", Model, DateTimeOffset.UtcNow, "The helper failed: " + e.Message); }
+            try { await AskAsync(dataset, family, places, about, fieldName, CancellationToken.None, model, check); }
+            catch (Exception e) { _latest[id] = new FamilyAdvice(family.Key, [], [], [], [], "", "", model, DateTimeOffset.UtcNow, "The helper failed: " + e.Message) { Checked = check }; }
             finally { _asking.TryRemove(id, out _); }
         });
         return true;
@@ -71,8 +82,9 @@ public sealed class FamilyAdvisor(IConfiguration configuration)
         "knowledge you cannot check here.\n\n" +
         "Answer for every name by its number. Each name goes in exactly one of: a thing of two or more names, apart (its own thing), or not of the family.";
 
-    public async Task<FamilyAdvice> AskAsync(string dataset, Family family, IReadOnlyDictionary<string, IReadOnlyList<(string Place, int Records)>> places, string? about, Func<string, string> fieldName, CancellationToken ct)
+    public async Task<FamilyAdvice> AskAsync(string dataset, Family family, IReadOnlyDictionary<string, IReadOnlyList<(string Place, int Records)>> places, string? about, Func<string, string> fieldName, CancellationToken ct, string? model = null, FamilyAdvice? check = null)
     {
+        model ??= Model;
         var names = family.Names;
         var sb = new StringBuilder();
         if (!string.IsNullOrWhiteSpace(about)) sb.AppendLine("The library: " + about.Trim()).AppendLine();
@@ -84,13 +96,26 @@ public sealed class FamilyAdvisor(IConfiguration configuration)
             var where = places.TryGetValue(n.Folded, out var p) ? string.Join("; ", p.Take(5).Select(x => $"{(x.Place.Length == 0 ? "(none given)" : x.Place)} {x.Records}")) : "";
             sb.AppendLine($"{k + 1}. {n.Raw} | {string.Join(", ", n.Fields.Select(fieldName))} | {n.Records} | {where}");
         }
-        FamilyAdvice Fail(string why) => new(family.Key, [], [], [], [], "", "", Model, DateTimeOffset.UtcNow, why);
+        if (check is not null)
+        {
+            // the other model's answer, by the same numbers, to be checked and not deferred to
+            var number = names.Select((n, k) => (n.Folded, k)).ToDictionary(x => x.Folded, x => x.k + 1, StringComparer.Ordinal);
+            string Numbers(IEnumerable<string> folded) => string.Join(", ", folded.Where(number.ContainsKey).Select(f => number[f]));
+            sb.AppendLine().AppendLine("ANOTHER MODEL HAS ALREADY ANSWERED, as below. Check its answer; do not defer to it. First work out your own answer from the names above, then compare. Keep what it got right. Where you differ, give your own answer and say in \"changes\" what you changed and why, one point each; if it was right throughout, \"changes\" is empty. Look especially for different bodies it put together, names it wrongly set aside, and facts it stated that you believe are wrong. Your answer replaces it.").AppendLine();
+            sb.AppendLine("Its summary: " + check.Summary);
+            foreach (var t in check.Things) sb.AppendLine($"It put together as \"{t.Label}\": names {Numbers(t.Names)}. Its reason: {t.Reason}");
+            foreach (var a in check.Apart) sb.AppendLine($"It kept apart name {Numbers([a.Name])}: {a.Reason}");
+            foreach (var a in check.NotOfFamily) sb.AppendLine($"It said name {Numbers([a.Name])} is not of the family: {a.Reason}");
+            if (check.ByPlace.Length > 0) sb.AppendLine("By place, it said: " + check.ByPlace);
+            if (check.AlsoLookFor.Count > 0) sb.AppendLine("Other forms it said to look for: " + string.Join("; ", check.AlsoLookFor));
+        }
+        FamilyAdvice Fail(string why) => new(family.Key, [], [], [], [], "", "", model, DateTimeOffset.UtcNow, why) { Checked = check };
         FamilyAdvice advice;
         try
         {
             var parameters = new MessageCreateParams
             {
-                Model = Model,
+                Model = model,
                 MaxTokens = 16000,
                 System = new List<TextBlockParam> { new() { Text = Instructions } },
                 Messages = [new() { Role = Role.User, Content = sb.ToString() }],
@@ -104,7 +129,7 @@ public sealed class FamilyAdvisor(IConfiguration configuration)
             advice = stop == "refusal" ? Fail("The model declined to answer.")
                 : stop == "max_tokens" ? Fail("The answer was cut short: the family is too long for one call.")
                 : text is null ? Fail("The model gave no answer.")
-                : Parse(family, text);
+                : Parse(family, text, model) with { Checked = check };
         }
         catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
         {
@@ -115,8 +140,9 @@ public sealed class FamilyAdvisor(IConfiguration configuration)
     }
 
     /// <summary>The model's JSON as advice: a name answered twice keeps its first answer, a thing of one name is that name apart.</summary>
-    public FamilyAdvice Parse(Family family, string json)
+    public FamilyAdvice Parse(Family family, string json, string? model = null)
     {
+        model ??= Model;
         try
         {
             using var doc = JsonDocument.Parse(json);
@@ -137,11 +163,12 @@ public sealed class FamilyAdvisor(IConfiguration configuration)
             var not = Singles("not_of_family");
             var apart = Singles("apart");
             return new FamilyAdvice(family.Key, things, apart, not, Items("also_look_for").Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).ToList(),
-                Text(root, "by_place"), Text(root, "summary"), Model, DateTimeOffset.UtcNow);
+                Text(root, "by_place"), Text(root, "summary"), model, DateTimeOffset.UtcNow)
+                { Changes = Items("changes").Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).Where(x => x.Length > 0).ToList() };
         }
         catch (JsonException e)
         {
-            return new FamilyAdvice(family.Key, [], [], [], [], "", "", Model, DateTimeOffset.UtcNow, "The answer could not be read: " + e.Message);
+            return new FamilyAdvice(family.Key, [], [], [], [], "", "", model, DateTimeOffset.UtcNow, "The answer could not be read: " + e.Message);
         }
     }
 
@@ -155,7 +182,7 @@ public sealed class FamilyAdvisor(IConfiguration configuration)
         var schema = new
         {
             type = "object", additionalProperties = false,
-            required = new[] { "summary", "things", "apart", "not_of_family", "also_look_for", "by_place" },
+            required = new[] { "summary", "things", "apart", "not_of_family", "also_look_for", "by_place", "changes" },
             properties = new
             {
                 summary = new { type = "string", description = "Two or three sentences: what this family is and the main distinctions in it." },
@@ -171,6 +198,7 @@ public sealed class FamilyAdvisor(IConfiguration configuration)
                 apart = new { type = "array", description = "Names of the family that are a thing of their own.", items = Single("What it is, briefly, and what it must not be taken for.") },
                 not_of_family = new { type = "array", description = "Names that only happen to hold the word.", items = Single("Why it does not belong.") },
                 also_look_for = new { type = "array", description = "Other forms these bodies are written in that are not among the names: abbreviations, earlier or later names.", items = new { type = "string" } },
+                changes = new { type = "array", description = "Only when you were given another model's answer to check: each point where your answer differs from it, with the reason. Empty otherwise, or when you agree throughout.", items = new { type = "string" } },
                 by_place = new { type = "string", description = "If one name means different bodies according to where a record was published (an auction house's branches), say which name and which places mean which body; otherwise an empty string." },
             },
         };

@@ -51,7 +51,7 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
     }
 
     /// <summary>The helper is asked about the family shown. It proposes; nothing is kept until a person presses.</summary>
-    public async Task<IActionResult> OnPostAskAsync(string seed)
+    public async Task<IActionResult> OnPostAskAsync(string seed, string? with = null, bool check = false)
     {
         if (!Can(ProjectRole.Operator)) return Forbid();
         Seed = seed;
@@ -59,7 +59,9 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         if (One is null) return Flash("No family holds that word.", new { dataset = Dataset });
         if (!advisor.HasKey) return Flash("The helper has no key: put ANTHROPIC_API_KEY=... in deploy/workbench/.env (see the .env.example beside it) and start the workbench again.", new { dataset = Dataset, seed = One.Key });
         var manifest = Project.Manifest;
-        advisor.Start(Dataset, One, Places, Project.Project.Description, manifest.FieldName);
+        // check: the model that did not give the answer on the page is asked to check it, so that one checks the other
+        var standing = check ? advisor.Latest(Dataset, One.Key) is { Failed: null } have ? have : null : null;
+        advisor.Start(Dataset, One, Places, Project.Project.Description, manifest.FieldName, standing is not null ? advisor.Other(standing.Model) : with, standing);
         return RedirectToPage(new { dataset = Dataset, seed = One.Key });
     }
 
@@ -67,6 +69,10 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
     public IReadOnlyDictionary<string, string> Suggested { get; private set; } = new Dictionary<string, string>();
 
     /// <summary>The letter of the thing a name was put in when the family was last spoken of (none where it stands apart); the suggested one where it has not been spoken of.</summary>
+    /// <summary>The letters a row offers: those in use on the page and two more, for a thing not yet begun.</summary>
+    public IReadOnlyList<char> LettersOffered(FamilyRule? rule) =>
+        One is null ? [] : Letters.Take(Math.Min(Letters.Length, One.Names.Select(n => LetterOf(rule, n.Folded)).Where(l => l.Length == 1).Select(l => Letters.IndexOf(l[0]) + 1).DefaultIfEmpty(0).Max() + 2)).ToList();
+
     public string LetterOf(FamilyRule? rule, string folded) =>
         rule is null || Advice is not null ? Suggested.GetValueOrDefault(folded, "") : rule.Things.FindIndex(t => t.Names.Contains(folded, StringComparer.Ordinal)) is >= 0 and var k && k < Letters.Length ? Letters[k].ToString() : "";
 

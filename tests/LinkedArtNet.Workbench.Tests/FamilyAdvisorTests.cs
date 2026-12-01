@@ -28,5 +28,12 @@ public class FamilyAdvisorTests
         Assert.Equal("gallery national of nowhere", advice.NotOfFamily.Single().Name);
         Assert.Equal(["NG"], advice.AlsoLookFor);
         Assert.NotNull(advisor.Parse(family, "not json").Failed);
+        // one model checks the other: the second answer says where it differs
+        Assert.Equal("claude-fable-5-2", advisor.Other(advice.Model));
+        Assert.Equal("claude-opus-5-5", advisor.Other("claude-fable-5-2"));
+        var second = advisor.Parse(family, """{"summary":"s","things":[],"apart":[],"not_of_family":[],"also_look_for":[],"by_place":"","changes":["Name 2 is the same body as name 1, not apart."]}""", "claude-fable-5-2") with { Checked = advice };
+        Assert.Equal("claude-fable-5-2", second.Model);
+        Assert.Single(second.Changes);
+        Assert.Empty(advice.Changes);
     }
 }

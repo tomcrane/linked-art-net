@@ -11,7 +11,7 @@
 {
     <p><a href="/p/@Model.Dataset/families">All @Model.All.Count.ToString("N0") families</a></p>
     <h2>@string.Join(" + ", f.Seeds.Take(6))@(f.Seeds.Count > 6 ? " …" : "")</h2>
-    <p>@f.Names.Count.ToString("N0") names in @f.Records.ToString("N0") records.@if (f.Names.Any(n => n.Bare)) { <text> A name marked <strong>the name alone</strong> is the family's own word or phrase with nothing added.</text> }</p>
+    <p>@f.Names.Count.ToString("N0") names in @f.Records.ToString("N0") records.@if (f.Names.Any(n => n.Folded == f.Key)) { <text> The name marked <strong>the name alone</strong> is the family's own word or phrase with nothing added.</text> }</p>
     var said = Model.Said.TryGetValue(f.Key, out var s0) ? s0 : f.Seeds.Select(x => Model.Said.TryGetValue(x, out var s1) ? s1 : null).FirstOrDefault(x => x is not null);
     if (said is not null)
     {
@@ -19,15 +19,26 @@
     }
     if (Model.MaySay)
     {
-        <p>Give the same letter to names that are <strong>one thing written several ways</strong>. A name with no letter <strong>stands apart</strong>: it is its own thing, and is not to be taken for another name of the family because the two look alike. A name that does not belong to the family at all needs no letter either.@if (said is null && Model.Advice is null && Model.Suggested.Count > 0) { <text> <strong>The letters shown are a first guess</strong>, from the longer phrases some of the names share: correct them; nothing is kept until you press.</text> } The names are listed thing by thing, those standing apart last.</p>
-    }
-    if (Model.MaySay)
-    {
-        <form method="post" action="/p/@Model.Dataset/families?handler=Ask">
+        <p>Each name is given to a <strong>thing</strong> (A, B, C…): names of one letter are one thing written several ways. A name marked <strong>apart</strong> is its own thing, not to be taken for another name of the family because the two look alike; a name that does not belong to the family at all is left apart too.@if (said is null && Model.Advice is null && Model.Suggested.Count > 0) { <text> <strong>The letters shown are a first guess</strong>, from the longer phrases some of the names share: correct them.</text> } Nothing is kept until you press.</p>
+        <form method="post" action="/p/@Model.Dataset/families?handler=Ask" class="ask-ai">
             @Html.AntiForgeryToken()
             <input type="hidden" name="seed" value="@f.Key" />
-            <p><button type="submit" class="quiet" disabled="@(!Model.Advisor.HasKey || Model.Asking is not null)">Ask AI about this family</button>
-            <span class="muted">@(Model.Advisor.HasKey ? $"Sends these names, their fields, record counts and places to {Model.Advisor.Model}, which answers from what it knows of the bodies; it may take a minute or two. It proposes letters and reasons and keeps nothing." : "The helper has no key (ANTHROPIC_API_KEY in deploy/workbench/.env; see the .env.example beside it).")</span></p>
+            @if (!Model.Advisor.HasKey)
+            {
+                <p class="muted">The AI helper has no key (ANTHROPIC_API_KEY in deploy/workbench/.env; see the .env.example beside it).</p>
+            }
+            else if (Model.Advice is { } standing)
+            {
+                <p><button type="submit" name="check" value="true" class="secondary" disabled="@(Model.Asking is not null)">Have @Model.Advisor.Other(standing.Model) check this answer</button>
+                <button type="submit" name="with" value="@Model.Advisor.Model" class="quiet" disabled="@(Model.Asking is not null)">Ask afresh</button>
+                <span class="muted">The second model is given the first's answer to check, not to trust, and says where it differs and why. Its answer takes the first's place.</span></p>
+            }
+            else
+            {
+                <p><button type="submit" name="with" value="@Model.Advisor.Model" class="secondary" disabled="@(Model.Asking is not null)">Ask AI about this family</button>
+                <button type="submit" name="with" value="@Model.Advisor.CheckModel" class="quiet" disabled="@(Model.Asking is not null)">Ask @Model.Advisor.CheckModel first</button>
+                <span class="muted">Sends these names, their fields, record counts and places to @Model.Advisor.Model, which answers from what it knows of the bodies (a minute or two). It proposes and keeps nothing; the other model can then check its answer.</span></p>
+            }
         </form>
     }
     if (Model.Asking is { } since)
@@ -39,50 +50,85 @@
     if (Model.Advice is { } advice)
     {
         <div class="notice" data-advice>
-            <p><strong>The helper's answer</strong> <span class="muted">(@advice.Model, @advice.At.ToLocalTime().ToString("HH:mm"); from its general knowledge, not checked against any source)</span>: @advice.Summary</p>
-            @if (advice.Things.Count > 0)
+            <p><strong>The helper's answer</strong> <span class="muted">(@advice.Model, @advice.At.ToLocalTime().ToString("HH:mm")@(advice.Checked is { } was ? $", checking {was.Model}'s answer of {was.At.ToLocalTime():HH:mm}" : ""); from general knowledge, not checked against any source)</span>: @advice.Summary</p>
+            @if (advice.Checked is { } first)
             {
-                <ul>
-                @for (var k = 0; k < advice.Things.Count && k < FamiliesModel.Letters.Length; k++) { var t = advice.Things[k]; <li><strong>@FamiliesModel.Letters[k]: @t.Label</strong> (@t.Names.Count names). @t.Reason</li> }
-                </ul>
+                if (advice.Changes.Count == 0) { <p><strong>It agrees with @first.Model throughout.</strong></p> }
+                else
+                {
+                    <p><strong>Where it differs from @first.Model:</strong></p>
+                    <ul>@foreach (var change in advice.Changes) { <li>@change</li> }</ul>
+                }
             }
             @if (advice.ByPlace.Length > 0) { <p><strong>By place:</strong> @advice.ByPlace</p> }
             @if (advice.AlsoLookFor.Count > 0) { <p><strong>Also written as, and not among these names:</strong> @string.Join("; ", advice.AlsoLookFor)</p> }
-            <p class="muted">Its letters are set below in place of what was there, and what it said of a name is on the name's row. Nothing is kept until you press.</p>
+            <p class="muted">Its things are set out below in place of what was there, each with its reason. Nothing is kept until you press.</p>
         </div>
     }
+    <style>
+        table.family td.pick { white-space: nowrap; }
+        table.family .pick input { position: absolute; opacity: 0; width: 0; height: 0; }
+        table.family .pick label { display: inline-block; min-width: 2rem; text-align: center; padding: 0.2rem 0.5rem; margin: 0 0.15rem 0 0; border: 1px solid var(--rule); color: var(--muted); cursor: pointer; font-weight: 600; }
+        table.family .pick label:hover { border-color: var(--accent); color: var(--ink); }
+        table.family .pick input:checked + label { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+        table.family .pick input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 1px; }
+        table.family .pick label.apart { margin-left: 0.6rem; font-weight: 500; border-style: dashed; }
+        table.family .pick input:checked + label.apart { background: var(--panel); border-color: var(--muted); border-style: solid; color: var(--ink); }
+        table.family tr.thing td { background: var(--panel); border-top: 2px solid var(--rule-strong); padding-top: 0.6rem; }
+    </style>
     <form method="post" action="/p/@Model.Dataset/families?handler=Say">
     @Html.AntiForgeryToken()
     <input type="hidden" name="seed" value="@f.Key" />
-    <table class="list" data-family>
+    @{
+        var offered = Model.LettersOffered(said);
+        var rows = f.Names.Select(n => (Name: n, Letter: Model.LetterOf(said, n.Folded))).OrderBy(x => x.Letter.Length > 0 ? x.Letter : "~").ThenByDescending(x => x.Name.Records).ToList();
+        var columns = 3 + (Model.MaySay ? 1 : 0) + (Model.PlaceField is not null ? 1 : 0);
+        var row = 0;
+    }
+    <table class="list family" data-family>
         <thead><tr>@if (Model.MaySay) { <th>Thing</th> }<th>Name</th><th>In</th><th class="num">Records</th>@if (Model.PlaceField is not null) { <th>Where its records were published</th> }</tr></thead>
         <tbody>
-        @foreach (var n in f.Names.OrderBy(n => Model.LetterOf(said, n.Folded) is { Length: > 0 } l ? l : "~").ThenByDescending(n => n.Records))
+        @foreach (var group in rows.GroupBy(x => x.Letter))
         {
-            <tr>
-                @if (Model.MaySay)
-                {
-                    var mine = Model.LetterOf(said, n.Folded);
-                    <td><input type="hidden" name="name" value="@n.Folded" /><select name="letter" aria-label="The thing @n.Raw is">
-                        <option value="">apart</option>
-                        @foreach (var c in FamiliesModel.Letters) { <option value="@c" selected="@(mine == c.ToString())">@c</option> }
-                    </select></td>
-                }
-                <td><a href="/p/@Model.Dataset/review?id=@n.StringIds[0]"><strong>@n.Raw</strong></a>@if (n.Bare) { <span class="tag">the name alone</span> }@if (said is not null && !said.Names.Contains(n.Folded)) { <span class="tag">new</span> }@if (Model.Advised(n.Folded) is { } word) { <br /><span class="muted"><em>Helper: @word.Kind.</em> @word.Reason</span> }</td>
-                <td class="muted">@string.Join(", ", n.Fields.Select(Model.Project.Manifest.FieldName))</td>
-                <td class="num">@n.Records.ToString("N0")</td>
-                @if (Model.PlaceField is not null)
-                {
-                    var places = Model.Places.TryGetValue(n.Folded, out var p) ? p : [];
-                    <td class="muted">@string.Join("; ", places.Take(6).Select(x => $"{(x.Place.Length == 0 ? "(none given)" : x.Place)} {x.Records:N0}"))@(places.Count > 6 ? $"; and {places.Count - 6} more places" : "")</td>
-                }
+            var helperThing = group.Key.Length == 1 && Model.Advice is { } adv && FamiliesModel.Letters.IndexOf(group.Key[0]) is var at && at >= 0 && at < adv.Things.Count ? adv.Things[at] : null;
+            <tr class="thing">
+                <td colspan="@columns">
+                    @if (group.Key.Length == 0) { <strong>Apart</strong> <span class="muted">· @group.Count() name@(group.Count() == 1 ? "" : "s"), each its own thing or no part of the family</span> }
+                    else { <strong>@group.Key · @(helperThing?.Label ?? group.First().Name.Raw)</strong> <span class="muted">· @group.Count() name@(group.Count() == 1 ? "" : "s") in @group.Sum(x => x.Name.Records).ToString("N0") records, one thing</span> }
+                    @if (helperThing is not null) { <br /><span class="muted"><em>Helper:</em> @helperThing.Reason</span> }
+                </td>
             </tr>
+            @foreach (var (n, mine) in group)
+            {
+                <tr>
+                    @if (Model.MaySay)
+                    {
+                        <td class="pick">
+                            <input type="hidden" name="name[@row]" value="@n.Folded" />
+                            @foreach (var c in offered)
+                            {
+                                <input type="radio" name="letter[@row]" id="l-@row-@c" value="@c" checked="@(mine == c.ToString())" /><label for="l-@row-@c" title="@n.Raw is one of thing @c">@c</label>
+                            }
+                            <input type="radio" name="letter[@row]" id="l-@row-apart" value="-" checked="@(mine.Length == 0)" /><label for="l-@row-apart" class="apart" title="@n.Raw stands apart">apart</label>
+                        </td>
+                    }
+                    <td><a href="/p/@Model.Dataset/review?id=@n.StringIds[0]"><strong>@n.Raw</strong></a>@if (n.Folded == f.Key) { <span class="tag">the name alone</span> }@if (said is not null && !said.Names.Contains(n.Folded)) { <span class="tag">new</span> }@if (mine.Length == 0 && Model.Advised(n.Folded) is { } word) { <br /><span class="muted"><em>Helper: @word.Kind.</em> @word.Reason</span> }</td>
+                    <td class="muted">@string.Join(", ", n.Fields.Select(Model.Project.Manifest.FieldName))</td>
+                    <td class="num">@n.Records.ToString("N0")</td>
+                    @if (Model.PlaceField is not null)
+                    {
+                        var places = Model.Places.TryGetValue(n.Folded, out var p) ? p : [];
+                        <td class="muted">@string.Join("; ", places.Take(6).Select(x => $"{(x.Place.Length == 0 ? "(none given)" : x.Place)} {x.Records:N0}"))@(places.Count > 6 ? $"; and {places.Count - 6} more places" : "")</td>
+                    }
+                </tr>
+                row++;
+            }
         }
         </tbody>
     </table>
     @if (Model.MaySay)
     {
-        <p><button type="submit">Keep what the letters say</button> <button type="submit" name="left" value="true" class="quiet">Leave this family: nothing to say of it</button></p>
+        <p><button type="submit">Keep these things</button> <button type="submit" name="left" value="true" class="quiet">Leave this family: nothing to say of it</button> <span class="muted">After keeping, the names are set out again thing by thing.</span></p>
     }
     </form>
 }

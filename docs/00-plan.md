@@ -2102,6 +2102,24 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   NEW TO ME, not on the list before: (3) for strings, (4) the archive's date forms, (6) TGN's place type, (8) "seen 1
   time", (10), (12), and /signout not signing out. KNOWN and now with evidence: (1), (2), (5), (7), (11).
 
+- THREE OF THE USER RUN'S CLAIMS CHECKED, ALL TRUE, AND TWO MENDED, 2026-12-01 (6b6272b, which also commits the house
+  rule; alignment tests 232, workbench 4).
+  (8) "SEEN 1 TIME": the card showed `source_strings.occurrences`, which is how often a string was COLLECTED: 1 for
+  86,303 of `pmc-2026`'s 86,323 strings (and 82,695 of `pmc`'s 84,131). The line is gone from the card (its records
+  are counted below it), and By hand, which I had made show it as "in N records", now counts the records.
+  (3) THE PROJECT'S SEARCH OF STRINGS was `raw ilike %text%`: now the string is found without its accents ("Cordoba"
+  for "Córdoba"; a table of 58 accented letters, mine), by its name turned round ("Stephen Reiss" for "Reiss,
+  Stephen (introduction by)"), and a match at the start of a word stands before one inside a word ("Erni" before
+  "Modernism"). MY OWN CHECK caught the table's two halves one letter out before it ran; it is now made from pairs.
+  NOT DONE of it: a misspelling ("Chesnut"); the jump to the card on a single hit.
+  (4) THE DATE REASONS, TRUE AND NOT MENDED: "Arlaud; Benjamin (ca. 1670-after 1731)" against ULAN's 1660~-~1751 is
+  "not comparable"; "Cock; Jan de (active by 1506, died before 1527)" against ULAN's 1450~-1527 is a "conflict" (a
+  death "before 1527" read as no later than 1526); "Bartolommeo di Giovanni (active 1488-ca.1500)" against ULAN's
+  "active 1475-ca. 1500" "not comparable" (working dates against working dates are not compared). Of the 76 archive
+  names waiting, 30 carry "not comparable" and 46 "conflict". TO DO, counted first: "after", "before", "by" as open
+  bounds and not hard years; working dates compared with working dates by overlap; then the archive's queue looked
+  at again (`redecide --method queued --context archive.name`).
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

@@ -2189,6 +2189,26 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   of it left; `pmc`, `pmc-2024`, `pmc-2026` and the 19.4 million source records as they were. Entries above that
   measure against `pmc-fresh` now speak of a project that is gone; its figures stand in those entries.
 
+- THE FAMILIES PASS, A FIRST TRIAL OVER THE STRINGS ALONE, 2026-12-01 (reports/families.py, a script and not yet a
+  command; `pmc-2026`'s 16,512 corporate-author and publisher strings, 13,283 distinct names once folded; no
+  authority asked, no decision read, so it is what a clean slate would see). HOW: a name is folded (accents, case,
+  "'s", a leading "The"); a COMMON word is one in more than 0.4% of the names (132 found from the data: of, art,
+  gallery, press, museum, university...; no hand list); a word met four times as often in persons and places as in
+  bodies is left out (William, London); a SEED is an uncommon word in five names or more, or a short name that is
+  itself a string of ten records or more and sits inside five other names ("national gallery", both words common);
+  seeds whose names mostly coincide are ONE family (christie + manson + woods). 1,307 seeds, 980 families.
+  THE FIRST THIRTY BY RECORDS hold every house of the 2024 table: Christie's 46 names in 17,011 records; Sotheby's 56
+  in 5,031; Foster 14 in 2,477; Robinson and Fisher 17 in 2,255; Phillips 25 in 1,607; National Trust 66 in 1,300;
+  Royal Academy 42 in 1,216; Arts Council 52 in 827; National Gallery 76 in 825 (Ireland, Scotland, Washington,
+  Canada, Victoria: several things); Fine Art Society 30 in 672; Tate Gallery 29; Agnew 25 in 601; Marlborough 29.
+  FAULTS SEEN: a word that is one big string and strays ("archive", "photographic" for Tate Photographic Archive;
+  "harding", "ernest", "fisher", "messrs") makes a family of nothing; two houses joined by a shared name ("Ernest
+  Brown & Phillips" in Phillips's; Robinson & Foster); "in association with" names swell a publisher's family (Lund
+  Humphries 98 names); BBC is NOT found (four names, and "British Broadcasting Corporation" shares no word with
+  it: an abbreviation is not a containment). TO DECIDE WITH THE OWNER: what the page shows and what a person may
+  do with a family (a house rule by place; "these are one"; "these are several, by name"; leave); whether the pass
+  is a step of a build before the reconcile; abbreviations.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

@@ -1741,6 +1741,20 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the rule does about what was estimated (some 20 to 30 strings over the four methods) and `redecide --apply` here
   would also move some 90 strings for other reasons: NOT TO BE APPLIED until the 27 are read.
 
+- THE 27 EXPLAINED: THE ORDER OF THE BUILD, 2026-12-01. Read with what each stood on and what the rules now see, then
+  the project's entities of the names with the time each was made: the name has TWO ENTITIES NOW AND HAD ONE WHEN THE
+  STRING WAS DECIDED. "Christ's Hospital" stands on the London school (made 11:17) and the Horsham one was made at
+  11:20; two "Museum of Fine Arts" (09:52, 10:56); "Dodd, Thomas" a body (11:18) and "Dodd, Thomas, 1771-1850" a
+  person (11:44); "Philip Mould Ltd." (09:50) and "Mould, Philip" (10:59); "St. George's Church", "All Saints
+  Church", "John Baker", "Mr John Brown". A string that met the name early took the one entity there was; read
+  again with the store whole it is the desk's. NOT my guess of the replay: the build itself. It is the namesake
+  fault in its general form, for bodies and places as for people, and a run's second pass does not cure it (it
+  looks again at what is queued, not at what was matched).
+  THE CURE IS ONE MORE STEP AFTER A RUN: `redecide --method exact-name` over every field (the strings matched by name
+  read again with the store whole). TO PUT IN `build-project` after the reconcile, and to say in doc 10.
+  STARTED, DRY, over the other fields of `pmc-2026` (reports/order-dry/). So the 123 of corpauthor and publisher are
+  right to apply: the body rule's, the article's, the overrides' and these.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

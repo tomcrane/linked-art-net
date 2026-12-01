@@ -1654,6 +1654,12 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   at as a run's second pass looks at it, settled where the rules now decide it, its card untouched where they do
   not; alignment tests 226, workbench 3) and run DRY over the 9,382 queued.
 
+- `pmc-2026`'s ADDRESS CONFIRMED, the owner, 2026-12-01: https://data.paul-mellon-centre.ac.uk/pmc-2026/ "is fine".
+  THE WORKBENCH STARTED for him to look at `pmc-2026` for the first time. FOUND: the sign-in "claude" is a member of
+  `pmc` only, so `pmc-2026` refuses it; a membership is given by an owner on /p/pmc-2026/members (the assistant never
+  signs in as "local"). A new project made by `build-project` has no members: to consider, the builder's memberships
+  copied or asked for.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

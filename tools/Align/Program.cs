@@ -723,6 +723,40 @@ switch (args[0])
         return 0;
     }
 
+    // families-check --dataset X: what was said of the families (the workbench's Families page, kept in the manifest) held against
+    // how the strings stand now: the things said to be one that stand on several entities, the names of a thing still waiting, and
+    // the names kept apart that stand on one entity. Reads only.
+    case "families-check":
+    {
+        await store.InitialiseAsync();
+        var manifest = await ManifestAsync(store, dataset);
+        var checks = await FamilyCheck.RunAsync(store, dataset, manifest);
+        if (checks.Count == 0) { Console.WriteLine($"project {dataset}: nothing has been said of any family."); return 0; }
+        int join = 0, decide = 0, part = 0;
+        foreach (var c in checks)
+        {
+            Console.WriteLine($"\n== {c.Rule.Key}: {c.Rule.Things.Count} things said to be one, {c.Rule.Names.Count} names{(c.NamesWithNoString > 0 ? $" ({c.NamesWithNoString} of them only ever part of a longer string)" : "")}");
+            foreach (var t in c.Things)
+            {
+                var state = t.Entities.Count == 0 ? "on NO entity yet" : t.Entities.Count == 1 ? "on ONE entity already" : $"on {t.Entities.Count} ENTITIES: would be joined";
+                Console.WriteLine($"  {t.Thing.Name}: {t.Thing.Names.Count} names, {t.Strings.Count} strings in {t.Strings.Sum(x => x.Records):N0} records; {state}{(t.Waiting.Count > 0 ? $"; {t.Waiting.Count} strings waiting or on a placeholder ({t.Waiting.Sum(x => x.Records):N0} records): would be decided" : "")}");
+                foreach (var (entity, strings, records) in t.Entities) Console.WriteLine($"      {records,7:N0} records, {strings} strings on  {entity.Label}  [{entity.Class}; {entity.Equivalents.Count} identifiers]  {entity.Id[(entity.Id.LastIndexOf('/') + 1)..]}");
+                if (t.Strings.Where(x => x.Method == FamilyCheck.ByRecord).ToList() is { Count: > 0 } housed) Console.WriteLine($"      {housed.Sum(x => x.Records),7:N0} records, {housed.Count} strings decided RECORD BY RECORD by a house rule (by each record's place, to several entities): {string.Join("; ", housed.Select(x => $"\"{x.String.Raw}\" in {x.String.Context}").Take(5))}");
+                foreach (var w in t.Waiting.OrderByDescending(x => x.Records).Take(6)) Console.WriteLine($"      {w.Records,7:N0} records  WAITING ({w.Method})  \"{w.String.Raw}\" in {w.String.Context}");
+                if (t.Entities.Count > 1) join++;
+                decide += t.Waiting.Count;
+            }
+            foreach (var g in c.Together)
+            {
+                part++;
+                Console.WriteLine($"  KEPT APART, STANDING TOGETHER on  {g.Entity.Label}  {g.Entity.Id[(g.Entity.Id.LastIndexOf('/') + 1)..]}:");
+                foreach (var (name, thing, records) in g.Names) Console.WriteLine($"      {records,7:N0} records  \"{name}\"  {(thing is null ? "(apart)" : "(of " + thing + ")")}");
+            }
+        }
+        Console.WriteLine($"\nIN ALL: {join} things stand on more than one entity (to join); {decide} strings of a thing wait or stand on a placeholder (to decide); {part} entities hold names that were kept apart (to part). Nothing changed.");
+        return 0;
+    }
+
     case "house-rules":
     {
         await store.InitialiseAsync();

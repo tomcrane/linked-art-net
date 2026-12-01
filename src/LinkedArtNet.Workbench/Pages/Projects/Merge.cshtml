@@ -49,7 +49,7 @@ else
                     </ul>
                     @if (e.Equivalents.Count > r.Identifiers.Count) { <p class="small muted" style="margin:.1rem 0">and @(e.Equivalents.Count - r.Identifiers.Count) more</p> }
                 }
-                <p style="margin:.75rem 0 0"><label style="text-transform:none; letter-spacing:normal; font-size:1rem; font-weight:400; color:inherit"><input type="radio" name="survivor" value="@e.Id" checked="@(e.Id == Model.Suggested)" /> If they are one thing, <strong>keep this one</strong></label></p>
+                <p style="margin:.75rem 0 0"><label style="text-transform:none; letter-spacing:normal; font-size:1rem; font-weight:400; color:inherit"><input type="radio" name="survivor" value="@e.Id" checked="@(e.Id == Model.Suggested)" data-keep-label="@e.Label" data-keep-class="@e.Class" /> If they are one thing, <strong>keep this one</strong></label></p>
                 @if (Model.Rows.Count > 2) { <p class="small" style="margin:.3rem 0 0"><a href="/p/@Model.Dataset/merge?ids=@Uri.EscapeDataString(string.Join(",", Model.Rows.Where(x => x.Entity.Id != e.Id).Select(x => x.Entity.Id)))@(Model.From is null ? "" : "&from=" + Model.From)">take it out of the comparison</a></p> }
             </div>
         }
@@ -57,7 +57,7 @@ else
 
         <div class="card" style="margin-top:1rem">
             <h3 style="margin-top:0">They are one thing</h3>
-            <p class="small muted" style="margin-top:0">The @(pair ? "other merges" : "others merge") into the one kept: strings, labels and identifiers follow, and the old @(pair ? "id keeps" : "ids keep") resolving to it. An identifier that describes something else, or leads nowhere, should not follow: untick it above and it is left out. The one suggested has the most strings, then the firmer status, then the more identifiers.</p>
+            <p class="small muted" style="margin-top:0">The @(pair ? "other merges" : "others merge") into the one kept: strings, labels and identifiers follow, and the old @(pair ? "id keeps" : "ids keep") resolving to it. An identifier that describes something else, or leads nowhere, should not follow: untick it above and it is left out. The one suggested is one a person has confirmed, then the one in most records, then the one with more identifiers; choose another above and the label and the kind below follow it, unless you have set them yourself.</p>
             <p class="small" id="leave-says" style="margin:.2rem 0 .6rem"></p>
             <div class="row" style="gap:.6rem; align-items:center; flex-wrap:wrap">
                 <label class="small" for="label">Label after the merge</label>
@@ -105,6 +105,19 @@ else
         }
         form.addEventListener("change", function (e) { if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-leave")) update(); });
         update();
+        // the label and the kind are the kept entity's: they follow the one chosen, until the reviewer writes or picks their own (the
+        // owner, 2026-12-01: he chose the other entity to keep, and the label and "as a" stayed the suggested one's)
+        var label = document.getElementById("label"), cls = document.getElementById("cls");
+        var ownLabel = false, ownClass = false;
+        if (label) label.addEventListener("input", function () { ownLabel = true; });
+        if (cls) cls.addEventListener("change", function () { ownClass = true; });
+        form.querySelectorAll('input[name="survivor"]').forEach(function (r) {
+            r.addEventListener("change", function () {
+                if (!r.checked) return;
+                if (label && !ownLabel) label.value = r.getAttribute("data-keep-label") || "";
+                if (cls && !ownClass) cls.value = r.getAttribute("data-keep-class") || cls.value;
+            });
+        });
     })();
     </script>
     @if (pair)

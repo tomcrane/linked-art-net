@@ -20,7 +20,7 @@
     if (Model.MaySay)
     {
         <p>Each name is given to a <strong>thing</strong> (A, B, C…): names of one letter are one thing written several ways. A name marked <strong>apart</strong> is its own thing, not to be taken for another name of the family because the two look alike; a name that does not belong to the family at all is left apart too.@if (said is null && Model.Advice is null && Model.Suggested.Count > 0) { <text> <strong>The letters shown are a first guess</strong>, from the longer phrases some of the names share: correct them.</text> } Nothing is kept until you press.</p>
-        <form method="post" action="/p/@Model.Dataset/families?handler=Ask" class="ask-ai">
+        <form method="post" action="/p/@Model.Dataset/families?handler=Ask" class="ask-ai" data-ask>
             @Html.AntiForgeryToken()
             <input type="hidden" name="seed" value="@f.Key" />
             @if (!Model.Advisor.HasKey)
@@ -40,6 +40,23 @@
                 <span class="muted">Sends these names, their fields, record counts and places to @Model.Advisor.Model, which answers from what it knows of the bodies (a minute or two). It proposes and keeps nothing; the other model can then check its answer.</span></p>
             }
         </form>
+    }
+    if (Model.MaySay && Model.Asking is null)
+    {
+        @* the press answers at once: the buttons say the helper is starting before the page has come back *@
+        <script>
+            (function () {
+                var form = document.querySelector('form[data-ask]');
+                if (!form) return;
+                form.addEventListener('submit', function (e) {
+                    var pressed = e.submitter;
+                    setTimeout(function () {
+                        form.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+                        if (pressed) pressed.textContent = 'Starting the helper…';
+                    }, 0);
+                });
+            })();
+        </script>
     }
     if (Model.AskingNow is { } now)
     {

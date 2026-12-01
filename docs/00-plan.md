@@ -2346,6 +2346,31 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   onto each other by likeness), tried as a DRY RUN over the strings of the families he has spoken of, shown before
   anything is applied.
 
+- THE HELPER'S WAITING MADE PLAIN; ANSWERS SURVIVE A RESTART (SEEN); FABLE AGAINST OPUS ON NATIONAL GALLERY,
+  2026-12-01 (5876d78, 1db6909, cb2ad64; workbench tests 5). The owner: while the second model checks, "it's not
+  really clear enough that you are waiting because the first reply is still visible"; "the button is still active
+  while the helper is working, adding to the uncertainty". NOW: a banner that stays in view (which model, asking or
+  checking whose answer, a spinner, a running clock); the page asks a small status address every three seconds and
+  reloads only when the answer is there; the answer being checked is greyed; a disabled button LOOKS disabled (it
+  had no style at all, anywhere in the workbench) and says "The helper is working"; the press answers at the click.
+  SEEN in the browser on the family "knight" (one call of mine), and its answer was there after a restart.
+  NATIONAL GALLERY, his run (Opus, then Fable checking): NINE differences. Fable put together renamed institutions
+  Opus had kept apart (National Gallery of Scotland / Scottish National Gallery, 2012; Australian National Gallery
+  / National Gallery of Australia, 1992; South African National Gallery / National Gallery of South Africa), took
+  "National Gallery of Art, Smithsonian Institution" OUT of Washington's (before 1937 that name was the
+  Smithsonian's own collection), took "Published for the Trustees of the National Gallery of Canada" out of
+  Canada's, moved a private "National Gallery of British Sports and Pastimes" to not-of-family, corrected a date,
+  and noticed Glasgow records that may be Millbank (Tate). A POLICY THE PROMPT DOES NOT SETTLE and he must: IS AN
+  INSTITUTION RENAMED ONE THING OR TWO? My instructions say a successor under another name is apart unless known
+  to be the same body: Opus read that strictly, Fable as "the same body renamed is one". (LoC keeps a heading for
+  each name, linked; LUX and ULAN one entity.)
+  HIS QUESTION: can a finding such as "the 2 Prague records most probably mean the National Gallery in Prague and
+  should be checked and moved there" become a note someone meets at the desk much later? AS IT IS: what the helper
+  said of a NAME (apart, not of the family, its thing's reason) is keyed to the name and so to its strings; a
+  finding about SOME RECORDS of a name is prose in `by_place` and keyed to nothing. TO BUILD, put to him: the
+  answer gains a list (name, place, what it probably is, why), and the string's card shows what the helper said of
+  its name and of its records by place, read from the kept answer and dated, not copied into notes.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

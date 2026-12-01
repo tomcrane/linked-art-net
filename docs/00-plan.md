@@ -1706,6 +1706,29 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   FOUND BY THE QUEUE'S DRY RUN: the namesake and dated-string rules did not hold for a queued string looked at again
   (692 of the 722 authors sent to the desk would have gone back); mended, 39799b1; the dry run started again.
 
+- A USER RUN BY A FRESH AGENT, AGREED, 2026-12-01, to be done AFTER the owner has played with the desk longer and after
+  the runs in hand (and any reconcile they call for). WHY THE OPUS ROUNDS MISSED TODAY'S KIND, as put to him: they were
+  given cards and not goals (the faults were in the joins between search, card, accept, merge and entity page); a
+  model feels no friction and has no intuitive way for a page to violate; told to decide from the page alone they
+  could not see a fault the page reported as a success (records accepted together onto a second entity); and `pmc`
+  never showed a first run's conditions. THE OWNER ON ITS SHAPE: "it's more than just one firm or person to aim at,
+  because it's also about establishing rhythm, seeing patterns over many entities - the things it would take me a
+  long time to do."
+  SO, MY DRAFT OF THE BRIEF, for him to change before it runs: on `pmc-2026`, signed in as "claude"; an agent with none
+  of this conversation, given the address, a paragraph on what the workbench is for, and GOALS, not cards: "make
+  this thing one entity everywhere in the project and leave none of its strings waiting", for some tens of things
+  drawn across the kinds the queue holds (a firm and its spellings; an author among namesakes; a place; a subject
+  heading with subdivisions; an archive name), so that a rhythm forms. It keeps a log a step: what it meant to do,
+  what it pressed, what it expected, what it saw. It reports PATTERNS, not incidents: the steps it repeated by hand
+  (candidates for one act), where it left the page it was on and why, what was stale, what it could not find, how
+  many presses a thing took, where the page's own words misled. BESIDE IT a check of the store after each act that
+  the agent does not see (no identifier on two entities of a project, no string without a decision, no entity
+  standing for nothing that was not so before), to catch what a page reports as a success. Its decisions are real:
+  recorded as "claude", listed on the By hand page, to be read by him after.
+  OPEN FOR HIM: how many things; whether it may merge and change kinds or only propose; whether Fable or another
+  model plays the user (I built the pages and share their assumptions; a fresh agent has not this conversation but
+  is still the same model).
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

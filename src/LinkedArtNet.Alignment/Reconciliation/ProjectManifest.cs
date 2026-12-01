@@ -168,7 +168,9 @@ public sealed record ProjectManifest
         // (id.loc.gov, 2026-12-01); a place not listed is left to the desk. Sotheby's and Phillips are to follow the same way.
         Houses =
         [
-            new("Christie's", ["christie's", "christies", "christie's (firm)"], ["corpauthor", "publisher"],
+            // the house's older names follow the same rule (the owner, 2026-12-01: the five overrides of 2024 that sent them to the
+            // general entity "should now follow the new rules, whatever they would have done with them")
+            new("Christie's", ["christie's", "christies", "christie's (firm)", "christie & manson", "christie & manson [christie's]", "christie and manson [christie's]", "christie, manson & woods", "mr christie"], ["corpauthor", "publisher"],
             [
                 new("South Kensington", "http://id.loc.gov/authorities/names/n89608778"),   // Christie's South Kensington, Ltd.
                 new("King Street", "http://id.loc.gov/authorities/names/n50076801"),         // Christie, Manson & Woods

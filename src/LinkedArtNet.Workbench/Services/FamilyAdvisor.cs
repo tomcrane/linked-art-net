@@ -34,6 +34,29 @@ public sealed class FamilyAdvisor(IConfiguration configuration)
     public bool HasKey => !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY"));
     public FamilyAdvice? Latest(string dataset, string key) => _latest.TryGetValue(dataset + "|" + key, out var a) ? a : null;
 
+    private readonly ConcurrentDictionary<string, DateTimeOffset> _asking = new(StringComparer.Ordinal);
+    /// <summary>When the helper was asked about a family it has not yet answered for; null when it is not being asked.</summary>
+    public DateTimeOffset? AskingSince(string dataset, string key) => _asking.TryGetValue(dataset + "|" + key, out var since) ? since : null;
+
+    /// <summary>
+    /// The helper is asked behind the page, which comes back at once and looks again until the answer is there (the owner,
+    /// 2026-12-01: "the long wait may cause a timeout in some environments, maybe the call is more than a POST"). A family
+    /// already being asked about is not asked twice. False when it was already being asked.
+    /// </summary>
+    public bool Start(string dataset, Family family, IReadOnlyDictionary<string, IReadOnlyList<(string Place, int Records)>> places, string? about, Func<string, string> fieldName)
+    {
+        var id = dataset + "|" + family.Key;
+        if (!_asking.TryAdd(id, DateTimeOffset.UtcNow)) return false;
+        _latest.TryRemove(id, out _);
+        _ = Task.Run(async () =>
+        {
+            try { await AskAsync(dataset, family, places, about, fieldName, CancellationToken.None); }
+            catch (Exception e) { _latest[id] = new FamilyAdvice(family.Key, [], [], [], [], "", "", Model, DateTimeOffset.UtcNow, "The helper failed: " + e.Message); }
+            finally { _asking.TryRemove(id, out _); }
+        });
+        return true;
+    }
+
     public const string Instructions =
         "You are helping a cataloguer who is aligning the names in a library's records (corporate authors and publishers) with authority records. " +
         "Before any matching is done, the names have been gathered into \"families\": names that share a word or phrase. A family mixes several things: " +

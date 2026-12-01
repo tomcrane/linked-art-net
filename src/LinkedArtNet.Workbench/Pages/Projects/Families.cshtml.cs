@@ -36,6 +36,10 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
     public FamilyAdvisor Advisor => advisor;
     /// <summary>What the helper last proposed for the family shown, since the workbench started.</summary>
     public FamilyAdvice? Advice { get; private set; }
+    /// <summary>When the helper was asked about the family shown and has not yet answered.</summary>
+    public DateTimeOffset? Asking { get; private set; }
+    /// <summary>Why the helper's last try for the family shown came to nothing.</summary>
+    public string? AdviceFailed { get; private set; }
     /// <summary>What the helper said of a name, to show on its row.</summary>
     public (string Kind, string Reason)? Advised(string folded)
     {
@@ -54,8 +58,9 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         await OnGetAsync();
         if (One is null) return Flash("No family holds that word.", new { dataset = Dataset });
         if (!advisor.HasKey) return Flash("The helper has no key: put ANTHROPIC_API_KEY=... in deploy/workbench/.env (see the .env.example beside it) and start the workbench again.", new { dataset = Dataset, seed = One.Key });
-        var advice = await advisor.AskAsync(Dataset, One, Places, Project.Project.Description, Project.Manifest.FieldName, HttpContext.RequestAborted);
-        return Flash(advice.Failed ?? "The helper has answered: its letters are set below, with its reasons. Nothing is kept until you press.", new { dataset = Dataset, seed = One.Key });
+        var manifest = Project.Manifest;
+        advisor.Start(Dataset, One, Places, Project.Project.Description, manifest.FieldName);
+        return RedirectToPage(new { dataset = Dataset, seed = One.Key });
     }
 
     /// <summary>For a family not yet spoken of: a first sorting of its names, to correct. Name to letter.</summary>
@@ -104,6 +109,8 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         var wanted = string.Join(' ', Families.Fold(Seed));
         One = All.FirstOrDefault(f => f.Seeds.Contains(wanted));
         Advice = One is null ? null : advisor.Latest(Dataset, One.Key) is { Failed: null } a ? a : null;
+        Asking = One is null ? null : advisor.AskingSince(Dataset, One.Key);
+        AdviceFailed = One is null ? null : advisor.Latest(Dataset, One.Key)?.Failed;
         if (Advice is not null)
             Suggested = Advice.Things.Take(Letters.Length).SelectMany((t, k) => t.Names.Select(n => (Folded: n, Letter: Letters[k].ToString()))).ToDictionary(x => x.Folded, x => x.Letter, StringComparer.Ordinal);
         else if (One is not null)

@@ -404,6 +404,9 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
                 if (uri.EndsWith(".html", StringComparison.OrdinalIgnoreCase)) uri = uri[..^5];
                 foreach (var host in new[] { "id.loc.gov/", "vocab.getty.edu/", "viaf.org/", "www.wikidata.org/" })
                     if (uri.StartsWith("https://" + host, StringComparison.OrdinalIgnoreCase)) uri = "http://" + uri[8..];
+                // the Library of Congress's page for the person or body itself ("real world object") is its name authority's record
+                // (the owner, 2026-12-01, with id.loc.gov/rwo/agents/no2001057148.html in hand and no way to give it to the desk)
+                uri = uri.Replace("http://id.loc.gov/rwo/agents/", "http://id.loc.gov/authorities/names/", StringComparison.OrdinalIgnoreCase);
                 uri = uri.Replace("http://www.wikidata.org/wiki/", AuthorityUris.Wikidata, StringComparison.OrdinalIgnoreCase).Replace("http://vocab.getty.edu/page/", "http://vocab.getty.edu/", StringComparison.OrdinalIgnoreCase).TrimEnd('/');
                 var record = await Services.Store.GetAuthorityAsync(uri, HttpContext.RequestAborted);
                 Pasted = (uri, record is not null);

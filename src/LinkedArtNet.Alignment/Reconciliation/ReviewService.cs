@@ -633,7 +633,7 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
     }
 
     /// <summary>The sources asked by word when a search names none; one whose labels are not indexed by word answers nothing.</summary>
-    private static readonly string[] WordIndexed = ["loc", "ulan"];
+    private static readonly string[] WordIndexed = ["loc", "ulan", "lcsh", "aat", "tgn", "wikidata"];
 
     /// <summary>The words a publisher's short name is often written without: "Arno" for Arno Press, "Weiss" for the Weiss Gallery.</summary>
     // "& Co" was among them and is not: "Murray" was offered F.J. Murray Co., C.W. Murray and Co. and B.C. Murray & Co. (seen at the card, 2026-11-19)

@@ -2032,6 +2032,28 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   other five houses' rules (their headings read from the index, each put to him); the desk's side of a house rule;
   what the works lookup found; Christie's given to the user-run agent to set beside his own way.
 
+- THE USER RUN FINISHED, 2026-12-01 (reports/user-run-report.md, user-run-log.md; the agent's own summary, NOT YET
+  READ IN FULL OR CHECKED BY ME). All thirty worked on; the goal reached for 29; "Luxembourg" set aside with a
+  question (the page could not tell the city from the country). Two kept as local authorities (Charles Johnson the
+  auctioneer; "Gray, Adam"); one on Wikidata alone (Moggerhanger); ONE MERGE ("Chesnut Hill, Mass." into "Chestnut
+  Hill, Mass.", after removing a TGN identifier that TGN says is a peak); a second "Edinburgh (Lothian)" left
+  unmerged. The queue 9,157 to 9,103. It lists 18 decisions to check; the first it names is the RULES' own: in the
+  settling after its act "Marlborough Gallery" (corporate author) stands on the New York company though one of its
+  three records is a London catalogue.
+  ITS FIVE PATTERNS, in its words shortened: (1) a name is not finished where it is decided: after each act the desk
+  showed an unrelated card, so every thing was search, card, decide, search again; (2) which sibling spellings a
+  press carries is unpredictable: the "same thing" ticks leave out real siblings and offer others, and the rules
+  settled some it had left unticked while cards marked "would be accepted" waited; (3) the project's search finds
+  strings by the exact letters typed (an accent, a misspelling, a turned-round name missed; a single hit jumps to
+  the card, so nothing says "nothing else is waiting"); (4) the card's reasoning on dates and "two people"
+  contradicts what is printed beside it (identical dates called "not comparable" or "conflict", greying out the
+  right ULAN record; "may name two people" of an auctioneer, a dealer, a book's subject); (5) the deciding fact is
+  often not on the page (TGN's place type, ULAN's names, Wikidata; the "LoC works" link met a bot wall), and plainly
+  matching records of two sources had to be ticked together by hand. ALSO: opening /signout did not sign "local"
+  out; signing in over it worked; the browser is left signed in as "claude".
+  TO DO: read the report and the log whole; check the 18; run the store check against the baseline (done once, see
+  the figures in the session's last report); each pattern counted and placed on the list of ideas.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

@@ -16,6 +16,10 @@ namespace LinkedArtNet.Workbench.Services;
 public sealed record FamilyAdvice(string Key, IReadOnlyList<AdvisedThing> Things, IReadOnlyList<AdvisedName> Apart, IReadOnlyList<AdvisedName> NotOfFamily,
     IReadOnlyList<string> AlsoLookFor, string ByPlace, string Summary, string Model, DateTimeOffset At, string? Failed = null)
 {
+    /// <summary>What the helper said of SOME records of a name, by where they were published ("the 2 Prague records most probably mean the National Gallery in Prague"): to be met at the desk on that name's card.</summary>
+    public IReadOnlyList<AdvisedRecords> Records { get; init; } = [];
+    /// <summary>Whether the helper was told that a body renamed is one thing (the tick on the page when it was asked).</summary>
+    public bool? RenamedIsOne { get; init; }
     /// <summary>Where this answer differs from the one it was asked to check, each with its reason; empty when it checked none or agrees throughout.</summary>
     public IReadOnlyList<string> Changes { get; init; } = [];
     /// <summary>The answer this one was asked to check: another model's, so that one checks the other (the owner, 2026-12-01).</summary>
@@ -24,6 +28,13 @@ public sealed record FamilyAdvice(string Key, IReadOnlyList<AdvisedThing> Things
 
 public sealed record AdvisedThing(string Label, IReadOnlyList<string> Names, string Reason);
 public sealed record AdvisedName(string Name, string Reason);
+/// <param name="Name">The name (folded) whose records these are.</param>
+/// <param name="Place">The place of publication that marks them, as the records give it.</param>
+/// <param name="Probably">What those records probably mean.</param>
+public sealed record AdvisedRecords(string Name, string Place, string Probably, string Reason);
+
+/// <summary>What a helper said that bears on one name, for the name's card at the desk.</summary>
+public sealed record SaidOfName(string Family, string Model, DateTimeOffset At, string Kind, string Reason, IReadOnlyList<AdvisedRecords> Records);
 
 /// <summary>
 /// "Ask AI" at the families (the owner, 2026-12-01: "a crucial decision point"; "asking an agent to chase down all the Christie
@@ -57,6 +68,29 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
         catch (JsonException) { return null; }
     }
 
+    /// <summary>
+    /// What the helpers have said of a name, from the answers kept in the store (read as they stand, not copied: a later answer
+    /// for the family is what the card then shows). For the string's card at the desk, which may be met much later.
+    /// </summary>
+    public async Task<IReadOnlyList<SaidOfName>> SaidOfAsync(string dataset, IEnumerable<string> foldedNames, CancellationToken ct = default)
+    {
+        if (store is null) return [];
+        var said = new List<SaidOfName>();
+        foreach (var name in foldedNames.Where(n => n.Length > 0).Distinct(StringComparer.Ordinal))
+            foreach (var (family, json) in await store.FamilyAdviceHoldingAsync(dataset, name, ct))
+            {
+                FamilyAdvice? a;
+                try { a = JsonSerializer.Deserialize<FamilyAdvice>(json); } catch (JsonException) { continue; }
+                if (a is null) continue;
+                var records = a.Records.Where(r => r.Name == name).ToList();
+                var (kind, reason) = a.Things.FirstOrDefault(t => t.Names.Contains(name)) is { } thing ? ($"one of \u201c{thing.Label}\u201d, with {thing.Names.Count - 1} other name{(thing.Names.Count == 2 ? "" : "s")}", thing.Reason)
+                    : a.NotOfFamily.FirstOrDefault(x => x.Name == name) is { } not ? ("not of the family it was found in", not.Reason)
+                    : a.Apart.FirstOrDefault(x => x.Name == name) is { } apart ? ("a thing of its own", apart.Reason) : ("", "");
+                if (kind.Length > 0 || records.Count > 0) said.Add(new SaidOfName(family, a.Model, a.At, kind, reason, records));
+            }
+        return said;
+    }
+
     private async Task KeepAsync(string dataset, FamilyAdvice advice)
     {
         _latest[dataset + "|" + advice.Key] = advice;
@@ -76,7 +110,7 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
     /// 2026-12-01: "the long wait may cause a timeout in some environments, maybe the call is more than a POST"). A family
     /// already being asked about is not asked twice. False when it was already being asked.
     /// </summary>
-    public bool Start(string dataset, Family family, IReadOnlyDictionary<string, IReadOnlyList<(string Place, int Records)>> places, string? about, Func<string, string> fieldName, string? model = null, FamilyAdvice? check = null)
+    public bool Start(string dataset, Family family, IReadOnlyDictionary<string, IReadOnlyList<(string Place, int Records)>> places, string? about, Func<string, string> fieldName, string? model = null, FamilyAdvice? check = null, bool renamedIsOne = true)
     {
         model = model == CheckModel ? CheckModel : Model;   // only the two configured models are ever asked
         var id = dataset + "|" + family.Key;
@@ -84,7 +118,7 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
         if (check is null) _latest.TryRemove(id, out _);
         _ = Task.Run(async () =>
         {
-            try { await AskAsync(dataset, family, places, about, fieldName, CancellationToken.None, model, check); }
+            try { await AskAsync(dataset, family, places, about, fieldName, CancellationToken.None, model, check, renamedIsOne); }
             catch (Exception e) { _latest[id] = new FamilyAdvice(family.Key, [], [], [], [], "", "", model, DateTimeOffset.UtcNow, "The helper failed: " + e.Message) { Checked = check }; }
             finally { _asking.TryRemove(id, out _); }
         });
@@ -105,12 +139,15 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
         "knowledge you cannot check here.\n\n" +
         "Answer for every name by its number. Each name goes in exactly one of: a thing of two or more names, apart (its own thing), or not of the family.";
 
-    public async Task<FamilyAdvice> AskAsync(string dataset, Family family, IReadOnlyDictionary<string, IReadOnlyList<(string Place, int Records)>> places, string? about, Func<string, string> fieldName, CancellationToken ct, string? model = null, FamilyAdvice? check = null)
+    public async Task<FamilyAdvice> AskAsync(string dataset, Family family, IReadOnlyDictionary<string, IReadOnlyList<(string Place, int Records)>> places, string? about, Func<string, string> fieldName, CancellationToken ct, string? model = null, FamilyAdvice? check = null, bool renamedIsOne = true)
     {
         model ??= Model;
         var names = family.Names;
         var sb = new StringBuilder();
         if (!string.IsNullOrWhiteSpace(about)) sb.AppendLine("The library: " + about.Trim()).AppendLine();
+        sb.AppendLine(renamedIsOne
+            ? "For this family the cataloguer has decided: a body that changed its name and remained the same institution is ONE thing under both names; put such names together and say when the name changed. A successor that is a different body (a merger, a new foundation, a firm bought by another) is still a different thing."
+            : "For this family the cataloguer has decided: a body that changed its name is kept as SEPARATE things, one for each name, even where it remained the same institution; say that they are earlier and later names of one body, and keep them apart.").AppendLine();
         sb.AppendLine($"The family was found by: {string.Join(", ", family.Seeds.Take(8).Select(s => "\"" + s + "\""))}.").AppendLine();
         sb.AppendLine("Its names (number. name | fields | records | places of publication of those records, with counts):");
         for (var k = 0; k < names.Count; k++)
@@ -152,7 +189,7 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
             advice = stop == "refusal" ? Fail("The model declined to answer.")
                 : stop == "max_tokens" ? Fail("The answer was cut short: the family is too long for one call.")
                 : text is null ? Fail("The model gave no answer.")
-                : Parse(family, text, model) with { Checked = check };
+                : Parse(family, text, model) with { Checked = check, RenamedIsOne = renamedIsOne };
         }
         catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
         {
@@ -187,7 +224,11 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
             var apart = Singles("apart");
             return new FamilyAdvice(family.Key, things, apart, not, Items("also_look_for").Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).ToList(),
                 Text(root, "by_place"), Text(root, "summary"), model, DateTimeOffset.UtcNow)
-                { Changes = Items("changes").Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).Where(x => x.Length > 0).ToList() };
+                {
+                    Changes = Items("changes").Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).Where(x => x.Length > 0).ToList(),
+                    Records = Items("records_to_check").Select(x => (Name: x.TryGetProperty("name", out var n) ? Name(n) : null, x)).Where(r => r.Name is not null)
+                        .Select(r => new AdvisedRecords(r.Name!, Text(r.x, "place"), Text(r.x, "probably"), Text(r.x, "reason"))).ToList(),
+                };
         }
         catch (JsonException e)
         {
@@ -205,7 +246,7 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
         var schema = new
         {
             type = "object", additionalProperties = false,
-            required = new[] { "summary", "things", "apart", "not_of_family", "also_look_for", "by_place", "changes" },
+            required = new[] { "summary", "things", "apart", "not_of_family", "also_look_for", "by_place", "changes", "records_to_check" },
             properties = new
             {
                 summary = new { type = "string", description = "Two or three sentences: what this family is and the main distinctions in it." },
@@ -221,6 +262,22 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
                 apart = new { type = "array", description = "Names of the family that are a thing of their own.", items = Single("What it is, briefly, and what it must not be taken for.") },
                 not_of_family = new { type = "array", description = "Names that only happen to hold the word.", items = Single("Why it does not belong.") },
                 also_look_for = new { type = "array", description = "Other forms these bodies are written in that are not among the names: abbreviations, earlier or later names.", items = new { type = "string" } },
+                records_to_check = new
+                {
+                    type = "array",
+                    description = "Each finding about SOME of the records of one name, told by their place of publication: records that probably mean a different body from the rest of that name's records, or that need checking. One entry for each name and place. These are shown later to whoever decides that name, so each must stand on its own. Empty when there are none.",
+                    items = new
+                    {
+                        type = "object", additionalProperties = false, required = new[] { "name", "place", "probably", "reason" },
+                        properties = new
+                        {
+                            name = new { type = "integer" },
+                            place = new { type = "string", description = "The place exactly as it is written in the list for that name." },
+                            probably = new { type = "string", description = "The body those records probably mean, by its usual name." },
+                            reason = new { type = "string" },
+                        },
+                    },
+                },
                 changes = new { type = "array", description = "Only when you were given another model's answer to check: each point where your answer differs from it, with the reason. Empty otherwise, or when you agree throughout.", items = new { type = "string" } },
                 by_place = new { type = "string", description = "If one name means different bodies according to where a record was published (an auction house's branches), say which name and which places mean which body; otherwise an empty string." },
             },

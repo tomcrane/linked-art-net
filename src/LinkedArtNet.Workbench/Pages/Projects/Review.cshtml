@@ -134,6 +134,19 @@ else
     <p class="small muted">@Model.Remaining in this list · string <a href="/p/@Model.Dataset/review?id=@item.String.Id" title="This card's own address, to keep or to send: it opens this string wherever it stands in the list">@item.String.Id</a> · as <strong>@Field(item.String.Context)</strong> · decided <em>@item.Decision.Method</em>@(item.Decision.Reviewer is null ? "" : $" by {item.Decision.Reviewer}") @item.Decision.DecidedAt.ToString("yyyy-MM-dd")
     <text>· </text><a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id, pictures = !Model.Pictures })" title="Thumbnails on the cards whose records have been pulled from the sources with a picture; off by default">@(Model.Pictures ? "hide pictures" : "show pictures")</a>
     @if (item.LookedAgain is null) { <text>· </text><a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id, look = true })" title="Show what today's rules would offer for this string, without deciding anything">Look again</a> }</p>
+    @if (Model.HelperSaid.Count > 0)
+    {
+        <div class="flash" data-helper-said>
+            @foreach (var h in Model.HelperSaid)
+            {
+                <p><strong>An AI helper, asked about the names like this one</strong> <span class="muted">(@h.Model, @h.At.ToLocalTime().ToString("d MMM yyyy"); from general knowledge, not checked; <a href="/p/@Model.Dataset/families?seed=@Uri.EscapeDataString(h.Family)">the family</a>)</span>@if (h.Kind.Length > 0) { <text>, took this name as <strong>@h.Kind</strong>. @h.Reason</text> }</p>
+                @if (h.Records.Count > 0)
+                {
+                    <ul>@foreach (var rec in h.Records) { <li>Its records published at <strong>@rec.Place</strong>: probably <strong>@rec.Probably</strong>. @rec.Reason</li> }</ul>
+                }
+            }
+        </div>
+    }
     @if (item.LookedAgain is { } outcome && (Model.Look || outcome != "queued"))
     {
         <p class="flash">@if (Model.Look) { <text>Looked at again under today's rules</text> } else { <text>As the rules read it now</text> }: it would be <strong>@(outcome switch { "matchedstore" => "matched to an entity the project already has", "accepted" => "accepted", "queued" => "queued for review", "minted" => "minted, nothing found", "overridden" => "decided by a standing override", _ => outcome })</strong>. The stored decision is unchanged; the actions below act on what you see. <a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id, stored = true })">The card as it was queued</a></p>

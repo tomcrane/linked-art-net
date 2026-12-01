@@ -1929,6 +1929,16 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return await cmd.ExecuteScalarAsync(ct) as string;
     }
 
+    public async Task<IReadOnlyList<(string Family, string AdviceJson)>> FamilyAdviceHoldingAsync(string dataset, string text, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand("select family, advice::text from family_advice where dataset = @d and position(@t in advice::text) > 0");
+        Add(cmd, "d", dataset); Add(cmd, "t", "\"" + text + "\"");
+        var list = new List<(string, string)>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) list.Add((r.GetString(0), r.GetString(1)));
+        return list;
+    }
+
     public async Task PutFamilyAdviceAsync(string dataset, string family, string adviceJson, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand(

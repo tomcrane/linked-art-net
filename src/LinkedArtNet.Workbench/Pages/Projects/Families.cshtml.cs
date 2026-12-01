@@ -56,7 +56,7 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
     }
 
     /// <summary>The helper is asked about the family shown. It proposes; nothing is kept until a person presses.</summary>
-    public async Task<IActionResult> OnPostAskAsync(string seed, string? with = null, bool check = false)
+    public async Task<IActionResult> OnPostAskAsync(string seed, string? with = null, bool check = false, bool renamedIsOne = false)
     {
         if (!Can(ProjectRole.Operator)) return Forbid();
         Seed = seed;
@@ -66,7 +66,7 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         var manifest = Project.Manifest;
         // check: the model that did not give the answer on the page is asked to check it, so that one checks the other
         var standing = check ? Advice : null;
-        advisor.Start(Dataset, One, Places, Project.Project.Description, manifest.FieldName, standing is not null ? advisor.Other(standing.Model) : with, standing);
+        advisor.Start(Dataset, One, Places, Project.Project.Description, manifest.FieldName, standing is not null ? advisor.Other(standing.Model) : with, standing, renamedIsOne);
         return RedirectToPage(new { dataset = Dataset, seed = One.Key });
     }
 

@@ -97,6 +97,13 @@ public sealed record ProjectManifest
     /// the owner, 2026-12-01, "that's kind of two publishers"). The families are found from each side by itself. General English
     /// of imprints; a project of another language writes its own. The reconcile does not yet split a name at them.
     /// </summary>
+    /// <summary>
+    /// Whether a body that changed its name is ONE thing under both names ("National Gallery of Scotland", "Scottish National
+    /// Gallery") unless a person says otherwise for a family: the project's default for the tick on the Families page, which is
+    /// sent to the helper (the owner, 2026-12-01: "family-specific, with a project default").
+    /// </summary>
+    public bool RenamedIsOne { get; init; } = true;
+
     public List<string> Joiners { get; init; } = ["in association with", "in conjunction with", "in collaboration with", "in partnership with", "in co-operation with", "in cooperation with"];
 
     /// <summary>The local indexes to consult, in order.</summary>

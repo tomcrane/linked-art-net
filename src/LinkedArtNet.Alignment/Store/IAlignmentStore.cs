@@ -407,6 +407,8 @@ public interface IAlignmentStore
 
     /// <summary>What a helper last answered about a family of a project's names, as the workbench wrote it (JSON); null when it was never asked.</summary>
     Task<string?> GetFamilyAdviceAsync(string dataset, string family, CancellationToken ct = default);
+    /// <summary>The helpers' answers of a project whose text holds the given words (a name, folded): family and answer.</summary>
+    Task<IReadOnlyList<(string Family, string AdviceJson)>> FamilyAdviceHoldingAsync(string dataset, string text, CancellationToken ct = default);
     /// <summary>Keeps a helper's answer about a family, in place of the one before.</summary>
     Task PutFamilyAdviceAsync(string dataset, string family, string adviceJson, CancellationToken ct = default);
 

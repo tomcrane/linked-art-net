@@ -52,6 +52,12 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
     /// <summary>The strings the rules settled after the last action, being of the name just decided: each to open and, if wrong, to undo.</summary>
     public IReadOnlyList<(long Id, string Raw, string Field)> Settled { get; private set; } = [];
     /// <summary>
+    /// What a helper said of this string's name when it was asked about the name's family (the Families page), read from the
+    /// kept answers: someone meeting the card much later sees it (the owner, 2026-12-01, of "the 2 Prague records most probably
+    /// mean the National Gallery in Prague").
+    /// </summary>
+    public IReadOnlyList<SaidOfName> HelperSaid { get; private set; } = [];
+    /// <summary>
     /// After an act, the name just decided and what of it still waits at the desk: a person otherwise goes back to the search after
     /// every decision to see what is left (a user's run of thirty things, 2026-12-01: the search-to-check step happened in all thirty).
     /// Under: waiting under the name itself, where the desk goes next; the rest carry the name within them.
@@ -331,6 +337,15 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
         if (TempData["FlashName"] is string nameText && nameText.Split('\n') is { Length: >= 2 } nameLines && int.TryParse(nameLines[1], out var moreOfIt))
             OfTheName = (nameLines[0], nameLines.Skip(2).Select(l => l.Split('\t')).Where(p => p.Length == 4 && long.TryParse(p[0], out _))
                 .Select(p => (long.Parse(p[0]), p[1], p[2], p[3] == "under")).ToList(), moreOfIt);
+        if (Item is not null)
+        {
+            try
+            {
+                var names = FamilyFields.Names(Project.Manifest, [(Item.String.Id, Item.String.Context, Item.String.Raw, 0)]).Select(n => string.Join(' ', Families.Fold(n.Raw)));
+                HelperSaid = await HttpContext.RequestServices.GetRequiredService<FamilyAdvisor>().SaidOfAsync(Dataset, names, HttpContext.RequestAborted);
+            }
+            catch (Exception e) when (e is not OperationCanceledException) { HelperSaid = []; }   // a note is never what stops a card
+        }
         if (TempData["FlashSettled"] is string settledText)
             Settled = settledText.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.Split('\t')).Where(p => p.Length == 3 && long.TryParse(p[0], out _))
                 .Select(p => (long.Parse(p[0]), p[1], p[2])).ToList();

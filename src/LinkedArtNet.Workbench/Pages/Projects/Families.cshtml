@@ -23,6 +23,7 @@
         <form method="post" action="/p/@Model.Dataset/families?handler=Ask" class="ask-ai" data-ask>
             @Html.AntiForgeryToken()
             <input type="hidden" name="seed" value="@f.Key" />
+            <p><label title="Sent to the helper with the family. Ticked: a body that changed its name and stayed the same institution is one thing under both names. Unticked: each name is kept as its own thing. A successor that is a different body is apart either way."><input type="checkbox" name="renamedIsOne" value="true" checked="@(Model.Advice?.RenamedIsOne ?? Model.Project.Manifest.RenamedIsOne)" /> A body that changed its name is <strong>one thing</strong> under both names <span class="muted">(for this family; the project's default is @(Model.Project.Manifest.RenamedIsOne ? "ticked" : "unticked"))</span></label></p>
             @if (!Model.Advisor.HasKey)
             {
                 <p class="muted">The AI helper has no key (ANTHROPIC_API_KEY in deploy/workbench/.env; see the .env.example beside it).</p>
@@ -101,6 +102,12 @@
                 }
             }
             @if (advice.ByPlace.Length > 0) { <p><strong>By place:</strong> @advice.ByPlace</p> }
+            @if (advice.Records.Count > 0)
+            {
+                <p><strong>Records to check</strong> <span class="muted">(shown again on each name's card at the desk)</span><strong>:</strong></p>
+                <ul>@foreach (var r in advice.Records) { <li><strong>@(f.Names.FirstOrDefault(n => n.Folded == r.Name)?.Raw ?? r.Name)</strong>, published at <strong>@r.Place</strong>: probably @r.Probably. @r.Reason</li> }</ul>
+            }
+            @if (advice.RenamedIsOne is { } one) { <p class="muted">It was told: a body that changed its name is @(one ? "one thing under both names" : "kept as a separate thing for each name").</p> }
             @if (advice.AlsoLookFor.Count > 0) { <p><strong>Also written as, and not among these names:</strong> @string.Join("; ", advice.AlsoLookFor)</p> }
             <p class="muted">Its things are set out below in place of what was there, each with its reason. Nothing is kept until you press.</p>
         </div>

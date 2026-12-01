@@ -1922,6 +1922,19 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   waiting on the next restart). The lookup through the works runs on meanwhile (about four strings a minute: a day
   and a half for the 8,057, not fourteen hours).
 
+- THE USER RUN STARTED, 2026-12-01 (the owner stopped at the desk: "I should stop in case you give the Fable user the
+  same tasks"). A fresh agent, the browser only, signed in as "claude"; its brief reports/user-run-brief.md, thirty
+  things drawn from the queue (reports/pick.sql: 7 bodies of several spellings, 8 authors among namesakes, 5 places,
+  6 subjects, 4 archive names; none decided since drawn); it writes reports/user-run-log.md as it goes and
+  reports/user-run-report.md at the end. THE STORE'S STATE BEFORE IT (reports/store-check.sql): identifiers held by
+  two entities 5; strings with no decision 0, with two 0; decisions onto a merged entity 0; waiting 9,161; decided
+  by "claude" 720. THE CHROME IS THE AGENT'S while it runs: the owner's own presses there would be recorded as
+  "claude". Word indexes: all six sources (Wikidata 236 s, 144 MB; TGN 166 s, 128 MB; LCSH 93 s; AAT 77 s).
+  A MISTAKE OF MINE the same hour: the card's new action was named "Works", a name the card had (3fefc94: renamed;
+  a test that no page has two handlers of one name; workbench tests 4).
+  FROM THE OWNER, for after: "I have done a few of the Christies but there are some equally valid approaches to that
+  string": Christie's as a thing to give the agent too, to set its way beside his.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

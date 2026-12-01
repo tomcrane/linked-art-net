@@ -40,6 +40,10 @@ public class FamilyAdvisorTests
         Assert.Equal(advice.Sorting(), (advice with { Summary = "said otherwise" }).Sorting());
         Assert.Single((second with { Checked = advice }).Before());
         Assert.Equal(4, second.SortedOtherwise(whatIsKept: true).Count);       // the stray is in no thing either way: kept alike
+        // one name leaves a thing of four: that name is what moved, not the three it left
+        var four = advisor.Parse(family, """{"summary":"s","things":[{"label":"x","names":[1,2,3,4],"reason":"r"}],"apart":[],"not_of_family":[],"also_look_for":[],"by_place":"","changes":[]}""");
+        var three = advisor.Parse(family, """{"summary":"s","things":[{"label":"x","names":[1,2,3],"reason":"r"}],"apart":[{"name":4,"reason":"r"}],"not_of_family":[],"also_look_for":[],"by_place":"","changes":[]}""") with { Checked = four };
+        Assert.Equal(["national gallery of art washington"], three.SortedOtherwise(whatIsKept: true));
         Assert.Empty(advice.Changes);
         var found = advisor.Parse(family, """{"summary":"s","things":[],"apart":[],"not_of_family":[],"also_look_for":[],"by_place":"","changes":[],"records_to_check":[{"name":1,"place":"Prague","probably":"National Gallery in Prague","reason":"Published there."},{"name":77,"place":"x","probably":"y","reason":"z"}]}""");
         Assert.Equal(new AdvisedRecords("national gallery", "Prague", "National Gallery in Prague", "Published there."), found.Records.Single());

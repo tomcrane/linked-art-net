@@ -26,12 +26,35 @@ public sealed record FamilyAdvice(string Key, IReadOnlyList<AdvisedThing> Things
     /// <summary>The answers before this one, the first asked first: each checked by the next.</summary>
     public IReadOnlyList<FamilyAdvice> Before() { var list = new List<FamilyAdvice>(); for (var a = Checked; a is not null; a = a.Checked) list.Insert(0, a); return list; }
     /// <summary>The names this answer sorts otherwise than the answer it checked (into another thing, apart, or out of the family); empty when it checked none.</summary>
-    /// <param name="whatIsKept">Only what changes what a person would keep: a name going into or out of a thing. "Apart" and "not of the family" are kept alike (no thing), so a move between those two is left out.</param>
+    /// <param name="whatIsKept">
+    /// Only the names that themselves went into or out of a thing: each thing of this answer is paired with the thing of the
+    /// other answer it shares most names with, and a name is counted when it is in one of the pair and not the other, or in a
+    /// thing that has no pair. (Counting every name whose companions changed made fifteen of what were eight, the whole of a
+    /// thing for the one name that left it.) "Apart" and "not of the family" are kept alike, a name in no thing, so a move
+    /// between those two is not counted here.
+    /// </param>
     public IReadOnlyList<string> SortedOtherwise(bool whatIsKept = false)
     {
         if (Checked is null) return [];
+        if (whatIsKept)
+        {
+            var mine = Things.Select(t => t.Names.ToHashSet(StringComparer.Ordinal)).ToList();
+            var theirs = Checked.Things.Select(t => t.Names.ToHashSet(StringComparer.Ordinal)).ToList();
+            var moved = new SortedSet<string>(StringComparer.Ordinal);
+            var paired = new HashSet<int>();
+            foreach (var (thing, _) in mine.Select(m => (m, Best: theirs.Max(t => (int?)t.Count(m.Contains)) ?? 0)).OrderByDescending(x => x.Best))
+            {
+                var with = theirs.Select((t, k) => (t, k)).Where(x => !paired.Contains(x.k) && x.t.Overlaps(thing)).OrderByDescending(x => x.t.Count(thing.Contains)).Select(x => (int?)x.k).FirstOrDefault();
+                if (with is not { } k) { moved.UnionWith(thing); continue; }
+                paired.Add(k);
+                moved.UnionWith(thing.Except(theirs[k]));
+                moved.UnionWith(theirs[k].Except(thing));
+            }
+            for (var k = 0; k < theirs.Count; k++) if (!paired.Contains(k)) moved.UnionWith(theirs[k]);
+            return moved.ToList();
+        }
         string Where(FamilyAdvice a, string name) => a.Things.FirstOrDefault(t => t.Names.Contains(name)) is { } t ? "with " + string.Join(";", t.Names.Where(n => n != name).Order(StringComparer.Ordinal))
-            : !whatIsKept && a.NotOfFamily.Any(x => x.Name == name) ? "not of the family" : "apart";
+            : a.NotOfFamily.Any(x => x.Name == name) ? "not of the family" : "apart";
         var names = Things.SelectMany(t => t.Names).Concat(Apart.Select(x => x.Name)).Concat(NotOfFamily.Select(x => x.Name))
             .Concat(Checked.Things.SelectMany(t => t.Names)).Concat(Checked.Apart.Select(x => x.Name)).Concat(Checked.NotOfFamily.Select(x => x.Name)).Distinct(StringComparer.Ordinal);
         return names.Where(n => Where(this, n) != Where(Checked, n)).Order(StringComparer.Ordinal).ToList();

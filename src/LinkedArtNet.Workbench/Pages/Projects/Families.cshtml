@@ -92,7 +92,9 @@
     {
         var rounds = judged.Before().Append(judged).ToList();
         var moved = judged.SortedOtherwise(whatIsKept: true);
-        var relabelled = judged.SortedOtherwise().Except(moved).ToList();
+        // called apart by one and not of the family by the other: in no thing either way
+        var relabelled = judged.NotOfFamily.Select(x => x.Name).Where(n => judged.Checked!.Apart.Any(x => x.Name == n))
+            .Concat(judged.Apart.Select(x => x.Name).Where(n => judged.Checked!.NotOfFamily.Any(x => x.Name == n))).ToList();
         var alike = rounds.AsEnumerable().Reverse().TakeWhile(r => r.Sorting() == judged.Sorting()).Count();
         string Raw(string folded) => f.Names.FirstOrDefault(n => n.Folded == folded)?.Raw ?? folded;
         <style>

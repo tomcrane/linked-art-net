@@ -666,7 +666,7 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
     /// Asks the Library of Congress's records of works about this string's records (a few, three seconds a call) and keeps what they
     /// say; the card then shows it. Decides nothing.
     /// </summary>
-    public async Task<IActionResult> OnPostWorksAsync(long id)
+    public async Task<IActionResult> OnPostAskWorksAsync(long id)
     {
         if (await Project.Desk.GetAsync(id) is not { } card || card.String.Dataset != Dataset) return NotFound();
         var asked = await new WorkLookup(Services.Store).AskAsync(card.String, 3, HttpContext.RequestAborted);

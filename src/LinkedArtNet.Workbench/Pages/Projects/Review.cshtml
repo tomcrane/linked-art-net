@@ -931,7 +931,7 @@ else
             @if (Model.WorksAsked.Asked < Model.WorksAsked.Records)
             {
                 var left = Model.WorksAsked.Records - Model.WorksAsked.Asked;
-                <form method="post" asp-page-handler="Works" asp-route-method="@Model.Method" asp-route-context="@Model.Context" style="margin-top:.5rem"><input type="hidden" name="id" value="@item.String.Id" />
+                <form method="post" asp-page-handler="AskWorks" asp-route-method="@Model.Method" asp-route-context="@Model.Context" style="margin-top:.5rem"><input type="hidden" name="id" value="@item.String.Id" />
                     <button type="submit" class="secondary" title="Asks id.loc.gov for works with these records' titles and reads who each names; three seconds a call, as the service asks, so allow up to half a minute">@(Model.WorksAsked.Asked == 0 ? "Ask the Library of Congress about " + (Model.WorksAsked.Records == 1 ? "this record's title" : "these records' titles") : "Ask about " + Math.Min(3, left) + " more of its records")</button>
                     <span class="small muted">@(Model.WorksAsked.Asked == 0 ? "Not asked yet." : Model.WorksAsked.Asked + " of " + Model.WorksAsked.Records + " records asked.") Up to three records a time.</span></form>
             }

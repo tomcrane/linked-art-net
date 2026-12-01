@@ -1969,6 +1969,26 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   MY PROPOSAL: the general record on none of the branches; an entity of its own for the house as a whole, standing
   for no string, with the branches related to it (relations are data to publish: the owner, 2026-11-19).
 
+- THE HOUSE RULE, THE PART THAT IS NOT THE WORKBENCH, BUILT, 2026-12-01 (the owner: "yes, start on the house rule";
+  alignment tests 231; NOT COMMITTED: the workbench's tests want the workbench stopped and the user run has it).
+  `ProjectManifest.Houses`: a `HouseRule` (the strings that name the house, the fields, a list of `HousePlace`
+  tried in order, the first the record's place contains deciding, and `NoPlace` for a record that gives none;
+  "[S.l.]" is no place). `HouseRules.RunAsync` decides EACH RECORD of such a string for itself by its place
+  (`record_decisions`, method "house", no reviewer), leaves a record a person decided, leaves a record whose place the
+  rule does not list, and where every record is decided and the string waited or stood by a rule makes the string
+  "by record"; a string a person or an override decided keeps that, the records' own winning record by record.
+  `Align house-rules --dataset X [--apply]`. The PMC's manifest has CHRISTIE'S as the worked example (the LoC
+  heading a branch, read from the index; London for no place and for King Street, his answers).
+  DRY ON `pmc-2026`: "Christie's" as corporate author, 2,382 of 2,393 records decided: Christie, Manson & Woods 1,873,
+  South Kensington 282, CM&W International Inc. (New York) 178, Scotland 28, Paris 11, Monaco 7, Amsterdam 2, Hong
+  Kong 1; LEFT 11, their places not in the rule: sales held at a house (Wrotham Park 4, Woburn, Derby House),
+  "Online", Vienna, Dublin, Wales, "Christie". As publisher the same within a few (2,391; left 14, with Monte
+  Carlo, since added to Monaco, and Sydney). NOTHING APPLIED.
+  TO ASK HIM: a sale held on the premises of a country house (Wrotham Park, Woburn): London's? TO DO: the desk's side
+  (a house rule seen on its strings' cards and made from one); Sotheby's and Phillips (their headings to be read
+  from the index); the entity for the house as a whole, if he takes that; the strings standing by an override or by
+  hand keep their string-level decision (to say on the card that the records decide).
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

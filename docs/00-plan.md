@@ -2307,6 +2307,24 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   shows beside the helper's letters; "X and Y" joint imprints are not split by the finder ("and" is no joiner).
   None of its claims checked by me against a source.
 
+- THE FAMILIES PAGE REDONE, THE HELPER BEHIND THE PAGE, ONE MODEL CHECKING THE OTHER, 2026-12-01 (c395fea, b16becc,
+  7645745; workbench tests 5). The owner: the long wait "may cause a timeout in some environments, maybe the call
+  is more than a POST"; "the dropdown still needs tidying up" (its letter was clipped); "is there a way to ask Opus
+  then Fable (or vice versa) in a way that is cumulative; the one can check the other, even though we're a long way
+  from a harness?"
+  (1) The press STARTS the call and returns; the page says since when it is asking and looks again every four
+  seconds; a family being asked about is not asked twice; a failure is said on the page. (2) THE ROWS: the names
+  set out under a heading for each thing ("A · label · n names in r records, one thing", the helper's reason once
+  beneath it) and one for "Apart"; each row a chip for every thing in use and two more, and a separate dashed
+  "apart" chip; "the name alone" only on the family's own name. SEEN in the browser on Agnew. (3) ONE CHECKS THE
+  OTHER: after an answer, "Have <the other model> check this answer" gives the second model the family AND the
+  first's answer by the same numbers, told to work its own answer out first, keep what was right, and list in
+  `changes` each point where it differs and why; its answer takes the first's place and the page says "Where it
+  differs from X" or "It agrees with X throughout"; pressed again, the first checks the second. Either may be asked
+  first. The two are `claude-opus-5-5` and `claude-fable-5-2` (`Workbench:AdvisorModel`, `AdvisorCheckModel`).
+  THE CHECK HAS NOT BEEN RUN AGAINST THE API. No refusal fallback for either model: a decline is said on the page.
+  STILL: answers in memory only; no tools; the reconcile not reading what is said; the rules button and `Families`.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

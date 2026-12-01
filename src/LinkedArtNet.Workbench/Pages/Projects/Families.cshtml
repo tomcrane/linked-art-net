@@ -19,7 +19,7 @@
     }
     if (Model.MaySay)
     {
-        <p>Give the same letter to names that are <strong>one thing written several ways</strong>. A name with no letter <strong>stands apart</strong>: it is its own thing, and is not to be taken for another name of the family because the two look alike. A name that does not belong to the family at all needs no letter either.</p>
+        <p>Give the same letter to names that are <strong>one thing written several ways</strong>. A name with no letter <strong>stands apart</strong>: it is its own thing, and is not to be taken for another name of the family because the two look alike. A name that does not belong to the family at all needs no letter either.@if (said is null && Model.Suggested.Count > 0) { <text> <strong>The letters shown are a first guess</strong>, from the longer phrases some of the names share: correct them; nothing is kept until you press.</text> } The names are listed thing by thing, those standing apart last.</p>
     }
     <form method="post" action="/p/@Model.Dataset/families?handler=Say">
     @Html.AntiForgeryToken()
@@ -27,7 +27,7 @@
     <table class="list" data-family>
         <thead><tr>@if (Model.MaySay) { <th>Thing</th> }<th>Name</th><th>In</th><th class="num">Records</th>@if (Model.PlaceField is not null) { <th>Where its records were published</th> }</tr></thead>
         <tbody>
-        @foreach (var n in f.Names)
+        @foreach (var n in f.Names.OrderBy(n => Model.LetterOf(said, n.Folded) is { Length: > 0 } l ? l : "~").ThenByDescending(n => n.Records))
         {
             <tr>
                 @if (Model.MaySay)

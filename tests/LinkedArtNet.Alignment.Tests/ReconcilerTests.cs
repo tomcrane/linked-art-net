@@ -2100,6 +2100,13 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         Assert.False(gallery.Names.Single(n => n.Raw == "National Gallery of Ireland").Bare);
         Assert.DoesNotContain(found, f => f.Seeds.Contains("gallery") || f.Seeds.Contains("national"));   // common words are no family
         Assert.DoesNotContain(found, f => f.Seeds.Contains("william"));                                    // a word of the persons' fields
+        // a first sorting to correct: a longer phrase shared by a few of the names gathers them; the rest are left to the person
+        var more = names.Concat([(9001L, "publisher", "National Gallery of Ireland", 20), (9002L, "publisher", "National Gallery of Ireland (Dublin)", 6), (9003L, "publisher", "Friends of the National Gallery of Ireland", 5),
+            (9004L, "corpauthor", "National Gallery of Ireland Publications", 2), (9005L, "publisher", "Press of the National Gallery of Ireland", 1)]).ToList();
+        var wider = Families.Find(more, persons, new Families.Options(CommonShare: 0.2, CommonFloor: 30, MinNames: 3)).Single(f => f.Seeds.Contains("national gallery"));
+        var guess = Families.SuggestThings(wider);
+        Assert.Contains(guess, t => t.Count == 5 && t.All(n => n.Folded.Contains("national gallery of ireland")));
+        Assert.DoesNotContain(guess, t => t.Any(n => n.Folded == "national gallery" || n.Folded == "national gallery of scotland"));
     }
 
     [Fact]

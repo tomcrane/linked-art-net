@@ -33,9 +33,12 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
     public IReadOnlyDictionary<string, FamilyRule> Said { get; private set; } = new Dictionary<string, FamilyRule>();
     public bool MaySay => Can(ProjectRole.Operator);
 
-    /// <summary>The letter of the thing a name was put in when the family was last spoken of; none where it stands apart.</summary>
+    /// <summary>For a family not yet spoken of: a first sorting of its names, to correct. Name to letter.</summary>
+    public IReadOnlyDictionary<string, string> Suggested { get; private set; } = new Dictionary<string, string>();
+
+    /// <summary>The letter of the thing a name was put in when the family was last spoken of (none where it stands apart); the suggested one where it has not been spoken of.</summary>
     public string LetterOf(FamilyRule? rule, string folded) =>
-        rule is null ? "" : rule.Things.FindIndex(t => t.Names.Contains(folded, StringComparer.Ordinal)) is >= 0 and var k && k < Letters.Length ? Letters[k].ToString() : "";
+        rule is null ? Suggested.GetValueOrDefault(folded, "") : rule.Things.FindIndex(t => t.Names.Contains(folded, StringComparer.Ordinal)) is >= 0 and var k && k < Letters.Length ? Letters[k].ToString() : "";
 
     /// <summary>
     /// The names given the same letter are one thing; a name with no letter stands apart. Nothing is decided at the desk by this:
@@ -75,6 +78,8 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         if (string.IsNullOrWhiteSpace(Seed)) return;
         var wanted = string.Join(' ', Families.Fold(Seed));
         One = All.FirstOrDefault(f => f.Seeds.Contains(wanted));
+        if (One is not null)
+            Suggested = Families.SuggestThings(One).Take(Letters.Length).SelectMany((names, k) => names.Select(n => (n.Folded, Letter: Letters[k].ToString()))).ToDictionary(x => x.Folded, x => x.Letter, StringComparer.Ordinal);
         PlaceField = FamilyFields.PlaceField(Project.Manifest);
         if (One is null || PlaceField is null) return;
         var owner = One.Names.SelectMany(n => n.StringIds.Select(id => (id, n.Folded))).ToDictionary(x => x.id, x => x.Folded);

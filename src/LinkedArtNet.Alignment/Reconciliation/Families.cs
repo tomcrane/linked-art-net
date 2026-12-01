@@ -103,6 +103,30 @@ public static partial class Families
             .OrderByDescending(f => f.Records).ThenBy(f => f.Key, StringComparer.Ordinal).ToList();
     }
 
+    /// <summary>
+    /// A first sorting of a family's names into things, for a person to correct (the owner, 2026-12-01: "the UI has to help you
+    /// partition strings into the correct buckets - there may be several strings for one subdivision"): the family's longer
+    /// phrases that are in no more than half its names each gather the names that hold them ("national gallery of art" gathers
+    /// "National Gallery of Art, Washington" and "National Gallery of Art (U.S.)"), the longest phrase first. Only sets of two
+    /// names or more; a name no phrase gathers is left for the person. Rough by its nature: a guess to start from.
+    /// </summary>
+    public static IReadOnlyList<IReadOnlyList<FamilyName>> SuggestThings(Family family)
+    {
+        static bool Holds(string name, string phrase) => (" " + name + " ").Contains(" " + phrase + " ", StringComparison.Ordinal);
+        var phrases = family.Seeds.Where(s => s.Contains(' ') && family.Names.Count(n => Holds(n.Folded, s)) * 2 <= family.Names.Count)
+            .OrderByDescending(s => s.Split(' ').Length).ThenByDescending(s => family.Names.Where(n => Holds(n.Folded, s)).Sum(n => n.Records)).ToList();
+        var taken = new HashSet<string>(StringComparer.Ordinal);
+        var things = new List<IReadOnlyList<FamilyName>>();
+        foreach (var phrase in phrases)
+        {
+            var names = family.Names.Where(n => !taken.Contains(n.Folded) && Holds(n.Folded, phrase)).ToList();
+            if (names.Count < 2) continue;
+            foreach (var n in names) taken.Add(n.Folded);
+            things.Add(names);
+        }
+        return things.OrderByDescending(t => t.Sum(n => n.Records)).ToList();
+    }
+
     [GeneratedRegex(@"'s\b")] private static partial Regex Possessive();
     [GeneratedRegex(@"[^a-z0-9 ]+")] private static partial Regex NotWord();
 }

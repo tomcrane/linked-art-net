@@ -690,7 +690,7 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
         var targets = Targets(targetUris);
         if (targets.Count == 0) throw new InvalidOperationException("Nothing is ticked.");
         foreach (var t in targets) await EnsureTargetAsync(dataset, decided, t, ct);
-        var ours = await OursAsync(targets, ct);
+        var ours = await OursAsync(dataset, targets, ct);
         var reading = reconciler.Read(decided.String);
         Entity entity; TogetherPlan? plan = null;
         if (ours.Count > 1)
@@ -742,7 +742,7 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
         var decided = await OwnAsync(dataset, stringId, ct);
         var targets = Targets(targetUris);
         foreach (var t in targets) await EnsureTargetAsync(dataset, decided, t, ct);
-        var ours = await OursAsync(targets, ct);
+        var ours = await OursAsync(dataset, targets, ct);
         if (ours.Count == 0) throw new InvalidOperationException("None of the ticked cards is one of the project's own entities.");
         var survivor = (survivorId is null ? null : ours.FirstOrDefault(e => e.Id == survivorId))
             ?? ours.FirstOrDefault(e => e.Equivalents.Count > 0 || e.Status != EntityStatus.Provisional) ?? ours[0];
@@ -754,11 +754,18 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
     private static List<string> Targets(IReadOnlyList<string> targetUris) => targetUris.Select(t => t.Trim()).Where(t => t.Length > 0).Distinct(StringComparer.Ordinal).ToList();
 
     /// <summary>The project's own entities among the targets, each followed through a merge and counted once.</summary>
-    private async Task<List<Entity>> OursAsync(IReadOnlyList<string> targets, CancellationToken ct)
+    private async Task<List<Entity>> OursAsync(string dataset, IReadOnlyList<string> targets, CancellationToken ct)
     {
         var ours = new List<Entity>();
         foreach (var t in targets.Where(scheme.Owns))
             if (await store.ResolveEntityAsync(t, ct) is { } e && ours.All(x => x.Id != e.Id)) ours.Add(e);
+        // and the project's entities that already hold one of the records ticked: they are ticked with it, said or not. Records
+        // accepted together went onto the entity of the FIRST of them and the rest were added to it, so a record another entity
+        // held was then held by two (the owner's desk, 2026-12-01: "Hazlitt, Gooden & Fox." accepted with three records, one of
+        // them the identifier of the entity he had made for "Hazlitt, Gooden and Fox": a second entity of the firm)
+        foreach (var t in targets.Where(t => !scheme.Owns(t)))
+            foreach (var holder in await store.FindEntitiesByEquivalentAsync(t, ct))
+                if (holder.Dataset == dataset && holder.MergedInto is null && ours.All(x => x.Id != holder.Id)) ours.Add(holder);
         return ours;
     }
 

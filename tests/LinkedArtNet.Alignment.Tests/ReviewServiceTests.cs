@@ -402,4 +402,33 @@ public class ReviewServiceTests(PostgresFixture pg)
         Assert.Equal(m, await pg.Store.MatchPublishedAsync(b, a));
         await Assert.ThrowsAsync<ArgumentException>(() => pg.Store.MatchPublishedAsync(a, a));
     }
+
+    [PostgresFact]
+    public async Task Records_accepted_together_go_onto_the_entity_that_already_holds_one_of_them()
+    {
+        var ds = "at-" + Guid.NewGuid().ToString("N")[..6];
+        var tag = new string(ds[3..].Select(ch => char.IsDigit(ch) ? (char)('g' + (ch - '0')) : ch).ToArray());
+        var now = DateTimeOffset.UtcNow;
+        var scheme = new IdentifierScheme("https://data.example.org/" + ds + "/");
+        var reconciler = new Reconciler(pg.Store, scheme, [new LocalIndexSource(pg.Store, "ulan"), new LocalIndexSource(pg.Store, "loc")], ProjectManifest.PmcDefault.ToOptions());
+        var desk = new ReviewService(pg.Store, scheme, reconciler);
+        var ulanA = "http://vocab.getty.edu/ulan/9001" + tag; var ulanB = "http://vocab.getty.edu/ulan/9002" + tag; var loc = "http://id.loc.gov/authorities/names/nat" + tag;
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(ulanA, "ulan", $"Hazlitt{tag}, Gooden & Fox", [$"Hazlitt{tag}, Gooden & Fox"], "Group", null, [], null, now, "test"));
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(ulanB, "ulan", $"Hazlitt{tag}, Gooden and Fox", [$"Hazlitt{tag}, Gooden and Fox"], "Group", null, [], null, now, "test"));
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(loc, "loc", $"Hazlitt{tag}, Gooden & Fox", [$"Hazlitt{tag}, Gooden & Fox"], "Group", null, [], null, now, "test"));
+        // the project has an entity of the firm on one of the three records
+        var first = await pg.Store.CollectAsync(ds, "publisher", $"Hazlitt{tag}, Gooden and Fox");
+        await reconciler.ReconcileOneAsync(ds, first);
+        var held = await desk.AcceptAsync(ds, first.Id, ulanB, "tester");
+        // another spelling of it, accepted with all three records, that one not the first of them
+        var second = await pg.Store.CollectAsync(ds, "corpauthor", $"Hazlitt{tag}, Gooden & Fox.");
+        await reconciler.ReconcileOneAsync(ds, second);
+        var entity = await desk.AcceptTogetherAsync(ds, second.Id, [ulanA, loc, ulanB], "tester");
+        Assert.Equal(held.Id, entity.Id);
+        var after = (await pg.Store.GetEntityAsync(held.Id))!;
+        Assert.Equal(new[] { loc, ulanA, ulanB }.OrderBy(u => u, StringComparer.Ordinal), after.Equivalents.Select(q => q.Uri).OrderBy(u => u, StringComparer.Ordinal));
+        // and no record is held by two entities
+        foreach (var u in new[] { ulanA, ulanB, loc })
+            Assert.Single(await pg.Store.FindEntitiesByEquivalentAsync(u), e => e.Dataset == ds && e.MergedInto is null);
+    }
 }

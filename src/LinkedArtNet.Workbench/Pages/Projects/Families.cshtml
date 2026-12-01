@@ -88,30 +88,57 @@
         </script>
     }
     if (Model.AdviceFailed is { } failed) { <p class="notice" data-advice-failed><strong>The last try came to nothing</strong> (@failed)@(Model.Advice is not null ? " The answer below is the one that stood before it, and still stands." : "")</p> }
+    if (Model.Advice is { Checked: not null } judged)
+    {
+        var rounds = judged.Before().Append(judged).ToList();
+        var moved = judged.SortedOtherwise(whatIsKept: true);
+        var relabelled = judged.SortedOtherwise().Except(moved).ToList();
+        var alike = rounds.AsEnumerable().Reverse().TakeWhile(r => r.Sorting() == judged.Sorting()).Count();
+        string Raw(string folded) => f.Names.FirstOrDefault(n => n.Folded == folded)?.Raw ?? folded;
+        <style>
+            .verdict { margin: 1.25rem 0 0.5rem; padding: 1rem 1.25rem; border-left: 8px solid var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--paper)); }
+            .verdict.differ { border-left-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--paper)); }
+            .verdict .word { font-size: 1.35rem; font-weight: 800; color: var(--ink); margin: 0 0 0.35rem; }
+            .verdict p { margin: 0.25rem 0; }
+            .verdict .rounds { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+            .verdict .round { border: 1px solid var(--rule); background: var(--paper); padding: 0.2rem 0.6rem; font-size: 0.85rem; }
+            .verdict .round.moved { border-color: var(--bad); color: var(--bad); font-weight: 700; }
+            .verdict .round.same { border-color: var(--ok); }
+            table.family tr.moved-row td { background: color-mix(in srgb, var(--bad) 8%, var(--paper)); }
+        </style>
+        <div class="verdict @(moved.Count > 0 ? "differ" : "")" data-verdict="@(moved.Count > 0 ? "differ" : "agree")" role="status">
+            @if (moved.Count == 0)
+            {
+                <p class="word">@(alike > 2 ? $"The last {alike} answers agree" : "The two models agree") on which names go together</p>
+                <p>@judged.Model put the same names together as @judged.Checked!.Model.@(alike > 2 ? " Another check is unlikely to move a name." : "")@(judged.Changes.Count > 0 ? " What it said against the other answer is about facts in the reasons, or what to check: no name moves." : "")</p>
+            }
+            else
+            {
+                <p class="word">The models disagree about @moved.Count name@(moved.Count == 1 ? "" : "s")</p>
+                <p>@judged.Model moved @(moved.Count == 1 ? "it" : "them") into or out of a thing, against @judged.Checked!.Model: <strong>@string.Join("; ", moved.Select(Raw))</strong>. @(moved.Count == 1 ? "It is" : "They are") marked in the table below; the letters shown are @judged.Model's.</p>
+            }
+            @if (relabelled.Count > 0) { <p class="muted">@judged.Model calls @string.Join("; ", relabelled.Select(Raw)) "apart" where @judged.Checked!.Model said "not of the family", or the other way: kept, the two are the same, a name in no thing.</p> }
+            <div class="rounds">
+                @for (var k = 0; k < rounds.Count; k++)
+                {
+                    var r = rounds[k];
+                    var n = r.SortedOtherwise(whatIsKept: true).Count;
+                    <span class="round @(k == 0 ? "" : n > 0 ? "moved" : "same")">@(k + 1). @r.Model@(k == 0 ? "" : n > 0 ? $" · moved {n} name{(n == 1 ? "" : "s")}" : " · moved none")</span>
+                }
+            </div>
+        </div>
+    }
     if (Model.Advice is { } advice)
     {
         <div class="notice @(Model.Asking is not null ? "being-checked" : "")" data-advice>
             <p><strong>The helper's answer</strong> <span class="muted">(@advice.Model, @advice.At.ToLocalTime().ToString("d MMM HH:mm")@(advice.Checked is { } was ? $", checking {was.Model}'s answer" : ""); from general knowledge, not checked against any source)</span>: @advice.Summary</p>
             @if (advice.Checked is { } first)
             {
-                var moved = advice.SortedOtherwise(whatIsKept: true);
-                var relabelled = advice.SortedOtherwise().Except(moved).ToList();
-                var chain = advice.Before();
-                var settled = chain.Count(a => a.Sorting() == advice.Sorting());
-                if (moved.Count == 0)
-                {
-                    <p><strong>It puts the same names together as @first.Model did</strong>@(settled > 1 ? $": the last {settled + 1} answers all put the same names together, so another check is unlikely to move one" : "").@(advice.Changes.Count > 0 ? " What it says below differs only in facts given in the reasons, or in what to check; no name moves." : " It agrees throughout.")</p>
-                }
-                else
-                {
-                    <p><strong>It moves @moved.Count name@(moved.Count == 1 ? "" : "s") into or out of a thing, against @first.Model:</strong> @string.Join("; ", moved.Select(m => f.Names.FirstOrDefault(n => n.Folded == m)?.Raw ?? m)).</p>
-                }
-                if (relabelled.Count > 0) { <p class="muted">It calls @relabelled.Count name@(relabelled.Count == 1 ? "" : "s") "apart" where @first.Model said "not of the family", or the other way (@string.Join("; ", relabelled.Select(m => f.Names.FirstOrDefault(n => n.Folded == m)?.Raw ?? m))): kept, the two are the same, a name in no thing.</p> }
                 if (advice.Changes.Count > 0)
                 {
+                    <p><strong>What it said against @first.Model's answer</strong> <span class="muted">(whether a name moved is said above this box)</span><strong>:</strong></p>
                     <ul>@foreach (var change in advice.Changes) { <li>@change</li> }</ul>
                 }
-                if (chain.Count > 1) { <p class="muted">@(chain.Count + 1) answers so far: @string.Join(", then ", chain.Append(advice).Select(a => a.Model)).</p> }
             }
             @if (advice.ByPlace.Length > 0) { <p><strong>By place:</strong> @advice.ByPlace</p> }
             @if (advice.Records.Count > 0)
@@ -160,7 +187,7 @@
             </tr>
             @foreach (var (n, mine) in group)
             {
-                <tr>
+                <tr class="@(Model.Advice is { Checked: not null } was && was.SortedOtherwise(whatIsKept: true).Contains(n.Folded) ? "moved-row" : "")">
                     @if (Model.MaySay)
                     {
                         <td class="pick">
@@ -172,7 +199,7 @@
                             <input type="radio" name="letter[@row]" id="l-@row-apart" value="-" checked="@(mine.Length == 0)" /><label for="l-@row-apart" class="apart" title="@n.Raw stands apart">apart</label>
                         </td>
                     }
-                    <td><a href="/p/@Model.Dataset/review?id=@n.StringIds[0]"><strong>@n.Raw</strong></a>@if (n.Folded == f.Key) { <span class="tag">the name alone</span> }@if (said is not null && !said.Names.Contains(n.Folded)) { <span class="tag">new</span> }@if (mine.Length == 0 && Model.Advised(n.Folded) is { } word) { <br /><span class="muted"><em>Helper: @word.Kind.</em> @word.Reason</span> }</td>
+                    <td><a href="/p/@Model.Dataset/review?id=@n.StringIds[0]"><strong>@n.Raw</strong></a>@if (n.Folded == f.Key) { <span class="tag">the name alone</span> }@if (said is not null && !said.Names.Contains(n.Folded)) { <span class="tag">new</span> }@if (Model.Advice is { Checked: not null } chk && chk.SortedOtherwise(whatIsKept: true).Contains(n.Folded)) { <span class="tag" style="color: var(--bad)">the models disagree</span> }@if (mine.Length == 0 && Model.Advised(n.Folded) is { } word) { <br /><span class="muted"><em>Helper: @word.Kind.</em> @word.Reason</span> }</td>
                     <td class="muted">@string.Join(", ", n.Fields.Select(Model.Project.Manifest.FieldName))</td>
                     <td class="num">@n.Records.ToString("N0")</td>
                     @if (Model.PlaceField is not null)

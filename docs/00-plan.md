@@ -2267,6 +2267,33 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   name alone and its "(Great Britain)" form are not guessed together; twelve letters at most. The AI helper is to
   better this guess. Still to do on the page: moving many names at once; a thing's label.
 
+- ASK AI AT THE FAMILIES, A FIRST VERSION; LISTS AND JOINED NAMES SPLIT; A .env, 2026-12-01 (4f8193b; alignment tests
+  235, workbench 5). THE OWNER: the key from a `.env` ("simpler than me having to remember to set a variable"); a
+  button first; "this particular step needs a model with a good general knowledge"; the page "looks a little
+  shonky", he doubts the pre-set letters help once one starts changing them and will test; "maybe the 'apart' call
+  to action is something else on the row rather than the first item in the drop down"; and of "Metropolitan Museum
+  of Art; National Gallery of Art; Yale University Press" and "Irish Academic Press in association with the
+  National Gallery of Ireland": "a problem with multiple publishers in the same field ... that's kind of two
+  publishers".
+  BUILT: (1) the workbench reads a file `.env` (the repository's top, or a folder above the workbench; git-ignored
+  now at the root) at start-up, setting what is not already set: `ANTHROPIC_API_KEY=...`. I HAVE NOT MADE THE FILE
+  AND DO NOT SEE THE KEY. (2) FOR THE FAMILIES a string that is a list by its field's rule is each of its parts,
+  and a name of two bodies joined by a phrase of the manifest (`Joiners`: in association, conjunction,
+  collaboration, partnership, co-operation with) is each of the two: COUNTED first, 313 of 16,512 body strings
+  hold a semicolon and some 950 a joining phrase; National Gallery's family went from 76 names to 46, the 982
+  families to 869. THE RECONCILE DOES NOT SPLIT AT A JOINING PHRASE: whether "X in association with Y" should be
+  decided as two publishers there too (823 strings) is his to say. (3) "Ask AI about this family"
+  (`FamilyAdvisor`): ONE call, no tools, the family's names with fields, records and places; the model answers
+  from what it knows with a schema (things with a label and reason, names apart, names not of the family, other
+  forms to look for, by-place); its letters replace the page's and its reason sits on each row; nothing is kept
+  until the person presses; the answer lives in memory until a restart. The model is `claude-opus-5-5` at high
+  effort (`Workbench:AdvisorModel` changes it; Fable 5.2 if he wants the most capable, at twice the price). NOT
+  TRIED AGAINST THE API (no key here). NOT DONE: tools for the helper (the sources' word search, the project's
+  string search for missed variants, the works lookup); refusal fallbacks; the answer kept beyond a restart.
+  THE PAGE'S LOOK, TO REDO after his test: "apart" as its own control on a row; the things as sections one moves
+  names between, not a column of letters; many names moved at once.
+  STILL OWED from before: the reconcile reading what was said; the rules-replacing button keeping `Families`.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

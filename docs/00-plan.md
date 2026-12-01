@@ -1960,8 +1960,14 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   as what it is, and made at the desk from a card ("decide this string by its records' places"). NOT BUILT; put to
   him with the questions it leaves: the default where a record has no place (160); "King Street" as London;
   whether the general ULAN record stands for any of them; the same for Sotheby's and Phillips.
-  HIS ANSWERS, 2026-12-01: a record with NO PLACE defaults to LONDON; "King Street" IS London. STILL OPEN: whether
-  ULAN's general record stands for any of the entities; Sotheby's and Phillips the same way (assumed yes).
+  HIS ANSWERS, 2026-12-01: a record with NO PLACE defaults to LONDON; "King Street" IS London; Sotheby's and Phillips
+  THE SAME WAY ("yes"). On ULAN's general record: "Not sure, depends how used that identifier is elsewhere." WHAT THE
+  INDEXES SHOW: ULAN's "Christie's (general entity)" (500301723) itself links BOTH LoC headings (the London firm and
+  the New York one), which is how they came to be accepted together; and ULAN has a record of its own for the London
+  house, "Christie's London" (500371691), linked to the London heading alone. So ULAN means the general record as
+  the house over its branches. How others use it (LUX, other collections) cannot be seen from here: to look up.
+  MY PROPOSAL: the general record on none of the branches; an entity of its own for the house as a whole, standing
+  for no string, with the branches related to it (relations are data to publish: the owner, 2026-11-19).
 
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:

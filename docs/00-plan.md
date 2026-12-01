@@ -2371,6 +2371,18 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   answer gains a list (name, place, what it probably is, why), and the string's card shows what the helper said of
   its name and of its records by place, read from the kept answer and dated, not copied into notes.
 
+- THE RENAMED-BODY TICK; RECORDS TO CHECK; THE HELPER'S WORD ON THE STRING'S CARD, 2026-12-01 (0f43601; alignment 235,
+  workbench 5). THE OWNER: renamed one thing or two "is family-specific, with a project default ... a checkbox set to
+  the project default that is sent to the model"; on live reading against copied notes, "which do you think is
+  best?" (I chose LIVE: one place, the latest answer, nothing to go stale; the cost is that asking a family afresh
+  replaces what the card showed). BUILT: (1) the manifest's `RenamedIsOne` (the library's default TRUE, mine, for
+  him to change) and a tick on the family's ask form, sent to the model in words and kept on the answer; (2) the
+  answer's `records_to_check` (name, place, probably, reason), listed in the answer; (3) the string's card at the
+  desk shows, above the decision, what a helper said of its name (one of X with n others; a thing of its own; not
+  of the family) and of its records by place, with the model, the date, "from general knowledge, not checked" and a
+  link to the family: SEEN on "National Gallery of Ireland" (string 2706041). The answers kept before this have no
+  records list and no tick. NOT DONE: the place of a finding matched to the card's own grouping of records.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

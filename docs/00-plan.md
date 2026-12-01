@@ -2154,6 +2154,21 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   with the library rules does not look at the houses (it said "equal" when they differed): `manifest --use-default`
   saved the new rule; `Differences` to be taught the houses.
 
+- PATTERN 1 OF THE USER RUN, FIRST PART BUILT, 2026-12-01 (5ec2ffd; the owner: "yes to pattern 1"). COUNTED: of 9,103
+  waiting strings 3,036 share a name as the rules read it with another waiting string (1,299 names; 1,028 pairs, the
+  largest 24). The desk ALREADY went to the next string under the same name (2026-11-06); what the run lacked was
+  being TOLD, and the spellings the keys miss. Now the page an act lands on says "Nothing else named X is waiting
+  at the desk", or lists what waits: under the name (the desk goes there next) and with the name within them, found
+  as the project's search finds them (no accents, turned round, a role or date after, "The" before); twelve shown,
+  the rest a link to the search. A name under five letters is not searched. NOT SEEN IN THE BROWSER YET. NOT DONE:
+  a bare name against a longer one ("Moggerhanger" for "Moggerhanger House"); a misspelling; the ticks of pattern 2.
+- THE OWNER'S TWO OBSERVATIONS, 2026-12-01: (a) ANOTHER CLEAN-SLATE RUN IS WANTED, to draw the house rules out of the
+  strings themselves (the families: Christie's, and "BBC", "National Gallery" and their like), as the entry HOUSE
+  RULES EMERGE FROM THE STRINGS has it; (b) so A PROJECT MUST BE REMOVABLE COMPLETELY, or trial projects pile up
+  (`pmc`, `pmc-fresh`, `pmc-2024`, `pmc-2026` and the tests' leavings already). To build: `Align remove-project`,
+  saying what it would remove table by table and removing only on a second word; the workbench's own button after.
+  Then the families pass, shown to a person before any reconcile.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

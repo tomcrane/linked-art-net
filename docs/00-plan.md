@@ -1772,6 +1772,17 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   answer. TO MEASURE FIRST: what the server has, the index's time and size over 19 million records, on one source
   before all.
 
+- APPLIED TO `pmc-2026`, 2026-12-01 afternoon: THE 123 (125 decided again: 67 to the desk, 37 onto an entity of the
+  project, 14 by overrides, 4 accepted, 3 minted; reports/body-apply/) and THE QUEUE'S SECOND LOOK (9,506 read, 306
+  settled: 192 accepted, 114 onto an entity of the project; reports/redecide-pmc-2026-queued-20261201-111026.csv).
+  AT THE DESK THE SAME AFTERNOON: the search tries a middle initial in a heading's order and as a name is said
+  (ff0e829: Wikidata's "Norman H. Reid" beside LoC's "Reid, Norman H."; the owner accepted the two as one, cleanly);
+  the Library of Congress's "rwo/agents" address is taken as its name record (c69515d). STILL A GAP, the owner at
+  "Hill, J W (author)" of "The history and treasures of Windsor Castle", whom he knows from LoC's page of the work to
+  be "Hill, B. J. W. (Barrington Julian Warren)": the search by "Barrington Julian Warren" finds nothing, the index
+  being of whole names; and nothing leads from a record's TITLE to the source's record of the work and so to its
+  author. The first is the full-text index's to mend; the second is a thing to think of (LoC's works are not loaded).
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

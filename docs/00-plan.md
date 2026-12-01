@@ -2012,6 +2012,26 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   decisions back added (`house-rules --take-back`; it does not restore a string's own earlier decision). NOT
   APPLIED, NOT COMMITTED (alignment tests 231; the workbench's wait on the user run).
 
+- WHERE THE SESSION STOPPED, 2026-12-01 afternoon (the session's limit near). THE OWNER ON THE OLD HOUSE RULES: "yes,
+  the 6 in the table": CHRISTIE'S, SOTHEBY'S, PHILLIPS, FOSTER, AGNEW and the ARTS COUNCIL are to be SPLIT (several
+  entities, several branches); the other twenty-six old rules stand as they are.
+  IN THE WORKING TREE, NOT COMMITTED (alignment tests 231 pass; the workbench's tests were not run, the user run
+  having the workbench): the house rule (`ProjectManifest.Houses`, `HouseRule`, `HousePlace`,
+  `Reconciliation/HouseRules.cs`, `DecisionMethod.House`, `IAlignmentStore.RecordsOfStringWithAsync`, `Align
+  house-rules [--apply|--take-back]`, a test in ReconcilerTests). TO COMMIT once the workbench is free: stop it, run
+  both test projects, commit.
+  RUNNING WHEN IT STOPPED, each safe to find dead and start again: (1) THE USER RUN, a fresh agent in the browser as
+  "claude" over thirty things; it writes reports/user-run-log.md as it goes and reports/user-run-report.md at the
+  end; if it died, the log says how far it got and the brief (reports/user-run-brief.md) starts it again from
+  there. (2) `lookup-works` over the 8,057 undecided authors (reports/lookup-works-2026.txt; again with `dotnet
+  reports/testout-align9/Align.dll lookup-works --dataset pmc-2026`, which skips what is asked). (3) the workbench
+  (dotnet run --project src/LinkedArtNet.Workbench).
+  NEXT, in order: read the user run's report and run reports/store-check.sql against its baseline (in the entry 'THE
+  USER RUN STARTED'); commit the house rule; APPLY CHRISTIE'S (`house-rules --dataset pmc-2026 --apply`: 2,393 and
+  2,405 records, none left; his word to apply was not yet given) and retire or re-point its six overrides; the
+  other five houses' rules (their headings read from the index, each put to him); the desk's side of a house rule;
+  what the works lookup found; Christie's given to the user-run agent to set beside his own way.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

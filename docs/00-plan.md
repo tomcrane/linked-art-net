@@ -2169,6 +2169,21 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   saying what it would remove table by table and removing only on a second word; the workbench's own button after.
   Then the families pass, shown to a person before any reconcile.
 
+- REMOVING A PROJECT, BUILT AND NOT USED, 2026-12-01 (b8dc2f5). `Align remove-project --dataset X` lists what the
+  project holds in twenty tables and removes nothing; `--remove --confirm X` removes all of it in one transaction,
+  and refuses when another project's decisions or entities point into it. The sources' records are untouched. Tested
+  on two made-up projects (one removed, its neighbour whole). `pmc-fresh` listed: 91,624 strings, 103,578 decisions,
+  353,794 occurrences, 74,934 records, 74,567 entities, 64,126 published-as rows, 20 runs. NO PROJECT REMOVED: which
+  of `pmc`, `pmc-fresh`, `pmc-2024` go is the owner's word, each by name (the harness also refused my own trial of
+  the refusal path, rightly). There are four projects and no test leavings in the store. TO DO: the workbench's
+  button (owner of the project only, the name typed); the full workbench tests were not run for this commit (the
+  workbench was left up; it compiles).
+- "MURRAY, JOHN (AUTHOR)" ON "MURRAY'S HANDBOOK FOR SCOTLAND (1894)", the owner's question, 2026-12-01 (string
+  2778466, one record, a 1971 facsimile by David and Charles): the record names the publisher of the original as a
+  PERSONAL author. The candidates are other John Murrays. A makers' field is never settled onto a non-person by the
+  rules; whether a person may put the firm there by hand, and whether the record is "for the cataloguers" (author
+  should be the firm, as a corporate author), is his call. The project has "John Murray (Firm)" (5 strings).
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

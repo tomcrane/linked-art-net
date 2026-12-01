@@ -1660,6 +1660,28 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   signs in as "local"). A new project made by `build-project` has no members: to consider, the builder's memberships
   copied or asked for.
 
+- THE SEARCH FIXES APPLIED TO `pmc-2026` IN FULL, 2026-12-01 (the second run of `redecide --method minted --apply`;
+  reports/redecide-pmc-2026-minted-20261201-091740.csv): 12,270 read, 339 decided again (159 onto an entity of the
+  project, 104 accepted onto a record, 74 queued, 2 by an override); with the 126 of the run stopped on 2026-11-30,
+  465 minted strings in all. "Davy, Humphry, 1778-1829" stands on LoC's "Davy, Humphry, Sir, 1778-1829"; "The Montreal
+  Museum of Fine Arts" on the project's "Montreal Museum of Fine Arts". Desk 9,454; minted 11,931 (12,417 before).
+- THE OWNER'S FIRST HOUR ON `pmc-2026` AT THE DESK, 2026-12-01, one firm ("Hazlitt, Gooden & Fox."), and what it found:
+  (1) THE FIRST CARD TIMED OUT: a card made the project's check lists while it waited; mended (e85b6ac: never waits,
+  never fails for them). (2) the card's string number is now a link to the card (10da37a). (3) RECORDS ACCEPTED
+  TOGETHER MADE A SECOND ENTITY where another entity held one of them; mended (23e2848: such an entity is ticked with
+  its record); entities sharing an identifier: `pmc-2026` 6, `pmc-fresh` 7, `pmc` 58, `pmc-2024` 85, not sorted by
+  cause. (4) a tray button on a search's entities (17d1ce1). (5) the merge page's suggested survivor was the one
+  with most strings (a person-classed entity of five spellings over the confirmed body in forty records): now one a
+  person confirmed, then most records, then most identifiers (576d859); (6) the label and the kind did not follow
+  the entity he chose to keep: they do now, until he sets his own (15b23a4). (3) to (6) are four workbench changes
+  awaiting ONE RESTART, held while he is at the bench; none seen in the browser by me (it is signed in as "local").
+  (7) A PERSON-CLASSED ENTITY FOR A FIRM: ULAN types some firms as persons ("Hazlitt, Gooden and Fox", "The Fine Art
+  Society, Ltd.", "Matthiesen Ltd.", "The Henry Moore Foundation") and the entity takes the type; and "Herbert Press"
+  the publisher stands on "Press, Herbert, 1933-". Some 20 to 30 strings by reading (a first count was spoiled by
+  the role "(publisher)"). PROPOSED, not built, the owner asked "is that something we should address?": in a field of
+  bodies, a string plainly a body (a legal suffix, "& Son", "Messrs", a word such as Gallery or Foundation) does not
+  take a person-typed record silently; the words a project's, in its manifest, over a small general default.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

@@ -728,6 +728,14 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
             try
             {
                 if (await Project.Desk.GetAsync(waiting.String.Id) is not { Decision.Method: DecisionMethod.Queued }) continue;
+                // only onto the entity just decided, and only a string whose field may name a thing of its kind: "Chris Beetles" as a
+                // personal author is not settled onto the firm of the name because the firm's records carry a vote there; the desk goes
+                // to that card, as it always did (the workbench's own test of the desk, which this first broke)
+                var would = await Project.Reconciler.EvaluateAsync(Dataset, waiting.String, ct: HttpContext.RequestAborted);
+                var onIt = would.Outcome == Outcome.MatchedStore ? would.StoreMatch?.Id == done.Entity.Id
+                    : would.Outcome == Outcome.Accepted && would.TargetUris.Any(u => u == done.Entity.Id || done.Entity.Equivalents.Any(q => q.Uri == u));
+                var makersField = Project.Reconciler.Options.Contexts.TryGetValue(waiting.String.Context, out var itsRule) && itsRule.NamesMakers;
+                if (!onIt || !Project.Reconciler.Read(waiting.String).Classes.Contains(done.Entity.Class) || (makersField && done.Entity.Class != EntityClass.Person)) continue;
                 var again = await Project.Reconciler.ReconsiderQueuedAsync(Dataset, waiting.String, ct: HttpContext.RequestAborted);
                 if (again.Outcome is Outcome.MatchedStore or Outcome.Accepted)
                     settledNow.Add($"{waiting.String.Id}\t{waiting.String.Raw.Replace('\t', ' ').Replace('\n', ' ')}\t{Project.Manifest.FieldName(waiting.String.Context)}");

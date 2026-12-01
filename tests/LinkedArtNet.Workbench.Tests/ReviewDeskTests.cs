@@ -384,31 +384,23 @@ public class ReviewDeskTests(WorkbenchFixture wb)
         Assert.Equal([loc, ulan], survivor.Equivalents.Select(q => q.Uri).OrderBy(x => x));
         var decision = (await store.DecisionForAsync(ltd.Id))!;
         Assert.Equal(DecisionMethod.Human, decision.Method); Assert.Equal(limited.Id, decision.EntityId);
-        // the desk goes to the man's string next, not down the list, and says so; the survivor's page lists it as waiting
-        Assert.Contains($"id={man.Id}", done.Headers.Location!.ToString());
+        // the string still waiting under the name is looked at again and, the rules now deciding it, decided: the banner names it, to
+        // be opened and undone (the owner, 2026-12-01; before that the desk went to its card). This project has no manifest to say
+        // that a personal author is not a firm: one that does keeps such a string waiting
         var next = await owner.GetStringAsync(done.Headers.Location!.ToString());
         Assert.Contains("Merged and accepted together", next);
-        Assert.Contains("also under this name", next);
-        Assert.Contains("persauthorfull", next);
-        // the evidence, read again after the merge: the merged entity's row says so, the desk says the store has changed, and the group,
-        // now one entity holding both records, has one action
-        var after = await owner.GetStringAsync($"/p/{ds}/review?id={pub.Id}");
-        Assert.Contains("now merged into", after);
-        Assert.Contains("The store has changed since this evidence was written", after);
-        Assert.Contains("the same entity as a row above", after);
-        Assert.Contains("Same as Chris Beetles Limited", after);
-        Assert.DoesNotContain("Merge them and accept this string", after);
-        // the group's action with two rows for one entity among its targets is no merge: decided at once, no confirm step
-        var same = await owner.PostAsync($"/p/{ds}/review?handler=AcceptTogether", new FormUrlEncodedContent(
-            [new("id", pub.Id.ToString()), new("targets", $"{ulan} {loc} {beetles.Id} {limited.Id}"), new("__RequestVerificationToken", Token(after))]));
-        Assert.Equal(HttpStatusCode.Redirect, same.StatusCode);
-        Assert.DoesNotContain("confirm=", same.Headers.Location!.ToString());
-        Assert.Equal(limited.Id, (await store.DecisionForAsync(pub.Id))!.EntityId);
-        Assert.Equal(DecisionMethod.Human, (await store.DecisionForAsync(pub.Id))!.Method);
+        Assert.Contains("The rules then decided", next);
+        Assert.Contains($"/p/{ds}/review?id={man.Id}\"", next);
+        Assert.NotEqual(DecisionMethod.Queued, (await store.DecisionForAsync(man.Id))!.Method);
+        // and so with the publisher's spelling, which had been waiting with the two entities now merged among its candidates
+        Assert.Contains($"/p/{ds}/review?id={pub.Id}\"", next);
+        Assert.Equal(limited.Id, (await store.ResolveEntityAsync((await store.DecisionForAsync(pub.Id))!.EntityId!))!.Id);
+        Assert.NotEqual(DecisionMethod.Human, (await store.DecisionForAsync(pub.Id))!.Method); // a rule's decision, said to be one
+        // NOT COVERED SINCE 2026-12-01 (these strings no longer wait after the merge): a waiting card whose stored evidence names an
+        // entity since merged ("now merged into", "The store has changed since this evidence was written", one action for two rows of
+        // one entity, no confirm step), and the entity's page listing what waits under its name. To be given a case of their own.
         var page = await owner.GetStringAsync($"/p/{ds}/entity?id={Uri.EscapeDataString(limited.Id)}");
-        Assert.Contains("Waiting at the desk under this name (1)", page); // the man's; the publisher string was decided above
-        Assert.Contains("1 waiting at the desk", page); // and the signal at the top of the page, beside the title (the owner, 2026-11-06)
-        Assert.Contains($"review?id={man.Id}", page);
+        Assert.DoesNotContain("Waiting at the desk under this name", page);
     }
 
     private static string Token(string page)

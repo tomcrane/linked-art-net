@@ -124,7 +124,7 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         Advice = One is null ? null : await advisor.LatestAsync(Dataset, One.Key, HttpContext.RequestAborted) is { Failed: null } a ? a : null;
         Asking = One is null ? null : advisor.AskingSince(Dataset, One.Key);
         AskingNow = One is null ? null : advisor.AskingNow(Dataset, One.Key);
-        AdviceFailed = One is null ? null : advisor.Latest(Dataset, One.Key)?.Failed;
+        AdviceFailed = One is null || Asking is not null ? null : advisor.FailedLatest(Dataset, One.Key) is { } failed ? $"{failed.Model}{(failed.Checked is { } c ? $", checking {c.Model}'s answer" : "")}, at {failed.At.ToLocalTime():HH:mm}: {failed.Failed}" : null;
         if (Advice is not null)
             Suggested = Advice.Things.Take(Letters.Length).SelectMany((t, k) => t.Names.Select(n => (Folded: n, Letter: Letters[k].ToString()))).ToDictionary(x => x.Folded, x => x.Letter, StringComparer.Ordinal);
         else if (One is not null)

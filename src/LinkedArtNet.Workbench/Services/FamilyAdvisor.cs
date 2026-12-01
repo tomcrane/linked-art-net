@@ -18,6 +18,20 @@ public sealed record FamilyAdvice(string Key, IReadOnlyList<AdvisedThing> Things
 {
     /// <summary>What the helper said of SOME records of a name, by where they were published ("the 2 Prague records most probably mean the National Gallery in Prague"): to be met at the desk on that name's card.</summary>
     public IReadOnlyList<AdvisedRecords> Records { get; init; } = [];
+    /// <summary>What the call took: the tokens sent and returned (the model's thinking is among those returned) and the seconds it ran.</summary>
+    public long InputTokens { get; init; }
+    public long OutputTokens { get; init; }
+    public double Seconds { get; init; }
+    /// <summary>
+    /// Roughly what the call cost in US dollars, at the list prices for a million tokens known when this was written (2026-11:
+    /// claude-opus-5-5 4 in and 20 out, claude-fable-5-2 8 and 40); null for a model whose price is not known here.
+    /// </summary>
+    public double? Dollars => Model switch
+    {
+        "claude-opus-5-5" => (InputTokens * 4 + OutputTokens * 20) / 1_000_000.0,
+        "claude-fable-5-2" => (InputTokens * 8 + OutputTokens * 40) / 1_000_000.0,
+        _ => null,
+    };
     /// <summary>Whether the helper was told that a body renamed is one thing (the tick on the page when it was asked).</summary>
     public bool? RenamedIsOne { get; init; }
     /// <summary>Where this answer differs from the one it was asked to check, each with its reason; empty when it checked none or agrees throughout.</summary>
@@ -91,8 +105,16 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
         return said;
     }
 
+    private readonly ConcurrentDictionary<string, FamilyAdvice> _failed = new(StringComparer.Ordinal);
+    /// <summary>The last try for a family that came to nothing, if the latest try did: said beside the answer that still stands.</summary>
+    public FamilyAdvice? FailedLatest(string dataset, string key) => _failed.TryGetValue(dataset + "|" + key, out var f) ? f : null;
+
     private async Task KeepAsync(string dataset, FamilyAdvice advice)
     {
+        // a try that came to nothing does not take the place of the answer that stands (the owner, 2026-12-01: the second model's
+        // check failed and the first model's answer was gone from the page)
+        if (advice.Failed is not null) { _failed[dataset + "|" + advice.Key] = advice; return; }
+        _failed.TryRemove(dataset + "|" + advice.Key, out _);
         _latest[dataset + "|" + advice.Key] = advice;
         // an answer is kept; a failure is not, so that the answer before it still stands after a restart
         if (store is not null && advice.Failed is null)
@@ -119,7 +141,7 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
         _ = Task.Run(async () =>
         {
             try { await AskAsync(dataset, family, places, about, fieldName, CancellationToken.None, model, check, renamedIsOne); }
-            catch (Exception e) { _latest[id] = new FamilyAdvice(family.Key, [], [], [], [], "", "", model, DateTimeOffset.UtcNow, "The helper failed: " + e.Message) { Checked = check }; }
+            catch (Exception e) { _failed[id] = new FamilyAdvice(family.Key, [], [], [], [], "", "", model, DateTimeOffset.UtcNow, "The helper failed: " + e.Message) { Checked = check }; }
             finally { _asking.TryRemove(id, out _); }
         });
         return true;
@@ -176,20 +198,31 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
             var parameters = new MessageCreateParams
             {
                 Model = model,
-                MaxTokens = 16000,
+                // the model's thinking is counted with its answer: 16,000 cut a long family's answer off in the middle of its JSON
+                // (Sotheby's, 2026-12-01). With this much room the answer is taken as a stream, as the SDK asks of a long reply
+                MaxTokens = 64000,
                 System = new List<TextBlockParam> { new() { Text = Instructions } },
                 Messages = [new() { Role = Role.User, Content = sb.ToString() }],
                 OutputConfig = new OutputConfig { Effort = Effort.High, Format = new JsonOutputFormat { Schema = Schema() } },
             };
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            timeout.CancelAfter(TimeSpan.FromMinutes(8));
-            var message = await _client.Value.Messages.Create(parameters, cancellationToken: timeout.Token);
-            var stop = message.StopReason?.ToString();
-            var text = message.Content.Select(b => b.Value).OfType<TextBlock>().Select(t => t.Text).FirstOrDefault(t => !string.IsNullOrWhiteSpace(t));
-            advice = stop == "refusal" ? Fail("The model declined to answer.")
-                : stop == "max_tokens" ? Fail("The answer was cut short: the family is too long for one call.")
-                : text is null ? Fail("The model gave no answer.")
-                : Parse(family, text, model) with { Checked = check, RenamedIsOne = renamedIsOne };
+            timeout.CancelAfter(TimeSpan.FromMinutes(15));
+            var began = DateTimeOffset.UtcNow;
+            var written = new StringBuilder();
+            string? stop = null;
+            long sent = 0, returned = 0;
+            await foreach (var streamEvent in _client.Value.Messages.CreateStreaming(parameters, cancellationToken: timeout.Token))
+            {
+                if (streamEvent.TryPickStart(out var started)) sent = started.Message.Usage.InputTokens;
+                else if (streamEvent.TryPickContentBlockDelta(out var delta) && delta.Delta.TryPickText(out var piece)) written.Append(piece.Text);
+                else if (streamEvent.TryPickDelta(out var ending)) { stop = ending.Delta.StopReason?.ToString() ?? stop; returned = ending.Usage.OutputTokens; }
+            }
+            var text = written.ToString();
+            var cut = stop is not null && stop.Replace("_", "").Equals("maxtokens", StringComparison.OrdinalIgnoreCase);
+            advice = stop is not null && stop.Equals("refusal", StringComparison.OrdinalIgnoreCase) ? Fail("The model declined to answer.")
+                : cut ? Fail("The answer was cut short: the family is too long for one call, even with the room it now has.")
+                : string.IsNullOrWhiteSpace(text) ? Fail("The model gave no answer.")
+                : Parse(family, text, model) with { Checked = check, RenamedIsOne = renamedIsOne, InputTokens = sent, OutputTokens = returned, Seconds = Math.Round((DateTimeOffset.UtcNow - began).TotalSeconds, 1) };
         }
         catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested)
         {

@@ -87,7 +87,7 @@
             })();
         </script>
     }
-    if (Model.AdviceFailed is { } failed) { <p class="notice" data-advice-failed>The helper gave no answer: @failed</p> }
+    if (Model.AdviceFailed is { } failed) { <p class="notice" data-advice-failed><strong>The last try came to nothing</strong> (@failed)@(Model.Advice is not null ? " The answer below is the one that stood before it, and still stands." : "")</p> }
     if (Model.Advice is { } advice)
     {
         <div class="notice @(Model.Asking is not null ? "being-checked" : "")" data-advice>
@@ -107,6 +107,7 @@
                 <p><strong>Records to check</strong> <span class="muted">(shown again on each name's card at the desk)</span><strong>:</strong></p>
                 <ul>@foreach (var r in advice.Records) { <li><strong>@(f.Names.FirstOrDefault(n => n.Folded == r.Name)?.Raw ?? r.Name)</strong>, published at <strong>@r.Place</strong>: probably @r.Probably. @r.Reason</li> }</ul>
             }
+            @if (advice.OutputTokens > 0) { <p class="muted">This call: @advice.InputTokens.ToString("N0") tokens sent, @advice.OutputTokens.ToString("N0") returned (its thinking included), @advice.Seconds.ToString("N0") seconds@(advice.Dollars is { } usd ? $", about ${usd:0.00} at list prices" : "").@if (advice.Checked is { OutputTokens: > 0, Dollars: { } before }) { <text> The answer it checked: about $@before.ToString("0.00").</text> }</p> }
             @if (advice.RenamedIsOne is { } one) { <p class="muted">It was told: a body that changed its name is @(one ? "one thing under both names" : "kept as a separate thing for each name").</p> }
             @if (advice.AlsoLookFor.Count > 0) { <p><strong>Also written as, and not among these names:</strong> @string.Join("; ", advice.AlsoLookFor)</p> }
             <p class="muted">Its things are set out below in place of what was there, each with its reason. Nothing is kept until you press.</p>

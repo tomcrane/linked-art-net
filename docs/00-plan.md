@@ -1783,6 +1783,26 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   being of whole names; and nothing leads from a record's TITLE to the source's record of the work and so to its
   author. The first is the full-text index's to mend; the second is a thing to think of (LoC's works are not loaded).
 
+- 2026-12-01 later (12d6686; workbench tests 3): THE CARD'S RECORDS LINK TO LoC's WORKS SEARCH for their title ("LoC
+  works", beside Library Hub and the web; the search address is from my memory of id.loc.gov, not tried).
+  EVIDENCE THROUGH THE WORK, the owner at "Hill, J W (author)": "I had no evidence of the B - Barrington part of the
+  name from our local data"; "the evidence is there in 2-way lookups through the work in LoC". No name search could
+  reach it. AGREED ("yes and yes"): AN ON-DEMAND TRIAL after the full-text one: a card's title asked of LoC's works,
+  the contributors read, one whose surname is the string's offered as a candidate with the reason said; a dozen
+  cards first. NO KEY IS NEEDED (the owner asked; his 2024 code, branch `pmc-2`, `LocClient.cs`, called
+  id.loc.gov's suggest service with none and kept the three seconds between calls its robots.txt asks for: the same
+  to be kept).
+  THE ORDER OF THE BUILD IN THE OTHER FIELDS, dry (reports/order-dry/): 72 name matches come out otherwise (subject
+  headings 30, main headings 15, subdivisions 13, places 8, authors 5, archive names 1); 53 would go to the desk.
+  NOT TO BE APPLIED AS IT STANDS: many are ONE THING IN TWO ENTITIES and no namesakes ("Exhibitions" on AAT and on
+  LoC, "Edinburgh", "Ireland", "Travel", "Great Britain"), and to queue "Exhibitions" would take its entity from
+  thousands of records until a person decided; these want MERGING (the check "Entities that may be one thing"), and
+  then they are not ambiguous. The owner to see the list.
+  THE SERVER, for the full-text trial: PostgreSQL 15.2; pg_trgm, fuzzystrmatch and unaccent are AVAILABLE and not
+  installed; full-text search is built in. Authority records: LoC 10.5 million (labels 942 MB, its label index 3.8
+  GB), Wikidata 5.0 million, TGN 3.0 million, LCSH 468 thousand, ULAN 405 thousand (its label index 162 MB), AAT 57
+  thousand; the table 25 GB. An index is made through the tool, not by hand: a command for it, ULAN first.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

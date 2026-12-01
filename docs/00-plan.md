@@ -2403,6 +2403,17 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   Fable only as the checker, and only where it matters; a fixed instruction cached across calls; a before-he-looks
   pass over many families through the batch interface at half price.
 
+- A FAILED CHECK LOST THE STANDING ANSWER; THE ANSWER WAS CUT AT 16,000 TOKENS; THE FIRST MEASURED CALL, 2026-12-01
+  (1a6aedb; workbench tests 5). The owner's screenshot: Fable's check of Sotheby's "could not be read: expected end
+  of string", and Opus's answer gone from the page. TWO FAULTS: (1) a failed try took the standing answer's place in
+  memory (the store still held it): now a failure is kept apart and said beside the answer, which stays; (2) the
+  reply was cut off at `max_tokens` 16,000, the model's thinking counting against it, and my test for the cut never
+  matched: now 64,000, taken as a STREAM as the SDK asks of long replies, the cut recognised and said.
+  TRIED on the same case by me (one Fable call): Fable checked Opus on Sotheby's (43 names): 6,632 tokens sent,
+  16,838 RETURNED (over the old limit: that was the cut), 159 seconds, about 0.73 dollars at list prices; 6 things,
+  8 differences, 11 records to check. So a large family's check by Fable is some seventy cents and two and a half
+  minutes. The cost line is on the page from this commit. KEPT so far by him: 2 families; answers kept: 4.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

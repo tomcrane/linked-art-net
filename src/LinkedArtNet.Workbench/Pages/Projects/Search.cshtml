@@ -35,7 +35,7 @@ else if (!string.IsNullOrEmpty(Model.Q))
                     <td><a href="/p/@Model.Dataset/review?id=@h.String.Id"><strong>@h.String.Raw</strong></a></td>
                     <td class="small"><span title="the field @h.String.Context">@Model.Project.Manifest.FieldName(h.String.Context)</span></td>
                     <td class="small">@h.Records.ToString("N0")</td>
-                    <td class="small">@Stands(h.Method)@if (h.EntityId is not null && h.Method is not ("minted" or DecisionMethod.Queued)) { <text> · <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(h.EntityId)">its entity</a></text> }</td>
+                    <td class="small">@* a string still to be decided is marked: it is the thing to do next (the owner, 2026-12-01, tidying one firm from a search) *@@if (h.Method == DecisionMethod.Queued) { <span class="tag src" title="Not decided yet: its card is waiting for a person. The string opens it.">@Stands(h.Method)</span> } else { @Stands(h.Method) }@if (h.EntityId is not null && h.Method is not ("minted" or DecisionMethod.Queued)) { <text> · <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(h.EntityId)">its entity</a></text> }</td>
                 </tr>
             }
             </tbody>

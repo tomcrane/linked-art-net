@@ -1924,6 +1924,10 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         var among = await Author($"Gay{tag}, John (author)", "1997");
         Assert.NotEqual(Outcome.MatchedStore, among.Outcome);
         Assert.Contains(among.Groups.SelectMany(g => g.Members), m => m.Candidate.EntityId == gay.Id && m.Reason.Contains("no silent answer"));
+        // and once it is at the desk, looking at it again does not put it back
+        var atDesk = await pg.Store.CollectAsync(ds, "persauthorfull", $"Gay{tag}, John (author)");
+        Assert.Equal(Outcome.Queued, await reconciler.ReconcileOneAsync(ds, atDesk));
+        Assert.Equal(Outcome.Queued, (await reconciler.ReconsiderQueuedAsync(ds, atDesk)).Outcome);
         // one person of the name: the entity answers as before
         Assert.Equal(Outcome.MatchedStore, (await Author($"Bone{tag}, Ann (author)", "1997")).Outcome);
         // where the entity's own person is the only one of age at the record, as before

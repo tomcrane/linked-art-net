@@ -622,6 +622,7 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         // 2. the store: entities already minted whose labels match
         var candidates = new List<Candidate>();
         var storeMatches = new Dictionary<string, Entity>(StringComparer.Ordinal);
+        var heldFromQueue = false; // the held answer is to a queued string, to which an entity with records answers only from the top (finding 110)
         ScoredCandidate? amongNamesakes = null; // the store's one answer to an undated maker's name, held until the indexes say how many people of the name lived at its records
         ScoredCandidate? undatedForDated = null; // the store's one answer to a string that states years, an entity that states none, held until the indexes are read
         ScoredCandidate? fromTheTop = null; // the store's one answer to a queued string, held until the indexes say it is at the top (finding 110)
@@ -678,21 +679,24 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             // under ULAN's body and LoC's "Apollo, 1980-" at 1.00; three of the seven wrong, no score separating them from the four right,
             // so the desk reads all seven). An entity with no records, a lookalike minted for a name nothing knew, answers as before: the
             // same unknown name across contexts is one local authority
-            if (chosen is not null && standing is { Method: DecisionMethod.Queued } && storeMatches[chosen.Candidate.EntityId!].Equivalents.Count > 0) { fromTheTop = chosen; chosen = null; }
+            // these two are asked before the queued string's "from the top" below: a queued string looked at again (a run's second pass,
+            // `redecide --method queued`) was answered from the top and never met them, so the 722 authors the namesake rule had sent to
+            // the desk would have gone straight back at the next look (the dry run of 2026-12-01: 692 of them "matched in the store")
             // a string that states a person's years does not take by its name an entity that states none while a source has a record of
             // the name with those years (the owner, 2026-11-29, after the first build of a project with no import: in the working
             // project "Parr, Martin, 1952-" stood on an entity the import had made of LoC's undated "Parr, Martin", another man, with
             // LoC's "Parr, Martin, 1952-2025" never looked for; "Johnson, Samuel, 1709-1784" and "Walker, Barbara, 1964-" the same;
             // about 130 such strings). Nothing in an undated entity contradicts the years, so nothing stopped it. Where the indexes
             // have no such record the entity answers as before: the same person may be known here without dates
-            if (chosen is not null && reading.HasLifespan && chosen.Candidate.Lifespan is null && (chosen.Candidate.Class ?? reading.Classes[0]) == EntityClass.Person) { undatedForDated = chosen; chosen = null; }
+            if (chosen is not null && reading.HasLifespan && chosen.Candidate.Lifespan is null && (chosen.Candidate.Class ?? reading.Classes[0]) == EntityClass.Person) { undatedForDated = chosen; heldFromQueue = standing is { Method: DecisionMethod.Queued } && storeMatches[chosen.Candidate.EntityId!].Equivalents.Count > 0; chosen = null; }
             // an undated maker's name does not take the project's entity of the name silently where the sources have two or more dated
             // people of the name who were alive at the string's records: which of them the run met first is no evidence (the builds of
             // 2026-11-29 and 30: "Gay, John (author)" on the John Gay of 1909-1999 made minutes earlier from a subject heading, where a
             // person had said the poet; counted on 4,157 such authors and the hand decisions among them: 708 have two or more dated
             // namesakes that fit, and there the rule's answer was wrong 15 times in 36; among the other 3,449 once in 21)
             if (chosen is not null && !reading.HasLifespan && (chosen.Candidate.Class ?? reading.Classes[0]) == EntityClass.Person
-                && _options.Contexts.TryGetValue(reading.String.Context, out var makerRule) && makerRule.NamesMakers) { amongNamesakes = chosen; chosen = null; }
+                && _options.Contexts.TryGetValue(reading.String.Context, out var makerRule) && makerRule.NamesMakers) { amongNamesakes = chosen; heldFromQueue = standing is { Method: DecisionMethod.Queued } && storeMatches[chosen.Candidate.EntityId!].Equivalents.Count > 0; chosen = null; }
+            if (chosen is not null && standing is { Method: DecisionMethod.Queued } && storeMatches[chosen.Candidate.EntityId!].Equivalents.Count > 0) { fromTheTop = chosen; chosen = null; }
             if (chosen is not null)
                 return new Evaluation(Outcome.MatchedStore, reading, [Group([chosen])], StoreMatch: storeMatches[chosen.Candidate.EntityId!], StoreChoice: chosen);
         }
@@ -718,10 +722,14 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             // one who fits, and it is another than the entity's own record: the entity is not the answer either
             var held = storeMatches[entityId].Equivalents.Select(q => q.Uri).ToHashSet(StringComparer.Ordinal);
             var another = fitting.Count == 1 && held.Count > 0 && !fitting[0].Members.Any(m => held.Contains(m.Candidate.Uri));
+            // not among namesakes after all: the entity answers, a queued string's only from the top
             if (fitting.Count < 2 && !another)
-                return new Evaluation(Outcome.MatchedStore, reading, [Group([amongNamesakes])], StoreMatch: storeMatches[entityId], StoreChoice: amongNamesakes);
+            {
+                if (!heldFromQueue) return new Evaluation(Outcome.MatchedStore, reading, [Group([amongNamesakes])], StoreMatch: storeMatches[entityId], StoreChoice: amongNamesakes);
+                fromTheTop = amongNamesakes;
+            }
             var why = another ? "the one dated person of the name alive at this string's records is another" : $"the sources have {fitting.Count} dated people of the name alive at this string's records";
-            groups = groups.Select(g => g with { Members = g.Members.Select(m => m.Candidate.EntityId == entityId ? m with { Reason = m.Reason + $"; the project's entity of the name, but {why}: no silent answer" } : m).ToList() }).ToList();
+            if (fromTheTop is null) groups = groups.Select(g => g with { Members = g.Members.Select(m => m.Candidate.EntityId == entityId ? m with { Reason = m.Reason + $"; the project's entity of the name, but {why}: no silent answer" } : m).ToList() }).ToList();
             live = groups.Where(g => !g.Vetoed).ToList();
             top = live.FirstOrDefault();
         }
@@ -730,10 +738,11 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             var entityId = undatedForDated.Candidate.EntityId!;
             var own = storeMatches[entityId].Equivalents.Select(q => q.Uri).ToHashSet(StringComparer.Ordinal);
             var dated = live.SelectMany(g => g.Members).Where(m => !m.Veto && !m.SetAside && m.Candidate.EntityId is null && m.DatesAgree && !own.Contains(m.Candidate.Uri)).ToList();
-            if (dated.Count == 0)
+            if (dated.Count == 0 && !heldFromQueue)
                 return new Evaluation(Outcome.MatchedStore, reading, [Group([undatedForDated])], StoreMatch: storeMatches[entityId], StoreChoice: undatedForDated);
-            var named = dated.OrderByDescending(m => m.Score).First().Candidate.Label;
-            groups = groups.Select(g => g with { Members = g.Members.Select(m => m.Candidate.EntityId == entityId ? m with { Reason = m.Reason + $"; the project's entity of the name, which states no years, while a source has '{named}' with the years this string states: no silent answer" } : m).ToList() }).ToList();
+            if (dated.Count == 0) fromTheTop = undatedForDated;
+            var named = dated.Count == 0 ? "" : dated.OrderByDescending(m => m.Score).First().Candidate.Label;
+            if (fromTheTop is null) groups = groups.Select(g => g with { Members = g.Members.Select(m => m.Candidate.EntityId == entityId ? m with { Reason = m.Reason + $"; the project's entity of the name, which states no years, while a source has '{named}' with the years this string states: no silent answer" } : m).ToList() }).ToList();
             live = groups.Where(g => !g.Vetoed).ToList();
             top = live.FirstOrDefault();
         }

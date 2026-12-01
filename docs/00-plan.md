@@ -1882,9 +1882,9 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   and shorter forenames no name search reached), and 1 IS WRONG: "Shepard, Minette (foreword by)" offered Ernest H.
   Shepard, whose war the book is. So the surname is not enough: the forename's first letter must agree too, which
   drops that one and none of the thirteen.
-  THE MEASURE: 13 of 60, about one card in five, with evidence no other rule has; some 5,500 personal authors wait
-  or are minted in `pmc-2026`, so on the order of a thousand. THE COST: two or more calls a string at three seconds;
-  the whole queue of authors is some nine hours of polite asking, once, its answers kept.
+  THE MEASURE: 13 of 60, about one card in five, with evidence no other rule has; 8,057 personal authors wait or are minted in
+  `pmc-2026` (counted after writing "some 5,500"), so on the order of 1,500 if the sample holds. THE COST: two or
+  more calls a string at three seconds; all of them is some fourteen hours of polite asking, once, its answers kept.
   TO BUILD, put to the owner: the lookup once, as a thing a card, a batch and the AI helper call; its findings kept
   (as the sixth check's are); a candidate the work names shown with the reason; and whether a card candidate the
   work names, the forename agreeing, is accepted by a rule or only offered.

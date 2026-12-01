@@ -1803,6 +1803,12 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   GB), Wikidata 5.0 million, TGN 3.0 million, LCSH 468 thousand, ULAN 405 thousand (its label index 162 MB), AAT 57
   thousand; the table 25 GB. An index is made through the tool, not by hand: a command for it, ULAN first.
 
+- THE AI HELPER AND THE WORK LOOKUP, the owner, 2026-12-01: "These are also queries the AI helper can be making." So
+  the lookup through a source's record of the work is built ONCE, as a thing the desk can call and the AI helper
+  (item 7's "ask an AI") can call as a tool, with the middle-initial and full-text searches beside it; the helper
+  then does for a card what he did by hand for "Hill, J W" and "Reid, Norman": reads the records' titles, asks the
+  sources, and says what it found and from where, for a person to accept. Placed with the on-demand trial.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

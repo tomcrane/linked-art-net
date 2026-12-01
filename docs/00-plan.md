@@ -2276,7 +2276,7 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   National Gallery of Ireland": "a problem with multiple publishers in the same field ... that's kind of two
   publishers".
   BUILT: (1) the workbench reads a file `.env` (the repository's top, or a folder above the workbench; git-ignored
-  now at the root) at start-up, setting what is not already set: `ANTHROPIC_API_KEY=...`. I HAVE NOT MADE THE FILE
+  now at the root) at start-up, setting what is not already set: `ANTHROPIC_API_KEY=...`. MOVED the same day (fc61ccf, the owner: there is already deploy/linkedart/.env.example, and he will make a key of scope linkedart-alignment): the file is `deploy/workbench/.env`, beside a committed `.env.example`; the root's `.env` is no longer read or ignored. I HAVE NOT MADE THE FILE
   AND DO NOT SEE THE KEY. (2) FOR THE FAMILIES a string that is a list by its field's rule is each of its parts,
   and a name of two bodies joined by a phrase of the manifest (`Joiners`: in association, conjunction,
   collaboration, partnership, co-operation with) is each of the two: COUNTED first, 313 of 16,512 body strings

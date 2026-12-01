@@ -2209,6 +2209,29 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   do with a family (a house rule by place; "these are one"; "these are several, by name"; leave); whether the pass
   is a step of a build before the reconcile; abbreviations.
 
+- THE FAMILIES PASS, STAGE ONE BUILT: FOUND AND SHOWN, NOT YET DECIDED, 2026-12-01 (d6221c3; alignment tests 234,
+  workbench 4). THE OWNER'S ANSWERS: the four choices for a family (a house rule by place; these are one; these are
+  several, by name; leave); the pass sits BEFORE the reconcile; abbreviations (BBC) left for now. AND: "National
+  Gallery is one of the reasons for the file. In a UK art library people are going to assume (or at least the
+  cataloguers thought they would assume) that it's the London one unless further qualified. So we would definitely
+  want any variants with place qualifiers kept separate."
+  BUILT: `Families.Find` (the library; the script's method, its thresholds as options), `FamilyFields` (the fields
+  that name bodies, from the manifest: a group and not a subject heading), `Align families --dataset X [--top N]
+  [--seed "national gallery"]` (reads only; 982 families in `pmc-2026` in three seconds), and the workbench page
+  /p/<project>/families: the list, a family whole with each name's fields, records and where its records were
+  published, each name a link to its card. NOT SEEN IN THE BROWSER YET. The faults of the trial stand (a stray-word
+  family; two houses joined; "in association with").
+  STAGE TWO, TO BUILD, my proposal: a family's decision is kept in the project's MANIFEST (so it is the project's
+  own knowledge, made through the workbench, and there before the first reconcile), as
+  (a) ONE: the ticked names are one thing; whichever of them is first decided names the entity and the rest follow;
+  (b) SEVERAL, BY NAME: each name is its own thing; the name alone stands for the one a person picks (London's
+  National Gallery) and a name with a qualifier (a place, "of Ireland", "(Great Britain)") is NEVER settled onto
+  another name of the family by likeness: only its own record;
+  (c) A HOUSE BY PLACE: the house rule as it stands, its places and targets filled on the page;
+  (d) LEFT: recorded as looked at, so it is not offered again.
+  Names are ticked in or out of the decision (ticked means included), so a stray ("Ernest Brown & Phillips" among
+  Phillips's) is left out. Then `build-project` runs the pass and stops for a person before the reconcile.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

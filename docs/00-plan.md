@@ -2294,6 +2294,19 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   names between, not a column of letters; many names moved at once.
   STILL OWED from before: the reconcile reading what was said; the rules-replacing button keeping `Families`.
 
+- THE HELPER'S FIRST REAL ANSWER, 2026-12-01 (the owner put the key in deploy/workbench/.env; the workbench restarted
+  and read it; I pressed "Ask AI" ONCE as `claude`, on the Agnew family of 23 names, and kept nothing). Under a
+  minute, `claude-opus-5-5`. GOOD: fourteen names as Thos. Agnew & Sons the dealer (Thos./Thomas, &/and, Ltd, Messrs,
+  "Agnew's Gallery", the bare "Agnew"); three as Bradbury, Agnew & Co., the printers of Punch, "must not be merged
+  with the art dealer"; "Bradbury and Evans" apart as the predecessor; "The Bradbury Agnew Press" apart as an arm;
+  three "Thos." firms (Dockrell of Dublin, Coggins of Cardiff, Jenkins of Bexleyheath) NOT OF THE FAMILY; "University
+  of Nottingham and Agnew" apart as a joint imprint, to be linked to both; a dozen other forms to look for. It said
+  where it leaned on general knowledge and what would settle "& Son". So the stray-word fault of the finder ("thos")
+  is caught by the helper. FAULTS OF THE PAGE: a thing's reason is repeated whole on each of its fourteen rows
+  (once, in the list above, is enough); the "letters are a first guess from the longer phrases" sentence still
+  shows beside the helper's letters; "X and Y" joint imprints are not split by the finder ("and" is no joiner).
+  None of its claims checked by me against a source.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

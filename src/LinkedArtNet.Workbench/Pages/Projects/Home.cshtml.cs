@@ -49,7 +49,7 @@ public sealed class HomeModel(ProjectServices services, ProjectAccess access) : 
 
     public Task<IActionResult> OnPostManifestAsync(string manifest) => SaveManifestAsync(() => ProjectManifest.FromJson(manifest), "Manifest saved.");
 
-    public Task<IActionResult> OnPostPmcRulesAsync() => SaveManifestAsync(() => ProjectManifest.PmcDefault, "The PMC library rules are in place for this project.");
+    public Task<IActionResult> OnPostPmcRulesAsync() => SaveManifestAsync(() => ProjectManifest.PmcDefault with { Families = Project.Manifest.Families } /* what was said of the families is the project's own and stays */, "The PMC library rules are in place for this project.");
 
     private async Task<IActionResult> SaveManifestAsync(Func<ProjectManifest> read, string done)
     {

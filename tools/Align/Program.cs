@@ -756,12 +756,14 @@ switch (args[0])
         {
             var project = await store.GetProjectAsync(dataset);
             var now = DateTimeOffset.UtcNow;
-            var json = ProjectManifest.PmcDefault.ToJson();
+            // what a person said of the families is the project's own knowledge, not the library's rules: it stays
+            var kept = project?.ManifestJson is null ? [] : ProjectManifest.FromJson(project.ManifestJson).Families;
+            var json = (ProjectManifest.PmcDefault with { Families = kept }).ToJson();
             // say what is being replaced before it goes (the owner, 2026-11-06, told the command would print the drift and shown only that it saved)
             var replaced = project?.ManifestJson is null ? ["no saved manifest"] : ProjectManifest.FromJson(project.ManifestJson).Differences(ProjectManifest.PmcDefault, "the saved manifest", "the library rules");
             Console.WriteLine(replaced.Count == 0 ? $"project {dataset}: the saved manifest already equals the PMC library rules; saved again unchanged" : $"project {dataset}: replacing {string.Join("; ", replaced)}");
             await store.UpsertProjectAsync(project is null ? new Project(dataset, dataset, null, scheme.Base, json, now, now) : project with { ManifestJson = json, UpdatedAt = now });
-            Console.WriteLine($"project {dataset}: the PMC library rules are now its saved manifest");
+            Console.WriteLine($"project {dataset}: the PMC library rules are now its saved manifest{(kept.Count > 0 ? $"; what was said of {kept.Count} families is kept" : "")}");
             return 0;
         }
         Console.WriteLine((await ManifestAsync(store, dataset)).ToJson());

@@ -252,7 +252,7 @@ public sealed record ProjectManifest
         if (!string.Equals(HomePlace, other.HomePlace, StringComparison.Ordinal)) d.Add($"the home place ({HomePlace ?? "none"} against {other.HomePlace ?? "none"})");
         if (!Trades.SequenceEqual(other.Trades, cmp)) d.Add($"the trades ({(Trades.Count == 0 ? "none" : string.Join(", ", Trades))} against {(other.Trades.Count == 0 ? "none" : string.Join(", ", other.Trades))})");
         if (JsonSerializer.Serialize(Houses, JsonOptions) != JsonSerializer.Serialize(other.Houses, JsonOptions)) d.Add($"the house rules ({Houses.Count} against {other.Houses.Count})");
-        if (JsonSerializer.Serialize(Families, JsonOptions) != JsonSerializer.Serialize(other.Families, JsonOptions)) d.Add($"what was said of the families ({Families.Count} against {other.Families.Count})");
+        // what a person said of the families is the project's own knowledge and no part of a set of rules: it is not compared
         if (!NotNames.SequenceEqual(other.NotNames, cmp)) d.Add($"the strings that are not names ({(NotNames.Count == 0 ? "none" : string.Join(", ", NotNames))} against {(other.NotNames.Count == 0 ? "none" : string.Join(", ", other.NotNames))})");
         return d;
     }

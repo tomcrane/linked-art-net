@@ -2122,7 +2122,7 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         var back = ProjectManifest.FromJson(manifest.ToJson());
         Assert.Equal("National Gallery", back.Families.Single().ThingOf("national gallery great britain")!.Name);
         Assert.Null(back.Families.Single().ThingOf("national gallery of art"));            // it stands apart
-        Assert.Contains(back.Differences(ProjectManifest.PmcDefault), d => d.Contains("families"));
+        Assert.Empty(back.Differences(ProjectManifest.PmcDefault));   // the project's own knowledge, no drift from the rules
         Assert.Contains((ProjectManifest.PmcDefault with { Houses = [] }).Differences(ProjectManifest.PmcDefault), d => d.Contains("house rules"));
     }
 }

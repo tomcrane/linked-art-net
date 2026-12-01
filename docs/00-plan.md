@@ -1809,6 +1809,37 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   then does for a card what he did by hand for "Hill, J W" and "Reid, Norman": reads the records' titles, asks the
   sources, and says what it found and from where, for a person to accept. Placed with the on-demand trial.
 
+- THE IDEAS OF 2026-11-29 TO 12-01, GATHERED IN ONE PLACE (the owner, 2026-12-01: "are we keeping track of all the
+  feature ideas emerging this session"). Each is told in full in its own entry above; this is the list to work
+  from, NOT BUILT unless it says so. To be kept up as more come.
+  AGREED AND NEXT: (1) a full-text index over the authority labels, tried on ULAN first, for the desk's search
+  (fuller forenames, forenames without the surname); (2) an on-demand lookup through a source's record of the WORK
+  (title to LoC's work to its contributors), a dozen cards first, built once for the desk and for the AI helper;
+  (3) a goal-shaped USER RUN by a fresh agent over tens of things, with a check of the store beside it (his three
+  open choices: how many, may it merge, which model).
+  THE DESK: a mark for "read again and stands" and a filter by field on By hand, and a test of that page; a case of
+  its own for a waiting card whose stored evidence names a merged entity (coverage lost 2026-12-01); a check for an
+  identifier held by two entities (5 pairs in `pmc-2026`); the pairs that are one thing in two entities
+  ("Exhibitions", "Edinburgh", "Ireland": 72 by the dry run) to merge; whether settling after an act feels right
+  (to watch with him); a link from a card to "this entity is the same thing, wrongly typed" without leaving it;
+  the Checks page's lists made behind it, as the card's now are.
+  THE RULES: cards of exactly two candidates with one label from two sources (245 counted, to count over the queue
+  and read); places written "England-Ipswich" (78); the records of class IN PROCESS that `pmc` lacks (some 2,400
+  strings, unexplained); `redecide-dated` folded into `redecide`, and tests of `redecide`.
+  THE BUILD: `redecide --method exact-name` as a step after the reconcile (the order of the build); a built project
+  given members; a command to remove a project; the exclusions and body words on a page.
+  THE VANILLA PROJECT: an empty default manifest and the PMC's as the project's own file; the manifest read and
+  changed on a page, its rules born at the desk; a MARC reader; the same export built with nothing set, as the test;
+  a second source to show where the rules stop holding; "add a source to a standing project", the photographic
+  archive its example.
+  PARKED: the LUX corrections set's delivery (the data can be gathered). MOOT FOR THE PROJECT GOING FORWARD: a check
+  for the dated strings left to the desk in `pmc` and `pmc-2024`; the 417 undated authors on the import's undated
+  headings in `pmc`.
+  FROM BEFORE, STILL ON ITEM 7's LIST: labels; the unmerge journal; the AI helper itself; VIAF links and merged
+  clusters; the name-parser playground. AND AFTER ALIGNMENT, his to open: the Linked Art output.
+  SMALL DEBTS: doc 10's credit to Yale for the cleaned keywords; the full loop over every test project (last run
+  2026-11-29 night); pictures in doc 16 after today's changes to the card and the merge page.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

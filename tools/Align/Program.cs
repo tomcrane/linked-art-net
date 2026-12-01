@@ -687,6 +687,23 @@ switch (args[0])
 
     // the project's house rules read against its records, and with --apply each record decided by its place (the owner,
     // 2026-12-01: the auction houses are several entities and several branches)
+    // remove-project --dataset X: what the project holds, table by table, and nothing removed. With --remove --confirm X (the
+    // name said a second time) all of it goes, in one transaction. The sources' records are no project's and stay.
+    case "remove-project":
+    {
+        await store.InitialiseAsync();
+        if (!args.Contains("--dataset")) throw new ArgumentException("--dataset <project> is required: there is no default project to remove");
+        var confirm = Option("--confirm");
+        var remove = args.Contains("--remove");
+        if (remove && confirm != dataset) { Console.WriteLine($"nothing removed: --remove needs --confirm {dataset} (the project's name, said again)."); return 1; }
+        var removal = await store.RemoveProjectAsync(dataset, remove);
+        Console.WriteLine($"project {dataset} {(removal.Removed ? "held, and all of it is now removed" : "holds")}:");
+        foreach (var (table, rows) in removal.Holds) Console.WriteLine($"  {rows,12:N0}  {table}");
+        if (removal.PointedAtByOthers > 0) { Console.WriteLine($"REFUSED: {removal.PointedAtByOthers:N0} decisions or entities of OTHER projects point at this project's entities; nothing removed."); return 1; }
+        if (!removal.Removed) Console.WriteLine($"nothing removed (--remove --confirm {dataset} removes it; it cannot be undone).");
+        return 0;
+    }
+
     case "house-rules":
     {
         await store.InitialiseAsync();

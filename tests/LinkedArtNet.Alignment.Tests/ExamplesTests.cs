@@ -331,4 +331,30 @@ public class ExamplesTests(PostgresFixture pg)
         Assert.Contains(erni, h => h.String.Raw == "Modernism (Art)");
         Assert.Empty(await pg.Store.SearchStringsAsync(ds, "100%"));
     }
+
+    [PostgresFact]
+    public async Task A_project_is_removed_whole_and_its_neighbour_is_not_touched()
+    {
+        var gone = "rm-" + Guid.NewGuid().ToString("N")[..6];
+        var kept = "rk-" + Guid.NewGuid().ToString("N")[..6];
+        foreach (var ds in new[] { gone, kept })
+        {
+            var now = DateTimeOffset.UtcNow;
+            await pg.Store.UpsertProjectAsync(new Project(ds, ds, null, "https://data.example.org/" + ds + "/", null, now, now));
+            await pg.Store.CollectAsync(ds, "publisher", "Removal Press");
+            await pg.Store.CollectAsync(ds, "place", "Removalton");
+        }
+        var look = await pg.Store.RemoveProjectAsync(gone, remove: false);
+        Assert.False(look.Removed);
+        Assert.Equal(2, look.Holds.Single(h => h.Table == "source_strings").Rows);
+        Assert.NotNull(await pg.Store.FindSourceStringAsync(gone, "place", "Removalton"));
+        var done = await pg.Store.RemoveProjectAsync(gone, remove: true);
+        Assert.True(done.Removed);
+        Assert.Null(await pg.Store.FindSourceStringAsync(gone, "place", "Removalton"));
+        Assert.Null(await pg.Store.GetProjectAsync(gone));
+        Assert.All((await pg.Store.RemoveProjectAsync(gone, remove: false)).Holds, h => Assert.Equal(0, h.Rows));
+        Assert.NotNull(await pg.Store.FindSourceStringAsync(kept, "place", "Removalton"));
+        Assert.NotNull(await pg.Store.GetProjectAsync(kept));
+        Assert.True((await pg.Store.RemoveProjectAsync(kept, remove: true)).Removed);
+    }
 }

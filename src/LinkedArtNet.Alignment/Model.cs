@@ -503,6 +503,9 @@ public sealed record AwayRow(string EntityId, string Label, string Status, int S
 }
 
 /// <summary>A string found by the project's search: the string, how it stands (its valid decision's method and entity, null when undecided) and how many records it is in.</summary>
+/// <summary>What a project holds (or held, when removed), by table in the order it is removed; and what of other projects points into it.</summary>
+public sealed record ProjectRemoval(string Dataset, IReadOnlyList<(string Table, long Rows)> Holds, long PointedAtByOthers, bool Removed);
+
 public sealed record StringHit(SourceString String, string? Method, string? EntityId, int Records);
 
 /// <summary>A record found by the project's search, with up to twelve of the strings in it (id, field, as written), each of which has a card.</summary>

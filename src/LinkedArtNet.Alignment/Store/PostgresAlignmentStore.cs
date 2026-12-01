@@ -1864,6 +1864,63 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
 
     private static string Like(string text) => "%" + text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
 
+    // a project's rows, in the order they are removed: what points at a thing goes before the thing
+    private static readonly (string Table, string Where)[] ProjectTables =
+    [
+        ("record_decisions", "dataset = @d"),
+        ("cited_elsewhere", "dataset = @d"),
+        ("findings", "dataset = @d"),
+        ("notes", "dataset = @d"),
+        ("hyphenated_names", "dataset = @d"),
+        ("overrides", "dataset = @d"),
+        ("work_agents", "dataset = @d"),
+        ("work_lookups", "dataset = @d"),
+        ("published_as", "dataset = @d"),
+        ("decisions", "source_string_id in (select id from source_strings where dataset = @d)"),
+        ("string_examples", "string_id in (select id from source_strings where dataset = @d)"),
+        ("source_string_parts", "parent_id in (select id from source_strings where dataset = @d) or part_id in (select id from source_strings where dataset = @d)"),
+        ("occurrences", "dataset = @d"),
+        ("source_strings", "dataset = @d"),
+        ("records", "dataset = @d"),
+        ("entity_equivalents", "entity_id in (select id from entities where dataset = @d)"),
+        ("entities", "dataset = @d"),
+        ("runs", "dataset = @d"),
+        ("memberships", "dataset = @d"),
+        ("projects", "dataset = @d"),
+    ];
+
+    public async Task<ProjectRemoval> RemoveProjectAsync(string dataset, bool remove, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(dataset)) throw new ArgumentException("A project is named.", nameof(dataset));
+        await using var conn = await _db.OpenConnectionAsync(ct);
+        await using var tx = await conn.BeginTransactionAsync(ct);
+        async Task<long> Scalar(string sql)
+        {
+            await using var cmd = new NpgsqlCommand(sql, conn, tx) { CommandTimeout = 0 };
+            Add(cmd, "d", dataset);
+            return Convert.ToInt64(await cmd.ExecuteScalarAsync(ct) ?? 0L);
+        }
+        var holds = new List<(string, long)>();
+        foreach (var (table, where) in ProjectTables) holds.Add((table, await Scalar($"select count(*) from {table} where {where}")));
+        // another project's decisions on this one's entities, or its entities merged into this one's: they would be left pointing at nothing
+        var others = await Scalar(
+            """
+            select (select count(*) from decisions x join source_strings s on s.id = x.source_string_id join entities e on e.id = x.entity_id where e.dataset = @d and s.dataset <> @d)
+                 + (select count(*) from record_decisions x join entities e on e.id = x.entity_id where e.dataset = @d and x.dataset <> @d)
+                 + (select count(*) from entities x join entities e on e.id = x.merged_into where e.dataset = @d and x.dataset <> @d)
+                 + (select count(*) from published_as x join entities e on e.id = x.entity_id where e.dataset = @d and x.dataset <> @d)
+            """);
+        if (!remove || others > 0) return new ProjectRemoval(dataset, holds, others, false);
+        foreach (var (table, where) in ProjectTables)
+        {
+            await using var cmd = new NpgsqlCommand($"delete from {table} where {where}", conn, tx) { CommandTimeout = 0 };
+            Add(cmd, "d", dataset);
+            await cmd.ExecuteNonQueryAsync(ct);
+        }
+        await tx.CommitAsync(ct);
+        return new ProjectRemoval(dataset, holds, 0, true);
+    }
+
     public async Task<IReadOnlyList<StringHit>> SearchStringsAsync(string dataset, string text, int limit = 30, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand(

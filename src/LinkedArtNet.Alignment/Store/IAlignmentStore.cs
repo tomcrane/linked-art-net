@@ -396,6 +396,14 @@ public interface IAlignmentStore
     // ---- projects, users, memberships, notes (the workbench)
 
     Task UpsertProjectAsync(Project project, CancellationToken ct = default);
+
+    /// <summary>
+    /// Everything a project holds, table by table, and with <paramref name="remove"/> all of it removed in one transaction: its
+    /// strings and their decisions, records, entities, runs, notes, members and the project itself (the owner, 2026-12-01: trial
+    /// projects pile up). The sources' own records belong to no project and are not touched. Refused, with nothing removed, when
+    /// another project's decisions or entities point at this one's entities.
+    /// </summary>
+    Task<ProjectRemoval> RemoveProjectAsync(string dataset, bool remove, CancellationToken ct = default);
     Task<Project?> GetProjectAsync(string dataset, CancellationToken ct = default);
     Task<IReadOnlyList<Project>> ListProjectsAsync(CancellationToken ct = default);
     Task UpsertUserAsync(string login, string? displayName, CancellationToken ct = default);

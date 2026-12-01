@@ -39,6 +39,7 @@ public class FamilyAdvisorTests
         Assert.Empty((advice with { Checked = advice }).SortedOtherwise());   // the same sorting: no name moved
         Assert.Equal(advice.Sorting(), (advice with { Summary = "said otherwise" }).Sorting());
         Assert.Single((second with { Checked = advice }).Before());
+        Assert.Equal(4, second.SortedOtherwise(whatIsKept: true).Count);       // the stray is in no thing either way: kept alike
         Assert.Empty(advice.Changes);
         var found = advisor.Parse(family, """{"summary":"s","things":[],"apart":[],"not_of_family":[],"also_look_for":[],"by_place":"","changes":[],"records_to_check":[{"name":1,"place":"Prague","probably":"National Gallery in Prague","reason":"Published there."},{"name":77,"place":"x","probably":"y","reason":"z"}]}""");
         Assert.Equal(new AdvisedRecords("national gallery", "Prague", "National Gallery in Prague", "Published there."), found.Records.Single());

@@ -22,16 +22,16 @@ public sealed record FamilyAdvice(string Key, IReadOnlyList<AdvisedThing> Things
     /// How this answer sorts the names, to compare with another answer whatever either says in prose: each thing by its names,
     /// the names apart, the names not of the family.
     /// </summary>
-    public string Sorting() => string.Join(" | ", Things.Select(t => string.Join(";", t.Names.Order(StringComparer.Ordinal))).Order(StringComparer.Ordinal))
-        + " || " + string.Join(";", NotOfFamily.Select(x => x.Name).Order(StringComparer.Ordinal));
+    public string Sorting() => string.Join(" | ", Things.Select(t => string.Join(";", t.Names.Order(StringComparer.Ordinal))).Order(StringComparer.Ordinal));
     /// <summary>The answers before this one, the first asked first: each checked by the next.</summary>
     public IReadOnlyList<FamilyAdvice> Before() { var list = new List<FamilyAdvice>(); for (var a = Checked; a is not null; a = a.Checked) list.Insert(0, a); return list; }
     /// <summary>The names this answer sorts otherwise than the answer it checked (into another thing, apart, or out of the family); empty when it checked none.</summary>
-    public IReadOnlyList<string> SortedOtherwise()
+    /// <param name="whatIsKept">Only what changes what a person would keep: a name going into or out of a thing. "Apart" and "not of the family" are kept alike (no thing), so a move between those two is left out.</param>
+    public IReadOnlyList<string> SortedOtherwise(bool whatIsKept = false)
     {
         if (Checked is null) return [];
         string Where(FamilyAdvice a, string name) => a.Things.FirstOrDefault(t => t.Names.Contains(name)) is { } t ? "with " + string.Join(";", t.Names.Where(n => n != name).Order(StringComparer.Ordinal))
-            : a.NotOfFamily.Any(x => x.Name == name) ? "not of the family" : "apart";
+            : !whatIsKept && a.NotOfFamily.Any(x => x.Name == name) ? "not of the family" : "apart";
         var names = Things.SelectMany(t => t.Names).Concat(Apart.Select(x => x.Name)).Concat(NotOfFamily.Select(x => x.Name))
             .Concat(Checked.Things.SelectMany(t => t.Names)).Concat(Checked.Apart.Select(x => x.Name)).Concat(Checked.NotOfFamily.Select(x => x.Name)).Distinct(StringComparer.Ordinal);
         return names.Where(n => Where(this, n) != Where(Checked, n)).Order(StringComparer.Ordinal).ToList();

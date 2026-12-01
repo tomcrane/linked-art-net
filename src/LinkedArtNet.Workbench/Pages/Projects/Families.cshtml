@@ -94,17 +94,19 @@
             <p><strong>The helper's answer</strong> <span class="muted">(@advice.Model, @advice.At.ToLocalTime().ToString("d MMM HH:mm")@(advice.Checked is { } was ? $", checking {was.Model}'s answer" : ""); from general knowledge, not checked against any source)</span>: @advice.Summary</p>
             @if (advice.Checked is { } first)
             {
-                var moved = advice.SortedOtherwise();
+                var moved = advice.SortedOtherwise(whatIsKept: true);
+                var relabelled = advice.SortedOtherwise().Except(moved).ToList();
                 var chain = advice.Before();
                 var settled = chain.Count(a => a.Sorting() == advice.Sorting());
                 if (moved.Count == 0)
                 {
-                    <p><strong>It sorts every name as @first.Model did</strong>@(settled > 1 ? $": the last {settled + 1} answers all sort the names alike, so another check is unlikely to move one" : "").@(advice.Changes.Count > 0 ? " What it says below differs only in facts given in the reasons, or in what to check; no name moves." : " It agrees throughout.")</p>
+                    <p><strong>It puts the same names together as @first.Model did</strong>@(settled > 1 ? $": the last {settled + 1} answers all put the same names together, so another check is unlikely to move one" : "").@(advice.Changes.Count > 0 ? " What it says below differs only in facts given in the reasons, or in what to check; no name moves." : " It agrees throughout.")</p>
                 }
                 else
                 {
-                    <p><strong>It sorts @moved.Count name@(moved.Count == 1 ? "" : "s") otherwise than @first.Model did:</strong> @string.Join("; ", moved.Select(m => f.Names.FirstOrDefault(n => n.Folded == m)?.Raw ?? m)).</p>
+                    <p><strong>It moves @moved.Count name@(moved.Count == 1 ? "" : "s") into or out of a thing, against @first.Model:</strong> @string.Join("; ", moved.Select(m => f.Names.FirstOrDefault(n => n.Folded == m)?.Raw ?? m)).</p>
                 }
+                if (relabelled.Count > 0) { <p class="muted">It calls @relabelled.Count name@(relabelled.Count == 1 ? "" : "s") "apart" where @first.Model said "not of the family", or the other way (@string.Join("; ", relabelled.Select(m => f.Names.FirstOrDefault(n => n.Folded == m)?.Raw ?? m))): kept, the two are the same, a name in no thing.</p> }
                 if (advice.Changes.Count > 0)
                 {
                     <ul>@foreach (var change in advice.Changes) { <li>@change</li> }</ul>

@@ -2143,6 +2143,17 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   forms to Christie's International PLC as corporate author, where the house rule's London house is "Christie,
   Manson & Woods": re-point them there? The same strings as publisher wait at the desk.
 
+- CHRISTIE'S OLDER NAMES FOLLOW THE HOUSE RULE, 2026-12-01 (181e9e6; the owner: the five old overrides "should now
+  follow the new rules, whatever they would have done with them"). "Christie & Manson", "Christie, Manson & Woods",
+  "Mr Christie" and the two bracketed forms are strings of the Christie's rule and applied: 12,101 more records
+  (corporate author 6,072, publisher 6,029), every one to the London house, Christie, Manson & Woods (5,782 and 5,754
+  of them the string of that name). 16,899 records now stand by a house rule. The five overrides remain in the
+  table as the strings' fallback and decide no record. NOT in the rule, the same house by their look and waiting or
+  decided otherwise: "Christie and Manson" (publisher, no brackets), "Christie, Manson and Woods", "Christie,
+  Manson, & Woods [Christie's]". FOUND: the project's SAVED manifest is what a command uses, and the comparison
+  with the library rules does not look at the houses (it said "equal" when they differed): `manifest --use-default`
+  saved the new rule; `Differences` to be taught the houses.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

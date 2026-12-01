@@ -1832,6 +1832,8 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   strings, unexplained); `redecide-dated` folded into `redecide`, and tests of `redecide`.
   A PROJECT'S SPECIAL CASES: the auction houses, several entities and branches (his ruling): a HOUSE RULE in the
   manifest, one string decided to several entities by its records' places; made at the desk.
+  FAMILIES OF STRINGS FOUND BEFORE THE DESK: the names that recur inside a project's strings shown as families, each
+  to be made a house rule, one thing, or left (his 2024 table was built by watching runs; this would surface it).
   THE BUILD: `redecide --method exact-name` as a step after the reconcile (the order of the build); a built project
   given members; a command to remove a project; the exclusions and body words on a page.
   THE VANILLA PROJECT: an empty default manifest and the PMC's as the project's own file; the manifest read and
@@ -2053,6 +2055,23 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   out; signing in over it worked; the browser is left signed in as "claude".
   TO DO: read the report and the log whole; check the 18; run the store check against the baseline (done once, see
   the figures in the session's last report); each pattern counted and placed on the list of ideas.
+
+- HOUSE RULES EMERGE FROM THE STRINGS, the owner, 2026-12-01: "I built that lookup table by observing what was
+  happening in the repeated runs, so it's not something that could be prepared beforehand. It would almost emerge
+  from an initial-stage parse of all the strings, find common ones or variants of common ones (more complex than
+  just distance, finding 'christie' in the string for example even if much longer) and then building the lookup
+  equivalent." SO, A STAGE BEFORE THE DESK, for any project and the vanilla one above all: the strings read as a
+  whole for the names that recur within them, and each such FAMILY shown to a person with its spellings, its
+  records and their places, to be made a house rule, a plain "these are one", or left. Not edit distance: a core
+  word or phrase found inside longer strings.
+  A FIRST LOOK that it would work (reports/g1.sql; the words of five letters or more in corporate authors and
+  publishers, by how many strings hold them and how many records, a hand list of common words left out): christie 27
+  strings in 12,138 records, manson 16 in 11,699, woods 13 in 11,553, christie's 38 in 4,944, sotheby's 16 in 3,978,
+  foster 26 in 2,477, robinson 25 and fisher 22 in some 2,250, phillips 34 in 1,604, sotheby 49 in 1,022, agnew 32 in
+  539, marlborough 43 in 501: THE HOUSES OF HIS 2024 TABLE COME OUT AT THE TOP unasked, with noise beside them
+  (archive, messrs, brown, william) that a person would pass over. TO DESIGN: the common words found from the data
+  and not listed by hand; words that travel together made one family (christie, manson, woods); the page that
+  shows a family and makes the rule. ON THE LIST OF IDEAS, with the vanilla project.
 
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:

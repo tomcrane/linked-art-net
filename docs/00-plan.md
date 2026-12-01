@@ -2073,6 +2073,35 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   and not listed by hand; words that travel together made one family (christie, manson, woods); the page that
   shows a family and makes the rule. ON THE LIST OF IDEAS, with the vanilla project.
 
+- THE USER RUN'S REPORT READ WHOLE, 2026-12-01 (reports/user-run-report.md: thirty rows, TWELVE patterns, what worked,
+  eighteen decisions to check; some 110 presses and 115 page loads for thirty things). NONE OF ITS CLAIMS CHECKED BY
+  ME YET against the store or the pages. The twelve, as work to count and place:
+  (1) the desk leaves a name before it is finished (search, card, decide, search again, all thirty): wants staying
+  with the name and "nothing else of this name is waiting"; (2) the "same thing" ticks leave out real siblings and
+  offer others, and "unticked" means three things (left alone; the rules will do it; come back for it): the
+  settling after an act as it now stands is part of this; (3) THE PROJECT'S SEARCH OF STRINGS is by the exact run
+  of letters (no accent folding, no turned-round name, matches inside words) while the entities half of the same
+  page finds them; a single hit jumps to the card; (4) DATE REASONS WRONG ON THE CARD: "not comparable" or
+  "conflict" for the archive's forms ("ca. 1670-after 1731", "active by 1506, died before 1527") beside a record
+  that says the same, the right ULAN record greyed; "may name two people" for an auctioneer, a dealer of two LoC
+  headings, the SUBJECT of a book; "a reprint, perhaps" of a sale catalogue; (5) two sources' records of one thing
+  not joined (ticked together by hand six times; a greyed row cannot be ticked); (6) the deciding fact not on the
+  page: TGN's place TYPE (a peak beside an inhabited place, worded alike), a record's place and years, LoC's page
+  behind a bot wall, a Wikidata item to be pasted twice; (7) other strings' placeholders listed as candidates above
+  the real record, and an empty placeholder left behind; (8) numbers that disagree ("seen 1 time" on every card
+  above "In 10 records"; "3 identifiers" when two were ticked, the third a Wikidata item never shown); (9) long
+  cards, the deciding line in the middle; "its own source cites a record of this string" the most useful thing met,
+  and absent once where it applied; (10) the "none of these" form: the label box appended to, "It is a" starting at
+  "type" for a heading shaped like a person, an address typed twice; (11) words not understood ("finding 110",
+  "prominence", "override 1.00", ALIGNED and CONFIRMED, the rules' names); (12) a wrong record and a right name are
+  two acts ("for the cataloguers" leaves it to decide; a misspelling loggable only from the string's card).
+  WHAT IT WOULD KEEP: the search page's four parts; "set aside with this question"; compare and merge; greyed rows
+  with a reason and "accept anyway"; the sale-catalogue box; a card that has run the search already; the banner's
+  link to the entity. ITS FIRST THREE FOR SOMEONE DOING THREE HUNDRED: finish a name in one place; a search to be
+  trusted for every spelling; date reasons that do not contradict the page.
+  NEW TO ME, not on the list before: (3) for strings, (4) the archive's date forms, (6) TGN's place type, (8) "seen 1
+  time", (10), (12), and /signout not signing out. KNOWN and now with evidence: (1), (2), (5), (7), (11).
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

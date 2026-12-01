@@ -27,6 +27,21 @@ public static class CheckLists
     public static async Task<IReadOnlyList<CheckHit>> ForAsync(ProjectContext project, string? entityId, CancellationToken ct = default)
     {
         if (entityId is null) return [];
+        // a card or an entity's page never waits for the lists, and never fails for them: where they are not made yet they are
+        // made behind the page, and the page says nothing of the checks until they are (the owner's first look at a project just
+        // built, 2026-12-01: the desk's first card timed out reading the database, making the lists while two runs were going)
+        var dataset = project.Project.Dataset;
+        if (!Cache.ContainsKey(dataset))
+        {
+            if (Refreshing.TryAdd(dataset, true))
+                _ = Task.Run(async () =>
+                {
+                    try { Cache[dataset] = await BuildAsync(project, CancellationToken.None); }
+                    catch (Exception) { /* asked for again by the next page */ }
+                    finally { Refreshing.TryRemove(dataset, out _); }
+                });
+            return [];
+        }
         var kept = await KeptAsync(project, ct);
         return kept.ByEntity.TryGetValue(entityId, out var hits) ? hits : [];
     }

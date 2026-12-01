@@ -29,13 +29,13 @@
             }
             else if (Model.Advice is { } standing)
             {
-                <p><button type="submit" name="check" value="true" class="secondary" disabled="@(Model.Asking is not null)">Have @Model.Advisor.Other(standing.Model) check this answer</button>
+                <p><button type="submit" name="check" value="true" class="secondary" disabled="@(Model.Asking is not null)">@(Model.Asking is not null ? "The helper is working…" : $"Have {Model.Advisor.Other(standing.Model)} check this answer")</button>
                 <button type="submit" name="with" value="@Model.Advisor.Model" class="quiet" disabled="@(Model.Asking is not null)">Ask afresh</button>
                 <span class="muted">The second model is given the first's answer to check, not to trust, and says where it differs and why. Its answer takes the first's place.</span></p>
             }
             else
             {
-                <p><button type="submit" name="with" value="@Model.Advisor.Model" class="secondary" disabled="@(Model.Asking is not null)">Ask AI about this family</button>
+                <p><button type="submit" name="with" value="@Model.Advisor.Model" class="secondary" disabled="@(Model.Asking is not null)">@(Model.Asking is not null ? "The helper is working…" : "Ask AI about this family")</button>
                 <button type="submit" name="with" value="@Model.Advisor.CheckModel" class="quiet" disabled="@(Model.Asking is not null)">Ask @Model.Advisor.CheckModel first</button>
                 <span class="muted">Sends these names, their fields, record counts and places to @Model.Advisor.Model, which answers from what it knows of the bodies (a minute or two). It proposes and keeps nothing; the other model can then check its answer.</span></p>
             }

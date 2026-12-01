@@ -278,3 +278,5 @@ table.paths td:first-child { color: var(--muted, #666); white-space: nowrap; }
 /* the project's search box in the header (2026-11-19) */
 header.top nav form.nav-search { display: inline-flex; margin: 0; }
 header.top nav form.nav-search input { width: 13rem; padding: .25rem .5rem; font-size: .9rem; }
+/* a button that cannot be pressed looks it (the owner, 2026-12-01: a button still looking active while the helper worked added to the uncertainty) */
+button:disabled, button:disabled:hover, .button[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; background: transparent; color: var(--muted); border-color: var(--rule); border-style: dashed; }

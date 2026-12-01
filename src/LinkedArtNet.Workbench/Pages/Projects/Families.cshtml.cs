@@ -40,7 +40,7 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
     public (string Kind, string Reason)? Advised(string folded)
     {
         if (Advice is null) return null;
-        if (Advice.Things.FirstOrDefault(t => t.Names.Contains(folded)) is { } thing) return ("one of " + thing.Label, thing.Reason);
+        if (Advice.Things.FirstOrDefault(t => t.Names.Contains(folded)) is { } thing) return ("one of " + thing.Label, "");   // the thing's reason is said once, above the table
         if (Advice.NotOfFamily.FirstOrDefault(x => x.Name == folded) is { } not) return ("not of this family", not.Reason);
         if (Advice.Apart.FirstOrDefault(x => x.Name == folded) is { } apart) return ("apart", apart.Reason);
         return null;

@@ -1960,6 +1960,8 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   as what it is, and made at the desk from a card ("decide this string by its records' places"). NOT BUILT; put to
   him with the questions it leaves: the default where a record has no place (160); "King Street" as London;
   whether the general ULAN record stands for any of them; the same for Sotheby's and Phillips.
+  HIS ANSWERS, 2026-12-01: a record with NO PLACE defaults to LONDON; "King Street" IS London. STILL OPEN: whether
+  ULAN's general record stands for any of the entities; Sotheby's and Phillips the same way (assumed yes).
 
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:

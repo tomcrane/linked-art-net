@@ -2325,6 +2325,15 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   THE CHECK HAS NOT BEEN RUN AGAINST THE API. No refusal fallback for either model: a decline is said on the page.
   STILL: answers in memory only; no tools; the reconcile not reading what is said; the rules button and `Families`.
 
+- THE OWNER ON THE HELPER, 2026-12-01, after trying Opus then Fable on Agnew: "That worked really well on Agnew and
+  shows how a per-string helper will assist, too." So the desk's own "ask AI" (item 7) takes this shape: one string's
+  card (its reading, candidates, records, places, what its sources' works say) to one model, the other to check,
+  proposing and keeping nothing; with the read-only lookups as tools when those are given to the helper.
+  THE HAZARD MENDED the same day: replacing a project's rules with the library's (the project page's button,
+  `manifest --use-default`) keeps `Families`, and what was said of the families is not counted as drift from the
+  rules. Alignment tests 235; the workbench compiles and was NOT restarted for it (he was using the helper, whose
+  answers a restart loses): the button's change is live at the next restart, the workbench tests owed then.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

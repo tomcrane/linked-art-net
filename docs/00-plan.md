@@ -2120,6 +2120,29 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   bounds and not hard years; working dates compared with working dates by overlap; then the archive's queue looked
   at again (`redecide --method queued --context archive.name`).
 
+- THE DATE READING MENDED IN THE DATES PARSER, AND CHRISTIE'S APPLIED, 2026-12-01 (72cbeaa; the owner: improvements
+  go to the Linked Art timespan parser, count then change). The reading of a name's dates IS that parser
+  (`AgentStringParser` calls `TimeSpanParser` with `Intent.Pair`). COUNTED over the 23,637 dated strings of
+  `pmc-2026` in six fields: 107 readings change (68 archive names). IN THE PARSER: an interval's bound may be before
+  or after a date, or one of several years ("1793-after 1847" 31 strings, "ca. 1533-before 1588" 9, "1756 or
+  1757-1827" 43): as ONE span the named date bounds it as before (three corpus entries and two grammar tests change
+  their canonical text only: "1946/after 1989"; EDTF and the span are as they were); as a PAIR the death is its own
+  open span. IN ALIGNMENT: a half open on one side has a year's grace ("died before 1527" beside a death in 1527);
+  working dates within a record's working dates agree (four years' slack, the shorter at least five years).
+  NOT DONE, counted: "born 1525-1526, died ..." (a birth between two years, 7); "active 1784-1789, died 1795" and
+  "born ca. 1750, active 1769-1774" (7); working dates open at one end ("active from 1703", "op 1797-", 16);
+  "17th century" alone (6); "b 1919-" read as not before 1919 (2). 9,392 keyword strings give no date text because
+  the dates sit before a subdivision ("1727-1788--Exhibitions"): the head is read separately, not a fault.
+  THE DRY RUN over the archive's 76 waiting names: 3 come out decided (Vispre, Predis, Parker); the three the user
+  run named it had decided by hand. The gain is in the card's reasons more than in decisions. The whole queue and
+  the minted: see the next entry when the run is read.
+  CHRISTIE'S APPLIED (`house-rules --dataset pmc-2026 --apply`): 2,393 records as corporate author and 2,405 as
+  publisher decided record by record (London 1,884 and 1,899; South Kensington 282 and 282; New York 178 and 175;
+  Scotland 28 and 27; Paris 11; Monaco 7 and 8; Amsterdam 2; Hong Kong 1). `--take-back` undoes it. OPEN, for the
+  owner: five overrides still send "Christie & Manson", "Christie, Manson & Woods", "Mr Christie" and two bracketed
+  forms to Christie's International PLC as corporate author, where the house rule's London house is "Christie,
+  Manson & Woods": re-point them there? The same strings as publisher wait at the desk.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

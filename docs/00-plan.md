@@ -2414,6 +2414,22 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   8 differences, 11 records to check. So a large family's check by Fable is some seventy cents and two and a half
   minutes. The cost line is on the page from this commit. KEPT so far by him: 2 families; answers kept: 4.
 
+- "THEY ARE FLIP-FLOPPING I THINK": PHILLIPS CHECKED FOUR AND FIVE TIMES, READ WHOLE, 2026-12-01 (the owner's run,
+  Fable, Opus, Fable, Opus, and a fifth in flight; the kept row holds the chain, each answer inside the next). WHAT
+  THE CHAIN SHOWS: ALL FOUR SORT THE 21 NAMES IDENTICALLY (Phillips the auctioneers, 8 names; Ernest Brown &
+  Phillips, 3; 5 apart; 5 not of the family). Every "difference" is of FACT IN A REASON or of what to list for
+  checking: who founded the Leicester Galleries and when (1902 with Brown, or the Phillips brothers and Brown in
+  1903: reversed at each turn), "about 1880" against "about 1882" (reversed at each turn), whether a Retford
+  saleroom was Henry Spencer's. So the flip-flop is real and is on things neither can settle from memory and that
+  decide nothing. Cost of the four: 0.26, 0.17, 0.30, 0.14 dollars.
+  WHAT THE PAGE LACKED: it said "where it differs" and listed prose, never WHETHER A NAME MOVED. IN THE WORKING TREE,
+  UNCOMMITTED AND NOT LIVE (he asked for no restart yet): the page works out for itself, from the two answers, which
+  names are sorted otherwise, and says "It sorts every name as X did: the last N answers all sort the names alike,
+  so another check is unlikely to move one", or names those that moved; the checker is told to mark each point
+  SORTING or FACT and not to list a date it merely remembers differently; the chain's models in order.
+  LEARNT: a second opinion is worth having, a third seldom; disagreement that persists marks what needs a SOURCE,
+  which is the case for giving the helper the lookups.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

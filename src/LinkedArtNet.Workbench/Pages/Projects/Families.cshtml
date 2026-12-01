@@ -5,19 +5,40 @@
     string Open(string seed) => $"/p/{Model.Dataset}/families?seed={Uri.EscapeDataString(seed)}";
 }
 <h1>Families of names</h1>
-<p class="muted">Names in @string.Join(" and ", Model.Fields) that hold the same word or phrase, found from the strings alone: no authority was asked and no decision read. A word in very many names is passed over, and so is a word mostly met in the names of people and places; what is left gathers a house under all the ways it was written, and beside it some gatherings of nothing, which a person passes over. This page shows the families; saying what one is (one thing, several, a house decided by a record's place) is to come.</p>
+@if (Model.Message is not null) { <p class="notice" data-flash>@Model.Message</p> }
+<p class="muted">Names in @string.Join(" and ", Model.Fields) that hold the same word or phrase, found from the strings alone: no authority was asked and no decision read. A word in very many names is passed over, and so is a word mostly met in the names of people and places; what is left gathers a house under all the ways it was written, and beside it some gatherings of nothing, which a person passes over. Open a family to say which of its names are one thing written several ways and which stand apart. What is said is kept with the project's rules; it does not yet change what the reconcile does.</p>
 @if (Model.One is { } f)
 {
     <p><a href="/p/@Model.Dataset/families">All @Model.All.Count.ToString("N0") families</a></p>
     <h2>@string.Join(" + ", f.Seeds.Take(6))@(f.Seeds.Count > 6 ? " …" : "")</h2>
     <p>@f.Names.Count.ToString("N0") names in @f.Records.ToString("N0") records.@if (f.Names.Any(n => n.Bare)) { <text> A name marked <strong>the name alone</strong> is the family's own word or phrase with nothing added.</text> }</p>
+    var said = Model.Said.TryGetValue(f.Key, out var s0) ? s0 : f.Seeds.Select(x => Model.Said.TryGetValue(x, out var s1) ? s1 : null).FirstOrDefault(x => x is not null);
+    if (said is not null)
+    {
+        <p class="flash">@(said.Left ? "Left" : $"Spoken of: {said.Things.Count} thing{(said.Things.Count == 1 ? "" : "s")} of several names") by @said.By@(said.At is { } at ? " on " + at.ToString("yyyy-MM-dd") : "").@if (f.Names.Any(n => !said.Names.Contains(n.Folded))) { <text> <strong>@f.Names.Count(n => !said.Names.Contains(n.Folded)) name(s) are new since then</strong>, marked below.</text> }</p>
+    }
+    if (Model.MaySay)
+    {
+        <p>Give the same letter to names that are <strong>one thing written several ways</strong>. A name with no letter <strong>stands apart</strong>: it is its own thing, and is not to be taken for another name of the family because the two look alike. A name that does not belong to the family at all needs no letter either.</p>
+    }
+    <form method="post" action="/p/@Model.Dataset/families?handler=Say">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="seed" value="@f.Key" />
     <table class="list" data-family>
-        <thead><tr><th>Name</th><th>In</th><th class="num">Records</th>@if (Model.PlaceField is not null) { <th>Where its records were published</th> }</tr></thead>
+        <thead><tr>@if (Model.MaySay) { <th>Thing</th> }<th>Name</th><th>In</th><th class="num">Records</th>@if (Model.PlaceField is not null) { <th>Where its records were published</th> }</tr></thead>
         <tbody>
         @foreach (var n in f.Names)
         {
             <tr>
-                <td><a href="/p/@Model.Dataset/review?id=@n.StringIds[0]"><strong>@n.Raw</strong></a>@if (n.Bare) { <span class="tag">the name alone</span> }</td>
+                @if (Model.MaySay)
+                {
+                    var mine = Model.LetterOf(said, n.Folded);
+                    <td><input type="hidden" name="name" value="@n.Folded" /><select name="letter" aria-label="The thing @n.Raw is">
+                        <option value="">apart</option>
+                        @foreach (var c in FamiliesModel.Letters) { <option value="@c" selected="@(mine == c.ToString())">@c</option> }
+                    </select></td>
+                }
+                <td><a href="/p/@Model.Dataset/review?id=@n.StringIds[0]"><strong>@n.Raw</strong></a>@if (n.Bare) { <span class="tag">the name alone</span> }@if (said is not null && !said.Names.Contains(n.Folded)) { <span class="tag">new</span> }</td>
                 <td class="muted">@string.Join(", ", n.Fields.Select(Model.Project.Manifest.FieldName))</td>
                 <td class="num">@n.Records.ToString("N0")</td>
                 @if (Model.PlaceField is not null)
@@ -29,6 +50,11 @@
         }
         </tbody>
     </table>
+    @if (Model.MaySay)
+    {
+        <p><button type="submit">Keep what the letters say</button> <button type="submit" name="left" value="true" class="quiet">Leave this family: nothing to say of it</button></p>
+    }
+    </form>
 }
 else
 {
@@ -40,7 +66,7 @@ else
         @foreach (var fam in Model.All.Skip(Model.Skip).Take(FamiliesModel.PageSize))
         {
             <tr>
-                <td><a href="@Open(fam.Key)"><strong>@string.Join(" + ", fam.Seeds.Take(4))</strong></a>@(fam.Seeds.Count > 4 ? " …" : "")</td>
+                <td><a href="@Open(fam.Key)"><strong>@string.Join(" + ", fam.Seeds.Take(4))</strong></a>@(fam.Seeds.Count > 4 ? " …" : "")@if (fam.Seeds.Select(x => Model.Said.TryGetValue(x, out var sd) ? sd : null).FirstOrDefault(x => x is not null) is { } was) { <span class="tag">@(was.Left ? "left" : "spoken of")</span> }</td>
                 <td class="num">@fam.Names.Count.ToString("N0")</td>
                 <td class="num">@fam.Records.ToString("N0")</td>
                 <td class="muted">@string.Join("; ", fam.Names.Take(4).Select(n => $"{n.Raw} {n.Records:N0}"))</td>

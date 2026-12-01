@@ -1,3 +1,4 @@
+using LinkedArtNet.Alignment;
 using LinkedArtNet.Alignment.Reconciliation;
 using LinkedArtNet.Workbench.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -7,8 +8,9 @@ namespace LinkedArtNet.Workbench.Pages.Projects;
 /// <summary>
 /// The families among the project's names of bodies: names that hold the same core word or phrase, found from the strings alone
 /// (the owner, 2026-12-01: house rules "would almost emerge from an initial-stage parse of all the strings"). A stage before the
-/// reconcile: a person sees a family's names, their records and where those were published, and says what the family is. This
-/// page shows; what a person may say of a family is not yet built.
+/// reconcile: a person sees a family's names, their records and where those were published, and says which of them are one thing
+/// written several ways (each such set a "thing", lettered on the page), which stand apart, or that the family is left. What is
+/// said is kept in the project's manifest; the reconcile does not yet read it.
 /// </summary>
 public sealed class FamiliesModel(ProjectServices services, ProjectAccess access) : ProjectPageModel(services, access)
 {
@@ -25,8 +27,47 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
     /// <summary>For the family shown whole: where the records of each name were published, the place of most records first.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<(string Place, int Records)>> Places { get; private set; } = new Dictionary<string, IReadOnlyList<(string, int)>>();
 
+    public const string Letters = "ABCDEFGHIJKL";
+    public string? Message { get; private set; }
+    /// <summary>What was said of each family, by its key.</summary>
+    public IReadOnlyDictionary<string, FamilyRule> Said { get; private set; } = new Dictionary<string, FamilyRule>();
+    public bool MaySay => Can(ProjectRole.Operator);
+
+    /// <summary>The letter of the thing a name was put in when the family was last spoken of; none where it stands apart.</summary>
+    public string LetterOf(FamilyRule? rule, string folded) =>
+        rule is null ? "" : rule.Things.FindIndex(t => t.Names.Contains(folded, StringComparer.Ordinal)) is >= 0 and var k && k < Letters.Length ? Letters[k].ToString() : "";
+
+    /// <summary>
+    /// The names given the same letter are one thing; a name with no letter stands apart. Nothing is decided at the desk by this:
+    /// it is the project's knowledge of the family, in its manifest.
+    /// </summary>
+    public async Task<IActionResult> OnPostSayAsync(string seed, string[] name, string[] letter, bool left = false)
+    {
+        if (!Can(ProjectRole.Operator)) return Forbid();
+        await OnGetAsync();
+        if (One is null) return Flash("No family holds that word.", new { dataset = Dataset });
+        var known = One.Names.ToDictionary(n => n.Folded, StringComparer.Ordinal);
+        var things = new List<FamilyThing>();
+        if (!left)
+            foreach (var group in name.Zip(letter).Where(x => x.Second is { Length: 1 } && Letters.Contains(x.Second) && known.ContainsKey(x.First)).GroupBy(x => x.Second, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
+            {
+                var names = group.Select(x => x.First).Distinct(StringComparer.Ordinal).ToList();
+                things.Add(new FamilyThing(names.Select(n => known[n]).OrderByDescending(n => n.Records).First().Raw, names));
+            }
+        var rule = new FamilyRule(One.Key, things, One.Names.Select(n => n.Folded).ToList(), left, Reviewer, DateTimeOffset.UtcNow);
+        var manifest = Project.Manifest with { Families = [.. Project.Manifest.Families.Where(f => f.Key != One.Key && !One.Seeds.Contains(f.Key)), rule] };
+        await Services.Store.UpsertProjectAsync(Project.Project with { ManifestJson = manifest.ToJson(), UpdatedAt = DateTimeOffset.UtcNow });
+        Services.Invalidate(Dataset);
+        var apart = One.Names.Count - things.Sum(t => t.Names.Count);
+        return Flash(left ? $"The family of \u201c{One.Key}\u201d is left: looked at, nothing said of it."
+            : $"Kept: {things.Count} thing{(things.Count == 1 ? "" : "s")} of several names ({string.Join("; ", things.Select(t => $"{t.Name}, {t.Names.Count} names"))}); {apart} name{(apart == 1 ? "" : "s")} standing apart.",
+            new { dataset = Dataset, seed = One.Key });
+    }
+
     public async Task OnGetAsync()
     {
+        Message ??= TakeFlash();
+        Said = Project.Manifest.Families.GroupBy(f => f.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Last(), StringComparer.Ordinal);
         var ct = HttpContext.RequestAborted;
         var (bodies, others) = FamilyFields.Of(Project.Manifest);
         Fields = bodies.Select(Project.Manifest.FieldName).ToList();

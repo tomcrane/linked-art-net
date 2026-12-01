@@ -85,6 +85,13 @@ public sealed record ProjectManifest
     /// </summary>
     public List<HouseRule> Houses { get; init; } = [];
 
+    /// <summary>
+    /// What a person has said of the families among the project's names of bodies (the owner, 2026-12-01: the stage before the
+    /// reconcile; "National Gallery (Great Britain)" and "National Gallery" are the same, "National Gallery (Washington, D.C.)" is
+    /// different). The project's own knowledge, made on the workbench's Families page.
+    /// </summary>
+    public List<FamilyRule> Families { get; init; } = [];
+
     /// <summary>The local indexes to consult, in order.</summary>
     public List<string> Sources { get; init; } = ["ulan", "aat", "tgn", "loc", "lcsh"];
     /// <summary>
@@ -237,6 +244,8 @@ public sealed record ProjectManifest
             d.Add("the thresholds or policies");
         if (!string.Equals(HomePlace, other.HomePlace, StringComparison.Ordinal)) d.Add($"the home place ({HomePlace ?? "none"} against {other.HomePlace ?? "none"})");
         if (!Trades.SequenceEqual(other.Trades, cmp)) d.Add($"the trades ({(Trades.Count == 0 ? "none" : string.Join(", ", Trades))} against {(other.Trades.Count == 0 ? "none" : string.Join(", ", other.Trades))})");
+        if (JsonSerializer.Serialize(Houses, JsonOptions) != JsonSerializer.Serialize(other.Houses, JsonOptions)) d.Add($"the house rules ({Houses.Count} against {other.Houses.Count})");
+        if (JsonSerializer.Serialize(Families, JsonOptions) != JsonSerializer.Serialize(other.Families, JsonOptions)) d.Add($"what was said of the families ({Families.Count} against {other.Families.Count})");
         if (!NotNames.SequenceEqual(other.NotNames, cmp)) d.Add($"the strings that are not names ({(NotNames.Count == 0 ? "none" : string.Join(", ", NotNames))} against {(other.NotNames.Count == 0 ? "none" : string.Join(", ", other.NotNames))})");
         return d;
     }
@@ -294,3 +303,19 @@ public sealed record HouseRule(string Name, List<string> Strings, List<string> F
 
 /// <summary>A place a record may give ("New York"; a part of what it says is enough) and the address of the record, or of the project's entity, the house is there.</summary>
 public sealed record HousePlace(string Place, string Is);
+
+/// <summary>
+/// What a person said of one family of names. Each THING is names that are one thing written several ways; a name of the family
+/// in no thing is a thing by itself, kept apart from the others; a family LEFT was looked at and nothing said.
+/// </summary>
+/// <param name="Key">The family's first word or phrase, as it was found.</param>
+/// <param name="Names">Every name of the family as it stood when this was said (folded), so that a name met later is known to be new.</param>
+public sealed record FamilyRule(string Key, List<FamilyThing> Things, List<string> Names, bool Left = false, string? By = null, DateTimeOffset? At = null)
+{
+    /// <summary>The thing a name was put in, if any.</summary>
+    public FamilyThing? ThingOf(string folded) => Things.FirstOrDefault(t => t.Names.Contains(folded, StringComparer.Ordinal));
+}
+
+/// <param name="Name">What the person called the thing, or its name of most records.</param>
+/// <param name="Names">Its names, folded as the families are found (<see cref="Families.Fold"/>).</param>
+public sealed record FamilyThing(string Name, List<string> Names);

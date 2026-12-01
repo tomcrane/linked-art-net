@@ -121,6 +121,7 @@ public class ReviewDeskTests(WorkbenchFixture wb)
         // the families page reads a project of a few strings without complaint
         Assert.Contains("Families of names", await owner.GetStringAsync($"/p/{ds}/families"));
         Assert.Contains("No family holds", await owner.GetStringAsync($"/p/{ds}/families?seed=nothing+of+the+kind"));
+        Assert.Equal(HttpStatusCode.Redirect, (await WorkbenchFixture.PostFormAsync(owner, $"/p/{ds}/families?handler=Say", $"/p/{ds}/families", new() { ["seed"] = "nothing of the kind" })).StatusCode);
         var both = (await store.ResolveAsync(ds, "persauthorfull", "Smith, John (author)"))!;
         Assert.Contains(both.Equivalents, q => q.Uri == "http://vocab.getty.edu/ulan/500000001");
         var service = wb.Factory.Services.GetRequiredService<ProjectServices>();

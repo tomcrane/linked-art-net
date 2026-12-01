@@ -2101,4 +2101,17 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         Assert.DoesNotContain(found, f => f.Seeds.Contains("gallery") || f.Seeds.Contains("national"));   // common words are no family
         Assert.DoesNotContain(found, f => f.Seeds.Contains("william"));                                    // a word of the persons' fields
     }
+
+    [Fact]
+    public void What_is_said_of_a_family_is_kept_in_the_manifest()
+    {
+        var rule = new FamilyRule("national gallery", [new FamilyThing("National Gallery", ["national gallery", "national gallery great britain"])],
+            ["national gallery", "national gallery great britain", "national gallery of art"], By: "someone", At: DateTimeOffset.UnixEpoch);
+        var manifest = ProjectManifest.PmcDefault with { Families = [rule] };
+        var back = ProjectManifest.FromJson(manifest.ToJson());
+        Assert.Equal("National Gallery", back.Families.Single().ThingOf("national gallery great britain")!.Name);
+        Assert.Null(back.Families.Single().ThingOf("national gallery of art"));            // it stands apart
+        Assert.Contains(back.Differences(ProjectManifest.PmcDefault), d => d.Contains("families"));
+        Assert.Contains((ProjectManifest.PmcDefault with { Houses = [] }).Differences(ProjectManifest.PmcDefault), d => d.Contains("house rules"));
+    }
 }

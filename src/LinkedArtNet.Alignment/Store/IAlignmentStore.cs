@@ -405,6 +405,11 @@ public interface IAlignmentStore
     /// </summary>
     Task<ProjectRemoval> RemoveProjectAsync(string dataset, bool remove, CancellationToken ct = default);
 
+    /// <summary>What a helper last answered about a family of a project's names, as the workbench wrote it (JSON); null when it was never asked.</summary>
+    Task<string?> GetFamilyAdviceAsync(string dataset, string family, CancellationToken ct = default);
+    /// <summary>Keeps a helper's answer about a family, in place of the one before.</summary>
+    Task PutFamilyAdviceAsync(string dataset, string family, string adviceJson, CancellationToken ct = default);
+
     /// <summary>A project's strings in the given fields, each with how many records it is in: what the families are found from.</summary>
     Task<IReadOnlyList<(long Id, string Field, string Raw, int Records)>> StringsWithRecordsAsync(string dataset, IReadOnlyList<string> contexts, CancellationToken ct = default);
     /// <summary>The text of a project's strings in the given fields.</summary>

@@ -31,7 +31,7 @@ public sealed record AdvisedName(string Name, string Reason);
 /// One call: the family's names with their fields, records and places of publication go to the model, which answers from what it
 /// knows of the bodies named. It has no tools yet and saves nothing. The key is ANTHROPIC_API_KEY (deploy/workbench/.env serves).
 /// </summary>
-public sealed class FamilyAdvisor(IConfiguration configuration)
+public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Alignment.Store.IAlignmentStore? store = null)
 {
     private readonly ConcurrentDictionary<string, FamilyAdvice> _latest = new(StringComparer.Ordinal);
     private readonly Lazy<AnthropicClient> _client = new(() => new AnthropicClient());
@@ -43,6 +43,27 @@ public sealed class FamilyAdvisor(IConfiguration configuration)
     public string Other(string model) => model == Model ? CheckModel : Model;
     public bool HasKey => !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY"));
     public FamilyAdvice? Latest(string dataset, string key) => _latest.TryGetValue(dataset + "|" + key, out var a) ? a : null;
+
+    /// <summary>The latest answer for a family: this run's, or the one kept in the store from before a restart.</summary>
+    public async Task<FamilyAdvice?> LatestAsync(string dataset, string key, CancellationToken ct = default)
+    {
+        if (Latest(dataset, key) is { } here) return here;
+        if (store is null || AskingSince(dataset, key) is not null) return null;
+        try
+        {
+            if (await store.GetFamilyAdviceAsync(dataset, key, ct) is not { } json || JsonSerializer.Deserialize<FamilyAdvice>(json) is not { } kept) return null;
+            return _latest.GetOrAdd(dataset + "|" + key, kept);
+        }
+        catch (JsonException) { return null; }
+    }
+
+    private async Task KeepAsync(string dataset, FamilyAdvice advice)
+    {
+        _latest[dataset + "|" + advice.Key] = advice;
+        // an answer is kept; a failure is not, so that the answer before it still stands after a restart
+        if (store is not null && advice.Failed is null)
+            try { await store.PutFamilyAdviceAsync(dataset, advice.Key, JsonSerializer.Serialize(advice)); } catch (Exception) { /* the answer is still on the page for this run */ }
+    }
 
     private readonly ConcurrentDictionary<string, DateTimeOffset> _asking = new(StringComparer.Ordinal);
     /// <summary>When the helper was asked about a family it has not yet answered for; null when it is not being asked.</summary>
@@ -135,7 +156,7 @@ public sealed class FamilyAdvisor(IConfiguration configuration)
         {
             advice = Fail("The helper could not be reached: " + e.GetType().Name + ": " + e.Message);
         }
-        _latest[dataset + "|" + family.Key] = advice;
+        await KeepAsync(dataset, advice);
         return advice;
     }
 

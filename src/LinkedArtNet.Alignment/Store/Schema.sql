@@ -444,3 +444,15 @@ create table if not exists work_agents (
     primary key (dataset, system, record_id, source, work_uri, agent_uri)
 );
 insert into schema_version (version) values (21) on conflict do nothing;
+
+-- Version 22: what a helper answered when asked about a family of names (the workbench's Families page), kept so that an answer
+-- outlives a restart (the owner, 2026-12-01). One row for a family: the latest answer, which carries the answer it checked.
+-- Nothing is decided by a row here; what a person keeps is in the project's manifest.
+create table if not exists family_advice (
+    dataset   text not null,
+    family    text not null,                 -- the family's key, as the families are found
+    advice    jsonb not null,
+    asked_at  timestamptz not null default now(),
+    primary key (dataset, family)
+);
+insert into schema_version (version) values (22) on conflict do nothing;

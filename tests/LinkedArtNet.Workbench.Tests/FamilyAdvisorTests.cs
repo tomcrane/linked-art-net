@@ -35,5 +35,10 @@ public class FamilyAdvisorTests
         Assert.Equal("claude-fable-5-2", second.Model);
         Assert.Single(second.Changes);
         Assert.Empty(advice.Changes);
+        // an answer is written and read back whole, the answer it checked with it (it is kept in the store across a restart)
+        var back = System.Text.Json.JsonSerializer.Deserialize<FamilyAdvice>(System.Text.Json.JsonSerializer.Serialize(second))!;
+        Assert.Equal(second.Changes, back.Changes);
+        Assert.Equal(advice.Things[0].Names, back.Checked!.Things[0].Names);
+        Assert.Equal("gallery national of nowhere", back.Checked.NotOfFamily.Single().Name);
     }
 }

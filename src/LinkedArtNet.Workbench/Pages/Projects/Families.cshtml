@@ -50,7 +50,7 @@
     if (Model.Advice is { } advice)
     {
         <div class="notice" data-advice>
-            <p><strong>The helper's answer</strong> <span class="muted">(@advice.Model, @advice.At.ToLocalTime().ToString("HH:mm")@(advice.Checked is { } was ? $", checking {was.Model}'s answer of {was.At.ToLocalTime():HH:mm}" : ""); from general knowledge, not checked against any source)</span>: @advice.Summary</p>
+            <p><strong>The helper's answer</strong> <span class="muted">(@advice.Model, @advice.At.ToLocalTime().ToString("d MMM HH:mm")@(advice.Checked is { } was ? $", checking {was.Model}'s answer" : ""); from general knowledge, not checked against any source)</span>: @advice.Summary</p>
             @if (advice.Checked is { } first)
             {
                 if (advice.Changes.Count == 0) { <p><strong>It agrees with @first.Model throughout.</strong></p> }

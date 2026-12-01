@@ -60,7 +60,7 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         if (!advisor.HasKey) return Flash("The helper has no key: put ANTHROPIC_API_KEY=... in deploy/workbench/.env (see the .env.example beside it) and start the workbench again.", new { dataset = Dataset, seed = One.Key });
         var manifest = Project.Manifest;
         // check: the model that did not give the answer on the page is asked to check it, so that one checks the other
-        var standing = check ? advisor.Latest(Dataset, One.Key) is { Failed: null } have ? have : null : null;
+        var standing = check ? Advice : null;
         advisor.Start(Dataset, One, Places, Project.Project.Description, manifest.FieldName, standing is not null ? advisor.Other(standing.Model) : with, standing);
         return RedirectToPage(new { dataset = Dataset, seed = One.Key });
     }
@@ -116,7 +116,7 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         if (string.IsNullOrWhiteSpace(Seed)) return;
         var wanted = string.Join(' ', Families.Fold(Seed));
         One = All.FirstOrDefault(f => f.Seeds.Contains(wanted));
-        Advice = One is null ? null : advisor.Latest(Dataset, One.Key) is { Failed: null } a ? a : null;
+        Advice = One is null ? null : await advisor.LatestAsync(Dataset, One.Key, HttpContext.RequestAborted) is { Failed: null } a ? a : null;
         Asking = One is null ? null : advisor.AskingSince(Dataset, One.Key);
         AdviceFailed = One is null ? null : advisor.Latest(Dataset, One.Key)?.Failed;
         if (Advice is not null)

@@ -2184,6 +2184,11 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   rules; whether a person may put the firm there by hand, and whether the record is "for the cataloguers" (author
   should be the firm, as a corporate author), is his call. The project has "John Murray (Firm)" (5 strings).
 
+- `pmc-fresh` REMOVED, 2026-12-01, on the owner's word ("the least useful at the moment"): all its rows in twenty
+  tables gone in one transaction (91,624 strings, 103,578 decisions, 353,794 occurrences, 74,567 entities); nothing
+  of it left; `pmc`, `pmc-2024`, `pmc-2026` and the 19.4 million source records as they were. Entries above that
+  measure against `pmc-fresh` now speak of a project that is gone; its figures stand in those entries.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

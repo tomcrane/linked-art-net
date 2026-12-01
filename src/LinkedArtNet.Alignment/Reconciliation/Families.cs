@@ -1,0 +1,108 @@
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace LinkedArtNet.Alignment.Reconciliation;
+
+/// <summary>One name of a family: a string as it was written (its first spelling), the fields it is in, its records.</summary>
+/// <param name="Folded">The name without case, accents, "'s" or a leading "The": what the family was found by.</param>
+/// <param name="Bare">The name is a seed of the family and nothing more ("National Gallery" in the family of that name).</param>
+public sealed record FamilyName(string Folded, string Raw, IReadOnlyList<long> StringIds, IReadOnlyList<string> Fields, int Records, bool Bare);
+
+/// <summary>Names that hold the same core word or phrase: found from the strings alone, for a person to say what they are.</summary>
+/// <param name="Seeds">The words and phrases the names share, the one of most records first.</param>
+public sealed record Family(IReadOnlyList<string> Seeds, IReadOnlyList<FamilyName> Names)
+{
+    public string Key => Seeds[0];
+    public int Records => Names.Sum(n => n.Records);
+}
+
+/// <summary>
+/// The families among a project's names of bodies, found before anything is reconciled (the owner, 2026-12-01: the 2024 lookup table
+/// "would almost emerge from an initial-stage parse of all the strings, find common ones or variants of common ones (more complex
+/// than just distance, finding 'christie' in the string for example even if much longer)"). No authority is asked and no decision
+/// read. A name is folded; a COMMON word is one found in more than a share of the names (from the data, no list); a word met far
+/// more often in the other fields (persons, places) is left out; a SEED is an uncommon word in several names, or a short name that
+/// is itself a common string and sits inside several others ("national gallery", both of whose words are common); seeds whose names
+/// mostly coincide are one family ("christie", "manson", "woods").
+/// </summary>
+public static partial class Families
+{
+    /// <param name="CommonShare">A word in more than this share of the names is common.</param>
+    /// <param name="MinNames">A seed is in at least this many names.</param>
+    /// <param name="ElsewhereTimes">A word met this many times as often in the other fields as in the names is not a seed.</param>
+    /// <param name="PhraseRecords">A whole name is a seed only when it is in at least this many records.</param>
+    public sealed record Options(double CommonShare = 0.004, int CommonFloor = 40, int MinNames = 5, int ElsewhereTimes = 4, int PhraseRecords = 10);
+
+    public static IReadOnlyList<string> Fold(string raw)
+    {
+        var s = raw.ToLowerInvariant().Replace('’', '\'').Normalize(NormalizationForm.FormKD);
+        var sb = new StringBuilder(s.Length);
+        foreach (var c in s) if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark) sb.Append(c);
+        s = NotWord().Replace(Possessive().Replace(sb.ToString(), ""), " ");
+        var words = s.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+        if (words.Count > 1 && words[0] == "the") words.RemoveAt(0);
+        return words;
+    }
+
+    /// <param name="names">The strings of the fields that name bodies: id, field, text, records.</param>
+    /// <param name="elsewhere">The strings of the other fields, to know a word of persons and places.</param>
+    public static IReadOnlyList<Family> Find(IEnumerable<(long Id, string Field, string Raw, int Records)> names, IEnumerable<string> elsewhere, Options? options = null)
+    {
+        var o = options ?? new Options();
+        var texts = new Dictionary<string, (List<long> Ids, SortedSet<string> Raws, SortedSet<string> Fields, int Records)>(StringComparer.Ordinal);
+        foreach (var (id, field, raw, records) in names)
+        {
+            var words = Fold(raw);
+            if (words.Count == 0) continue;
+            var key = string.Join(' ', words);
+            var t = texts.TryGetValue(key, out var have) ? have : (new List<long>(), new SortedSet<string>(StringComparer.Ordinal), new SortedSet<string>(StringComparer.Ordinal), 0);
+            t.Item1.Add(id); t.Item2.Add(raw.Trim()); t.Item3.Add(field);
+            texts[key] = (t.Item1, t.Item2, t.Item3, t.Item4 + records);
+        }
+        var index = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        foreach (var text in texts.Keys)
+            foreach (var w in text.Split(' ').Distinct(StringComparer.Ordinal))
+                (index.TryGetValue(w, out var set) ? set : index[w] = new HashSet<string>(StringComparer.Ordinal)).Add(text);
+        var other = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var raw in elsewhere)
+            foreach (var w in Fold(raw).Distinct(StringComparer.Ordinal)) other[w] = other.GetValueOrDefault(w) + 1;
+
+        var common = Math.Max(o.CommonFloor, (int)(texts.Count * o.CommonShare));
+        int RecordsOf(IEnumerable<string> members) => members.Sum(m => texts[m].Records);
+
+        var seeds = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+        foreach (var (w, members) in index)
+            if (members.Count >= o.MinNames && members.Count <= common && w.Length >= 3 && !w.All(char.IsDigit) && other.GetValueOrDefault(w) <= o.ElsewhereTimes * members.Count)
+                seeds[w] = members;
+        foreach (var (text, t) in texts)
+        {
+            var words = text.Split(' ');
+            if (words.Length is < 2 or > 4 || t.Records < o.PhraseRecords || seeds.ContainsKey(text)) continue;
+            HashSet<string>? candidates = null;
+            foreach (var w in words) { if (candidates is null) candidates = [.. index[w]]; else candidates.IntersectWith(index[w]); }
+            var within = candidates!.Where(c => c == text || c.StartsWith(text + " ", StringComparison.Ordinal) || c.EndsWith(" " + text, StringComparison.Ordinal) || c.Contains(" " + text + " ", StringComparison.Ordinal)).ToHashSet(StringComparer.Ordinal);
+            if (within.Count >= o.MinNames) seeds[text] = within;
+        }
+
+        // seeds whose names mostly coincide, by count and by records, are one family: the larger takes the smaller in
+        var families = new List<(List<string> Seeds, HashSet<string> Members)>();
+        foreach (var (seed, members) in seeds.OrderByDescending(s => RecordsOf(s.Value)).ThenBy(s => s.Key, StringComparer.Ordinal))
+        {
+            var home = families.FirstOrDefault(f =>
+            {
+                var shared = members.Where(f.Members.Contains).ToList();
+                return shared.Count >= 0.6 * Math.Min(members.Count, f.Members.Count) && RecordsOf(shared) >= 0.6 * Math.Min(RecordsOf(members), RecordsOf(f.Members));
+            });
+            if (home.Seeds is null) families.Add(([seed], [.. members]));
+            else { home.Seeds.Add(seed); home.Members.UnionWith(members); }
+        }
+        return families.Select(f => new Family(f.Seeds, f.Members
+                .Select(m => new FamilyName(m, texts[m].Raws.First(), texts[m].Ids, texts[m].Fields.ToList(), texts[m].Records, f.Seeds.Contains(m)))
+                .OrderByDescending(n => n.Records).ThenBy(n => n.Folded, StringComparer.Ordinal).ToList()))
+            .OrderByDescending(f => f.Records).ThenBy(f => f.Key, StringComparer.Ordinal).ToList();
+    }
+
+    [GeneratedRegex(@"'s\b")] private static partial Regex Possessive();
+    [GeneratedRegex(@"[^a-z0-9 ]+")] private static partial Regex NotWord();
+}

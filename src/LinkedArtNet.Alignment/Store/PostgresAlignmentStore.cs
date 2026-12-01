@@ -1921,6 +1921,50 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return new ProjectRemoval(dataset, holds, 0, true);
     }
 
+    public async Task<IReadOnlyList<(long Id, string Field, string Raw, int Records)>> StringsWithRecordsAsync(string dataset, IReadOnlyList<string> contexts, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            """
+            select s.id, s.context, s.raw, coalesce(n.records, 0)
+            from source_strings s left join (select string_id, count(distinct (system, record_id)) records from occurrences where dataset = @dataset group by 1) n on n.string_id = s.id
+            where s.dataset = @dataset and s.context = any(@contexts)
+            """);
+        cmd.CommandTimeout = 300;
+        Add(cmd, "dataset", dataset); Add(cmd, "contexts", contexts.ToArray());
+        var list = new List<(long, string, string, int)>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) list.Add((r.GetInt64(0), r.GetString(1), r.GetString(2), (int)r.GetInt64(3)));
+        return list;
+    }
+
+    public async Task<IReadOnlyList<string>> StringTextsAsync(string dataset, IReadOnlyList<string> contexts, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand("select s.raw from source_strings s where s.dataset = @dataset and s.context = any(@contexts)");
+        Add(cmd, "dataset", dataset); Add(cmd, "contexts", contexts.ToArray());
+        var list = new List<string>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) list.Add(r.GetString(0));
+        return list;
+    }
+
+    public async Task<IReadOnlyList<(long StringId, string Value, int Records)>> FieldOfRecordsAsync(IReadOnlyList<long> stringIds, string field, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            """
+            select x.string_id, x.value, count(*) from (
+                select distinct o.string_id, o.system, o.record_id,
+                       coalesce((select string_agg(v, ' · ') from jsonb_array_elements_text(case when jsonb_typeof(r.fields->@f) = 'array' then r.fields->@f else '[]'::jsonb end) v), '') value
+                from occurrences o join records r using (dataset, system, record_id) where o.string_id = any(@ids)) x
+            group by 1, 2
+            """);
+        cmd.CommandTimeout = 300;
+        Add(cmd, "ids", stringIds.ToArray()); Add(cmd, "f", field);
+        var list = new List<(long, string, int)>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) list.Add((r.GetInt64(0), r.GetString(1), (int)r.GetInt64(2)));
+        return list;
+    }
+
     public async Task<IReadOnlyList<StringHit>> SearchStringsAsync(string dataset, string text, int limit = 30, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand(

@@ -118,6 +118,9 @@ public class ReviewDeskTests(WorkbenchFixture wb)
         Assert.Equal(HttpStatusCode.Redirect, together.StatusCode);
         // the page the act lands on says what of the name still waits, or that nothing does (a user's run, 2026-12-01)
         Assert.Contains("data-name-", await owner.GetStringAsync(together.Headers.Location!.ToString()));
+        // the families page reads a project of a few strings without complaint
+        Assert.Contains("Families of names", await owner.GetStringAsync($"/p/{ds}/families"));
+        Assert.Contains("No family holds", await owner.GetStringAsync($"/p/{ds}/families?seed=nothing+of+the+kind"));
         var both = (await store.ResolveAsync(ds, "persauthorfull", "Smith, John (author)"))!;
         Assert.Contains(both.Equivalents, q => q.Uri == "http://vocab.getty.edu/ulan/500000001");
         var service = wb.Factory.Services.GetRequiredService<ProjectServices>();

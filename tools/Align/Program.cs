@@ -704,6 +704,25 @@ switch (args[0])
         return 0;
     }
 
+    // families --dataset X [--top 30] [--seed "national gallery"]: the names of bodies that hold the same core word or phrase, found
+    // from the strings alone (no authority asked, no decision read), the family of most records first. Reads only.
+    case "families":
+    {
+        await store.InitialiseAsync();
+        var manifest = await ManifestAsync(store, dataset);
+        var (bodies, others) = FamilyFields.Of(manifest);
+        var found = Families.Find(await store.StringsWithRecordsAsync(dataset, bodies), await store.StringTextsAsync(dataset, others));
+        var seed = Option("--seed") is { } wanted ? string.Join(' ', Families.Fold(wanted)) : null;
+        var top = int.TryParse(Option("--top"), out var n) ? n : 30;
+        Console.WriteLine($"project {dataset}: {found.Count:N0} families among the names in {string.Join(", ", bodies)}");
+        foreach (var f in seed is null ? found.Take(top) : found.Where(f => f.Seeds.Contains(seed)))
+        {
+            Console.WriteLine($"\n{string.Join(" + ", f.Seeds.Take(5))}{(f.Seeds.Count > 5 ? " ..." : "")}: {f.Names.Count:N0} names in {f.Records:N0} records");
+            foreach (var name in f.Names.Take(seed is null ? 7 : 40)) Console.WriteLine($"    {name.Records,7:N0}  {name.Raw}{(name.Bare ? "   (the name alone)" : "")}");
+        }
+        return 0;
+    }
+
     case "house-rules":
     {
         await store.InitialiseAsync();

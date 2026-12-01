@@ -404,6 +404,13 @@ public interface IAlignmentStore
     /// another project's decisions or entities point at this one's entities.
     /// </summary>
     Task<ProjectRemoval> RemoveProjectAsync(string dataset, bool remove, CancellationToken ct = default);
+
+    /// <summary>A project's strings in the given fields, each with how many records it is in: what the families are found from.</summary>
+    Task<IReadOnlyList<(long Id, string Field, string Raw, int Records)>> StringsWithRecordsAsync(string dataset, IReadOnlyList<string> contexts, CancellationToken ct = default);
+    /// <summary>The text of a project's strings in the given fields.</summary>
+    Task<IReadOnlyList<string>> StringTextsAsync(string dataset, IReadOnlyList<string> contexts, CancellationToken ct = default);
+    /// <summary>What the records of the given strings say in their own <paramref name="field"/> (a place of publication), by string: value and records.</summary>
+    Task<IReadOnlyList<(long StringId, string Value, int Records)>> FieldOfRecordsAsync(IReadOnlyList<long> stringIds, string field, CancellationToken ct = default);
     Task<Project?> GetProjectAsync(string dataset, CancellationToken ct = default);
     Task<IReadOnlyList<Project>> ListProjectsAsync(CancellationToken ct = default);
     Task UpsertUserAsync(string login, string? displayName, CancellationToken ct = default);

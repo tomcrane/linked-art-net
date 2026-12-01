@@ -1,0 +1,56 @@
+@page "/p/{dataset}/families"
+@model FamiliesModel
+@{
+    ViewData["Title"] = "Families of names";
+    string Open(string seed) => $"/p/{Model.Dataset}/families?seed={Uri.EscapeDataString(seed)}";
+}
+<h1>Families of names</h1>
+<p class="muted">Names in @string.Join(" and ", Model.Fields) that hold the same word or phrase, found from the strings alone: no authority was asked and no decision read. A word in very many names is passed over, and so is a word mostly met in the names of people and places; what is left gathers a house under all the ways it was written, and beside it some gatherings of nothing, which a person passes over. This page shows the families; saying what one is (one thing, several, a house decided by a record's place) is to come.</p>
+@if (Model.One is { } f)
+{
+    <p><a href="/p/@Model.Dataset/families">All @Model.All.Count.ToString("N0") families</a></p>
+    <h2>@string.Join(" + ", f.Seeds.Take(6))@(f.Seeds.Count > 6 ? " …" : "")</h2>
+    <p>@f.Names.Count.ToString("N0") names in @f.Records.ToString("N0") records.@if (f.Names.Any(n => n.Bare)) { <text> A name marked <strong>the name alone</strong> is the family's own word or phrase with nothing added.</text> }</p>
+    <table class="list" data-family>
+        <thead><tr><th>Name</th><th>In</th><th class="num">Records</th>@if (Model.PlaceField is not null) { <th>Where its records were published</th> }</tr></thead>
+        <tbody>
+        @foreach (var n in f.Names)
+        {
+            <tr>
+                <td><a href="/p/@Model.Dataset/review?id=@n.StringIds[0]"><strong>@n.Raw</strong></a>@if (n.Bare) { <span class="tag">the name alone</span> }</td>
+                <td class="muted">@string.Join(", ", n.Fields.Select(Model.Project.Manifest.FieldName))</td>
+                <td class="num">@n.Records.ToString("N0")</td>
+                @if (Model.PlaceField is not null)
+                {
+                    var places = Model.Places.TryGetValue(n.Folded, out var p) ? p : [];
+                    <td class="muted">@string.Join("; ", places.Take(6).Select(x => $"{(x.Place.Length == 0 ? "(none given)" : x.Place)} {x.Records:N0}"))@(places.Count > 6 ? $"; and {places.Count - 6} more places" : "")</td>
+                }
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+else
+{
+    if (!string.IsNullOrWhiteSpace(Model.Seed)) { <p class="notice">No family holds “@Model.Seed”.</p> }
+    <form method="get" action="/p/@Model.Dataset/families"><label>Find the family of a word or name <input type="search" name="seed" /></label> <button type="submit">Find</button></form>
+    <table class="list" data-families>
+        <thead><tr><th>Family</th><th class="num">Names</th><th class="num">Records</th><th>Its names of most records</th></tr></thead>
+        <tbody>
+        @foreach (var fam in Model.All.Skip(Model.Skip).Take(FamiliesModel.PageSize))
+        {
+            <tr>
+                <td><a href="@Open(fam.Key)"><strong>@string.Join(" + ", fam.Seeds.Take(4))</strong></a>@(fam.Seeds.Count > 4 ? " …" : "")</td>
+                <td class="num">@fam.Names.Count.ToString("N0")</td>
+                <td class="num">@fam.Records.ToString("N0")</td>
+                <td class="muted">@string.Join("; ", fam.Names.Take(4).Select(n => $"{n.Raw} {n.Records:N0}"))</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <p>
+        @if (Model.Skip > 0) { <a href="/p/@Model.Dataset/families?skip=@Math.Max(0, Model.Skip - FamiliesModel.PageSize)">Earlier</a> }
+        @if (Model.Skip + FamiliesModel.PageSize < Model.All.Count) { <a href="/p/@Model.Dataset/families?skip=@(Model.Skip + FamiliesModel.PageSize)">Later</a> }
+        <span class="muted">@Model.All.Count.ToString("N0") families, those of most records first.</span>
+    </p>
+}

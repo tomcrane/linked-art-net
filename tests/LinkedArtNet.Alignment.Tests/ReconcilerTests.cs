@@ -2070,4 +2070,35 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         Assert.Equal(4, await rules.TakeBackAsync(ds, [house]));
         Assert.Equal("r2", Assert.Single(await pg.Store.RecordDecisionsForStringAsync(s.Id)).RecordId);
     }
+
+    [Fact]
+    public void Families_are_found_from_the_names_alone()
+    {
+        var names = new List<(long, string, string, int)>();
+        long id = 0;
+        void Name(string raw, int records, string field = "publisher") => names.Add((++id, field, raw, records));
+        // a house under several names, a word of its own in each; a name whose words are both common, with qualified variants
+        Name("Christie's", 400); Name("Christie, Manson & Woods", 900, "corpauthor"); Name("Christie & Manson", 40); Name("Mr Christie", 30); Name("Christie\u2019s East", 5);
+        Name("Christie's South Kensington", 20); Name("Manson & Woods", 2);
+        Name("National Gallery", 180); Name("The National Gallery", 3); Name("National Gallery of Ireland", 150); Name("National Gallery of Scotland", 80);
+        Name("National Gallery (Great Britain)", 30); Name("National Gallery of Art", 60); Name("Trustees of the National Gallery", 4);
+        // the common words of the corpus, and names of one word shared by nothing
+        for (var k = 0; k < 60; k++) { Name($"Gallery {(char)('A' + k % 26)}{k}", 1); Name($"National Press {(char)('A' + k % 26)}{k}", 1); }
+        Name("William Brown", 3); Name("William Smith & Co", 2); Name("William Jones", 1); Name("William Clowes", 9); Name("William Heinemann", 9);
+        var persons = Enumerable.Range(0, 60).Select(k => $"Surname{k}, William");
+        var found = Families.Find(names, persons, new Families.Options(CommonShare: 0.2, CommonFloor: 30, MinNames: 3));
+
+        var christie = found.Single(f => f.Seeds.Contains("christie"));
+        Assert.Equal(christie, found[0]);                                         // the family of most records first
+        Assert.Contains("manson", christie.Seeds);                                // words that travel together are one family
+        Assert.Contains(christie.Names, n => n.Raw == "Christie\u2019s East");     // a curly apostrophe and "'s" are folded
+        Assert.Contains(christie.Names, n => n.Raw == "Manson & Woods");
+        var gallery = found.Single(f => f.Seeds.Contains("national gallery"));    // both words common, the name itself a string within others
+        Assert.Equal(6, gallery.Names.Count);                                     // "The National Gallery" is the name alone, written with its article
+        Assert.True(gallery.Names.Single(n => n.Folded == "national gallery").Bare);
+        Assert.Equal(183, gallery.Names.Single(n => n.Bare).Records);
+        Assert.False(gallery.Names.Single(n => n.Raw == "National Gallery of Ireland").Bare);
+        Assert.DoesNotContain(found, f => f.Seeds.Contains("gallery") || f.Seeds.Contains("national"));   // common words are no family
+        Assert.DoesNotContain(found, f => f.Seeds.Contains("william"));                                    // a word of the persons' fields
+    }
 }

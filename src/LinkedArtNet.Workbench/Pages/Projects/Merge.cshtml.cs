@@ -22,8 +22,14 @@ public sealed class MergeModel(ProjectServices services, ProjectAccess access) :
 
     public IReadOnlyList<Row> Rows { get; private set; } = [];
     public string? Message { get; private set; }
-    /// <summary>The suggested survivor: the one with most strings, then the firmer status, then the one with more identifiers.</summary>
-    public string? Suggested => Rows.OrderByDescending(r => r.Strings).ThenByDescending(r => r.Entity.Status).ThenByDescending(r => r.Entity.Equivalents.Count).FirstOrDefault()?.Entity.Id;
+    /// <summary>
+    /// The suggested survivor: one a person has confirmed, then the one in most records, then the one with more identifiers, then
+    /// most strings (the owner, 2026-12-01, would have changed the suggestion: a person-classed entity with five strings in nine
+    /// records and one identifier was offered over the confirmed body with three strings in forty records and three identifiers;
+    /// the count of strings came first then, and spellings are not weight).
+    /// </summary>
+    public string? Suggested => Rows.OrderByDescending(r => r.Entity.Status == EntityStatus.Confirmed).ThenByDescending(r => r.Records)
+        .ThenByDescending(r => r.Entity.Equivalents.Count).ThenByDescending(r => r.Strings).FirstOrDefault()?.Entity.Id;
     public bool ClassesDiffer => Rows.Select(r => r.Entity.Class).Distinct().Count() > 1;
 
     /// <summary>

@@ -1682,6 +1682,30 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   bodies, a string plainly a body (a legal suffix, "& Son", "Messrs", a word such as Gallery or Foundation) does not
   take a person-typed record silently; the words a project's, in its manifest, over a small general default.
 
+- THE DESK, 2026-12-01 midday, more from the owner's hour on one firm (cfdb54b, e625ffc; alignment tests 228, workbench 3).
+  (1) A WAITING CARD SHOWS THE STRING AS THE RULES READ IT NOW (the owner: "It's almost always what you're going to
+  want to see"); "The card as it was queued" is a link (`stored=true`). Where the fresh reading would decide it the
+  card says so; where it only queues it again, one quiet line. Each open of a waiting card is now an evaluation.
+  (2) AFTER A DESK ACT THE WAITING STRINGS OF THE NAME ARE LOOKED AT AGAIN and those the rules now put ON THE ENTITY
+  JUST DECIDED are decided, each named in the banner with a link, to be opened and undone (the owner: "I don't think
+  we'll know this until we see it in action, and as long as it reports what it just did clearly, the user can see
+  and decide whether to undo"). Guards: only onto that entity; only a string whose field may name a thing of its
+  kind; never a field that names makers onto a thing that is no person (a manifest says which fields those are; a
+  project with none has no such guard, and there "Chris Beetles" as a personal author IS settled onto the firm: the
+  desk's own test showed it, and now expects it). TO WATCH with him: whether it feels right.
+  (3) THE BODY RULE built and committed with these: a string plainly a body's by its wording does not take a
+  person-typed record, nor an unconfirmed person-classed entity, silently (`ProjectManifest.BodyWords`, my list;
+  `pmc-2026`'s saved manifest brought up to it). Dry run going (reports/body-dry/).
+  MY FAULT, to be kept from: the commit and the restart were chained with ";" after the workbench tests, so they ran
+  though two tests had FAILED; the workbench was up for a minute on a broken desk, then stopped again. Tests and a
+  commit are joined with "&&", and a restart follows a pass that I have read.
+  THE DESK'S TEST LOST COVERAGE (noted in it): a waiting card whose stored evidence names an entity since merged
+  ("now merged into", "The store has changed since this evidence was written", one action for two rows of one entity)
+  and the entity's page listing what waits under its name: after (2) those strings no longer wait. To be given a
+  case of their own.
+  FOUND BY THE QUEUE'S DRY RUN: the namesake and dated-string rules did not hold for a queued string looked at again
+  (692 of the 722 authors sent to the desk would have gone back); mended, 39799b1; the dry run started again.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

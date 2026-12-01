@@ -1729,6 +1729,18 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   model plays the user (I built the pages and share their assumptions; a fresh agent has not this conversation but
   is still the same model).
 
+- THE BODY RULE'S DRY RUN, 2026-12-01 (`redecide` over exact-single, exact-name, vote and single in corpauthor and
+  publisher, reports/body-dry/; nothing applied): 123 strings come out otherwise, BUT NOT ALL BY THIS RULE: the
+  command reads decisions again under every rule and every change to the store since they were made. By outcome: 66
+  to the desk, 37 onto another entity of the project (the article: "The Whitechapel Art Gallery" onto "Whitechapel
+  Art Gallery"), 14 by overrides the replay brought, 3 accepted, 3 minted. A second look with reasons (`shadow
+  --with-store`, the name-matched ones only, reports/shadow-body/): of 35 it would queue, 8 ARE THE BODY RULE'S
+  ("Matthiesen Ltd", "Bennett & Son", "Ellis & Smith", "Arnold & Tripp" and their spellings) and 27 are queued for
+  a reason the top candidate's line does not give ("Mr Thomas Dodd", "Marshall Hall", "Philip Mould"): NOT EXPLAINED;
+  my guess, unverified, is that the replayed hand decisions and overrides made second entities of these names. So
+  the rule does about what was estimated (some 20 to 30 strings over the four methods) and `redecide --apply` here
+  would also move some 90 strings for other reasons: NOT TO BE APPLIED until the 27 are read.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

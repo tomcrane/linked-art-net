@@ -902,9 +902,11 @@ else
                             </form> } else { <span class="small muted">@(isSettled ? "settled by the button at the head of this card" : "now that entity: decided by its other row")</span> }
                         }
                     }
-                    else if (m.Veto != true && Model.Method != "human")
+                    else if (m.Veto != true && Model.Method != "human" && !(chosenGroup is not null && ReferenceEquals(group, chosenGroup)))
                     {
-                        @* a quiet way to take one row of a group that is one thing, for the rare case the rest are not it *@
+                        @* a quiet way to take one row of a group that is one thing, for the rare case the rest are not it. Not on the
+                           group the string already stands on: there it would quietly undo part of a decision and looks like a way to
+                           open the record (the owner, 2026-12-01: "should the 'just this one' links still be there?") *@
                         <form method="post" asp-page-handler="@(m.IsStore ? "SameAs" : "Accept")" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline">
                             <input type="hidden" name="id" value="@item.String.Id" /><input type="hidden" name="@(m.IsStore ? "entity" : "target")" value="@m.Uri" />
                             <button type="submit" class="link small" title="@(m.IsStore ? "Only this entity, not the rest of the group" : "Only this record, not the rest of the group")">just this one</button>

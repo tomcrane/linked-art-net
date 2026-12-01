@@ -99,7 +99,9 @@
         up(); setTimeout(up, 150); window.addEventListener("load", up);
     }
     var here = about(location.href);
-    if (!kept || kept.path !== location.pathname || (kept.about && here && kept.about !== here) || (kept.about && !here)) { document.addEventListener("DOMContentLoaded", top); return; }
+    // an address that names a place on the page (#kept, after a family is kept) opens there whatever was noted: the noted place
+    // otherwise won, and the page came back at its foot with the word of what was done out of sight (the owner, 2026-12-01)
+    if (location.hash || !kept || kept.path !== location.pathname || (kept.about && here && kept.about !== here) || (kept.about && !here)) { document.addEventListener("DOMContentLoaded", top); return; }
     function go() { window.scrollTo(0, kept.y); }
     document.addEventListener("DOMContentLoaded", function () { go(); setTimeout(go, 150); });
 })();

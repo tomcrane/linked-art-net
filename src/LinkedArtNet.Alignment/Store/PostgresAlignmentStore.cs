@@ -76,7 +76,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
     /// <summary>Drops every table of the store. For disposable test databases only.</summary>
     internal async Task DropAllAsync(CancellationToken ct = default)
     {
-        await using var cmd = _db.CreateCommand("drop table if exists cited_elsewhere, decisions, hyphenated_names, entity_equivalents, overrides, source_strings, authority_records, authority_sources, runs, entities, schema_version, getty_staging, triple_staging, memberships, notes, projects, users cascade; do $$ declare t text; begin for t in select tablename from pg_tables where schemaname = current_schema() and tablename like 'triple_staging_%' loop execute 'drop table if exists ' || quote_ident(t); end loop; end $$");
+        await using var cmd = _db.CreateCommand("drop table if exists work_agents, work_lookups, cited_elsewhere, decisions, hyphenated_names, entity_equivalents, overrides, source_strings, authority_records, authority_sources, runs, entities, schema_version, getty_staging, triple_staging, memberships, notes, projects, users cascade; do $$ declare t text; begin for t in select tablename from pg_tables where schemaname = current_schema() and tablename like 'triple_staging_%' loop execute 'drop table if exists ' || quote_ident(t); end loop; end $$");
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
@@ -756,6 +756,64 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
             list.Add(new DecidedString(s, d));
         }
         return list;
+    }
+
+    public async Task<IReadOnlyList<(string System, string RecordId, string? Title)>> RecordsNotAskedOfWorksAsync(long stringId, string source, int limit = 3, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            "select o.system, o.record_id, r.title from occurrences o join records r using (dataset, system, record_id) where o.string_id = @id " +
+            "and not exists (select 1 from work_lookups w where w.dataset = o.dataset and w.system = o.system and w.record_id = o.record_id and w.source = @source) " +
+            "group by o.system, o.record_id, r.title order by o.record_id limit @limit");
+        Add(cmd, "id", stringId); Add(cmd, "source", source); Add(cmd, "limit", limit);
+        var list = new List<(string, string, string?)>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) list.Add((r.GetString(0), r.GetString(1), Str(r, 2)));
+        return list;
+    }
+
+    public async Task PutWorkLookupAsync(string dataset, string system, string recordId, string source, string titleAsked, int worksFound, IReadOnlyList<(string WorkUri, string? WorkTitle, string AgentUri, string? AgentLabel)> agents, CancellationToken ct = default)
+    {
+        await using var conn = await _db.OpenConnectionAsync(ct);
+        await using var tx = await conn.BeginTransactionAsync(ct);
+        await using (var cmd = new NpgsqlCommand(
+            "delete from work_agents where dataset = @d and system = @s and record_id = @r and source = @src; " +
+            "insert into work_lookups (dataset, system, record_id, source, title_asked, works_found) values (@d, @s, @r, @src, @title, @works) " +
+            "on conflict (dataset, system, record_id, source) do update set title_asked = excluded.title_asked, works_found = excluded.works_found, asked_at = now()", conn, tx))
+        {
+            cmd.Parameters.AddWithValue("d", dataset); cmd.Parameters.AddWithValue("s", system); cmd.Parameters.AddWithValue("r", recordId); cmd.Parameters.AddWithValue("src", source);
+            cmd.Parameters.AddWithValue("title", titleAsked); cmd.Parameters.AddWithValue("works", worksFound);
+            await cmd.ExecuteNonQueryAsync(ct);
+        }
+        foreach (var a in agents)
+        {
+            await using var cmd = new NpgsqlCommand(
+                "insert into work_agents (dataset, system, record_id, source, work_uri, work_title, agent_uri, agent_label) values (@d, @s, @r, @src, @w, @wt, @a, @al) on conflict do nothing", conn, tx);
+            cmd.Parameters.AddWithValue("d", dataset); cmd.Parameters.AddWithValue("s", system); cmd.Parameters.AddWithValue("r", recordId); cmd.Parameters.AddWithValue("src", source);
+            cmd.Parameters.AddWithValue("w", a.WorkUri); cmd.Parameters.AddWithValue("wt", (object?)a.WorkTitle ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("a", a.AgentUri); cmd.Parameters.AddWithValue("al", (object?)a.AgentLabel ?? DBNull.Value);
+            await cmd.ExecuteNonQueryAsync(ct);
+        }
+        await tx.CommitAsync(ct);
+    }
+
+    public async Task<(IReadOnlyList<WorkAgent> Agents, int Asked, int Records)> WorkAgentsForStringAsync(long stringId, CancellationToken ct = default)
+    {
+        var list = new List<WorkAgent>();
+        await using (var cmd = _db.CreateCommand(
+            "select distinct o.system, o.record_id, r.title, w.source, w.work_uri, w.work_title, w.agent_uri, w.agent_label from occurrences o join records r using (dataset, system, record_id) " +
+            "join work_agents w on w.dataset = o.dataset and w.system = o.system and w.record_id = o.record_id where o.string_id = @id order by o.record_id, w.work_uri, w.agent_uri"))
+        {
+            Add(cmd, "id", stringId);
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            while (await r.ReadAsync(ct)) list.Add(new WorkAgent(r.GetString(0), r.GetString(1), Str(r, 2), r.GetString(3), r.GetString(4), Str(r, 5), r.GetString(6), Str(r, 7)));
+        }
+        await using var count = _db.CreateCommand(
+            "select count(distinct (o.system, o.record_id))::int, count(distinct (o.system, o.record_id)) filter (where exists (select 1 from work_lookups w where w.dataset = o.dataset and w.system = o.system and w.record_id = o.record_id))::int " +
+            "from occurrences o where o.string_id = @id");
+        Add(count, "id", stringId);
+        await using var c = await count.ExecuteReaderAsync(ct);
+        await c.ReadAsync(ct);
+        return (list, c.GetInt32(1), c.GetInt32(0));
     }
 
     private const string ByHand = "d.valid and d.method in ('human', 'not-a-name', 'by-record') and d.reviewer is not null";

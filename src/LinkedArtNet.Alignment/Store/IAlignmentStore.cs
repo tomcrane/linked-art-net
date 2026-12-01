@@ -289,6 +289,15 @@ public interface IAlignmentStore
     /// <summary>The records of a source one of whose labels has every one of these words; empty where the source has no word index. The last word may be a beginning ("barr" for Barrington) when <paramref name="lastIsPrefix"/>.</summary>
     Task<IReadOnlyList<AuthorityRecord>> FindAuthoritiesByWordsAsync(IReadOnlyCollection<string> words, string source, string? type = null, int limit = 50, bool lastIsPrefix = false, CancellationToken ct = default);
 
+    /// <summary>The records of a string that a source's works have not been asked about yet (system, record, title), the first few.</summary>
+    Task<IReadOnlyList<(string System, string RecordId, string? Title)>> RecordsNotAskedOfWorksAsync(long stringId, string source, int limit = 3, CancellationToken ct = default);
+
+    /// <summary>Keeps what a source's works said of a record: that it was asked, how many works were its own, and the agents they name (none is an answer too).</summary>
+    Task PutWorkLookupAsync(string dataset, string system, string recordId, string source, string titleAsked, int worksFound, IReadOnlyList<(string WorkUri, string? WorkTitle, string AgentUri, string? AgentLabel)> agents, CancellationToken ct = default);
+
+    /// <summary>What the sources' works say of who made a string's records, as kept; and how many of the string's records have been asked.</summary>
+    Task<(IReadOnlyList<WorkAgent> Agents, int Asked, int Records)> WorkAgentsForStringAsync(long stringId, CancellationToken ct = default);
+
     /// <summary>Who has decided this project's strings by hand (a card accepted, a string said not to be a name, a string decided by record), counting the decisions that stand.</summary>
     Task<IReadOnlyList<HandReviewer>> HandReviewersAsync(string dataset, CancellationToken ct = default);
 

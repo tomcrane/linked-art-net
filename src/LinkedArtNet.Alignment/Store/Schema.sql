@@ -418,3 +418,29 @@ create table if not exists published_as (
     unique (dataset, uri)
 );
 insert into schema_version (version) values (20) on conflict do nothing;
+
+-- version 21 (2026-12-01): what a source's record of a WORK says of who made it, asked on demand by a record's title (the Library of
+-- Congress's works at id.loc.gov: Authorities/LocWorks.cs). A record is asked once and the answer kept, the empty answer too: the
+-- service asks three seconds between calls, and a card must not wait on it twice.
+create table if not exists work_lookups (
+    dataset     text not null,
+    system      text not null,
+    record_id   text not null,
+    source      text not null,               -- 'loc'
+    title_asked text not null,
+    works_found integer not null,            -- works of the record's own title; 0 where the source has none
+    asked_at    timestamptz not null default now(),
+    primary key (dataset, system, record_id, source)
+);
+create table if not exists work_agents (
+    dataset     text not null,
+    system      text not null,
+    record_id   text not null,
+    source      text not null,
+    work_uri    text not null,
+    work_title  text,
+    agent_uri   text not null,               -- the name record's address, as the indexes key it
+    agent_label text,
+    primary key (dataset, system, record_id, source, work_uri, agent_uri)
+);
+insert into schema_version (version) values (21) on conflict do nothing;

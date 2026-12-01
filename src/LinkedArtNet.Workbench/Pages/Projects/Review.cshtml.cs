@@ -45,6 +45,10 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
     /// and "Look again" showed the one entity it now is: "It's almost always what you're going to want to see").
     /// </summary>
     [BindProperty(SupportsGet = true)] public bool Stored { get; set; }
+    /// <summary>What a source's record of the work says of who made this string's records, as kept; those who may be the string's person first.</summary>
+    public IReadOnlyList<WorkSays> WorksSay { get; private set; } = [];
+    /// <summary>How many of the string's records the source's works have been asked about, and how many it has.</summary>
+    public (int Asked, int Records) WorksAsked { get; private set; }
     /// <summary>The strings the rules settled after the last action, being of the name just decided: each to open and, if wrong, to undo.</summary>
     public IReadOnlyList<(long Id, string Raw, string Field)> Settled { get; private set; } = [];
     /// <summary>Accepting the ticked together with two or more of the project's own entities among them comes here first: the plan is shown and the reviewer confirms (the owner, 2026-11-06, at "Chris Beetles Ltd").</summary>
@@ -332,6 +336,13 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
         }
         if (Item is not null && Item.String.Dataset != Dataset) Item = null;
         await FetchSourcesAsync();
+        // what the sources' records of the work say, where they have been asked: a name's own records are the one evidence of who a
+        // short or wrong form of it is
+        if (Item is not null && (Item.Evidence.Reading?.Text ?? Item.String.Raw) is { } readAs && readAs.Contains(','))
+        {
+            var (says, asked, records) = await new WorkLookup(Services.Store).ForAsync(Item.String, readAs, HttpContext.RequestAborted);
+            WorksSay = says; WorksAsked = (asked, records);
+        }
         await FindNamedRecordsAsync();
         await LoadAuctionHousesAsync();
         if (Item is { Decision.Method: DecisionMethod.Queued } && !string.IsNullOrWhiteSpace(Just) && await Services.Store.ResolveEntityAsync(Just, HttpContext.RequestAborted) is { } just && just.Dataset == Dataset && just.Id != Item.Entity?.Id)
@@ -650,6 +661,18 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
 
     public Task<IActionResult> OnPostOverrideAsync(long id, string target, string? note) =>
         Act(id, async () => ("Override saved and applied.", await Project.Desk.OverrideAsync(Dataset, id, target, Reviewer, note)));
+
+    /// <summary>
+    /// Asks the Library of Congress's records of works about this string's records (a few, three seconds a call) and keeps what they
+    /// say; the card then shows it. Decides nothing.
+    /// </summary>
+    public async Task<IActionResult> OnPostWorksAsync(long id)
+    {
+        if (await Project.Desk.GetAsync(id) is not { } card || card.String.Dataset != Dataset) return NotFound();
+        var asked = await new WorkLookup(Services.Store).AskAsync(card.String, 3, HttpContext.RequestAborted);
+        return FlashAt(asked == 0 ? "Every record of this string has been asked about already." : $"Asked the Library of Congress's records of works about {asked} record{(asked == 1 ? "" : "s")} of this string; what they say is below.",
+            new { dataset = Dataset, method = Method, context = Context, id }, "works-say");
+    }
 
     public async Task<IActionResult> OnPostFlagAsync(long id, string text)
     {

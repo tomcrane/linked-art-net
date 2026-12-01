@@ -292,4 +292,21 @@ public class ExamplesTests(PostgresFixture pg)
         Assert.Equal(manifest.LeaveOut.Count, again.LeaveOut.Count);
         Assert.Equal(manifest.RolesNotMade, again.RolesNotMade);
     }
+
+    [Fact]
+    public void A_works_contributor_is_set_beside_the_catalogues_name()
+    {
+        // the record's own title: the main title, whole, in the work's line; case and punctuation apart
+        Assert.Equal("The history and treasures of Windsor Castle", LinkedArtNet.Alignment.Authorities.LocWorks.MainTitle("The history and treasures of Windsor Castle / by B.J.W. Hill"));
+        Assert.Equal("Gordon Craig", LinkedArtNet.Alignment.Authorities.LocWorks.MainTitle("Gordon Craig : the story of his life"));
+        Assert.True(LinkedArtNet.Alignment.Authorities.LocWorks.IsOf("The history and treasures of Windsor Castle", "Hill, B. J. W. (Barrington Julian Warren). The history and treasures of Windsor Castle"));
+        Assert.False(LinkedArtNet.Alignment.Authorities.LocWorks.IsOf("Gordon Craig : the story of his life", "Craig, Edward Gordon, 1872-1966. Edward Gordon Craig correspondence"));
+        // the heading may be the string's person: the surname, and the string's first forename or initial among the heading's
+        Assert.True(LinkedArtNet.Alignment.Authorities.LocWorks.MayBe("Hill, J W", "Hill, B. J. W. (Barrington Julian Warren)"));
+        Assert.True(LinkedArtNet.Alignment.Authorities.LocWorks.MayBe("Newman, Lindsay", "Newman, L. M. (Lindsay Mary)"));
+        Assert.True(LinkedArtNet.Alignment.Authorities.LocWorks.MayBe("Schumann-Bacia, Eva-Maria", "Schumann-Bacia, Eva, 1950-"));
+        Assert.True(LinkedArtNet.Alignment.Authorities.LocWorks.MayBe("House, John", "House, John, 1945-2012"));
+        Assert.False(LinkedArtNet.Alignment.Authorities.LocWorks.MayBe("Shepard, Minette", "Shepard, Ernest H. (Ernest Howard), 1879-1976"));
+        Assert.False(LinkedArtNet.Alignment.Authorities.LocWorks.MayBe("Hill, J W", "Hayward Gallery"));
+    }
 }

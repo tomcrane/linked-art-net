@@ -348,6 +348,9 @@ public sealed record Waiting(SourceString String, int Records, StringExample? Ex
 
 public sealed record DecidedString(SourceString String, Decision Decision);
 
+/// <summary>What a source's record of a work says of who made it, for one of a string's records: the record, the work, and the agent by its name record's address.</summary>
+public sealed record WorkAgent(string System, string RecordId, string? RecordTitle, string Source, string WorkUri, string? WorkTitle, string AgentUri, string? AgentLabel);
+
 /// <summary>One who has decided strings of a project by hand, with how many of those decisions stand and when the first and the last were made.</summary>
 public sealed record HandReviewer(string Reviewer, int Count, DateTimeOffset First, DateTimeOffset Last);
 

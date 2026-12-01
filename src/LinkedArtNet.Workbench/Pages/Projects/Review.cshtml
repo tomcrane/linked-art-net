@@ -896,6 +896,47 @@ else
         <p class="notice small"><strong>@ev.Hidden more candidate@(ev.Hidden == 1 ? "" : "s") level with these @(ev.Hidden == 1 ? "is" : "are") not shown.</strong> A card keeps twelve: the most written-about, with those in the project's home place among them. If the right one is not here, search for it under <a href="#something-else">Something else</a> with a word that tells it apart ("Plymouth Devon").</p>
     }
 
+    @* what a source's record of the WORK says of who made it (the owner, 2026-12-01, at "Hill, J W (author)": the Library of Congress's
+       record of the book names "Hill, B. J. W. (Barrington Julian Warren)", and nothing in the catalogue's own data says the B) *@
+    @if ((item.Evidence.Reading?.Text ?? item.String.Raw).Contains(',') && Model.WorksAsked.Records > 0)
+    {
+        var onCard = item.Evidence.Groups.SelectMany(g => g.Members).Select(m => m.Uri).ToHashSet(StringComparer.Ordinal);
+        var held = item.Entities.Values.SelectMany(f => f.Entity.Equivalents.Select(q => q.Uri)).ToHashSet(StringComparer.Ordinal);
+        var may = Model.WorksSay.Where(x => x.MayBe).ToList();
+        var others = Model.WorksSay.Where(x => !x.MayBe).ToList();
+        <div class="card" id="works-say" style="margin-top:1.25rem">
+            <p class="small" style="margin-top:0"><strong>What the Library of Congress's record of the work says</strong> <span class="muted">· a record's title is looked for among its works, and a work names who made it. Shown for you to weigh; it decides nothing.</span></p>
+            @if (may.Count > 0)
+            {
+                foreach (var x in may)
+                {
+                    var isCandidate = onCard.Contains(x.Agent.AgentUri) || held.Contains(x.Agent.AgentUri);
+                    <div class="row result"><div style="flex:1"><strong>@(x.Agent.AgentLabel ?? x.Agent.AgentUri)</strong> <span class="tag src">loc</span>
+                        <div class="small muted">named as a contributor of <a href="@x.Agent.WorkUri" target="_blank" rel="noopener">@(x.Agent.WorkTitle ?? x.Agent.WorkUri)</a>, found by the title of this string's record "@x.Agent.RecordTitle"</div>
+                        <a class="small" href="@x.Agent.AgentUri" target="_blank" rel="noopener">@x.Agent.AgentUri</a>
+                        @if (isCandidate) { <div class="small"><strong>This is a candidate above</strong>: the work's record is evidence for it among the others.</div> }</div>
+                        @if (!isCandidate) { <form method="post" asp-page-handler="Accept" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline"><input type="hidden" name="id" value="@item.String.Id" /><input type="hidden" name="target" value="@x.Agent.AgentUri" /><button type="submit" title="Accepts this string as the person the work's record names">Accept @(x.Agent.AgentLabel ?? "this")</button></form> }</div>
+                }
+            }
+            else if (Model.WorksAsked.Asked > 0)
+            {
+                <p class="small muted">@(others.Count == 0 ? "It has no work of " + (Model.WorksAsked.Asked == 1 ? "that title" : "those titles") + ", or none that names anyone." : "No one it names bears this string's name.")</p>
+            }
+            @if (others.Count > 0)
+            {
+                <details class="small"><summary>@others.Count other@(others.Count == 1 ? "" : "s") the work@(others.Count == 1 ? " names" : "s name"), not of this string's name</summary>
+                    @foreach (var x in others) { <div>@(x.Agent.AgentLabel ?? x.Agent.AgentUri) <span class="muted">· <a href="@x.Agent.AgentUri" target="_blank" rel="noopener">@x.Agent.AgentUri</a></span></div> }
+                </details>
+            }
+            @if (Model.WorksAsked.Asked < Model.WorksAsked.Records)
+            {
+                var left = Model.WorksAsked.Records - Model.WorksAsked.Asked;
+                <form method="post" asp-page-handler="Works" asp-route-method="@Model.Method" asp-route-context="@Model.Context" style="margin-top:.5rem"><input type="hidden" name="id" value="@item.String.Id" />
+                    <button type="submit" class="secondary" title="Asks id.loc.gov for works with these records' titles and reads who each names; three seconds a call, as the service asks, so allow up to half a minute">@(Model.WorksAsked.Asked == 0 ? "Ask the Library of Congress about " + (Model.WorksAsked.Records == 1 ? "this record's title" : "these records' titles") : "Ask about " + Math.Min(3, left) + " more of its records")</button>
+                    <span class="small muted">@(Model.WorksAsked.Asked == 0 ? "Not asked yet." : Model.WorksAsked.Asked + " of " + Model.WorksAsked.Records + " records asked.") Up to three records a time.</span></form>
+            }
+        </div>
+    }
     <h2 id="something-else">@(chosenGroup is not null ? "Decide it differently" : "Something else")</h2>
     <div class="grid">
         <div class="card">

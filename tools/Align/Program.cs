@@ -647,6 +647,44 @@ switch (args[0])
         return 0;
     }
 
+    // the sources' records of WORKS asked about the records of the strings still undecided, a few a string, three seconds between
+    // calls: hours for a project, once, the answers kept (the owner, 2026-12-01: his 2024 run was rate-limited so, "at the expense
+    // of a run taking hours or even days. This is not necessarily a bad thing if it reduces human work later"). It decides nothing:
+    // what a work names is shown on the string's card. Safe to stop and to run again: a record asked is not asked twice.
+    case "lookup-works":
+    {
+        await store.InitialiseAsync();
+        var only = Option("--context") ?? "persauthorfull";
+        var limit = int.TryParse(Option("--limit"), out var lw) ? lw : int.MaxValue;
+        var reconciler = new Reconciler(store, scheme, [], (await ManifestAsync(store, dataset)).ToOptions());
+        var lookup = new WorkLookup(store);
+        int strings = 0, asked = 0, named = 0, mayBe = 0;
+        var started = DateTime.Now;
+        foreach (var method in new[] { DecisionMethod.Queued, DecisionMethod.Minted })
+        {
+            long after = 0;
+            while (strings < limit)
+            {
+                var page = await store.DecidedStringsAsync(dataset, method, only, after, 200);
+                if (page.Count == 0) break;
+                foreach (var item in page)
+                {
+                    after = item.String.Id;
+                    if (strings >= limit) break;
+                    var now = await lookup.AskAsync(item.String);
+                    if (now == 0) continue; // asked on an earlier run
+                    strings++; asked += now;
+                    var (says, _, _) = await lookup.ForAsync(item.String, reconciler.Read(item.String).Text);
+                    if (says.Count > 0) named++;
+                    if (says.Any(x => x.MayBe)) mayBe++;
+                    if (strings % 25 == 0) Console.Error.WriteLine($"  {strings:N0} strings, {asked:N0} records asked; a work names someone for {named:N0}, one who may be the string's for {mayBe:N0}; {(DateTime.Now - started).TotalMinutes:N0} min");
+                }
+            }
+        }
+        Console.WriteLine($"dataset {dataset}, {only}: {strings:N0} undecided strings, {asked:N0} of their records asked of the Library of Congress's works; a work names someone for {named:N0} strings, and someone who may be the string's person for {mayBe:N0}. Shown on their cards; nothing decided.");
+        return 0;
+    }
+
     case "manifest":
     {
         if (args.Contains("--use-default"))

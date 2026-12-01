@@ -186,6 +186,8 @@ public interface IAlignmentStore
     // ---- decisions for one record (design doc 12 section 14.3)
     /// <summary>The records a string occurs in, with the field it is in; only those whose field <paramref name="byField"/> says <paramref name="value"/> (its values joined with " · ", as the desk groups them) when given.</summary>
     Task<IReadOnlyList<(string System, string RecordId, string Field)>> RecordsOfStringAsync(long stringId, string? byField = null, string? value = null, CancellationToken ct = default);
+    /// <summary>The records a string occurs in, each with the field it is in there and what the record's own <paramref name="field"/> says (none where it has none).</summary>
+    Task<IReadOnlyList<(string System, string RecordId, string Field, IReadOnlyList<string> Values)>> RecordsOfStringWithAsync(long stringId, string field, CancellationToken ct = default);
     /// <summary>Records what a string means in one record, superseding the record's earlier decision for it.</summary>
     Task PutRecordDecisionAsync(string dataset, string system, string recordId, string field, string normalised, string? entityId, string method, string? evidenceJson, string? reviewer, CancellationToken ct = default);
     /// <summary>The valid decisions for single records among the records a string occurs in.</summary>

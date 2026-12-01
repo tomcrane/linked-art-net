@@ -78,6 +78,13 @@ public sealed record ProjectManifest
         return true;
     }
 
+    /// <summary>
+    /// The project's houses of several branches: a name the catalogue writes one way for bodies it keeps apart, told apart by where
+    /// the record says the item was issued (the owner, 2026-12-01, of the auction houses: "it would be several entities, several
+    /// branches, as the distinctions are probably more important here"). A project's own knowledge: empty, no string is so decided.
+    /// </summary>
+    public List<HouseRule> Houses { get; init; } = [];
+
     /// <summary>The local indexes to consult, in order.</summary>
     public List<string> Sources { get; init; } = ["ulan", "aat", "tgn", "loc", "lcsh"];
     /// <summary>
@@ -154,6 +161,29 @@ public sealed record ProjectManifest
             new("class", Is: "UNAVAILABLE", Why: "unavailable"),
             new("class", Is: "IN QUARANTINE", Why: "in quarantine"),
             new("id", Is: "Q$", Why: "a record made by the catalogue's verification program"),
+        ],
+        // Christie's, the worked example (2026-12-01). The plain name is in some 2,400 records: London 1,650, South Kensington 280, New
+        // York 175, none 160, King Street 47, Edinburgh 12, Paris 11, Glasgow 10. The owner: a record with no place is London's, and
+        // King Street is London. Each address below is the Library of Congress's heading for that branch, read from the index
+        // (id.loc.gov, 2026-12-01); a place not listed is left to the desk. Sotheby's and Phillips are to follow the same way.
+        Houses =
+        [
+            new("Christie's", ["christie's", "christies", "christie's (firm)"], ["corpauthor", "publisher"],
+            [
+                new("South Kensington", "http://id.loc.gov/authorities/names/n89608778"),   // Christie's South Kensington, Ltd.
+                new("King Street", "http://id.loc.gov/authorities/names/n50076801"),         // Christie, Manson & Woods
+                new("New York", "http://id.loc.gov/authorities/names/n78030892"),            // Christie, Manson & Woods International Inc.
+                new("Edinburgh", "http://id.loc.gov/authorities/names/nr2001020847"),        // Christie's Scotland
+                new("Glasgow", "http://id.loc.gov/authorities/names/nr2001020847"),
+                new("Amsterdam", "http://id.loc.gov/authorities/names/n86059677"),           // Christie's Amsterdam B.V.
+                new("Paris", "http://id.loc.gov/authorities/names/no2002004013"),            // Christie's Paris
+                new("Monaco", "http://id.loc.gov/authorities/names/n95123004"),              // Christie's Monaco S.A.M.
+                new("Monte Carlo", "http://id.loc.gov/authorities/names/n95123004"),
+                new("Hong Kong", "http://id.loc.gov/authorities/names/no97018215"),          // Christie's Hong Kong
+                new("London", "http://id.loc.gov/authorities/names/n50076801"),
+            ], NoPlace: "http://id.loc.gov/authorities/names/n50076801",
+            // a sale held at a country house (Wrotham Park, Woburn) is the London firm's: the owner, 2026-12-01; so is any place not listed
+            Otherwise: "http://id.loc.gov/authorities/names/n50076801"),
         ],
         RolesNotMade = ["former owner", "donor"],       // 153 and 48 strings, none in the working project
         PublisherStatements = ["Printed for", "Printed by"], // 792 strings, 21 in the working project
@@ -238,3 +268,27 @@ public sealed record PartsRuleJson(PartsShape Shape, string Separator, string? C
 /// value starting with <paramref name="AndStartsWith"/>. <paramref name="Why"/> is said in the collect's report.
 /// </summary>
 public sealed record LeaveOutRule(string Field, string? Is = null, string? StartsWith = null, string? AndField = null, string? AndStartsWith = null, string? Why = null);
+
+/// <summary>
+/// One house of several branches: the strings that name it (as the store keys them: lower case), in which fields, and which entity a
+/// record's place makes it. The places are tried in order and the first that the record's place contains decides, so a district
+/// stands before its city ("South Kensington" before "London"). <paramref name="NoPlace"/> is for a record that gives no place;
+/// a record whose place is none of those listed is left to the desk.
+/// </summary>
+/// <param name="Otherwise">What a record of a place not listed is; null leaves such a record to the desk. For a house whose head office conducted the sales held elsewhere (a sale at a country house).</param>
+public sealed record HouseRule(string Name, List<string> Strings, List<string> Fields, List<HousePlace> Places, string? NoPlace = null, string? Otherwise = null)
+{
+    /// <summary>The record or entity a record of these places is decided as; null where the rule does not say.</summary>
+    public string? For(IReadOnlyList<string> places)
+    {
+        // "[S.l.]" (sine loco) is the cataloguer saying the record gives no place
+        var given = places.Select(p => p.Trim().Trim('[', ']', '?', ' ')).Where(p => p.Length > 0 && !System.Text.RegularExpressions.Regex.IsMatch(p, @"^s\.?\s?l\.?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase)).ToList();
+        if (given.Count == 0) return NoPlace;
+        foreach (var rule in Places)
+            if (given.Any(p => p.Contains(rule.Place, StringComparison.OrdinalIgnoreCase))) return rule.Is;
+        return Otherwise;
+    }
+}
+
+/// <summary>A place a record may give ("New York"; a part of what it says is enough) and the address of the record, or of the project's entity, the house is there.</summary>
+public sealed record HousePlace(string Place, string Is);

@@ -1850,6 +1850,18 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return found;
     }
 
+    // the accented letters a catalogue of Western names carries, each with the plain letter it is searched by (one for one, as
+    // translate() wants); the assistant's list
+    private const string FoldFrom = "\u00e1\u00e0\u00e2\u00e4\u00e3\u00e5\u0101\u0103\u0105\u00e7\u0107\u010d\u010f\u0111\u00e9\u00e8\u00ea\u00eb\u0113\u0117\u0119\u011b\u00ed\u00ec\u00ee\u00ef\u012b\u00f1\u0144\u0148\u00f3\u00f2\u00f4\u00f6\u00f5\u00f8\u014d\u0151\u0159\u0155\u015b\u0161\u015f\u0165\u0163\u00fa\u00f9\u00fb\u00fc\u016b\u016f\u0171\u00fd\u00ff\u017e\u017a\u017c\u0142";
+    private const string FoldTo   = "aaaaaaaaacccddeeeeeeeeiiiiinnnoooooooorrsssttuuuuuuuyyzzzl";
+    private static string Folded(string text)
+    {
+        var s = text.Trim().ToLowerInvariant().Replace(';', ',');
+        var sb = new System.Text.StringBuilder(s.Length);
+        foreach (var c in s) { var i = FoldFrom.IndexOf(c); sb.Append(i >= 0 ? FoldTo[i] : c); }
+        return sb.ToString();
+    }
+
     private static string Like(string text) => "%" + text.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
 
     public async Task<IReadOnlyList<StringHit>> SearchStringsAsync(string dataset, string text, int limit = 30, CancellationToken ct = default)
@@ -1859,11 +1871,21 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
             select s.id, s.dataset, s.context, s.raw, s.normalised, s.parsed::text, s.first_seen, s.last_seen, s.occurrences, d.method, d.entity_id,
                    (select count(*) from occurrences o where o.string_id = s.id)
             from source_strings s left join decisions d on d.source_string_id = s.id and d.valid
-            -- an archive writes "Surname; Forename (dates)" where a library writes "Surname, Forename": one search finds both
-            where s.dataset = @dataset and (s.raw ilike @pattern or (position(';' in s.raw) > 0 and replace(s.raw, ';', ',') ilike @pattern))
-            order by (lower(s.raw) = lower(@text)) desc, length(s.raw), s.raw, s.context limit @limit
+            -- an archive writes "Surname; Forename (dates)" where a library writes "Surname, Forename": one search finds both. And a
+            -- string is found without its accents, and by its name said the other way round ("Cordoba" for "Córdoba", "Stephen Reiss"
+            -- for "Reiss, Stephen (introduction by)": a user's run of 2026-12-01, where the entities beside them on the page were found
+            -- and the strings were not). A match at the start of a word stands before one inside a word ("Erni" before "Modernism").
+            where s.dataset = @dataset and translate(lower(replace(s.raw, ';', ',')), @from, @to) like any(@patterns)
+            order by (lower(s.raw) = lower(@text)) desc, (translate(lower(replace(s.raw, ';', ',')), @from, @to) ~ @word) desc, length(s.raw), s.raw, s.context limit @limit
             """);
-        Add(cmd, "dataset", dataset); Add(cmd, "pattern", Like(text)); Add(cmd, "text", text); Add(cmd, "limit", limit);
+        var typed = Folded(text);
+        // the name as typed, and turned round where it is two or three plain words ("stephen reiss" as "reiss, stephen")
+        var patterns = new List<string> { Like(typed) };
+        var words = typed.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (!typed.Contains(',') && words.Length is 2 or 3 && words.All(w => w.All(char.IsLetter))) patterns.Add(Like($"{words[^1]}, {string.Join(' ', words[..^1])}"));
+        Add(cmd, "dataset", dataset); Add(cmd, "patterns", patterns.ToArray()); Add(cmd, "text", text); Add(cmd, "limit", limit);
+        Add(cmd, "from", FoldFrom); Add(cmd, "to", FoldTo);
+        Add(cmd, "word", @"\m" + System.Text.RegularExpressions.Regex.Replace(typed, @"[.*+?^${}()|\[\]\\]", m => "\\" + m.Value));
         var list = new List<StringHit>();
         await using var r = await cmd.ExecuteReaderAsync(ct);
         while (await r.ReadAsync(ct)) list.Add(new StringHit(ReadString(r), Str(r, 9), Str(r, 10), Convert.ToInt32(r.GetInt64(11))));
@@ -1916,6 +1938,18 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         text is null ? null : string.Join(", ", text.Split(',').Select(x => x.Trim()).Where(x => x is not ("Europe" or "World" or "North and Central America" or "Asia" or "Africa" or "South America" or "Oceania" or "")));
 
     // ---- decisions for one record -------------------------------------------------------------------------------------
+
+    public async Task<IReadOnlyList<(string System, string RecordId, string Field, IReadOnlyList<string> Values)>> RecordsOfStringWithAsync(long stringId, string field, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            "select o.system, o.record_id, o.field, coalesce((select array_agg(v) from jsonb_array_elements_text(case when jsonb_typeof(r.fields->@f) = 'array' then r.fields->@f else '[]'::jsonb end) v), '{}'::text[]) " +
+            "from occurrences o join records r using (dataset, system, record_id) where o.string_id = @id order by o.record_id");
+        Add(cmd, "id", stringId); Add(cmd, "f", field);
+        var list = new List<(string, string, string, IReadOnlyList<string>)>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) list.Add((r.GetString(0), r.GetString(1), r.GetString(2), r.GetFieldValue<string[]>(3)));
+        return list;
+    }
 
     public async Task<IReadOnlyList<(string System, string RecordId, string Field)>> RecordsOfStringAsync(long stringId, string? byField = null, string? value = null, CancellationToken ct = default)
     {

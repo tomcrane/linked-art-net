@@ -43,6 +43,8 @@ public static class DecisionMethod
     public const string NotAName = "not-a-name";
     /// <summary>The string means different things in different records, and every record it is in has a decision of its own (record_decisions): no entity for the string itself.</summary>
     public const string ByRecord = "by-record";
+    /// <summary>A record's own decision made by a project's house rule: the string names a house of several branches, and the record's place says which (<see cref="Reconciliation.HouseRule"/>).</summary>
+    public const string House = "house";
     /// <summary>A compound heading ("Painting--Canada") decided as a concept coordinated from its parts, which are strings of their own (source_string_parts); the entity is the heading's own Type (doc 10, section 7.5).</summary>
     public const string Composite = "composite";
     /// <summary>An equivalent a legacy alignment gained through its Wikidata item: the item's sameAs names the local record (the pass ThroughWikidata, 2026-11-06), reversible by undo-run.</summary>

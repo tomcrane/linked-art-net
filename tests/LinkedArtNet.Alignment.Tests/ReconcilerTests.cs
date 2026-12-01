@@ -2009,4 +2009,65 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         Assert.Equal(EntityStatus.Confirmed, (await pg.Store.GetEntityAsync(entity.Id))!.Status);
         Assert.Equal(Outcome.MatchedStore, (await reconciler.EvaluateAsync(ds, twin)).Outcome);
     }
+
+    [PostgresFact]
+    public async Task A_house_of_several_branches_is_decided_record_by_record_by_the_records_place()
+    {
+        var ds = "hr-" + Guid.NewGuid().ToString("N")[..6];
+        var tag = new string(ds[3..].Select(ch => char.IsDigit(ch) ? (char)('g' + (ch - '0')) : ch).ToArray());
+        var now = DateTimeOffset.UtcNow;
+        var scheme = new IdentifierScheme("https://data.example.org/" + ds + "/");
+        var reconciler = new Reconciler(pg.Store, scheme, [new LocalIndexSource(pg.Store, "loc")], ProjectManifest.PmcDefault.ToOptions());
+        string Loc(string id) => "http://id.loc.gov/authorities/names/nhr" + id + tag;
+        Task Put(string id, string label) => pg.Store.PutAuthorityAsync(new AuthorityRecord(Loc(id), "loc", label, [label], "Group", null, [], null, now, "test"));
+        await Put("london", $"Bidwell{tag}, Manson & Woods"); await Put("ny", $"Bidwell{tag}, Manson & Woods International Inc."); await Put("sk", $"Bidwell{tag}'s South Kensington, Ltd.");
+        var house = new HouseRule("Bidwell's", [$"bidwell{tag}'s"], ["publisher"],
+            [new("South Kensington", Loc("sk")), new("King Street", Loc("london")), new("New York", Loc("ny")), new("London", Loc("london"))], NoPlace: Loc("london"));
+        // the rule's own reading of a record's place: a district before its city, a part of what is said, no place, a place not listed
+        Assert.Equal(Loc("sk"), house.For(["South Kensington, London"]));
+        Assert.Equal(Loc("london"), house.For(["[London]"]));
+        Assert.Equal(Loc("london"), house.For(["King Street"]));
+        Assert.Equal(Loc("london"), house.For([]));
+        Assert.Null(house.For(["Geneva"]));
+        Assert.Equal(Loc("london"), house.For(["[S.l.]"])); // sine loco: no place
+
+        var s = await pg.Store.CollectAsync(ds, "publisher", $"Bidwell{tag}'s");
+        SourceRecord Rec(string id, string? place) => new("library", id, "A sale", "1990", place is null ? "{}" : $"{{\"place\":[\"{place}\"]}}", id);
+        await pg.Store.PutRecordsAsync(ds, "c1", [Rec("r1", "London"), Rec("r2", "New York"), Rec("r3", "South Kensington, London"), Rec("r4", null), Rec("r5", "Geneva")]);
+        await pg.Store.PutExamplesAsync(new[] { "r1", "r2", "r3", "r4", "r5" }.Select(id => new StringExample(s.Id, id, "library", "A sale", "1990", "publisher", "{}")).ToList());
+        await reconciler.ReconcileOneAsync(ds, s);
+        var rules = new HouseRules(pg.Store, reconciler);
+
+        // read first: nothing written
+        var dry = Assert.Single(await rules.RunAsync(ds, [house], apply: false));
+        Assert.Equal(4, dry.ByTarget.Values.Sum()); Assert.Equal(2, dry.ByTarget[Loc("london")]);
+        Assert.Equal(1, dry.PlacesLeft["Geneva"]);
+        Assert.Empty(await pg.Store.RecordDecisionsForStringAsync(s.Id));
+
+        // a person has decided one record for itself; the rule leaves it
+        var desk = new ReviewService(pg.Store, scheme, reconciler);
+        await desk.DecideRecordsAsync(ds, s.Id, ["rec|library|r2"], Loc("london"), "tester");
+        var done = Assert.Single(await rules.RunAsync(ds, [house], apply: true));
+        Assert.Equal(1, done.ByAPerson); Assert.Equal(3, done.Decided);
+        var decisions = await pg.Store.RecordDecisionsForStringAsync(s.Id);
+        Assert.Equal(4, decisions.Count);
+        var london = Assert.Single(await pg.Store.FindEntitiesByEquivalentAsync(Loc("london")));
+        var kensington = Assert.Single(await pg.Store.FindEntitiesByEquivalentAsync(Loc("sk")));
+        Assert.Equal(london.Id, decisions.Single(d => d.RecordId == "r1").EntityId);
+        Assert.Equal(london.Id, decisions.Single(d => d.RecordId == "r4").EntityId);   // no place: the rule's default
+        Assert.Equal(kensington.Id, decisions.Single(d => d.RecordId == "r3").EntityId);
+        Assert.Equal(london.Id, decisions.Single(d => d.RecordId == "r2").EntityId);   // the person's, not the rule's New York
+        // a record of a place the rule does not list is left, so the string is not yet decided by record
+        Assert.NotEqual(DecisionMethod.ByRecord, (await pg.Store.DecisionForAsync(s.Id))!.Method);
+        // run again: the same, and nothing doubled
+        await rules.RunAsync(ds, [house], apply: true);
+        Assert.Equal(4, (await pg.Store.RecordDecisionsForStringAsync(s.Id)).Count);
+        // with a place for "anywhere else" the record of Geneva is decided too, and the string, every record decided, is "by record"
+        await rules.RunAsync(ds, [house with { Otherwise = Loc("london") }], apply: true);
+        Assert.Equal(5, (await pg.Store.RecordDecisionsForStringAsync(s.Id)).Count);
+        Assert.Equal(DecisionMethod.ByRecord, (await pg.Store.DecisionForAsync(s.Id))!.Method);
+        // taken back: the rule's four go, the person's one stays
+        Assert.Equal(4, await rules.TakeBackAsync(ds, [house]));
+        Assert.Equal("r2", Assert.Single(await pg.Store.RecordDecisionsForStringAsync(s.Id)).RecordId);
+    }
 }

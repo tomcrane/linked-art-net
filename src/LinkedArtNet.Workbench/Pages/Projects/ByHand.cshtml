@@ -64,7 +64,7 @@ else
             var (mark, text) = Says(r);
             <tr>
                 <td class="small">@r.Decision.DecidedAt.ToString("yyyy-MM-dd")<br /><span class="muted">@r.Decision.Reviewer</span></td>
-                <td><a href="/p/@Model.Dataset/review?id=@r.String.Id" target="_blank" rel="noopener" title="Opens this string's card, where its decision can be read again and changed"><strong>@r.String.Raw</strong></a><br /><span class="small muted">@Model.Project.Manifest.FieldName(r.String.Context) · in @r.String.Occurrences.ToString("N0") record@(r.String.Occurrences == 1 ? "" : "s")</span></td>
+                <td><a href="/p/@Model.Dataset/review?id=@r.String.Id" target="_blank" rel="noopener" title="Opens this string's card, where its decision can be read again and changed"><strong>@r.String.Raw</strong></a><br /><span class="small muted">@Model.Project.Manifest.FieldName(r.String.Context) · in @r.Records.ToString("N0") record@(r.Records == 1 ? "" : "s")</span></td>
                 <td class="small">
                     @if (r.Entity is { } e)
                     {

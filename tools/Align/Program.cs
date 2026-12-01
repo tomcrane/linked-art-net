@@ -685,6 +685,35 @@ switch (args[0])
         return 0;
     }
 
+    // the project's house rules read against its records, and with --apply each record decided by its place (the owner,
+    // 2026-12-01: the auction houses are several entities and several branches)
+    case "house-rules":
+    {
+        await store.InitialiseAsync();
+        var manifest = await ManifestAsync(store, dataset);
+        if (manifest.Houses.Count == 0) { Console.WriteLine($"project {dataset} has no house rules in its manifest."); return 0; }
+        var apply = args.Contains("--apply");
+        var reconciler = new Reconciler(store, scheme, await SourcesAsync(store, dataset), manifest.ToOptions());
+        // --take-back: what the rules decided is undone, record by record; a person's own decisions for a record are not touched
+        if (args.Contains("--take-back"))
+        {
+            Console.WriteLine($"project {dataset}: {await new HouseRules(store, reconciler).TakeBackAsync(dataset, manifest.Houses):N0} records' decisions by a house rule taken back.");
+            return 0;
+        }
+        var outcomes = await new HouseRules(store, reconciler).RunAsync(dataset, manifest.Houses, apply);
+        foreach (var o in outcomes)
+        {
+            var standing = await store.DecisionForAsync(o.String.Id);
+            Console.WriteLine($"{o.House}: \"{o.String.Raw}\" in {o.String.Context} (stands by {standing?.Method ?? "nothing"}): {o.ByTarget.Values.Sum():N0} records the rule decides, {o.PlacesLeft.Values.Sum():N0} it leaves, {o.ByAPerson:N0} a person has decided" + (apply ? $"; {o.Decided:N0} decided now" : ""));
+            foreach (var (target, n) in o.ByTarget.OrderByDescending(kv => kv.Value))
+                Console.WriteLine($"    {n,6:N0}  {(await store.GetAuthorityAsync(target))?.Label ?? target}");
+            foreach (var (place, n) in o.PlacesLeft.OrderByDescending(kv => kv.Value).Take(12))
+                Console.WriteLine($"    {n,6:N0}  LEFT, the place \"{place}\" is not in the rule");
+        }
+        if (!apply) Console.WriteLine("nothing changed (--apply decides the records).");
+        return 0;
+    }
+
     case "manifest":
     {
         if (args.Contains("--use-default"))

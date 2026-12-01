@@ -29,7 +29,8 @@ public sealed class ByHandModel(ProjectServices services, ProjectAccess access) 
 
     /// <param name="Verdict">The rules' answer set beside the entity's identifiers; null where the decision has no entity to compare.</param>
     /// <param name="RulesLabel">What the rules alone would choose, or put first on the card.</param>
-    public sealed record Row(SourceString String, Decision Decision, Entity? Entity, Verdict? Verdict, Outcome? Outcome, string? RulesLabel, string? RulesUri, string? Error);
+    /// <param name="Records">The records the string is in (counted; the string's own "occurrences" is how often it was collected).</param>
+    public sealed record Row(SourceString String, Decision Decision, Entity? Entity, Verdict? Verdict, Outcome? Outcome, string? RulesLabel, string? RulesUri, string? Error, int Records = 0);
 
     public async Task OnGetAsync()
     {
@@ -46,7 +47,8 @@ public sealed class ByHandModel(ProjectServices services, ProjectAccess access) 
             {
                 var e = await Project.Reconciler.EvaluateAsync(Dataset, item.String, includeStore: false, ct);
                 var best = (e.Accepted ?? e.Groups.FirstOrDefault(g => !g.Vetoed))?.Best.Candidate;
-                rows.Add(new Row(item.String, item.Decision, entity, entity is null ? null : ShadowRun.Judge(entity, e), e.Outcome, best?.Label, best?.Uri, null));
+                var inRecords = (await Services.Store.RecordsOfStringAsync(item.String.Id, null, null, ct)).Select(o => (o.System, o.RecordId)).Distinct().Count();
+                rows.Add(new Row(item.String, item.Decision, entity, entity is null ? null : ShadowRun.Judge(entity, e), e.Outcome, best?.Label, best?.Uri, null, inRecords));
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

@@ -309,4 +309,26 @@ public class ExamplesTests(PostgresFixture pg)
         Assert.False(LinkedArtNet.Alignment.Authorities.LocWorks.MayBe("Shepard, Minette", "Shepard, Ernest H. (Ernest Howard), 1879-1976"));
         Assert.False(LinkedArtNet.Alignment.Authorities.LocWorks.MayBe("Hill, J W", "Hayward Gallery"));
     }
+
+    [PostgresFact]
+    public async Task The_projects_search_finds_a_string_without_its_accents_and_by_its_name_turned_round()
+    {
+        var ds = "ss-" + Guid.NewGuid().ToString("N")[..6];
+        var cordoba = "C" + (char)0xF3 + "rdoba";
+        var lodz = "" + (char)0x141 + (char)0xF3 + "d" + (char)0x17A; // the last letter of the table, and one in its middle
+        await pg.Store.CollectAsync(ds, "place", cordoba);
+        await pg.Store.CollectAsync(ds, "place", lodz);
+        await pg.Store.CollectAsync(ds, "persauthorfull", "Reiss, Stephen (introduction by)");
+        await pg.Store.CollectAsync(ds, "persauthorfull", "Erni, Hans (essay by)");
+        await pg.Store.CollectAsync(ds, "keywords", "Modernism (Art)");
+        Assert.Contains(await pg.Store.SearchStringsAsync(ds, "Cordoba"), h => h.String.Raw == cordoba);
+        Assert.Contains(await pg.Store.SearchStringsAsync(ds, cordoba), h => h.String.Raw == cordoba);
+        Assert.Contains(await pg.Store.SearchStringsAsync(ds, "Lodz"), h => h.String.Raw == lodz);
+        Assert.Contains(await pg.Store.SearchStringsAsync(ds, "Stephen Reiss"), h => h.String.Raw.StartsWith("Reiss, Stephen"));
+        // a match at the start of a word before one inside a word
+        var erni = await pg.Store.SearchStringsAsync(ds, "Erni");
+        Assert.Equal("Erni, Hans (essay by)", erni[0].String.Raw);
+        Assert.Contains(erni, h => h.String.Raw == "Modernism (Art)");
+        Assert.Empty(await pg.Store.SearchStringsAsync(ds, "100%"));
+    }
 }

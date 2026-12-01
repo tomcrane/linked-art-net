@@ -98,9 +98,11 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         await Services.Store.UpsertProjectAsync(Project.Project with { ManifestJson = manifest.ToJson(), UpdatedAt = DateTimeOffset.UtcNow });
         Services.Invalidate(Dataset);
         var apart = One.Names.Count - things.Sum(t => t.Names.Count);
-        return Flash(left ? $"The family of \u201c{One.Key}\u201d is left: looked at, nothing said of it."
-            : $"Kept: {things.Count} thing{(things.Count == 1 ? "" : "s")} of several names ({string.Join("; ", things.Select(t => $"{t.Name}, {t.Names.Count} names"))}); {apart} name{(apart == 1 ? "" : "s")} standing apart.",
-            new { dataset = Dataset, seed = One.Key });
+        // the page lands on what was kept, at its top: the browser otherwise comes back to where the button was, at the foot of a
+        // long table, and "seems like nothing happened when in fact it did" (the owner, 2026-12-01)
+        TempData["Flash"] = (left ? $"The family of \u201c{One.Key}\u201d is left: looked at, nothing said of it."
+            : $"Kept: {things.Count} thing{(things.Count == 1 ? "" : "s")} of several names ({string.Join("; ", things.Select(t => $"{t.Name}, {t.Names.Count} names"))}); {apart} name{(apart == 1 ? "" : "s")} standing apart.");
+        return RedirectToPage(pageName: null, pageHandler: null, routeValues: new { dataset = Dataset, seed = One.Key }, fragment: "kept");
     }
 
     public async Task OnGetAsync()

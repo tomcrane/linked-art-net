@@ -4,7 +4,7 @@
     ViewData["Title"] = "Families of names";
     string Open(string seed) => $"/p/{Model.Dataset}/families?seed={Uri.EscapeDataString(seed)}";
 }
-<h1>Families of names</h1>
+<h1 id="kept">Families of names</h1>
 @if (Model.Message is not null) { <p class="notice" data-flash>@Model.Message</p> }
 <p class="muted">Names in @string.Join(" and ", Model.Fields) that hold the same word or phrase, found from the strings alone: no authority was asked and no decision read. A word in very many names is passed over, and so is a word mostly met in the names of people and places; a string that lists several bodies, or joins two with a phrase such as “in association with”, is taken as each of them. What is left gathers a house under all the ways it was written, and beside it some gatherings of nothing, which a person passes over. Open a family to say which of its names are one thing written several ways and which stand apart. What is said is kept with the project's rules; it does not yet change what the reconcile does.</p>
 @if (Model.One is { } f)

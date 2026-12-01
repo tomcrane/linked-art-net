@@ -735,7 +735,7 @@ switch (args[0])
     case "redecide":
     {
         var method = Option("--method");
-        string[] rules = [DecisionMethod.ExactName, DecisionMethod.Minted, DecisionMethod.Vote, DecisionMethod.Single, DecisionMethod.ExactSingle, DecisionMethod.Cited];
+        string[] rules = [DecisionMethod.ExactName, DecisionMethod.Minted, DecisionMethod.Vote, DecisionMethod.Single, DecisionMethod.ExactSingle, DecisionMethod.Cited, DecisionMethod.Queued];
         if (method is null || !rules.Contains(method)) { Console.Error.WriteLine($"Give --method, one of: {string.Join(", ", rules)}."); return 2; }
         await store.InitialiseAsync();
         var apply = args.Contains("--apply");
@@ -758,6 +758,20 @@ switch (args[0])
             {
                 after = item.String.Id;
                 read++;
+                // a queued string is looked at as a run's second pass looks at it: settled where the rules now decide it, its card left
+                // exactly as it is where they do not
+                if (method == DecisionMethod.Queued)
+                {
+                    var q = apply ? await reconciler.ReconsiderQueuedAsync(dataset, item.String) : await reconciler.EvaluateAsync(dataset, item.String);
+                    if (q.Outcome is not (Outcome.MatchedStore or Outcome.Accepted)) continue;
+                    changed++;
+                    var chosen = (q.StoreChoice ?? q.Accepted?.Best)?.Candidate;
+                    var how = apply ? q.Outcome.ToString() : "";
+                    if (apply) became[how] = became.GetValueOrDefault(how) + 1;
+                    await csv.WriteLineAsync(string.Join(",", Q(item.String.Context), Q(item.String.Raw), Q("(at the desk)"), Q(q.Outcome.ToString()), Q(q.Outcome == Outcome.Accepted ? q.AcceptedMethod : ""), Q(chosen?.Label), Q(how)));
+                    if (changed % 100 == 0) Console.Error.WriteLine($"  {read:N0} read, {changed:N0} come out otherwise");
+                    continue;
+                }
                 var e = await reconciler.EvaluateAsync(dataset, item.String);
                 var old = await store.ResolveEntityAsync(item.Decision.EntityId!);
                 // a minted string's own entity answers for it by its name: what the sources now say is asked without the project's

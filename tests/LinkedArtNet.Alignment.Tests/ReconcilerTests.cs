@@ -1944,4 +1944,33 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         Assert.True(e.Outcome == Outcome.Accepted, $"{e.Outcome}: text '{e.Reading.Text}' qualifier '{e.Reading.Qualifier}' override '{e.Reading.LabelOverride}' | " + string.Join(" || ", e.Groups.SelectMany(g => g.Members).Select(m => $"{m.Score:0.00} {m.Reason}")));
         Assert.Contains(e.Groups.SelectMany(g => g.Members), m => m.Reason.Contains("the whole heading"));
     }
+
+    [PostgresFact]
+    public async Task A_queued_string_is_settled_when_looked_at_again_and_the_rules_now_decide_it()
+    {
+        var ds = "rq-" + Guid.NewGuid().ToString("N")[..6];
+        var tag = new string(ds[3..].Select(ch => char.IsDigit(ch) ? (char)('g' + (ch - '0')) : ch).ToArray());
+        var now = DateTimeOffset.UtcNow;
+        var scheme = new IdentifierScheme("https://data.example.org/" + ds + "/");
+        var reconciler = new Reconciler(pg.Store, scheme, [new LocalIndexSource(pg.Store, "loc")], ProjectManifest.PmcDefault.ToOptions());
+        string Loc(string id) => "http://id.loc.gov/authorities/names/" + id + tag;
+        // two undated bodies of one name: the desk's
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(Loc("q1"), "loc", $"Rocket{tag} Press", [$"Rocket{tag} Press"], "Group", null, [], null, now, "test"));
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(Loc("q2"), "loc", $"Rocket{tag} Press (Firm)", [$"Rocket{tag} Press (Firm)", $"Rocket{tag} Press"], "Group", null, [], null, now, "test"));
+        var s = await pg.Store.CollectAsync(ds, "publisher", $"Rocket{tag} Press");
+        Assert.Equal(Outcome.Queued, await reconciler.ReconcileOneAsync(ds, s));
+        var card = await pg.Store.DecisionForAsync(s.Id);
+        // looked at again with nothing changed: left exactly as it is
+        Assert.Equal(Outcome.Queued, (await reconciler.ReconsiderQueuedAsync(ds, s)).Outcome);
+        Assert.Equal(card!.Id, (await pg.Store.DecisionForAsync(s.Id))!.Id);
+        // a person decides a twin string onto one of the two: the project now has an entity of the name
+        var twin = await pg.Store.CollectAsync(ds, "corpauthor", $"Rocket{tag} Press");
+        await reconciler.ReconcileOneAsync(ds, twin);
+        var entity = await new ReviewService(pg.Store, scheme, reconciler).AcceptAsync(ds, twin.Id, Loc("q1"), "tester");
+        var again = await reconciler.ReconsiderQueuedAsync(ds, s);
+        Assert.True(again.Outcome == Outcome.MatchedStore, $"{again.Outcome}: " + string.Join(" || ", again.Groups.SelectMany(g => g.Members).Select(m => $"{m.Score:0.00} {m.Reason}")));
+        var settled = await pg.Store.DecisionForAsync(s.Id);
+        Assert.NotEqual(DecisionMethod.Queued, settled!.Method);
+        Assert.Equal(entity.Id, (await pg.Store.ResolveEntityAsync(settled.EntityId!))!.Id);
+    }
 }

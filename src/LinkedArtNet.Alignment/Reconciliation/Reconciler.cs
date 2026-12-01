@@ -203,6 +203,21 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         (await ReconcileOneDetailedAsync(dataset, s, runId, ct)).Outcome;
 
     /// <summary>
+    /// A queued string looked at again as a run's second pass looks at it: decided where the rules now accept a record or match an
+    /// entity of the project, its placeholder removed if nothing else stands on it; left exactly as it is otherwise (its card and its
+    /// reasons untouched). For a rule changed after the string was queued, without a whole run.
+    /// </summary>
+    public async Task<Evaluation> ReconsiderQueuedAsync(string dataset, SourceString s, string? runId = null, CancellationToken ct = default)
+    {
+        var e = await EvaluateAsync(dataset, s, includeStore: true, ct);
+        if (e.Outcome is not (Outcome.MatchedStore or Outcome.Accepted)) return e;
+        if (await store.DecisionForAsync(s.Id, ct) is not { Method: DecisionMethod.Queued } old) return e;
+        await CommitAsync(dataset, s, e, runId, ct);
+        if (old.EntityId is { } placeholder) await store.RemoveProvisionalIfUnreferencedAsync(placeholder, ct);
+        return e;
+    }
+
+    /// <summary>
     /// Decides one string from the authorities alone, the project's own entities not asked: for a string a person has taken off an
     /// entity, which the entity's name would otherwise claim again at once (2026-11-25: "Wood, Christopher, 1901-1930" reopened from the
     /// wrong Christopher Wood and back on it a minute later by exact name). An accepted record still lands on the entity that holds it.

@@ -53,6 +53,39 @@ public static class NameMatcher
         return null;
     }
 
+    /// <summary>
+    /// A person's name with a middle initial put in, each letter in turn, and with one taken out: "Reid, Norman" as "reid, norman a"
+    /// to "reid, norman z", and "Reid, Norman H." as "reid, norman". The indexes hold whole names, so "Reid, Norman" never met LoC's
+    /// "Reid, Norman H." (the owner's desk, 2026-12-01; some 200 strings of the first build with no import had the same gap). Keys as
+    /// the indexes hold them: a heading's last full stop is not kept. For a search a person makes; what it finds is another name, and
+    /// may be another person.
+    /// </summary>
+    public static IReadOnlyList<string> InitialVariants(string name)
+    {
+        var key = StringKey.Normalise(name);
+        if (key.Length == 0 || key.Any(char.IsDigit)) return [];
+        string family, given;
+        var comma = key.IndexOf(',');
+        if (comma > 0)
+        {
+            if (key.IndexOf(',', comma + 1) >= 0) return [];
+            family = key[..comma].Trim(); given = key[(comma + 1)..].Trim();
+        }
+        else
+        {
+            var last = key.LastIndexOf(' ');
+            if (last <= 0) return [];
+            family = key[(last + 1)..]; given = key[..last].Trim();
+        }
+        if (family.Length < 2 || given.Length < 2 || given.Contains('(')) return [];
+        var keys = new List<string>();
+        var parts = given.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        static bool Initial(string w) => w.TrimEnd('.').Length == 1 && char.IsLetter(w[0]);
+        if (parts.Length >= 2 && Initial(parts[^1]) && !Initial(parts[0])) keys.Add($"{family}, {string.Join(' ', parts[..^1])}"); // the initial taken out
+        if (!Initial(parts[^1])) for (var c = 'a'; c <= 'z'; c++) keys.Add($"{family}, {given} {c}");                              // one put in
+        return keys;
+    }
+
     /// <summary>The best score of the name against any of the labels.</summary>
     public static double Score(string name, IEnumerable<string> labels) => Best(name, labels).Score;
 

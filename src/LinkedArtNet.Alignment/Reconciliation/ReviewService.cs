@@ -605,6 +605,12 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
         {
             var telling = words[k..];
             var found = await store.FindAuthoritiesByLabelsAsync(SearchKeys(string.Join(' ', words[..k])), source, type, telling.Length == 0 ? limit : 300, ct);
+            // the whole text as a person's name is also looked for with a middle initial, and without one
+            if (telling.Length == 0 && (type is null || type == nameof(EntityClass.Person)) && NameMatcher.InitialVariants(string.Join(' ', words)) is { Count: > 0 } initials)
+            {
+                var withInitial = (await store.FindAuthoritiesByLabelsAsync(initials, source, nameof(EntityClass.Person), limit, ct)).Where(r => found.All(f => f.Uri != r.Uri)).ToList();
+                if (withInitial.Count > 0) found = [.. found, .. withInitial.Take(Math.Max(0, limit + 10 - found.Count))];
+            }
             if (telling.Length > 0) found = found.Where(r => telling.All(w => ((ChainOf(r) ?? "") + " " + (Authorities.RecordSummary.Says(r) ?? "") + " " + r.Label + " " + string.Join(' ', r.Labels)).Contains(w.Trim(',', '(', ')'), StringComparison.OrdinalIgnoreCase))).Take(limit).ToList();
             if (found.Count > 0) return found;
         }

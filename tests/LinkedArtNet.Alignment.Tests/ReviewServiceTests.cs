@@ -431,4 +431,32 @@ public class ReviewServiceTests(PostgresFixture pg)
         foreach (var u in new[] { ulanA, ulanB, loc })
             Assert.Single(await pg.Store.FindEntitiesByEquivalentAsync(u), e => e.Dataset == ds && e.MergedInto is null);
     }
+
+    [PostgresFact]
+    public async Task The_desks_search_finds_a_person_with_a_middle_initial_and_without_one()
+    {
+        var ds = "mi-" + Guid.NewGuid().ToString("N")[..6];
+        var tag = new string(ds[3..].Select(ch => char.IsDigit(ch) ? (char)('g' + (ch - '0')) : ch).ToArray());
+        var now = DateTimeOffset.UtcNow;
+        var scheme = new IdentifierScheme("https://data.example.org/" + ds + "/");
+        var desk = new ReviewService(pg.Store, scheme, new Reconciler(pg.Store, scheme, [], ProjectManifest.PmcDefault.ToOptions()));
+        string Loc(string id) => "http://id.loc.gov/authorities/names/nmi" + id + tag;
+        Task Put(string id, string label) => pg.Store.PutAuthorityAsync(new AuthorityRecord(Loc(id), "loc", label, [label], "Person", null, [], null, now, "test"));
+        await Put("1", $"Reid{tag}, Norman H.");
+        await Put("2", $"Reid{tag}, Norman, 1915-2007");
+        await Put("3", $"Cunliffe{tag}, Barry");
+        // the name as the catalogue writes it finds the heading with the initial too, after the plain one
+        var found = await desk.SearchIndexesAsync($"Reid{tag}, Norman", "loc");
+        Assert.Contains(found, r => r.Uri == Loc("1"));
+        var direct = await desk.SearchIndexesAsync($"Norman Reid{tag}", "loc");
+        Assert.Contains(direct, r => r.Uri == Loc("1"));
+        // and a name written with an initial finds the heading without it
+        Assert.Contains(await desk.SearchIndexesAsync($"Cunliffe{tag}, Barry W.", "loc"), r => r.Uri == Loc("3"));
+
+        Assert.Contains("reid, norman h", NameMatcher.InitialVariants("Reid, Norman"));
+        Assert.Contains("reid, norman h", NameMatcher.InitialVariants("Norman Reid"));
+        Assert.Equal(["cunliffe, barry"], NameMatcher.InitialVariants("Cunliffe, Barry W."));
+        Assert.Empty(NameMatcher.InitialVariants("Reid, Norman, 1915-2007"));
+        Assert.Empty(NameMatcher.InitialVariants("Tate"));
+    }
 }

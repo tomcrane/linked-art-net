@@ -1989,6 +1989,29 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   from the index); the entity for the house as a whole, if he takes that; the strings standing by an override or by
   hand keep their string-level decision (to say on the card that the records decide).
 
+- THE OLD HOUSE RULES FOUND, 2026-12-01 (the owner: "I had a similar 'house rules' in the old version although it
+  probably coalesced too much"; C:\git\digirati-co-uk\pmc-luxuthority-strings\groups.json, with its README: "common
+  raw authority strings that we don't want to try to reconcile, usually because they are obvious in a PMC context
+  but not in a global context - e.g., 'national Gallery'"). 128 strings to 32 authorities, each with its LoC, ULAN or
+  VIAF number. THEY ARE THE OVERRIDES of the working project, and through the replay 113 stand in `pmc-2026`, 59 of
+  them of the houses.
+  WHERE IT COALESCED, set against his ruling of today: CHRISTIE'S, six strings ("Christie's", "Christie, Manson &
+  Woods", "Christie & Manson", "Mr Christie") all to LoC no97020660, which is "Christie's International PLC", the
+  parent company; SOTHEBY'S eight spellings to one; PHILLIPS seven ("Mr Phillips", "Phillips, Son & Neale") to one;
+  FOSTER nine to "Foster and Son"; AGNEW twenty-four to one; ARTS COUNCIL seven, "Arts Council of Great Britain"
+  with "Arts Council England", two bodies in succession. Kept apart already: the Tates (Gallery, Britain, Modern,
+  Liverpool, St Ives). Plainly right as they are, a name obvious here and not in the world: National Gallery,
+  National Portrait Gallery, British Library, British Council, Royal Academy, BBC, Science Museum, UCL, the
+  corporations of London, Liverpool, Glasgow and Manchester, the National Trust, the Rijksmuseum, the YCBA.
+  SO THE HOUSE RULE HAS A SECOND JOB: where a string of a house stands by one of these overrides, the override is
+  what any later run would put back; the records' own decisions win record by record, but the override wants
+  retiring or pointing at the right body (the desk shows a project's overrides: Export overrides). TO PUT TO HIM,
+  house by house: which of the old thirty-two stand, and which are split.
+  THE CHRISTIE'S RULE, dry again with "anywhere else is London" (his "yes" to a sale at a country house): every one
+  of 2,393 records as corporate author and 2,405 as publisher decided, none left; a way to take a house rule's
+  decisions back added (`house-rules --take-back`; it does not restore a string's own earlier decision). NOT
+  APPLIED, NOT COMMITTED (alignment tests 231; the workbench's wait on the user run).
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

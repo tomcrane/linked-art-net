@@ -2383,6 +2383,16 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   link to the family: SEEN on "National Gallery of Ireland" (string 2706041). The answers kept before this have no
   records list and no tick. NOT DONE: the place of a finding matched to the card's own grouping of records.
 
+- THE SCROLL PLACE, FOUND AND HALF MENDED, 2026-12-01 (3392470; workbench tests 5). After "Keep" the family page still
+  came back at its foot. CAUSE, seen in the page itself: the layout writes `<main data-keep-place="">` on EVERY page
+  (the attribute is meant to be absent unless a page asks for it; an empty one still matches `[data-keep-place]`),
+  so every form on every page notes its scroll place and the next page of the same address restores it. MENDED for
+  now: an address that names a place (#kept) opens there whatever was noted. The owner: "that restore of scroll
+  position is needed for some submits and not others (and not this one)". NOT MENDED, to do with care and a look at
+  each page that posts to itself (the desk's "something else" search, the record ticks, the entity page): only a
+  form or page that ASKS keeps its place, as the script's own comment says. Also in this commit: no "just this one"
+  on the group a string already stands on (his question; it would quietly undo part of a decision).
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

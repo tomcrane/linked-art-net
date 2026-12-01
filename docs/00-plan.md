@@ -2430,6 +2430,17 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   LEARNT: a second opinion is worth having, a third seldom; disagreement that persists marks what needs a SOURCE,
   which is the case for giving the helper the lookups.
 
+- WHETHER THE MODELS AGREE, SAID LARGE, 2026-12-01 (eeb12f5, 3946a74, de5d95b, 5467579; workbench tests 5). The owner:
+  "the information that the rounds disagree or agree needs to be more prominent". ABOVE the helper's answer, a
+  VERDICT the page works out itself from the two answers: green, "The last 5 answers agree on which names go
+  together ... another check is unlikely to move a name" (Phillips); red, "The models disagree about 8 names" and
+  the names (National Gallery); a chip for each round ("2. opus · moved none", "2. fable · moved 8 names"); the
+  disagreed names tinted and tagged in the table. A name counts when IT went into or out of a thing (things paired
+  by most shared names): my first count made 15 of National Gallery's 8, every name of a thing one name had left.
+  "Apart" against "not of the family" is said in grey as no difference to what is kept. Both SEEN in the browser.
+  The checker now marks each of its points SORTING or FACT. He has spoken of 5 families (shown as "by claude": he
+  works signed in as `claude` in the Chrome I drive; who said it is not to be read from that name).
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

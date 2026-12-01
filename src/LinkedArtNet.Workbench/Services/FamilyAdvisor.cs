@@ -23,7 +23,7 @@ public sealed record AdvisedName(string Name, string Reason);
 /// "Ask AI" at the families (the owner, 2026-12-01: "a crucial decision point"; "asking an agent to chase down all the Christie
 /// variants (and spot false positives) would be a great help"; "this particular step needs a model with a good general knowledge").
 /// One call: the family's names with their fields, records and places of publication go to the model, which answers from what it
-/// knows of the bodies named. It has no tools yet and saves nothing. The key is ANTHROPIC_API_KEY (a .env file serves).
+/// knows of the bodies named. It has no tools yet and saves nothing. The key is ANTHROPIC_API_KEY (deploy/workbench/.env serves).
 /// </summary>
 public sealed class FamilyAdvisor(IConfiguration configuration)
 {

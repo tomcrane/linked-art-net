@@ -410,6 +410,3 @@ exclude/
 trainer-data/
 src/LinkedArtNet.Dates.Service/capture/
 deploy/*/.env
-
-# local secrets for the workbench (an API key); never committed
-.env

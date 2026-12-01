@@ -27,7 +27,7 @@
             @Html.AntiForgeryToken()
             <input type="hidden" name="seed" value="@f.Key" />
             <p><button type="submit" class="quiet" disabled="@(!Model.Advisor.HasKey)">Ask AI about this family</button>
-            <span class="muted">@(Model.Advisor.HasKey ? $"Sends these names, their fields, record counts and places to {Model.Advisor.Model}, which answers from what it knows of the bodies; it may take a minute or two. It proposes letters and reasons and keeps nothing." : "The helper has no key (ANTHROPIC_API_KEY in a file named .env at the top of the repository).")</span></p>
+            <span class="muted">@(Model.Advisor.HasKey ? $"Sends these names, their fields, record counts and places to {Model.Advisor.Model}, which answers from what it knows of the bodies; it may take a minute or two. It proposes letters and reasons and keeps nothing." : "The helper has no key (ANTHROPIC_API_KEY in deploy/workbench/.env; see the .env.example beside it).")</span></p>
         </form>
     }
     if (Model.Advice is { } advice)

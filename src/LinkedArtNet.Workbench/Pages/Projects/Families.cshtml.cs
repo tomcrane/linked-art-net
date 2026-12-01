@@ -53,7 +53,7 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         Seed = seed;
         await OnGetAsync();
         if (One is null) return Flash("No family holds that word.", new { dataset = Dataset });
-        if (!advisor.HasKey) return Flash("The helper has no key: put ANTHROPIC_API_KEY=... in a file named .env at the top of the repository and start the workbench again.", new { dataset = Dataset, seed = One.Key });
+        if (!advisor.HasKey) return Flash("The helper has no key: put ANTHROPIC_API_KEY=... in deploy/workbench/.env (see the .env.example beside it) and start the workbench again.", new { dataset = Dataset, seed = One.Key });
         var advice = await advisor.AskAsync(Dataset, One, Places, Project.Project.Description, Project.Manifest.FieldName, HttpContext.RequestAborted);
         return Flash(advice.Failed ?? "The helper has answered: its letters are set below, with its reasons. Nothing is kept until you press.", new { dataset = Dataset, seed = One.Key });
     }

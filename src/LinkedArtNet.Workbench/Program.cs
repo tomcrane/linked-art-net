@@ -10,12 +10,12 @@ using LinkedArtNet.Workbench.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
-// a file named .env beside the repository's root or the workbench's own folder, never committed, may hold what the process
-// needs and a person would otherwise set by hand each time (the owner, 2026-12-01: the key the "ask AI" helper calls with).
-// A variable already set in the environment is left as it is.
+// deploy/workbench/.env, beside its .env.example and never committed (as deploy/linkedart/.env is for the dates site), may
+// hold what the process needs and a person would otherwise set by hand each time (the owner, 2026-12-01: the key the "ask AI"
+// helper calls with). Looked for from the folder the workbench is started in upwards. A variable already set is left as it is.
 for (var dir = new DirectoryInfo(Directory.GetCurrentDirectory()); dir is not null; dir = dir.Parent)
 {
-    var env = Path.Combine(dir.FullName, ".env");
+    var env = Path.Combine(dir.FullName, "deploy", "workbench", ".env");
     if (File.Exists(env))
     {
         foreach (var line in File.ReadAllLines(env))

@@ -1644,6 +1644,16 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   set (he is to ask LUX for the form); (5) the address confirmed; (6) the vanilla project and the forename index as
   design topics.
 
+- THE LUX CORRECTIONS SET PARKED AS TO ITS DELIVERY, the owner, 2026-12-01: "I won't be hearing from LUX yet, I
+  haven't approached them about this, so we'll have to park that bit for now. We can gather data but exactly how to
+  get it to them is deferred." SO: the data may be gathered (per published address: what 2024 said, what `pmc-2026`
+  says, the kind, the evidence), kept in a form of our own; no Linked Art output for it and no format work until he
+  has spoken to them. Not to be raised again as a next step.
+- RESUMED 2026-12-01: the minted `redecide` run again on `pmc-2026` (it reads all and decides only what comes out
+  otherwise); `redecide --method queued` BUILT (239a33c; `Reconciler.ReconsiderQueuedAsync`: a queued string looked
+  at as a run's second pass looks at it, settled where the rules now decide it, its card untouched where they do
+  not; alignment tests 226, workbench 3) and run DRY over the 9,382 queued.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

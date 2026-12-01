@@ -2465,6 +2465,40 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   thing's entity, method "family"; (3) PART: a name kept apart is taken off an entity it shares, back to the desk
   or to its own; and (4) at a build, before the first decision.
 
+- WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
+  the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
+  STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,
+  untracked, not mine). THE FULL LOOP over tests/* PASSED at the stop (Agents 101, Alignment 235, Dates.Service 24,
+  Dates 1,461, Examples 943, ExamplesSite 55, LinkedArtNet 486, Workbench 5). The workbench is STOPPED. The store is
+  at SCHEMA 22. `pmc-fresh` is REMOVED; `pmc`, `pmc-2024`, `pmc-2026` remain. The LoC works lookup was STOPPED by me
+  at 437 minutes (2,375 strings, 3,620 records asked; a work names someone for 1,572, one who may be the string's
+  for 836): `dotnet <a fresh build of Align> lookup-works --dataset pmc-2026` takes it up where it left off; its
+  findings are unread.
+  WAITING FOR HIM, in this order (my last report to him, held):
+  (1) THE SEVEN FAMILIES AGAINST THE STRINGS (entry "SEVEN FAMILIES KEPT, AND WHAT THEY WOULD DO"; the whole in
+  reports/families-check.txt, made again by `Align families-check --dataset pmc-2026`): 6 things to JOIN, 55
+  strings in some 2,440 records to DECIDE, 5 entities to PART. HIS TO ANSWER: (a) CHRISTIE'S: his thing "Christie,
+  Manson & Woods" holds "Christie's", which the house rule he approved divides record by record among eight
+  houses; I proposed that a house rule wins for the name it covers and the thing holds for the rest; (b) a yes to
+  the three acts, each a dry run first: join (the workbench's merge), decide (a waiting string onto its thing's
+  entity, method "family"), part (a name kept apart taken off a shared entity, back to the desk), built in that
+  order.
+  (2) STILL OPEN FROM THE DAY: whether the project's default for a renamed body is "one thing" (I set TRUE);
+  whether "X in association with Y" is two publishers at the reconcile too (823 strings); the three more Christie
+  strings not in the house rule; the 40 strings the date reading and the order of build would now decide (NOT
+  applied; "Christie and Ansell" to be left out); the entity "National Gallery (London)" being of class Place.
+  (3) OWED BY ME, none begun: the scroll place kept only where a page or form asks (the layout marks every page);
+  the helper given the read-only lookups as tools; the per-string helper at the desk; rules for Sotheby's,
+  Phillips, Foster, Agnew, Arts Council as houses, now better said through the families; the eighteen unsure
+  decisions of the user run and its other patterns (2, 5 to 7, 9 to 12); `build-project` running the families pass
+  and stopping for a person; a workbench button for removing a project; doc 16's pictures and doc 10's credit.
+  THE HELPER, for whoever picks this up: the key is in `deploy/workbench/.env` (git-ignored; I have never read it);
+  `claude-opus-5-5` asks and `claude-fable-5-2` checks, either first; answers are kept in `family_advice`; a large
+  family's Fable check cost about 0.73 dollars and 159 seconds (Sotheby's), a small one 0.19 (Foster). EVERY PRESS
+  OF "ASK AI" SPENDS HIS MONEY: I pressed it four times in all as tests (Agnew, Knight, Sotheby's check, and none
+  since), each said to him.
+  HE WORKS IN THE CHROME I DRIVE, SIGNED IN AS `claude`: what he keeps is recorded "by claude". I kept no family.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

@@ -116,6 +116,8 @@ public class ReviewDeskTests(WorkbenchFixture wb)
         // accept the two Smiths together: one entity with both identifiers; then undo, and the queued decision stands again
         var together = await WorkbenchFixture.PostFormAsync(owner, $"/p/{ds}/review?handler=AcceptTogether", $"/p/{ds}/review", new() { ["id"] = smith.Id.ToString(), ["targets"] = "http://vocab.getty.edu/ulan/500000001", ["note"] = "both" });
         Assert.Equal(HttpStatusCode.Redirect, together.StatusCode);
+        // the page the act lands on says what of the name still waits, or that nothing does (a user's run, 2026-12-01)
+        Assert.Contains("data-name-", await owner.GetStringAsync(together.Headers.Location!.ToString()));
         var both = (await store.ResolveAsync(ds, "persauthorfull", "Smith, John (author)"))!;
         Assert.Contains(both.Equivalents, q => q.Uri == "http://vocab.getty.edu/ulan/500000001");
         var service = wb.Factory.Services.GetRequiredService<ProjectServices>();

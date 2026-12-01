@@ -51,6 +51,12 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
     public (int Asked, int Records) WorksAsked { get; private set; }
     /// <summary>The strings the rules settled after the last action, being of the name just decided: each to open and, if wrong, to undo.</summary>
     public IReadOnlyList<(long Id, string Raw, string Field)> Settled { get; private set; } = [];
+    /// <summary>
+    /// After an act, the name just decided and what of it still waits at the desk: a person otherwise goes back to the search after
+    /// every decision to see what is left (a user's run of thirty things, 2026-12-01: the search-to-check step happened in all thirty).
+    /// Under: waiting under the name itself, where the desk goes next; the rest carry the name within them.
+    /// </summary>
+    public (string Name, IReadOnlyList<(long Id, string Raw, string Field, bool Under)> Waiting, int More)? OfTheName { get; private set; }
     /// <summary>Accepting the ticked together with two or more of the project's own entities among them comes here first: the plan is shown and the reviewer confirms (the owner, 2026-11-06, at "Chris Beetles Ltd").</summary>
     [BindProperty(SupportsGet = true)] public bool Confirm { get; set; }
     [BindProperty(SupportsGet = true)] public string[]? Targets { get; set; }
@@ -322,6 +328,9 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
         if (string.IsNullOrWhiteSpace(Context)) Context = null;
         Queue = await Project.Desk.QueueCountsAsync(Dataset, Method);
         Item = Id is { } id ? (Look ? await Project.Desk.LookAgainAsync(Dataset, id) : await Project.Desk.GetAsync(id)) : await Project.Desk.NextAsync(Dataset, Method, Context, After);
+        if (TempData["FlashName"] is string nameText && nameText.Split('\n') is { Length: >= 2 } nameLines && int.TryParse(nameLines[1], out var moreOfIt))
+            OfTheName = (nameLines[0], nameLines.Skip(2).Select(l => l.Split('\t')).Where(p => p.Length == 4 && long.TryParse(p[0], out _))
+                .Select(p => (long.Parse(p[0]), p[1], p[2], p[3] == "under")).ToList(), moreOfIt);
         if (TempData["FlashSettled"] is string settledText)
             Settled = settledText.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.Split('\t')).Where(p => p.Length == 3 && long.TryParse(p[0], out _))
                 .Select(p => (long.Parse(p[0]), p[1], p[2])).ToList();
@@ -718,11 +727,13 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
         // Unwin [etc.]", a candidate on that card, and went on down the list)
         List<DecidedString> cardmates = [];
         var correcting = false;
+        string? named = null;
         if (await Project.Desk.GetAsync(id) is { } card && card.String.Dataset == Dataset)
         {
             // a string that was not waiting is being corrected: the person wants to see the card they changed, not the queue
             // (seen as a user, 2026-11-22, moving "Charterhouse": the desk went on to a string of the queue)
             correcting = card.Decision.Method is not (DecisionMethod.Queued or DecisionMethod.Minted);
+            named = Project.Reconciler.Read(card.String).Text;
             cardmates = card.Evidence.Groups.SelectMany(g => g.Members).Where(m => m.IsStore && card.Entities.TryGetValue(m.Uri, out var f) && f.IsPlaceholder)
                 .SelectMany(m => card.Entities[m.Uri].Strings).Where(x => x.String.Id != id && x.Decision.Method == DecisionMethod.Queued).DistinctBy(x => x.String.Id).ToList();
         }
@@ -770,6 +781,22 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
         }
         if (settledNow.Count > 0) TempData["FlashSettled"] = string.Join('\n', settledNow);
         var siblings = await Project.Desk.SiblingsAsync(Dataset, id, done.Entity);
+        // what of the name still waits, said on the page the act lands on: those under the name (the desk goes to them next) and
+        // the waiting strings that carry the name within them, found as the project's search finds them (without accents, the name
+        // turned round, a role or a date after it, "The" before it). A name of fewer than five letters is in too many strings to say.
+        if (named is { Length: >= 5 })
+        {
+            const int Shown = 12;
+            static string Line(SourceString s, string field, bool under) => $"{s.Id}\t{s.Raw.Replace('\t', ' ').Replace('\n', ' ')}\t{field}\t{(under ? "under" : "within")}";
+            var lines = siblings.Select(x => Line(x.String, Project.Manifest.FieldName(x.String.Context), true)).ToList();
+            var seen = siblings.Select(x => x.String.Id).Append(id).ToHashSet();
+            var within = new List<SourceString>();
+            foreach (var text in new[] { named, done.Entity.Label }.OfType<string>().Where(t => t.Length >= 5).Distinct(StringComparer.OrdinalIgnoreCase))
+                foreach (var hit in await Services.Store.SearchStringsAsync(Dataset, text, 60, HttpContext.RequestAborted))
+                    if (hit.Method == DecisionMethod.Queued && seen.Add(hit.String.Id)) within.Add(hit.String);
+            lines.AddRange(within.Select(s => Line(s, Project.Manifest.FieldName(s.Context), false)));
+            TempData["FlashName"] = string.Join('\n', new[] { named.Replace('\n', ' '), Math.Max(0, lines.Count - Shown).ToString() }.Concat(lines.Take(Shown)));
+        }
         if (siblings.Count == 0)
         {
             foreach (var mate in cardmates)

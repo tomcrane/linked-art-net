@@ -87,6 +87,19 @@
 </div>
 @if (Model.Plan is { } waiting) { <p class="notice"><strong>Confirm first:</strong> @waiting.Ours.Count of the project's own entities are ticked and would become one. <a href="#confirm-together">What will happen, and the choice, is under the candidates</a>; nothing is done until you press Merge and accept there.</p> }
 @if (Model.Message is not null) { <p class="notice" data-flash>@Model.Message @if (Model.Decided is { } d) { <text>· </text><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(d.Id)"><strong>@d.Label</strong></a><text>, to add identifiers or notes before going on</text> }</p> }
+@if (Model.OfTheName is { } ofName)
+{
+    if (ofName.Waiting.Count == 0)
+    {
+        <p class="flash" data-flash data-name-done>Nothing else named <strong>@ofName.Name</strong> is waiting at the desk.</p>
+    }
+    else
+    {
+        <p class="notice" data-flash data-name-left>Still waiting with the name <strong>@ofName.Name</strong>:
+            @for (var k = 0; k < ofName.Waiting.Count; k++) { var w = ofName.Waiting[k]; <text>@(k > 0 ? "; " : "")</text><a href="/p/@Model.Dataset/review?id=@w.Id"><strong>@w.Raw</strong></a> <span class="muted">(@w.Field@(w.Under ? "" : ", the name within it"))</span> }@if (ofName.More > 0) { <text>; and <a href="/p/@Model.Dataset/search?q=@Uri.EscapeDataString(ofName.Name)">@ofName.More more</a></text> }.
+            @if (ofName.Waiting.Any(w => w.Under)) { <text>The desk goes to those under the name next.</text> }</p>
+    }
+}
 @if (Model.Settled.Count > 0)
 {
     <p class="flash" data-flash>The rules then decided @(Model.Settled.Count == 1 ? "one more string" : Model.Settled.Count + " more strings") of this name, which had been waiting:

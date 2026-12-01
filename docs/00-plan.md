@@ -1864,6 +1864,31 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   A RULE IDEA from "(Firm)" as a corporate author (a Sotheby's sale of 1993, the name lost and the qualifier left):
   a string that is nothing but a bracketed qualifier is no name; to count. ADDED TO THE LIST OF IDEAS.
 
+- THE ON-DEMAND TRIAL THROUGH LoC's WORKS, 2026-12-01 (reports/ondemand.py, ondemand-trial.txt, ondemand-trial2.txt; a
+  script, nothing in the product yet; no key; three seconds between calls).
+  HOW: the record's main title (what stands before " : ", " / ", " = " or " - ") asked of id.loc.gov's search as a
+  phrase among works (`q=cs:http://id.loc.gov/resources/works&format=json`); each work's own JSON read; its
+  bibframe Contributions name agents by `rwo/agents/<id>`, which is the name record `authorities/names/<id>`.
+  THE FIRST RUN, 14 cards, took the first three works of the search unchecked and gave one false lead ("Craig, Edward
+  (author)" of a life of Gordon Craig offered Edward Gordon Craig, from a volume of his letters). SO THE WORK MUST BE
+  THE RECORD'S OWN: its main title, whole and in order, in the work's line, case and punctuation apart (a
+  containment, and no more: "&" is not "and", a leading article counts, a short title is loose).
+  THE SECOND RUN, 60 undecided personal authors of one or two records: LoC HAS NO WORK OF THE TITLE for 28; works of a
+  like title and none the record's own 6; the work found and no contributor of the surname 12; A CONTRIBUTOR OF THE
+  SURNAME 14, of which 11 ARE ALREADY A CANDIDATE ON THE CARD (the evidence that chooses among namesakes: "House, John
+  (author)" of "Monet's London" is John House, 1945-2012; "Thomson, Peter"; "King, Ron"; "Chambers, William" of
+  "Designs of Chinese buildings" is Sir William), 2 are the right person and NOT ON THE CARD ("Newman, Lindsay" is
+  LoC's "Newman, L. M. (Lindsay Mary)"; "Schumann-Bacia, Eva-Maria" is "Schumann-Bacia, Eva, 1950-": the fuller
+  and shorter forenames no name search reached), and 1 IS WRONG: "Shepard, Minette (foreword by)" offered Ernest H.
+  Shepard, whose war the book is. So the surname is not enough: the forename's first letter must agree too, which
+  drops that one and none of the thirteen.
+  THE MEASURE: 13 of 60, about one card in five, with evidence no other rule has; some 5,500 personal authors wait
+  or are minted in `pmc-2026`, so on the order of a thousand. THE COST: two or more calls a string at three seconds;
+  the whole queue of authors is some nine hours of polite asking, once, its answers kept.
+  TO BUILD, put to the owner: the lookup once, as a thing a card, a batch and the AI helper call; its findings kept
+  (as the sixth check's are); a candidate the work names shown with the reason; and whether a card candidate the
+  work names, the forename agreeing, is accepted by a rule or only offered.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

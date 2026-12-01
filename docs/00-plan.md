@@ -1755,6 +1755,23 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   STARTED, DRY, over the other fields of `pmc-2026` (reports/order-dry/). So the 123 of corpauthor and publisher are
   right to apply: the body rule's, the article's, the overrides' and these.
 
+- 2026-12-01 afternoon, in hand and agreed (alignment tests 229, workbench 3; a03faa9).
+  THE 123 of corpauthor and publisher BEING APPLIED (the owner: "Apply the 123"), then THE QUEUE'S SECOND LOOK, 267
+  that the rules now decide (the owner: "yes, apply the 267 after the 123"; the dry run with the namesake mend:
+  corporate authors 141, publishers 39, subject headings 54, authors 30, places 3; reports/redecide-pmc-2026-queued-
+  20261201-101635.csv). A dry run of the name matches of the other fields read again is going (reports/order-dry/).
+  THE DESK'S SEARCH AND MIDDLE INITIALS (the owner at "Reid, Norman (co-author)", who is neither the Tate's director
+  nor the man born in 1949 but, by the exhibition's own page, the Keeper of Manuscripts at St Andrews, and so very
+  likely LoC's "Reid, Norman H.", an archivist: my inference, said to him as one). BUILT: a person's name searched at
+  the desk is also looked for with one middle initial put in, each letter in turn, and with one taken out
+  (`NameMatcher.InitialVariants`). Not a fuller forename, not the rules.
+  A FULL-TEXT INDEX TO TRY, AGREED ("yes and yes"), after the runs in hand: the owner asked whether Postgres has
+  something for names; my answer from general knowledge (nothing for personal names as such; full-text search built
+  in, pg_trgm, fuzzystrmatch) and my choice, full-text search over the authority labels ("reid AND norman" finds
+  "Reid, Norman H." and "Reid, Norman Hamilton, 1950-"), for candidates a person chooses among, never a silent
+  answer. TO MEASURE FIRST: what the server has, the index's time and size over 19 million records, on one source
+  before all.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

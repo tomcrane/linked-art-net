@@ -1889,6 +1889,31 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   (as the sixth check's are); a candidate the work names shown with the reason; and whether a card candidate the
   work names, the forename agreeing, is accepted by a rule or only offered.
 
+- THE LOOKUP THROUGH THE WORK, BUILT, 2026-12-01 (the owner: "yes, build 1 to 3, shown not accepted"; 7271b44;
+  alignment tests 230, workbench 3; SCHEMA 21).
+  `Authorities/LocWorks.cs`: a record's main title asked of id.loc.gov's works, each work of the record's own title
+  read, its contributors returned by their name records' addresses; no key; three seconds between calls, one at a
+  time for the whole process; a general User-Agent. `Reconciliation/WorkLookup.cs`: asks about a string's records
+  not yet asked (three a time), KEEPS the answers (`work_lookups`, `work_agents`: an empty answer is kept too, so a
+  record is asked once), and reads them back beside the string, each agent marked whether its heading MAY BE the
+  string's person (the surname, and the string's first forename or initial among the heading's: "Hill, J W" and
+  "Hill, B. J. W. (Barrington Julian Warren)", not "Shepard, Minette" and "Shepard, Ernest H.").
+  THE CARD (a name written "surname, forename"): "What the Library of Congress's record of the work says": those who
+  may be the person, each with the work and the record's title it was found by; "This is a candidate above" where
+  it is one, an Accept where it is not; the others the works name folded away; a button to ask where not all the
+  string's records have been asked. IT DECIDES NOTHING. Not seen in the browser by me.
+  `Align lookup-works --dataset X [--context persauthorfull] [--limit n]`: the same over every undecided string of a
+  field, queued then minted; safe to stop and to run again. THE OWNER the same hour: "When I did my original run I
+  had a rate-limiter so that it could call LoC (and others), at the expense of a run taking hours or even days. This
+  is not necessarily a bad thing if it reduces human work later." TRIED on 12 strings: 19 records asked, a work
+  names someone for 9, one who may be the string's person for 5. THE WHOLE RUN STARTED in the background over
+  `pmc-2026`'s 8,057 undecided personal authors (reports/lookup-works-2026.txt; a line each 25 strings; fourteen
+  hours or so; from reports/testout-align9, not to be rebuilt while it runs).
+  NEXT OF IT: read what the run finds; whether a card candidate the work names is accepted by a rule (11 of 11 in the
+  trial: to judge on hundreds); the title's match made less crude ("&" and "and", a leading article, "begins with"
+  in place of "contains", the record's date beside the work's); the lookup as a tool of the AI helper; other sources
+  of works (the British Library, Library Hub) where LoC has none (28 of 60).
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

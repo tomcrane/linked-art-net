@@ -47,7 +47,9 @@ else if (!string.IsNullOrEmpty(Model.Q))
         @foreach (var e in Model.Entities)
         {
             var clue = Model.Clues.GetValueOrDefault(e.Id);
-            <p style="margin:.35rem 0"><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(e.Id)"><strong>@e.Label</strong></a>@if (clue.Placement is not null) { <span class="muted"> (@clue.Placement)</span> } <span class="tag">@e.Class.ToString().ToLowerInvariant()</span> <span class="tag">@e.Status.ToString().ToLowerInvariant()</span> <span class="small muted">@string.Join(" ", e.Equivalents.Select(q => q.Source).Distinct())@if (Model.Clues.ContainsKey(e.Id)) { <text> · stands for @clue.Strings string@(clue.Strings == 1 ? "" : "s")</text> }</span></p>
+            <p style="margin:.35rem 0"><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(e.Id)"><strong>@e.Label</strong></a>@if (clue.Placement is not null) { <span class="muted"> (@clue.Placement)</span> } <span class="tag">@e.Class.ToString().ToLowerInvariant()</span> <span class="tag">@e.Status.ToString().ToLowerInvariant()</span> <span class="small muted">@string.Join(" ", e.Equivalents.Select(q => q.Source).Distinct())@if (Model.Clues.ContainsKey(e.Id)) { <text> · stands for @clue.Strings string@(clue.Strings == 1 ? "" : "s")</text> }</span>
+                @* the tray from a search's results (the owner, 2026-12-01, gathering three entities of one firm to merge) *@
+                @if (e.Status != EntityStatus.Merged) { <button type="button" class="tray-add small" data-tray="@e.Id" data-tray-label="@e.Label" data-tray-text="Tray" style="margin-left:.4rem">Tray</button> }</p>
         }
     }
     @if (Model.Records.Count > 0)

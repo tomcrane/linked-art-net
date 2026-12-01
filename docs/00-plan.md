@@ -2232,6 +2232,32 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   Names are ticked in or out of the decision (ticked means included), so a stray ("Ernest Brown & Phillips" among
   Phillips's) is left out. Then `build-project` runs the pass and stops for a person before the reconcile.
 
+- THE FAMILIES PASS, STAGE TWO'S FIRST HALF: A PERSON SAYS WHAT A FAMILY IS, 2026-12-01 (10fac18; alignment tests
+  235, workbench 4). THE OWNER: "I would need to be able to say that 'National Gallery (Great Britain)' and 'National
+  Gallery' are the same but that 'National Gallery (Washington, D.C.)' (for example) is different." So the four
+  choices became ONE ACT: on a family's page each name takes a LETTER or none; names of one letter are one THING
+  written several ways; a name with no letter STANDS APART (its own thing, not to be taken for another name of the
+  family by likeness); or the family is LEFT. "These are one" is every name one letter; "several, by name" is no
+  letters, or some. Kept in the manifest (`Families`: `FamilyRule(Key, Things, Names, Left, By, At)`), with the
+  names as they stood, so a name met later shows as NEW. An operator of the project may say; the list marks a
+  family "spoken of" or "left". The manifest's comparison now sees house rules and families.
+  NOT BUILT: (1) THE RECONCILE DOES NOT READ IT YET: names of one thing to be decided as one entity, names apart
+  never settled onto each other by likeness; (2) the house by place made on the page (choice 3: still the manifest's
+  `Houses` by hand); (3) `build-project` stopping for a person after the pass; (4) a thing's own label typed.
+  A HAZARD: `manifest --use-default` and the project page's "PMC library rules" button REPLACE the saved manifest and
+  would lose what was said of the families (and I used the first today for the Christie's strings): they must keep
+  `Families`, or the families move out of the manifest's replaceable part. To mend before he says much.
+  NOT SEEN IN THE BROWSER; I do not press it as `claude` on `pmc-2026`: what a family is, is his to say.
+- "ASK AI" AT THE FAMILIES, the owner, 2026-12-01: "This also seems a GREAT place to put an 'ask AI' tool, because
+  it's a crucial decision point and asking an agent to chase down all the Christie variants (and spot false
+  positives) would be a great help." TO DESIGN WITH HIM: the helper is given one family (names, fields, records,
+  places, a few titles) and the read-only tools the desk has (the word search of the sources, a source's record, the
+  LoC works lookup, the project's string search for variants the family missed); it PROPOSES letters, names that do
+  not belong, names missing, and a house-by-place where the places divide, each with its reason; a person keeps or
+  changes; nothing is saved by the helper. OPEN: where the key lives for the workbench (the dates interpreter reads
+  an environment variable; the key is only in his shell and the server's .env), cost per family, and whether the
+  first is a button on the page or a batch over the top fifty families before he looks.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

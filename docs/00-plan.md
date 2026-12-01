@@ -1914,6 +1914,14 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   in place of "contains", the record's date beside the work's); the lookup as a tool of the AI helper; other sources
   of works (the British Library, Library Hub) where LoC has none (28 of 60).
 
+- THE USER RUN'S CHOICES SETTLED, the owner, 2026-12-01 ("yes to all"): about THIRTY things across the kinds the queue
+  holds; it MAY merge and change kinds, as real decisions recorded as "claude", the store checked after each act; a
+  FRESH FABLE AGENT with none of this conversation plays the user; it takes the one Chrome, so it starts WHEN HE HAS
+  FINISHED AT THE DESK (he says when), signed in as "claude"; and the other sources are indexed by word first
+  ("build the word indexes now": AAT, LCSH, TGN and Wikidata, started; the desk's search to ask them too, a change
+  waiting on the next restart). The lookup through the works runs on meanwhile (about four strings a minute: a day
+  and a half for the 8,057, not fourteen hours).
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

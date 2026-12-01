@@ -38,6 +38,11 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
     public FamilyAdvice? Advice { get; private set; }
     /// <summary>When the helper was asked about the family shown and has not yet answered.</summary>
     public DateTimeOffset? Asking { get; private set; }
+    /// <summary>Which model is being asked and whose answer it is checking.</summary>
+    public (DateTimeOffset Since, string Model, string? Checking)? AskingNow { get; private set; }
+
+    /// <summary>Whether the helper is still being asked about a family: what the waiting page asks every few seconds, without the page being built again.</summary>
+    public IActionResult OnGetStatus(string family) => new JsonResult(new { asking = advisor.AskingSince(Dataset, family) is not null });
     /// <summary>Why the helper's last try for the family shown came to nothing.</summary>
     public string? AdviceFailed { get; private set; }
     /// <summary>What the helper said of a name, to show on its row.</summary>
@@ -118,6 +123,7 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         One = All.FirstOrDefault(f => f.Seeds.Contains(wanted));
         Advice = One is null ? null : await advisor.LatestAsync(Dataset, One.Key, HttpContext.RequestAborted) is { Failed: null } a ? a : null;
         Asking = One is null ? null : advisor.AskingSince(Dataset, One.Key);
+        AskingNow = One is null ? null : advisor.AskingNow(Dataset, One.Key);
         AdviceFailed = One is null ? null : advisor.Latest(Dataset, One.Key)?.Failed;
         if (Advice is not null)
             Suggested = Advice.Things.Take(Letters.Length).SelectMany((t, k) => t.Names.Select(n => (Folded: n, Letter: Letters[k].ToString()))).ToDictionary(x => x.Folded, x => x.Letter, StringComparer.Ordinal);

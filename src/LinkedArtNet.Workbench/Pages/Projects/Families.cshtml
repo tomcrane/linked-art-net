@@ -41,15 +41,38 @@
             }
         </form>
     }
-    if (Model.Asking is { } since)
+    if (Model.AskingNow is { } now)
     {
-        <p class="notice" data-asking>The helper is being asked (since @since.ToLocalTime().ToString("HH:mm:ss")). This page looks again every few seconds and shows the answer when it is there; you may leave and come back.</p>
-        <script>setTimeout(function () { location.reload(); }, 4000);</script>
+        <style>
+            .asking { position: sticky; top: 0; z-index: 5; display: flex; gap: 0.9rem; align-items: center; background: var(--ink); color: var(--paper); padding: 0.8rem 1rem; margin: 1.25rem 0; }
+            .asking .spin { flex: none; width: 1.3rem; height: 1.3rem; border: 3px solid color-mix(in srgb, var(--paper) 35%, transparent); border-top-color: var(--accent); border-radius: 50%; animation: asking-spin 0.9s linear infinite; }
+            .asking .elapsed { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+            @@keyframes asking-spin { to { transform: rotate(360deg); } }
+            @@media (prefers-reduced-motion: reduce) { .asking .spin { animation-duration: 4s; } }
+            [data-advice].being-checked { opacity: 0.55; }
+        </style>
+        <div class="asking" data-asking role="status" aria-live="polite">
+            <span class="spin" aria-hidden="true"></span>
+            <span><strong>@now.Model is @(now.Checking is null ? "being asked about this family" : $"checking {now.Checking}'s answer").</strong> The answer appears here by itself when it is ready, usually within a minute or two; you may leave this page and come back.@if (now.Checking is not null) { <text> The answer below, greyed, is the one being checked.</text> }</span>
+            <span class="elapsed" data-elapsed data-since="@now.Since.ToUnixTimeMilliseconds()">0:00</span>
+        </div>
+        <script>
+            (function () {
+                var el = document.querySelector('[data-elapsed]'), since = Number(el.dataset.since);
+                function tick() { var s = Math.max(0, Math.floor((Date.now() - since) / 1000)); el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+                tick(); setInterval(tick, 1000);
+                var url = '/p/@Model.Dataset/families?handler=Status&family=' + encodeURIComponent(@Json.Serialize(f.Key));
+                setInterval(function () {
+                    fetch(url, { headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json(); })
+                        .then(function (j) { if (!j.asking) location.reload(); }).catch(function () { });
+                }, 3000);
+            })();
+        </script>
     }
     if (Model.AdviceFailed is { } failed) { <p class="notice" data-advice-failed>The helper gave no answer: @failed</p> }
     if (Model.Advice is { } advice)
     {
-        <div class="notice" data-advice>
+        <div class="notice @(Model.Asking is not null ? "being-checked" : "")" data-advice>
             <p><strong>The helper's answer</strong> <span class="muted">(@advice.Model, @advice.At.ToLocalTime().ToString("d MMM HH:mm")@(advice.Checked is { } was ? $", checking {was.Model}'s answer" : ""); from general knowledge, not checked against any source)</span>: @advice.Summary</p>
             @if (advice.Checked is { } first)
             {

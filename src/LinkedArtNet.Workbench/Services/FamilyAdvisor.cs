@@ -65,9 +65,11 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
             try { await store.PutFamilyAdviceAsync(dataset, advice.Key, JsonSerializer.Serialize(advice)); } catch (Exception) { /* the answer is still on the page for this run */ }
     }
 
-    private readonly ConcurrentDictionary<string, DateTimeOffset> _asking = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, (DateTimeOffset Since, string Model, string? Checking)> _asking = new(StringComparer.Ordinal);
     /// <summary>When the helper was asked about a family it has not yet answered for; null when it is not being asked.</summary>
-    public DateTimeOffset? AskingSince(string dataset, string key) => _asking.TryGetValue(dataset + "|" + key, out var since) ? since : null;
+    public DateTimeOffset? AskingSince(string dataset, string key) => _asking.TryGetValue(dataset + "|" + key, out var a) ? a.Since : null;
+    /// <summary>Which model is being asked, and whose answer it is checking, if any.</summary>
+    public (DateTimeOffset Since, string Model, string? Checking)? AskingNow(string dataset, string key) => _asking.TryGetValue(dataset + "|" + key, out var a) ? a : null;
 
     /// <summary>
     /// The helper is asked behind the page, which comes back at once and looks again until the answer is there (the owner,
@@ -78,7 +80,7 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
     {
         model = model == CheckModel ? CheckModel : Model;   // only the two configured models are ever asked
         var id = dataset + "|" + family.Key;
-        if (!_asking.TryAdd(id, DateTimeOffset.UtcNow)) return false;
+        if (!_asking.TryAdd(id, (DateTimeOffset.UtcNow, model, check?.Model))) return false;
         if (check is null) _latest.TryRemove(id, out _);
         _ = Task.Run(async () =>
         {

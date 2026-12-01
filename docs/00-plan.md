@@ -2441,6 +2441,30 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   The checker now marks each of its points SORTING or FACT. He has spoken of 5 families (shown as "by claude": he
   works signed in as `claude` in the Chrome I drive; who said it is not to be read from that name).
 
+- SEVEN FAMILIES KEPT, AND WHAT THEY WOULD DO: THE FIRST CHECK, 2026-12-01 (the owner kept Agnew, Christie's,
+  Sotheby's, National Gallery, Foster, Phillips, Tate: 32 things, 123 names in them of 216; then "you can stop the
+  bench": STOPPED). `Align families-check --dataset pmc-2026` (reads only; reports/families-check.txt) holds what
+  was said against how the strings stand, a name matched to the strings whose own text folds to it:
+  TO JOIN, 6 things standing on more than one entity: Sotheby's (Firm) on 3 (Sotheby's 4,283 records; Sotheby,
+  Wilkinson & Hodge 305; Sotheby Parke Bernet Inc. 19); Sotheby Parke Bernet Inc on 3 (with Parke-Bernet Galleries
+  29); National Gallery of Scotland 80 and Scottish National Gallery 3; National Gallery of Canada 58 and a
+  placeholder; Christie's International Group 2 and 1; Christie, Manson & Woods on 4.
+  TO DECIDE, 55 strings of a thing waiting or on a placeholder, some 2,440 records: "Messrs Foster" as publisher
+  868, "Ernest Brown & Phillips, The Leicester Galleries" 437, "Sotheby & Co." 291, "Phillips" 219, "Tate
+  Publishing" 196, "Mr Foster" 153, "Mr Phillips" 59.
+  TO PART, 5 entities holding names he kept apart: "Tate Britain" holds his Tate Gallery (638) AND his Tate Britain
+  (64); "Sotheby Parke Bernet Inc." holds the London firm's "& Co." forms, Hong Kong and the Group; "Foster and
+  Son" holds "Mr E D Foster"; Christie's two general entities.
+  WHAT THE CHECK CANNOT SEE YET: Christie's. Its strings are decided RECORD BY RECORD by the house rule (16,899
+  records), so the entity a string "stands on" is only its fallback; his thing "Christie, Manson & Woods" of 14
+  names includes "Christie's" itself, which the house rule divides among eight houses. THE TWO MUST BE RECONCILED
+  BY HIM: a thing's names one entity, except where a house rule divides a name by place. Also seen: the entity
+  "National Gallery (London)" is of class PLACE.
+  NEXT, to put to him before building: the reconcile's reading of a thing as (1) JOIN: the entities a thing stands
+  on become one, by the workbench's merge, shown first; (2) DECIDE: a waiting string of a thing goes onto the
+  thing's entity, method "family"; (3) PART: a name kept apart is taken off an entity it shares, back to the desk
+  or to its own; and (4) at a build, before the first decision.
+
 - THE LUX CORRECTIONS SET, the owner's first answers, 2026-11-30: (1) what 2024 asserted and the project now leaves
   undecided GOES IN ("yes I don't see why not"); (2) whether rule-decided corrections go beside hand-checked ones:
   "not sure"; (3) the form: "I suspect linked art, but I haven't asked yet": HE IS TO ASK LUX. My proposal, put to

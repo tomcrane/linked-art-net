@@ -237,19 +237,31 @@
                     <td class="muted">@r.Note <span class="tag">@(r.Checked ? "checked" : "unchecked")</span> <span class="small">@r.Source@(kept ? " · kept before" : "")</span></td>
                 </tr>
             }
-            @if (Model.MaySay)
-            {
-                <tr data-new-relation>
-                    <td class="muted">add</td>
-                    <td><select name="newFrom" aria-label="The body the relation starts from"><option value="">a name…</option>@foreach (var n in f.Names.OrderBy(n => n.Raw)) { <option value="@n.Folded">@n.Raw</option> }</select></td>
-                    <td><select name="newKind" aria-label="How the two are connected">@foreach (var k in LinkedArtNet.Alignment.Reconciliation.FamilyRelation.Kinds) { <option value="@k.Kind">@k.Says</option> }</select></td>
-                    <td><select name="newTo" aria-label="The other body, where it is one of these names"><option value="">a body not among these names:</option>@foreach (var n in f.Names.OrderBy(n => n.Raw)) { <option value="@n.Folded">@n.Raw</option> }</select><br /><input type="text" name="newToLabel" placeholder="its usual name" aria-label="The other body's usual name, where it is not among these names" /></td>
-                    <td><input type="text" name="newWhen" size="12" placeholder="year or years" aria-label="When" /></td>
-                    <td><input type="text" name="newNote" placeholder="what you know, and from where" aria-label="What is known" style="width: 100%" /> <span class="small muted">A relation you add is kept with the others when you press Keep.</span></td>
-                </tr>
-            }
             </tbody>
         </table>
+        @if (Model.MaySay)
+        {
+            @* a relation told by the person: set out as a small form of its own, each box with its label, where it was a table row
+               whose boxes were cut off (the owner, 2026-12-02: "this is a bit of a mess") *@
+            <style>
+                .add-relation { border: 1px solid var(--rule); padding: 0.9rem 1rem; margin: 1rem 0 1.5rem; }
+                .add-relation .boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.75rem 1rem; align-items: end; }
+                .add-relation label { display: block; font-size: 0.8rem; color: var(--muted); }
+                .add-relation select, .add-relation input[type=text] { width: 100%; box-sizing: border-box; }
+                .add-relation .wide { grid-column: 1 / -1; }
+            </style>
+            <div class="add-relation" data-new-relation>
+                <p><strong>Add a relation you know of</strong> <span class="muted">It is kept with the ticked ones when you press Keep, with your name as its source. Leave "this body" unset to add none.</span></p>
+                <div class="boxes">
+                    <div><label for="newFrom">This body</label><select id="newFrom" name="newFrom"><option value="">choose a name…</option>@foreach (var n in f.Names.OrderBy(n => n.Raw)) { <option value="@n.Folded">@n.Raw</option> }</select></div>
+                    <div><label for="newKind">…</label><select id="newKind" name="newKind">@foreach (var k in LinkedArtNet.Alignment.Reconciliation.FamilyRelation.Kinds) { <option value="@k.Kind">@k.Says</option> }</select></div>
+                    <div><label for="newTo">…this body, if it is one of these names</label><select id="newTo" name="newTo"><option value="">not one of these names</option>@foreach (var n in f.Names.OrderBy(n => n.Raw)) { <option value="@n.Folded">@n.Raw</option> }</select></div>
+                    <div><label for="newToLabel">…or its usual name, if it is not among them</label><input type="text" id="newToLabel" name="newToLabel" /></div>
+                    <div><label for="newWhen">When (a year or years; say "about" if unsure)</label><input type="text" id="newWhen" name="newWhen" /></div>
+                    <div class="wide"><label for="newNote">What you know, and from where</label><input type="text" id="newNote" name="newNote" /></div>
+                </div>
+            </div>
+        }
     }
     @if (Model.MaySay)
     {

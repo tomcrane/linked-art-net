@@ -2783,6 +2783,32 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   OWED: `families-apply`'s move to carry identifiers as divide does; Christie's general entity (its strings are
   the house rule's, so none of these acts sees it).
 
+- DIVIDE APPLIED; THE RECONCILE NOW READS THE KEPT FAMILIES (THE FIRST HALF: KEPT APART), 2026-12-02 (the owner: "yes
+  continue"; alignment tests 238, workbench 5).
+  DIVIDE APPLIED (`families-divide --apply`, the workbench stopped): 5 identifiers moved, 2 entities made, 4 strings
+  followed, 3 decided again. SEEN IN THE STORE: the old "Tate Britain" is now "Tate Gallery" with LoC n80046785
+  alone; a new "Tate Britain (Gallery)" holds LoC nr00020808 and ULAN 500266827 and the three strings (64
+  records); "Sotheby's (Firm)" took the LoC and ULAN "Sotheby Parke Bernet & Co."; "Sotheby Parke Bernet Inc."
+  keeps its own and Parke-Bernet Galleries'; a new "Sotheby Parke Bernet Group Ltd."; "Sotheby Parke Bernet (Hong
+  Kong) Ltd." is at the desk. Identifiers on two entities 5, as before. A note is on each divided entity.
+  NOT PARTED, AND WHY: "Mr E D Foster" was taken off "Foster and Son" and went straight back: an OVERRIDE of the
+  2024 table sends it there (nine Foster spellings do). He kept it apart on the helper's doubt; the 2024 table
+  says it is the firm. HIS TO SAY which stands (retire that override, or put the name in the thing).
+  THE RECONCILE'S READING, first half (`Reconciler.KeptApart`, after the body-wording rule, on every evaluation):
+  a string that is a name of a kept family, about to be ACCEPTED onto records or MATCHED to an entity of the
+  project, one of which is NAMED (its label, with or without its brackets) as another side of that family, goes to
+  the DESK, the reason on the offending row. Names of one thing, and names no family holds, pass. An override or a
+  person's decision is not touched. `ReconcilerOptions.Families` from the manifest. TESTED (a gallery and a branch
+  the entity lists among its names: matched without the saying, held with it; the gallery's own other spelling
+  still matches). READ OVER REAL DATA, `families-check --rules`, nothing changed: of 310 strings of the eight
+  families 6 would now be held, all rightly: three spellings of the American Christie's company that would match
+  "Christie's (general entity)" (named as the London firm), and the London "Sotheby Parke Bernet & Co." forms that
+  would match the new Group entity.
+  THE SECOND HALF, NOT BUILT: names of ONE thing decided as one entity AS THE RULES RUN (today `families-apply`
+  does it after the fact); the vote not putting two bodies' records in one group in the first place (the rule
+  above catches it at the end and queues; better the group never formed). And `build-project` running the
+  families pass and the helper before the reconcile. THEN the clean slate measures it.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

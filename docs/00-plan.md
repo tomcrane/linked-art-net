@@ -2952,6 +2952,21 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   default and merges the entities that hold only the thing's names; first to check that deciding a string again
   does not close its record decisions.
 
+- CHRISTIE'S DIVIDED, THE HOUSE RULE RUN AGAIN, 2026-12-02 (the owner: "apply Christie's"; workbench stopped;
+  reports/families-divide-done-3.txt, house-rules-done-2.txt). Divide: New York's identifier (n78030892) moved to
+  a NEW ENTITY "Christie, Manson & Woods International Inc." with its 3 strings; "Arts Council of England" in
+  keywords taken off the Arts Council of Great Britain and decided again. `house-rules --apply` after it: the
+  rule's 16,899 record decisions now stand: London (the entity still labelled "Christie's (general entity)")
+  15,884; South Kensington 564; NEW YORK 353 (175 records, on the new entity: they stood on London's before);
+  Scotland 55; Paris 22; Monaco 15; Amsterdam 4; Hong Kong 2. Bonhams kept by him (Fable's reading).
+  The Families page now pre-fills a bracketed subject name with the letter of the name it holds also where a
+  helper's answer is on the page (b4a13f5).
+  LEFT: the six house strings whose own decision stands on "Christie's International PLC", and the two small
+  entities ("Christie's" jrwed2rq, "Christie, Sharp & Harper" rd7pz26b), to bring onto the London entity (first
+  check that deciding a string again leaves its record decisions); the London entity's label ("general entity" is
+  ULAN's); `families-check` now: 4 things on more than one entity, 46 strings waiting, 1 entity holding names kept
+  apart: to read after he has kept the families again for their subject names.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

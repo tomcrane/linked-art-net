@@ -2525,6 +2525,28 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   The helper's `relations` wait on his word and are better built after the answers; the kinds above that are
   "sure" could go first.
 
+- LINKED ART'S ISSUES SEARCHED FOR THE FOUR QUESTIONS, 2026-12-02 (the owner asked, before posting on Slack; `gh
+  search issues` over linked-art/linked.art, open and closed, some twenty-three searches). NONE asks any of the
+  four directly. NEAR THEM:
+  (3, a name in use between dates) #387 OPEN "Optionally record the names of constituents as they were at the time
+  of provenance activities": the editors say plainly "we can assert multiple names for a person, but we don't have
+  a way to give the timespan during which that was their legal or preferred name", it turns on a "Phase", and it
+  is DEFERRED; #179 OPEN "Define a Temporal Entity for 'Phase'", deferred "until there's actual data that would
+  require this", with a later comment citing an organization's former name at the time of an exhibition; #781 OPEN,
+  approved 2026-09-16 for 1.1: `created_by` on a Name (who coined it, and so when), which may be the nearest thing.
+  (4, the lesser publisher) #493 OPEN "how to model the 'sellers' at auctions?": the editor's answer is the ROLE
+  PATTERN of production, "use `part_of` to create an aspect of the overall activity, classify it as to the role,
+  and associate the actor with `carried_out_by`"; #572 CLOSED on creator roles (a `part` with technique or
+  classified_as). So the role is said by a SEPARATE activity that is `part_of` the publishing, not by a `part`
+  inside the embedded one, which the schema does not have: my draft's "the per-role pattern isn't available" was
+  too strong and is to be reworded.
+  (2, a group in a group) #662 CLOSED (a couple is a Group, its people `member_of` it), #250 CLOSED (a museum's
+  department as a Group, "membership ... omitted"): group-in-group membership is assumed, never shown.
+  (1, successor and merger) NOTHING: no issue mentions successor, predecessor, merger or subsidiary. #669 CLOSED
+  only gave formation and dissolution a `carried_out_by`.
+  So: 1 is new; 2 wants a yes; 3 is known and deferred, and ours is a use case for #387 and #179; 4 has an answer
+  to confirm for publishing.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

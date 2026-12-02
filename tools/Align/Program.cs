@@ -828,6 +828,37 @@ switch (args[0])
         return 0;
     }
 
+    // families-divide --dataset X [--family K] [--apply]: DIVIDE the entities that hold what was kept as different: each identifier
+    // follows the thing its own record is named as, to that thing's entity or a new one; the leaving sides' strings follow.
+    // Without --apply it changes nothing.
+    case "families-divide":
+    {
+        await store.InitialiseAsync();
+        var manifest = await ManifestAsync(store, dataset);
+        var project = await store.GetProjectAsync(dataset);
+        var own = project?.IdentifierBase is { Length: > 0 } ib ? new IdentifierScheme(ib) : scheme;
+        var reconciler = new Reconciler(store, own, await SourcesAsync(store, dataset), manifest.ToOptions());
+        var applier = new FamilyApply(store, reconciler, new ReviewService(store, own, reconciler), new CurationService(store, own, reconciler));
+        var only = Option("--family");
+        var plans = (await applier.PlanDivideAsync(dataset, manifest)).Where(pl => only is null || pl.Family == only).ToList();
+        if (plans.Count == 0) { Console.WriteLine($"project {dataset}: no entity to divide."); return 0; }
+        string Id(Entity e) => e.Id[(e.Id.LastIndexOf('/') + 1)..];
+        foreach (var pl in plans)
+        {
+            Console.WriteLine($"\n== {pl.Family}: {pl.Entity.Label}  [{pl.Entity.Class}]  {Id(pl.Entity)}{(pl.Relabel is null ? "" : $"   TO BE RELABELLED \"{pl.Relabel}\"")}");
+            Console.WriteLine($"   KEPT BY {(pl.Keeper.IsThing ? "thing" : "apart")} \"{pl.Keeper.Name}\": {pl.Keeper.Strings.Count} strings, {pl.Keeper.Records:N0} records stay");
+            foreach (var i in pl.Identifiers)
+                Console.WriteLine($"   identifier {i.Uri}  \"{i.Label ?? "(no record loaded)"}\"  {(i.New ? $"-> A NEW ENTITY for \"{i.Owner}\"" : i.To is not null ? $"-> {i.To.Label} {Id(i.To)}, where \"{i.Owner}\" stands" : i.Owner is null ? "stays (named as nothing of the family)" : "stays (the keeper's)")}");
+            foreach (var m in pl.Sides)
+                Console.WriteLine($"   {(m.Side.IsThing ? "thing" : "apart")} \"{m.Side.Name}\": {m.Side.Strings.Count} strings, {m.Side.Records:N0} records {(m.Reopened ? "TAKEN OFF AND DECIDED AGAIN (no identifier here is named as it)" : m.New ? "-> the new entity" : $"-> {m.To!.Label} {Id(m.To)}")}");
+        }
+        Console.WriteLine($"\nIN ALL: {plans.Count} entities; {plans.Sum(pl => pl.Identifiers.Count(i => i.To is not null || i.New))} identifiers to move ({plans.Sum(pl => pl.Identifiers.Where(i => i.New).Select(i => i.Owner).Distinct().Count())} new entities); {plans.Sum(pl => pl.Sides.Where(m => !m.Reopened).Sum(m => m.Side.Strings.Count))} strings to follow them; {plans.Sum(pl => pl.Sides.Where(m => m.Reopened).Sum(m => m.Side.Strings.Count))} strings to be decided again.");
+        if (!args.Contains("--apply")) { Console.WriteLine("nothing changed (--apply does it)."); return 0; }
+        var done = await applier.ApplyDivideAsync(dataset, manifest, plans);
+        Console.WriteLine($"DONE: {done.Identifiers} identifiers moved, {done.Made} entities made, {done.Strings} strings followed, {done.Reopened} decided again.");
+        return 0;
+    }
+
     case "house-rules":
     {
         await store.InitialiseAsync();

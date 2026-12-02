@@ -28,6 +28,22 @@ public sealed record PartSide(string Name, bool IsThing, IReadOnlyList<FamilySta
 public sealed record PartPlan(string Family, Entity Entity, IReadOnlyList<(string Uri, string? Label)> Identifiers, IReadOnlyList<PartSide> Sides, PartSide? Keeper, string Why,
     IReadOnlyList<FamilyStanding> Leaving, string? Held);
 
+/// <summary>Where one identifier of a mixed entity would go.</summary>
+/// <param name="Owner">The thing, or the name standing apart, that the identifier's own record is named as; null where it is named as none.</param>
+/// <param name="To">The entity it would go to: the one that owner already stands on elsewhere; null with <paramref name="New"/> where a new entity is made for it; null without, where it stays.</param>
+public sealed record IdentifierMove(string Uri, string? Label, string? Owner, Entity? To, bool New);
+
+/// <summary>Where the strings of one side of a mixed entity would go.</summary>
+public sealed record SideMove(PartSide Side, Entity? To, bool New, bool Reopened);
+
+/// <summary>
+/// What would be done with an entity whose identifiers belong to more than one thing a person kept as different, or to a thing
+/// that no longer stands on it: the entity keeps its biggest side and that side's identifiers; each other identifier follows the
+/// thing it is named as, to that thing's entity or to a new one; each other side's strings follow.
+/// </summary>
+/// <param name="Relabel">The label the entity would take, where its own is a name of a side that leaves.</param>
+public sealed record DividePlan(string Family, Entity Entity, PartSide Keeper, IReadOnlyList<IdentifierMove> Identifiers, IReadOnlyList<SideMove> Sides, string? Relabel);
+
 /// <summary>
 /// The first two acts on what was said of the families: JOIN (a thing's names on one entity) and DECIDE (its waiting names follow),
 /// planned without changing anything and carried out only when asked (the owner, 2026-12-02: "yes" to each as a dry run first).
@@ -138,6 +154,123 @@ public sealed class FamilyApply(IAlignmentStore store, Reconciler reconciler, Re
             }
         }
         return plans;
+    }
+
+    /// <summary>
+    /// DIVIDE: for each entity that holds what was kept as different, every identifier follows the thing it is named as (the
+    /// owner, 2026-12-02: "yes go ahead"). The entity is kept by its side of most records. An identifier named as another thing
+    /// of the family goes to the entity that thing stands on elsewhere, or to a new entity made for it where it stands nowhere
+    /// else; an identifier named as nothing in the family stays. A leaving side's strings go with its identifiers; a leaving side
+    /// that no identifier is named as is taken off and decided again. Nothing is changed here.
+    /// </summary>
+    public async Task<IReadOnlyList<DividePlan>> PlanDivideAsync(string dataset, ProjectManifest manifest, CancellationToken ct = default)
+    {
+        var parts = await PlanPartAsync(dataset, manifest, ct);
+        var checks = (await FamilyCheck.RunAsync(store, dataset, manifest, ct)).ToDictionary(c => c.Rule.Key, StringComparer.Ordinal);
+        var plans = new List<DividePlan>();
+        foreach (var part in parts)
+        {
+            var check = checks[part.Family];
+            var rule = check.Rule;
+            var keeper = part.Sides.OrderByDescending(s => s.Records).First();
+            // every owner the family offers: its things, and its names that stand apart
+            var owners = rule.Things.Select(t => (Name: t.Name, Names: t.Names.ToHashSet(StringComparer.Ordinal), IsThing: true))
+                .Concat(rule.Names.Where(n => rule.ThingOf(n) is null).Select(n => (Name: check.Standing[n].FirstOrDefault()?.String.Raw ?? n, Names: new HashSet<string>(StringComparer.Ordinal) { n }, IsThing: false))).ToList();
+            (string Name, HashSet<string> Names, bool IsThing)? OwnerOf(string? label)
+            {
+                if (label is null) return null;
+                var plain = string.Join(' ', Families.Fold(label));
+                var bare = string.Join(' ', Families.Fold(System.Text.RegularExpressions.Regex.Replace(label, @"\s*\([^)]*\)", "")));
+                foreach (var o in owners) if (o.Names.Contains(plain) || o.Names.Contains(bare)) return o;
+                return null;
+            }
+            // where an owner stands apart from this entity: the entity holding most of its records elsewhere
+            Entity? Elsewhere(HashSet<string> names) => names.SelectMany(n => check.Standing.GetValueOrDefault(n) ?? [])
+                .Where(s => s.Entity is not null && s.Entity.Id != part.Entity.Id && s.Method is not (DecisionMethod.Queued or DecisionMethod.Minted or FamilyCheck.ByRecord))
+                .GroupBy(s => s.Entity!.Id, StringComparer.Ordinal).OrderByDescending(g => g.Sum(s => s.Records)).Select(g => g.First().Entity).FirstOrDefault();
+
+            var identifiers = new List<IdentifierMove>();
+            foreach (var (uri, label) in part.Identifiers)
+            {
+                var owner = OwnerOf(label);
+                if (owner is null || owner.Value.Name == keeper.Name) { identifiers.Add(new IdentifierMove(uri, label, owner?.Name, null, false)); continue; }
+                var to = Elsewhere(owner.Value.Names);
+                identifiers.Add(new IdentifierMove(uri, label, owner.Value.Name, to, to is null));
+            }
+            var sides = new List<SideMove>();
+            foreach (var side in part.Sides.Where(s => s != keeper))
+            {
+                var its = identifiers.Where(i => i.Owner == side.Name).ToList();
+                if (its.Count > 0) sides.Add(new SideMove(side, its[0].To, its[0].New, false));
+                else sides.Add(new SideMove(side, null, false, true));
+            }
+            if (identifiers.All(i => i.To is null && !i.New) && sides.Count == 0) continue;
+            // its label is a leaving side's name: it takes the name its own first identifier is known by
+            var labelKey = part.Entity.Label is null ? "" : string.Join(' ', Families.Fold(part.Entity.Label));
+            var leavingNames = identifiers.Where(i => i.To is not null || i.New).Select(i => i.Label is null ? "" : string.Join(' ', Families.Fold(System.Text.RegularExpressions.Regex.Replace(i.Label, @"\s*\([^)]*\)", "")))).ToHashSet(StringComparer.Ordinal);
+            var relabel = leavingNames.Contains(labelKey) ? identifiers.FirstOrDefault(i => i.To is null && !i.New && i.Owner == keeper.Name)?.Label ?? keeper.Name : null;
+            plans.Add(new DividePlan(part.Family, part.Entity, keeper, identifiers, sides, relabel));
+        }
+        return plans;
+    }
+
+    /// <summary>
+    /// Carries the dividing out, an entity at a time: identifiers taken off and put on the entity they belong to (a new one made
+    /// from the first of them where there is none), the leaving sides' strings decided onto it, those with nowhere to go taken
+    /// off and decided again, the entity relabelled where its label left with a side, and a note on the entity of what was done.
+    /// </summary>
+    public async Task<(int Identifiers, int Strings, int Reopened, int Made)> ApplyDivideAsync(string dataset, ProjectManifest manifest, IReadOnlyList<DividePlan> plans, CancellationToken ct = default)
+    {
+        int identifiers = 0, strings = 0, reopened = 0, made = 0;
+        foreach (var plan in plans)
+        {
+            var by = manifest.Families.LastOrDefault(f => f.Key == plan.Family)?.By ?? "families";
+            var home = new Dictionary<string, Entity>(StringComparer.Ordinal);   // owner name to the entity its identifiers and strings go to
+            var said = new List<string>();
+            foreach (var group in plan.Identifiers.Where(i => i.To is not null || i.New).GroupBy(i => i.Owner!, StringComparer.Ordinal))
+            {
+                var held = plan.Entity.Equivalents.ToDictionary(q => q.Uri, StringComparer.Ordinal);
+                Entity? target = group.First().To;
+                foreach (var i in group)
+                {
+                    if (!await store.RemoveEquivalentAsync(plan.Entity.Id, i.Uri, ct)) continue;
+                    if (target is null)
+                    {
+                        // a new entity, made from this identifier as any accepted record makes one; read as one of the side's own strings is
+                        var side = plan.Sides.FirstOrDefault(s => s.Side.Name == group.Key)?.Side;
+                        var reading = side is not null ? reconciler.Read(side.Strings[0].String)
+                            : reconciler.Read(new SourceString(0, dataset, plan.Keeper.Strings[0].String.Context, i.Label ?? group.Key, StringKey.Normalise(i.Label ?? group.Key), null, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, 1));
+                        target = await reconciler.EntityForUriAsync(dataset, i.Uri, reading, null, ct);
+                        made++;
+                    }
+                    else await store.AddEquivalentAsync(target.Id, held[i.Uri], ct);
+                    identifiers++;
+                }
+                if (target is null) continue;
+                home[group.Key] = target;
+                said.Add($"{group.Count()} identifier{(group.Count() == 1 ? "" : "s")} named as \"{group.Key}\" moved to {target.Label} ({target.Id})");
+            }
+            foreach (var move in plan.Sides)
+            {
+                var ids = move.Side.Strings.Select(s => s.String.Id).ToList();
+                if (home.TryGetValue(move.Side.Name, out var target))
+                {
+                    foreach (var id in ids)
+                    {
+                        try { await desk.SameAsAsync(dataset, id, target.Id, by, $"\"{move.Side.Name}\" is its own thing, as kept on the Families page (family \"{plan.Family}\"): taken off {plan.Entity.Label}", ct); strings++; }
+                        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { }
+                    }
+                }
+                else reopened += await curation.ReopenAsync(dataset, ids, by, plan.Entity.Id, ct, decideAfresh: true);
+            }
+            if (plan.Relabel is { Length: > 0 } label)
+            {
+                try { await curation.SetLabelAsync(dataset, plan.Entity.Id, label, by, ct); said.Add($"relabelled \"{label}\" (it was \"{plan.Entity.Label}\", a name that left with a side)"); }
+                catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { }
+            }
+            if (said.Count > 0) await store.AddNoteAsync(dataset, plan.Entity.Id, by, $"Divided by what was kept on the Families page (family \"{plan.Family}\"): {string.Join("; ", said)}.", ct);
+        }
+        return (identifiers, strings, reopened, made);
     }
 
     /// <summary>Carries the parting out: the leaving strings are taken off the entity and decided again without it, with a note on the entity.</summary>

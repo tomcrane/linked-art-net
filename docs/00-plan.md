@@ -2629,6 +2629,34 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   loaded LoC records carry earlier and later headings to check against.
   ALSO THIS DAY: the LoC works lookup was taken up again in the background (reports/lookup-works-2026-b.txt).
 
+- CHRISTIE'S KEPT WITH ITS RELATIONS; FIVE ROUNDS READ; THE ENTITY'S PAGE SEEN ON REAL DATA; AGENTS IN PLACE OF THE
+  API, his question, 2026-12-02 (1e42d95; workbench tests 5).
+  THE FIVE ROUNDS (Opus, Fable, Opus, Fable, Opus; 11:42 to 11:57; about 1.53 dollars): the sorting turned on ONE
+  NAME, "Christie, Sharp and Harper": Fable put it with the London firm ("the style of James Christie's own Pall
+  Mall house about 1797 to 1803"), Opus took it out ("I cannot confirm ... keep apart when unsure"), Fable put it
+  back, and Opus's fifth answer LEFT IT IN: agreement by one side giving way, not by evidence. A NAME FOR A SOURCE.
+  The kinds also moved between rounds: Opus's first gave ten "other", Fable's check made them `renamed_to`,
+  `absorbed`, `succeeded_by`. And between yesterday's answers and today's the PARENT of South Kensington and of
+  Contemporary Art changed (the International group, then the London firm): the relations are "unchecked" for
+  cause. KEPT by him 11:57: 4 things (the London firm 13 names with "Christie, Sharp and Harper" and "Christie and
+  Ansell"; Christie's East; the American company; Phaidon Christie's), 17 apart, 25 relations.
+  THE ENTITY'S PAGE ON REAL DATA (seen): "Christie's South Kensington, Ltd." shows "is a branch ... of Christie's
+  International PLC, 1975-2017"; "Christie's East" shows "... of Christie's (general entity)". BOTH LINKS ARE
+  WRONG BODIES AND FOR ONE REASON: the relation names "Christie, Manson & Woods" and the American company, and the
+  page links to wherever a string of that name STANDS today: the fallback entity of a house-ruled string, and the
+  2024 general entity. It shows the store's state truly and is the case for the join and for tying a relation's
+  end to an entity; meanwhile the end of a relation that is a house-ruled string should go to the house rule's
+  own default (London), not the string's fallback. TO DO.
+  THE ADD-A-RELATION ROW was cramped ("a bit of a mess"): now a labelled form of its own under the table.
+  HIS QUESTION: the families will all need doing again once the rules settle, "ideally via the exact same API
+  calls the user is triggering", but "I don't have the API budget for that"; would the same rounds done by Fable
+  and Opus SUB-AGENTS of mine, on the plan's allowance, "be a fair equivalent"? MY ANSWER: a fair approximation
+  and worth doing, not identical; see my report. To make it as near as can be: an Align command prints the very
+  instructions and family listing the API call sends; each agent is given that text and nothing else, told to use
+  no tools and answer in the same JSON; an Align command loads the answers into `family_advice` marked as an
+  agent's. A TRIAL OF TEN FAMILIES FIRST, compared with the API's answers for the seven he has; the whole 869
+  only on his word (a workflow of many agents).
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

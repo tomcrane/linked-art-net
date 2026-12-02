@@ -2696,6 +2696,27 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   families asked and checked would be some 100 million. THE WHOLE RUN BY AGENTS IS NOT A CHEAP SUBSTITUTE; a few
   dozen families from the weeds is what this way is good for, or the API's batch at half price for the whole.
 
+- THE AGENT TRIAL FINISHED AND COMPARED, 2026-12-02 (reports/agents/: prompts, twenty answers, compare.py and
+  compare.txt; nothing of it in the store). TEN FAMILIES, an Opus agent asking and a Fable agent checking, each
+  given the very message the API call sends and told to use no tools.
+  THE FORM HELD without the API's enforcement: all twenty answers valid JSON of the right shape, every name placed
+  exactly once, every checker's point marked SORTING or FACT.
+  THE TWO AGENTS AGAINST EACH OTHER: in six families Fable moved NO name (Agnew, Foster, Phillips, Tate, Knight,
+  Dodd); in four it moved one or two (Sotheby's: the two Australian companies; National Gallery: "Published by
+  National Gallery of Canada for Information Canada"; Christie's: "Christie and Ansell" in both forms; crafts: two
+  Holburne Museum / Crafts Study Centre names). 7 names moved of 252.
+  THE AGENTS AGAINST WHAT HE KEPT (from the API's rounds), the eight he has: Phillips 0 of 21 names sorted
+  otherwise; Agnew 1 of 23 ("Agnew's Gallery"); Foster 1 of 10 (the bare "Foster"); National Gallery 2 of 46;
+  Tate 3 of 34 (the St Ives printing firm's two names, one joint statement); Christie's 3 of 39 ("Christie,
+  Sharp and Harper", the name the API's five rounds fought over, and the two forms of Christie's International);
+  Sotheby's 7 of 43 (the Philip Wilson and Sotheby Parke Bernet publication imprints, and whether the New York
+  names are one). 17 of 216 names, some 8 in a hundred, and they are the names the API's own rounds wavered on:
+  the disagreement is in the JUDGEMENTS, not between the two ways of asking. A FAIR STAND-IN for surveying.
+  WHAT IT COST: 1.26 million tokens for the twenty agents (53,000 to 79,000 each; 37 to 170 seconds), against
+  some 15,000 for a family asked and checked through the API. NOT A WAY TO DO ALL 869.
+  NOT COMPARED: the relations (counts are alike: Tate 40 and 41, Sotheby's 30 and 31, Christie's 22 and 25) and
+  the facts in the reasons.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

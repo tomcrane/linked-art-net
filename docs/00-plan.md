@@ -2597,6 +2597,20 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   relation added by hand is wanted. The styles' chain is a star from "Mr Christie" where history is a line with
   returns: kept as told.
 
+- RELATIONS ON THE ENTITY'S PAGE, the owner's question, 2026-12-02: "Do we need anything on entity pages to allow
+  humans to both see these new relationships, and possibly update them?" MY ANSWER, put to him, nothing built:
+  YES, in two steps. (1) SEE: an entity's page shows the kept relations that touch it, both ways round ("is part of
+  X"; "has as a part Y"), the other body a link where it is an entity of the project and its plain name where it
+  is not; found through the names: a relation is between NAMES of a family, an entity is where those names'
+  strings stand. Cheap, reads only. (2) UPDATE (correct a date or wording, mark as checked against a source,
+  strike, add by hand, tie a plain name to an entity) raises WHERE A RELATION LIVES: today in the manifest, under a
+  family, between names; a person at an entity's page thinks of entities. My proposal: the family page stays where
+  relations are FIRST told and kept (names, before any entity exists, right for a clean slate); once both ends
+  stand on entities a relation is ALSO a row of the store between two entities (or an entity and a plain name),
+  and that row is what the entity pages show and edit; the output is made from the rows. To check before building:
+  whether the loaded LoC name records carry their own earlier and later headings, which would let "unchecked"
+  become "checked" from a source and not from memory.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

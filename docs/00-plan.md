@@ -2568,6 +2568,35 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   need not hold "Christie's"), and at any other family he wants the chain of; (2) then the three acts on the kept
   things, join and decide first, each a dry run; (3) Slack's answers shape only the later output.
 
+- CHRISTIE'S ASKED AGAIN WITH RELATIONS, READ WHOLE, 2026-12-02 (the owner's run: Opus 11:17, Fable checking 11:19;
+  the kept row holds four answers, yesterday's two under them; reports/christie-advice.txt). NOT YET KEPT by him:
+  the manifest's Christie's is yesterday's (5 things, no relations).
+  THE TWO AGREE ON THE SORTING; Fable's three points are all marked FACT (the new marking works) and all say "to be
+  checked". FIVE THINGS: the London firm (13 names: Christie, Manson & Woods; "Christie's"; Mr Christie; Christie &
+  Manson; Christie and Ansell; Christie, Sharp and Harper ...), Christie's East, Christie, Manson & Woods
+  International Inc., Phaidon-Christie's, Christie's International. FIFTEEN APART (South Kensington, Edmiston's,
+  Contemporary Art, Monaco, Australia, Mayfair, Private Sales, Books ...). THREE NOT OF THE FAMILY (names that only
+  hold "Woods").
+  TWENTY-FIVE RELATIONS. The chain of styles (Mr Christie to Christie and Ansell about 1777, to Christie, Sharp and
+  Harper about 1797, to Christie & Manson 1831; that to Christie, Manson & Woods 1859); the London firm, South
+  Kensington (1975 to about 2017), the American company (from 1977), Edmiston's, Contemporary Art, Monaco,
+  Australia and the Media Division each PART OF Christie's International; Christie's East part of the American
+  company; Private Sales, Mayfair and Books part of the London firm; Contemporary Art followed by CCA Galleries;
+  the American company later Christie's Inc.; three joint statements as "published with". Every date hedged or
+  said to be from general knowledge.
+  ITS "BY PLACE" IS THE HOUSE RULE, FOUND UNPROMPTED: "Christie's" at London (3,319) the London firm, at South
+  Kensington (562) the South Kensington company, at New York (350) the American company "with some possibly
+  Christie's East", the 322 with no place "probably London but need checking" (the rule sends them to London on
+  his word of 2026-12-01).
+  WHAT THE LIST OF KINDS LACKS, seen here: "other" stood for (a) a body TAKEN OVER to form another (Edmiston's of
+  Glasgow), (b) a JOINT VENTURE of two bodies (Phaidon-Christie's, of Phaidon Press and Christie's). To add:
+  `absorbed` and `joint_venture_of`. ALSO: seven other bodies are named only by their usual names (Christie's
+  Inc., Christie's Scotland Ltd, Edmiston's, CCA Galleries, Phaidon Press, the Royal College of Art, the Henry
+  Moore Foundation): some are entities the project has (the house rule's Christie's Scotland) and are to be TIED
+  to them; the rule's Paris, Amsterdam and Hong Kong houses have no name in the family and so no relation: a
+  relation added by hand is wanted. The styles' chain is a star from "Mr Christie" where history is a line with
+  returns: kept as told.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

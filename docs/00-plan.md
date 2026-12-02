@@ -2857,6 +2857,39 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   Peterborough, the BBC, Yale Center for British Art: about a dozen rows. For these: a family found on asking for a
   word whatever its size (to build), or the desk.
 
+- TWENTY-ONE FAMILIES KEPT; WHAT THEY WOULD DO, AS DRY RUNS, 2026-12-02 (the owner: "I've done all the families
+  above. The two models agreed on every one (I think)."). He kept the fourteen at the Families page: National
+  Trust, Royal Academy, Arts Council, Marlborough, Manchester, National Portrait Gallery (key "portrait"), British
+  Council, Corporation, British Library, Rijksmuseum, Worcester, University College London, UCL, Charterhouse.
+  KEEP RETIRED THE OLD ROWS AS BUILT: 60 overrides became 18 (42 retired by his fourteen keeps).
+  THE 18 LEFT, by cause: (a) 11 of bodies with no family: Bonhams 3, Squibb 2, Robinson & Fisher 2, Science
+  Museum 1, Yale Center for British Art 1, and the two place words "peterborough", "worcester" (context
+  keywords:sub: places, not bodies; not the families' business); (b) 6 whose string occurs ONLY IN KEYWORDS
+  ("agnew's (london)", "british council (london)", "british library (london)", "rijksmuseum (amsterdam,
+  netherlands)", "science museum (london)", "charterhouse (smithfield, london, england : building)"): a family
+  reads the body fields (corpauthor, publisher), so a body named only as a SUBJECT is no name of its family. A
+  GAP TO DECIDE: should a kept family also speak for the same body named as a subject? (c) "sothebys" (publisher):
+  no apostrophe, so it folds to a word that is not "sotheby" and is outside the family.
+  DRY RUNS (reports/families-check-2.txt, -apply-dry-2, -part-dry-2, -divide-dry-2; nothing changed):
+  join/decide would merge 10 entities, move 1 string, decide 37 waiting strings (122 records); 23 things held (15
+  because no name of the thing is decided yet: the desk decides the first; 8 because two things kept as different
+  share an entity). Divide: 7 entities; 1 identifier moves to 1 new entity ("Arts Council England": the entity now
+  so labelled keeps the 490 records of the Arts Council of Great Britain and is relabelled so; the LoC identifier
+  and 13 records go to a new entity); 6 strings taken off and decided again (Belfast and Glasgow galleries,
+  Marlborough New London Gallery, British Council Collection, Glasgow's Museums department, British Library
+  Publishing).
+  A FAULT FOUND IN THE HOLD: "UCL Art Collections" (family ucl) and "College Art Collections, University College
+  London" (family university college london) stand on one entity and are HELD as "things kept as different". He
+  never said so: they are things of two FAMILIES, which say nothing of each other. A hold should compare only the
+  things of one family. TO FIX before applying. (And it is the abbreviation gap again: one body, two families.)
+  NOTICED, for him: many kept things are publishing PHRASES ("Published for the British Council by Longmans,
+  Green and Co", "Country Life for the National Trust", "William Clowes and Sons Limited, printers to the Royal
+  Academy", "with the assistance of the Arts Council" on the Arts Council of Ireland). They become bodies of their
+  own (placeholders); the purpose says they are two bodies and a relation (published_with). The families keep
+  them from being the Trust or the Academy, which is right; expressing them as two bodies is still owed (the "X
+  in association with Y" question, 823 strings).
+  NEXT, on his word: fix the cross-family hold; then divide, then join/decide, applied (workbench stopped).
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

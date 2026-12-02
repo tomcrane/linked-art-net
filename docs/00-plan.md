@@ -2547,6 +2547,27 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   So: 1 is new; 2 wants a yes; 3 is known and deferred, and ours is a use case for #387 and #179; 4 has an answer
   to confirm for publishing.
 
+- RELATIONS BETWEEN THE BODIES OF A FAMILY, BUILT AND TRIED, 2026-12-02 (71588bc; alignment 235, workbench 5; the
+  owner posted the four questions on Linked Art's Slack and said "continue with the other things"). THE MANIFEST: a
+  `FamilyRule` may hold `Relations`, each a `FamilyRelation(From, Kind, To, ToLabel, When, Note, Source, Checked)`,
+  the kinds a fixed list (`renamed_to`, `succeeded_by`, `merged_into`, `part_of`, `published_with`, `other`), the
+  other body by one of the family's names or, where it is not among them, by its usual name alone. THE HELPER is
+  told that keeping bodies apart and saying how they are related are not in conflict, to give one relation for
+  each connection, the date with "about" or "uncertain" where not known ("a wrong date is worse than none"), and
+  returns them in the schema. THE PAGE: under the names, "How these bodies are connected", each relation a row
+  with a tick (ticked means kept), marked "unchecked" with the model that told it; the button keeps the things AND
+  the ticked relations; a relation kept before is offered again, ticked.
+  TRIED, one Opus call of mine on the family "knight" (28 seconds, 2,721 tokens returned): 5 relations, read on the
+  page: Knight Frank & Rutley is the same body later called Knight Frank ("about 1990s (uncertain)", a body not
+  among the names); Knight Frank International is a part of it; an 1820s joint imprint published together with
+  Priestley and Weale; two "connected to" the publisher C. Knight, said to be unconfirmed. I kept nothing.
+  The store's family answers made before this have no relations: a family is asked again to get them.
+  NOT DONE: correcting a relation's words on the page (it is kept or struck whole); a relation added by hand; the
+  relations of his seven kept families (his to ask for and keep); anything said as Linked Art.
+  THE ORDER NOW, as I see it: (1) he looks again at Christie's with relations (the house rule stands, his bucket
+  need not hold "Christie's"), and at any other family he wants the chain of; (2) then the three acts on the kept
+  things, join and decide first, each a dry run; (3) Slack's answers shape only the later output.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

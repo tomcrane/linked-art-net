@@ -876,6 +876,38 @@ switch (args[0])
         return 0;
     }
 
+    // overrides-retire --dataset X [--apply]: the overrides (the 2024 lookup table's rows, replayed) that a KEPT FAMILY now covers:
+    // the family says what the name is, so the row that said it before is redundant (the owner, 2026-12-02: the families "are
+    // essentially a mechanism for creating the equivalent of that table in advance rather than through iterative observation").
+    // Without --apply it lists them, and those no kept family covers yet, and removes nothing. With it the covered rows are
+    // removed; the strings stay decided as they are, and a later reconcile no longer forces them.
+    case "overrides-retire":
+    {
+        await store.InitialiseAsync();
+        var manifest = await ManifestAsync(store, dataset);
+        var sides = manifest.Families.Where(f => !f.Left).SelectMany(f => f.Names.Select(n => (Name: n, Family: f.Key, Thing: f.ThingOf(n)?.Name)))
+            .GroupBy(x => x.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        var overrides = await store.OverridesAsync(dataset);
+        var covered = overrides.Select(o => (Override: o, Side: sides.GetValueOrDefault(string.Join(' ', Families.Fold(o.Normalised))))).ToList();
+        foreach (var family in covered.Where(c => c.Side.Family is not null).GroupBy(c => c.Side.Family))
+        {
+            Console.WriteLine($"\n== {family.Key}: {family.Count()} overrides the family now covers");
+            foreach (var thing in family.GroupBy(c => c.Side.Thing ?? "(kept apart)"))
+                Console.WriteLine($"   {(thing.Key == "(kept apart)" ? "KEPT APART, though the override sends it to an entity" : "of the thing \"" + thing.Key + "\"")}: {string.Join("; ", thing.Select(c => "\"" + c.Override.Normalised + "\""))}");
+        }
+        var left = covered.Where(c => c.Side.Family is null).ToList();
+        Console.WriteLine($"\nNOT COVERED by any kept family, and left alone: {left.Count} overrides to {left.Select(c => c.Override.Target).Distinct().Count()} entities:");
+        foreach (var target in left.GroupBy(c => c.Override.Target).OrderByDescending(g => g.Count()))
+            Console.WriteLine($"   {(await store.ResolveEntityAsync(target.Key))?.Label ?? target.Key}: {string.Join("; ", target.Select(c => "\"" + c.Override.Normalised + "\""))}");
+        var retire = covered.Where(c => c.Side.Family is not null).Select(c => c.Override).ToList();
+        Console.WriteLine($"\nIN ALL: {overrides.Count} overrides; {retire.Count} covered by a kept family; {left.Count} not yet.");
+        if (!args.Contains("--apply")) { Console.WriteLine("nothing removed (--apply retires the covered ones)."); return 0; }
+        var gone = 0;
+        foreach (var o in retire) if (await store.RemoveOverrideAsync(dataset, o.Context, o.Normalised)) gone++;
+        Console.WriteLine($"DONE: {gone} overrides retired. The strings stand as they stood.");
+        return 0;
+    }
+
     case "house-rules":
     {
         await store.InitialiseAsync();

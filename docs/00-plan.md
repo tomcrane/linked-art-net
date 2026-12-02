@@ -2809,6 +2809,23 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   above catches it at the end and queues; better the group never formed). And `build-project` running the
   families pass and the helper before the reconcile. THEN the clean slate measures it.
 
+- THE 2024 TABLE IS REDUNDANT: THE FAMILIES REPLACE IT, the owner, 2026-12-02 (asked which stands for "Mr E D
+  Foster", his keeping it apart or the 2024 override): "I think the 2024 table is redundant now, because the
+  families functionality is essentially a mechanism for creating the equivalent of that table in advance rather
+  than through iterative observation." SO: where a family is kept, ITS word stands and the override it covers is
+  retired; a forward project carries no overrides of 2024 once its families are kept; a vanilla project never has
+  any. COUNTED (`Align overrides-retire --dataset pmc-2026`, lists only): of the 113 overrides 53 are names of the
+  eight kept families (Agnew 20, Foster 9, Christie's 6, Phillips 6, Sotheby's 6, National Gallery 3, Tate 3), 52
+  of them names of a THING and already on its entity, one kept apart ("mr e d foster"); 60 are of bodies whose
+  families are NOT yet kept: Arts Council 7, Marlborough 6, British Council 4, British Library 4, the Corporations
+  of Glasgow 4 and of London 4, Rijksmuseum 4, Bonhams 3, National Trust 3, Royal Academy 2, National Portrait
+  Gallery 2, Science Museum 2, Robinson & Fisher 2, Squibb 2, and singles. THOSE 60 ARE THE LIST OF FAMILIES TO
+  KEEP NEXT. Two of them the families cannot yet find: "ucl" for University College London and "british
+  broadcasting corporation" (an abbreviation shares no word with its name): the 2024 table knew them by
+  observation, and abbreviations are still owed.
+  TO DO ON HIS WORD: retire the 53 (`--apply`; the table is exported first), then "Mr E D Foster" parts as he kept
+  it. The 60 stay until their families are kept.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

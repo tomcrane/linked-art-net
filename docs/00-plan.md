@@ -2494,6 +2494,37 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   or succession, several carrying out one publishing) so the list of kinds is one the output can say; I have not
   checked and must not assume.
 
+- HOW LINKED ART 1.0 CAN SAY WHAT THE FAMILIES TEACH: READ FROM THE VENDORED SCHEMAS AND THE CACHED SITE EXAMPLES,
+  2026-12-02 (the owner: yes to sameness and relation; "if you can't find a direct example in the linked art site
+  (or in our exactly parallel C# constructions) then I'll ask on Linked Art Slack"). Sources: schemas/linked-art/1.0
+  (group.json, core.json, text.json) and examples/cached (the site's examples, each with its C# twin in
+  LinkedArtNet.Examples). NOTHING HERE IS FROM MEMORY OF THE MODEL'S DOCUMENTATION.
+  WHAT A GROUP MAY CARRY (schema): `identified_by` (names), `classified_as`, `formed_by` (a Formation: timespan,
+  took_place_at, carried_out_by, `influenced_by` [anything], `caused_by` [an event or activity], part_of),
+  `dissolved_by` (a Dissolution: timespan, influenced_by, caused_by, part_of; no carried_out_by), `member_of`
+  [groups], `residence`, `carried_out`, `participated_in`, `equivalent`.
+  WHAT THE SITE SHOWS FOR GROUPS: three examples only. group/rembrandthuis/2 (a formation with its date);
+  group/harwoodstudio/1 (a studio whose Formation is `influenced_by` a PERSON); group/14thc_italian/1; and
+  person/rembrandt/2 (a PERSON `member_of` a group). NO example of `dissolved_by` at all, of a group `member_of`
+  a group, of one group following another, of a merger, or of a name that was in use between dates.
+  PUBLISHING: text/koot_nightwatch/2: the text `used_for` an Activity classified Publishing (aat 300054686) with a
+  timespan and `carried_out_by` ONE group. `carried_out_by` is a list, so two bodies can both be named; the
+  embedded Activity has NO `part`, so the production pattern of a part for each role is not open to it.
+  A NAME (`Name`) has content, language, classified_as, part, referred_to_by, identified_by: NO timespan and no
+  assigned_by in the schema, so "called X from 1882 to 2001" has no direct place.
+  SO, kind by kind (a proposal for the helper's fixed list):
+  | what the family teaches | how 1.0 could say it | standing |
+  | same body, another spelling | one Group, several names | schema and examples: sure |
+  | same body, renamed (earlier and later name) | one Group, two names; the dates in a statement or a class of name | NO example; names carry no dates: ASK |
+  | branch, subsidiary, department, publishing arm of | the smaller Group `member_of` the larger | schema allows; example only person to group: ASK to confirm |
+  | successor of a different body | the successor's Formation `influenced_by` the predecessor (the studio example's shape), or `caused_by` the predecessor's Dissolution | schema allows both; NO example: ASK which |
+  | merger of two into one | the new body's Formation `influenced_by` both | as above: ASK |
+  | published by X in association with Y | the Publishing activity `carried_out_by` both | sure for both named; the lesser role has no place: ASK |
+  | merely alike, no relation | nothing said | - |
+  THE QUESTIONS FOR LINKED ART'S SLACK, drafted for him to post (he posts, not I): see my report of this date.
+  The helper's `relations` wait on his word and are better built after the answers; the kinds above that are
+  "sure" could go first.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

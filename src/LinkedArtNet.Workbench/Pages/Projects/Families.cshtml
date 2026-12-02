@@ -79,7 +79,7 @@
         </style>
         <div class="asking" data-asking role="status" aria-live="polite">
             <span class="spin" aria-hidden="true"></span>
-            <span><strong>@now.Model is @(now.Checking is null ? "being asked about this family" : $"checking {now.Checking}'s answer").</strong> The answer appears here by itself when it is ready, usually within a minute or two; you may leave this page and come back.@if (now.Checking is not null) { <text> The answer below, greyed, is the one being checked.</text> }</span>
+            <span><strong>@now.Model is @(now.Checking is null ? "being asked about this family" : $"checking {now.Checking}'s answer").</strong> The answer appears here by itself when it is ready, usually within a minute or two; you may leave this page and come back. <a href="@Open(Model.SeedWhole)">Look now</a>.@if (now.Checking is not null) { <text> The answer below, greyed, is the one being checked.</text> }</span>
             <span class="elapsed" data-elapsed data-since="@now.Since.ToUnixTimeMilliseconds()">0:00</span>
         </div>
         <script>
@@ -88,10 +88,19 @@
                 function tick() { var s = Math.max(0, Math.floor((Date.now() - since) / 1000)); el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
                 tick(); setInterval(tick, 1000);
                 var url = '/p/@Model.Dataset/families?handler=Status&family=' + encodeURIComponent(@Json.Serialize(f.Key));
-                setInterval(function () {
-                    fetch(url, { headers: { 'Accept': 'application/json' } }).then(function (r) { return r.json(); })
-                        .then(function (j) { if (!j.asking) location.reload(); }).catch(function () { });
-                }, 3000);
+                // asked every few seconds, and at once when the tab is looked at again (a browser slows or stops the clock of a tab
+                // out of sight); an answer that is not the expected one (signed out, the workbench started again) reloads too, so
+                // that the page never waits on something that is no longer happening
+                var misses = 0;
+                function ask() {
+                    fetch(url, { headers: { 'Accept': 'application/json' }, cache: 'no-store' }).then(function (r) { return r.json(); })
+                        .then(function (j) { if (!j.asking) location.replace(location.pathname + location.search); })
+                        .catch(function () { if (++misses >= 3) location.replace(location.pathname + location.search); });
+                }
+                setInterval(ask, 3000);
+                document.addEventListener('visibilitychange', function () { if (!document.hidden) ask(); });
+                window.addEventListener('focus', ask);
+                window.addEventListener('pageshow', ask);
             })();
         </script>
     }

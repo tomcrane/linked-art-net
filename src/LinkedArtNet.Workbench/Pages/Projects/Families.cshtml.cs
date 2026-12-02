@@ -43,6 +43,8 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
     /// <summary>For the family shown whole: where the records of each name were published, the place of most records first.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<(string Place, int Records)>> Places { get; private set; } = new Dictionary<string, IReadOnlyList<(string, int)>>();
 
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTimeOffset At, string Shape, List<(long Id, string Field, string Raw, int Records)> Names, IReadOnlyList<Family> All, IReadOnlyList<(long Id, string Field, string Raw, int Records)> Subjects)> Held = new(StringComparer.Ordinal);
+
     public const string Letters = "ABCDEFGHIJKL";
     public string? Message { get; private set; }
     /// <summary>What was said of each family, by its key.</summary>
@@ -198,8 +200,19 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         var ct = HttpContext.RequestAborted;
         var (bodies, others) = FamilyFields.Of(Project.Manifest);
         Fields = bodies.Select(Project.Manifest.FieldName).ToList();
-        var names = FamilyFields.Names(Project.Manifest, await Services.Store.StringsWithRecordsAsync(Dataset, bodies, ct)).ToList();
-        All = Families.Find(names, await Services.Store.StringTextsAsync(Dataset, others, ct));
+        // the project's names and its families are the same from one page to the next while a person works through them (a
+        // decision changes no string): read once and held a few minutes, so that each family's page does not read sixty
+        // thousand strings again (seven seconds a page, 2026-12-02)
+        var subjectFields = FamilyFields.Subjects(Project.Manifest);
+        var shape = string.Join("|", bodies) + "/" + string.Join("|", others) + "/" + string.Join("|", subjectFields) + "/" + string.Join("|", Project.Manifest.Joiners);
+        if (!Held.TryGetValue(Dataset, out var held) || held.Shape != shape || DateTimeOffset.UtcNow - held.At > TimeSpan.FromMinutes(10))
+        {
+            var read = FamilyFields.Names(Project.Manifest, await Services.Store.StringsWithRecordsAsync(Dataset, bodies, ct)).ToList();
+            Held[Dataset] = held = (DateTimeOffset.UtcNow, shape, read, Families.Find(read, await Services.Store.StringTextsAsync(Dataset, others, ct)),
+                subjectFields.Count > 0 ? await Services.Store.StringsWithRecordsAsync(Dataset, subjectFields, ct) : []);
+        }
+        var names = held.Names;
+        All = held.All;
         // the family asked for: a word or phrase, and any others to bring in with it ("a + b", or the page's "bring in" box)
         var words = ((Seed ?? "") + "+" + (Also ?? "")).Split('+', ',').Select(w => string.Join(' ', Families.Fold(w))).Where(w => w.Length > 0).Distinct(StringComparer.Ordinal).ToList();
         if (words.Count == 0) return;
@@ -225,10 +238,9 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         }
         Joined = joined;
         // the same bodies named as what a record is about: a kept family speaks for them there too (the owner, 2026-12-02)
-        var subjectFields = FamilyFields.Subjects(Project.Manifest);
         if (subjectFields.Count > 0)
         {
-            (One, SubjectBase) = Families.WithSubjects(One, FamilyFields.SubjectNames(One.Names.Select(n => n.Folded), await Services.Store.StringsWithRecordsAsync(Dataset, subjectFields, ct)));
+            (One, SubjectBase) = Families.WithSubjects(One, FamilyFields.SubjectNames(One.Names.Select(n => n.Folded), held.Subjects));
             SubjectFields = subjectFields.Where(f => !f.Contains(':')).Select(Project.Manifest.FieldName).ToList();
         }
         SeedWhole = string.Join(" + ", new[] { One.Key }.Concat(joined));

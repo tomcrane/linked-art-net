@@ -2967,6 +2967,30 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   ULAN's); `families-check` now: 4 things on more than one entity, 46 strings waiting, 1 entity holding names kept
   apart: to read after he has kept the families again for their subject names.
 
+- TWENTY-NINE FAMILIES KEPT; THE WAITING PAGE THAT NEVER CAME; DRY RUNS FOR HIS WORD, 2026-12-02 EVENING (the
+  owner: "OK all done, I'm going to stop doing families now (I did a couple more)").
+  KEPT since the fourteen: Bonhams, Science Museum, Squibb, BBC (with "british broadcasting corporation" brought
+  in), Robinson & Fisher, Victoria (9 things), Oxford University Press, Yale Center for British Art (5 things),
+  Cambridge (4 things); Tate and Portrait kept again with their subject names (the Washington portrait gallery put
+  with the Smithsonian's, not London's); University College London kept again with "ucl" brought in (the separate
+  ucl rule replaced). 29 rules. The 2024 overrides: 8 left ("agnew's (london)", "british council (london)",
+  "british library (london)", "rijksmuseum (amsterdam, netherlands)", the Charterhouse building: gone when those
+  families are kept again with their subject names; "sothebys"; the place words "peterborough" and "worcester").
+  A FAULT OF THE WAITING PAGE, found by him ("still going after 7 minutes"; "refreshing the page has no effect"):
+  the page asked every three seconds whether the helper had answered and, told yes, reloaded; but it went on
+  asking, and each further reload CANCELLED the one still loading. A family's page took seven seconds that day
+  (the subject names made it read sixty thousand strings each time), so the finished page never came, and a
+  refresh by hand was cancelled the same way. MENDED (4b887d2, 85c5b82; workbench tests 5): the page is sent for
+  once only; the names, families and subject strings are read once and held ten minutes; the page asks again at
+  once when its tab is looked at; a "Look now" link. Not seen in a browser by me: his next asking is the test.
+  DRY RUNS over the 29 (reports/families-apply-dry-6.txt, families-divide-dry-6.txt; nothing changed): divide: 2
+  entities, 4 strings taken off and decided again ("Tate Britain (London)" twice and "Tate Gallery with the
+  assistance of the J. Paul Getty Trust" off the Tate Gallery; "Oxford University Press (Printer)" off the Press).
+  Join/decide: 11 entities merged (among them Robinson & Fisher's second entity, 426 records; "Christie, Sharp &
+  Harper"; the keyword-made doubles of Agnew and the Arts Councils; V&A Trustees into the V&A; V&A Prints and
+  Drawings into Engraving, Illustration and Design, a renamed department), 5 strings moved, 29 waiting strings
+  decided (481 records); 19 things held. TO APPLY ON HIS WORD, divide first, the workbench stopped.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

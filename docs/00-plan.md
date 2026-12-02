@@ -2918,6 +2918,40 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   "Country Life for the National Trust"): placeholders for now; TO COME BACK TO: split into the two bodies and
   their relation (published_with), with the 823 "in association with" strings.
 
+- SUBJECT NAMES BUILT; THE CHRISTIE'S TANGLE READ, 2026-12-02 (the owner: "carry on with 'build the subject-names
+  part next, then look at the Christie's tangle'"; and, of the helper: "Bonhams is flip-flopping; I'm inclined
+  towards Fable").
+  SUBJECT NAMES (9f03d59; alignment 238, workbench 5; NOT YET ON THE RUNNING WORKBENCH: a restart is owed, held
+  while he works). COUNTED first (`Align families-subjects`, reports/families-subjects.txt): 122 strings of
+  keywords / keywords:head name a body of a kept family, 59 by the very name, 63 with a bracket added ("Tate
+  Gallery (London)"). The bracket may make another body ("National Portrait Gallery (Washington, District of
+  Columbia, USA)" with its bracket off is the London one), so: a subject string whose text IS a name of the family
+  adds to that name; one with a bracket is a NAME OF ITS OWN on the family's page, marked new, offered with the
+  letter of the name it holds, for him to correct and keep (`Families.WithSubjects`, `FamilyFields.SubjectNames`).
+  The check, join, part and divide read the subject fields too, but a subject string counts only where it already
+  STANDS ON A BODY (class Group): "Marlborough" in keywords stands on the town (a Place, TGN) and would have been
+  merged into Marlborough Fine Art; one that waits is the desk's. Dry run after it: 3 entities to merge (a second
+  "Thomas Agnew and Sons Ltd.", "Arts Council of Great Britain", "Arts Council of England", each made by a
+  keyword), 1 string to move. TO DO: he keeps each family again to place the bracketed names (the 21); then apply.
+  BONHAMS: Opus keeps "W. & F.C. Bonham & Sons" apart (a predecessor merged in 2000); Fable puts it with Bonhams
+  under his ticked rule that a renamed body is one thing. A difference of RULE, not of fact: both tell the same
+  history. Fable's is the reading his tick asks for; the history is kept as relations either way.
+  CHRISTIE'S, what it is: (1) the entity "Christie's (general entity)" g7fpp4ss carries BOTH the London house's
+  LoC identifier (n50076801, the house rule's default) and New York's (n78030892, "Christie, Manson & Woods
+  International Inc."): the house rule sends a New York record to New York's identifier and it lands on the same
+  body as London: 16,237 of the rule's 16,899 record decisions stand there. The divide skipped it because its
+  strings are the rule's. MENDED IN THE PLAN (this commit): a house string standing on the rule's own default body
+  is that body's side, and that side keeps the entity. Dry run (reports/families-divide-dry-5.txt): n78030892 goes
+  to A NEW ENTITY for "Christie Manson & Woods International Inc" with its 3 strings; n50076801 and the ULAN
+  identifier stay. AFTER APPLYING: `house-rules --apply` again, so that the New York records follow the
+  identifier to the new entity (record decisions are kept by entity). (2) LEFT, cosmetic until then: six house
+  strings in corpauthor have their OWN decision (a 2024 override, the fallback no record uses) on "Christie's
+  International PLC" xcetfe3b, the holding company; "Christie, Manson & Woods" in publisher stands on a separate
+  "Christie's" jrwed2rq (ULAN 500451539), and "Christie, Sharp and Harper" on rd7pz26b: by his keeping all are the
+  one thing and belong on the London entity. TO BUILD: join moves a house string's own decision to the rule's
+  default and merges the entities that hold only the thing's names; first to check that deciding a string again
+  does not close its record decisions.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

@@ -128,7 +128,12 @@ public sealed class FamilyApply(IAlignmentStore store, Reconciler reconciler, Re
         foreach (var check in await FamilyCheck.RunAsync(store, dataset, manifest, ct))
         {
             var rule = check.Rule;
-            var onEntities = rule.Names.SelectMany(n => check.Standing[n].Where(s => !Waits(s) && !Housed(s)).Select(s => (Name: n, Standing: s)))
+            // a house rule's string is left to the rule, but for one case: where it stands on the rule's own DEFAULT body, it is that
+            // body's side here, so that an entity holding the default house's identifier and another house's is seen as two things
+            // (the London house and the New York one on one entity: every record of either place fell on the same body)
+            bool OnItsDefault(FamilyStanding s) => housed.TryGetValue(string.Join(' ', Families.Fold(s.String.Raw)), out var h) && (h.NoPlace ?? h.Otherwise) is { } uri
+                && s.Entity is not null && s.Entity.Equivalents.Any(q => q.Uri == uri);
+            var onEntities = rule.Names.SelectMany(n => check.Standing[n].Where(s => !Waits(s) && (!Housed(s) || OnItsDefault(s))).Select(s => (Name: n, Standing: s)))
                 .GroupBy(x => x.Standing.Entity!.Id, StringComparer.Ordinal);
             foreach (var group in onEntities)
             {
@@ -174,7 +179,10 @@ public sealed class FamilyApply(IAlignmentStore store, Reconciler reconciler, Re
         {
             var check = checks[part.Family];
             var rule = check.Rule;
-            var keeper = part.Sides.OrderByDescending(s => s.Records).First();
+            // the entity is kept by the side a house rule's default identifier is named as, where there is one (the rule sends its
+            // records there, and its strings are not moved); otherwise by the side of most records
+            var defaults = manifest.Houses.Select(h => h.NoPlace ?? h.Otherwise).Where(u => u is not null).ToHashSet(StringComparer.Ordinal);
+            var keeper = part.Sides.FirstOrDefault(s => s.Claims.Any(defaults.Contains)) ?? part.Sides.OrderByDescending(s => s.Records).First();
             // every owner the family offers: its things, and its names that stand apart
             var owners = rule.Things.Select(t => (Name: t.Name, Names: t.Names.ToHashSet(StringComparer.Ordinal), IsThing: true))
                 .Concat(rule.Names.Where(n => rule.ThingOf(n) is null).Select(n => (Name: check.Standing[n].FirstOrDefault()?.String.Raw ?? n, Names: new HashSet<string>(StringComparer.Ordinal) { n }, IsThing: false))).ToList();

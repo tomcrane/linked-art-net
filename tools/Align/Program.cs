@@ -796,6 +796,38 @@ switch (args[0])
         return 0;
     }
 
+    // families-part --dataset X [--family K] [--apply]: PART for the families: an entity that holds two things a person kept as
+    // different, or a thing and a name apart. The side the entity's identifiers are named as keeps it; the others' strings are
+    // taken off and decided again without it; an entity whose identifiers are named as two sides is held for a person. Without
+    // --apply it changes nothing.
+    case "families-part":
+    {
+        await store.InitialiseAsync();
+        var manifest = await ManifestAsync(store, dataset);
+        var project = await store.GetProjectAsync(dataset);
+        var own = project?.IdentifierBase is { Length: > 0 } ib ? new IdentifierScheme(ib) : scheme;
+        var reconciler = new Reconciler(store, own, await SourcesAsync(store, dataset), manifest.ToOptions());
+        var applier = new FamilyApply(store, reconciler, new ReviewService(store, own, reconciler), new CurationService(store, own, reconciler));
+        var only = Option("--family");
+        var plans = (await applier.PlanPartAsync(dataset, manifest)).Where(pl => only is null || pl.Family == only).ToList();
+        if (plans.Count == 0) { Console.WriteLine($"project {dataset}: no entity holds what was kept as different."); return 0; }
+        foreach (var family in plans.GroupBy(pl => pl.Family))
+        {
+            Console.WriteLine($"\n== {family.Key}");
+            foreach (var pl in family)
+            {
+                Console.WriteLine($"  {pl.Entity.Label}  [{pl.Entity.Class}]  {pl.Entity.Id[(pl.Entity.Id.LastIndexOf('/') + 1)..]}");
+                foreach (var (uri, label) in pl.Identifiers) Console.WriteLine($"      identifier  {uri}  \"{label ?? "(no record loaded)"}\"");
+                foreach (var side in pl.Sides) Console.WriteLine($"      {(side == pl.Keeper ? "KEEPS IT " : pl.Keeper is null ? "         " : "LEAVES   ")} {(side.IsThing ? "thing" : "apart")} \"{side.Name}\": {side.Strings.Count} strings, {side.Records:N0} records{(side.Claims.Count > 0 ? $"; named by {side.Claims.Count} identifier(s)" : "")}: {string.Join("; ", side.Strings.OrderByDescending(x => x.Records).Take(4).Select(x => $"\"{x.String.Raw}\" in {x.String.Context} {x.Records:N0}"))}");
+                Console.WriteLine(pl.Held is not null ? $"      HELD: {pl.Held}" : $"      because {pl.Why}");
+            }
+        }
+        Console.WriteLine($"\nIN ALL: {plans.Count} entities hold what was kept as different; {plans.Count(pl => pl.Keeper is not null)} can be parted ({plans.Sum(pl => pl.Leaving.Count)} strings, {plans.Sum(pl => pl.Leaving.Sum(x => x.Records)):N0} records, would leave and be decided again); {plans.Count(pl => pl.Keeper is null)} held for a person.");
+        if (!args.Contains("--apply")) { Console.WriteLine("nothing changed (--apply does it)."); return 0; }
+        Console.WriteLine($"DONE: {await applier.ApplyPartAsync(dataset, manifest, plans)} strings taken off and decided again.");
+        return 0;
+    }
+
     case "house-rules":
     {
         await store.InitialiseAsync();

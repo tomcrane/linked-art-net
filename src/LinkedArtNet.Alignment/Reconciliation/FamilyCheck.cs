@@ -12,7 +12,11 @@ public sealed record ThingCheck(FamilyThing Thing, IReadOnlyList<FamilyStanding>
 /// <summary>Two names a person kept apart (in different things, or one in none) that stand on the same entity now.</summary>
 public sealed record ApartTogether(Entity Entity, IReadOnlyList<(string Name, string? Thing, int Records)> Names);
 
-public sealed record FamilyCheckResult(FamilyRule Rule, IReadOnlyList<ThingCheck> Things, IReadOnlyList<ApartTogether> Together, int NamesWithNoString);
+/// <param name="Standing">Every name of the family with the strings that are it and how each stands.</param>
+public sealed record FamilyCheckResult(FamilyRule Rule, IReadOnlyList<ThingCheck> Things, IReadOnlyList<ApartTogether> Together, int NamesWithNoString)
+{
+    public IReadOnlyDictionary<string, IReadOnlyList<FamilyStanding>> Standing { get; init; } = new Dictionary<string, IReadOnlyList<FamilyStanding>>();
+}
 
 /// <summary>
 /// What a person said of the families, held against how the project's strings stand now: nothing is changed. For each thing
@@ -62,7 +66,7 @@ public static class FamilyCheck
                 .Select(g => (Entity: g.First().Entity!, Names: g.GroupBy(x => x.Name, StringComparer.Ordinal).Select(n => (n.Key, n.First().Thing, n.Sum(x => x.Records))).ToList()))
                 .Where(g => g.Names.Count > 1 && (g.Names.Select(n => n.Thing).Distinct().Count() > 1 || g.Names.Any(n => n.Thing is null)))
                 .Select(g => new ApartTogether(g.Entity, g.Names.OrderByDescending(n => n.Item3).ToList())).ToList();
-            results.Add(new FamilyCheckResult(rule, things, together, rule.Names.Count(n => standing[n].Count == 0)));
+            results.Add(new FamilyCheckResult(rule, things, together, rule.Names.Count(n => standing[n].Count == 0)) { Standing = standing });
         }
         return results;
     }

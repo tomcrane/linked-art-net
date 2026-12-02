@@ -148,6 +148,7 @@ public sealed record ProjectManifest
         HomePlace = HomePlace,
         Trades = Trades,
         BodyWords = BodyWords,
+        Families = Families,
         NotNames = NotNames,
         Contexts = Contexts.ToDictionary(kv => kv.Key, kv => kv.Value.ToRule(), StringComparer.OrdinalIgnoreCase),
     };

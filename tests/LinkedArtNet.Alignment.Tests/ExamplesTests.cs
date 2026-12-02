@@ -392,4 +392,31 @@ public class ExamplesTests(PostgresFixture pg)
         Assert.Empty(await FamilyRelations.ForEntityAsync(pg.Store, ds, ProjectManifest.PmcDefault, houseEntity, [house]));
         await pg.Store.RemoveProjectAsync(ds, remove: true);
     }
+
+    [PostgresFact]
+    public async Task What_was_kept_as_different_on_the_families_page_is_not_decided_together()
+    {
+        var ds = "ka-" + Guid.NewGuid().ToString("N")[..6];
+        var scheme = new IdentifierScheme("https://data.example.org/" + ds);
+        var tag = Guid.NewGuid().ToString("N")[..5];
+        // one source's record, named for the old gallery; the project already has an entity of that name
+        var (old, branch) = ($"Harrow{tag} Gallery", $"Harrow{tag} Gallery Northside");
+        var gallery = await pg.Store.AddEntityAsync(ds, new NewEntity(EntityClass.Group, old, [old, branch], Status: EntityStatus.Aligned), scheme);
+        string F(string raw) => string.Join(' ', Families.Fold(raw));
+        var kept = ProjectManifest.PmcDefault with { Families = [new FamilyRule("harrow" + tag, [new FamilyThing(old, [F(old), F("The " + old)])], [F(old), F("The " + old), F(branch)])] };
+        var without = new Reconciler(pg.Store, scheme, [], ProjectManifest.PmcDefault.ToOptions());
+        var with = new Reconciler(pg.Store, scheme, [], kept.ToOptions());
+        var theBranch = await pg.Store.CollectAsync(ds, "publisher", branch);
+        var theOld = await pg.Store.CollectAsync(ds, "publisher", "The " + old);
+        // with nothing said, the branch's name is taken for the entity that lists it among its names
+        Assert.Equal(Outcome.MatchedStore, (await without.EvaluateAsync(ds, theBranch)).Outcome);
+        // said to be different: the branch stands apart and goes to the desk, the reason given; the gallery's own other spelling still matches
+        var held = await with.EvaluateAsync(ds, theBranch);
+        Assert.Equal(Outcome.Queued, held.Outcome);
+        Assert.Contains("family", held.Note);
+        Assert.Contains(held.Groups.SelectMany(g => g.Members), m => m.Reason.Contains("kept apart on the Families page"));
+        Assert.Equal(Outcome.MatchedStore, (await with.EvaluateAsync(ds, theOld)).Outcome);
+        Assert.Equal(gallery.Id, (await with.EvaluateAsync(ds, theOld)).StoreMatch!.Id);
+        await pg.Store.RemoveProjectAsync(ds, remove: true);
+    }
 }

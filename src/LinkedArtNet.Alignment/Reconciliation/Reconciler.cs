@@ -37,6 +37,8 @@ public sealed record ReconcilerOptions
     public IReadOnlyList<string> Trades { get; init; } = [];
     /// <summary>The project's words that say a name is a body's (see <see cref="ProjectManifest.BodyWords"/>).</summary>
     public IReadOnlyList<string> BodyWords { get; init; } = [];
+    /// <summary>What a person said of the families of names (see <see cref="ProjectManifest.Families"/>): names kept as different are not decided together.</summary>
+    public IReadOnlyList<FamilyRule> Families { get; init; } = [];
     /// <summary>The cataloguer's forms for "the item does not say" ("s.n.", "S.l."), from the project's manifest: a string that is one of them is decided as not a name, with no entity.</summary>
     public IReadOnlyList<string> NotNames { get; init; } = [];
     /// <summary>
@@ -505,7 +507,7 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         var plain = await WithWholeConceptAsync(s, await WithHyphenatedHeadAsync(s, Read(s), ct), ct);
         var reading = await WithQualifierAncestorsAsync(plain, ct);
         Time("read", sw);
-        var first = await NoPersonForABodyAsync(dataset, s, reading, await EvaluateReadingAsync(dataset, s, reading, includeStore, ct), ct);
+        var first = KeptApart(s, reading, await NoPersonForABodyAsync(dataset, s, reading, await EvaluateReadingAsync(dataset, s, reading, includeStore, ct), ct));
         if (first.Outcome is not (Outcome.Queued or Outcome.Minted)) return first;
         // finding 114 as a tie-breaker, not a reading: a sibling part's place qualifies the string only when the plain reading could not
         // settle it, since a country qualifier placed every English Hull and Nottingham equally and queued what the project's one entity
@@ -513,8 +515,52 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         var sibling = await WithSiblingPlacementAsync(s, plain, ct);
         if (sibling.Qualifier is null) return first;
         var placedReading = await WithQualifierAncestorsAsync(sibling, ct);
-        var second = await NoPersonForABodyAsync(dataset, s, placedReading, await EvaluateReadingAsync(dataset, s, placedReading, includeStore, ct), ct);
+        var second = KeptApart(s, placedReading, await NoPersonForABodyAsync(dataset, s, placedReading, await EvaluateReadingAsync(dataset, s, placedReading, includeStore, ct), ct));
         return second.Outcome is Outcome.MatchedStore or Outcome.Accepted ? second : first;
+    }
+
+    // a family's name to the side it was kept on: a thing's name, or (for a name that stands apart) the name itself
+    private Dictionary<string, (FamilyRule Rule, string Side)>? _sides;
+    private Dictionary<string, (FamilyRule Rule, string Side)> Sides => _sides ??= _options.Families.Where(f => !f.Left)
+        .SelectMany(f => f.Names.Select(n => (Name: n, Rule: f, Side: f.ThingOf(n)?.Name ?? "\u0000" + n)))
+        .GroupBy(x => x.Name, StringComparer.Ordinal).ToDictionary(g => g.Key, g => (g.First().Rule, g.First().Side), StringComparer.Ordinal);
+
+    private (FamilyRule Rule, string Side)? SideOf(string? label)
+    {
+        if (string.IsNullOrWhiteSpace(label) || Sides.Count == 0) return null;
+        if (Sides.TryGetValue(string.Join(' ', Reconciliation.Families.Fold(label)), out var whole)) return whole;
+        var bare = System.Text.RegularExpressions.Regex.Replace(label, @"\s*\([^)]*\)", "");
+        return bare != label && Sides.TryGetValue(string.Join(' ', Reconciliation.Families.Fold(bare)), out var plain) ? plain : null;
+    }
+
+    /// <summary>
+    /// What a person kept as DIFFERENT on the Families page is not decided together by the rules (the owner, 2026-12-01 and 02:
+    /// "National Gallery (Great Britain)" and "National Gallery" the same, "National Gallery (Washington, D.C.)" different; and the
+    /// entity "Tate Britain" found holding his Tate Gallery's and his Tate Britain's records and both bodies' identifiers, voted
+    /// together by the sources' own links). A string that is a name of a family, about to be accepted onto records, or matched to
+    /// an entity of the project, one of which is NAMED as another side of that family, goes to the desk instead, the reason on the
+    /// offending row. Names in the same thing, and names no family holds, pass untouched; an override or a person's decision is not
+    /// an evaluation of the rules and is not touched here.
+    /// </summary>
+    private Evaluation KeptApart(SourceString s, StringReading reading, Evaluation e)
+    {
+        if (e.Outcome is not (Outcome.Accepted or Outcome.MatchedStore) || SideOf(s.Raw) is not { } mine) return e;
+        string? Other(string? label) => SideOf(label) is { } theirs && ReferenceEquals(theirs.Rule, mine.Rule) && theirs.Side != mine.Side ? theirs.Side.TrimStart('\u0000') : null;
+        if (e.Outcome == Outcome.MatchedStore)
+        {
+            if (e.StoreMatch is not { } entity || Other(entity.Label) is not { } side) return e;
+            var why = $"kept apart on the Families page: this entity is named as \"{side}\", a different thing of the family \"{mine.Rule.Key}\"";
+            return new Evaluation(Outcome.Queued, reading, e.Groups.Select(g => g with { Members = g.Members.Select(m => m.Candidate.EntityId == entity.Id ? m with { Reason = m.Reason + "; " + why } : m).ToList() }).ToList(),
+                Note: $"a name of the family \"{mine.Rule.Key}\"; the entity it would match is another thing of it");
+        }
+        if (e.Accepted is not { } accepted) return e;
+        var offending = accepted.Members.Where(m => !m.Veto && !m.SetAside && Other(m.Candidate.Label) is not null).Select(m => m.Candidate.Uri).ToHashSet(StringComparer.Ordinal);
+        if (offending.Count == 0) return e;
+        return new Evaluation(Outcome.Queued, reading, e.Groups.Select(g => g with
+        {
+            Members = g.Members.Select(m => offending.Contains(m.Candidate.Uri)
+                ? m with { Reason = m.Reason + $"; kept apart on the Families page: this record is named as \"{Other(m.Candidate.Label)}\", a different thing of the family \"{mine.Rule.Key}\"" } : m).ToList(),
+        }).ToList(), Note: $"a name of the family \"{mine.Rule.Key}\"; a record it would be accepted onto is another thing of it");
     }
 
     /// <summary>

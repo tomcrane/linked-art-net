@@ -732,6 +732,23 @@ switch (args[0])
         var manifest = await ManifestAsync(store, dataset);
         var checks = await FamilyCheck.RunAsync(store, dataset, manifest);
         if (checks.Count == 0) { Console.WriteLine($"project {dataset}: nothing has been said of any family."); return 0; }
+        // --rules: every string of a kept family read again under the rules as they are, the store's entities with them: which the
+        // rule "kept apart" would send to the desk, and what each of the others comes out as. Reads only.
+        if (args.Contains("--rules"))
+        {
+            var rr = new Reconciler(store, scheme, await SourcesAsync(store, dataset), manifest.ToOptions());
+            int read = 0, held = 0; var outcomes = new Dictionary<string, int>();
+            foreach (var c in checks)
+                foreach (var st in c.Standing.Values.SelectMany(v => v).DistinctBy(v => v.String.Id))
+                {
+                    if (await store.GetSourceStringAsync(st.String.Id) is not { } whole) continue;
+                    var ev = await rr.EvaluateAsync(dataset, whole);
+                    read++; outcomes[ev.Outcome.ToString()] = outcomes.GetValueOrDefault(ev.Outcome.ToString()) + 1;
+                    if (ev.Note is { } note && note.Contains("family", StringComparison.Ordinal)) { held++; Console.WriteLine($"  KEPT APART  [{c.Rule.Key}] \"{whole.Raw}\" in {whole.Context} ({st.Records:N0} records; stands by {st.Method} on {st.Entity?.Label ?? "nothing"}): {note}"); }
+                }
+            Console.WriteLine($"\n{read} strings of the kept families read again: {held} the rules would now send to the desk as kept apart; outcomes {string.Join(", ", outcomes.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key} {kv.Value}"))}. Nothing changed.");
+            return 0;
+        }
         int join = 0, decide = 0, part = 0;
         foreach (var c in checks)
         {

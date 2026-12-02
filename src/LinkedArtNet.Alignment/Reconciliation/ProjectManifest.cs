@@ -347,19 +347,27 @@ public sealed record FamilyRelation(string From, string Kind, string? To, string
 {
     /// <summary>
     /// The kinds, a short fixed list the output can say: the same body under a later name; a different body that took its place;
-    /// two or more bodies made one; a branch, subsidiary, department or publishing arm of a larger body; two bodies named together
-    /// on what they published; anything else worth keeping.
+    /// two or more bodies made one; a body that took another over; a branch, subsidiary, department or publishing arm of a larger
+    /// body; a venture of two bodies together; two bodies named together on what they published; anything else worth keeping.
+    /// ("absorbed" and "joint_venture_of" were added 2026-12-02: Christie's answer said "other" for Edmiston's of Glasgow, taken
+    /// over, and for Phaidon-Christie's, the imprint of two firms.)
     /// </summary>
-    public static readonly IReadOnlyList<(string Kind, string Says)> Kinds =
+    public static readonly IReadOnlyList<(string Kind, string Says, string SaysBack)> Kinds =
     [
-        ("renamed_to", "is the same body, later called"),
-        ("succeeded_by", "was followed, as a different body, by"),
-        ("merged_into", "was merged into"),
-        ("part_of", "is a branch, subsidiary, department or publishing arm of"),
-        ("published_with", "published together with"),
-        ("other", "is connected to"),
+        ("renamed_to", "is the same body, later called", "is the same body, earlier called"),
+        ("succeeded_by", "was followed, as a different body, by", "followed, as a different body,"),
+        ("merged_into", "was merged into", "took in, by merger,"),
+        ("absorbed", "took over", "was taken over by"),
+        ("part_of", "is a branch, subsidiary, department or publishing arm of", "has as a branch, subsidiary, department or publishing arm"),
+        ("joint_venture_of", "is a joint venture of", "is a partner in the joint venture"),
+        ("published_with", "published together with", "published together with"),
+        ("other", "is connected to", "is connected to"),
     ];
     public static string Says(string kind) => Kinds.FirstOrDefault(k => k.Kind == kind).Says ?? "is connected to";
+    /// <summary>The relation read from its other end ("has as a branch ..." for "is a branch of").</summary>
+    public static string SaysBack(string kind) => Kinds.FirstOrDefault(k => k.Kind == kind).SaysBack ?? "is connected to";
+    /// <summary>The name the relation starts from, as it was written (the folded name is not for reading).</summary>
+    public string FromLabel { get; init; } = "";
     public string Same => From + "|" + Kind + "|" + (To ?? ToLabel.ToLowerInvariant());
 }
 

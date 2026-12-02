@@ -53,6 +53,9 @@ public class FamilyAdvisorTests
         Assert.Equal(("national gallery of art", "part_of", (string?)null, "Smithsonian Institution", "until 1937"), (related.Relations[0].From, related.Relations[0].Kind, related.Relations[0].To, related.Relations[0].ToLabel, related.Relations[0].When));
         Assert.Equal("national gallery great britain", related.Relations[1].To);
         Assert.Equal("other", related.Relations[2].Kind);                               // a kind not of the list
+        Assert.Equal(("National Gallery of Art", "Smithsonian Institution"), (related.Relations[0].FromLabel, related.Relations[0].ToLabel));   // the names as written
+        Assert.Equal("National Gallery (Great Britain)", related.Relations[1].ToLabel);
+        Assert.Equal("was taken over by", FamilyRelation.SaysBack("absorbed"));
         Assert.False(related.Relations[0].Checked);                                     // a helper's word is unchecked
         Assert.Equal(related.Relations.Count, System.Text.Json.JsonSerializer.Deserialize<FamilyAdvice>(System.Text.Json.JsonSerializer.Serialize(related))!.Relations.Count);
         // an answer is written and read back whole, the answer it checked with it (it is kept in the store across a restart)

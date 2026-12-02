@@ -18,6 +18,8 @@ public sealed class EntityModel(ProjectServices services, ProjectAccess access) 
     public EntityView View { get; private set; } = null!;
     public IReadOnlyList<Entity> MergeCandidates { get; private set; } = [];
     public Dictionary<string, (string? Placement, int Strings)> MergeClues { get; } = new(StringComparer.Ordinal);
+    /// <summary>The bodies this one is connected to, as kept on the Families page: read only here.</summary>
+    public IReadOnlyList<ConnectedBody> Connected { get; private set; } = [];
     public IReadOnlyList<AuthorityRecord> Found { get; private set; } = [];
     /// <summary>The catalogue records the entity's strings were seen in, by string (the owner, 2026-11-05: on a placeholder's page, nothing said what the records it stood in were about).</summary>
     public IReadOnlyList<(SourceString String, IReadOnlyList<StringExample> Examples)> Examples { get; private set; } = [];
@@ -73,6 +75,8 @@ public sealed class EntityModel(ProjectServices services, ProjectAccess access) 
             if (seen.Count >= 8) break;
         }
         Examples = examples;
+        try { Connected = await FamilyRelations.ForEntityAsync(Services.Store, Dataset, Project.Manifest, view.Entity, view.Strings.Select(s => s.String), HttpContext.RequestAborted); }
+        catch (Exception e) when (e is not OperationCanceledException) { Connected = []; }   // a relation is never what stops an entity's page
         Waiting = await Project.Desk.WaitingForAsync(Dataset, view.Entity);
         OwnQueued = view.Strings.Where(s => s.Decision.Method == DecisionMethod.Queued && Waiting.All(w => w.String.Id != s.String.Id)).ToList();
         return Page();

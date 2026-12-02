@@ -207,7 +207,8 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
         "organisation's history, so that a reader can later find everything sold or published by a house in all its forms. Keeping two bodies apart and saying how they are " +
         "related are not in conflict: distinct bodies stay distinct and the relation joins them. Give one relation for each connection you know of between two bodies, each " +
         "named by the number of one of its names (any one name stands for its whole thing): renamed_to (the same body under a later name), succeeded_by (a different body " +
-        "that took its place), merged_into, part_of (a branch, subsidiary, department or publishing arm of a larger body), published_with (two bodies named together on a " +
+        "that took its place), merged_into (two bodies made one), absorbed (this body took the other over), part_of (a branch, subsidiary, department or publishing arm of a " +
+        "larger body), joint_venture_of (an imprint or company that two bodies ran together: one relation to each of them), published_with (two bodies named together on a " +
         "publication, as in 'X in association with Y'), or other. Where the other body is not among the names (a parent company, an earlier firm), give its usual name and " +
         "leave its number null. Give the date or years when you know them and say 'about' or 'uncertain' when you do not know them exactly: a wrong date is worse than none. " +
         "Do not give a relation between two names you have put in the same thing unless it is renamed_to.";
@@ -311,8 +312,11 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
                 {
                     Changes = Items("changes").Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).Where(x => x.Length > 0).ToList(),
                     Relations = Items("relations").Select(x => (From: x.TryGetProperty("from", out var fr) ? Name(fr) : null, x)).Where(r => r.From is not null)
+                        .Select(r => (r.From, r.x, To: r.x.TryGetProperty("to", out var to) ? Name(to) : null))
+                        // the names as written: a name of the family by its own text, a body outside it by the name the helper gave
                         .Select(r => new FamilyRelation(r.From!, FamilyRelation.Kinds.Any(k => k.Kind == Text(r.x, "kind")) ? Text(r.x, "kind") : "other",
-                            r.x.TryGetProperty("to", out var to) ? Name(to) : null, Text(r.x, "to_label"), Text(r.x, "when"), Text(r.x, "reason"), model))
+                            r.To, r.To is not null ? family.Names.First(n => n.Folded == r.To).Raw : Text(r.x, "to_label"), Text(r.x, "when"), Text(r.x, "reason"), model)
+                            { FromLabel = family.Names.First(n => n.Folded == r.From).Raw })
                         .Where(r => r.ToLabel.Length > 0 || r.To is not null).Where(r => r.To != r.From).DistinctBy(r => r.Same).ToList(),
                     Records = Items("records_to_check").Select(x => (Name: x.TryGetProperty("name", out var n) ? Name(n) : null, x)).Where(r => r.Name is not null)
                         .Select(r => new AdvisedRecords(r.Name!, Text(r.x, "place"), Text(r.x, "probably"), Text(r.x, "reason"))).ToList(),
@@ -360,7 +364,7 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
                         properties = new
                         {
                             from = new { type = "integer", description = "The number of a name of the body the relation starts from." },
-                            kind = new { type = "string", @enum = new[] { "renamed_to", "succeeded_by", "merged_into", "part_of", "published_with", "other" } },
+                            kind = new { type = "string", @enum = FamilyRelation.Kinds.Select(k => k.Kind).ToArray() },
                             to = new { type = new[] { "integer", "null" }, description = "The number of a name of the other body, or null when it is not among the names." },
                             to_label = new { type = "string", description = "The other body's usual name." },
                             when = new { type = "string", description = "The year or years, with 'about' or 'uncertain' where not known exactly; empty when unknown." },

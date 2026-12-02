@@ -357,4 +357,39 @@ public class ExamplesTests(PostgresFixture pg)
         Assert.NotNull(await pg.Store.GetProjectAsync(kept));
         Assert.True((await pg.Store.RemoveProjectAsync(kept, remove: true)).Removed);
     }
+
+    [PostgresFact]
+    public async Task An_entity_is_shown_the_kept_relations_that_touch_it_from_either_end()
+    {
+        var ds = "fr-" + Guid.NewGuid().ToString("N")[..6];
+        var scheme = new IdentifierScheme("https://data.example.org/" + ds);
+        var branch = await pg.Store.CollectAsync(ds, "publisher", "Finch, Able Inc.");
+        var house = await pg.Store.CollectAsync(ds, "publisher", "Finch, Able & Co.");
+        var houseAgain = await pg.Store.CollectAsync(ds, "corpauthor", "Finch Able and Company");
+        var branchEntity = await pg.Store.AddEntityAsync(ds, new NewEntity(EntityClass.Group, "Finch, Able Inc."), scheme);
+        var houseEntity = await pg.Store.AddEntityAsync(ds, new NewEntity(EntityClass.Group, "Finch, Able & Co."), scheme);
+        await pg.Store.DecideAsync(branch.Id, branchEntity.Id, DecisionMethod.Human);
+        await pg.Store.DecideAsync(house.Id, houseEntity.Id, DecisionMethod.Human);
+        await pg.Store.DecideAsync(houseAgain.Id, houseEntity.Id, DecisionMethod.Human);
+        string F(string raw) => string.Join(' ', Families.Fold(raw));
+        // the relation is told of one spelling of the house; the entity holds it under another spelling of the same thing
+        var rule = new FamilyRule("finch", [new FamilyThing("Finch, Able & Co.", [F("Finch, Able & Co."), F("Finch Able and Company")])], [F("Finch, Able Inc."), F("Finch, Able & Co."), F("Finch Able and Company")],
+            Relations:
+            [
+                new FamilyRelation(F("Finch, Able Inc."), "part_of", F("Finch Able and Company"), "Finch Able and Company", "from 1920", "its New York office", "a model") { FromLabel = "Finch, Able Inc." },
+                new FamilyRelation(F("Finch, Able & Co."), "renamed_to", null, "Able Press", "1985", "", "a model") { FromLabel = "Finch, Able & Co." },
+            ]);
+        var manifest = ProjectManifest.PmcDefault with { Families = [rule] };
+        var ofBranch = await FamilyRelations.ForEntityAsync(pg.Store, ds, manifest, branchEntity, [branch]);
+        var one = Assert.Single(ofBranch);
+        Assert.True(one.Outgoing);
+        Assert.Equal(houseEntity.Id, one.Other!.Id);                       // the other end found as an entity of the project
+        Assert.StartsWith("is a branch", one.Says);
+        var ofHouse = await FamilyRelations.ForEntityAsync(pg.Store, ds, manifest, houseEntity, [house, houseAgain]);
+        Assert.Equal(2, ofHouse.Count);
+        Assert.Contains(ofHouse, c => !c.Outgoing && c.Other!.Id == branchEntity.Id && c.Says.StartsWith("has as a branch"));   // read from the other end
+        Assert.Contains(ofHouse, c => c.Outgoing && c.Other is null && c.OtherLabel == "Able Press");                             // a body the project has no entity of
+        Assert.Empty(await FamilyRelations.ForEntityAsync(pg.Store, ds, ProjectManifest.PmcDefault, houseEntity, [house]));
+        await pg.Store.RemoveProjectAsync(ds, remove: true);
+    }
 }

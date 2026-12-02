@@ -219,7 +219,7 @@
         var relationsOffered = Model.RelationsOffered(said);
         string Called(string folded) => f.Names.FirstOrDefault(n => n.Folded == folded)?.Raw ?? folded;
     }
-    @if (relationsOffered.Count > 0)
+    @if (relationsOffered.Count > 0 || Model.MaySay)
     {
         <h3 id="relations">How these bodies are connected</h3>
         <p class="muted">Bodies kept apart may still belong to one history: a firm and the firm that followed it, a house and its branches, a name and the name it took later. A relation ticked here is kept with the family, as the project's own knowledge, to be said in the published data later; it joins nothing and decides no string. What a helper told is from its general knowledge and is marked unchecked: untick what you doubt.</p>
@@ -230,11 +230,22 @@
             {
                 <tr>
                     <td>@if (Model.MaySay) { <input type="checkbox" name="relation" value="@key" checked aria-label="Keep this relation" /> } else if (kept) { <text>kept</text> }</td>
-                    <td><strong>@Called(r.From)</strong></td>
+                    <td><strong>@(r.FromLabel.Length > 0 ? r.FromLabel : Called(r.From))</strong></td>
                     <td class="muted">@LinkedArtNet.Alignment.Reconciliation.FamilyRelation.Says(r.Kind)</td>
-                    <td><strong>@(r.To is not null ? Called(r.To) : r.ToLabel)</strong>@if (r.To is null) { <span class="tag">not among these names</span> }</td>
+                    <td><strong>@(r.ToLabel.Length > 0 ? r.ToLabel : r.To is not null ? Called(r.To) : "")</strong>@if (r.To is null) { <span class="tag">not among these names</span> }</td>
                     <td>@r.When</td>
                     <td class="muted">@r.Note <span class="tag">@(r.Checked ? "checked" : "unchecked")</span> <span class="small">@r.Source@(kept ? " · kept before" : "")</span></td>
+                </tr>
+            }
+            @if (Model.MaySay)
+            {
+                <tr data-new-relation>
+                    <td class="muted">add</td>
+                    <td><select name="newFrom" aria-label="The body the relation starts from"><option value="">a name…</option>@foreach (var n in f.Names.OrderBy(n => n.Raw)) { <option value="@n.Folded">@n.Raw</option> }</select></td>
+                    <td><select name="newKind" aria-label="How the two are connected">@foreach (var k in LinkedArtNet.Alignment.Reconciliation.FamilyRelation.Kinds) { <option value="@k.Kind">@k.Says</option> }</select></td>
+                    <td><select name="newTo" aria-label="The other body, where it is one of these names"><option value="">a body not among these names:</option>@foreach (var n in f.Names.OrderBy(n => n.Raw)) { <option value="@n.Folded">@n.Raw</option> }</select><br /><input type="text" name="newToLabel" placeholder="its usual name" aria-label="The other body's usual name, where it is not among these names" /></td>
+                    <td><input type="text" name="newWhen" size="12" placeholder="year or years" aria-label="When" /></td>
+                    <td><input type="text" name="newNote" placeholder="what you know, and from where" aria-label="What is known" style="width: 100%" /> <span class="small muted">A relation you add is kept with the others when you press Keep.</span></td>
                 </tr>
             }
             </tbody>

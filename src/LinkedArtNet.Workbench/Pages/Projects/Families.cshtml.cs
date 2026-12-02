@@ -98,7 +98,8 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         return list;
     }
 
-    public async Task<IActionResult> OnPostSayAsync(string seed, string[] name, string[] letter, bool left = false, string[]? relation = null)
+    public async Task<IActionResult> OnPostSayAsync(string seed, string[] name, string[] letter, bool left = false, string[]? relation = null,
+        string? newFrom = null, string? newKind = null, string? newTo = null, string? newToLabel = null, string? newWhen = null, string? newNote = null)
     {
         if (!Can(ProjectRole.Operator)) return Forbid();
         await OnGetAsync();
@@ -114,6 +115,18 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         // the relations ticked are kept: those kept before that are still ticked, and the helper's that were ticked now
         var before = Project.Manifest.Families.LastOrDefault(f => f.Key == One.Key || One.Seeds.Contains(f.Key));
         var relations = left ? [] : RelationsOffered(before).Where(x => (relation ?? []).Contains(x.Key)).Select(x => x.Relation).ToList();
+        // a relation told by the person: between two names of the family, or from one to a body named in words (a house the
+        // family has no string of, a parent company)
+        if (!left && newFrom is { Length: > 0 } && known.TryGetValue(newFrom, out var fromName) && FamilyRelation.Kinds.Any(k => k.Kind == newKind))
+        {
+            var toName = newTo is { Length: > 0 } && known.TryGetValue(newTo, out var t) && t.Folded != fromName.Folded ? t : null;
+            var label = toName?.Raw ?? newToLabel?.Trim() ?? "";
+            if (label.Length > 0)
+            {
+                var told = new FamilyRelation(fromName.Folded, newKind!, toName?.Folded, label, newWhen?.Trim() ?? "", newNote?.Trim() ?? "", Reviewer) { FromLabel = fromName.Raw };
+                if (relations.All(r => r.Same != told.Same)) relations.Add(told);
+            }
+        }
         var rule = new FamilyRule(One.Key, things, One.Names.Select(n => n.Folded).ToList(), left, Reviewer, DateTimeOffset.UtcNow, relations.Count > 0 ? relations : null);
         var manifest = Project.Manifest with { Families = [.. Project.Manifest.Families.Where(f => f.Key != One.Key && !One.Seeds.Contains(f.Key)), rule] };
         await Services.Store.UpsertProjectAsync(Project.Project with { ManifestJson = manifest.ToJson(), UpdatedAt = DateTimeOffset.UtcNow });

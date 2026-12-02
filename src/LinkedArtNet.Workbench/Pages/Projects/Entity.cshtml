@@ -322,6 +322,24 @@
             </div>
         }
 
+        @if (Model.Connected.Count > 0)
+        {
+            <h2 id="connected">Connected bodies (@Model.Connected.Count)</h2>
+            <p class="small muted">How this body stands to others, as kept on the Families page: a firm and the firm that followed it, a house and its branches, a name and the name it took later. Kept as the project's own knowledge, to be said in the published data; nothing is joined or decided by it. To change one, open its family.</p>
+            <table class="list" data-connected>
+                <tbody>
+                @foreach (var c in Model.Connected)
+                {
+                    <tr>
+                        <td class="muted">This body @c.Says</td>
+                        <td>@if (c.Other is { } other) { <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(other.Id)"><strong>@(other.Label ?? c.OtherLabel)</strong></a> } else { <strong>@c.OtherLabel</strong> <span class="tag">no entity of the project yet</span> }</td>
+                        <td>@c.Relation.When</td>
+                        <td class="muted">@c.Relation.Note <span class="tag">@(c.Relation.Checked ? "checked" : "unchecked")</span> <span class="small">@c.Relation.Source · <a href="/p/@Model.Dataset/families?seed=@Uri.EscapeDataString(c.Family)#relations">its family</a></span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
         @if (Model.Waiting.Count > 0)
         {
             <h2 id="waiting">Waiting at the desk under this name (@Model.Waiting.Count)</h2>

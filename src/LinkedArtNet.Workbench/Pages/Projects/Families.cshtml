@@ -91,11 +91,17 @@
                 // asked every few seconds, and at once when the tab is looked at again (a browser slows or stops the clock of a tab
                 // out of sight); an answer that is not the expected one (signed out, the workbench started again) reloads too, so
                 // that the page never waits on something that is no longer happening
-                var misses = 0;
+                // ONCE the page has been sent for, nothing sends for it again: a second call while the first is still loading
+                // cancels it and starts over, and a page that takes longer to come than the three seconds between asks then never
+                // comes at all (2026-12-02: the banner stayed for ten minutes after the answer, and a refresh by hand was cancelled
+                // the same way)
+                var misses = 0, going = false;
+                function go() { if (going) return; going = true; location.replace(location.pathname + location.search); }
                 function ask() {
+                    if (going) return;
                     fetch(url, { headers: { 'Accept': 'application/json' }, cache: 'no-store' }).then(function (r) { return r.json(); })
-                        .then(function (j) { if (!j.asking) location.replace(location.pathname + location.search); })
-                        .catch(function () { if (++misses >= 3) location.replace(location.pathname + location.search); });
+                        .then(function (j) { if (!j.asking) go(); })
+                        .catch(function () { if (++misses >= 3) go(); });
                 }
                 setInterval(ask, 3000);
                 document.addEventListener('visibilitychange', function () { if (!document.hidden) ask(); });

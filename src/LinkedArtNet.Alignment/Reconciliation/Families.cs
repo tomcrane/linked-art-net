@@ -160,6 +160,29 @@ public static partial class Families
             .OrderByDescending(n => n.Records).ThenBy(n => n.Folded, StringComparer.Ordinal).ToList());
     }
 
+    /// <summary>
+    /// A family with the subject strings that name its bodies (<see cref="FamilyFields.SubjectNames"/>): a string whose text is
+    /// already a name of the family adds its strings and records to that name; one with a bracket added is a name of its own, for
+    /// a person to place (BaseOf says which name it was known by: a first guess of where it goes, no more).
+    /// </summary>
+    public static (Family Family, IReadOnlyDictionary<string, string> BaseOf) WithSubjects(Family family, IEnumerable<(long Id, string Field, string Raw, int Records, string Folded, string Base)> subjects)
+    {
+        var names = family.Names.ToDictionary(n => n.Folded, StringComparer.Ordinal);
+        var baseOf = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var g in subjects.GroupBy(x => x.Folded, StringComparer.Ordinal))
+        {
+            var fields = g.Select(x => x.Field).Distinct(StringComparer.Ordinal);
+            if (names.TryGetValue(g.Key, out var have))
+                names[g.Key] = have with { StringIds = [.. have.StringIds, .. g.Select(x => x.Id).Where(id => !have.StringIds.Contains(id))], Fields = have.Fields.Concat(fields).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList(), Records = have.Records + g.Sum(x => x.Records) };
+            else
+            {
+                names[g.Key] = new FamilyName(g.Key, g.First().Raw.Trim(), g.Select(x => x.Id).ToList(), fields.Order(StringComparer.Ordinal).ToList(), g.Sum(x => x.Records), false);
+                baseOf[g.Key] = g.First().Base;
+            }
+        }
+        return (new Family(family.Seeds, names.Values.OrderByDescending(n => n.Records).ThenBy(n => n.Folded, StringComparer.Ordinal).ToList()), baseOf);
+    }
+
     /// <summary>Two families as one, the first giving the key: a body and its abbreviation share no word, and are joined by a person who knows.</summary>
     public static Family Join(Family a, Family b) =>
         new([.. a.Seeds, .. b.Seeds.Where(s => !a.Seeds.Contains(s))],

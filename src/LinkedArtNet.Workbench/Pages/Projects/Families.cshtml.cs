@@ -30,6 +30,9 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
     public IReadOnlyList<string> Joined { get; private set; } = [];
     /// <summary>The family shown, as the pages and forms name it: its key and the words brought in.</summary>
     public string SeedWhole { get; private set; } = "";
+    /// <summary>For a name that came from a subject field with a bracket added: the family's name it holds, a first guess of its thing.</summary>
+    public IReadOnlyDictionary<string, string> SubjectBase { get; private set; } = new Dictionary<string, string>();
+    public IReadOnlyList<string> SubjectFields { get; private set; } = [];
     /// <summary>Why nothing, or less than was asked, is shown.</summary>
     public string? Notice { get; private set; }
 
@@ -112,6 +115,8 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         One is null ? [] : Letters.Take(Math.Min(Letters.Length, One.Names.Select(n => LetterOf(rule, n.Folded)).Where(l => l.Length == 1).Select(l => Letters.IndexOf(l[0]) + 1).DefaultIfEmpty(0).Max() + 2)).ToList();
 
     public string LetterOf(FamilyRule? rule, string folded) =>
+        // a subject's name not yet spoken of is offered with the name it holds: to correct where the bracket makes it another body
+        rule is not null && Advice is null && !rule.Names.Contains(folded, StringComparer.Ordinal) && SubjectBase.TryGetValue(folded, out var held) ? LetterOf(rule, held) :
         rule is null || Advice is not null ? Suggested.GetValueOrDefault(folded, "") : rule.Things.FindIndex(t => t.Names.Contains(folded, StringComparer.Ordinal)) is >= 0 and var k && k < Letters.Length ? Letters[k].ToString() : "";
 
     /// <summary>
@@ -219,6 +224,13 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
             One = null; return;
         }
         Joined = joined;
+        // the same bodies named as what a record is about: a kept family speaks for them there too (the owner, 2026-12-02)
+        var subjectFields = FamilyFields.Subjects(Project.Manifest);
+        if (subjectFields.Count > 0)
+        {
+            (One, SubjectBase) = Families.WithSubjects(One, FamilyFields.SubjectNames(One.Names.Select(n => n.Folded), await Services.Store.StringsWithRecordsAsync(Dataset, subjectFields, ct)));
+            SubjectFields = subjectFields.Where(f => !f.Contains(':')).Select(Project.Manifest.FieldName).ToList();
+        }
         SeedWhole = string.Join(" + ", new[] { One.Key }.Concat(joined));
         Advice = One is null ? null : await advisor.LatestAsync(Dataset, One.Key, HttpContext.RequestAborted) is { Failed: null } a ? a : null;
         Asking = One is null ? null : advisor.AskingSince(Dataset, One.Key);

@@ -16,6 +16,7 @@
     if (Model.OnAsking) { <p class="muted">No family was found for this word from the strings alone (too few names hold it, or it is too common a word): these are the names that hold it, gathered because it was asked for.</p> }
     if (Model.Joined.Count > 0) { <p class="muted">Brought in: the names that hold @string.Join(" and ", Model.Joined.Select(j => "\u201c" + j + "\u201d")). Kept with the family, they stay with it.</p> }
     if (Model.Notice is not null) { <p class="notice">@Model.Notice</p> }
+    if (Model.SubjectFields.Count > 0 && f.Names.Any(n => n.Fields.Any(x => Model.SubjectFields.Contains(Model.Project.Manifest.FieldName(x))))) { <p class="muted">With them, the same names where a record is <em>about</em> the body (@string.Join(", ", Model.SubjectFields)), and those names with a bracket added. A bracket may make it another body: such a name is offered with the name it holds, to correct.</p> }
     <form method="get" action="/p/@Model.Dataset/families" class="bring-in">
         <input type="hidden" name="seed" value="@Model.SeedWhole" />
         <label title="For names of the same body that share no word with these: an abbreviation, an older name. The names that hold the word join this family's table, to be sorted with the rest.">Bring in the names that hold another word or abbreviation <input type="search" name="also" /></label> <button type="submit" class="quiet">Bring in</button>

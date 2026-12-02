@@ -31,7 +31,10 @@ public static class FamilyCheck
     public static async Task<IReadOnlyList<FamilyCheckResult>> RunAsync(IAlignmentStore store, string dataset, ProjectManifest manifest, CancellationToken ct = default)
     {
         var (bodies, _) = FamilyFields.Of(manifest);
-        var byName = (await store.StringsWithRecordsAsync(dataset, bodies, ct)).ToLookup(s => string.Join(' ', Families.Fold(s.Raw)), StringComparer.Ordinal);
+        // and the subject fields: a kept family speaks for its bodies where a record is ABOUT them too (the owner, 2026-12-02).
+        // Only by a name the family holds: a subject string with a bracket added is a name once a person has placed it.
+        var byName = (await store.StringsWithRecordsAsync(dataset, [.. bodies, .. FamilyFields.Subjects(manifest)], ct)).ToLookup(s => string.Join(' ', Families.Fold(s.Raw)), StringComparer.Ordinal);
+        var subjects = FamilyFields.Subjects(manifest).ToHashSet(StringComparer.Ordinal);
         var entities = new Dictionary<string, Entity?>(StringComparer.Ordinal);
         async Task<IReadOnlyList<FamilyStanding>> StandingAsync(string name)
         {
@@ -41,6 +44,9 @@ public static class FamilyCheck
                 var decision = await store.DecisionForAsync(s.Id, ct);
                 Entity? entity = null;
                 if (decision?.EntityId is { } id && !entities.TryGetValue(id, out entity)) entities[id] = entity = await store.ResolveEntityAsync(id, ct);
+                // a subject field names places, people and topics by the same words ("Marlborough" the town): its string is the
+                // family's only where it already stands on a body. One that waits, or stands on something else, is the desk's.
+                if (subjects.Contains(s.Field) && entity?.Class != EntityClass.Group) continue;
                 list.Add(new FamilyStanding(new SourceString(s.Id, dataset, s.Field, s.Raw, StringKey.Normalise(s.Raw), null, default, default, 1), s.Records, decision?.Method ?? "undecided", entity));
             }
             return list;

@@ -690,6 +690,35 @@ switch (args[0])
         return 0;
     }
 
+    // families-subjects --dataset X: the strings of the SUBJECT fields (those that may name a body among other things) that name a
+    // body of a kept family: their text, or their text without a final bracket, is a name of the family. Counted, to decide how a
+    // kept family should speak for a body named as a subject (the owner, 2026-12-02: "yes, I think so"). Reads only.
+    case "families-subjects":
+    {
+        await store.InitialiseAsync();
+        var manifest = await ManifestAsync(store, dataset);
+        var subjects = FamilyFields.Subjects(manifest);
+        Console.WriteLine($"subject fields: {string.Join(", ", subjects)}");
+        var strings = await store.StringsWithRecordsAsync(dataset, subjects);
+        Console.WriteLine($"{strings.Count:N0} strings in them");
+        int all = 0, exact = 0, bracket = 0;
+        foreach (var rule in manifest.Families.Where(f => !f.Left))
+        {
+            var found = FamilyFields.SubjectNames(rule.Names, strings).ToList();
+            if (found.Count == 0) continue;
+            Console.WriteLine($"\n== {rule.Key}: {found.Count} subject strings");
+            foreach (var x in found.OrderByDescending(x => x.Records))
+            {
+                var same = x.Folded == x.Base;
+                all++; if (same) exact++; else bracket++;
+                var known = rule.Names.Contains(x.Folded, StringComparer.Ordinal);
+                Console.WriteLine($"   {x.Records,6:N0}  \"{x.Raw}\" in {x.Field}  {(same ? "IS the name" : $"with its bracket off is \"{x.Base}\"")}; that name is {(rule.ThingOf(x.Base) is { } t ? $"of the thing \"{t.Name}\"" : "apart")}{(known && !same ? "; the whole text is itself a name of the family" : "")}");
+            }
+        }
+        Console.WriteLine($"\nIN ALL: {all} subject strings name a body of a kept family: {exact} by the very name, {bracket} with a bracket added.");
+        return 0;
+    }
+
     // families --dataset X [--top 30] [--seed "national gallery"]: the names of bodies that hold the same core word or phrase, found
     // from the strings alone (no authority asked, no decision read), the family of most records first. Reads only.
     case "families":

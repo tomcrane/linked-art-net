@@ -89,7 +89,6 @@ Both are idempotent: entities already present are left alone, overrides are repl
 ```
 dotnet run --project tools/Align -- init
 dotnet run --project tools/Align -- stats [--dataset pmc|all]
-dotnet run --project tools/Align -- import-overrides authority-strings/groups.json [--dataset pmc] [--base https://...] [--class Group]
 dotnet run --project tools/Align -- import-legacy [--dataset pmc]
 dotnet run --project tools/Align -- import-legacy --reuse-by-equivalent --only-referenced --version legacy-stealth
 ```

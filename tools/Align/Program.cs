@@ -2,8 +2,6 @@
 //
 //   dotnet run --project tools/Align -- init                                   create or upgrade the schema
 //   dotnet run --project tools/Align -- stats [--dataset pmc]                  counts
-//   dotnet run --project tools/Align -- import-overrides <file.json> [--dataset pmc] [--base https://data.paul-mellon-centre.ac.uk/] [--class Group]
-//                                                                              a pmc-lux authority-strings file
 //   dotnet run --project tools/Align -- import-legacy [--dataset pmc] [--base ...] [--reuse-by-equivalent] [--only-referenced] [--version legacy]
 //                                                                              the owner's earlier authorities and source_string_map tables; the two
 //                                                                              flags are for a second copy of them with its own identifiers
@@ -67,18 +65,6 @@ switch (args[0])
     {
         var c = await store.CountsAsync(dataset == "all" ? null : dataset);
         Console.WriteLine($"dataset {dataset}: entities {c.Entities}, source strings {c.SourceStrings} (decided {c.Decided}, unresolved {c.Unresolved}), overrides {c.Overrides}, authority records {c.AuthorityRecords}, runs {c.Runs}");
-        return 0;
-    }
-
-    case "import-overrides":
-    {
-        var path = args.Skip(1).FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal));
-        if (path is null || !File.Exists(path)) { Console.Error.WriteLine("Give the path of a pmc-lux authority-strings JSON file."); return 2; }
-        var defaultClass = Enum.TryParse<EntityClass>(Option("--class"), true, out var cls) ? cls
-            : Path.GetFileNameWithoutExtension(path).Contains("people", StringComparison.OrdinalIgnoreCase) ? EntityClass.Person : EntityClass.Group;
-        await store.InitialiseAsync();
-        var result = await PmcLuxOverrides.Load(path).ImportAsync(store, scheme, dataset, "pmc-lux/" + Path.GetFileName(path), defaultClass);
-        Console.WriteLine($"entities added {result.EntitiesAdded}, already present {result.EntitiesExisting}, earlier duplicates merged in {result.Merged}; equivalents {result.Equivalents}; overrides {result.Overrides} (targets without an authority record {result.UnknownTargets})");
         return 0;
     }
 
@@ -1164,8 +1150,6 @@ static void Usage() => Console.WriteLine(
     Align: the alignment store.
       init                                   create or upgrade the schema (LINKEDART_PG)
       stats [--dataset pmc|all]              counts
-      import-overrides <file> [--dataset] [--base] [--class]
-                                             import a pmc-lux authority-strings file as entities and overrides
       load-getty <file|dir>... --vocab ulan|aat|tgn [--version v]
                                              load a Getty full N-Triples download into the local authority index
       load-loc <file.madsrdf.nt.gz> [--vocab names|subjects] [--version v]

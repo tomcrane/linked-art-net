@@ -323,7 +323,7 @@ store's connection string in the `LINKEDART_PG` environment variable:
 | `tools/Align merge-duplicates [--class Place] [--apply]` | lists the project's entities that share a label and class and what would merge; `--apply` merges them |
 | `tools/Align shadow --sample 2000` | re-judges earlier decisions from scratch and reports where the software now agrees or disagrees, without changing anything |
 | `tools/Align audit` | checks every entity against ULAN: missing ids, label and date mismatches, conflicting links, and ULAN's own errors |
-| `tools/Align import-overrides <file.json>` / `export-overrides` | the curated file in and out |
+| `tools/Align export-overrides` | the project's overrides out, in the pmc-lux file's shape (there is no importing such a file: from 2026-12-02 a project learns what its recurring names are on the Families page, with the helper's aid, and `overrides-retire` drops the 2024 table's rows a kept family covers) |
 | `tools/Align reindex-labels` | recomputes lookup keys after the matching rules change |
 
 A reconcile report reads: *considered 500: overridden 7, matched in store 23, accepted 0, queued 88, minted 382*.

@@ -2826,6 +2826,25 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   TO DO ON HIS WORD: retire the 53 (`--apply`; the table is exported first), then "Mr E D Foster" parts as he kept
   it. The 60 stay until their families are kept.
 
+- THE 53 RETIRED; THE 2024 TABLE NO LONGER AN INPUT OF THE TOOL, 2026-12-02 (the owner: "yes, retire the 53. And I
+  think remove that config completely (https://github.com/digirati-co-uk/pmc-lux/tree/main/authority-strings you
+  mean) - as we want the tool to create it, with AI assistance. Otherwise future non-PMC projects would need a
+  similar booster-start file."; alignment tests 237, workbench 5).
+  DONE IN THE STORE (the workbench stopped; the whole table first copied to
+  reports/overrides-pmc-2026-backup-20261202.txt): `overrides-retire --apply` removed the 53 overrides the eight
+  kept families cover; 60 remain. Then `families-part --apply`: "Mr E D Foster", no longer forced, left "Foster
+  and Son" and was decided again: MINTED, a placeholder "E D Foster" for each of its two fields (two placeholders
+  for one name: the desk's to join). No entity now holds what was kept as different.
+  DONE IN THE CODE: the command `import-overrides` is REMOVED from Align (the only way that file came in); the
+  export of a project's hand decisions (`export-decisions`, which `build-project` replays) LEAVES OUT overrides
+  whose source is the 2024 file ("pmc-lux/..."), so a project built from `pmc`'s decisions no longer inherits
+  them; docs 11 and 13 say so. LEFT, and why: the type `PmcLuxOverrides` (the shape `export-overrides` writes and
+  tests read back; the legacy importer uses its class names) and overrides as such (a person's "Always, in this
+  field" at the desk makes one: workbench-made knowledge).
+  FOR HIM TO SAY: the 60 rows of the table still in `pmc-2026` (and the 113 in `pmc-2024`, the 124 in `pmc`):
+  retire them now too (the strings stay decided as they stand; nothing forces them at a later reconcile), or as
+  each family is kept? "Remove completely" reads as now; I held at the 53 he named.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

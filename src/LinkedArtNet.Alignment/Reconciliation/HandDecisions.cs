@@ -90,7 +90,11 @@ public sealed class HandDecisions(IAlignmentStore store, IdentifierScheme scheme
                 decisions.Add(new HandDecision(d.String.Context, d.String.Raw, "records", d.Decision.Method, null, d.Decision.DecidedAt, null, null, records));
 
         var overrides = new List<HandOverride>();
-        foreach (var o in await store.OverridesAsync(dataset, ct))
+        // the 2024 lookup table's rows (imported once into the old working project from pmc-lux's authority-strings file) are not
+        // what a person decided at this desk and do not travel to another project: the families of names, kept by a person with
+        // the helper's aid, are how a project comes to know such things (the owner, 2026-12-02: "we want the tool to create it,
+        // with AI assistance. Otherwise future non-PMC projects would need a similar booster-start file")
+        foreach (var o in (await store.OverridesAsync(dataset, ct)).Where(o => !o.Source.StartsWith("pmc-lux/", StringComparison.Ordinal)))
             overrides.Add(new HandOverride(o.Context, o.Normalised, scheme.Owns(o.Target) ? await TargetAsync(o.Target, ct) ?? new HandTarget(o.Target, null, null, []) : new HandTarget(null, null, null, [o.Target]), o.Note));
 
         var notes = new List<HandNote>();

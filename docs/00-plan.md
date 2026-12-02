@@ -2657,6 +2657,32 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   agent's. A TRIAL OF TEN FAMILIES FIRST, compared with the API's answers for the seven he has; the whole 869
   only on his word (a workflow of many agents).
 
+- JOIN AND DECIDE AS A DRY RUN; THE AGENT TRIAL BEGUN, 2026-12-02 (3570641, 818a95e; alignment 236, workbench 5; the
+  owner: "yes and yes").
+  `Align families-apply --dataset pmc-2026 [--family K] [--apply]` (reports/families-apply-dry.txt; NOTHING APPLIED).
+  THE RULES IT WORKS BY: a thing's entity is the one holding most of its records; an entity that holds ONLY the
+  thing's names is MERGED into it, identifiers and all; from an entity that holds other names too only the
+  thing's own strings MOVE; waiting strings follow (DECIDE), as the person who kept the family, with a note; a
+  string a house rule covers is LEFT TO THE RULE; a thing none of whose names is decided is HELD for the desk;
+  two things kept as different that would stand on ONE entity are HELD till parted.
+  OVER HIS EIGHT FAMILIES: 5 entities to merge (Sotheby, Wilkinson & Hodge into Sotheby's (Firm); Parke-Bernet
+  Galleries and a placeholder into Sotheby Parke Bernet Inc.; Scottish National Gallery into National Gallery of
+  Scotland; a placeholder into National Gallery of Canada); 3 strings to move (the London firm's "Sotheby Parke
+  Bernet & Co." forms off the American company's entity); 27 waiting strings to decide, 2,350 records ("Messrs
+  Foster" 868, "Ernest Brown & Phillips, The Leicester Galleries" 437, "Sotheby & Co." 291, "Phillips" 219, "Tate
+  Publishing" 196, "Mr Foster" 153); 10 THINGS HELD: six with no name decided (Philip Wilson for Sotheby's two,
+  Leigh and Sotheby, National Gallery Company, Tate Gallery Publications, St Ives Printing), and FOUR FOR SHARING
+  AN ENTITY: Tate Gallery with Tate Britain (the entity "Tate Britain", 3 identifiers, holds both), and Christie's
+  London firm with the American company (both on "Christie's (general entity)", which holds the London firm's LoC
+  identifier AND others: the 2024 entity is a tangle a person must take apart, identifier by identifier).
+  TO PUT TO HIM: apply the 5, 3 and 27? and the four held for sharing are the PART act's first cases.
+  THE AGENT TRIAL: the helper's message is now composed in one place (`FamilyAdvisor.Compose`) and read at
+  /p/<project>/families?handler=Prompt&seed=X (operators; reads only); reports/agents/fetch_prompts.py wrote ten
+  prompt files (Agnew, Sotheby's, National Gallery, Foster, Phillips, Tate, Knight, Christie's, and two from
+  further down, "crafts" 21 names and "dodd" 7). TEN OPUS SUB-AGENTS started, each told to read its prompt, use no
+  other tool, and write its JSON to reports/agents/<family>.ask.opus.json. Then Fable agents check them; then the
+  comparison with the API's answers for the eight.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

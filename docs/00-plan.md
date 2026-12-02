@@ -2991,6 +2991,32 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   Drawings into Engraving, Illustration and Design, a renamed department), 5 strings moved, 29 waiting strings
   decided (481 records); 19 things held. TO APPLY ON HIS WORD, divide first, the workbench stopped.
 
+- WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
+  now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
+  STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the
+  workbench stopped for the night; 29 families kept in `pmc-2026`; 8 overrides of 2024 left; the store unchanged
+  since the Christie's divide and the house rule's re-run.
+  AWAITING HIS ONE WORD, "apply": with the workbench stopped, `families-divide --apply` then `families-apply
+  --apply` on `pmc-2026`. Run both as dry runs AGAIN first and compare with reports/families-divide-dry-6.txt and
+  families-apply-dry-6.txt (divide: 2 entities, 4 strings decided again: Tate Britain as a subject twice, "Tate
+  Gallery with the assistance of the J. Paul Getty Trust", "Oxford University Press (Printer)"; join/decide: 11
+  entities merged, 5 strings moved, 29 waiting strings decided in 481 records, 19 things held). Then
+  `families-check` and read it.
+  THEN, IN THE AGREED ORDER: (1) the remaining Christie's strings: six house strings whose own decision stands on
+  "Christie's International PLC" and the entity "Christie's" jrwed2rq, onto the London entity; FIRST check that
+  deciding a string again does not close its house-rule record decisions; the London entity's label. (2) The
+  second half of the reconcile's reading: the names of one thing decided as one entity as the rules run; the
+  vote not forming groups of two bodies' records; `build-project` running the families pass before the reconcile
+  and stopping for a person. (3) A clean-slate run to measure what the families have bought.
+  NOT DONE AT DAY END: the full loop over tests/* (Alignment 238 and Workbench 5 passed at the last code commit,
+  85c5b82; the others not run this day): RUN IT FIRST THING. The LoC works lookup was cut off by the shutdown at
+  3,175 strings asked (reports/lookup-works-2026-b.txt, unread): to take up again where it left off.
+  UNTRIED BY HIM: the waiting page's mend (his next Ask AI is the test); the five families to keep again for
+  their bracketed subject names (Agnew, British Council, British Library, Rijksmuseum, Charterhouse); Bonhams
+  kept with "W. & F.C. Bonham & Sons" APART (Opus's reading) though he said he leaned to Fable's: to ask him.
+  OWED, later: the publishing phrases kept as things, to split into two bodies and a relation (with the 823 "in
+  association with" strings); the proper scroll-position fix; a workbench button for removing a project.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

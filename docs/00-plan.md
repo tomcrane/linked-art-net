@@ -2762,6 +2762,27 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   becoming "Tate Gallery"). And TODAY'S MOVE should have carried identifiers the same way: to mend in
   `families-apply`.
 
+- DIVIDE AS A DRY RUN; A CLEAN SLATE NOW OR LATER, 2026-12-02 (`Align families-divide`, nothing applied;
+  reports/families-divide-dry.txt; alignment tests 236; the owner: "yes go ahead. Is it worth starting from another
+  clean slate? Or does that just waste time and you can get to the same point from our current project?").
+  THE DRY RUN, three entities, 5 identifiers to move, 2 new entities, 4 strings to follow, 3 to be decided again:
+  "TATE BRITAIN" is kept by his Tate Gallery (638 records) and RELABELLED "Tate Gallery"; LoC "Tate Britain
+  (Gallery)" and ULAN "Tate Britain" go to A NEW ENTITY with the 64 records' three strings. "SOTHEBY PARKE BERNET
+  INC." keeps its own and Parke-Bernet Galleries' LoC identifiers; LoC and ULAN "Sotheby Parke Bernet & Co." go
+  to Sotheby's (Firm), where the London firm stands; LoC "Sotheby Parke Bernet Group Ltd." to a new entity with
+  its one string; "Sotheby Parke Bernet (Hong Kong) Ltd." (no identifier named as it) is taken off and decided
+  again. "FOSTER AND SON": "Mr E D Foster" taken off and decided again. TO APPLY ON HIS WORD.
+  MY ANSWER ON THE CLEAN SLATE: NOT YET; the same point is reached from here. A fresh build today would make the
+  SAME mixtures (they come from the reconcile's own votes, LoC and ULAN records of two bodies voted together, and
+  the reconcile does not read the families yet), cost some three hours, and need the eight families' work done
+  over. Join, decide, part and divide are wanted for any project that learns of a family AFTER it has reconciled,
+  which every project will. THE CLEAN SLATE IS THE TEST OF ONE THING STILL UNBUILT: the reconcile READING the kept
+  families as it decides (names of one thing to one entity; names apart never voted together), with the families
+  pass and the helper run before it. When that is built, and more families are kept, a clean slate measures it
+  against `pmc-2026`: fewer mixtures, a shorter desk. Not before.
+  OWED: `families-apply`'s move to carry identifiers as divide does; Christie's general entity (its strings are
+  the house rule's, so none of these acts sees it).
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

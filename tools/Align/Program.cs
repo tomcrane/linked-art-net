@@ -757,6 +757,45 @@ switch (args[0])
         return 0;
     }
 
+    // families-apply --dataset X [--family christie] [--apply]: JOIN and DECIDE for the things kept on the Families page. Without
+    // --apply it says what it would do and changes nothing. A thing's entity is the one holding most of its records, or a house
+    // rule's own default; an entity holding nothing but the thing's names is merged into it; from an entity that holds other names
+    // too only the thing's strings move; waiting strings follow; a name a house rule decides by record is left to the rule.
+    case "families-apply":
+    {
+        await store.InitialiseAsync();
+        var manifest = await ManifestAsync(store, dataset);
+        var project = await store.GetProjectAsync(dataset);
+        var own = project?.IdentifierBase is { Length: > 0 } ib ? new IdentifierScheme(ib) : scheme;
+        var reconciler = new Reconciler(store, own, [], manifest.ToOptions());
+        var applier = new FamilyApply(store, reconciler, new ReviewService(store, own, reconciler), new CurationService(store, own, reconciler));
+        var only = Option("--family");
+        var plans = (await applier.PlanAsync(dataset, manifest)).Where(pl => only is null || pl.Family == only).ToList();
+        if (plans.Count == 0) { Console.WriteLine($"project {dataset}: no thing kept{(only is null ? "" : $" in the family \"{only}\"")}."); return 0; }
+        string Id(Entity e) => e.Id[(e.Id.LastIndexOf('/') + 1)..];
+        foreach (var family in plans.GroupBy(pl => pl.Family))
+        {
+            Console.WriteLine($"\n== {family.Key}");
+            foreach (var pl in family)
+            {
+                Console.WriteLine($"  {pl.Thing.Name} ({pl.Thing.Names.Count} names)");
+                if (pl.Target is null) { Console.WriteLine($"      HELD: {pl.Held}"); continue; }
+                Console.WriteLine($"      ON  {pl.Target.Label}  [{pl.Target.Class}; {pl.Target.Equivalents.Count} identifiers]  {Id(pl.Target)}  ({pl.Why})");
+                foreach (var (entity, n, records) in pl.Merge) Console.WriteLine($"      MERGE INTO IT  {entity.Label}  [{entity.Equivalents.Count} identifiers]  {Id(entity)}: it holds only this thing's names ({n} strings, {records:N0} records)");
+                foreach (var g in pl.Move.GroupBy(x => x.From.Id)) Console.WriteLine($"      MOVE {g.Count()} strings ({g.Sum(x => x.String.Records):N0} records) OFF  {g.First().From.Label}  {Id(g.First().From)}, which holds other names too: {string.Join("; ", g.Take(4).Select(x => $"\"{x.String.String.Raw}\" in {x.String.String.Context}"))}");
+                if (pl.Decide.Count > 0) Console.WriteLine($"      DECIDE {pl.Decide.Count} waiting strings ({pl.Decide.Sum(x => x.Records):N0} records): {string.Join("; ", pl.Decide.OrderByDescending(x => x.Records).Take(5).Select(x => $"\"{x.String.Raw}\" in {x.String.Context} {x.Records:N0}"))}");
+                if (pl.Housed.Count > 0) Console.WriteLine($"      LEFT TO THE HOUSE RULE: {pl.Housed.Count} strings decided record by record ({pl.Housed.Sum(x => x.Records):N0} records)");
+                if (pl.Merge.Count + pl.Move.Count + pl.Decide.Count == 0) Console.WriteLine("      nothing to do: its names already stand together");
+            }
+        }
+        var totals = (Merge: plans.Sum(pl => pl.Merge.Count), Move: plans.Sum(pl => pl.Move.Count), Decide: plans.Sum(pl => pl.Decide.Count), Held: plans.Count(pl => pl.Target is null));
+        Console.WriteLine($"\nIN ALL: {totals.Merge} entities to merge, {totals.Move} strings to move off entities that hold other names, {totals.Decide} waiting strings to decide ({plans.Sum(pl => pl.Decide.Sum(x => x.Records)):N0} records); {totals.Held} things held.");
+        if (!args.Contains("--apply")) { Console.WriteLine("nothing changed (--apply does it)."); return 0; }
+        var done = await applier.ApplyAsync(dataset, manifest, plans);
+        Console.WriteLine($"DONE: {done.Merged} entities merged, {done.Moved} strings moved, {done.Decided} waiting strings decided.");
+        return 0;
+    }
+
     case "house-rules":
     {
         await store.InitialiseAsync();

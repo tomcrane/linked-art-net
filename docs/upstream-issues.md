@@ -83,3 +83,23 @@ the library's registry uses the label the examples emit and notes the table's la
 | 300054686 | Publication Activity | Publishing |
 | 300263831 | Rectangular | rectangular |
 | 300404628 | Auction Lot Number | Lot Number |
+
+## 7. Relations between organisations: asked on the Linked Art Slack, 2026-12-02
+
+Not a fault in the site: four patterns the 1.0 schema allows and the site has no example of, asked by the owner on
+Slack (with a made-up publisher's history) and answered the same day by Rob Sanderson. The issues were searched first
+(`gh search issues`, open and closed): none asks these directly; the near ones are named below.
+
+| Asked | Answer | Near issues |
+|---|---|---|
+| One body followed by a different body; a merger | `caused_by` between the groups' Dissolutions and Formations (the successor's Formation caused by the predecessor's Dissolution); a split is the reverse, one Dissolution causing two Formations. "It doesn't really say 'successor', just that there was a causal relationship. I could see a new relationship if this was a common pattern shared across datasets." | none found |
+| A branch, subsidiary or department | "Yes, Groups can be `member_of` Groups, e.g. Dept member_of University." | #250, #662 (assumed there, not shown) |
+| The same body renamed: when each name was in use | No good way in Linked Art at present. #781 will let a Name be created (so it cannot have been used before that), "but you can't destroy a Name, so you can't stop the old names". The SIG's usual answer is a custom 'end' event, which still does not say the name was in use throughout. "AAAO has phase-like structures though, which could serve as an extension until we can do Phases." | #387, #179 (both deferred), #781 (approved for 1.1) |
+| "Published by X in association with Y" | "Yes, role pattern with some classifications on the sub-activities to distinguish lead from 'in association with'." | #493, #572 |
+
+What follows for the alignment toolkit's kept relations (`FamilyRelation.Kinds`, docs/00-plan.md): `part_of` is
+`member_of`; `succeeded_by`, `merged_into` and `absorbed` are `caused_by` from a Formation to a Dissolution, which
+needs both events to have identifiers of their own; `renamed_to` is one Group with two Names and its dates kept in
+our own data until Phases or an extension can carry them; `published_with` is the role pattern on the publishing
+activity. A common "successor" relationship across datasets is the thing to raise upstream if ours proves common.
+

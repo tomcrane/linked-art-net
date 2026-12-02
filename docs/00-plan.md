@@ -2728,6 +2728,16 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   with Tate Britain on the entity "Tate Britain"; Christie's London firm with the American company on
   "Christie's (general entity)".
 
+- LINKED ART'S ANSWER TO THE FOUR QUESTIONS, 2026-12-02 (Rob Sanderson on Slack, pasted by the owner; recorded whole
+  in docs/upstream-issues.md section 7). (1) SUCCESSOR, MERGER: `caused_by` between the groups' Dissolutions and
+  Formations; it says cause, not "successor"; "I could see a new relationship if this was a common pattern shared
+  across datasets". (2) BRANCH: yes, Group `member_of` Group. (3) A NAME'S DATES: no good way now; #781 gives a
+  name a creation, a name cannot be ended; a custom end event, or AAAO's phase-like structures as an extension
+  until Phases. (4) IN ASSOCIATION WITH: yes, the role pattern, classifications on the sub-activities.
+  FOR OUR KINDS: `part_of` to `member_of`; `succeeded_by`, `merged_into`, `absorbed` to `caused_by` (each Formation
+  and Dissolution then needs an identifier of its own to be pointed at); `renamed_to` one Group with two Names, the
+  dates kept in our own data; `published_with` the role pattern. Nothing to change in what is kept now.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

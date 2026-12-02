@@ -2717,6 +2717,17 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   NOT COMPARED: the relations (counts are alike: Tate 40 and 41, Sotheby's 30 and 31, Christie's 22 and 25) and
   the facts in the reasons.
 
+- JOIN AND DECIDE APPLIED TO THE EIGHT KEPT FAMILIES, 2026-12-02 (the owner, his session restored: "go ahead and
+  apply those"). `Align families-apply --dataset pmc-2026 --apply`, the workbench stopped for it:
+  5 entities merged, 3 strings moved, 27 waiting strings decided (2,350 records); reports/families-apply-done.txt.
+  CHECKED AFTER: the same command again finds nothing left to do and the same 10 things held; live entities 70,105
+  to 70,078; waiting 9,092 to 9,077; placeholders 11,933 to 11,922; identifiers on two entities 5 before and 5
+  after. Each decision is recorded as the person who kept the family, with the note "one thing with ..., as kept
+  on the Families page", and has Undo on its card.
+  STILL HELD (10): six things none of whose names is decided (the desk begins them); FOUR TO PART: Tate Gallery
+  with Tate Britain on the entity "Tate Britain"; Christie's London firm with the American company on
+  "Christie's (general entity)".
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

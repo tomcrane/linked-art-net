@@ -116,7 +116,7 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
 
     public string LetterOf(FamilyRule? rule, string folded) =>
         // a subject's name not yet spoken of is offered with the name it holds: to correct where the bracket makes it another body
-        rule is not null && Advice is null && !rule.Names.Contains(folded, StringComparer.Ordinal) && SubjectBase.TryGetValue(folded, out var held) ? LetterOf(rule, held) :
+        !(rule?.Names.Contains(folded, StringComparer.Ordinal) ?? false) && !Suggested.ContainsKey(folded) && SubjectBase.TryGetValue(folded, out var held) ? LetterOf(rule, held) :
         rule is null || Advice is not null ? Suggested.GetValueOrDefault(folded, "") : rule.Things.FindIndex(t => t.Names.Contains(folded, StringComparer.Ordinal)) is >= 0 and var k && k < Letters.Length ? Letters[k].ToString() : "";
 
     /// <summary>

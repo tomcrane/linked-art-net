@@ -2890,6 +2890,34 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   in association with Y" question, 823 strings).
   NEXT, on his word: fix the cross-family hold; then divide, then join/decide, applied (workbench stopped).
 
+- THE FOURTEEN APPLIED; A FAMILY FOR ANY WORD; HIS THREE ANSWERS, 2026-12-02 (the owner: "1 - divide first. 2 -
+  yes, I think so. 3 - yes, but we should come back to it to split those strings into entities and their
+  relationships."; and, of the page: "Would I have been able to add UCL to the University College London screen
+  if that last feature had been in place?").
+  DONE IN THE STORE (workbench stopped; reports/families-divide-done-2.txt, families-apply-done-2.txt): divide: 1
+  identifier moved, 1 entity made ("Arts Council England"; the old entity relabelled "Arts Council of Great
+  Britain"), 3 strings followed, 6 decided again. Then join/decide: 11 entities merged, 44 waiting strings decided
+  (267 records); 18 things held (no name of theirs decided yet, and the Christie's pair). The hold now compares
+  only the things of ONE family (763a6d3): UCL's two families had been held as "kept as different". After it,
+  `families-check`: 1 thing on more than one entity, 46 strings of a thing waiting, 2 entities holding names kept
+  apart: TO READ.
+  BUILT (6d29119; alignment tests 238, workbench 5): (a) A FAMILY ON ASKING: the Families page's "Find" opens a
+  found family or, failing that, gathers every name that holds the word or phrase, however few (`Families.Holding`;
+  a word is taken with or without a final "s", so "bonhams" gathers "Bonham's"); more than 300 names is refused
+  with "ask for a longer phrase". (b) BRING IN ANOTHER WORD: on a family's page, "Bring in the names that hold
+  another word or abbreviation" joins those names to the table (`Families.Join`; the address carries it as
+  "a + b"); kept, the rule remembers it (`FamilyRule.Also`), the family opens joined ever after, the other word's
+  own rule is replaced, and asking for the other word opens the joined family. This is the answer to his question:
+  yes, by this second part, not by the first alone. SEEN on the running workbench: bonhams 5 names 807 records;
+  squibb 2/26; science museum 2/6; robinson fisher 3/2,223; bbc + british broadcasting corporation 5/17; yale
+  center for british art 35/476; university college london + ucl 10/42.
+  OWED FROM HIS ANSWERS: (2) a kept family speaks for the same body named as a SUBJECT (keywords): to count and
+  build. Not by stripping a bracket ("National Gallery (Washington)" in keywords is not the London one): the
+  subject string comes into the family as a name of its own, for the person to place, when its text or its text
+  without the bracket is a name of the family. (3) the publishing phrases kept as things ("Published for X by Y",
+  "Country Life for the National Trust"): placeholders for now; TO COME BACK TO: split into the two bodies and
+  their relation (published_with), with the 823 "in association with" strings.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

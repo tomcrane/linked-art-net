@@ -151,11 +151,22 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         var manifest = Project.Manifest with { Families = [.. Project.Manifest.Families.Where(f => f.Key != One.Key && !One.Seeds.Contains(f.Key)), rule] };
         await Services.Store.UpsertProjectAsync(Project.Project with { ManifestJson = manifest.ToJson(), UpdatedAt = DateTimeOffset.UtcNow });
         Services.Invalidate(Dataset);
+        // the family's word now stands for its names: an override that said what one of them is (a row of the 2024 lookup table,
+        // or an "always" made at the desk before the family was kept) is retired, so that it no longer forces the name at a
+        // later reconcile (the owner, 2026-12-02: the families are "a mechanism for creating the equivalent of that table in
+        // advance"). The strings stay decided as they stand. Not when the family is only left.
+        var retired = 0;
+        if (!left)
+        {
+            var mine = One.Names.Select(n => n.Folded).ToHashSet(StringComparer.Ordinal);
+            foreach (var o in await Services.Store.OverridesAsync(Dataset, HttpContext.RequestAborted))
+                if (mine.Contains(string.Join(' ', Families.Fold(o.Normalised))) && await Services.Store.RemoveOverrideAsync(Dataset, o.Context, o.Normalised, HttpContext.RequestAborted)) retired++;
+        }
         var apart = One.Names.Count - things.Sum(t => t.Names.Count);
         // the page lands on what was kept, at its top: the browser otherwise comes back to where the button was, at the foot of a
         // long table, and "seems like nothing happened when in fact it did" (the owner, 2026-12-01)
         TempData["Flash"] = (left ? $"The family of \u201c{One.Key}\u201d is left: looked at, nothing said of it."
-            : $"Kept: {things.Count} thing{(things.Count == 1 ? "" : "s")} of several names ({string.Join("; ", things.Select(t => $"{t.Name}, {t.Names.Count} names"))}); {apart} name{(apart == 1 ? "" : "s")} standing apart.{(relations.Count > 0 ? $" {relations.Count} relation{(relations.Count == 1 ? "" : "s")} between the bodies kept." : "")}");
+            : $"Kept: {things.Count} thing{(things.Count == 1 ? "" : "s")} of several names ({string.Join("; ", things.Select(t => $"{t.Name}, {t.Names.Count} names"))}); {apart} name{(apart == 1 ? "" : "s")} standing apart.{(relations.Count > 0 ? $" {relations.Count} relation{(relations.Count == 1 ? "" : "s")} between the bodies kept." : "")}{(retired > 0 ? $" {retired} override{(retired == 1 ? "" : "s")} that said what a name of this family is {(retired == 1 ? "is" : "are")} retired: the family says it now." : "")}");
         return RedirectToPage(pageName: null, pageHandler: null, routeValues: new { dataset = Dataset, seed = One.Key }, fragment: "kept");
     }
 

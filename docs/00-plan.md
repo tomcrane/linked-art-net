@@ -2845,6 +2845,18 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   retire them now too (the strings stay decided as they stand; nothing forces them at a later reconcile), or as
   each family is kept? "Remove completely" reads as now; I held at the 53 he named.
 
+- THE REMAINING 60 ROWS: HE DOES THEIR FAMILIES AT THE FAMILIES PAGE, 2026-12-02 (the owner, to my "remove now or as
+  each family is kept": "Or should I do those families at the desk?"; my answer YES, and KEEPING A FAMILY NOW
+  RETIRES ITS ROWS: the page's Keep removes every override that names one of the family's names and says how many;
+  the strings stay decided). WHERE THE 60 FALL (`Align families --seed`): THIRTEEN FAMILIES hold most of them:
+  arts council (39 names, 827 records), national trust (45, 1,301), royal academy (25, 1,216), marlborough (25,
+  501), manchester (41, 441), national portrait gallery (15, 419), british council (8, 135), british library (9,
+  101), corporation (46, 102: London, Glasgow, Liverpool, Manchester together), rijksmuseum (10, 41), worcester
+  (12, 33), university college london (5, 25) and ucl (6, 19) as TWO families, charterhouse (5, 5).
+  NO FAMILY OF THEIR OWN (under five names, or a common word): Bonhams, Squibb, Science Museum, Robinson & Fisher,
+  Peterborough, the BBC, Yale Center for British Art: about a dozen rows. For these: a family found on asking for a
+  word whatever its size (to build), or the desk.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

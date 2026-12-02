@@ -2683,6 +2683,19 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   other tool, and write its JSON to reports/agents/<family>.ask.opus.json. Then Fable agents check them; then the
   comparison with the API's answers for the eight.
 
+- THE AGENT TRIAL, WHERE IT STANDS (written in case the session's limit cuts it off, the owner's worry, 2026-12-02):
+  ALL TEN OPUS ANSWERS ARE IN, reports/agents/<family>.ask.opus.json, each valid JSON with every name placed once
+  (things / apart / not of the family / relations: agnew 2/4/3/8; sotheby 8/12/1/30; national-gallery 8/25/0/28;
+  foster 1/5/0/4; phillips 2/4/6/10; tate 7/15/3/40; knight 0/8/0/4; christie 6/16/3/22; crafts 5/2/4/10; dodd
+  1/5/0/2). THE TEN FABLE CHECKS WERE STARTED (prompts reports/agents/<family>.check.prompt.txt: the asking prompt,
+  the checking instruction of the API path, and Opus's JSON); they write <family>.check.fable.json. TO FINISH: run
+  `python reports/agents/compare.py` (agents against each other, against the API's kept answers in the store, and
+  against what he kept), record it here, report. Nothing of the trial is in the store.
+  WHAT IT COST, measured: an agent took 53,000 to 71,000 tokens and 37 to 170 seconds for one family, MOST OF IT
+  THE AGENT'S OWN STANDING CONTEXT, not the family: so twenty agents are some 1.2 million tokens, and all 869
+  families asked and checked would be some 100 million. THE WHOLE RUN BY AGENTS IS NOT A CHEAP SUBSTITUTE; a few
+  dozen families from the weeds is what this way is good for, or the API's batch at half price for the whole.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

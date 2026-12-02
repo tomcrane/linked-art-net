@@ -2738,6 +2738,30 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   and Dissolution then needs an identifier of its own to be pointed at); `renamed_to` one Group with two Names, the
   dates kept in our own data; `published_with` the role pattern. Nothing to change in what is kept now.
 
+- PART AS A DRY RUN: THE ENTITIES ARE MIXTURES BY THEIR IDENTIFIERS, 2026-12-02 (`Align families-part`, nothing
+  applied; reports/families-part-dry.txt; alignment tests 236; the owner: "carry on with your suggestion").
+  THE RULE: an entity is what its identifiers say. Each identifier's own record name (with or without its
+  brackets) is held against the names of each side on the entity; the one side so named keeps the entity and the
+  others' strings are taken off and decided again without it (`CurationService.ReopenAsync`, decideAfresh); named
+  as no side, the side of most records keeps it, said as a guess; named as TWO sides, held.
+  WHAT IT FOUND, three entities: (1) "Foster and Son (London, England)": one LoC identifier, named as his thing;
+  "Mr E D Foster" (apart, 2 records) would leave: THE ONE CLEAN CASE, not applied. (2) "TATE BRITAIN" holds LoC
+  n80046785 "Tate Gallery" AND LoC nr00020808 "Tate Britain (Gallery)" AND ULAN 500266827 "Tate Britain": two
+  bodies' identifiers on one entity (638 records of his Tate Gallery, 64 of his Tate Britain): HELD. (3) "SOTHEBY
+  PARKE BERNET INC." holds FIVE identifiers: LoC "Parke-Bernet Galleries" (merged in today, his thing), LoC
+  "Sotheby Parke Bernet Inc." (his thing), LoC and ULAN "Sotheby Parke Bernet & Co." (the LONDON firm's, whose
+  strings were moved off today to Sotheby's (Firm): the identifiers did not follow), LoC "Sotheby Parke Bernet
+  Group Ltd." (a name he kept apart): HELD. Christie's general entity does not show: its strings are the house
+  rule's.
+  SO PARTING STRINGS IS NOT ENOUGH: THE IDENTIFIERS MUST BE DIVIDED TOO. TO PUT TO HIM, not built: DIVIDE, by the
+  rule "an identifier follows its thing": each identifier of a mixed entity goes to the entity of the thing (or
+  the apart name) of the family that its record is named as: to that thing's entity where it has one (Sotheby
+  Parke Bernet & Co.'s two to Sotheby's (Firm)), to a new entity where it has none (a Tate Britain entity with
+  its LoC and ULAN identifiers, taking the 64 records' strings; a Sotheby Parke Bernet Group entity); the mixed
+  entity keeps what is named as its biggest side and is relabelled if its label was the other's ("Tate Britain"
+  becoming "Tate Gallery"). And TODAY'S MOVE should have carried identifiers the same way: to mend in
+  `families-apply`.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

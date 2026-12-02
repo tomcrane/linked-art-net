@@ -47,6 +47,14 @@ public class FamilyAdvisorTests
         Assert.Empty(advice.Changes);
         var found = advisor.Parse(family, """{"summary":"s","things":[],"apart":[],"not_of_family":[],"also_look_for":[],"by_place":"","changes":[],"records_to_check":[{"name":1,"place":"Prague","probably":"National Gallery in Prague","reason":"Published there."},{"name":77,"place":"x","probably":"y","reason":"z"}]}""");
         Assert.Equal(new AdvisedRecords("national gallery", "Prague", "National Gallery in Prague", "Published there."), found.Records.Single());
+        // how the bodies are connected: by the names' numbers, a body outside the names by its label; a relation of a name to itself is dropped
+        var related = advisor.Parse(family, """{"summary":"s","things":[],"apart":[],"not_of_family":[],"also_look_for":[],"by_place":"","changes":[],"records_to_check":[],"relations":[{"from":3,"kind":"part_of","to":null,"to_label":"Smithsonian Institution","when":"until 1937","reason":"From general knowledge."},{"from":1,"kind":"succeeded_by","to":2,"to_label":"National Gallery (Great Britain)","when":"","reason":"r"},{"from":1,"kind":"nonsense","to":4,"to_label":"x","when":"","reason":"r"},{"from":2,"kind":"renamed_to","to":2,"to_label":"itself","when":"","reason":"r"}]}""");
+        Assert.Equal(3, related.Relations.Count);
+        Assert.Equal(("national gallery of art", "part_of", (string?)null, "Smithsonian Institution", "until 1937"), (related.Relations[0].From, related.Relations[0].Kind, related.Relations[0].To, related.Relations[0].ToLabel, related.Relations[0].When));
+        Assert.Equal("national gallery great britain", related.Relations[1].To);
+        Assert.Equal("other", related.Relations[2].Kind);                               // a kind not of the list
+        Assert.False(related.Relations[0].Checked);                                     // a helper's word is unchecked
+        Assert.Equal(related.Relations.Count, System.Text.Json.JsonSerializer.Deserialize<FamilyAdvice>(System.Text.Json.JsonSerializer.Serialize(related))!.Relations.Count);
         // an answer is written and read back whole, the answer it checked with it (it is kept in the store across a restart)
         var back = System.Text.Json.JsonSerializer.Deserialize<FamilyAdvice>(System.Text.Json.JsonSerializer.Serialize(second))!;
         Assert.Equal(second.Changes, back.Changes);

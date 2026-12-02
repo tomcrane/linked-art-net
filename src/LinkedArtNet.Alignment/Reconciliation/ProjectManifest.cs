@@ -324,10 +324,43 @@ public sealed record HousePlace(string Place, string Is);
 /// </summary>
 /// <param name="Key">The family's first word or phrase, as it was found.</param>
 /// <param name="Names">Every name of the family as it stood when this was said (folded), so that a name met later is known to be new.</param>
-public sealed record FamilyRule(string Key, List<FamilyThing> Things, List<string> Names, bool Left = false, string? By = null, DateTimeOffset? At = null)
+/// <param name="Relations">How the bodies of the family are connected, as a person kept it: null where none was ever kept.</param>
+public sealed record FamilyRule(string Key, List<FamilyThing> Things, List<string> Names, bool Left = false, string? By = null, DateTimeOffset? At = null, List<FamilyRelation>? Relations = null)
 {
     /// <summary>The thing a name was put in, if any.</summary>
     public FamilyThing? ThingOf(string folded) => Things.FirstOrDefault(t => t.Names.Contains(folded, StringComparer.Ordinal));
+}
+
+/// <summary>
+/// One connection between two bodies of a family, distinct bodies or one body under two names (the owner, 2026-12-02: "the history
+/// chain of organisations, the relationship between predecessor and successor organisations ... a future SPARQL query against this
+/// linked data that makes use of these chains"). Kept as the project's own knowledge; said as Linked Art only when the output is made.
+/// </summary>
+/// <param name="From">The name (folded) the relation starts from; it stands for the thing that name is in.</param>
+/// <param name="Kind">One of <see cref="FamilyRelation.Kinds"/>.</param>
+/// <param name="To">The other name (folded), where the other body is among the family's names.</param>
+/// <param name="ToLabel">The other body's usual name: always given, and the only handle where it is not among the names.</param>
+/// <param name="When">When it happened or held, as it was told ("1882", "about 1902", "1964 to 1972"); empty where unknown.</param>
+/// <param name="Source">Who said it: a model's name, or a person's.</param>
+/// <param name="Checked">Whether a person has checked it against a source; a helper's word from general knowledge is not.</param>
+public sealed record FamilyRelation(string From, string Kind, string? To, string ToLabel, string When, string Note, string Source, bool Checked = false)
+{
+    /// <summary>
+    /// The kinds, a short fixed list the output can say: the same body under a later name; a different body that took its place;
+    /// two or more bodies made one; a branch, subsidiary, department or publishing arm of a larger body; two bodies named together
+    /// on what they published; anything else worth keeping.
+    /// </summary>
+    public static readonly IReadOnlyList<(string Kind, string Says)> Kinds =
+    [
+        ("renamed_to", "is the same body, later called"),
+        ("succeeded_by", "was followed, as a different body, by"),
+        ("merged_into", "was merged into"),
+        ("part_of", "is a branch, subsidiary, department or publishing arm of"),
+        ("published_with", "published together with"),
+        ("other", "is connected to"),
+    ];
+    public static string Says(string kind) => Kinds.FirstOrDefault(k => k.Kind == kind).Says ?? "is connected to";
+    public string Same => From + "|" + Kind + "|" + (To ?? ToLabel.ToLowerInvariant());
 }
 
 /// <param name="Name">What the person called the thing, or its name of most records.</param>

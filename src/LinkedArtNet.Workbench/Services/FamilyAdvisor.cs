@@ -73,6 +73,8 @@ public sealed record FamilyAdvice(string Key, IReadOnlyList<AdvisedThing> Things
         "claude-fable-5-2" => (InputTokens * 8 + OutputTokens * 40) / 1_000_000.0,
         _ => null,
     };
+    /// <summary>How the bodies of the family are connected, as the helper told it: for a person to keep or strike.</summary>
+    public IReadOnlyList<FamilyRelation> Relations { get; init; } = [];
     /// <summary>Whether the helper was told that a body renamed is one thing (the tick on the page when it was asked).</summary>
     public bool? RenamedIsOne { get; init; }
     /// <summary>Where this answer differs from the one it was asked to check, each with its reason; empty when it checked none or agrees throughout.</summary>
@@ -200,7 +202,15 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
         "a name with a place or a qualifier is to be taken at its word. A branch, a subsidiary, a publishing arm, a \"Friends of\" society or a successor " +
         "under another name is a different thing from its parent unless you know them to be the same body. Say plainly where you are relying on general " +
         "knowledge you cannot check here.\n\n" +
-        "Answer for every name by its number. Each name goes in exactly one of: a thing of two or more names, apart (its own thing), or not of the family.";
+        "Answer for every name by its number. Each name goes in exactly one of: a thing of two or more names, apart (its own thing), or not of the family.\n\n" +
+        "Besides the sorting, say how the bodies are CONNECTED, in \"relations\". This is knowledge the catalogue does not hold and will be published: the chain of an " +
+        "organisation's history, so that a reader can later find everything sold or published by a house in all its forms. Keeping two bodies apart and saying how they are " +
+        "related are not in conflict: distinct bodies stay distinct and the relation joins them. Give one relation for each connection you know of between two bodies, each " +
+        "named by the number of one of its names (any one name stands for its whole thing): renamed_to (the same body under a later name), succeeded_by (a different body " +
+        "that took its place), merged_into, part_of (a branch, subsidiary, department or publishing arm of a larger body), published_with (two bodies named together on a " +
+        "publication, as in 'X in association with Y'), or other. Where the other body is not among the names (a parent company, an earlier firm), give its usual name and " +
+        "leave its number null. Give the date or years when you know them and say 'about' or 'uncertain' when you do not know them exactly: a wrong date is worse than none. " +
+        "Do not give a relation between two names you have put in the same thing unless it is renamed_to.";
 
     public async Task<FamilyAdvice> AskAsync(string dataset, Family family, IReadOnlyDictionary<string, IReadOnlyList<(string Place, int Records)>> places, string? about, Func<string, string> fieldName, CancellationToken ct, string? model = null, FamilyAdvice? check = null, bool renamedIsOne = true)
     {
@@ -300,6 +310,10 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
                 Text(root, "by_place"), Text(root, "summary"), model, DateTimeOffset.UtcNow)
                 {
                     Changes = Items("changes").Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).Where(x => x.Length > 0).ToList(),
+                    Relations = Items("relations").Select(x => (From: x.TryGetProperty("from", out var fr) ? Name(fr) : null, x)).Where(r => r.From is not null)
+                        .Select(r => new FamilyRelation(r.From!, FamilyRelation.Kinds.Any(k => k.Kind == Text(r.x, "kind")) ? Text(r.x, "kind") : "other",
+                            r.x.TryGetProperty("to", out var to) ? Name(to) : null, Text(r.x, "to_label"), Text(r.x, "when"), Text(r.x, "reason"), model))
+                        .Where(r => r.ToLabel.Length > 0 || r.To is not null).Where(r => r.To != r.From).DistinctBy(r => r.Same).ToList(),
                     Records = Items("records_to_check").Select(x => (Name: x.TryGetProperty("name", out var n) ? Name(n) : null, x)).Where(r => r.Name is not null)
                         .Select(r => new AdvisedRecords(r.Name!, Text(r.x, "place"), Text(r.x, "probably"), Text(r.x, "reason"))).ToList(),
                 };
@@ -320,7 +334,7 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
         var schema = new
         {
             type = "object", additionalProperties = false,
-            required = new[] { "summary", "things", "apart", "not_of_family", "also_look_for", "by_place", "changes", "records_to_check" },
+            required = new[] { "summary", "things", "apart", "not_of_family", "also_look_for", "by_place", "changes", "records_to_check", "relations" },
             properties = new
             {
                 summary = new { type = "string", description = "Two or three sentences: what this family is and the main distinctions in it." },
@@ -336,6 +350,24 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
                 apart = new { type = "array", description = "Names of the family that are a thing of their own.", items = Single("What it is, briefly, and what it must not be taken for.") },
                 not_of_family = new { type = "array", description = "Names that only happen to hold the word.", items = Single("Why it does not belong.") },
                 also_look_for = new { type = "array", description = "Other forms these bodies are written in that are not among the names: abbreviations, earlier or later names.", items = new { type = "string" } },
+                relations = new
+                {
+                    type = "array",
+                    description = "How the bodies are connected: one entry for each connection between two bodies. Empty when you know of none.",
+                    items = new
+                    {
+                        type = "object", additionalProperties = false, required = new[] { "from", "kind", "to", "to_label", "when", "reason" },
+                        properties = new
+                        {
+                            from = new { type = "integer", description = "The number of a name of the body the relation starts from." },
+                            kind = new { type = "string", @enum = new[] { "renamed_to", "succeeded_by", "merged_into", "part_of", "published_with", "other" } },
+                            to = new { type = new[] { "integer", "null" }, description = "The number of a name of the other body, or null when it is not among the names." },
+                            to_label = new { type = "string", description = "The other body's usual name." },
+                            when = new { type = "string", description = "The year or years, with 'about' or 'uncertain' where not known exactly; empty when unknown." },
+                            reason = new { type = "string", description = "What you know of it, briefly, and whether it rests on general knowledge." },
+                        },
+                    },
+                },
                 records_to_check = new
                 {
                     type = "array",

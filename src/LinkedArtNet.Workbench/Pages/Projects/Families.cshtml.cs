@@ -85,7 +85,20 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
     /// The names given the same letter are one thing; a name with no letter stands apart. Nothing is decided at the desk by this:
     /// it is the project's knowledge of the family, in its manifest.
     /// </summary>
-    public async Task<IActionResult> OnPostSayAsync(string seed, string[] name, string[] letter, bool left = false)
+    /// <summary>
+    /// The relations to offer for the family shown: those kept before, and those the helper's latest answer gives that are not
+    /// among them. Each with whether it is kept now.
+    /// </summary>
+    public IReadOnlyList<(string Key, FamilyRelation Relation, bool Kept)> RelationsOffered(FamilyRule? said)
+    {
+        var kept = said?.Relations ?? [];
+        var list = kept.Select((r, k) => ("k:" + k, r, true)).ToList();
+        var have = kept.Select(r => r.Same).ToHashSet(StringComparer.Ordinal);
+        if (Advice is not null) list.AddRange(Advice.Relations.Select((r, k) => (Key: "a:" + k, r)).Where(x => have.Add(x.r.Same)).Select(x => (x.Key, x.r, false)));
+        return list;
+    }
+
+    public async Task<IActionResult> OnPostSayAsync(string seed, string[] name, string[] letter, bool left = false, string[]? relation = null)
     {
         if (!Can(ProjectRole.Operator)) return Forbid();
         await OnGetAsync();
@@ -98,7 +111,10 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
                 var names = group.Select(x => x.First).Distinct(StringComparer.Ordinal).ToList();
                 things.Add(new FamilyThing(names.Select(n => known[n]).OrderByDescending(n => n.Records).First().Raw, names));
             }
-        var rule = new FamilyRule(One.Key, things, One.Names.Select(n => n.Folded).ToList(), left, Reviewer, DateTimeOffset.UtcNow);
+        // the relations ticked are kept: those kept before that are still ticked, and the helper's that were ticked now
+        var before = Project.Manifest.Families.LastOrDefault(f => f.Key == One.Key || One.Seeds.Contains(f.Key));
+        var relations = left ? [] : RelationsOffered(before).Where(x => (relation ?? []).Contains(x.Key)).Select(x => x.Relation).ToList();
+        var rule = new FamilyRule(One.Key, things, One.Names.Select(n => n.Folded).ToList(), left, Reviewer, DateTimeOffset.UtcNow, relations.Count > 0 ? relations : null);
         var manifest = Project.Manifest with { Families = [.. Project.Manifest.Families.Where(f => f.Key != One.Key && !One.Seeds.Contains(f.Key)), rule] };
         await Services.Store.UpsertProjectAsync(Project.Project with { ManifestJson = manifest.ToJson(), UpdatedAt = DateTimeOffset.UtcNow });
         Services.Invalidate(Dataset);
@@ -106,7 +122,7 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         // the page lands on what was kept, at its top: the browser otherwise comes back to where the button was, at the foot of a
         // long table, and "seems like nothing happened when in fact it did" (the owner, 2026-12-01)
         TempData["Flash"] = (left ? $"The family of \u201c{One.Key}\u201d is left: looked at, nothing said of it."
-            : $"Kept: {things.Count} thing{(things.Count == 1 ? "" : "s")} of several names ({string.Join("; ", things.Select(t => $"{t.Name}, {t.Names.Count} names"))}); {apart} name{(apart == 1 ? "" : "s")} standing apart.");
+            : $"Kept: {things.Count} thing{(things.Count == 1 ? "" : "s")} of several names ({string.Join("; ", things.Select(t => $"{t.Name}, {t.Names.Count} names"))}); {apart} name{(apart == 1 ? "" : "s")} standing apart.{(relations.Count > 0 ? $" {relations.Count} relation{(relations.Count == 1 ? "" : "s")} between the bodies kept." : "")}");
         return RedirectToPage(pageName: null, pageHandler: null, routeValues: new { dataset = Dataset, seed = One.Key }, fragment: "kept");
     }
 

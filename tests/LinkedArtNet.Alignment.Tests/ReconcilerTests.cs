@@ -2122,6 +2122,10 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         var back = ProjectManifest.FromJson(manifest.ToJson());
         Assert.Equal("National Gallery", back.Families.Single().ThingOf("national gallery great britain")!.Name);
         Assert.Null(back.Families.Single().ThingOf("national gallery of art"));            // it stands apart
+        Assert.Null(back.Families.Single().Relations);                                       // none kept, none written
+        var related = ProjectManifest.FromJson((manifest with { Families = [rule with { Relations = [new FamilyRelation("national gallery of art", "part_of", null, "Smithsonian Institution", "until 1937", "n", "a model")] }] }).ToJson());
+        Assert.Equal("Smithsonian Institution", related.Families.Single().Relations!.Single().ToLabel);
+        Assert.Equal("is a branch, subsidiary, department or publishing arm of", FamilyRelation.Says("part_of"));
         Assert.Empty(back.Differences(ProjectManifest.PmcDefault));   // the project's own knowledge, no drift from the rules
         Assert.Contains((ProjectManifest.PmcDefault with { Houses = [] }).Differences(ProjectManifest.PmcDefault), d => d.Contains("house rules"));
     }

@@ -127,6 +127,44 @@ public static partial class Families
         return things.OrderByDescending(t => t.Sum(n => n.Records)).ToList();
     }
 
+    /// <summary>
+    /// A family ON ASKING: every name that holds a word or phrase, whatever their number (the finding above passes over a word of
+    /// fewer than five names, and a common word; a person who knows the body is there asks for it by name). A word is taken with
+    /// or without a final "s", so that asking for a house by its plural name gathers the possessive too, which folds to the
+    /// singular. Null where no name holds it.
+    /// </summary>
+    public static Family? Holding(IEnumerable<(long Id, string Field, string Raw, int Records)> names, string phrase)
+    {
+        var want = Fold(phrase);
+        if (want.Count == 0) return null;
+        static bool Like(string a, string b) => a == b || a == b + "s" || b == a + "s";
+        var texts = new Dictionary<string, (List<long> Ids, SortedSet<string> Raws, SortedSet<string> Fields, int Records)>(StringComparer.Ordinal);
+        foreach (var (id, field, raw, records) in names)
+        {
+            var words = Fold(raw);
+            var holds = false;
+            for (var i = 0; i + want.Count <= words.Count && !holds; i++)
+            {
+                holds = true;
+                for (var k = 0; k < want.Count && holds; k++) holds = Like(words[i + k], want[k]);
+            }
+            if (!holds) continue;
+            var key = string.Join(' ', words);
+            var t = texts.TryGetValue(key, out var have) ? have : (new List<long>(), new SortedSet<string>(StringComparer.Ordinal), new SortedSet<string>(StringComparer.Ordinal), 0);
+            t.Item1.Add(id); t.Item2.Add(raw.Trim()); t.Item3.Add(field);
+            texts[key] = (t.Item1, t.Item2, t.Item3, t.Item4 + records);
+        }
+        if (texts.Count == 0) return null;
+        var seed = string.Join(' ', want);
+        return new Family([seed], texts.Select(t => new FamilyName(t.Key, t.Value.Raws.First(), t.Value.Ids, t.Value.Fields.ToList(), t.Value.Records, t.Key == seed))
+            .OrderByDescending(n => n.Records).ThenBy(n => n.Folded, StringComparer.Ordinal).ToList());
+    }
+
+    /// <summary>Two families as one, the first giving the key: a body and its abbreviation share no word, and are joined by a person who knows.</summary>
+    public static Family Join(Family a, Family b) =>
+        new([.. a.Seeds, .. b.Seeds.Where(s => !a.Seeds.Contains(s))],
+            a.Names.Concat(b.Names.Where(n => a.Names.All(x => x.Folded != n.Folded))).OrderByDescending(n => n.Records).ThenBy(n => n.Folded, StringComparer.Ordinal).ToList());
+
     [GeneratedRegex(@"'s\b")] private static partial Regex Possessive();
     [GeneratedRegex(@"[^a-z0-9 ]+")] private static partial Regex NotWord();
 }

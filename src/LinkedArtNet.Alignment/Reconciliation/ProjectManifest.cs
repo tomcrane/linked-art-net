@@ -328,6 +328,12 @@ public sealed record HousePlace(string Place, string Is);
 /// <param name="Relations">How the bodies of the family are connected, as a person kept it: null where none was ever kept.</param>
 public sealed record FamilyRule(string Key, List<FamilyThing> Things, List<string> Names, bool Left = false, string? By = null, DateTimeOffset? At = null, List<FamilyRelation>? Relations = null)
 {
+    /// <summary>
+    /// Other words or phrases whose names a person brought into this family (folded): an abbreviation, a name that shares no word
+    /// with the family's own. The family is its key's names and theirs. Null where none.
+    /// </summary>
+    public List<string>? Also { get; init; }
+
     /// <summary>The thing a name was put in, if any.</summary>
     public FamilyThing? ThingOf(string folded) => Things.FirstOrDefault(t => t.Names.Contains(folded, StringComparer.Ordinal));
 }

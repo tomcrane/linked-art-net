@@ -2072,6 +2072,31 @@ public class ReconcilerStoreTests(PostgresFixture pg)
     }
 
     [Fact]
+    public void A_family_is_gathered_on_asking_for_any_word_and_two_are_joined()
+    {
+        (long, string, string, int)[] names = [(1, "publisher", "Bonhams", 3), (2, "corpauthor", "Bonham's", 1), (3, "publisher", "Bonhams (Firm)", 2), (4, "publisher", "W. & F. C. Bonham & Sons", 1),
+            (5, "publisher", "Bonhomie Press", 1), (6, "publisher", "UCL Art Collections", 1), (7, "publisher", "University College London", 2), (8, "corpauthor", "University College, London. Library", 1)];
+        // few names, and the possessive folds to the singular: all four are gathered, and not the word that only begins alike
+        var bonhams = Families.Holding(names, "Bonhams")!;
+        Assert.Equal("bonhams", bonhams.Key);
+        Assert.Equal(["bonham", "bonhams", "bonhams firm", "w f c bonham sons"], bonhams.Names.Select(n => n.Folded).Order(StringComparer.Ordinal));
+        Assert.Equal(7, bonhams.Records);
+        Assert.Null(Families.Holding(names, "Sotheby"));
+        // a phrase is held whole and in order
+        var college = Families.Holding(names, "university college london")!;
+        Assert.Equal(2, college.Names.Count);
+        // a body and its abbreviation share no word: joined by a person, the first giving the key
+        var both = Families.Join(college, Families.Holding(names, "ucl")!);
+        Assert.Equal("university college london", both.Key);
+        Assert.Equal(["university college london", "ucl"], both.Seeds);
+        Assert.Equal(3, both.Names.Count);
+        // and the manifest remembers what was brought in
+        var rule = new FamilyRule(both.Key, [], both.Names.Select(n => n.Folded).ToList()) { Also = ["ucl"] };
+        var back = ProjectManifest.FromJson((new ProjectManifest() with { Families = [rule] }).ToJson());
+        Assert.Equal(["ucl"], back.Families.Single().Also);
+    }
+
+    [Fact]
     public void Families_are_found_from_the_names_alone()
     {
         var names = new List<(long, string, string, int)>();

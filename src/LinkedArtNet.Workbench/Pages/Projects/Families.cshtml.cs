@@ -19,6 +19,19 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
     /// <summary>The family to show whole, by any of its seeds.</summary>
     [BindProperty(SupportsGet = true)] public string? Seed { get; set; }
     [BindProperty(SupportsGet = true)] public int Skip { get; set; }
+    /// <summary>Another word or phrase whose names are brought into the family shown.</summary>
+    [BindProperty(SupportsGet = true)] public string? Also { get; set; }
+
+    /// <summary>More names than this holding a word asked for is no family a person could sort: a longer phrase is asked for.</summary>
+    public const int MostOnAsking = 300;
+    /// <summary>The family shown was not found from the strings alone: it is the names that hold the word asked for.</summary>
+    public bool OnAsking { get; private set; }
+    /// <summary>The other words whose names were brought into the family shown.</summary>
+    public IReadOnlyList<string> Joined { get; private set; } = [];
+    /// <summary>The family shown, as the pages and forms name it: its key and the words brought in.</summary>
+    public string SeedWhole { get; private set; } = "";
+    /// <summary>Why nothing, or less than was asked, is shown.</summary>
+    public string? Notice { get; private set; }
 
     public IReadOnlyList<string> Fields { get; private set; } = [];
     public IReadOnlyList<Family> All { get; private set; } = [];
@@ -82,12 +95,12 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         Seed = seed;
         await OnGetAsync();
         if (One is null) return Flash("No family holds that word.", new { dataset = Dataset });
-        if (!advisor.HasKey) return Flash("The helper has no key: put ANTHROPIC_API_KEY=... in deploy/workbench/.env (see the .env.example beside it) and start the workbench again.", new { dataset = Dataset, seed = One.Key });
+        if (!advisor.HasKey) return Flash("The helper has no key: put ANTHROPIC_API_KEY=... in deploy/workbench/.env (see the .env.example beside it) and start the workbench again.", new { dataset = Dataset, seed = SeedWhole });
         var manifest = Project.Manifest;
         // check: the model that did not give the answer on the page is asked to check it, so that one checks the other
         var standing = check ? Advice : null;
         advisor.Start(Dataset, One, Places, Project.Project.Description, manifest.FieldName, standing is not null ? advisor.Other(standing.Model) : with, standing, renamedIsOne);
-        return RedirectToPage(new { dataset = Dataset, seed = One.Key });
+        return RedirectToPage(new { dataset = Dataset, seed = SeedWhole });
     }
 
     /// <summary>For a family not yet spoken of: a first sorting of its names, to correct. Name to letter.</summary>
@@ -147,7 +160,7 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
                 if (relations.All(r => r.Same != told.Same)) relations.Add(told);
             }
         }
-        var rule = new FamilyRule(One.Key, things, One.Names.Select(n => n.Folded).ToList(), left, Reviewer, DateTimeOffset.UtcNow, relations.Count > 0 ? relations : null);
+        var rule = new FamilyRule(One.Key, things, One.Names.Select(n => n.Folded).ToList(), left, Reviewer, DateTimeOffset.UtcNow, relations.Count > 0 ? relations : null) { Also = Joined.Count > 0 ? [.. Joined] : null };
         var manifest = Project.Manifest with { Families = [.. Project.Manifest.Families.Where(f => f.Key != One.Key && !One.Seeds.Contains(f.Key)), rule] };
         await Services.Store.UpsertProjectAsync(Project.Project with { ManifestJson = manifest.ToJson(), UpdatedAt = DateTimeOffset.UtcNow });
         Services.Invalidate(Dataset);
@@ -167,20 +180,46 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
         // long table, and "seems like nothing happened when in fact it did" (the owner, 2026-12-01)
         TempData["Flash"] = (left ? $"The family of \u201c{One.Key}\u201d is left: looked at, nothing said of it."
             : $"Kept: {things.Count} thing{(things.Count == 1 ? "" : "s")} of several names ({string.Join("; ", things.Select(t => $"{t.Name}, {t.Names.Count} names"))}); {apart} name{(apart == 1 ? "" : "s")} standing apart.{(relations.Count > 0 ? $" {relations.Count} relation{(relations.Count == 1 ? "" : "s")} between the bodies kept." : "")}{(retired > 0 ? $" {retired} override{(retired == 1 ? "" : "s")} that said what a name of this family is {(retired == 1 ? "is" : "are")} retired: the family says it now." : "")}");
-        return RedirectToPage(pageName: null, pageHandler: null, routeValues: new { dataset = Dataset, seed = One.Key }, fragment: "kept");
+        return RedirectToPage(pageName: null, pageHandler: null, routeValues: new { dataset = Dataset, seed = SeedWhole }, fragment: "kept");
     }
 
     public async Task OnGetAsync()
     {
         Message ??= TakeFlash();
-        Said = Project.Manifest.Families.GroupBy(f => f.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Last(), StringComparer.Ordinal);
+        var said = Project.Manifest.Families.GroupBy(f => f.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Last(), StringComparer.Ordinal);
+        // a word brought into a kept family is spoken of with it
+        foreach (var rule in said.Values.ToList()) foreach (var word in rule.Also ?? []) said.TryAdd(word, rule);
+        Said = said;
         var ct = HttpContext.RequestAborted;
         var (bodies, others) = FamilyFields.Of(Project.Manifest);
         Fields = bodies.Select(Project.Manifest.FieldName).ToList();
-        All = Families.Find(FamilyFields.Names(Project.Manifest, await Services.Store.StringsWithRecordsAsync(Dataset, bodies, ct)), await Services.Store.StringTextsAsync(Dataset, others, ct));
-        if (string.IsNullOrWhiteSpace(Seed)) return;
-        var wanted = string.Join(' ', Families.Fold(Seed));
-        One = All.FirstOrDefault(f => f.Seeds.Contains(wanted));
+        var names = FamilyFields.Names(Project.Manifest, await Services.Store.StringsWithRecordsAsync(Dataset, bodies, ct)).ToList();
+        All = Families.Find(names, await Services.Store.StringTextsAsync(Dataset, others, ct));
+        // the family asked for: a word or phrase, and any others to bring in with it ("a + b", or the page's "bring in" box)
+        var words = ((Seed ?? "") + "+" + (Also ?? "")).Split('+', ',').Select(w => string.Join(' ', Families.Fold(w))).Where(w => w.Length > 0).Distinct(StringComparer.Ordinal).ToList();
+        if (words.Count == 0) return;
+        // a word that was brought into a kept family opens that family
+        if (said.TryGetValue(words[0], out var home) && home.Key != words[0]) words.Insert(0, home.Key);
+        // found from the strings alone, or, failing that, every name that holds the word: a person who knows the body is there
+        // asks for it by name, however few its names
+        Family? Of(string w) => All.FirstOrDefault(f => f.Seeds.Contains(w)) ?? Families.Holding(names, w);
+        One = Of(words[0]);
+        if (One is null) { Notice = $"No name holds \u201c{words[0]}\u201d."; return; }
+        OnAsking = !All.Any(f => f.Seeds.Contains(words[0]));
+        var joined = new List<string>();
+        foreach (var w in words.Skip(1).Concat(said.GetValueOrDefault(One.Key)?.Also ?? []).Distinct(StringComparer.Ordinal).ToList())
+        {
+            if (One.Seeds.Contains(w)) continue;
+            if (Of(w) is { } more) { One = Families.Join(One, more); joined.Add(w); }
+            else Notice = $"No name holds \u201c{w}\u201d: nothing was brought in for it.";
+        }
+        if (One.Names.Count > MostOnAsking && (OnAsking || joined.Count > 0))
+        {
+            Notice = $"{One.Names.Count:N0} names hold \u201c{string.Join(" + ", words)}\u201d: too many to sort as one family. Ask for a longer phrase.";
+            One = null; return;
+        }
+        Joined = joined;
+        SeedWhole = string.Join(" + ", new[] { One.Key }.Concat(joined));
         Advice = One is null ? null : await advisor.LatestAsync(Dataset, One.Key, HttpContext.RequestAborted) is { Failed: null } a ? a : null;
         Asking = One is null ? null : advisor.AskingSince(Dataset, One.Key);
         AskingNow = One is null ? null : advisor.AskingNow(Dataset, One.Key);

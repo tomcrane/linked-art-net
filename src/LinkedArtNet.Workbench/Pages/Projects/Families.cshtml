@@ -13,6 +13,13 @@
     <h2>@string.Join(" + ", f.Seeds.Take(6))@(f.Seeds.Count > 6 ? " …" : "")</h2>
     <p>@f.Names.Count.ToString("N0") names in @f.Records.ToString("N0") records.@if (f.Names.Any(n => n.Folded == f.Key)) { <text> The name marked <strong>the name alone</strong> is the family's own word or phrase with nothing added.</text> }</p>
     var said = Model.Said.TryGetValue(f.Key, out var s0) ? s0 : f.Seeds.Select(x => Model.Said.TryGetValue(x, out var s1) ? s1 : null).FirstOrDefault(x => x is not null);
+    if (Model.OnAsking) { <p class="muted">No family was found for this word from the strings alone (too few names hold it, or it is too common a word): these are the names that hold it, gathered because it was asked for.</p> }
+    if (Model.Joined.Count > 0) { <p class="muted">Brought in: the names that hold @string.Join(" and ", Model.Joined.Select(j => "\u201c" + j + "\u201d")). Kept with the family, they stay with it.</p> }
+    if (Model.Notice is not null) { <p class="notice">@Model.Notice</p> }
+    <form method="get" action="/p/@Model.Dataset/families" class="bring-in">
+        <input type="hidden" name="seed" value="@Model.SeedWhole" />
+        <label title="For names of the same body that share no word with these: an abbreviation, an older name. The names that hold the word join this family's table, to be sorted with the rest.">Bring in the names that hold another word or abbreviation <input type="search" name="also" /></label> <button type="submit" class="quiet">Bring in</button>
+    </form>
     if (said is not null)
     {
         <p class="flash">@(said.Left ? "Left" : $"Spoken of: {said.Things.Count} thing{(said.Things.Count == 1 ? "" : "s")} of several names") by @said.By@(said.At is { } at ? " on " + at.ToString("yyyy-MM-dd") : "").@if (f.Names.Any(n => !said.Names.Contains(n.Folded))) { <text> <strong>@f.Names.Count(n => !said.Names.Contains(n.Folded)) name(s) are new since then</strong>, marked below.</text> }</p>
@@ -22,7 +29,7 @@
         <p>Each name is given to a <strong>thing</strong> (A, B, C…): names of one letter are one thing written several ways. A name marked <strong>apart</strong> is its own thing, not to be taken for another name of the family because the two look alike; a name that does not belong to the family at all is left apart too.@if (said is null && Model.Advice is null && Model.Suggested.Count > 0) { <text> <strong>The letters shown are a first guess</strong>, from the longer phrases some of the names share: correct them.</text> } Nothing is kept until you press.</p>
         <form method="post" action="/p/@Model.Dataset/families?handler=Ask" class="ask-ai" data-ask>
             @Html.AntiForgeryToken()
-            <input type="hidden" name="seed" value="@f.Key" />
+            <input type="hidden" name="seed" value="@Model.SeedWhole" />
             <p><label title="Sent to the helper with the family. Ticked: a body that changed its name and stayed the same institution is one thing under both names. Unticked: each name is kept as its own thing. A successor that is a different body is apart either way."><input type="checkbox" name="renamedIsOne" value="true" checked="@(Model.Advice?.RenamedIsOne ?? Model.Project.Manifest.RenamedIsOne)" /> A body that changed its name is <strong>one thing</strong> under both names <span class="muted">(for this family; the project's default is @(Model.Project.Manifest.RenamedIsOne ? "ticked" : "unticked"))</span></label></p>
             @if (!Model.Advisor.HasKey)
             {
@@ -167,7 +174,7 @@
     </style>
     <form method="post" action="/p/@Model.Dataset/families?handler=Say">
     @Html.AntiForgeryToken()
-    <input type="hidden" name="seed" value="@f.Key" />
+    <input type="hidden" name="seed" value="@Model.SeedWhole" />
     @{
         var offered = Model.LettersOffered(said);
         var rows = f.Names.Select(n => (Name: n, Letter: Model.LetterOf(said, n.Folded))).OrderBy(x => x.Letter.Length > 0 ? x.Letter : "~").ThenByDescending(x => x.Name.Records).ToList();
@@ -271,8 +278,8 @@
 }
 else
 {
-    if (!string.IsNullOrWhiteSpace(Model.Seed)) { <p class="notice">No family holds “@Model.Seed”.</p> }
-    <form method="get" action="/p/@Model.Dataset/families"><label>Find the family of a word or name <input type="search" name="seed" /></label> <button type="submit">Find</button></form>
+    if (Model.Notice is not null) { <p class="notice">@Model.Notice</p> }
+    <form method="get" action="/p/@Model.Dataset/families"><label title="A family found from the strings is opened; failing that, every name that holds the word is gathered as a family, however few.">Find the family of a word or name <input type="search" name="seed" /></label> <button type="submit">Find</button></form>
     <table class="list" data-families>
         <thead><tr><th>Family</th><th class="num">Names</th><th class="num">Records</th><th>Its names of most records</th></tr></thead>
         <tbody>

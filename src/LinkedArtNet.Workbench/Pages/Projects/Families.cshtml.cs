@@ -41,6 +41,26 @@ public sealed class FamiliesModel(ProjectServices services, ProjectAccess access
     /// <summary>Which model is being asked and whose answer it is checking.</summary>
     public (DateTimeOffset Since, string Model, string? Checking)? AskingNow { get; private set; }
 
+    /// <summary>
+    /// The very message the helper would be sent about a family, the instructions and the answer's shape with it: for an agent to
+    /// be given in place of the API. With check, the latest kept answer follows, as the checking model is sent it. Reads only.
+    /// </summary>
+    public async Task<IActionResult> OnGetPromptAsync(string seed, bool check = false, bool renamedIsOne = true)
+    {
+        if (!Can(ProjectRole.Operator)) return Forbid();
+        Seed = seed;
+        await OnGetAsync();
+        if (One is null) return NotFound();
+        return new JsonResult(new
+        {
+            family = One.Key, names = One.Names.Count, records = One.Records,
+            system = FamilyAdvisor.Instructions,
+            user = advisor.Compose(One, Places, Project.Project.Description, Project.Manifest.FieldName, check ? Advice : null, renamedIsOne),
+            schema = FamilyAdvisor.SchemaJson(),
+            checking = check ? Advice?.Model : null,
+        });
+    }
+
     /// <summary>Whether the helper is still being asked about a family: what the waiting page asks every few seconds, without the page being built again.</summary>
     public IActionResult OnGetStatus(string family) => new JsonResult(new { asking = advisor.AskingSince(Dataset, family) is not null });
     /// <summary>Why the helper's last try for the family shown came to nothing.</summary>

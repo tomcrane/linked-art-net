@@ -213,9 +213,13 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
         "leave its number null. Give the date or years when you know them and say 'about' or 'uncertain' when you do not know them exactly: a wrong date is worse than none. " +
         "Do not give a relation between two names you have put in the same thing unless it is renamed_to.";
 
-    public async Task<FamilyAdvice> AskAsync(string dataset, Family family, IReadOnlyDictionary<string, IReadOnlyList<(string Place, int Records)>> places, string? about, Func<string, string> fieldName, CancellationToken ct, string? model = null, FamilyAdvice? check = null, bool renamedIsOne = true)
+    /// <summary>
+    /// The message a model is sent about a family: the same text whoever is asked, the API or an agent given it to read (the owner,
+    /// 2026-12-02: the families done again "ideally via the exact same API calls"). With <paramref name="check"/>, the other
+    /// model's answer follows, to be checked.
+    /// </summary>
+    public string Compose(Family family, IReadOnlyDictionary<string, IReadOnlyList<(string Place, int Records)>> places, string? about, Func<string, string> fieldName, FamilyAdvice? check = null, bool renamedIsOne = true)
     {
-        model ??= Model;
         var names = family.Names;
         var sb = new StringBuilder();
         if (!string.IsNullOrWhiteSpace(about)) sb.AppendLine("The library: " + about.Trim()).AppendLine();
@@ -242,7 +246,29 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
             foreach (var a in check.NotOfFamily) sb.AppendLine($"It said name {Numbers([a.Name])} is not of the family: {a.Reason}");
             if (check.ByPlace.Length > 0) sb.AppendLine("By place, it said: " + check.ByPlace);
             if (check.AlsoLookFor.Count > 0) sb.AppendLine("Other forms it said to look for: " + string.Join("; ", check.AlsoLookFor));
+            foreach (var r in check.Relations) sb.AppendLine($"It gave the relation: name {Numbers([r.From])} {r.Kind} {(r.To is not null ? "name " + Numbers([r.To]) : "\"" + r.ToLabel + "\" (not among the names)")}{(r.When.Length > 0 ? ", " + r.When : "")}. {r.Note}");
         }
+        return sb.ToString();
+    }
+
+    /// <summary>The shape an answer must have, as the API is told it (JSON Schema).</summary>
+    public static string SchemaJson() => JsonSerializer.Serialize(Schema(), new JsonSerializerOptions { WriteIndented = true });
+
+    /// <summary>
+    /// An answer made elsewhere (an agent given the same message) read as the API's is, and kept or not as asked. Its model is
+    /// written with "agent" before it, so that it is never taken for the API's own.
+    /// </summary>
+    public async Task<FamilyAdvice> TakeAsync(string dataset, Family family, string json, string model, FamilyAdvice? check, bool renamedIsOne, bool keep)
+    {
+        var advice = Parse(family, json, "agent " + model) with { Checked = check, RenamedIsOne = renamedIsOne };
+        if (keep) await KeepAsync(dataset, advice);
+        return advice;
+    }
+
+    public async Task<FamilyAdvice> AskAsync(string dataset, Family family, IReadOnlyDictionary<string, IReadOnlyList<(string Place, int Records)>> places, string? about, Func<string, string> fieldName, CancellationToken ct, string? model = null, FamilyAdvice? check = null, bool renamedIsOne = true)
+    {
+        model ??= Model;
+        var user = Compose(family, places, about, fieldName, check, renamedIsOne);
         FamilyAdvice Fail(string why) => new(family.Key, [], [], [], [], "", "", model, DateTimeOffset.UtcNow, why) { Checked = check };
         FamilyAdvice advice;
         try
@@ -254,7 +280,7 @@ public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Ali
                 // (Sotheby's, 2026-12-01). With this much room the answer is taken as a stream, as the SDK asks of a long reply
                 MaxTokens = 64000,
                 System = new List<TextBlockParam> { new() { Text = Instructions } },
-                Messages = [new() { Role = Role.User, Content = sb.ToString() }],
+                Messages = [new() { Role = Role.User, Content = user }],
                 OutputConfig = new OutputConfig { Effort = Effort.High, Format = new JsonOutputFormat { Schema = Schema() } },
             };
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);

@@ -2465,6 +2465,35 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   thing's entity, method "family"; (3) PART: a name kept apart is taken off an entity it shares, back to the desk
   or to its own; and (4) at a build, before the first decision.
 
+- THE PURPOSE THAT SETTLES THE FAMILIES, the owner, 2026-12-02 (on Christie's bucket against its house rule: "I am
+  genuinely unsure here. But if we remember the ultimate goal of the work, it might help reveal a path"): "We want
+  to produce linked art, not as a replacement for the system of record for the catalogue data but as an engine to
+  drive discovery, inference and other linked data, semantic web goodness. Such as LUX and more. When we ask AI to
+  look at the families, we learn something new that could be encoded in the resulting linked data, that is not even
+  present in the source material. The history chain of organisations, the relationship between predecessor and
+  successor organisations. We can imagine a future SPARQL query against this linked data that makes use of these
+  chains - artworks sold by Christies over two centuries in all its manifestations, for example. When we run the
+  families work we are not ready to produce linked art, and things might get changed during the later alignment
+  steps, so we don't necessarily store this information as linked art at this stage. But we want to be able to
+  express (as linked art) all that interesting information that the models are coming back with (and tailoring
+  the prompt to make it easier for us to do this). This helps us see the 'X in association with Y' case too ... We
+  can express in the linked art for a book that it was published by X in association with Y."
+  WHAT I TAKE FROM IT, put to him and NOT built: a family holds two kinds of knowledge and the page has only one.
+  (1) SAMENESS: these names are one body written several ways (a thing; what he keeps now). (2) RELATION: these
+  bodies are distinct AND connected: earlier and later name, predecessor and successor, branch or subsidiary of,
+  publishing arm of, joint imprint of. With (2) kept, bodies need not be merged to be found together: the query
+  walks the chain. So CHRISTIE'S: the house rule stands (each house its own entity, a record decided by its place)
+  and the family says how the houses and the older firms relate; his bucket "Christie, Manson & Woods" stops
+  having to carry "Christie's" as the same thing. And the renamed-body tick becomes less of a fork: one entity or
+  two, the link is kept either way.
+  TO DO ON HIS WORD: the helper's answer gains `relations` (from a thing or name, a kind from a short fixed list,
+  to a thing or name, dates where known, the reason, and whether from general knowledge); the page shows them and
+  a person keeps, corrects or strikes each; kept in the manifest beside `Families`; "X in association with Y" kept
+  as a relation of the two bodies TO THE BOOK'S PUBLISHING, both named, the statement kept as written. BEFORE ANY
+  OF IT: read how Linked Art 1.0 says these (a group's formation and dissolution, membership of a group, influence
+  or succession, several carrying out one publishing) so the list of kinds is one the output can say; I have not
+  checked and must not assume.
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

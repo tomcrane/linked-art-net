@@ -99,8 +99,10 @@ public sealed class FamilyApply(IAlignmentStore store, Reconciler reconciler, Re
                     }
                 plans.Add(new ThingPlan(check.Rule.Key, t.Thing, target, why, target is null ? [] : waiting, move, merge, byRecord, held));
             }
-        // two things a person kept as different, to stand on one entity: nothing is added to that entity until they are parted
-        foreach (var shared in plans.Where(p => p.Target is not null).GroupBy(p => p.Target!.Id, StringComparer.Ordinal).Where(g => g.Count() > 1).ToList())
+        // two things a person kept as different, to stand on one entity: nothing is added to that entity until they are parted.
+        // Only the things of ONE family were kept as different: two families say nothing of each other (a body and its
+        // abbreviation come out as two families, and their things may rightly share an entity).
+        foreach (var shared in plans.Where(p => p.Target is not null).GroupBy(p => (p.Family, p.Target!.Id)).Where(g => g.Count() > 1).ToList())
             foreach (var p in shared.ToList())
             {
                 var others = string.Join("; ", shared.Where(o => o != p).Select(o => $"\"{o.Thing.Name}\""));

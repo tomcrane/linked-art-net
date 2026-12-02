@@ -2611,6 +2611,24 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   whether the loaded LoC name records carry their own earlier and later headings, which would let "unchecked"
   become "checked" from a source and not from memory.
 
+- RELATIONS: THE ENTITY'S PAGE (READ ONLY), TWO MORE KINDS, ONE ADDED BY HAND, 2026-12-02 (44cddf6; alignment 236,
+  workbench 5; the owner: "yes, do the read-only display first and continue to fill in the gaps you mentioned").
+  (1) AN ENTITY'S PAGE has "Connected bodies": each kept relation that touches the entity, read from its end ("is a
+  branch ... of X", "has as a branch ... Y"), the other body a link where a string of that name stands on an
+  entity of the project, plain with "no entity of the project yet" where not; when, what is known, unchecked or
+  checked, who told it, and a link to the family, where it is changed. `FamilyRelations.ForEntityAsync`: the
+  entity's strings folded to names, a name standing for its whole thing. TESTED on a made-up project (a branch, a
+  house under two spellings, a later name with no entity). NOT SEEN ON REAL DATA: no relation is kept in
+  `pmc-2026` yet (Christie's with its 25 is his to keep).
+  (2) KINDS `absorbed` ("took over") and `joint_venture_of`, each said from both ends. (3) ON THE FAMILY'S PAGE a
+  last row adds a relation by hand: from a name, a kind, to a name or a body named in words, when, what is known;
+  kept with the others on "Keep", its source the person. (4) A relation keeps the names AS WRITTEN (`FromLabel`,
+  `ToLabel`) as well as folded.
+  STILL OWED OF THE GAPS: a plain-named body TIED to an entity by a person; correcting a kept relation's words;
+  marking one checked; the store's row between entities (when editing on the entity's page is wanted); whether the
+  loaded LoC records carry earlier and later headings to check against.
+  ALSO THIS DAY: the LoC works lookup was taken up again in the background (reports/lookup-works-2026-b.txt).
+
 - WHERE THE SESSION STOPPED, 2026-12-01 EVENING (the owner shut down: "hold the summary for me ... I'll look at it in
   the morning"). RESUME HERE; this entry replaces the earlier "WHERE THE SESSION STOPPED" of the same day.
   STATE: branch `de-pmc`, 98 commits ahead of origin, NOTHING PUSHED, working tree clean (but `resplit.txt`,

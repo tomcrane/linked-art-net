@@ -3415,6 +3415,24 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   form to settle from the file: id.worldcat.org/fast/<number>; the record's "(OCoLC)fst01050830" canonicalised
   to it), FAST added to the asserted namespaces, credit in the docs.
 
+- FAST: THE FILE IN HAND, THE LOADER BUILT, THE LOAD RUNNING, 2026-12-03. OCLC's server refused my download
+  (Cloudflare, a captcha: not worked round); THE OWNER downloaded FASTAll.marcxml.zip to D:\datadumpsast  (208 MB; nine MARCXML files, 4.2 GB unpacked there, data of 9 October 2024, with OCLC's licence text).
+  BUILT (582b471, then a line of Align that did not compile mended in the next commit: the test projects do not
+  build the tool, so they had passed; BUILD ALIGN BEFORE COMMITTING A CHANGE TO IT): `FastLoader` and Align
+  `load-fast <folder>`: source "fast", address http://id.worldcat.org/fast/<number without leading zeros>
+  (`AuthorityUris.Fast`; "(OCoLC)fst01050830" canonicalises to it); kind by the heading's tag (100 Person, or
+  Group for a family; 110 Group; 111 and 147 Event; 148 Period; 150 and 155 Type; 151 Place); the heading as a
+  record writes it, subdivisions after "--"; 4XX as other labels; 7XX "(DLC)sh..." and "(DLC)n..." as same_as
+  links to the Library of Congress. Uniform titles (130) NOT loaded: no kind for a work. FAST is NOT added to a
+  project's sources to search by name (its headings are LoC's again): it is read only as an identifier.
+  `AssertedAsync` now also brings the records the named record itself says it is (so FAST + LCSH on one string
+  reach one thing). A LOAD MUST BE THE WHOLE FOLDER: a load retires FAST records it did not write.
+  TRIED on the smallest file: 3,925 form and genre headings, 3,566 naming a Library of Congress heading.
+  RUNNING: the whole folder, reports/load-fast.txt. THEN: met-pubs-ids once more (its build now running was
+  started before FAST), and count the 1,577 FAST subject identifiers and 73 genre ones as decided.
+  A WORRY TO CHECK: a subject given ONLY by a FAST number whose FAST record names no LoC heading is decided
+  onto an entity carrying only the FAST number, where ordinary matching might have found AAT too.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

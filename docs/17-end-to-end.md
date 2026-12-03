@@ -24,7 +24,9 @@ Last checked: 2026-12-03. This page is kept current as steps are built.
 
 ## 0. Once, before any project
 
-- `BUILT` Load the authority files locally: Getty ULAN, AAT and TGN, Library of Congress names, Wikidata. Matching
+- `BUILT` Load the authority files locally: Getty ULAN, AAT and TGN, Library of Congress names and subjects,
+  Wikidata, and FAST (OCLC's subject headings, used to follow a FAST number in a record to the Library of
+  Congress heading it was made from; FAST data is OCLC's, under the ODC Attribution License). Matching
   then needs no network and is repeatable. Terminal.
 - `GAP` A routine for when an authority file is reissued: reload it and see which earlier decisions it affects.
 

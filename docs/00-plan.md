@@ -3416,7 +3416,8 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   to it), FAST added to the asserted namespaces, credit in the docs.
 
 - FAST: THE FILE IN HAND, THE LOADER BUILT, THE LOAD RUNNING, 2026-12-03. OCLC's server refused my download
-  (Cloudflare, a captcha: not worked round); THE OWNER downloaded FASTAll.marcxml.zip to D:\datadumpsast  (208 MB; nine MARCXML files, 4.2 GB unpacked there, data of 9 October 2024, with OCLC's licence text).
+  (Cloudflare, a captcha: not worked round); THE OWNER downloaded FASTAll.marcxml.zip to D:\datadumps\fast\
+  (208 MB; nine MARCXML files, 4.2 GB unpacked there, data of 9 October 2024, with OCLC's licence text).
   BUILT (582b471, then a line of Align that did not compile mended in the next commit: the test projects do not
   build the tool, so they had passed; BUILD ALIGN BEFORE COMMITTING A CHANGE TO IT): `FastLoader` and Align
   `load-fast <folder>`: source "fast", address http://id.worldcat.org/fast/<number without leading zeros>

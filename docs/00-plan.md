@@ -2991,6 +2991,44 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   Drawings into Engraving, Illustration and Design, a renamed department), 5 strings moved, 29 waiting strings
   decided (481 records); 19 things held. TO APPLY ON HIS WORD, divide first, the workbench stopped.
 
+- APPLIED; CHRISTIE'S CLEAN; THE FAMILIES IN THE BUILD; A CLEAN SLATE STARTED, 2026-12-03 (the owner: "Apply -
+  re-run the two dry runs to confirm they still match tonight's, then run divide and join/decide with the workbench
+  stopped. restart the Library of Congress works lookup. Then the 1,2,3 next steps").
+  THE FULL LOOP over tests/*, owed from the day before: ALL PASS (Agents 101, Alignment 238, Dates.Service 24,
+  Dates 1,461, Examples 943, ExamplesSite 55, LinkedArtNet 486, Workbench 5).
+  APPLIED on `pmc-2026` (the two dry runs first, identical to the evening's): divide: 4 strings decided again;
+  join/decide: 11 entities merged, 3 strings moved, 29 waiting strings decided. The LoC works lookup taken up
+  again (reports/lookup-works-2026-c.txt).
+  (1) CHRISTIE'S: deciding a string again touches no record decision (they are closed only by a later decision of
+  the same record, or by undoing: read in the store's code, and the count held at 16,899 across the apply). So join
+  now brings a house string's OWN decision to the thing's entity. Applied: the entity "Christie's" (ULAN 500451539)
+  merged into the London house, six strings moved off "Christie's International PLC". `families-check` after it:
+  NOTHING stands on more than one entity, NO entity holds names kept apart; 47 strings of a thing wait (their
+  things have no name decided: the desk's). LEFT: the London entity is still labelled "Christie's (general
+  entity)" (ULAN's label): a relabel at the entity's page, his.
+  (2) THE FAMILIES IN THE BUILD (82528cf; alignment 238): (a) the reconcile: where the sources' links gather two
+  bodies' records into one group and the string is a name of a kept family, the string is accepted onto the group
+  WITHOUT the records named as another side of the family, where a record of the group is named as its own side
+  (they are set aside, with the reason); where none is, it goes to the desk as before. NOT YET SEEN TO FIRE: on
+  the existing store the kept families' strings match their entities (807 of 920), so the clean slate is its
+  test. (b) "one thing, one entity as the rules run" is done AFTER the reconcile, by the commands already tried,
+  not inside it: the order of strings then does not matter, and the entity of most records and identifiers is the
+  one kept. (c) `build-project`: after collecting it STOPS FOR A PERSON when nothing has been said of the
+  project's families (`families-kept`, exit 3; `--from reconcile` takes the build up again; `--from <step>` works
+  for any step); `--families-from <project>` brings another project's kept families; `--no-families` builds
+  without; after the reconcile it runs `house-rules --apply`, `families-divide --apply`, `families-apply --apply`
+  twice, `families-check`.
+  (3) THE CLEAN SLATE: project `pmc-families` (address https://data.paul-mellon-centre.ac.uk/pmc-families/; the
+  name and address are mine: to confirm or remove), the same exports of 2024-03-11 and Yale's cleaned keywords as
+  `pmc-2026`, no hand decisions replayed, the 29 families brought from `pmc-2026`. Started in the background
+  (reports/build-pmc-families.txt; Align copied to reports/testout-align-build-families, not to be rebuilt while it
+  runs); about three hours by the last build.
+  WHEN IT ENDS, in order: its `families-check` (what the families did with no desk work at all) beside
+  `pmc-2026`'s; the things still held; whether (a) fired (strings accepted with records set aside); the house
+  rule's counts beside 16,899; its totals (entities, decided, queued, minted) beside `pmc-2026`'s as built
+  (entities 69,571, decided 85,612, unresolved 736); then the families' names: how many stand on one entity per
+  thing here against `pmc-2026` before any family was kept.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

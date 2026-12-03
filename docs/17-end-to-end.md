@@ -1,0 +1,135 @@
+# 17. End to end: from catalogue exports to Linked Art
+
+**What this tool is.** You have exports from a library or archive system: tens of thousands of records naming
+people, organisations, places and subjects as plain text. The tool works out which real-world thing each piece of
+text means, links it to the authority files (Getty, Library of Congress, Wikidata), lets people settle what the
+software cannot, and is meant to publish the result as Linked Art. Most of the work is automatic; the tool's job is
+to make the remainder quick for a person and to keep every decision explainable.
+
+**What this page is.** The whole process, start to finish, in as few words as possible, with an honest mark against
+each step. It is written for someone who has done this kind of work and wants to judge how far the tool goes.
+
+- `BUILT` works today.
+- `PART` works, with the limit the line names.
+- `GAP` not built yet.
+
+Some steps are run by a person at a web page (the **workbench**); others are still commands in a terminal, and the
+line says which. Scale, for reference: the first library it was built on has about 86,000 distinct strings, and one
+automatic pass over them takes about three hours.
+
+Last checked: 2026-12-03. This page is kept current as steps are built.
+
+## 0. Once, before any project
+
+- `BUILT` Load the authority files locally: Getty ULAN, AAT and TGN, Library of Congress names, Wikidata. Matching
+  then needs no network and is repeatable. Terminal.
+- `GAP` A routine for when an authority file is reissued: reload it and see which earlier decisions it affects.
+
+## 1. Start from the exports
+
+- `PART` Reads exports from one collection management system (library records and archive authority files).
+  Another system needs a small reader written for it.
+- `GAP` A reader for plain MARC, the commonest starting point.
+- `GAP` A check that an export is complete before work starts.
+
+## 2. Create a project
+
+- `BUILT` One command creates the project and runs every automatic step below in order; a stopped run can be taken
+  up from any step. Terminal.
+- `PART` The project's rules (which field names people, which names places, how a list in one field is split, what
+  to leave out) are held as one readable document per project. A new library starts from the first library's rules,
+  not a neutral set.
+- `BUILT` A project can be removed completely, so trial runs leave no clutter. Terminal.
+- `GAP` Setting up a project from the workbench: choose the files, see the fields found, adjust the rules.
+
+## 3. Gather the text
+
+- `BUILT` Every name, place and subject is collected once, with the records and field it came from. A decision
+  about a piece of text then applies to all its records at once.
+- `BUILT` Lists and compound subject headings are split into their parts.
+- `PART` A newer export can be collected over an older one (new text added, vanished text marked). Tried only with
+  the same export twice.
+
+## 4. Sort the recurring organisations first ("families")
+
+The names that cause most trouble are organisations written many ways, or several organisations that look alike:
+an auction house under five names over two centuries; "National Gallery" meaning London unless it says Washington.
+
+- `BUILT` The workbench finds groups of names that share a distinctive word, from the text alone.
+- `BUILT` A person says which names in a group are one organisation written several ways and which are different
+  organisations, and records how they are related (renamed, succeeded by, merged into, part of, published with).
+- `BUILT` An AI model can propose this sorting with its reasons, and a second model checks the first; the page shows
+  where they disagree. The person decides. Each request costs a small fee.
+- `BUILT` A group can be asked for by any word, and an abbreviation brought into the group of its full name.
+- `BUILT` The same organisation named as the *subject* of a record is included.
+- `BUILT` The automatic matching then respects all of this: names said to be different are never merged, names said
+  to be the same end on one entity.
+- `BUILT` A rule can split one name by where the record was published (an auction house's London, New York and
+  Paris branches). `GAP` Such a rule is written by hand, not made on the workbench.
+- `PART` Organisations only. People and places have no equivalent step.
+- `GAP` Text that names two organisations at once ("published for X by Y", "X in association with Y") is kept as one
+  thing instead of two organisations and a relation.
+- `GAP` Guidance on which of several hundred groups deserve a person's time.
+
+## 5. Automatic matching
+
+- `BUILT` Each piece of text is parsed (names, dates, qualifiers), candidates are found in the authority files and
+  scored, and it is either matched, sent to a person, or given a placeholder entity so that nothing is dropped.
+- `BUILT` A match needs independent sources to agree, or one exact match with supporting evidence (dates, a work
+  cited in the authority record that the library holds). Every decision stores its reasons.
+- `BUILT` A whole run can be previewed without changing anything, taken back, or re-judged later when the rules
+  improve.
+- `PART` Run from the terminal. `GAP` Running it from the workbench with progress and history.
+
+## 6. A person settles the rest (the workbench "desk")
+
+- `BUILT` One piece of text at a time: its records, the candidates, and why each was or was not taken. The person
+  says "same as this", "a real thing no authority knows", "set aside", or "always this, in this field".
+- `BUILT` Pages for entities and their spellings, merging duplicates, searching, entering something by hand, and
+  checks that list likely mistakes (duplicates, places, authors whose cited works the library holds).
+- `BUILT` Several people can work on one project with different roles; every decision records who made it.
+- `PART` The queue is ordered by field, not by which decision would settle the most records.
+- `GAP` The AI helper for a single piece of text (it exists for groups of organisations only).
+- `GAP` A view of progress: how much is settled, by whom, what remains.
+
+## 7. Keep what people decided
+
+- `BUILT` Human decisions can be exported from one project and replayed into another or into a rebuilt one.
+- `BUILT` Entities keep the web addresses already published for them in an earlier output.
+- `BUILT` The sorting of organisations (step 4) carries to another project of the same library.
+
+## 8. Produce Linked Art
+
+- `BUILT` A library that writes valid Linked Art for every class in the model, and parsers for dates and names.
+- `GAP` Turning each source record into a Linked Art record. An earlier output of this library was made by other
+  code; it has not been rebuilt on this tool.
+- `GAP` Putting each decided entity into the records in place of its text, with its authority identifiers.
+- `GAP` Writing the entities themselves (people, organisations, places, subjects).
+- `GAP` Writing the relations between organisations (successor, merger, branch, co-publisher). How Linked Art
+  should say each has been settled with the Linked Art community; none is written out yet.
+- `GAP` Checking the output and writing a change log that a harvester can follow.
+
+## 9. Publish and use
+
+- `GAP` Serving the output at stable web addresses.
+- `GAP` Harvest by an aggregator such as LUX, or loading into a query engine for SPARQL.
+- `GAP` The kind of question the work is for ("everything sold by one auction house, under all its names, over two
+  centuries") cannot yet be asked of the output.
+
+## 10. Keep it going
+
+- `GAP` The routine for a newer export: gather, match only what is new, settle the remainder, write only what
+  changed. The parts exist; they have not been run together as one act.
+- `PART` The workbench is deployed on one server for one library. No second library has been set up.
+
+## Where it stands
+
+**Strong today:** everything between "the text is gathered" and "every piece of text has a decision with its
+reasons", including the organisation families, the automatic matching, and the pages people use to settle the rest.
+
+**The largest gaps:**
+
+1. Section 8. Nothing yet turns the decisions into Linked Art records.
+2. Starting a second library: a plain MARC reader and a neutral set of starting rules.
+3. Running the terminal steps from the workbench.
+4. The routine for a newer export.

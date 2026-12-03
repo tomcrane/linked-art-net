@@ -710,6 +710,17 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             scored = [.. scored.Select(m => !uris.Contains(m.Candidate.Uri) && m.Veto && !m.DatesConflict && m.Candidate.Class is { } cls && !reading.Classes.Contains(cls)
                 ? m with { Veto = false, Reason = m.Reason.Replace($"type {cls} not allowed here", $"typed {cls} by this source, the record named is not", StringComparison.Ordinal) }
                 : m)];
+        // and its dates: where the record named is in the store and ITS dates agree with the string's, the dates another source
+        // gives a record linked to it do not put the name at odds (the owner, 2026-12-03: "sounds right, as long as it doesn't
+        // undo good work elsewhere"; "Limbourg, Jean de, approximately 1385-approximately 1416" waited on Wikidata's 1350-1416
+        // though the Library of Congress heading its record named agreed). NOT where the named record has no dates to agree, nor
+        // where the identifier is a bare number the store has no record for (a VIAF number in the archive's notes): there a linked
+        // record's dates are the only ones there are, and the name waits as before (counted on the clean PMC build first: its 14
+        // archive names waiting on a linked record's dates are all of that second kind, and stay waiting).
+        if (scored.Any(m => uris.Contains(m.Candidate.Uri) && m.Candidate.Class is not null && !m.Veto && !m.DatesConflict && (m.DatesAgree || m.DatesNear)))
+            scored = [.. scored.Select(m => !uris.Contains(m.Candidate.Uri) && m.DatesConflict
+                ? m with { DatesConflict = false, Veto = m.Veto && m.Reason.Contains("not allowed here", StringComparison.Ordinal), Reason = m.Reason.Replace("dates conflict", "this source's dates differ, the record named agrees", StringComparison.Ordinal) }
+                : m)];
         var groups = Groups(scored);
         var reached = groups.Where(g => g.Uris.Intersect(uris, StringComparer.Ordinal).Any()).ToList();
         if (reached.Count != 1) return new Evaluation(Outcome.Queued, reading, groups, Note: "the identifiers its record gives reach more than one thing");

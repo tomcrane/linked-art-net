@@ -3629,6 +3629,27 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   STEP 3'S FIRST COLLECTION IS DONE: a MARC file, no rules of its own, no desk: 16,155 strings, 4 unresolved,
   459 for a person. Doc 17 has the figures.
 
+- A LINKED RECORD'S DATES, ON HIS WORD; AND A FLAKY WORKBENCH TEST FOUND, 2026-12-03. THE OWNER: "The linked
+  record rule sounds right, as long as it doesn't undo good work elsewhere."
+  BUILT, NARROWLY: in `AssertedAsync`, where the record the cataloguer NAMED is in the store, is not at odds, and
+  ITS OWN dates agree with the string's, a LINKED record's conflicting dates no longer hold the name back.
+  NOT where the named record has no dates, nor where the identifier is a bare number with no record of ours.
+  "NOT UNDO GOOD WORK", COUNTED FIRST on the clean PMC build: the rule can only act in contexts that read an
+  identifier (the MARC ones; PMC's archive names): pmc-families has 14 archive names waiting on a linked
+  Wikidata record's dates, and in none does the note say the named record agrees (their identifiers are VIAF
+  numbers, bare): all 14 stay waiting. No other PMC decision passes through this code. The 831 already
+  asserted are not re-decided by a rule change.
+  A FLAKY TEST, NOT OF THIS CHANGE (I first said it was, then ran it without the change: 2 failures in 4):
+  Workbench test `Two_of_the_projects_entities_ticked_together_are_shown_what_will_happen_and_confirmed`
+  fails about half its runs: the desk page for the corpauthor string "Chris Beetles Ltd" shows the placeholder
+  of the PUBLISHER string of the same name ("a placeholder for ... (publisher)") where the test expects
+  "(corpauthor)": two placeholders with one label, and which the page takes seems to turn on their random
+  identifiers. It passed every run earlier today, by chance or because something of today changed the odds:
+  NOT KNOWN. POSSIBLY A REAL DESK FAULT (a card showing another field's placeholder as the string's own): to
+  read with the desk (step 6); until then a failure of THIS test alone is run again, and said.
+  RUNNING: met-pubs-ids once more for the rule's effect (the three or four persons as subjects should be
+  decided; "Coecke van Aelst" should still wait: there the named record itself is ULAN's and at odds).
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

@@ -3573,6 +3573,33 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   humans": worth copying for the output step.
   NOT DONE: none of this checked by me in the files; LUX's pmc.json and the crosswalk's own pages unread.
 
+- LUX's OWN SETTINGS FOR PMC, READ (public GitHub, 2026-12-03). THE OWNER: "Yes, we want it aligned. pmc.json
+  may reflect later work done without us." READ BY ME, not an agent:
+  project-lux/pipeline-configs subs/sources_cache/pmc.json: name pmc, type internal, namespace
+  https://data.paul-mellon-centre.ac.uk/, fetch https://data.paul-mellon-centre.ac.uk/{identifier}, NO activity
+  stream (an empty list), a DUMP FILE pmc/pmc-export.tgz (tar.gz of JSON, one member a record, its name the
+  identifier), totalRecords 185000, merge_order 1 (with YCBA, before the library's 4). The file's one commit in
+  that repo is housekeeping of 2 December 2026, so its history says nothing of when the settings were made.
+  project-lux/data-pipeline lux_pipeline/sources/yale/pmc/mapper.py (PmcMapper), ALL IT DOES to a PMC record:
+  a Group's part_of becomes member_of; a Set classified as both aat 300375748 and aat 300025976 loses the
+  second ("only archive for now"); statements (referred_to_by) of three kinds are DROPPED: aat 300435438,
+  300055863, 300055458 (what each is: to look up, not from memory); links are tidied. loader.py only names a
+  record by its file name. Their commits (October 2026) are refactors of the whole package.
+  BESIDE THE OLD OUTPUT ON DISK (C:\pmc\full_output): library object 54,957 + work 54,957, concept 25,178,
+  person 22,779, group 14,126, archive 9,105, place 2,866, archive-authority 2,121, set 3 = 186,092 files,
+  against LUX's "185000": the SAME ORDER, so what LUX holds looks like an export of that shape. WHAT I CANNOT
+  SEE: the dump itself (not public), so whether it is that very output or a later one made without him is NOT
+  SETTLED by this; the settings show no later feed (no activity stream) and no reshaping beyond the three
+  small corrections. To settle it: fetch a few records from LUX by PMC identifier and compare with the files
+  on disk (public pages; to do with step 4, said to him).
+  WHAT IT TELLS THE OUTPUT STEP: LUX takes PMC as ONE TARBALL OF JSON FILES NAMED BY IDENTIFIER under the PMC
+  address: the simplest possible delivery, and the form to keep; an activity stream is what the library and
+  YCBA have and PMC has not: a later improvement, and the "what changed since the last export" our collects
+  already know. And the three corrections are the first three tests of our own output (member_of for a
+  group's parent; the set's classification; which statements LUX does not want).
+  "WE WANT IT ALIGNED" (his word on finding (a) of the entry above): the output carries `equivalent` from the
+  first day; that is settled.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

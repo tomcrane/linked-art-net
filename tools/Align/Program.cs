@@ -54,6 +54,11 @@ if (args.Length > 0 && args[0] == "profile-export")
     Console.WriteLine($"{profile.Format}: {profile.Records:N0} records, {profile.Fields.Count:N0} fields" + (profile.RecordElement is null ? "" : $"; a record is <{profile.RecordElement}>"));
     foreach (var n in profile.Notes) Console.WriteLine($"  note: {n}");
     Console.WriteLine($"written: {stem}.txt and .json");
+    // what to gather, proposed from the profile: by MARC's rules for MARC; otherwise the fields worth a look
+    var proposal = LinkedArtNet.Alignment.Import.ExportProposer.Propose(profile);
+    var proposed = Path.Combine(outDir, "proposal-" + Path.GetFileNameWithoutExtension(file).Replace(' ', '-') + ".txt");
+    File.WriteAllText(proposed, proposal.ToText());
+    Console.WriteLine($"proposal: {proposal.Readings.Count} readings into {proposal.Contexts.Count} contexts; {proposal.ForAPerson.Count} fields for a person to say; {proposal.NotRead.Count} not read; written: {proposed}");
     return 0;
 }
 

@@ -3194,6 +3194,37 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   workbench tests held green; who is acting carried on each request; the front end saying plainly when the back
   end is off. Both on the laptop, as he says, two processes.
 
+- THE PROPOSAL FROM A PROFILE, MARC BY RULE, 2026-12-03 (the owner, of the six-step order with the API split as
+  its fifth: "This order sounds good to me"). Step 2's second half begun and step 3's knowledge laid down;
+  alignment 245.
+  BUILT (Alignment/Import/ExportReading.cs): `FieldReading` (WHERE a context is read from: a path or MARC tag, the
+  subfields that make the name, the subdivisions, the role, the identifier, the indicators it holds for, "each its
+  own value"): the part the manifest lacks. `MarcKnowledge`: nineteen readings (100/700 person or, first
+  indicator 3, family; 110/710 body; 111/711 meeting; 260 and 264-with-second-indicator-1 place and publisher;
+  752; 600 610 611 650 651 subject with $v $x $y $z joined by "--", which is the compound shape the reconcile
+  already reads for PMC's keywords; 655 genre), the contexts they need as a new project's rules, the fields left
+  FOR A PERSON (653, 654, 648, 720, 880, any 9XX or X9X) and those NOT READ with the reason (titles, series,
+  linking entries); `Read` (a field into the string the reconcile is given, ISBD's end punctuation off, an
+  initial's or an abbreviation's stop kept; the stop between a body and its part kept, as the authority writes
+  it) and `Tidy`. `ExportProposer.Propose(profile)`. `profile-export` now writes proposal-<file>.txt too.
+  ON THE MET SETS (reports/profiles/proposal-*.txt): publications: 16 readings into 9 contexts, 5 fields for a
+  person, 9 not read; auction catalogues: 12 into 8, 13 for a person. Read rightly on sight: "Howe, Winifred E.
+  (Winifred Eva), 1876-" with its LoC address; "Metropolitan Museum of Art (New York, N.Y.). Department of Asian
+  Art"; "Painting--New York (State)--New York--Catalogs"; the exhibitions of 111.
+  ON PMC'S LIBRARY: no reading by rule (it is not MARC): 9 fields listed as worth a look, for the helper.
+  SEEN, FOR STEP 3: (a) one subject is often given twice in a record, once as LCSH (second indicator 0) and once
+  as FAST ($2 fast, with its number): the reading must carry the vocabulary ($2 or the indicator) so the two are
+  one string with two identifiers and Home is not always lcsh; (b) an identifier now belongs to ONE OCCURRENCE of
+  a string in one record ($0), where the archive's `AssertedField` names a field of the whole record: the store's
+  occurrence needs a place for it, and the same name with and without its identifier (Bonhams: 51 with, 699
+  without) is the evidence to spread; (c) 880, the other script, is not read; (d) 653 in the auction set is
+  "Collection of ..." in 737 records: collectors' names in free text, a person's call; (e) a 711 sample shows a
+  heading whose bracket never closes ("(2015 : Iris and B. Gerald Cantor Roof Garden (New York, N.Y.)"): the
+  record's own fault.
+  NOT YET: the helper's proposal for a non-MARC export (a NEW KIND OF PAID CALL: his word before the first one);
+  the confirmed proposal saved in the manifest; the one general reader; `collect` of a MARC file. No workbench
+  page, by the rule of the entry above.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

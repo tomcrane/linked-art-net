@@ -42,13 +42,16 @@ identifiers.
   one value, which authority identifiers appear, and samples. It copes with the faults real exports have (a wrong
   encoding declared, stray bytes, undeclared characters) and says what it found. Terminal; tried on five files from
   two institutions. Not yet: CSV or JSON exports, zipped files, a workbench page.
-- `GAP` From that description, a proposal of which fields to gather and how to split them, which a person
-  confirms and which becomes the project's rules (step 2).
-- `GAP` An AI model helps with that proposal, reading the field names and samples ("this field holds personal
-  names with life dates; this one holds several publishers separated by semicolons").
-- `GAP` MARC known in advance: binary MARC and MARCXML read without analysis, with the standard meaning of the
-  name, subject and place fields (1XX, 6XX, 7XX, 26X) and of the identifier subfields built in. Local habits on top
-  of the standard still go through the analysis above.
+- `PART` From that description, a proposal of what to gather, for a person to confirm. For MARC it is made by
+  rule: which fields name people, families, bodies, meetings, publishers, places, subjects and genres; which
+  subfields make the name, say a role, or carry an identifier; each shown with real values as written and as they
+  would be read. Fields MARC cannot settle (uncontrolled subject words, local fields, other scripts) are listed
+  for a person, and fields deliberately not read are listed with the reason. For any other export it only lists
+  the fields that look as if they name something, with why. Terminal; a report file, nothing is gathered yet.
+- `GAP` An AI model proposes the reading of a non-MARC export, and a library's local habits on top of MARC, from
+  the field names and samples.
+- `GAP` A person confirms the proposal and it becomes the project's rules (step 2); one general reader then
+  gathers by those rules. Today the two hand-written readers still do the gathering.
 - `PART` Sample exports from another library to try all this against: two small MARC sets from an art library are
   in hand (an auction catalogue set and a museum's publications), looked at and not yet read by the tool.
 - `GAP` A check that an export is complete before work starts.

@@ -143,6 +143,65 @@ public class ExportProfilerTests
     }
 
     [Fact]
+    public void Marc_fields_are_read_as_marc_means_them()
+    {
+        ReadValue One(string tag, string context, string written, string? indicators = null)
+        {
+            var reading = MarcKnowledge.Readings.Select(r => r.Reading).First(r => r.From == tag && r.Context == context && r.Holds(indicators));
+            return Assert.Single(MarcKnowledge.Read(reading, MarcKnowledge.Subfields(written)));
+        }
+        var hodgkin = One("100", "person", "$a Hodgkin, Eliot, $d 1905-1987, $e author. $0 http://id.loc.gov/authorities/names/n50012345.", "1 ");
+        Assert.Equal("Hodgkin, Eliot, 1905-1987", hodgkin.Text);
+        Assert.Equal(["author"], hodgkin.Roles);
+        Assert.Equal(["http://id.loc.gov/authorities/names/n50012345"], hodgkin.Identifiers);
+        Assert.Equal("Bonhams (Firm : 2001)", One("110", "body", "$a Bonhams (Firm : 2001)").Text);
+        Assert.Equal("Christie, Manson & Woods International Inc.", One("110", "body", "$a Christie, Manson & Woods International Inc.").Text);
+        Assert.Equal("Christie, Manson & Woods", One("110", "body", "$a Christie, Manson & Woods.").Text);
+        // the stop between a body and its part is the heading's own, as the authority file writes it
+        Assert.Equal("Metropolitan Museum of Art (New York, N.Y.). Department of Drawings and Prints", One("710", "body", "$a Metropolitan Museum of Art (New York, N.Y.). $b Department of Drawings and Prints.").Text);
+        Assert.Equal("Antique auctions--England--Oxford--Catalogs", One("650", "subject", "$a Antique auctions $z England $z Oxford $v Catalogs.").Text);
+        Assert.Equal("Gadd, Jan--Art collections--Catalogs", One("600", "subject", "$a Gadd, Jan $x Art collections $v Catalogs.").Text);
+        Assert.Equal("Smith, J.", One("700", "person", "$a Smith, J.", "1 ").Text);
+
+        var imprint = MarcKnowledge.Subfields("$a London : $b Bonhams ; $a New York : $b Christie's, $c [2020]");
+        Assert.Equal(["London", "New York"], MarcKnowledge.Read(MarcKnowledge.Readings.First(r => r.Reading is { From: "264", Context: "place" }).Reading, imprint).Select(v => v.Text));
+        Assert.Equal(["Bonhams", "Christie's"], MarcKnowledge.Read(MarcKnowledge.Readings.First(r => r.Reading is { From: "264", Context: "publisher" }).Reading, imprint).Select(v => v.Text));
+        // a family is told from a person by the first indicator
+        Assert.Equal("family", MarcKnowledge.Readings.Select(r => r.Reading).First(r => r.From == "100" && r.Holds("3 ")).Context);
+    }
+
+    [Fact]
+    public void A_marc_profile_leads_to_readings_and_another_export_to_fields_worth_a_look()
+    {
+        var path = Temp("p.mrc", [
+            .. MarcRecord(("001", "ocm1"), ("100", "1 $aHodgkin, Eliot,$d1905-1987$0http://id.loc.gov/authorities/names/n50012345"), ("264", " 1$aLondon :$bBonhams,$c2015."), ("264", " 4$c©2015"), ("653", "  $aCollection of A. Person."), ("830", " 0$aSeries of things")),
+            .. MarcRecord(("001", "ocm2"), ("110", "2 $aBonhams (Firm : 2001)"), ("650", " 0$aAuctions$zEngland$zLondon"), ("264", " 1$aLondon :$bBonhams,$c2016.")),
+        ]);
+        var other = Temp("p.xml", Encoding.UTF8.GetBytes("<db>" + string.Concat(Enumerable.Range(0, 30).Select(i => $"<r n=\"{i}\"><who>Smith, John, 18{i:00}-1900 (author)</who><what>Painting ; Portraits</what><when>19{i:00}</when></r>")) + "</db>"));
+        try
+        {
+            var p = ExportProposer.Propose(ExportProfiler.Profile(path));
+            Assert.Equal("001", p.RecordId);
+            Assert.Equal(["100 person", "110 body", "264 place", "264 publisher", "650 subject"], p.Readings.Select(r => $"{r.Reading.From} {r.Reading.Context}"));
+            Assert.Equal(2, p.Readings.Single(r => r.Reading is { From: "264", Context: "place" }).Fields); // the copyright date's 264 is not counted
+            Assert.Equal(1, p.Readings.Single(r => r.Reading.From == "100").WithIdentifier);
+            Assert.Contains("subject:sub", p.Contexts.Keys);
+            Assert.DoesNotContain("genre", p.Contexts.Keys);
+            Assert.Contains(p.ForAPerson, x => x.StartsWith("653:"));
+            Assert.Contains(p.NotRead, x => x.StartsWith("830:"));
+            Assert.Contains("= Hodgkin, Eliot, 1905-1987", p.ToText());
+
+            var q = ExportProposer.Propose(ExportProfiler.Profile(other));
+            Assert.Empty(q.Readings);
+            Assert.Equal("@n", q.RecordId);
+            Assert.Contains(q.ForAPerson, x => x.StartsWith("who:") && x.Contains("surname first") && x.Contains("role in brackets"));
+            Assert.Contains(q.ForAPerson, x => x.StartsWith("what:") && x.Contains("a list?"));
+            Assert.DoesNotContain(q.ForAPerson, x => x.StartsWith("when:"));
+        }
+        finally { File.Delete(path); File.Delete(other); }
+    }
+
+    [Fact]
     public void A_file_that_is_neither_is_refused_plainly()
     {
         var path = Temp("c.csv", Encoding.UTF8.GetBytes("id,name\n1,Smith\n"));

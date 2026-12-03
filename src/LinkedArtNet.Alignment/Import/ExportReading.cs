@@ -138,6 +138,18 @@ public static class MarcKnowledge
         ["genre"] = new([EntityClass.Type], Label: "genre or form", About: "What kind of thing the item is (MARC 655)."),
     };
 
+    /// <summary>
+    /// The rules a project of MARC records starts with: the contexts above, one source system, and the forms cataloguing rules
+    /// give for "not stated" (AACR2's "s.n." and "s.l.", RDA's phrases), which are conventions of the format's users and no one
+    /// library's. Nothing of any one collection: no home place, no trades, no words for bodies, no families.
+    /// </summary>
+    public static ProjectManifest Manifest() => new()
+    {
+        Contexts = new Dictionary<string, ContextRuleJson>(Contexts, StringComparer.OrdinalIgnoreCase),
+        Systems = new Dictionary<string, SourceSystemJson>(StringComparer.OrdinalIgnoreCase) { ["library"] = new("Library catalogue", "control number (MARC 001)") },
+        NotNames = ["s.n.", "s.l.", "publisher not identified", "place of publication not identified"],
+    };
+
     /// <summary>A data field as the profile writes it ("$a Hodgkin, Eliot, $d 1905-1987") taken back into its subfields. A sample may have been cut short; a value that itself holds " $x " is misread.</summary>
     public static List<(char Code, string Text)> Subfields(string written)
     {

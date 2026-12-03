@@ -231,6 +231,41 @@ public class ExportProfilerTests
     }
 
     [Fact]
+    public void A_marc_record_yields_its_names_by_the_readings()
+    {
+        var path = Temp("c.mrc", MarcRecord(("001", "ocm9"), ("008", "150101s2015    enk           000 0 eng d"),
+            ("100", "1 $aHodgkin, Eliot,$d1905-1987,$eauthor.$0http://id.loc.gov/authorities/names/n50012345"),
+            ("245", "10$aEliot Hodgkin :$bpainter and collector /$cby someone."), ("250", "  $a2nd ed."),
+            ("264", " 1$aLondon :$bHazlitt, Gooden & Fox,$c[2015]"), ("264", " 4$c©2015"),
+            ("650", " 0$aPainting, British$y20th century$vExhibitions."), ("650", " 7$aPainting, British.$2fast$0(OCoLC)fst01050123"),
+            ("710", "2 $aHazlitt, Gooden & Fox.")));
+        try
+        {
+            var record = Assert.Single(ExportProfiler.MarcRecords(path));
+            var read = MarcCollector.ReadRecord(record, [.. MarcKnowledge.Readings.Select(r => r.Reading)], MarcKnowledge.Contexts)!;
+            Assert.Equal("ocm9", read.Id);
+            Assert.Equal("Eliot Hodgkin : painter and collector", read.Title);
+            Assert.Equal("2015", read.Year);
+            Assert.Equal([
+                "person|Hodgkin, Eliot, 1905-1987|", "place|London|", "publisher|Hazlitt, Gooden & Fox|",
+                "subject|Painting, British--20th century--Exhibitions|", "subject:head|Painting, British|subject", "subject:sub|20th century|subject", "subject:sub|Exhibitions|subject",
+                "subject|Painting, British|", "body|Hazlitt, Gooden & Fox|"],
+                read.Names.Select(n => $"{n.Context}|{n.Text}|{n.Whole?.Context}"));
+            Assert.Equal(["author"], read.Names[0].Roles);
+            using var fields = System.Text.Json.JsonDocument.Parse(read.FieldsJson);
+            Assert.Equal("2nd ed", fields.RootElement.GetProperty("edition")[0].GetString());
+            Assert.Equal(["person: Hodgkin, Eliot, 1905-1987 = http://id.loc.gov/authorities/names/n50012345", "subject: Painting, British = (OCoLC)fst01050123"],
+                fields.RootElement.GetProperty("identifiers").EnumerateArray().Select(x => x.GetString()));
+            Assert.Equal(["Hodgkin, Eliot, 1905-1987 (author)"], fields.RootElement.GetProperty("role").EnumerateArray().Select(x => x.GetString()));
+            // the rules a MARC project starts with name no collection's own knowledge
+            var manifest = MarcKnowledge.Manifest();
+            Assert.Null(manifest.HomePlace); Assert.Empty(manifest.Houses); Assert.Empty(manifest.BodyWords); Assert.Empty(manifest.LeaveOut);
+            Assert.Contains("subject:sub", manifest.Contexts.Keys);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
     public void A_file_that_is_neither_is_refused_plainly()
     {
         var path = Temp("c.csv", Encoding.UTF8.GetBytes("id,name\n1,Smith\n"));

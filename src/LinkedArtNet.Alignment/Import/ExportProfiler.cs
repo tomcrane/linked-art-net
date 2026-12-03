@@ -29,6 +29,9 @@ public sealed record FieldProfile(
     IReadOnlyDictionary<string, int> Separators, IReadOnlyDictionary<string, int> Identifiers, IReadOnlyDictionary<string, int> Shapes,
     IReadOnlyDictionary<string, int> Subfields, IReadOnlyDictionary<string, int> Indicators);
 
+/// <summary>One field of a MARC record: a control field has only its text; a data field has its indicators and its subfields in order.</summary>
+public sealed record MarcDataField(string Tag, string? Indicators, string Text, IReadOnlyList<(char Code, string Text)> Subfields);
+
 /// <summary>An export described without knowing it: its format, its records, and every field with counts and samples.</summary>
 /// <param name="Format">One of <see cref="ExportProfiler.Marc"/>, <see cref="ExportProfiler.MarcXml"/>, <see cref="ExportProfiler.Xml"/>.</param>
 /// <param name="RecordElement">XML only: the element taken to be one record, and why is in <paramref name="Notes"/>.</param>
@@ -153,7 +156,7 @@ public static class ExportProfiler
 
     // ---- counting, the same for every format ----
 
-    private sealed record Value(string Path, string Text, string? Indicators = null, string? SubfieldCodes = null);
+    private sealed record Value(string Path, string Text, string? Indicators = null, string? SubfieldCodes = null, IReadOnlyList<(char Code, string Text)>? Subs = null);
 
     private static void Count(IEnumerable<Value> values, Func<string, Tally> field, int record)
     {
@@ -265,6 +268,17 @@ public static class ExportProfiler
         if (v.Length <= 3 || (v.Length <= 8 && v.All(c => char.IsUpper(c) || char.IsDigit(c) || c is '/' or '-' or '.'))) yield return "a code";
     }
 
+    /// <summary>The records of a MARC file, binary or MARCXML, each as its fields in the record's order. A stretch of a binary file that is no record is passed over.</summary>
+    public static IEnumerable<IReadOnlyList<MarcDataField>> MarcRecords(string path)
+    {
+        var head = new byte[4096];
+        int read;
+        using (var f = File.OpenRead(path)) read = f.Read(head, 0, head.Length);
+        var records = LooksLikeMarc(head, read) ? ReadMarc(path) : ReadMarcXml(new XmlSource(path, Encoding.UTF8.GetString(head, 0, read)));
+        foreach (var r in records)
+            if (r is not null) yield return [.. r.Fields.Select(v => new MarcDataField(v.Path, v.Indicators, v.Text, v.Subs ?? []))];
+    }
+
     // ---- binary MARC ----
 
     private sealed record MarcRecord(bool Unicode, List<Value> Fields);
@@ -318,14 +332,14 @@ public static class ExportProfiler
     {
         if (tag.StartsWith("00", StringComparison.Ordinal) || field.Length < 3 || field.IndexOf((byte)0x1F) < 0) return new Value(tag, encoding.GetString(field));
         var indicators = Encoding.ASCII.GetString(field[..2]);
-        var sb = new StringBuilder(); var codes = new StringBuilder();
+        var sb = new StringBuilder(); var codes = new StringBuilder(); var subs = new List<(char Code, string Text)>();
         foreach (var part in encoding.GetString(field[2..]).Split('\u001F', StringSplitOptions.RemoveEmptyEntries))
         {
-            codes.Append(part[0]);
+            codes.Append(part[0]); subs.Add((part[0], part[1..].Trim()));
             if (sb.Length > 0) sb.Append(' ');
             sb.Append('$').Append(part[0]).Append(' ').Append(part.AsSpan(1).Trim());
         }
-        return new Value(tag, sb.ToString(), indicators, codes.ToString());
+        return new Value(tag, sb.ToString(), indicators, codes.ToString(), subs);
     }
 
     // ---- MARCXML ----
@@ -349,7 +363,7 @@ public static class ExportProfiler
                 else if (e.Name.LocalName == "datafield")
                 {
                     var subs = e.Elements().Where(s => s.Name.LocalName == "subfield").Select(s => (Code: ((string?)s.Attribute("code") ?? "?").PadRight(1)[0], Text: s.Value.Trim())).ToList();
-                    fields.Add(new Value(tag, string.Join(' ', subs.Select(s => $"${s.Code} {s.Text}")), ((string?)e.Attribute("ind1") ?? " ").PadRight(1)[..1] + ((string?)e.Attribute("ind2") ?? " ").PadRight(1)[..1], new string([.. subs.Select(s => s.Code)])));
+                    fields.Add(new Value(tag, string.Join(' ', subs.Select(s => $"${s.Code} {s.Text}")), ((string?)e.Attribute("ind1") ?? " ").PadRight(1)[..1] + ((string?)e.Attribute("ind2") ?? " ").PadRight(1)[..1], new string([.. subs.Select(s => s.Code)]), [.. subs.Select(s => (s.Code, s.Text))]));
                 }
             }
             yield return new MarcRecord(true, fields);

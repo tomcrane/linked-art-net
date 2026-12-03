@@ -469,6 +469,21 @@ switch (args[0])
         return 0;
     }
 
+    case "collect-marc":
+    {
+        // one collect of a MARC export (binary or MARCXML) by the project's contexts and MARC's readings; --create makes the strings
+        var file = Option("--file") ?? throw new ArgumentException("--file <export .mrc or MARCXML> is required");
+        var system = Option("--system") ?? "library";
+        var collect = Option("--collect") ?? Path.GetFileNameWithoutExtension(file);
+        await store.InitialiseAsync();
+        var cleared = await store.ClearExamplesAsync(dataset, system);
+        var manifest = await ManifestAsync(store, dataset);
+        var report = await new LinkedArtNet.Alignment.Import.MarcCollector(store).CollectAsync(dataset, file, system, collect, manifest.Contexts, args.Contains("--create"), progress: new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
+        foreach (var (context, n) in report.ByContext.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {context,-16} {n,7:N0} strings made");
+        Console.WriteLine($"system {system}, collect {collect}: {report.Records:N0} records read, {report.Created:N0} strings made, {report.Occurrences:N0} occurrences written for {report.StringsCovered:N0} strings, {report.NamesWithIdentifier:N0} of the occurrences with an identifier of the record's own" + (cleared > 0 ? $" ({cleared:N0} earlier occurrences of this system replaced)" : ""));
+        return 0;
+    }
+
     case "collect-archive":
     {
         // the collect of a DScribe archive: its authority file (which makes the strings) and its descriptions (their records)
@@ -580,7 +595,9 @@ switch (args[0])
         var library = Option("--library"); var keywords = Option("--keywords");
         var archiveAuthorities = Option("--archive-authorities"); var archiveDescriptions = Option("--archive-descriptions");
         var collect = Option("--collect") ?? DateTime.Now.ToString("yyyy-MM-dd");
-        if (library is null && archiveAuthorities is null) { Console.Error.WriteLine("Give --library <export.xml> and/or --archive-authorities <authorities.xml>."); return 2; }
+        var marc = Option("--marc");
+        if (library is null && archiveAuthorities is null && marc is null) { Console.Error.WriteLine("Give --library <export.xml>, --archive-authorities <authorities.xml> and/or --marc <export.mrc>."); return 2; }
+        if (marc is not null && (library is not null || archiveAuthorities is not null)) { Console.Error.WriteLine("--marc builds a project of MARC records by MARC's rules: not with --library or --archive-authorities, whose rules are another project's."); return 2; }
         if (await store.GetProjectAsync(dataset) is null && address is null) { Console.Error.WriteLine($"Project {dataset} is new: give --base <the address its entities are minted under>."); return 2; }
         if (dataset == "pmc" && !args.Contains("--yes")) { Console.Error.WriteLine("That is the working project. A build takes back nothing but adds strings and runs a reconcile: say --yes if it is meant."); return 2; }
         var log = Path.Combine(Option("--out") ?? "reports", $"build-{dataset}-{DateTime.Now:yyyyMMdd-HHmmss}");
@@ -588,7 +605,9 @@ switch (args[0])
         var self = Environment.GetCommandLineArgs()[0];
         var steps = new List<(string Name, string[] Args)>();
         var common = new[] { "--dataset", dataset }.Concat(address is null ? [] : new[] { "--base", address }).ToArray();
-        steps.Add(("project", ["manifest", "--use-default", .. common]));
+        steps.Add(("project", ["manifest", marc is null ? "--use-default" : "--use-marc", .. common]));
+        string[] Marc(bool create) => ["collect-marc", "--file", marc!, "--system", "library", "--collect", collect, .. create ? new[] { "--create" } : [], .. common];
+        if (marc is not null) steps.Add(("collect-marc", Marc(create: true)));
         if (args.Contains("--import-legacy")) steps.Add(("import", ["import-legacy", .. common]));
         string[] Library(bool create) => ["collect-records", "--file", library!, "--system", "library", "--collect", collect, .. keywords is null ? [] : new[] { "--keywords", keywords }, .. create ? new[] { "--create" } : [], .. common];
         string[] Archive() => ["collect-archive", "--authorities", archiveAuthorities!, .. archiveDescriptions is null ? [] : new[] { "--descriptions", archiveDescriptions }, "--collect", collect, .. common];
@@ -612,9 +631,10 @@ switch (args[0])
             steps.Add(("families-join-again", ["families-apply", "--apply", .. common]));
             steps.Add(("families-check", ["families-check", .. common]));
         }
+        if (marc is not null) steps.Add(("collect-marc-again", Marc(create: false)));
         if (library is not null) steps.Add(("collect-library-again", Library(create: false)));
         if (archiveAuthorities is not null) steps.Add(("collect-archive-again", Archive()));
-        steps.Add(("find-cited", ["find-cited", "--context", "persauthorfull", .. common]));
+        steps.Add(("find-cited", ["find-cited", "--context", marc is null ? "persauthorfull" : "person", .. common]));
         steps.Add(("stats", ["stats", .. common]));
         var n = 0;
         // --from <step>: the steps before it are passed over (a build that stopped for the families, or failed, taken up again)
@@ -1077,6 +1097,17 @@ switch (args[0])
             var mine = ProjectManifest.FromJson(project.ManifestJson);
             await store.UpsertProjectAsync(project with { ManifestJson = (mine with { Families = [.. theirs] }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow });
             Console.WriteLine($"project {dataset}: {theirs.Count} families brought from {source}{(mine.Families.Count > 0 ? $", in place of its own {mine.Families.Count}" : "")}.");
+            return 0;
+        }
+        if (args.Contains("--use-marc"))
+        {
+            // the rules a project of MARC records starts with (MarcKnowledge.Manifest): nothing of any one collection
+            var project = await store.GetProjectAsync(dataset);
+            var now = DateTimeOffset.UtcNow;
+            var kept = project?.ManifestJson is null ? [] : ProjectManifest.FromJson(project.ManifestJson).Families;
+            var json = (LinkedArtNet.Alignment.Import.MarcKnowledge.Manifest() with { Families = kept }).ToJson();
+            await store.UpsertProjectAsync(project is null ? new Project(dataset, dataset, null, scheme.Base, json, now, now) : project with { ManifestJson = json, UpdatedAt = now });
+            Console.WriteLine($"project {dataset}: the rules for MARC records are now its saved manifest{(kept.Count > 0 ? $"; what was said of {kept.Count} families is kept" : "")}");
             return 0;
         }
         if (args.Contains("--use-default"))

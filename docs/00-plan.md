@@ -3362,6 +3362,24 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   116 overrides), which a clean slate has none of.
   OPEN: whether to keep pmc-families (it is the cleanest PMC project) or remove it: the owner's.
 
+- THE SECOND MET TRIAL: THE RECORDS' IDENTIFIERS USED, 2026-12-03. `met-pubs-ids` beside the blind `met-pubs`
+  (both mine, removable). Reconcile 21 minutes (41 blind, beside the clean slate). Of the 1,753 identified
+  names: 1,740 decided "asserted" onto the entity carrying the record's identifier; 13 WAIT, none minted, none
+  elsewhere (blind: 1,566 agree, 166 queued, 13 minted, 8 differ). Over all names of person, body, meeting:
+  queued 184 -> 30, minted 247 -> 233. Whole run: accepted 5,749, queued 659 (838), minted 1,754 (1,768).
+  THE 13 THAT WAIT, all "names a record at odds with the string": NINE bodies whose Wikidata item (reached
+  through the LoC record's links) is typed a Place (Canterbury Cathedral, Grand Palais, Brooklyn Botanic
+  Garden, Saint Catherine's Monastery, the Oriental Institute ...): a building that is also a body; THREE
+  meetings whose LoC record is an Event where the context asks a Group; ONE person, "Coecke van Aelst, Pieter,
+  1502-1550", against ULAN's dates. PROPOSED, NOT BUILT (a rule of the matching: the owner's word first): where
+  the cataloguer's identifier names the record itself and that record's own type fits, a LINKED record's
+  type (Wikidata's "Place") does not put it at odds; and the meeting context takes Event. Coecke is right to
+  wait.
+  STEP 3'S FIRST SET IS THROUGH: a MARC file to decided strings with no rules of its own. LEFT IN STEP 3:
+  subjects and genres measured and their identifiers used (LCSH 1,540, FAST 1,577: one string, two
+  identifiers); the 880 fields; the auction set (653 "Collection of ..."); the baseline's misses (LoC label
+  fault, exact names minted).
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

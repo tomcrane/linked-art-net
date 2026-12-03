@@ -62,7 +62,10 @@ identifiers.
   records of another library's publications, gathered and matched with no rules of its own and no desk work.
   Where its records already gave a Library of Congress identifier for a person or organisation (1,753 names),
   the matching, which was not shown them, chose the same one for 89 in 100, left 10 in 100 for a person, and
-  chose a different one for 8 names. `GAP` The records' own identifiers are kept but not yet used as evidence. `GAP` For other exports
+  chose a different one for 8 names.
+  `PART` A record's own identifier for a person or organisation is then taken as the cataloguer's decision,
+  unless the dates or the kind of thing are at odds, in which case a person looks: on the same trial 1,740 of
+  the 1,753 were decided so and 13 wait. `GAP` Not yet for subjects and genres. `GAP` For other exports
   the two hand-written readers still do the gathering, and a person cannot yet confirm or change a proposal
   and have it become the project's rules.
 - `PART` Sample exports from another library to try all this against: two small MARC sets from an art library are

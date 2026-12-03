@@ -3029,6 +3029,29 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   (entities 69,571, decided 85,612, unresolved 736); then the families' names: how many stand on one entity per
   thing here against `pmc-2026` before any family was kept.
 
+- THE TWO-TIER RUNNING MODEL, ASKED AGAIN AND WIDENED, 2026-12-03 (the owner: "a possible early running model where
+  the lightweight front end app runs on the current very lightweight linkedart.net host, and provides a UI for the
+  workbench, but calls an API via tailscale on my own environment (not this laptop but a PC that sits under my
+  desk). Ideally everything can be done from the web UI, with sufficient permissions. This might mean uploading
+  very large MARC exports and sending them to the API, which unpacks them. Did we discuss this?").
+  YES, on 2026-11-28: the entry "A DESIGN NOTE FROM THE OWNER, 2026-11-28" above (two tiers; an API between them;
+  the front end says plainly when the back end is off; no project data in the front end, a little local state
+  allowed; "the 'server' could be a machine under my desk, with the API served via tailscale"). Nothing of it is
+  built: the workbench is still one app whose pages call the library and the store in process.
+  NEW TODAY, not discussed before: (1) EVERYTHING from the web UI, with permissions: so the terminal steps (load
+  an authority file, create and build a project, reconcile, apply the families, remove a project) become JOBS the
+  back end runs and reports, each needing a role; doc 17 marks every one of these a gap. (2) UPLOADING LARGE
+  EXPORTS through the front end to the back end, which unpacks them.
+  MY FIRST THOUGHTS ON (2), for the conversation, nothing decided: a visitor's browser cannot reach a tailscale
+  address, so an upload must pass through the small host: as a STREAM handed straight on (never written to the
+  small host's disk, its size limits lifted for that one route), in resumable pieces so that a dropped connection
+  does not start a gigabyte again, compressed by the browser where it is not already. The back end keeps the file
+  with its hash and date as the project's source (doc 17's gap "a check that an export is complete" is answered in
+  the same place). The AUTHORITY files are not uploads: they are tens of gigabytes and public, so the back end
+  fetches them itself when asked. To settle: where the sign-in lives and how the back end trusts the front end's
+  word for who is acting (a signed token per request); what the UI shows when the PC is off or asleep; whether a
+  job outlives the browser tab (it must); back-up of the PC's store.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

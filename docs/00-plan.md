@@ -3434,6 +3434,18 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   A WORRY TO CHECK: a subject given ONLY by a FAST number whose FAST record names no LoC heading is decided
   onto an entity carrying only the FAST number, where ordinary matching might have found AAT too.
 
+- DOWN FOR MAINTENANCE WHILE AN AUTHORITY FILE LOADS, 2026-12-03. THE OWNER: "the bench should appear as down
+  for maintenance when loading authorities, which is entirely reasonable." WHY: a load's bulk write drops and
+  rebuilds the authority table's indexes (the same_as index alone ran many minutes over 21 million rows), and
+  a query beside it times out: the FAST load of this day failed a Met trial's reconcile that way. NO BUILD OR
+  RECONCILE BESIDE AN AUTHORITY LOAD (mine to keep now, by hand).
+  TO BUILD, WITH THE API SPLIT (step 5; no workbench page before it): the back end holds one "maintenance" state,
+  set when a load begins and cleared when its indexes are back (also after a failed load, once someone has
+  looked); while it is set the front end shows one plain page (what is loading, since when) in place of every
+  page, jobs that match or build are refused or wait, and a load is refused while a job runs. The state is
+  the back end's to know, so it belongs in the jobs part of the API, the first thing the split builds.
+  Doc 17's reissue line gains it.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

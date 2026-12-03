@@ -29,6 +29,8 @@ Last checked: 2026-12-03. This page is kept current as steps are built.
   Congress heading it was made from; FAST data is OCLC's, under the ODC Attribution License). Matching
   then needs no network and is repeatable. Terminal.
 - `GAP` A routine for when an authority file is reissued: reload it and see which earlier decisions it affects.
+- `GAP` While an authority file loads, the tool should show as down for maintenance: matching beside a load
+  is slow or fails. Today the person running the load simply runs nothing else.
 
 ## 1. Work out what the export is
 

@@ -3052,6 +3052,24 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   word for who is acting (a signed token per request); what the UI shows when the PC is off or asleep; whether a
   job outlives the browser tab (it must); back-up of the PC's store.
 
+- UPLOADS, HIS FURTHER THOUGHTS, 2026-12-03 (follows the entry above; design, nothing built). THE OWNER: "While we
+  can allow upload of (for example) zipped marc records, we could say that we prefer the user provides a location
+  for us to fetch from. e.g., open HTTPS location, presigned S3 URL, etc. Then they don't have to travel through
+  the front end. We could set a limit on the file size we allow for that. For the large authority files - these
+  can live on the machine under the desk, assumed to be always available unlike on my laptop where I have to
+  remember to plug in the drive."
+  SO: (1) THE PREFERRED WAY IN IS A LOCATION THE BACK END FETCHES FROM (an https address, a presigned S3 address);
+  an upload through the front end stays, for small files, with a size limit ("for that" I read as the upload
+  through the front end; a fetched file wants a limit too, a larger one: TO CONFIRM). (2) THE AUTHORITY FILES LIVE
+  ON THE DESK MACHINE, always there: no upload and no drive to plug in; the back end reads them from its own disk
+  and fetches a new issue itself.
+  WHAT A FETCH BY ADDRESS NEEDS, mine, for the conversation: the back end sits on his home network, so an address
+  given by a user must not be able to reach that network: https only, public addresses only (the name resolved
+  and checked, and again after every redirect), a size limit kept WHILE reading and not from the header, a time
+  limit; a presigned address is a secret for as long as it lives: never logged or shown again, only the file's
+  hash, size and date kept as the project's source; unpacking limited too (a small zip can hold a very large
+  file); the fetch is a job with progress, as the loads and builds will be.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

@@ -19,7 +19,7 @@
 //   dotnet run --project tools/Align -- citations-report [--context persauthorfull,corpauthor] [--out reports]   measure: candidates whose LoC citations cite a record of the string, against what was decided
 //   dotnet run --project tools/Align -- collect-archive --authorities <authorities.xml> [--descriptions <descriptions.xml>] [--collect name]   a DScribe archive's names and the records they stand in
 //   dotnet run --project tools/Align -- profile-export --file <export> [--out reports]   what an export is: format, records, every field with counts, shapes, separators, identifiers and samples; no store needed
-//   dotnet run --project tools/Align -- advise-export --file <export> [--model claude-opus-5-5] [--compose-only] [--out reports]   a model's reading of the export's profile; ONE PAID CALL unless --compose-only
+//   dotnet run --project tools/Align -- advise-export --file <export> [--calls 4] [--first <answer.json>] [--compose-only] [--out reports]   two models read the export's profile by turns until they agree; PAID CALLS (at most --calls) unless --compose-only
 //   dotnet run --project tools/Align -- preview [--context c1,c2] [--out reports]    what a reconcile would do with the strings not yet decided; writes a CSV, decides nothing
 //   dotnet run --project tools/Align -- shadow [--dataset pmc] [--method imported] [--context c] [--limit n | --sample n] [--out reports] [--all]
 //                                                                              re-judge old decisions from scratch and compare; writes a CSV, decides nothing
@@ -78,14 +78,42 @@ if (args.Length > 0 && args[0] == "advise-export")
     if (args.Contains("--compose-only")) { Console.WriteLine($"the message ({message.Length:N0} characters) written: {stem}-message.txt; no one was asked"); return 0; }
     Align.ExportAdviser.LoadEnv();
     if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY"))) { Console.Error.WriteLine("No ANTHROPIC_API_KEY (deploy/workbench/.env serves)."); return 2; }
-    Console.Error.WriteLine($"  asking {model} once ...");
-    var (advice, failed, raw) = await Align.ExportAdviser.AskAsync(profile, model);
-    File.WriteAllText(stem + ".json", raw);
-    if (advice is null) { Console.Error.WriteLine(failed); return 1; }
-    File.WriteAllText(stem + ".txt", advice.ToText());
-    Console.WriteLine($"{model}: {advice.Gather.Count} fields to gather, {advice.LeaveAlone.Count} to leave alone, {advice.RecordKinds.Count} that sort records, {advice.NotNames.Count} not-names, {advice.Questions.Count} questions; {advice.InputTokens:N0} tokens in, {advice.OutputTokens:N0} out, {advice.Seconds} s");
-    Console.WriteLine($"written: {stem}.txt and .json");
-    return 0;
+    // one model answers, the other checks it, and so by turns until two answers running agree in what software would act on, or
+    // the calls allowed are spent (the owner, 2026-12-03: "so much will rest on it ... possibly more (within limits) until they
+    // reach agreement"). --first takes an answer already paid for as the first, and begins with its check
+    var calls = int.TryParse(Option("--calls"), out var most) ? Math.Clamp(most, 1, 6) : 4;
+    LinkedArtNet.Alignment.Import.ExportAdvice? last = null; string? lastJson = null;
+    if (Option("--first") is { } firstPath)
+    {
+        lastJson = File.ReadAllText(firstPath);
+        last = LinkedArtNet.Alignment.Import.ExportAdvice.Parse(lastJson, Option("--first-model") ?? model);
+        model = Align.ExportAdviser.Other(last.Model);
+        Console.WriteLine($"1: {last.Model} (taken from {firstPath}): {last.Gather.Count} fields to gather");
+    }
+    var spent = 0.0; var agreed = false;
+    for (var n = last is null ? 1 : 2; n <= calls && !agreed; n++, model = Align.ExportAdviser.Other(model))
+    {
+        Console.Error.WriteLine($"  call {n} of at most {calls}: asking {model}{(last is null ? "" : $" to check {last.Model}")} ...");
+        var (advice, failed, raw) = await Align.ExportAdviser.AskAsync(profile, model, lastJson);
+        File.WriteAllText($"{stem}-{n}-{model}.json", raw);
+        if (advice is null) { Console.Error.WriteLine(failed); return 1; }
+        File.WriteAllText($"{stem}-{n}-{model}.txt", advice.ToText());
+        spent += Align.ExportAdviser.Dollars(advice) ?? 0;
+        Console.WriteLine($"{n}: {model}: {advice.Gather.Count} fields to gather, {advice.Changes.Count} changes said; {advice.InputTokens:N0} tokens in, {advice.OutputTokens:N0} out, {advice.Seconds} s");
+        if (last is not null)
+        {
+            var differences = advice.Differences(last);
+            agreed = differences.Count == 0;
+            foreach (var d in differences) Console.WriteLine($"     differs: {d}");
+            foreach (var c in advice.Changes) Console.WriteLine($"     its reason: {c}");
+        }
+        last = advice; lastJson = raw;
+    }
+    File.WriteAllText(stem + ".json", lastJson!);
+    File.WriteAllText(stem + ".txt", last!.ToText());
+    Console.WriteLine(agreed ? $"AGREED: the last two answers would have software do the same. The answer that stands: {stem}.txt" : $"NOT AGREED within {calls} calls: the last answer is in {stem}.txt, for a person to settle with the differences above.");
+    Console.WriteLine($"about ${spent:0.00} spent in these calls");
+    return agreed ? 0 : 4;
 }
 
 var connection = Environment.GetEnvironmentVariable("LINKEDART_PG");

@@ -13,6 +13,17 @@ namespace Align;
 public static class ExportAdviser
 {
     public const string DefaultModel = "claude-opus-5-5";
+    /// <summary>The second model, which checks the first's answer: the pair the workbench's family helper uses.</summary>
+    public const string CheckModel = "claude-fable-5-2";
+    public static string Other(string model) => model == DefaultModel ? CheckModel : DefaultModel;
+
+    /// <summary>What a call cost by the prices of 2026-12 (dollars a million tokens in and out: claude-opus-5-5 4 and 20, claude-fable-5-2 8 and 40); null for another model.</summary>
+    public static double? Dollars(ExportAdvice a) => a.Model switch
+    {
+        "claude-opus-5-5" => (a.InputTokens * 4 + a.OutputTokens * 20) / 1_000_000.0,
+        "claude-fable-5-2" => (a.InputTokens * 8 + a.OutputTokens * 40) / 1_000_000.0,
+        _ => null,
+    };
 
     /// <summary>Sets what deploy/workbench/.env holds and the environment does not, looking upwards from the folder the tool is run in, as the workbench does.</summary>
     public static void LoadEnv()
@@ -38,14 +49,14 @@ public static class ExportAdviser
         }
     }
 
-    public static async Task<(ExportAdvice? Advice, string? Failed, string Raw)> AskAsync(ExportProfile profile, string model, CancellationToken ct = default)
+    public static async Task<(ExportAdvice? Advice, string? Failed, string Raw)> AskAsync(ExportProfile profile, string model, string? otherAnswerJson = null, CancellationToken ct = default)
     {
         var parameters = new MessageCreateParams
         {
             Model = model,
             MaxTokens = 32000,
             System = new List<TextBlockParam> { new() { Text = ExportAdvice.Instructions } },
-            Messages = [new() { Role = Role.User, Content = ExportAdvice.Compose(profile) }],
+            Messages = [new() { Role = Role.User, Content = ExportAdvice.Compose(profile, otherAnswerJson) }],
             OutputConfig = new OutputConfig { Effort = Effort.High, Format = new JsonOutputFormat { Schema = ExportAdvice.Schema() } },
         };
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);

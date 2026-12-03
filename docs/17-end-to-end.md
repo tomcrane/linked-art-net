@@ -53,8 +53,10 @@ identifiers.
   habits), which fields only look like names, which sort the records into kinds a project may leave out, and
   what it would ask the cataloguers. Tried once, on the first library's export: it found the fields the
   hand-written reader uses, and habits no mechanical count could (subject subdivisions joined by a single
-  hyphen; "&" inside firm names not dividing a list). One paid call per export. Terminal; its answer is a report,
-  not yet turned into rules, and a second model does not yet check the first.
+  hyphen; "&" inside firm names not dividing a list). A second model checks the first and they answer by turns
+  until two answers running would have the software do the same, within a limit of calls; on that export they
+  agreed at the third answer, the check having removed three things the first proposed. Each answer is a paid
+  call (about 77 cents in all for that export). Terminal; the answer is a report, not yet turned into rules.
 - `GAP` A person confirms the proposal and it becomes the project's rules (step 2); one general reader then
   gathers by those rules. Today the two hand-written readers still do the gathering.
 - `PART` Sample exports from another library to try all this against: two small MARC sets from an art library are

@@ -3253,6 +3253,33 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   model's check as with the families (his word: each is a paid call); its answer and MARC's rules brought to ONE
   form (FieldReading plus the context's rule) that a person confirms and the manifest keeps; then the one reader.
 
+- TWO MODELS BY TURNS UNTIL THEY AGREE, 2026-12-03. THE OWNER: "I'm happy for this step to use more than one call as
+  so much will rest on it. With possibly more (within limits) until they reach agreement."
+  BUILT: `advise-export` asks claude-opus-5-5, has claude-fable-5-2 check it (given the profile and the other's
+  answer, told not to defer, to give its own whole answer and list each change with the evidence), then the
+  first again, and so on until two answers running AGREE or `--calls` (default 4, never more than 6) are spent;
+  exit 4 and the differences printed when they do not. AGREEMENT is `ExportAdvice.Acts()`: the record's
+  identifier, each gathered field with what it holds, its two dividers (spaces apart) and where its role is, and
+  the fields that sort records; the words for people (labels, habits, questions) are not compared. `--first
+  <answer.json>` takes an answer already paid for as the first. Every answer is kept (advice-<file>-<n>-<model>).
+  ON PMC'S LIBRARY: Fable checked Opus's first answer and changed three things, each with its evidence; Opus,
+  checking Fable, changed nothing: AGREED at the third answer. The three: (1) `title` NOT gathered as persons
+  (only 11,250 of 63,392 are names; a reading applies to the whole field; the artists are in keywords already):
+  which is what he had decided for the photographic archive; (2) corpauthor NOT divided at ". " (one repeated
+  heading was the only evidence, and it would break every abbreviation); (3) accloc does not sort records (a
+  copy's location, up to 175 in a record). The answer that stands: six fields (persauthorfull, corpauthor,
+  publisher, place, keywords, and medium as twelve kinds of thing), reports/profiles/advice-2024-03-11_library.txt.
+  COST: the two calls of this run 60 cents; with the first, about 77 cents for the export.
+  A FAULT OF THE PROFILE FOUND BY THE DIFFERENCE (a) OF THE ENTRY ABOVE, AND MENDED: neither model divides
+  publisher at ";", and 364 of 52,473 publishers hold one ("Stephen Ongpin Fine Art; Guy Peppiatt Fine Art";
+  also "George Newnes Limited ; New York : Charles Scribners Sons", a second place and publisher run on).
+  The profile had counted "a; b" and "a ; b" as two marks, each under the share that is shown, so the models were
+  never told. A mark is now counted with or without spaces round it. corpauthor: 5 of 43,953 hold one: the
+  manifest's list rule for it does nothing. NOT RE-ASKED (it would be three more calls): the next export asked
+  will have the mended count; PMC's publisher list rule stands in its manifest as it is.
+  NOT DONE, said to him: the skill's advice for these two models is to ask with a fallback model named in case
+  of a refusal; the workbench's helper does not, and this follows it: a refusal is reported and the run stops.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

@@ -111,8 +111,7 @@ public class ExportProfilerTests
             Assert.Equal(40, subjects.Records);
             Assert.Equal(80, subjects.Values);
             Assert.Equal(2, subjects.MostInARecord);
-            Assert.Equal(40, subjects.Separators[" ; "]);
-            Assert.False(subjects.Separators.ContainsKey(";"));
+            Assert.Equal(40, subjects.Separators[";"]);
             Assert.Equal(10, subjects.Identifiers["VIAF"]);
             Assert.False(subjects.EveryRecordItsOwn);
             Assert.Equal(3, p.Fields.Single(f => f.Path == "loc/shelf").Distinct);
@@ -212,8 +211,19 @@ public class ExportProfilerTests
         var advice = ExportAdvice.Parse("""
             {"summary":"A library catalogue.","record_id":{"field":"@ID","reason":"unique"},
              "gather":[{"field":"keywords","holds":"subject","context":"subject","label":"subject heading","about":"What the item is about.","list_separator":"","subdivision_separator":"-","role":"none","habits":"","confidence":"high","reason":"LCSH forms"}],
-             "leave_alone":[{"field":"title","reason":"a title"}],"record_kinds":[{"field":"class","reason":"shelf classes"}],"not_names":["s.n."],"questions":["What is afilecsvx?"]}
+             "leave_alone":[{"field":"title","reason":"a title"}],"record_kinds":[{"field":"class","reason":"shelf classes"}],"not_names":["s.n."],"questions":["What is afilecsvx?"],"changes":[]}
             """, "a-model");
+        // a second answer that words things differently and would have software do the same agrees; one with another divider does not
+        string Second(string divider) => $$"""
+            {"summary":"Another wording.","record_id":{"field":"@ID","reason":"every record has its own"},
+             "gather":[{"field":"keywords","holds":"subject","context":"subjects","label":"subjects","about":"Subjects.","list_separator":"","subdivision_separator":"{{divider}}","role":"none","habits":"x","confidence":"medium","reason":"y"}],
+             "leave_alone":[],"record_kinds":[{"field":"class","reason":"z"}],"not_names":[],"questions":[],"changes":["a divider"]}
+            """;
+        Assert.Empty(ExportAdvice.Parse(Second(" - "), "b-model").Differences(advice));
+        var differs = ExportAdvice.Parse(Second("--"), "b-model");
+        Assert.Equal(2, differs.Differences(advice).Count);
+        Assert.Equal(["a divider"], differs.Changes);
+        Assert.Contains("Another model's answer, to be checked", ExportAdvice.Compose(new ExportProfile("x.xml", 1, ExportProfiler.Xml, "r", 0, [], []), "{}"));
         Assert.Equal("@ID", advice.RecordId.Field);
         Assert.Equal("-", Assert.Single(advice.Gather).SubdivisionSeparator);
         Assert.Equal(["s.n."], advice.NotNames);

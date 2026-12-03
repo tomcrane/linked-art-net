@@ -23,6 +23,27 @@ public sealed record ExportAdvice(string Summary, AdvisedNote RecordId, IReadOnl
     public long InputTokens { get; init; }
     public long OutputTokens { get; init; }
     public double Seconds { get; init; }
+    /// <summary>When the answer checks another model's: each point where it differs and why; empty when it agrees.</summary>
+    public IReadOnlyList<string> Changes { get; init; } = [];
+
+    /// <summary>
+    /// What software would act on, in one comparable form: the record's identifier, each gathered field with what it holds, its
+    /// two dividers (spaces round them apart) and where its role is, and the fields that sort records. Two answers with the same
+    /// lines agree, whatever their words; the labels, sentences, habits and questions are for people and are not compared.
+    /// </summary>
+    public IReadOnlyList<string> Acts() =>
+    [
+        $"record: {RecordId.Field}",
+        .. Gather.OrderBy(f => f.Field, StringComparer.Ordinal).Select(f => $"gather {f.Field}: {f.Holds}; list \"{f.ListSeparator.Trim()}\"; subdivisions \"{f.SubdivisionSeparator.Trim()}\"; role {f.Role}"),
+        .. RecordKinds.Select(n => n.Field).Distinct().Order(StringComparer.Ordinal).Select(f => $"sorts records: {f}"),
+    ];
+
+    /// <summary>The lines of <see cref="Acts"/> that one answer has and the other has not, each marked with whose it is.</summary>
+    public IReadOnlyList<string> Differences(ExportAdvice other)
+    {
+        var mine = Acts(); var theirs = other.Acts();
+        return [.. mine.Except(theirs).Select(l => $"{Model}: {l}"), .. theirs.Except(mine).Select(l => $"{other.Model}: {l}")];
+    }
 
     /// <summary>
     /// What the model is told, whoever is asked. General: it names no project's data.
@@ -46,11 +67,14 @@ public sealed record ExportAdvice(string Summary, AdvisedNote RecordId, IReadOnl
         - values that stand for "not stated" and are no name (for example a cataloguer's abbreviation for "no publisher named");
         - questions you would put to the cataloguers, where the profile leaves something that matters open.
 
+        When another model's answer follows the profile, check it against the profile and do not defer to it: it may be wrong, and so may you. Give your own complete answer in the same form. In "changes" list each point where your answer differs from the other's in what software would do (a field gathered or not, what it holds, a divider, where the role is, the record's identifier, a field that sorts records), with the evidence from the profile that decides it. Where the other answer is right, keep it exactly, dividers included, so that agreement shows. Leave "changes" empty when you are answering first, or when you differ in nothing software would act on.
+
         Use the field's own path exactly as the profile writes it. Give each gathered field a short lower-case context name (it may be the field's own name), a label in plain words for a reviewer, and one sentence on what the field holds in this catalogue. Say how sure you are. Do not invent fields. If the export is MARC, say so in the summary and concentrate on what departs from the standard.
         """;
 
     /// <summary>The message: the profile as text, with its fuller samples.</summary>
-    public static string Compose(ExportProfile profile) => "The profile:\n\n" + profile.ToText(samples: 12);
+    public static string Compose(ExportProfile profile, string? otherAnswerJson = null) => "The profile:\n\n" + profile.ToText(samples: 12)
+        + (otherAnswerJson is null ? "" : "\n\n----\n\nAnother model's answer, to be checked:\n\n" + otherAnswerJson);
 
     public static Dictionary<string, JsonElement> Schema()
     {
@@ -62,7 +86,7 @@ public sealed record ExportAdvice(string Summary, AdvisedNote RecordId, IReadOnl
         var schema = new
         {
             type = "object", additionalProperties = false,
-            required = new[] { "summary", "record_id", "gather", "leave_alone", "record_kinds", "not_names", "questions" },
+            required = new[] { "summary", "record_id", "gather", "leave_alone", "record_kinds", "not_names", "questions", "changes" },
             properties = new
             {
                 summary = new { type = "string", description = "Two or three sentences: what kind of export this is and what kind of collection it describes." },
@@ -94,6 +118,7 @@ public sealed record ExportAdvice(string Summary, AdvisedNote RecordId, IReadOnl
                 record_kinds = Note("Fields that sort the records into kinds a project may want to leave out."),
                 not_names = new { type = "array", description = "Values that stand for 'not stated' and are no name.", items = new { type = "string" } },
                 questions = new { type = "array", description = "Questions for the cataloguers.", items = new { type = "string" } },
+                changes = new { type = "array", description = "When checking another answer: each point where yours differs in what software would do, with the evidence. Empty otherwise.", items = new { type = "string" } },
             },
         };
         return JsonSerializer.SerializeToElement(schema).Deserialize<Dictionary<string, JsonElement>>()!;
@@ -110,7 +135,8 @@ public sealed record ExportAdvice(string Summary, AdvisedNote RecordId, IReadOnl
             [.. Items("gather").Select(x => new AdvisedField(Text(x, "field"), Text(x, "holds"), Text(x, "context"), Text(x, "label"), Text(x, "about"), Text(x, "list_separator"),
                 Text(x, "subdivision_separator"), Text(x, "role"), Text(x, "habits"), Text(x, "confidence"), Text(x, "reason")))],
             Notes("leave_alone"), Notes("record_kinds"), [.. Items("not_names").Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!)],
-            [.. Items("questions").Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!)], model);
+            [.. Items("questions").Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!)], model)
+            { Changes = [.. Items("changes").Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!).Where(x => x.Length > 0)] };
     }
 
     public string ToText()
@@ -135,6 +161,7 @@ public sealed record ExportAdvice(string Summary, AdvisedNote RecordId, IReadOnl
         Section("Fields that sort records into kinds:", RecordKinds.Select(n => $"{n.Field}: {n.Reason}"));
         Section("Not names:", NotNames);
         Section("Questions for the cataloguers:", Questions);
+        Section("Where it differs from the answer it checked:", Changes);
         return sb.ToString();
     }
 }

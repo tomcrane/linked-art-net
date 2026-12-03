@@ -207,7 +207,8 @@ public static class ExportProfiler
         private Dictionary<string, int> Kept(Dictionary<string, int> d) => d.Where(kv => kv.Value >= 2 && kv.Value * 200L >= _count).ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal);
     }
 
-    private static readonly string[] SeparatorMarks = ["||", "|", " ; ", ";", " -- ", "--", " / ", " and ", " & ", " : "];
+    // a mark is counted whether or not spaces stand round it: counted apart, "a; b" and "a ; b" each fell under the share that is shown
+    private static readonly string[] SeparatorMarks = ["||", "|", ";", "--", " / ", " and ", " & ", " : "];
 
     /// <summary>The marks in a value that may divide a list; of two marks one of which contains the other ("||" and "|", " ; " and ";") only the longer.</summary>
     public static IEnumerable<string> SeparatorsIn(string v)

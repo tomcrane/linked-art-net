@@ -3680,7 +3680,7 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   we do not hold: to load? (small; id.loc.gov).
 
 - WHERE THE SESSION STOPPED, 2026-12-03 EVENING (the owner shutting down; nothing running, the workbench
-  stopped, NOTHING PUSHED: de-pmc is some 45 commits ahead of origin; the day-end loop over tests/* run: Agents
+  stopped, NOTHING PUSHED: de-pmc is about 40 commits ahead of origin; the day-end loop over tests/* run: Agents
   101, Alignment 248, Dates.Service 24, Dates 1,461, Examples 943, ExamplesSite 55, LinkedArtNet 486 passed;
   Workbench 5 of 5 on the FIFTH run, its four failures all the one flaky test of the entry above).
   HIS LAST WORDS: "1 - yes 2 - yes 3 - yes 4 - yes" to: (1) the same words in one field of a record under

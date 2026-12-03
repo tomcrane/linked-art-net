@@ -3471,6 +3471,25 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   N.Y.)"); events as subjects (type Event not allowed in the subject context: to allow, as for meetings?);
   "Jade (rock)" read as a thing in a place.
 
+- WHILE FAST LOADED AGAIN: THE AUCTION SET'S OWNERS (653) AND THE OTHER-SCRIPT FIELDS (880), COUNTED FROM THE
+  FILES, 2026-12-03 (reports/marc_653.py; no database). THE OWNER asked what else from the plan could go on in
+  the wait. Also begun: step 4's reading of the LUX pipelines (a research agent, web only).
+  653 IN THE AUCTION SET: 737 of 1,220 records; 2,660 values, 2,148 different, 312 in more than one record. It
+  is WHOSE PROPERTY WAS SOLD: former owners, not subjects. By how written (my rough sort, by leading and
+  trailing words): a bare name given-name first 783 ("Michael Curtiz", but also "Warner Bros. Studio"); 566 I
+  could not sort, MOSTLY COUPLES ("Alexandra and Sidney Sheldon", "Colonel and Mrs. Savin"); "Estate of X" 477
+  and "X Estate" 31; "X Collection" 316 and "Collection of X" 91; with a title 155 ("Mr. and Mrs. Dana G.
+  Leavitt"); trusts 62, families 56 + 32, bodies by a word 54, museums 17, foundations 16.
+  WHAT IT ASKS OF THE TOOL: (1) a reading for an UNCONTROLLED field that a person confirms (the helper's kind of
+  answer: "the phrase round the name is a ROLE, take the name within": estate of, collection of, family of,
+  trust); (2) names given-name first, which the matching's parser has met little; (3) COUPLES: one string, two
+  people (the publisher phrases' problem again: one string, two things and a relation); (4) the Linked Art
+  meaning is PROVENANCE (former owner of the lots), not "about": a question for step 4; (5) no authority will
+  know most of them: the outcome is mostly minted persons, whose worth is joining one owner across catalogues
+  (312 recur). NOT gathered by MARC's rules today; nothing built.
+  880: 1 record in the auction set (title only); 5 in the publications (names: 700 six, 710 three, 610 two,
+  650, 600, 100 one each). Too few in these sets to shape a rule on: left, said so.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

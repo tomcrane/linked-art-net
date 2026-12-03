@@ -3679,6 +3679,18 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- AT SHUTTING DOWN, 2026-12-03. THE OWNER: "Keep pmc-families as the reference PMC build - yes"; "I'll push when
+  I shut down" (HE pushes; I do not); "The genre/form terms download - I can do that right now". SO:
+  `pmc-families` IS THE REFERENCE PMC BUILD (built from the exports and the 29 families, no desk): not to be
+  removed; measures of a change to the matching are taken against it.
+  THE GENRE/FORM TERMS: id.loc.gov/download/ refused my reading (403), so I could not give him the file's
+  exact name or size: told him the page and what to choose: Library of Congress Genre/Form Terms, MADS/RDF,
+  N-Triples, the same form as names.madsrdf.nt.gz and subjects.madsrdf.nt.gz already in D:/datadumps; to save
+  beside them. WHEN IT IS THERE: `load-loc` takes names or subjects by `--vocab`: a third profile wanted
+  (prefix http://id.loc.gov/authorities/genreForms/, source to settle: "lcsh" has the subjects, "loc" the
+  names; kind Type), then `AuthorityUris.LocGenreForms` into the asserted namespaces, and it joins (a) of the
+  entry below: one load after another, nothing else on the database.
+
 - WHERE THE SESSION STOPPED, 2026-12-03 EVENING (the owner shutting down; nothing running, the workbench
   stopped, NOTHING PUSHED: de-pmc is about 40 commits ahead of origin; the day-end loop over tests/* run: Agents
   101, Alignment 248, Dates.Service 24, Dates 1,461, Examples 943, ExamplesSite 55, LinkedArtNet 486 passed;

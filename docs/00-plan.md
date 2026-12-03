@@ -3402,6 +3402,19 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   RUNNING: `met-pubs-ids` removed and building again with all of this (reports/build-met-pubs-ids.txt). WHEN IT
   ENDS: the 13 names that waited (12 should now be decided; Coecke should wait); subjects asserted, queued.
 
+- FAST TO BE LOADED, 2026-12-03. THE OWNER: "I think we should load FAST as I have encountered it several times
+  before." SOURCE (read, nothing downloaded): https://www.oclc.org/research/areas/data-science/fast/download.html
+  : files at https://researchworks.oclc.org/researchdata/fast/ ; last updated 10 October 2024; licence Open Data
+  Commons Attribution (ODC-By), attribution wording on that page (to go in docs and wherever FAST data shows);
+  no terms about automated download stated. Whole set: FASTAll.marcxml.zip 198 MB (also .nt.zip 266 MB,
+  .marc.zip 203 MB); by facet: Personal 85 MB, Corporate 44, Topical 35, Geographic 24, Title 7, Event 1,
+  Meeting 1, FormGenre 270 k, Chronological 32 k. PROPOSED: FASTAll.marcxml.zip (MARC authority records, which
+  the tool's own MARC reader reads; their 7XX fields link each heading to its LCSH or LoC names source, which
+  is what lets one string with a FAST and an LCSH identifier be one thing). WAITS for his yes to the download
+  (the standing rule: file, source, size, each time). THEN: `load-fast` beside load-loc (source "fast", address
+  form to settle from the file: id.worldcat.org/fast/<number>; the record's "(OCoLC)fst01050830" canonicalised
+  to it), FAST added to the asserted namespaces, credit in the docs.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

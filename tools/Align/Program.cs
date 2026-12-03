@@ -480,7 +480,7 @@ switch (args[0])
         var manifest = await ManifestAsync(store, dataset);
         var report = await new LinkedArtNet.Alignment.Import.MarcCollector(store).CollectAsync(dataset, file, system, collect, manifest.Contexts, args.Contains("--create"), progress: new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
         foreach (var (context, n) in report.ByContext.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {context,-16} {n,7:N0} strings made");
-        Console.WriteLine($"system {system}, collect {collect}: {report.Records:N0} records read, {report.Created:N0} strings made, {report.Occurrences:N0} occurrences written for {report.StringsCovered:N0} strings, {report.NamesWithIdentifier:N0} of the occurrences with an identifier of the record's own" + (cleared > 0 ? $" ({cleared:N0} earlier occurrences of this system replaced)" : ""));
+        Console.WriteLine($"system {system}, collect {collect}: {report.Records:N0} records read{(report.Repeated > 0 ? $" ({report.Repeated:N0} more passed over: a control number already read)" : "")}, {report.Created:N0} strings made, {report.Occurrences:N0} occurrences written for {report.StringsCovered:N0} strings, {report.NamesWithIdentifier:N0} of the occurrences with an identifier of the record's own" + (cleared > 0 ? $" ({cleared:N0} earlier occurrences of this system replaced)" : ""));
         return 0;
     }
 

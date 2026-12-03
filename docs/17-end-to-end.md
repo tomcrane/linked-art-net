@@ -58,7 +58,11 @@ identifiers.
   agreed at the third answer, the check having removed three things the first proposed. Each answer is a paid
   call (about 77 cents in all for that export). Terminal; the answer is a report, not yet turned into rules.
 - `PART` Gathering by rules instead of by code written for one export: built for MARC (binary or MARCXML),
-  where a project starts from the standard's rules and nothing of any one collection. `GAP` For other exports
+  where a project starts from the standard's rules and nothing of any one collection. First trial: 3,904
+  records of another library's publications, gathered and matched with no rules of its own and no desk work.
+  Where its records already gave a Library of Congress identifier for a person or organisation (1,753 names),
+  the matching, which was not shown them, chose the same one for 89 in 100, left 10 in 100 for a person, and
+  chose a different one for 8 names. `GAP` The records' own identifiers are kept but not yet used as evidence. `GAP` For other exports
   the two hand-written readers still do the gathering, and a person cannot yet confirm or change a proposal
   and have it become the project's rules.
 - `PART` Sample exports from another library to try all this against: two small MARC sets from an art library are

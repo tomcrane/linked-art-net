@@ -3300,6 +3300,29 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   has never seen (meeting, genre, family), FAST numbers, "Home lcsh" on headings that are not LCSH.
   NOT YET: the helper's agreed answer turned into readings for a non-MARC export; a person confirming.
 
+- THE MET PUBLICATIONS BUILT WITH NO RULES OF THEIR OWN: THE FIRST MEASURE, 2026-12-03. Project `met-pubs`
+  (a trial's; mine; removable): 3,904 records (2 more passed over, a control number met twice: the first build
+  stopped on it, the collector now counts them), 12,389 strings considered, reconcile 41 minutes beside the
+  clean slate's. Outcome: accepted 5,414, matched in store 2,087, compounds 6,090 (3,812 part strings), queued
+  838, minted 1,768, skipped 4. Entities 13,966; strings 16,201, 4 unresolved. No families, no desk.
+  THE MEASURE (names of person, body, meeting whose record gives an id.loc.gov names identifier; the reconcile
+  did not see the identifiers): 1,753 names: 1,566 AGREE (89 per cent; of the 1,574 it decided onto an
+  authority, 99.5 per cent), 166 queued, 13 minted, 8 DIFFER. The 8, all unread by me one by one and the
+  cataloguer presumed right: seven persons with no dates in the heading (Alexander, Christine; Allen, James P.;
+  Fox, Dan; Gordon, Robert; Jones, Julie; Miller, Lisa; Rooney, Julia: methods exact-name and cited) and "Brown,
+  Robert L., 1944 October 6-" (single), and one body (the Met's Department of Musical Instruments, on another
+  department's record). A FAULT OF THE READER FOUND AND MENDED: a name followed by $t is a heading for a WORK
+  and its $0 is the work's (23 such fields; six had counted as disagreements: Handel's Messiah).
+  THE 13 MINTED though LoC has them (Schimmel, Annemarie, 1922-2003; "Mrs." forms; three meetings; a romanised
+  Chinese body): to read: is the name in our LoC table at all, or is it our matching.
+  IDENTIFIERS IN THE SET, by kind: persons 1,511 and bodies 240 LoC names; subjects 1,577 FAST, 1,540 LCSH, 362
+  LoC names, 37 Getty; genres 73 FAST, 50 LoC, 45 Getty. NOT YET MEASURED: subjects (the identifier is of the
+  whole subdivided heading or its head: to settle first) and genres.
+  NEXT IN STEP 3: the identifiers as evidence (an identifier belongs to one occurrence of one string; a string
+  whose every occurrence gives the same identifier is decided by it; one that differs from the reconcile goes
+  to a person): this would settle the 166 queued and the 13 minted at once. Then FAST beside LCSH for one
+  subject, the 880 fields, the same on the auction set.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

@@ -178,6 +178,9 @@ public static class MarcKnowledge
     {
         var roles = reading.RoleSubfields is null ? [] : subfields.Where(s => reading.RoleSubfields.Contains(s.Code)).Select(s => Tidy(s.Text)).Where(t => t.Length > 0).Distinct().ToList();
         var identifiers = reading.IdentifierSubfields is null ? [] : subfields.Where(s => reading.IdentifierSubfields.Contains(s.Code)).Select(s => s.Text.TrimEnd('.', ' ')).Where(t => t.Length > 0).Distinct().ToList();
+        // a name followed by a title ($t) is a heading for a WORK, and the field's identifier is the work's, not the name's (the first
+        // trial, 2026-12-03: six of the fifteen names decided against the record's identifier were these, "Handel ... $t Messiah")
+        if (reading.Subfields is not null && !reading.Subfields.Contains('t') && subfields.Any(s => s.Code == 't')) identifiers = [];
         var names = subfields.Where(s => reading.Subfields is null || reading.Subfields.Contains(s.Code)).ToList();
         if (reading.Each) return [.. names.Select(s => Tidy(s.Text)).Where(t => t.Length > 0).Select(t => new ReadValue(t, roles, identifiers))];
         var name = Tidy(string.Join(' ', names.Select(s => s.Text)));

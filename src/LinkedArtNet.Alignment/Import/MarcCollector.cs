@@ -14,7 +14,7 @@ namespace LinkedArtNet.Alignment.Import;
 /// </summary>
 public sealed class MarcCollector(IAlignmentStore store)
 {
-    public sealed record Report(int Records, int Created, int Occurrences, int StringsCovered, int NamesWithIdentifier, IReadOnlyDictionary<string, int> ByContext);
+    public sealed record Report(int Records, int Repeated, int Created, int Occurrences, int StringsCovered, int NamesWithIdentifier, IReadOnlyDictionary<string, int> ByContext);
 
     /// <summary>One name a record yields: the context, the text, the record field it is shown under, the whole it is a part of, and the identifiers the record carries for it.</summary>
     public sealed record Yielded(string Context, string Text, string Field, (string Context, string Text)? Whole, IReadOnlyList<string> Roles, IReadOnlyList<string> Identifiers);
@@ -75,11 +75,14 @@ public sealed class MarcCollector(IAlignmentStore store)
         var keys = new Dictionary<(string Context, string Normalised), long>(await store.StringKeysAsync(dataset, ct));
         var rows = new List<SourceRecord>(); var batch = new List<StringExample>();
         var covered = new HashSet<long>(); var byContext = new Dictionary<string, int>(StringComparer.Ordinal);
-        int records = 0, created = 0, occurrences = 0, identified = 0;
+        int records = 0, created = 0, occurrences = 0, identified = 0, repeated = 0;
+        var ids = new HashSet<string>(StringComparer.Ordinal);
         foreach (var record in ExportProfiler.MarcRecords(path))
         {
             ct.ThrowIfCancellationRequested();
             if (ReadRecord(record, readings, contexts) is not { } read) continue;
+            // an export may hold one control number twice (the first trial's did): the first record of a number stands, the rest are counted
+            if (!ids.Add(read.Id)) { repeated++; continue; }
             records++;
             rows.Add(new SourceRecord(system, read.Id, read.Title, read.Year, read.FieldsJson, HeritageExampleCollector.Fingerprint(read.FieldsJson)));
             var seen = new HashSet<long>(); var position = 0;
@@ -110,6 +113,6 @@ public sealed class MarcCollector(IAlignmentStore store)
         await store.PutRecordsAsync(dataset, collect, rows, ct);
         if (batch.Count > 0) await store.PutExamplesAsync(batch, ct);
         await store.MarkRecordsGoneAsync(dataset, system, collect, ct);
-        return new Report(records, created, occurrences, covered.Count, identified, byContext);
+        return new Report(records, repeated, created, occurrences, covered.Count, identified, byContext);
     }
 }

@@ -238,6 +238,7 @@ public class ExportProfilerTests
             ("245", "10$aEliot Hodgkin :$bpainter and collector /$cby someone."), ("250", "  $a2nd ed."),
             ("264", " 1$aLondon :$bHazlitt, Gooden & Fox,$c[2015]"), ("264", " 4$c©2015"),
             ("650", " 0$aPainting, British$y20th century$vExhibitions."), ("650", " 7$aPainting, British.$2fast$0(OCoLC)fst01050123"),
+            ("700", "1 $aHandel, George Frideric,$d1685-1759.$tMessiah.$0http://id.loc.gov/authorities/names/no2004007336"),
             ("710", "2 $aHazlitt, Gooden & Fox.")));
         try
         {
@@ -249,7 +250,7 @@ public class ExportProfilerTests
             Assert.Equal([
                 "person|Hodgkin, Eliot, 1905-1987|", "place|London|", "publisher|Hazlitt, Gooden & Fox|",
                 "subject|Painting, British--20th century--Exhibitions|", "subject:head|Painting, British|subject", "subject:sub|20th century|subject", "subject:sub|Exhibitions|subject",
-                "subject|Painting, British|", "body|Hazlitt, Gooden & Fox|"],
+                "subject|Painting, British|", "person|Handel, George Frideric, 1685-1759|", "body|Hazlitt, Gooden & Fox|"],
                 read.Names.Select(n => $"{n.Context}|{n.Text}|{n.Whole?.Context}"));
             Assert.Equal(["author"], read.Names[0].Roles);
             using var fields = System.Text.Json.JsonDocument.Parse(read.FieldsJson);

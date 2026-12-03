@@ -413,6 +413,8 @@ public static class AuthorityUris
     public const string LocSubjects = "http://id.loc.gov/authorities/subjects/";
     public const string Lux = "https://lux.collections.yale.edu/data/";
     public const string PeriodO = "http://n2t.net/ark:/99152/";
+    /// <summary>FAST, OCLC's subject headings: the number without its leading zeros, as OCLC's own records give the address.</summary>
+    public const string Fast = "http://id.worldcat.org/fast/";
 
     private static readonly (System.Text.RegularExpressions.Regex Form, string To)[] PageForms =
     [
@@ -420,6 +422,8 @@ public static class AuthorityUris
         (new(@"^https?://(?:www\.)?viaf\.org/(?:viaf/|en/viaf/)(\d+)(?:[/?#].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), Viaf + "$1"),
         (new(@"^https?://vocab\.getty\.edu/(?:page/)?(ulan|aat|tgn)/(\d+)(?:[/?#.].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "http://vocab.getty.edu/$1/$2"),
         (new(@"^https?://id\.loc\.gov/authorities/(names|subjects)/([a-z]+\d+(?:-781)?)(?:\.html)?(?:[?#].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "http://id.loc.gov/authorities/$1/$2"),
+        (new(@"^(?:\(OCoLC\))?fst0*(\d+)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), Fast + "$1"),
+        (new(@"^https?://id\.worldcat\.org/fast/0*(\d+)/?(?:[?#].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), Fast + "$1"),
         (new(@"^https?://d-nb\.info/gnd/([0-9X-]+)(?:[/?#].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), Gnd + "$1"),
         (new(@"^https?://lux\.collections\.yale\.edu/(?:view|data)/([a-z]+/[0-9a-f-]{36})(?:[/?#].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), Lux + "$1"),
     ];
@@ -463,6 +467,7 @@ public static class AuthorityUris
         if (uri.StartsWith("http://id.loc.gov/", StringComparison.Ordinal)) return "loc";
         if (uri.StartsWith("https://lux.collections.yale.edu/", StringComparison.Ordinal)) return "lux";
         if (uri.StartsWith(PeriodO, StringComparison.Ordinal)) return "periodo";
+        if (uri.StartsWith(Fast, StringComparison.Ordinal)) return "fast";
         if (IsArchivesSpaceAgent(uri)) return "archivesspace";
         return "other";
     }

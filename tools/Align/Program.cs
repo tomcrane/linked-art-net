@@ -184,6 +184,18 @@ switch (args[0])
         return 0;
     }
 
+    case "load-fast":
+    {
+        // FAST's MARCXML authority files (a folder of them, or one): OCLC, ODC-By; see FastLoader for the credit
+        var path = args.Skip(1).FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal) && a != Option("--version"));
+        if (path is null || !(File.Exists(path) || Directory.Exists(path))) { Console.Error.WriteLine("Give the folder of FAST MARCXML files (FASTTopical.marcxml and the rest), or one of them."); return 2; }
+        await store.InitialiseAsync();
+        var result = await new FastLoader(store).LoadAsync(path, Option("--version"), new Progress<string>(m => Console.Error.WriteLine($"  {DateTime.Now:HH:mm:ss} {m}")));
+        foreach (var (file, n) in result.ByFile) Console.WriteLine($"  {file,-28} {n,10:N0}");
+        Console.WriteLine($"FAST: {result.Read:N0} records read, {result.Records:N0} written, {result.WithLibraryOfCongressLink:N0} of them naming a Library of Congress heading, in {result.Elapsed:hh\:mm\:ss}");
+        return 0;
+    }
+
     case "date-loc-through-wikidata":
     {
         // the step a load of LoC names ends with, by itself: for after a load of Wikidata, or a load made before the step was the loader's

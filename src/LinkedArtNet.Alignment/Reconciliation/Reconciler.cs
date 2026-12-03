@@ -632,7 +632,7 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
     }
 
     private static readonly System.Text.RegularExpressions.Regex AssertedOfAName = new(@"^([a-z:]+): (.*) = (\S+)$", System.Text.RegularExpressions.RegexOptions.Compiled | System.Text.RegularExpressions.RegexOptions.Singleline);
-    private static readonly string[] AssertedNamespaces = [AuthorityUris.LocNames, AuthorityUris.LocSubjects, AuthorityUris.Ulan, AuthorityUris.Aat, AuthorityUris.Tgn, AuthorityUris.Viaf, AuthorityUris.Wikidata, AuthorityUris.Gnd];
+    private static readonly string[] AssertedNamespaces = [AuthorityUris.LocNames, AuthorityUris.LocSubjects, AuthorityUris.Ulan, AuthorityUris.Aat, AuthorityUris.Tgn, AuthorityUris.Viaf, AuthorityUris.Wikidata, AuthorityUris.Gnd, AuthorityUris.Fast];
 
     /// <summary>
     /// The identifiers one value of a record's identifier field gives FOR ONE STRING. A record that names several things says which
@@ -686,6 +686,11 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             candidates.Add(own is not null ? LocalIndexSource.ToCandidate(own, reading, "asserted") with { NameScore = 1.0 }
                 : new Candidate(uri, AuthorityUris.SourceOf(uri), reading.Text, null, null, [], "asserted", 1.0, null, null));
             foreach (var record in linked.Where(r => r.Uri != uri)) candidates.Add(LocalIndexSource.ToCandidate(record, reading, "asserted") with { NameScore = 1.0 });
+            // and the records the named record itself says it is (a FAST heading names the Library of Congress heading it was made
+            // from): so a string given by its FAST number and its LCSH one reaches one thing, and a FAST number alone the thing known
+            if (own is not null)
+                foreach (var same in own.SameAs.Where(u => u != uri).Take(6))
+                    if (await store.GetAuthorityAsync(same, ct) is { } named) candidates.Add(LocalIndexSource.ToCandidate(named, reading, "asserted") with { NameScore = 1.0 });
         }
         var said = $"; the identifier its own record gives ({string.Join(", ", uris.Select(u => u[(u.LastIndexOf('/') + 1)..]))})";
         // the cataloguers chose the record knowing the person: a year or a decade between their dates and a source's is the sources

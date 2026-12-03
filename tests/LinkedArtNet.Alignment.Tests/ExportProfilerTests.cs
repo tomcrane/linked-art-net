@@ -263,13 +263,38 @@ public class ExportProfilerTests
             Assert.Equal(["http://id.loc.gov/authorities/names/n50012345"], LinkedArtNet.Alignment.Reconciliation.Reconciler.AssertedFor(line, "person", StringKey.Normalise("Hodgkin, Eliot, 1905-1987")));
             Assert.Empty(LinkedArtNet.Alignment.Reconciliation.Reconciler.AssertedFor(line, "person", StringKey.Normalise("Hazlitt, Gooden & Fox")));
             Assert.Empty(LinkedArtNet.Alignment.Reconciliation.Reconciler.AssertedFor(line, "body", StringKey.Normalise("Hodgkin, Eliot, 1905-1987")));
-            Assert.Empty(LinkedArtNet.Alignment.Reconciliation.Reconciler.AssertedFor("subject: Painting, British = (OCoLC)fst01050123", "subject", StringKey.Normalise("Painting, British")));
+            Assert.Empty(LinkedArtNet.Alignment.Reconciliation.Reconciler.AssertedFor("subject: Painting, British = (ICU)123456", "subject", StringKey.Normalise("Painting, British")));
             Assert.Equal(["http://viaf.org/viaf/12345"], LinkedArtNet.Alignment.Reconciliation.Reconciler.AssertedFor("VIAF: 12345", "person", "x"));
             Assert.Equal("identifiers", MarcKnowledge.Contexts["person"].AssertedField);
             // the rules a MARC project starts with name no collection's own knowledge
             var manifest = MarcKnowledge.Manifest();
             Assert.Null(manifest.HomePlace); Assert.Empty(manifest.Houses); Assert.Empty(manifest.BodyWords); Assert.Empty(manifest.LeaveOut);
             Assert.Contains("subject:sub", manifest.Contexts.Keys);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void A_fast_record_is_read_with_the_heading_it_was_made_from()
+    {
+        var path = Temp("f.mrc", (byte[])[.. MarcRecord(("001", "fst01050830"), ("150", "  $aPainting, French"), ("450", "  $aFrench painting"), ("750", " 0$aPainting, French$0(DLC)sh 85096698")),
+            .. MarcRecord(("001", "fst00032029"), ("100", "1 $aDegas, Edgar,$d1834-1917"), ("700", "10$aDegas, Edgar,$d1834-1917$0(DLC)n  79045091")),
+            .. MarcRecord(("001", "fst00815314"), ("150", "  $aArt$xPrivate collections")),
+            .. MarcRecord(("001", "fst01356000"), ("130", " 0$aBible"))]);
+        try
+        {
+            var read = ExportProfiler.MarcRecords(path).Select(r => LinkedArtNet.Alignment.Authorities.FastLoader.Read(r, DateTimeOffset.UnixEpoch, "t")).ToList();
+            Assert.Equal("http://id.worldcat.org/fast/1050830", read[0]!.Uri);
+            Assert.Equal(("fast", "Painting, French", "Type"), (read[0]!.Source, read[0]!.Label, read[0]!.Type));
+            Assert.Equal(["Painting, French", "French painting"], read[0]!.Labels);
+            Assert.Equal(["http://id.loc.gov/authorities/subjects/sh85096698"], read[0]!.SameAs);
+            Assert.Equal(("Person", "http://id.loc.gov/authorities/names/n79045091", 1834), (read[1]!.Type, read[1]!.SameAs[0], read[1]!.Lifespan!.BeginEarliest!.Value.Year));
+            Assert.Contains("Degas, Edgar", read[1]!.Labels);
+            Assert.Equal("Art--Private collections", read[2]!.Label);
+            Assert.Null(read[3]);
+            // a record's own way of writing the number is the same address
+            Assert.Equal(["http://id.worldcat.org/fast/1050830"], LinkedArtNet.Alignment.Reconciliation.Reconciler.AssertedFor("subject: Painting, French = (OCoLC)fst01050830", "subject", StringKey.Normalise("Painting, French")));
+            Assert.Equal("fast", AuthorityUris.SourceOf(AuthorityUris.Canonical("http://id.worldcat.org/fast/01050830/")));
         }
         finally { File.Delete(path); }
     }

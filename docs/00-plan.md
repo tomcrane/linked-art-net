@@ -3380,6 +3380,28 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   identifiers); the 880 fields; the auction set (653 "Collection of ..."); the baseline's misses (LoC label
   fault, exact names minted).
 
+- TWO RULES ON HIS WORD, AND SUBJECTS MEASURED, 2026-12-03. THE OWNER: "yes change the two matching rules."
+  BUILT (28cbd00): (1) in `AssertedAsync`, when the record the cataloguer named is of a kind the context allows,
+  a LINKED record of another kind (Wikidata's Place for a cathedral) is no longer a veto; its dates still are;
+  (2) the MARC meeting context takes Group or Event (a minted meeting is still a Group, the first class).
+  SUBJECTS, on the blind `met-pubs`: THE IDENTIFIER IS THE WHOLE HEADING'S: of 857 subdivided headings with an
+  LCSH identifier, the record named has the whole heading as its label for 857. Held by the store: every LCSH,
+  LoC names and Getty identifier; no FAST (1,577) and none of 14 others. THE MEASURE, 1,926 subject strings
+  with an identifier we hold: 1,871 AGREE (97 per cent; all 857 subdivided ones, matched whole), 33 queued, 8
+  minted, 14 differ; 10 strings carry two identifiers and agree with one. THE 14, read by their numbers only:
+  about half are the SAME thing reached in another vocabulary and the entity lacks the link (an AAT term
+  matched to its LCSH heading: "Jade (rock)", "Painters (artists)"; "Alexander, the Great" on ULAN and LCSH,
+  "Byzantine Empire" on TGN, "Joel ben Simeon" on ULAN); about half look like real misses: neighbouring LCSH
+  numbers ("Symbolism", "Sufism", "Statues", "Neoclassicism (Architecture)", "Cooking (Herbs)"), "Shakers" on a
+  place of that name, "Hildesheim (Germany)" on another LoC name. Not read further.
+  BUILT (eade1ee; alignment tests only, the change is one constant): the MARC subject and genre contexts name
+  "identifiers" as their asserted field. A string with an LCSH and an AAT identifier for one concept will wait
+  ("reach more than one thing") unless the records link: expected for about 10 strings; to read.
+  LoC genre/form terms (id.loc.gov/authorities/genreForms, 50 of the genres) are a namespace the store does
+  not key: ignored for now. FAST: not held; a decision for later whether to load it.
+  RUNNING: `met-pubs-ids` removed and building again with all of this (reports/build-met-pubs-ids.txt). WHEN IT
+  ENDS: the 13 names that waited (12 should now be decided; Coecke should wait); subjects asserted, queued.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

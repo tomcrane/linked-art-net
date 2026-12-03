@@ -632,7 +632,7 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
     }
 
     private static readonly System.Text.RegularExpressions.Regex AssertedOfAName = new(@"^([a-z:]+): (.*) = (\S+)$", System.Text.RegularExpressions.RegexOptions.Compiled | System.Text.RegularExpressions.RegexOptions.Singleline);
-    private static readonly string[] AssertedNamespaces = [AuthorityUris.LocNames, AuthorityUris.LocSubjects, AuthorityUris.Ulan, AuthorityUris.Aat, AuthorityUris.Tgn, AuthorityUris.Viaf, AuthorityUris.Wikidata, AuthorityUris.Gnd, AuthorityUris.Fast];
+    private static readonly string[] AssertedNamespaces = [AuthorityUris.LocNames, AuthorityUris.LocSubjects, AuthorityUris.LocGenreForms, AuthorityUris.Ulan, AuthorityUris.Aat, AuthorityUris.Tgn, AuthorityUris.Viaf, AuthorityUris.Wikidata, AuthorityUris.Gnd, AuthorityUris.Fast];
 
     /// <summary>
     /// The identifiers one value of a record's identifier field gives FOR ONE STRING. A record that names several things says which

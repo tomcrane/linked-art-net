@@ -423,7 +423,7 @@ public static class AuthorityUris
         (new(@"^https?://(?:www\.|m\.)?wikidata\.org/(?:wiki|entity)/(Q\d+)(?:[/?#].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), Wikidata + "$1"),
         (new(@"^https?://(?:www\.)?viaf\.org/(?:viaf/|en/viaf/)(\d+)(?:[/?#].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), Viaf + "$1"),
         (new(@"^https?://vocab\.getty\.edu/(?:page/)?(ulan|aat|tgn)/(\d+)(?:[/?#.].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "http://vocab.getty.edu/$1/$2"),
-        (new(@"^https?://id\.loc\.gov/authorities/(names|subjects)/([a-z]+\d+(?:-781)?)(?:\.html)?(?:[?#].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "http://id.loc.gov/authorities/$1/$2"),
+        (new(@"^https?://id\.loc\.gov/authorities/(names|subjects|genreForms)/([a-z]+\d+(?:-781)?)(?:\.html)?(?:[?#].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "http://id.loc.gov/authorities/$1/$2"),
         (new(@"^(?:\(OCoLC\))?fst0*(\d+)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), Fast + "$1"),
         (new(@"^https?://id\.worldcat\.org/fast/0*(\d+)/?(?:[?#].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), Fast + "$1"),
         (new(@"^https?://d-nb\.info/gnd/([0-9X-]+)(?:[/?#].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), Gnd + "$1"),

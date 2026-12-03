@@ -9,7 +9,7 @@ namespace LinkedArtNet.Alignment.Authorities;
 public sealed record LocLoadResult(long TriplesRead, long TriplesKept, int Records, TimeSpan Elapsed);
 
 /// <summary>Which Library of Congress bulk file is being read: the Name Authority File (index <c>loc</c>) or the Subject Headings (index <c>lcsh</c>).</summary>
-public enum LocFile { Names, Subjects }
+public enum LocFile { Names, Subjects, GenreForms }
 
 /// <summary>
 /// Loads the Library of Congress Name Authority File (the MADS/RDF N-Triples bulk download at id.loc.gov/download,
@@ -78,7 +78,19 @@ public sealed partial class LocNamesLoader(PostgresAlignmentStore store)
         [Mads + "FamilyName"] = nameof(EntityClass.Group),
     }, "lcsh", Components: true, Collections: true);
 
-    private static Profile For(LocFile file) => file == LocFile.Subjects ? Subjects : Names;
+    /// <summary>
+    /// The Genre/Form Terms (LCGFT, "gf2014026098": what a thing IS, "Exhibition catalogs", where a subject heading says what it
+    /// is about): a third file of the same make, a source of its own ("lcgft") so that a load of it retires nothing of the
+    /// subjects. Loaded so that a record's genre given by its LoC number, and a FAST genre heading's link to its source, reach
+    /// a record (the owner, 2026-12-03). The file's shape was looked at (9,226 headings typed GenreForm) and NOT yet loaded.
+    /// </summary>
+    public const string GenreFormsSource = "lcgft";
+    private static readonly Profile GenreForms = new(AuthorityUris.LocGenreForms, new(StringComparer.Ordinal)
+    {
+        [Mads + "GenreForm"] = nameof(EntityClass.Type),
+    }, GenreFormsSource, Components: false);
+
+    private static Profile For(LocFile file) => file switch { LocFile.Subjects => Subjects, LocFile.GenreForms => GenreForms, _ => Names };
 
     private static readonly HashSet<string> WantedAlways = new(StringComparer.Ordinal)
     {

@@ -3679,6 +3679,18 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE GENRE/FORM TERMS IN HAND, THE LOADER READY, NOT LOADED, 2026-12-03 (the last thing of the day). THE OWNER
+  downloaded D:/datadumps/genreForms.madsrdf.nt.gz (2.96 MB; 203,238 lines; 9,226 headings typed GenreForm; the
+  same make as the names and subjects files). BUILT: `LocFile.GenreForms`, a third profile of the LoC loader
+  (source "lcgft", its OWN, so a load retires nothing of the subjects; kind Type); Align `load-loc <file>
+  --vocab genreforms`; the genreForms address canonicalised and among the asserted namespaces. NOT LOADED: a
+  load rebuilds the authority table's indexes (half an hour), and he was shutting down. NEXT TIME, FIRST:
+  `load-loc D:/datadumps/genreForms.madsrdf.nt.gz --vocab genreforms --version 2026-12-03`, read a few of its
+  records, THEN the FAST load, THEN the Met build (the entry below, (a) and (b)). CREDIT owed in the guide's
+  table when it is loaded: Library of Congress Genre/Form Terms, id.loc.gov.
+  UNTRIED: the profile against the real file (the loader's staging keeps types under the profile's prefix; I
+  expect it to work as for subjects and have not run it).
+
 - AT SHUTTING DOWN, 2026-12-03. THE OWNER: "Keep pmc-families as the reference PMC build - yes"; "I'll push when
   I shut down" (HE pushes; I do not); "The genre/form terms download - I can do that right now". SO:
   `pmc-families` IS THE REFERENCE PMC BUILD (built from the exports and the 29 families, no desk): not to be

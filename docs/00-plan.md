@@ -3070,6 +3070,42 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   hash, size and date kept as the project's source; unpacking limited too (a small zip can hold a very large
   file); the fetch is a job with progress, as the loads and builds will be.
 
+- "WHAT DO WE ACTUALLY HAVE HERE": THE EXPORT ANALYSED BY THE PLATFORM, 2026-12-03 (design; nothing built). THE
+  OWNER, on doc 17's line "Another system needs a small reader written for it": "In the PMC case, we have to
+  understand the XML format of the library export, and what fields we are actually interested in. The platform
+  needs to analyse the export to work out what it is and what fields it should try to extract. This would also be
+  a usefully AI-assisted step. We do need to bake in some pre-knowledge of MARC though. We need to find a few
+  non-huge samples of collection MARC-record dumps to experiment with. That are open and available."
+  WHAT THE CODE SAYS TODAY: the library reader (`HeritageExampleCollector`) names PMC's fields in code
+  (persauthorfull, corpauthor, publisher, keywords, place) with their habits (a role in brackets, a list in one
+  field, a heading and its subdivisions); the manifest says what a CONTEXT means and how it is matched, not where
+  in a record it is found. So "a small reader" understated it: the knowledge of the export is in code. Doc 17
+  section 1 is rewritten as "Work out what the export is", all gaps but the two readers.
+  THE SHAPE, mine, for the conversation: (1) a PROFILE of any export, made without knowing it: format sniffed
+  (binary MARC, MARCXML, other XML, CSV, JSON), every field or path with how many records fill it, how many
+  distinct values, samples, repeats, separators seen, identifier patterns seen; no model needed. (2) a PROPOSAL
+  from the profile: which fields become which contexts, how each splits, what to leave out; by rule for MARC, by
+  the AI helper (asker and checker, as the families) for the rest and for a MARC export's local habits. (3) a
+  person CONFIRMS on a workbench page; the result is a new part of the manifest (where each context is read
+  from), and ONE general reader driven by it replaces the two hand-written ones. PMC's own export is the first
+  test: the profile and proposal should arrive at what the hand-written reader does.
+  MARC BAKED IN: 100/700 persons, 110/710 bodies, 111/711 meetings, 600/610/611/650/651/655 subjects by kind with
+  their subdivisions ($v $x $y $z), 260/264 $a $b place and publisher, 752 hierarchical place, $e/$4 roles, $d
+  dates, $0/$1 identifiers, the second indicator of 6XX and $2 naming the vocabulary. (From my own knowledge of
+  MARC 21; to be checked against the Library of Congress's format documentation when built.)
+  OPEN SAMPLES FOUND (web search, 2026-12-03; NOTHING DOWNLOADED, his word needed for each):
+  - The Met, Watson Library: MARC record sets on GitHub, small and of our domain: Met publications (about 4,100
+    records), auction catalogues (about 2,200). Licence not confirmed (the page refused the fetch: to read again).
+    https://www.metmuseum.org/departments/thomas-j-watson-library/library-resources/marc-record-sets-created-by-watson-library
+  - Smithsonian Libraries: the whole catalogue, binary MARC, 313 MB zipped, about 1.8 million records, extract of
+    2015-11; "most are licensed CC0", the README to be read. Large: a slice of it. https://library.si.edu/data
+  - Harvard, Cornell, Columbia, Princeton: whole catalogues under CC0, millions of records: for a slice only.
+    https://library.harvard.edu/open-metadata  https://library.cornell.edu/libraries/policies/open-data
+    https://library.columbia.edu/bts/clio-data.html  https://catalog.princeton.edu/dataset
+  - Yale (Orbis, MARCXML; records from WorldCat under ODC-BY): https://guides.library.yale.edu/c.php?g=923429
+  - Open Book Publishers: a small publisher's MARC records. https://www.openbookpublishers.com/libraries/marc-records
+  PLACE IN THE ORDER: after the clean slate is read; before or beside the Linked Art output, his to say.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

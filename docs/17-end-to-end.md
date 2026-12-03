@@ -5,8 +5,9 @@ people, organisations, places and subjects. Mostly these are plain text; some ca
 cataloguer once added; often it is a mixture. The tool works out which real-world thing each one means, links it to
 the authority files (Getty, Library of Congress, Wikidata), lets people settle what the software cannot, and is
 meant to publish the result as Linked Art. An identifier already in a record is strong evidence, not the end of the
-matter: it can be wrong, and one identifier is rarely all of them, so everything is aligned as far as it can be. Most of the work is automatic; the tool's job is
-to make the remainder quick for a person and to keep every decision explainable.
+matter: it can be wrong, and one identifier is rarely all of them, so everything is aligned as far as it can be.
+Most of the work is automatic; the tool's job is to make the remainder quick for a person and to keep every
+decision explainable.
 
 **What this page is.** The whole process, start to finish, in as few words as possible, with an honest mark against
 each step. It is written for someone who has done this kind of work and wants to judge how far the tool goes.
@@ -27,11 +28,23 @@ Last checked: 2026-12-03. This page is kept current as steps are built.
   then needs no network and is repeatable. Terminal.
 - `GAP` A routine for when an authority file is reissued: reload it and see which earlier decisions it affects.
 
-## 1. Start from the exports
+## 1. Work out what the export is
 
-- `PART` Reads exports from one collection management system (library records and archive authority files).
-  Another system needs a small reader written for it.
-- `GAP` A reader for plain MARC, the commonest starting point.
+The first question of any project is "what do we actually have here": what format the export is in, which of its
+fields name people, organisations, places and subjects, how each field is written, and whether any carry
+identifiers.
+
+- `PART` Two exports are read today (one library system's XML, one archive system's authority file). Their field
+  names and habits were learned by hand and are fixed in code, so a different export means new code.
+- `GAP` The tool analyses an export itself: recognises the format, lists every field with how often it is filled
+  and samples of its values, and proposes which fields to gather and how to split them. A person confirms; the
+  answer becomes the project's rules (step 2).
+- `GAP` An AI model helps with that proposal, reading the field names and samples ("this field holds personal
+  names with life dates; this one holds several publishers separated by semicolons").
+- `GAP` MARC known in advance: binary MARC and MARCXML read without analysis, with the standard meaning of the
+  name, subject and place fields (1XX, 6XX, 7XX, 26X) and of the identifier subfields built in. Local habits on top
+  of the standard still go through the analysis above.
+- `GAP` Open sample exports from other libraries to try all this against.
 - `GAP` A check that an export is complete before work starts.
 
 ## 2. Create a project
@@ -51,7 +64,7 @@ Last checked: 2026-12-03. This page is kept current as steps are built.
 - `BUILT` Lists and compound subject headings are split into their parts.
 - `PART` Identifiers already in the records are gathered with the name they belong to. Built for an archive's
   authority file where cataloguers wrote VIAF or ULAN numbers into a text field. `GAP` Identifiers in MARC records
-  (subfields `$0` and `$1`), which need the MARC reader of step 1.
+  (subfields `$0` and `$1`), which need the MARC knowledge of step 1.
 - `PART` A newer export can be collected over an older one (new text added, vanished text marked). Tried only with
   the same export twice.
 
@@ -140,6 +153,7 @@ reasons", including the organisation families, the automatic matching, and the p
 **The largest gaps:**
 
 1. Section 8. Nothing yet turns the decisions into Linked Art records.
-2. Starting a second library: a plain MARC reader and a neutral set of starting rules.
+2. Starting a second library: the tool cannot yet look at an unfamiliar export and work out what is in it, and
+   has no built-in knowledge of MARC.
 3. Running the terminal steps from the workbench.
 4. The routine for a newer export.

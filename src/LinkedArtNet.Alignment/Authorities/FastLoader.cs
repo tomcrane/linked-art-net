@@ -50,8 +50,16 @@ public sealed class FastLoader(IAlignmentStore store)
             if (split.Name != label) labels.Add(split.Name);
         }
         foreach (var variant in record.Where(f => f.Tag.Length == 3 && f.Tag[0] == '4').Select(f => Heading(f.Subfields)).Where(v => v.Length > 0)) labels.Add(variant);
-        var sameAs = record.Where(f => f.Tag.Length == 3 && f.Tag[0] == '7').SelectMany(f => f.Subfields.Where(s => s.Code is '0' or '1')).Select(s => Link(s.Text)).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
+        // THE SAME THING is said only of the ONE Library of Congress heading a FAST heading was made from. A FAST record's other
+        // links are looser (several Wikidata items for "Exhibitions"; two LCSH headings for a heading made of two), and taken as
+        // "the same" they joined different things in the first trial with FAST loaded (2026-12-03: 256 subjects found their
+        // identifier on two entities, and the heading "Art, Modern" on an entity of Islamic art). They are kept as the record's
+        // data, "links", for a person or a later rule to read.
+        var links = record.Where(f => f.Tag.Length == 3 && f.Tag[0] == '7').SelectMany(f => f.Subfields.Where(s => s.Code is '0' or '1')).Select(s => Link(s.Text)).OfType<string>().Distinct(StringComparer.Ordinal).ToList();
+        var ofCongress = links.Where(u => u.StartsWith("http://id.loc.gov/", StringComparison.Ordinal)).ToList();
+        IReadOnlyList<string> sameAs = ofCongress.Count == 1 ? ofCongress : [];
         var data = new Dictionary<string, object> { ["fast"] = number, ["tag"] = heading.Tag };
+        if (links.Count > sameAs.Count) data["links"] = links.Except(sameAs, StringComparer.Ordinal).ToList();
         return new AuthorityRecord(uri, Source, label, labels.Distinct(StringComparer.Ordinal).ToList(), type, lifespan, sameAs, JsonSerializer.Serialize(data), now, version);
     }
 
@@ -63,7 +71,7 @@ public sealed class FastLoader(IAlignmentStore store)
         return name;
     }
 
-    /// <summary>The thing a linking field's control number names, where it is one the store keys: "(DLC)sh 85096653" and "(DLC)n  79004067" are the Library of Congress's; an address is taken as given.</summary>
+    /// <summary>The thing a linking field's control number names (whether it is the same thing is <see cref="Read"/>'s to say), where it is one the store keys: "(DLC)sh 85096653" and "(DLC)n  79004067" are the Library of Congress's; an address is taken as given.</summary>
     public static string? Link(string written)
     {
         written = written.Trim();
@@ -92,7 +100,7 @@ public sealed class FastLoader(IAlignmentStore store)
                     read++;
                     if (Read(record, started.AddSeconds(1), version) is not { } r) continue;
                     kept++;
-                    if (r.SameAs.Any(u => u.StartsWith("http://id.loc.gov/", StringComparison.Ordinal))) linked++;
+                    if (r.SameAs.Count == 1) linked++;
                     if (read % 100_000 == 0) progress?.Report($"{name}: {read:N0} records read in all");
                     yield return r;
                 }

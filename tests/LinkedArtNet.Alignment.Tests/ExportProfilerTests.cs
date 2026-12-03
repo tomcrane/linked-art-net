@@ -279,7 +279,7 @@ public class ExportProfilerTests
     {
         var path = Temp("f.mrc", (byte[])[.. MarcRecord(("001", "fst01050830"), ("150", "  $aPainting, French"), ("450", "  $aFrench painting"), ("750", " 0$aPainting, French$0(DLC)sh 85096698")),
             .. MarcRecord(("001", "fst00032029"), ("100", "1 $aDegas, Edgar,$d1834-1917"), ("700", "10$aDegas, Edgar,$d1834-1917$0(DLC)n  79045091")),
-            .. MarcRecord(("001", "fst00815314"), ("150", "  $aArt$xPrivate collections")),
+            .. MarcRecord(("001", "fst00815314"), ("150", "  $aArt$xPrivate collections"), ("750", " 0$aArt$0(DLC)sh 85007461"), ("750", " 0$aPrivate collections$0(DLC)sh2002006524"), ("750", " 7$aArt$0(uri)http://www.wikidata.org/entity/Q735")),
             .. MarcRecord(("001", "fst01356000"), ("130", " 0$aBible"))]);
         try
         {
@@ -291,6 +291,9 @@ public class ExportProfilerTests
             Assert.Equal(("Person", "http://id.loc.gov/authorities/names/n79045091", 1834), (read[1]!.Type, read[1]!.SameAs[0], read[1]!.Lifespan!.BeginEarliest!.Value.Year));
             Assert.Contains("Degas, Edgar", read[1]!.Labels);
             Assert.Equal("Art--Private collections", read[2]!.Label);
+            // made of two headings, and a looser link beside them: the same as none of them
+            Assert.Empty(read[2]!.SameAs);
+            Assert.Contains("http://www.wikidata.org/entity/Q735", read[2]!.DataJson);
             Assert.Null(read[3]);
             // a record's own way of writing the number is the same address
             Assert.Equal(["http://id.worldcat.org/fast/1050830"], LinkedArtNet.Alignment.Reconciliation.Reconciler.AssertedFor("subject: Painting, French = (OCoLC)fst01050830", "subject", StringKey.Normalise("Painting, French")));

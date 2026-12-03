@@ -1,9 +1,11 @@
 # 17. End to end: from catalogue exports to Linked Art
 
 **What this tool is.** You have exports from a library or archive system: tens of thousands of records naming
-people, organisations, places and subjects as plain text. The tool works out which real-world thing each piece of
-text means, links it to the authority files (Getty, Library of Congress, Wikidata), lets people settle what the
-software cannot, and is meant to publish the result as Linked Art. Most of the work is automatic; the tool's job is
+people, organisations, places and subjects. Mostly these are plain text; some carry an authority identifier a
+cataloguer once added; often it is a mixture. The tool works out which real-world thing each one means, links it to
+the authority files (Getty, Library of Congress, Wikidata), lets people settle what the software cannot, and is
+meant to publish the result as Linked Art. An identifier already in a record is strong evidence, not the end of the
+matter: it can be wrong, and one identifier is rarely all of them, so everything is aligned as far as it can be. Most of the work is automatic; the tool's job is
 to make the remainder quick for a person and to keep every decision explainable.
 
 **What this page is.** The whole process, start to finish, in as few words as possible, with an honest mark against
@@ -47,6 +49,9 @@ Last checked: 2026-12-03. This page is kept current as steps are built.
 - `BUILT` Every name, place and subject is collected once, with the records and field it came from. A decision
   about a piece of text then applies to all its records at once.
 - `BUILT` Lists and compound subject headings are split into their parts.
+- `PART` Identifiers already in the records are gathered with the name they belong to. Built for an archive's
+  authority file where cataloguers wrote VIAF or ULAN numbers into a text field. `GAP` Identifiers in MARC records
+  (subfields `$0` and `$1`), which need the MARC reader of step 1.
 - `PART` A newer export can be collected over an older one (new text added, vanished text marked). Tried only with
   the same export twice.
 
@@ -77,6 +82,11 @@ an auction house under five names over two centuries; "National Gallery" meaning
   scored, and it is either matched, sent to a person, or given a placeholder entity so that nothing is dropped.
 - `BUILT` A match needs independent sources to agree, or one exact match with supporting evidence (dates, a work
   cited in the authority record that the library holds). Every decision stores its reasons.
+- `BUILT` An identifier the source record carries is followed first, then checked: the name and dates of the
+  record it points to must fit (life dates more than ten years apart send it to a person), and the identifier's
+  links to other authorities are followed so the entity gains those identifiers too.
+- `GAP` A report of the source's own identifiers that turned out wrong or out of date, to send back to the
+  cataloguers.
 - `BUILT` A whole run can be previewed without changing anything, taken back, or re-judged later when the rules
   improve.
 - `PART` Run from the terminal. `GAP` Running it from the workbench with progress and history.

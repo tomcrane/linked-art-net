@@ -3650,6 +3650,35 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   RUNNING: met-pubs-ids once more for the rule's effect (the three or four persons as subjects should be
   decided; "Coecke van Aelst" should still wait: there the named record itself is ULAN's and at odds).
 
+- THE MET TRIAL WITH THE DATES RULE, READ, 2026-12-03 (met-pubs-ids, built 16:24 to 17:10; reconcile about 45
+  minutes). Queued 454 (459), minted 1,723, accepted 7,067; largest entity 14 identifiers. The Limbourgs,
+  Nicholas of Verdun and Juan de Flandes are decided. SO IS "Coecke van Aelst, Pieter, 1502-1550", WHICH I HAD
+  SAID WOULD WAIT: I had it wrong: the record his heading NAMES is the Library of Congress's, which agrees; ULAN's
+  ("the elder", other dates) is the linked one. The rule did what it says; whether ULAN's record is the same
+  man: not read.
+  WHAT STILL WAITS ON AN IDENTIFIER, 25 strings, IN THREE KINDS:
+  (1) 15 GENRES, each given THREE WAYS in one record (a 655 apiece: FAST, AAT, LoC genre/form: "Exhibition
+  catalogs", "Essays", "Festschriften" ...): "reach more than one thing", because nothing we hold links the AAT
+  term to the FAST one. PROPOSED, HIS TO SAY: the same words in the same field of the same record under
+  several vocabularies are the cataloguer saying they are one thing: put them on one entity (for concepts: a
+  Type; NOT for persons or bodies, where two identifiers on one name is the conflict the check exists for).
+  (2) 5 where a FAST record LINKED to the named heading is "at odds" by our reading of its form: FAST's undated
+  "Gilliam, Sam" and "Schimmel, Annemarie" taken for namesakes of the dated headings; FAST places written
+  broadest first ("New York (State)--New York--Cloisters Gardens", "Middle East--Abydos (Extinct city)",
+  "Russia (Federation)--Siberia, Eastern"); "Brady, Mathew B." likewise. PROPOSED, HIS TO SAY: a FAST record
+  that names ONE Library of Congress heading as its source IS that heading written another way: where the
+  heading named fits, the FAST record's form is no objection. (The third "linked record" rule after type and
+  dates; the general form would be: when the named record fits, no linked record objects. I would rather
+  three narrow ones.)
+  (3) 4 others: two events as subjects (type Event not allowed in the subject context: allow it there, as for
+  meetings? his to say); "Jade (rock)" read as a thing in a place (a fault of the qualifier reading: the
+  bracket is AAT's own disambiguation); one subject string reaching two things (unread).
+  A FAULT OF THE FAST LOADER, FOUND, NOT YET MENDED: a "(DLC)gf..." link (a LoC genre/form term) is given the
+  NAMES address by `AuthorityUris.Loc` (only "sh" goes to subjects), so 3,000-odd FAST genre headings point at
+  addresses that do not exist. Harmless so far (nothing is there to join), wrong all the same. To mend with
+  the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
+  we do not hold: to load? (small; id.loc.gov).
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

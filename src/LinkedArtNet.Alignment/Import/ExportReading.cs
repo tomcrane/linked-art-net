@@ -125,10 +125,10 @@ public static class MarcKnowledge
     /// <summary>The contexts the readings need, as a new project's rules would have them. The matching settings follow those tried on the first library's subject headings.</summary>
     public static IReadOnlyDictionary<string, ContextRuleJson> Contexts => new Dictionary<string, ContextRuleJson>(StringComparer.OrdinalIgnoreCase)
     {
-        ["person"] = new([EntityClass.Person], "marc", NamesMakers: true, Label: "person", About: "A person the record names as author, editor or other contributor (MARC 100 and 700)."),
-        ["family"] = new([EntityClass.Group], "marc", Label: "family", About: "A family the record names as author or contributor (MARC 100 and 700, first indicator 3)."),
-        ["body"] = new([EntityClass.Group], "marc", NamesAgents: true, Label: "body", About: "An organisation the record names as author or contributor (MARC 110 and 710)."),
-        ["meeting"] = new([EntityClass.Group], "marc", Label: "meeting or exhibition", About: "A conference, exhibition or other event the record is entered under (MARC 111 and 711)."),
+        ["person"] = new([EntityClass.Person], "marc", NamesMakers: true, AssertedField: "identifiers", Label: "person", About: "A person the record names as author, editor or other contributor (MARC 100 and 700)."),
+        ["family"] = new([EntityClass.Group], "marc", AssertedField: "identifiers", Label: "family", About: "A family the record names as author or contributor (MARC 100 and 700, first indicator 3)."),
+        ["body"] = new([EntityClass.Group], "marc", NamesAgents: true, AssertedField: "identifiers", Label: "body", About: "An organisation the record names as author or contributor (MARC 110 and 710)."),
+        ["meeting"] = new([EntityClass.Group], "marc", AssertedField: "identifiers", Label: "meeting or exhibition", About: "A conference, exhibition or other event the record is entered under (MARC 111 and 711)."),
         ["publisher"] = new([EntityClass.Group, EntityClass.Person], "default", NamesAgents: true, Label: "publisher", About: "Who published the item, as the imprint gives it (MARC 260 and 264, subfield b)."),
         ["place"] = new([EntityClass.Place], Qualified: true, Label: "place of publication", About: "Where the item was published, as the imprint gives it (MARC 260 and 264, subfield a; 752)."),
         ["subject"] = new([EntityClass.Type, EntityClass.Person, EntityClass.Group, EntityClass.Place], "marc", Home: "lcsh", ParseDatedOnly: true,

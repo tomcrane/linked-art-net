@@ -631,6 +631,25 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         return AssertedViaf.Matches(written).Select(m => AuthorityUris.Viaf + m.Groups[1].Value).Concat(AssertedUlan.Matches(written).Select(m => AuthorityUris.Ulan + m.Groups[1].Value)).Distinct(StringComparer.Ordinal).ToList();
     }
 
+    private static readonly System.Text.RegularExpressions.Regex AssertedOfAName = new(@"^([a-z:]+): (.*) = (\S+)$", System.Text.RegularExpressions.RegexOptions.Compiled | System.Text.RegularExpressions.RegexOptions.Singleline);
+    private static readonly string[] AssertedNamespaces = [AuthorityUris.LocNames, AuthorityUris.LocSubjects, AuthorityUris.Ulan, AuthorityUris.Aat, AuthorityUris.Tgn, AuthorityUris.Viaf, AuthorityUris.Wikidata, AuthorityUris.Gnd];
+
+    /// <summary>
+    /// The identifiers one value of a record's identifier field gives FOR ONE STRING. A record that names several things says which
+    /// identifier is whose ("person: Hodgkin, Eliot, 1905-1987 = http://id.loc.gov/authorities/names/n50012345", as the MARC collector
+    /// writes a field's $0 and $1): only the line of the string's own context and name counts, and only an identifier in a namespace
+    /// the store keys (a FAST number, or a local system's, is nothing it can look up). A value not of that form is a cataloguer's
+    /// note about the record's one subject, read by <see cref="AssertedIdentifiers"/>.
+    /// </summary>
+    public static IReadOnlyList<string> AssertedFor(string? written, string context, string normalised)
+    {
+        if (string.IsNullOrWhiteSpace(written)) return [];
+        if (AssertedOfAName.Match(written) is not { Success: true } m) return AssertedIdentifiers(written);
+        if (m.Groups[1].Value != context || StringKey.Normalise(m.Groups[2].Value) != normalised) return [];
+        var uri = AuthorityUris.Canonical(m.Groups[3].Value);
+        return AssertedNamespaces.Any(n => uri.StartsWith(n, StringComparison.Ordinal)) ? [uri] : [];
+    }
+
     /// <summary>
     /// <see cref="DecisionMethod.Asserted"/>. The identifier is looked for as a record of the store, and through the records whose own
     /// links name it (a VIAF number has no index of its own: the Library of Congress's, ULAN's and Wikidata's records say which
@@ -653,7 +672,7 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
 
     private async Task<Evaluation?> AssertedAsync(string dataset, SourceString s, StringReading reading, string field, bool includeStore, CancellationToken ct)
     {
-        var uris = (await store.RecordFieldValuesAsync(s.Id, field, ct)).SelectMany(AssertedIdentifiers).Distinct(StringComparer.Ordinal).ToList();
+        var uris = (await store.RecordFieldValuesAsync(s.Id, field, ct)).SelectMany(v => AssertedFor(v, s.Context, s.Normalised)).Distinct(StringComparer.Ordinal).ToList();
         if (uris.Count == 0) return null;
         var candidates = new List<Candidate>();
         var held = false;

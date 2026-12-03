@@ -258,6 +258,14 @@ public class ExportProfilerTests
             Assert.Equal(["person: Hodgkin, Eliot, 1905-1987 = http://id.loc.gov/authorities/names/n50012345", "subject: Painting, British = (OCoLC)fst01050123"],
                 fields.RootElement.GetProperty("identifiers").EnumerateArray().Select(x => x.GetString()));
             Assert.Equal(["Hodgkin, Eliot, 1905-1987 (author)"], fields.RootElement.GetProperty("role").EnumerateArray().Select(x => x.GetString()));
+            // an identifier is its own name's: the person's line for the person's string, nothing for another name or an unknown scheme
+            var line = "person: Hodgkin, Eliot, 1905-1987 = http://id.loc.gov/authorities/names/n50012345";
+            Assert.Equal(["http://id.loc.gov/authorities/names/n50012345"], LinkedArtNet.Alignment.Reconciliation.Reconciler.AssertedFor(line, "person", StringKey.Normalise("Hodgkin, Eliot, 1905-1987")));
+            Assert.Empty(LinkedArtNet.Alignment.Reconciliation.Reconciler.AssertedFor(line, "person", StringKey.Normalise("Hazlitt, Gooden & Fox")));
+            Assert.Empty(LinkedArtNet.Alignment.Reconciliation.Reconciler.AssertedFor(line, "body", StringKey.Normalise("Hodgkin, Eliot, 1905-1987")));
+            Assert.Empty(LinkedArtNet.Alignment.Reconciliation.Reconciler.AssertedFor("subject: Painting, British = (OCoLC)fst01050123", "subject", StringKey.Normalise("Painting, British")));
+            Assert.Equal(["http://viaf.org/viaf/12345"], LinkedArtNet.Alignment.Reconciliation.Reconciler.AssertedFor("VIAF: 12345", "person", "x"));
+            Assert.Equal("identifiers", MarcKnowledge.Contexts["person"].AssertedField);
             // the rules a MARC project starts with name no collection's own knowledge
             var manifest = MarcKnowledge.Manifest();
             Assert.Null(manifest.HomePlace); Assert.Empty(manifest.Houses); Assert.Empty(manifest.BodyWords); Assert.Empty(manifest.LeaveOut);

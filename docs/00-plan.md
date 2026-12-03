@@ -3143,6 +3143,37 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   profiles and golden corpus (244 records) are worth reading when we shape our output; its later phases overlap
   ours in reconciling and merging, and in QLever as the discovery engine.
 
+- THE ORDER AGREED; THE PROFILE OF AN EXPORT BUILT, 2026-12-03 (the owner, of the five steps in the entry above:
+  "Yes, that plan looks good! Please start." And of the desk machine: "it'll be a while yet before I move to the
+  deployment arrangement ... Much easier for me to continue on the laptop until we really want to share with
+  others": the two-tier model stays a design note.)
+  STEP 2 OF THE FIVE, FIRST HALF: `ExportProfiler.Profile(path)` (Alignment/Import) and `profile-export --file
+  <export> [--out reports]` (needs no store): format by sniffing (binary MARC by its leader; MARCXML by its
+  namespace; any other XML, the record being the shallowest element that repeats); every field with records
+  filled, values, different values (counted to 100,000), empties, most in a record, lengths, "every record has its
+  own" (a record identifier shows itself), the commonest values, a spread of twelve samples, and three kinds of
+  observation kept when they hold of 1 value in 200: how values are WRITTEN, marks that MAY DIVIDE A LIST,
+  IDENTIFIERS of thirteen authorities by address or cataloguer's label; for MARC also subfield codes and
+  indicators per tag. It decides nothing. Text and JSON out. Five tests; alignment 243.
+  REAL EXPORTS BROKE THE FIRST VERSION AT ONCE, which is the point of the step: PMC's library file has one byte
+  that is no UTF-8; the archive files use HTML's named characters with no declarations (182 and 9,000 of them)
+  and declare ISO-8859-1. The reader now takes all of that and SAYS it in the profile's notes (the two
+  hand-written readers each carry their own fix for the same faults).
+  RUN ON FIVE FILES (reports/profiles/*.txt and .json): PMC library (63,392 records, 23 fields), archive
+  authorities (2,121; 46), archive descriptions (9,422; 81), Met auction catalogues (1,220; 58 tags), Met
+  publications (3,945; 86 tags). WHAT IT SHOWS UNPROMPTED of PMC: persauthorfull 41,348 values, ALL ending in a
+  role in brackets, 41,165 surname first; corpauthor's commonest are Christie, Manson & Woods 5,782, Christie's
+  2,392, Sotheby's (Firm) 1,989; keywords up to 63 in a record, 21,080 with life dates; the archive's `Text`
+  field: VIAF 951, ULAN 15; PersonName divided by ";". Of the Met auction set: 110 in 1,219 of 1,220, 61 different
+  bodies, Bonhams (Firm : 2001) 699 without and 51 with its LoC address.
+  SEEN AND LEFT: the subdivision mark of PMC's keywords (a single hyphen, "Architecture, Turkish-Europe") is not
+  offered as a divider: a hyphen is in too many names to count blindly; it is for the proposal step, which reads
+  samples. " : " is offered for MARC 110 because of "(Firm : 2001)": the proposal must know MARC there.
+  NEXT, in the agreed order: (1) read the clean slate when it ends; (2, second half) the PROPOSAL from a profile:
+  by rule for MARC, by the helper for the rest, the test being that PMC's own profile leads to what its
+  hand-written reader does; then the manifest's new part (where each context is read from) and the one general
+  reader; (3) a Met set through to decided strings.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

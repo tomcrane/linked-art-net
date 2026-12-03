@@ -18,6 +18,7 @@
 //   dotnet run --project tools/Align -- find-cited [--context persauthorfull]      the sixth check's list made again (after a load of citations, or a reconcile)
 //   dotnet run --project tools/Align -- citations-report [--context persauthorfull,corpauthor] [--out reports]   measure: candidates whose LoC citations cite a record of the string, against what was decided
 //   dotnet run --project tools/Align -- collect-archive --authorities <authorities.xml> [--descriptions <descriptions.xml>] [--collect name]   a DScribe archive's names and the records they stand in
+//   dotnet run --project tools/Align -- profile-export --file <export> [--out reports]   what an export is: format, records, every field with counts, shapes, separators, identifiers and samples; no store needed
 //   dotnet run --project tools/Align -- preview [--context c1,c2] [--out reports]    what a reconcile would do with the strings not yet decided; writes a CSV, decides nothing
 //   dotnet run --project tools/Align -- shadow [--dataset pmc] [--method imported] [--context c] [--limit n | --sample n] [--out reports] [--all]
 //                                                                              re-judge old decisions from scratch and compare; writes a CSV, decides nothing
@@ -39,6 +40,22 @@ if (args.Length == 0 || args[0] is "-h" or "--help") { Usage(); return 0; }
 string? Option(string name) { var i = Array.IndexOf(args, name); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
 var dataset = Option("--dataset") ?? "pmc";
 var scheme = Option("--base") is { } b ? new IdentifierScheme(b) : IdentifierScheme.Pmc;
+
+if (args.Length > 0 && args[0] == "profile-export")
+{
+    // "what do we actually have here": an export described without being told what it is; reads the file only, needs no store
+    var file = Option("--file") ?? throw new ArgumentException("--file <export> is required");
+    var outDir = Option("--out") ?? "reports";
+    var profile = LinkedArtNet.Alignment.Import.ExportProfiler.Profile(file, new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
+    Directory.CreateDirectory(outDir);
+    var stem = Path.Combine(outDir, "profile-" + Path.GetFileNameWithoutExtension(file).Replace(' ', '-'));
+    File.WriteAllText(stem + ".txt", profile.ToText());
+    File.WriteAllText(stem + ".json", System.Text.Json.JsonSerializer.Serialize(profile, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+    Console.WriteLine($"{profile.Format}: {profile.Records:N0} records, {profile.Fields.Count:N0} fields" + (profile.RecordElement is null ? "" : $"; a record is <{profile.RecordElement}>"));
+    foreach (var n in profile.Notes) Console.WriteLine($"  note: {n}");
+    Console.WriteLine($"written: {stem}.txt and .json");
+    return 0;
+}
 
 var connection = Environment.GetEnvironmentVariable("LINKEDART_PG");
 if (string.IsNullOrWhiteSpace(connection)) { Console.Error.WriteLine("Set LINKEDART_PG to the store's connection string."); return 2; }

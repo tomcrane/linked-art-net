@@ -36,9 +36,14 @@ identifiers.
 
 - `PART` Two exports are read today (one library system's XML, one archive system's authority file). Their field
   names and habits were learned by hand and are fixed in code, so a different export means new code.
-- `GAP` The tool analyses an export itself: recognises the format, lists every field with how often it is filled
-  and samples of its values, and proposes which fields to gather and how to split them. A person confirms; the
-  answer becomes the project's rules (step 2).
+- `PART` The tool describes an export it has not been told about: recognises the format (binary MARC, MARCXML, or
+  any XML of repeated records), and lists every field with how many records fill it, how many different values it
+  has, how the values are written (surname first, life dates, a role in brackets), what may divide a list inside
+  one value, which authority identifiers appear, and samples. It copes with the faults real exports have (a wrong
+  encoding declared, stray bytes, undeclared characters) and says what it found. Terminal; tried on five files from
+  two institutions. Not yet: CSV or JSON exports, zipped files, a workbench page.
+- `GAP` From that description, a proposal of which fields to gather and how to split them, which a person
+  confirms and which becomes the project's rules (step 2).
 - `GAP` An AI model helps with that proposal, reading the field names and samples ("this field holds personal
   names with life dates; this one holds several publishers separated by semicolons").
 - `GAP` MARC known in advance: binary MARC and MARCXML read without analysis, with the standard meaning of the

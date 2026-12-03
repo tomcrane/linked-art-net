@@ -698,6 +698,13 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
                 ? m with { Veto = false, DatesConflict = false, Reason = m.Reason.Replace("dates conflict", "dates differ a little", StringComparison.Ordinal) }
                 : m)
             .Select(m => m with { Reason = m.Reason + said }).ToList();
+        // the record the cataloguer named is of a kind the field allows: what kind a record LINKED to it is said to be does not put the
+        // name at odds (the owner, 2026-12-03, on the second MARC trial: nine bodies waited because Wikidata types the building a
+        // Place: "Canterbury Cathedral", "Grand Palais (Paris, France)"). Its dates still do.
+        if (scored.Any(m => uris.Contains(m.Candidate.Uri) && m.Candidate.Class is { } own && reading.Classes.Contains(own) && !m.Veto))
+            scored = [.. scored.Select(m => !uris.Contains(m.Candidate.Uri) && m.Veto && !m.DatesConflict && m.Candidate.Class is { } cls && !reading.Classes.Contains(cls)
+                ? m with { Veto = false, Reason = m.Reason.Replace($"type {cls} not allowed here", $"typed {cls} by this source, the record named is not", StringComparison.Ordinal) }
+                : m)];
         var groups = Groups(scored);
         var reached = groups.Where(g => g.Uris.Intersect(uris, StringComparer.Ordinal).Any()).ToList();
         if (reached.Count != 1) return new Evaluation(Outcome.Queued, reading, groups, Note: "the identifiers its record gives reach more than one thing");

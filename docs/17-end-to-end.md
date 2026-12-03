@@ -57,16 +57,18 @@ identifiers.
   until two answers running would have the software do the same, within a limit of calls; on that export they
   agreed at the third answer, the check having removed three things the first proposed. Each answer is a paid
   call (about 77 cents in all for that export). Terminal; the answer is a report, not yet turned into rules.
-- `GAP` A person confirms the proposal and it becomes the project's rules (step 2); one general reader then
-  gathers by those rules. Today the two hand-written readers still do the gathering.
+- `PART` Gathering by rules instead of by code written for one export: built for MARC (binary or MARCXML),
+  where a project starts from the standard's rules and nothing of any one collection. `GAP` For other exports
+  the two hand-written readers still do the gathering, and a person cannot yet confirm or change a proposal
+  and have it become the project's rules.
 - `PART` Sample exports from another library to try all this against: two small MARC sets from an art library are
   in hand (an auction catalogue set and a museum's publications), looked at and not yet read by the tool.
 - `GAP` A check that an export is complete before work starts.
 
 ## 2. Create a project
 
-- `BUILT` One command creates the project and runs every automatic step below in order; a stopped run can be taken
-  up from any step. Terminal.
+- `BUILT` One command creates the project and runs every automatic step below in order, from the first
+  library's exports or from a MARC file; a stopped run can be taken up from any step. Terminal.
 - `PART` The project's rules (which field names people, which names places, how a list in one field is split, what
   to leave out) are held as one readable document per project. A new library starts from the first library's rules,
   not a neutral set.

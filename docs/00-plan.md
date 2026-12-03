@@ -3280,6 +3280,26 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   NOT DONE, said to him: the skill's advice for these two models is to ask with a fallback model named in case
   of a refusal; the workbench's helper does not, and this follows it: a refusal is reported and the run stops.
 
+- STEP 3 BEGUN: A MARC EXPORT GATHERED BY READINGS; THE MET PUBLICATIONS BUILDING, 2026-12-03 (65b6ede; alignment
+  247). BUILT: `ExportProfiler.MarcRecords` (a MARC file's records with their subfields, binary or MARCXML);
+  `MarcCollector` (a record's row, its names by `MarcKnowledge.Readings` as strings of the readings' contexts,
+  their occurrences; a subject's main heading and subdivisions as parts carrying the whole, by the context's own
+  rule; title from 245 $a $b, year from the imprint's date or 008; the record's fields for the desk keyed by
+  context, with "role" and "identifiers"); `MarcKnowledge.Manifest()` (the rules a MARC project starts with: the
+  contexts, one system, AACR2's and RDA's forms for "not stated"; NOTHING of any one collection: the vanilla
+  project); Align `manifest --use-marc`, `collect-marc [--create]`, `build-project --marc <file>`.
+  THE RECORD'S OWN IDENTIFIERS ($0) ARE KEPT AND NOT USED by the reconcile yet, on purpose: so the first build
+  MEASURES the reconcile against the cataloguer, name by name (the accuracy figure doc 17 lacks). Then they
+  become evidence (the design owed: an identifier belongs to one occurrence of one string).
+  RUNNING: project `met-pubs` (address https://data.example.org/met-pubs/, a trial's; mine; to remove after),
+  3,945 records, `--no-families` (no desk work at all), beside the clean slate's reconcile (the owner allows a
+  second database job). Log reports/build-met-pubs.txt; Align copied to reports/testout-align-build-met.
+  WHEN IT ENDS: (1) its counts by context and outcome; (2) THE MEASURE: for each name with a $0 of
+  id.loc.gov, the string's decision: on an entity with that identifier (agree), on one with another LoC
+  identifier (disagree: read each), on one with none, queued, or minted; (3) what broke: contexts the matching
+  has never seen (meeting, genre, family), FAST numbers, "Home lcsh" on headings that are not LCSH.
+  NOT YET: the helper's agreed answer turned into readings for a non-MARC export; a person confirming.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

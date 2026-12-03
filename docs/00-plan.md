@@ -3490,6 +3490,48 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   880: 1 record in the auction set (title only); 5 in the publications (names: 700 six, 710 three, 610 two,
   650, 600, 100 one each). Too few in these sets to shape a rule on: left, said so.
 
+- STEP 4'S READING BEGUN: HOW LUX GETS LINKED ART FROM MARC; THE LEEDS REPOSITORIES FOUND, 2026-12-03.
+  LEEDS: THE OWNER: "The various linked art repos in https://github.com/uol-library ... Some of them are local
+  on disk but they haven't been pulled recently." They are in C:\git\uol-library\ (linked-art-docs,
+  -transformations, -schemas, -api; source-schemas); fetched, and the three that were behind (4, 30 and 29
+  commits, all clean, none ahead) fast-forwarded to 2 and 3 December and 30 November. A survey of them is being
+  made (an agent, read-only); its findings go in the next entry.
+  LUX, FROM A RESEARCH AGENT'S READING (web, through a summarising fetcher: EVERY claim to be checked at its
+  source before it is built on; what it inferred it marked):
+  (1) THE MARC CONVERSION IS NOT IN project-lux. Each Yale unit publishes its own Linked Art (the library:
+  namespace linked-art.library.yale.edu/node/, harvested from IIIF Change Discovery activity streams, about 35
+  million records: pipeline-configs subs/sources_cache/ils.json); the library's converter (Java, Postgres) has no
+  public code. PUBLIC is its SPECIFICATION: github.com/timathom/marc2linkedart, "Yale Library MARC 21 to Linked
+  Art crosswalk", v2.6. THAT is the thing to read for a MARC output.
+  (2) THE SHAPE: one content record a bib (LinguisticObject, VisualItem or Set) and one carrier a holding
+  (HumanMadeObject, or DigitalObject), joined by carries/shows; title as Primary Name (aat 300404670);
+  creators as created_by > part > carried_out_by with a role, 1XX Creator and 7XX Contributor by default, role
+  from $e/$4; PUBLICATION as used_for an Activity classified Publishing on the work, with place, a publisher
+  left as an unidentified Actor label for the pipeline, and a timespan; 650 to about, a SUBDIVIDED HEADING AS
+  ONE WHOLE-STRING CONCEPT; 655 to classified_as; language; notes as referred_to_by statements; the holding
+  body through member_of a Set, not current_owner.
+  (3) NAMES: THE UNIT MINTS ITS OWN ENTITY RECORD FOR EACH DISTINCT HEADING STRING (key: chosen subfields
+  normalised, $0 ignored), a Primary Name on it, and `equivalent` ONLY when the field carries a $0. The bib
+  refers to the unit's own URI. The pipeline then reconciles by `equivalent` URIs and by exact primary name,
+  iterating, and merges.
+  WHAT THIS SAYS OF OUR TOOL: Yale's library sends strings-as-entities and leaves the alignment to LUX; OUR
+  WHOLE WORKBENCH SITS IN THAT GAP: our output is the same shape (own entity URIs, `equivalent` to the
+  authorities) but with the entities already decided, joined and corrected by people. A thin output is
+  therefore: entity records (we have them: label, class, equivalents) + one work and one carrier a record,
+  referring to them. And their "one concept a whole subdivided heading" is what our asserted subjects are.
+  (4) A UNIT DECIDES: its base address and how records are fetched; an activity stream or a dump; record-type
+  mapping; a ROLE TABLE (relator to a role concept with an AAT or LoC equivalent); a location-code table; which
+  notes; its own concept records for languages, roles, genres. THE PIPELINE FIXES: final LUX identifiers,
+  reconciliation, merge, enrichment. No "what a contributor must send" document was found; linked.art's schema
+  for a text requires only @context, id, type, _label.
+  (5) A CHECKLIST OF MISTAKES LUX's own clean-up of the library's records corrects (lux_pipeline/sources/yale/
+  library/mapper.py): a scalar where a list is wanted and the reverse; https for http on vocab.getty.edu;
+  attributed_by for assigned_by on identifiers; superseded AAT ids; marcgt URIs as types; image URLs in
+  representation; the Collection Item flag missing; empty defined_by. OUR TYPED LIBRARY should make most of
+  these impossible: worth a test apiece when the output is built.
+  NOT READ: the other units' configs and mappers (YCBA, YUAG, Peabody, and LUX's own pmc.json: to open, it is
+  about the owner's own collection); the crosswalk's pages on dates, places, complex works, extent.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

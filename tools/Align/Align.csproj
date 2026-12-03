@@ -6,6 +6,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- the same client the workbench's helper uses: advise-export asks a model to read an export's profile -->
+    <PackageReference Include="Anthropic" Version="12.58.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\LinkedArtNet.Alignment\LinkedArtNet.Alignment.csproj" />
   </ItemGroup>
 

@@ -202,6 +202,25 @@ public class ExportProfilerTests
     }
 
     [Fact]
+    public void A_models_reading_of_a_profile_is_asked_for_in_a_fixed_shape_and_read_back()
+    {
+        var schema = ExportAdvice.Schema();
+        Assert.Equal("object", schema["type"].GetString());
+        Assert.False(schema["additionalProperties"].GetBoolean());
+        Assert.Contains("gather", schema["required"].EnumerateArray().Select(x => x.GetString()));
+        Assert.DoesNotContain("Christie", ExportAdvice.Instructions); // the instructions name no one project's data
+        var advice = ExportAdvice.Parse("""
+            {"summary":"A library catalogue.","record_id":{"field":"@ID","reason":"unique"},
+             "gather":[{"field":"keywords","holds":"subject","context":"subject","label":"subject heading","about":"What the item is about.","list_separator":"","subdivision_separator":"-","role":"none","habits":"","confidence":"high","reason":"LCSH forms"}],
+             "leave_alone":[{"field":"title","reason":"a title"}],"record_kinds":[{"field":"class","reason":"shelf classes"}],"not_names":["s.n."],"questions":["What is afilecsvx?"]}
+            """, "a-model");
+        Assert.Equal("@ID", advice.RecordId.Field);
+        Assert.Equal("-", Assert.Single(advice.Gather).SubdivisionSeparator);
+        Assert.Equal(["s.n."], advice.NotNames);
+        Assert.Contains("subdivisions after \"-\"", advice.ToText());
+    }
+
+    [Fact]
     public void A_file_that_is_neither_is_refused_plainly()
     {
         var path = Temp("c.csv", Encoding.UTF8.GetBytes("id,name\n1,Smith\n"));

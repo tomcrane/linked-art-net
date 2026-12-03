@@ -3225,6 +3225,34 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the confirmed proposal saved in the manifest; the one general reader; `collect` of a MARC file. No workbench
   page, by the rule of the entry above.
 
+- THE HELPER READS A PROFILE: ONE CALL ON PMC'S LIBRARY, 2026-12-03 (the owner: "yes, make the API call on PMC's
+  library profile"). BUILT: `ExportAdvice` (Alignment/Import: the instructions, which name no project's data; the
+  message, the profile's text with twelve samples a field; the answer's schema; its reading back) and `advise-export
+  --file <export> [--model] [--compose-only]` in Align, which now has the Anthropic client the workbench's helper
+  uses and reads the same .env by its own code. `--compose-only` writes the message and asks no one. Alignment 246.
+  THE ONE CALL: claude-opus-5-5, 10,812 tokens in, 6,423 out, 64 s: about 17 cents by the prices the workbench
+  holds. Answer: reports/profiles/advice-2024-03-11_library.txt and .json. No second model checked it (one call
+  was what he gave).
+  AGAINST THE HAND-WRITTEN READER (the test the plan set): it names @ID as the record, and gathers
+  persauthorfull (role in brackets at the end, life dates in square brackets), corpauthor, publisher, place
+  (list divided by "; ", square brackets a supplied place), keywords: THE FIVE the reader uses, none missed, and
+  `place`, which the mechanical shortlist missed. HABITS IT SAW THAT NO COUNT COULD: keywords' subdivisions are
+  joined by ONE hyphen, and after an open life date that makes "--" ("Willats, Stephen, 1943--Criticism"), and a
+  hyphen inside a name is no divider; " & " and " and " are inside firm names and divide nothing; "Published for
+  the Home House Trustees by Country Life" is two bodies joined by a phrase; a body's part follows ". ".
+  WHERE IT DIFFERS: (a) it does not divide corpauthor or publisher by ";" (the manifest does: to count how many
+  values have one); (b) it could not know that a role of "publisher" sends a personal name to the publishers, or
+  "addressee" to the subjects: it ASKS for the list of roles instead, rightly; (c) it proposes two things the
+  reader does not do: `title` as the artist's name in the photographic archive's records (some 9,900; the reader
+  leaves that archive out as a source of its own, as he decided), and `medium` (twelve values) as kinds of thing
+  to align once by hand; (d) "not names": it offers only "|||" and ASKS what the placeholders are: the samples
+  did not show "s.n."; a field's values that are mostly brackets and abbreviations should be put before it.
+  ITS KINDS OF RECORD match the manifest's LeaveOut: medium (Journal, Image files) and class (PHOTOGRAPHIC
+  ARCHIVE, IN PROCESS). Its ten questions for the cataloguers are worth his reading.
+  SO: the two-part proposal works as designed: rule for MARC, the helper for the rest. NEXT for it: a second
+  model's check as with the families (his word: each is a paid call); its answer and MARC's rules brought to ONE
+  form (FieldReading plus the context's rule) that a person confirms and the manifest keeps; then the one reader.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

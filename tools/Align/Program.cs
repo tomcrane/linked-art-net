@@ -19,6 +19,7 @@
 //   dotnet run --project tools/Align -- citations-report [--context persauthorfull,corpauthor] [--out reports]   measure: candidates whose LoC citations cite a record of the string, against what was decided
 //   dotnet run --project tools/Align -- collect-archive --authorities <authorities.xml> [--descriptions <descriptions.xml>] [--collect name]   a DScribe archive's names and the records they stand in
 //   dotnet run --project tools/Align -- profile-export --file <export> [--out reports]   what an export is: format, records, every field with counts, shapes, separators, identifiers and samples; no store needed
+//   dotnet run --project tools/Align -- advise-export --file <export> [--model claude-opus-5-5] [--compose-only] [--out reports]   a model's reading of the export's profile; ONE PAID CALL unless --compose-only
 //   dotnet run --project tools/Align -- preview [--context c1,c2] [--out reports]    what a reconcile would do with the strings not yet decided; writes a CSV, decides nothing
 //   dotnet run --project tools/Align -- shadow [--dataset pmc] [--method imported] [--context c] [--limit n | --sample n] [--out reports] [--all]
 //                                                                              re-judge old decisions from scratch and compare; writes a CSV, decides nothing
@@ -59,6 +60,31 @@ if (args.Length > 0 && args[0] == "profile-export")
     var proposed = Path.Combine(outDir, "proposal-" + Path.GetFileNameWithoutExtension(file).Replace(' ', '-') + ".txt");
     File.WriteAllText(proposed, proposal.ToText());
     Console.WriteLine($"proposal: {proposal.Readings.Count} readings into {proposal.Contexts.Count} contexts; {proposal.ForAPerson.Count} fields for a person to say; {proposal.NotRead.Count} not read; written: {proposed}");
+    return 0;
+}
+
+if (args.Length > 0 && args[0] == "advise-export")
+{
+    // a model's reading of an export's profile: which fields to gather and how each is written. ONE PAID CALL each time it is
+    // run without --compose-only, which writes the message and the schema and asks no one. Needs no store
+    var file = Option("--file") ?? throw new ArgumentException("--file <export> is required");
+    var outDir = Option("--out") ?? "reports";
+    var model = Option("--model") ?? Align.ExportAdviser.DefaultModel;
+    var profile = LinkedArtNet.Alignment.Import.ExportProfiler.Profile(file, new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
+    Directory.CreateDirectory(outDir);
+    var stem = Path.Combine(outDir, "advice-" + Path.GetFileNameWithoutExtension(file).Replace(' ', '-'));
+    var message = LinkedArtNet.Alignment.Import.ExportAdvice.Compose(profile);
+    File.WriteAllText(stem + "-message.txt", LinkedArtNet.Alignment.Import.ExportAdvice.Instructions + "\n\n----\n\n" + message);
+    if (args.Contains("--compose-only")) { Console.WriteLine($"the message ({message.Length:N0} characters) written: {stem}-message.txt; no one was asked"); return 0; }
+    Align.ExportAdviser.LoadEnv();
+    if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY"))) { Console.Error.WriteLine("No ANTHROPIC_API_KEY (deploy/workbench/.env serves)."); return 2; }
+    Console.Error.WriteLine($"  asking {model} once ...");
+    var (advice, failed, raw) = await Align.ExportAdviser.AskAsync(profile, model);
+    File.WriteAllText(stem + ".json", raw);
+    if (advice is null) { Console.Error.WriteLine(failed); return 1; }
+    File.WriteAllText(stem + ".txt", advice.ToText());
+    Console.WriteLine($"{model}: {advice.Gather.Count} fields to gather, {advice.LeaveAlone.Count} to leave alone, {advice.RecordKinds.Count} that sort records, {advice.NotNames.Count} not-names, {advice.Questions.Count} questions; {advice.InputTokens:N0} tokens in, {advice.OutputTokens:N0} out, {advice.Seconds} s");
+    Console.WriteLine($"written: {stem}.txt and .json");
     return 0;
 }
 

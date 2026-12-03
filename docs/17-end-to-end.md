@@ -48,8 +48,13 @@ identifiers.
   would be read. Fields MARC cannot settle (uncontrolled subject words, local fields, other scripts) are listed
   for a person, and fields deliberately not read are listed with the reason. For any other export it only lists
   the fields that look as if they name something, with why. Terminal; a report file, nothing is gathered yet.
-- `GAP` An AI model proposes the reading of a non-MARC export, and a library's local habits on top of MARC, from
-  the field names and samples.
+- `PART` An AI model reads the description of an export and says which fields to gather and how each is
+  written (what divides a list, what divides a subject from its subdivisions, where a role is given, other
+  habits), which fields only look like names, which sort the records into kinds a project may leave out, and
+  what it would ask the cataloguers. Tried once, on the first library's export: it found the fields the
+  hand-written reader uses, and habits no mechanical count could (subject subdivisions joined by a single
+  hyphen; "&" inside firm names not dividing a list). One paid call per export. Terminal; its answer is a report,
+  not yet turned into rules, and a second model does not yet check the first.
 - `GAP` A person confirms the proposal and it becomes the project's rules (step 2); one general reader then
   gathers by those rules. Today the two hand-written readers still do the gathering.
 - `PART` Sample exports from another library to try all this against: two small MARC sets from an art library are

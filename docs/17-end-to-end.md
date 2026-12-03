@@ -67,9 +67,11 @@ identifiers.
   Where its records already gave a Library of Congress identifier for a person or organisation (1,753 names),
   the matching, which was not shown them, chose the same one for 89 in 100, left 10 in 100 for a person, and
   chose a different one for 8 names.
-  `PART` A record's own identifier for a person or organisation is then taken as the cataloguer's decision,
-  unless the dates or the kind of thing are at odds, in which case a person looks: on the same trial 1,740 of
-  the 1,753 were decided so and 13 wait. `GAP` Not yet for subjects and genres. `GAP` For other exports
+  `BUILT` A record's own identifier (Library of Congress, Getty, or a FAST number, which is followed to the
+  Library of Congress heading it was made from) is then taken as the cataloguer's decision for that name,
+  subject or genre, unless the dates or the kind of thing are at odds, in which case a person looks. On the
+  same trial that halved what waits for a person (838 pieces of text to 459, of 16,155) with nothing wrongly
+  joined that we have found. `GAP` For other exports
   the two hand-written readers still do the gathering, and a person cannot yet confirm or change a proposal
   and have it become the project's rules.
 - `PART` Sample exports from another library to try all this against: two small MARC sets from an art library are

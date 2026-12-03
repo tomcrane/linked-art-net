@@ -3610,6 +3610,25 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   environment (a quad store, QLever likely) another; Laertes's import a third. Tests are against linked.art
   first, a harvester's habits second. Docs do not call the tool a LUX preparation tool.
 
+- THE MET PUBLICATIONS WITH EVERY IDENTIFIER USED: THE CLEAN RUN, 2026-12-03. FAST loaded again with the mended
+  links (33 minutes; 1,947,120 written, 1,724,310 the same as ONE Library of Congress heading: 171,459 fewer
+  than the first load called the same as anything); then `met-pubs-ids` built alone (reconcile about 40
+  minutes: slower than the 21 of the wrong run, not looked into).
+  THE CHECK FIRST: the entity with most identifiers has 14 ("Art"), then 11, 11, 10, 9: NO GIANT. (Whether
+  14 for "Art" are all one thing: not read.)
+  BESIDE THE BLIND BASELINE (met-pubs), strings by context, queued and minted:
+    names (person, body, meeting)  asserted 1,750  queued 184 -> 21   minted 247 -> 231
+    subject                        asserted 2,983  queued 181 -> 92   minted 423 -> 407
+    genre                          asserted    88  queued  66 -> 33   minted  44 -> 38
+    subject:head 168 -> 113, subject:sub 185 -> 152, publisher 38 -> 32, place 16 -> 16 (no identifiers there)
+  THE RUN: queued 459 (838 blind), minted 1,723 (1,768), accepted 7,062 (5,414); entities 13,789 (13,966).
+  WHAT STILL WAITS BECAUSE OF AN IDENTIFIER, 30 strings: 15 genres "reach more than one thing" (a genre given
+  by an AAT and a FAST or LoC identifier that our records do not link: to read); 11 subjects and 3 persons
+  "at odds" (linked Wikidata dates, FAST places written the other way round, events as subjects, "Jade
+  (rock)"); 1 subject reaching two things.
+  STEP 3'S FIRST COLLECTION IS DONE: a MARC file, no rules of its own, no desk: 16,155 strings, 4 unresolved,
+  459 for a person. Doc 17 has the figures.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

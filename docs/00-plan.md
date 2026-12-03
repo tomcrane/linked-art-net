@@ -3174,6 +3174,26 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   hand-written reader does; then the manifest's new part (where each context is read from) and the one general
   reader; (3) a Met set through to decided strings.
 
+- WHEN THE API SPLIT COMES, 2026-12-03. THE OWNER: "We can still build the APIs this arrangement requires, and run
+  them split like this, even though they are on the same machine. That gives you a chance to do some elegant API
+  design. But that sounds like a discrete piece of work that we can't interleave amongst the other tasks. Decide
+  when a good time to introduce this would be."
+  DECIDED (mine, as asked): AFTER STEP 4 OF THE FIVE (the thin Linked Art output for two collections) AND BEFORE
+  STEP 5 (the desk again). It becomes step 4b, one block, nothing else beside it.
+  WHY THEN: (a) an API designed before the pipeline runs end to end would be designed for half of it: steps 2 to
+  4 add the kinds of work it must carry that do not exist yet (fetch and profile an export, propose and confirm
+  its fields, collect, write the output), and each is a JOB with progress, which is the heart of the design;
+  (b) those steps are built as library code and terminal commands, which is what the API will call, so nothing
+  of them is redone; (c) it must come before the next round of workbench pages (a project's start, confirming a
+  proposal, shaping the output, the desk's next work), or those pages are written in process and written again.
+  THE RULE THIS IMPOSES UNTIL THEN: NO NEW WORKBENCH PAGES in steps 2 to 4; what a person must see there is a
+  report file or the terminal. If a step turns out to need a page to be judged at all, the split moves earlier
+  and I say so.
+  ITS SHAPE WHEN IT COMES (to design then): the back end as its own app over the alignment library and the store;
+  jobs first (new, nothing to migrate), then the desk's reads and acts moved behind it page by page with the
+  workbench tests held green; who is acting carried on each request; the front end saying plainly when the back
+  end is off. Both on the laptop, as he says, two processes.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

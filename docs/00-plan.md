@@ -3343,6 +3343,25 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   veto against the record's year is my guess, unverified); (c) three meetings are type Event in the table and
   the meeting context asks for a Group.
 
+- THE CLEAN SLATE READ: pmc-families, BUILT FROM THE EXPORTS WITH THE 29 KEPT FAMILIES AND NO DESK, 2026-12-03.
+  15 steps, none failed; the reconcile 3 h 40 (the Met trial ran beside it for 41 minutes; alone it was 2 h 47).
+  IN THE ORDER SET: (1) families-check: 0 things on more than one entity, 0 entities holding names kept apart,
+  100 strings of a thing waiting or on a placeholder (pmc-2026: 0, 47, 0): of the families' things 76 stand on
+  one entity and 28 on none yet. (2) STILL HELD: 29 things none of whose names the reconcile decided ("the desk
+  decides the first and the rest follow"): Cambridge Scholars (3 names, 17 records), the "Published for ... by
+  Yale University Press" phrases, and the like; the 100 strings are theirs (46 minted, 35 queued, 1 list seen
+  in the check's lines). (3) THE MIXED-GROUP TRIM: no line of the reconcile's output names it: STILL NOT SEEN TO
+  FIRE (its output may simply not say; to check in the code before calling it dead). (4) HOUSE RULE: 16,899
+  record decisions, THE SAME as pmc-2026. (5) TOTALS beside pmc-2026 as built: entities 69,999 (69,571), decided
+  85,604 (85,612), unresolved 744 (736); queued 9,912 (9,062), minted 11,999 (11,877). The join: 22 entities
+  merged, 4 strings moved, 125 waiting strings decided (8,669 records); the divide: 5 identifiers moved, 2
+  entities made (Tate Britain apart from Tate). find-cited 12.
+  READING: the families carry over to a fresh build cleanly (nothing to join, nothing to part) and decide 125
+  strings no rule had; what is left needs ONE desk decision a thing (28 things), which is the Families page's
+  "decide the first" and not a fault. pmc-2026's lower queue (9,062) is its desk work (975 human decisions,
+  116 overrides), which a clean slate has none of.
+  OPEN: whether to keep pmc-families (it is the cleanest PMC project) or remove it: the owner's.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

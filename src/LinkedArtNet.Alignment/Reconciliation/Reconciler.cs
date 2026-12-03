@@ -556,6 +556,20 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         if (e.Accepted is not { } accepted) return e;
         var offending = accepted.Members.Where(m => !m.Veto && !m.SetAside && Other(m.Candidate.Label) is not null).Select(m => m.Candidate.Uri).ToHashSet(StringComparer.Ordinal);
         if (offending.Count == 0) return e;
+        // the sources' own links had gathered two bodies' records into one group (the vote that made one entity of the Tate Gallery
+        // and Tate Britain). Where a record of the group is NAMED as this string's own side, the string is accepted onto the group
+        // WITHOUT the other side's records: they are set aside, and the entity is made of this thing's identifiers alone. Where no
+        // record is named as its side there is nothing to say which records are its own, and it goes to the desk.
+        var mineToo = accepted.Members.Any(m => !m.Veto && !m.SetAside && !offending.Contains(m.Candidate.Uri) && SideOf(m.Candidate.Label) is { } theirs && ReferenceEquals(theirs.Rule, mine.Rule) && theirs.Side == mine.Side);
+        if (mineToo)
+        {
+            CandidateGroup Trim(CandidateGroup g) => g with
+            {
+                Members = g.Members.Select(m => offending.Contains(m.Candidate.Uri)
+                    ? m with { SetAside = true, Reason = m.Reason + $"; set aside: kept apart on the Families page, this record is named as \"{Other(m.Candidate.Label)}\", a different thing of the family \"{mine.Rule.Key}\"" } : m).ToList(),
+            };
+            return e with { Accepted = Trim(accepted), Groups = e.Groups.Select(g => ReferenceEquals(g, accepted) || g.Members.Any(m => offending.Contains(m.Candidate.Uri)) ? Trim(g) : g).ToList() };
+        }
         return new Evaluation(Outcome.Queued, reading, e.Groups.Select(g => g with
         {
             Members = g.Members.Select(m => offending.Contains(m.Candidate.Uri)

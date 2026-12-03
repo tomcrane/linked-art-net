@@ -518,15 +518,38 @@ switch (args[0])
         string[] Archive() => ["collect-archive", "--authorities", archiveAuthorities!, .. archiveDescriptions is null ? [] : new[] { "--descriptions", archiveDescriptions }, "--collect", collect, .. common];
         if (library is not null) steps.Add(("collect-library", Library(create: true)));
         if (archiveAuthorities is not null) steps.Add(("collect-archive", Archive()));
+        // THE FAMILIES, BEFORE THE RECONCILE (the owner, 2026-12-01: "before the reconcile"): what a person said of the families
+        // of names is read by the reconcile (names kept as different are not decided together) and carried out after it (the names
+        // of one thing on one entity). A project of which nothing has been said yet STOPS here for a person, its strings collected:
+        // the Families page is where a project learns its recurring names, and `--from reconcile` takes the build up again.
+        // `--families-from <project>` brings another project's kept families instead (a clean slate, to measure them);
+        // `--no-families` builds without.
+        if (Option("--families-from") is { } familiesFrom) steps.Add(("families-from", ["manifest", "--families-from", familiesFrom, .. common]));
+        if (!args.Contains("--no-families")) steps.Add(("families-kept", ["families-kept", .. common]));
         steps.Add(("reconcile", ["reconcile", .. common]));
+        if (!args.Contains("--no-families"))
+        {
+            steps.Add(("house-rules", ["house-rules", "--apply", .. common]));
+            steps.Add(("families-divide", ["families-divide", "--apply", .. common]));
+            steps.Add(("families-join", ["families-apply", "--apply", .. common]));
+            // a second pass: the divide's strings, decided again, and the names the join freed may now follow their thing
+            steps.Add(("families-join-again", ["families-apply", "--apply", .. common]));
+            steps.Add(("families-check", ["families-check", .. common]));
+        }
         if (library is not null) steps.Add(("collect-library-again", Library(create: false)));
         if (archiveAuthorities is not null) steps.Add(("collect-archive-again", Archive()));
         steps.Add(("find-cited", ["find-cited", "--context", "persauthorfull", .. common]));
         steps.Add(("stats", ["stats", .. common]));
         var n = 0;
+        // --from <step>: the steps before it are passed over (a build that stopped for the families, or failed, taken up again)
+        var from = Option("--from");
+        if (from is not null && steps.All(x => x.Name != from)) { Console.Error.WriteLine($"No step \"{from}\": the steps are {string.Join(", ", steps.Select(x => x.Name))}."); return 2; }
+        var skipping = from is not null;
         foreach (var (name, stepArgs) in steps)
         {
             n++;
+            if (skipping && name != from) { Console.WriteLine($"         {n} of {steps.Count}: {name} passed over (--from {from})"); continue; }
+            skipping = false;
             var file = Path.Combine(log, $"{n}-{name}.txt");
             var started = DateTime.Now;
             Console.WriteLine($"{started:HH:mm:ss} {n} of {steps.Count}: {name}");
@@ -541,6 +564,12 @@ switch (args[0])
             await p.WaitForExitAsync();
             p.WaitForExit();
             Console.WriteLine($"{DateTime.Now:HH:mm:ss}   {(p.ExitCode == 0 ? "done" : "FAILED")} in {DateTime.Now - started:hh\\:mm\\:ss}: {(last is null ? "" : last.Length > 220 ? last[..220] : last)}");
+            if (name == "families-kept" && p.ExitCode == 3)
+            {
+                Console.WriteLine($"THE BUILD STOPS FOR A PERSON: {last}");
+                Console.WriteLine($"Open the workbench's Families page for {dataset}, keep the families that matter, then: build-project ... --from reconcile   (or --no-families to build without)");
+                return 0;
+            }
             if (p.ExitCode != 0) { Console.Error.WriteLine($"The build stopped at {name}: see {Path.GetFullPath(file)}"); return 1; }
         }
         Console.WriteLine($"project {dataset} built; each step's output is in {Path.GetFullPath(log)}");
@@ -950,8 +979,30 @@ switch (args[0])
         return 0;
     }
 
+    // families-kept --dataset X: how many families a person has spoken of. Exit 3 when none: the build stops there for a person.
+    case "families-kept":
+    {
+        await store.InitialiseAsync();
+        var manifest = await ManifestAsync(store, dataset);
+        var kept = manifest.Families.Count(f => !f.Left);
+        if (kept == 0) { Console.WriteLine($"project {dataset}: nothing has been said of its families of names yet."); return 3; }
+        Console.WriteLine($"project {dataset}: {kept} families kept ({manifest.Families.Sum(f => f.Things.Count)} things of several names, {manifest.Families.Sum(f => f.Relations?.Count ?? 0)} relations); {manifest.Families.Count(f => f.Left)} left.");
+        return 0;
+    }
+
     case "manifest":
     {
+        // --families-from <project>: what was said of another project's families becomes this project's (its own are replaced).
+        // The families are a project's own knowledge; this is for a second project of the same library, or a clean slate.
+        if (Option("--families-from") is { } source)
+        {
+            var project = await store.GetProjectAsync(dataset) ?? throw new InvalidOperationException($"No project {dataset}.");
+            var theirs = (await ManifestAsync(store, source)).Families;
+            var mine = ProjectManifest.FromJson(project.ManifestJson);
+            await store.UpsertProjectAsync(project with { ManifestJson = (mine with { Families = [.. theirs] }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow });
+            Console.WriteLine($"project {dataset}: {theirs.Count} families brought from {source}{(mine.Families.Count > 0 ? $", in place of its own {mine.Families.Count}" : "")}.");
+            return 0;
+        }
         if (args.Contains("--use-default"))
         {
             var project = await store.GetProjectAsync(dataset);

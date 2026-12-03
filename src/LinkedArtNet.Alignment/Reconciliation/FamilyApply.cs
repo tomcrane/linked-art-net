@@ -68,7 +68,11 @@ public sealed class FamilyApply(IAlignmentStore store, Reconciler reconciler, Re
                     || (housed.TryGetValue(string.Join(' ', Families.Fold(s.String.Raw)), out var h) && h.Fields.Contains(s.String.Context, StringComparer.Ordinal));
                 var byRecord = t.Strings.Where(Housed).ToList();
                 var waiting = t.Waiting.Where(s => !Housed(s)).ToList();
-                var standing = t.Strings.Where(s => s.Entity is not null && !t.Waiting.Contains(s) && !Housed(s)).ToList();
+                // a house string's OWN decision is only what a record falls back to, and the rule leaves no record to it; but it is
+                // what the entity's page and the check count, and an old one may stand on another body (a 2024 override on the
+                // holding company). It is brought to the thing's entity with the rest: deciding a string again touches no record
+                // decision (they are closed only by a later decision of the same record, or by undoing).
+                var standing = t.Strings.Where(s => s.Entity is not null && !t.Waiting.Contains(s) && s.Method != FamilyCheck.ByRecord).ToList();
                 Entity? target = null; var why = ""; string? held = null;
                 if (t.Thing.Names.Select(n => housed.GetValueOrDefault(n)).FirstOrDefault(h => h is not null) is { } house)
                 {

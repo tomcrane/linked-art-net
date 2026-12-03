@@ -3106,6 +3106,43 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   - Open Book Publishers: a small publisher's MARC records. https://www.openbookpublishers.com/libraries/marc-records
   PLACE IN THE ORDER: after the clean slate is read; before or beside the Linked Art output, his to say.
 
+- THE ORDER, AND THE MET SETS IN HAND, 2026-12-03. THE OWNER: "Yes download the Met sets, before the Linked Art
+  output" (so: THE EXPORT ANALYSIS COMES BEFORE THE LINKED ART OUTPUT). And, undecided, his words: "I don't know
+  whether to press on getting the desk to the point where we can reduce the string queue to near-zero, and then
+  work out what the linked art looks like (using my older code as a starting point) or whether to work on
+  data-at-project-start (having several different collections may help us see the linked art step more clearly,
+  and how much control (and therefore UI) the user needs to shape the linked art output. Looking at the various
+  LUX pipelines may help us here, and the Leeds work." And for later: "the linked art we are preparing for some
+  other system could be loaded into a discovery environment of our own (likely backed by Qlever)."
+  MY RECOMMENDATION, given to him, his to accept: project start first, and a THIN Linked Art output early, not
+  the queue to near-zero first. Reasons: the output does not need an empty queue (an undecided string goes out as
+  a placeholder entity, by design); the queue's tail is long and each hour on it buys less; the largest gap of
+  doc 17 is the output, and only a second and third collection show which of our rules are PMC's habits. Order
+  proposed: (1) read the clean slate; (2) the profile of an export, on PMC's own and the two Met sets; (3) MARC
+  built in, a Met set through to decided strings; (4) read the LUX pipelines and the Leeds work, then a thin
+  output for two collections; (5) the desk again, with what the output shows to matter most.
+  THE MET SETS (Thomas J. Watson Library). The library moved its sets from GitHub to its website on 2026-06-23
+  and that page refuses automated reading (429: not worked around). Taken instead from the library's own public
+  repository as it stood before the move (github.com/Thomas-J-Watson-Library/Marc-Record-Sets at a825c258), so
+  NOT the latest issue, and NO LICENCE is stated in the repository: for our experiments only, kept in
+  reports/samples/ (git-ignored), never committed or republished until the terms are read on the page.
+  - reports/samples/met-auction: "Auction Catalog PDF Record Set 1" (2024-07), 1,220 records, binary MARC, Unicode.
+    110 in 1,219 records (72 with $0, id.loc.gov), 710 in 204, 264 place and publisher in 1,206, 653 uncontrolled
+    "Collection of ..." in 737, 655 genre always with $0 (lcgft, AAT). Bonhams, Christie's, Drouot: the families'
+    problem on someone else's data, and mostly WITHOUT identifiers.
+  - reports/samples/met-pubs: Met publications (2025-04), 3,945 records. 100 in 2,003 (1,795 with $0), 110 in
+    1,568 (1,117), 600/610 mostly with $0, 650 in 3,336, 651 in 1,349, 700 in 1,145, 710 in 2,583 (1,578 with $0).
+    The MIXTURE he described: most names carry a Library of Congress identifier, a good part do not. No $1.
+  A first look only (reports/marc_peek.py, mine); the $0 forms seen: id.loc.gov addresses, vocab.getty.edu
+  addresses, "(OCoLC)fst..." FAST numbers.
+  FILED FOR LATER, his pointer: Laertes, github.com/azaroth42/linked-art-editor (Rob Sanderson; begun 2026-11-22;
+  Apache-2.0): a web, multi-user, real-time EDITOR of Linked Art records; Python, React, PostgreSQL, QLever;
+  profiles and SHACL shapes, vocabulary manager, merge and unmerge, public reader; planned: import wizard,
+  reconcile service, agents over MCP, graph, map and timeline explorers, SPARQL. It begins where this tool ends
+  (records already Linked Art, edited one at a time by people), so our output could be what it imports; its
+  profiles and golden corpus (244 records) are worth reading when we shape our output; its later phases overlap
+  ours in reconciling and merging, and in QLever as the discovery engine.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

@@ -44,7 +44,8 @@ identifiers.
 - `GAP` MARC known in advance: binary MARC and MARCXML read without analysis, with the standard meaning of the
   name, subject and place fields (1XX, 6XX, 7XX, 26X) and of the identifier subfields built in. Local habits on top
   of the standard still go through the analysis above.
-- `GAP` Open sample exports from other libraries to try all this against.
+- `PART` Sample exports from another library to try all this against: two small MARC sets from an art library are
+  in hand (an auction catalogue set and a museum's publications), looked at and not yet read by the tool.
 - `GAP` A check that an export is complete before work starts.
 
 ## 2. Create a project

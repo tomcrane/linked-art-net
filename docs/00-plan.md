@@ -3600,6 +3600,16 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   "WE WANT IT ALIGNED" (his word on finding (a) of the entry above): the output carries `equivalent` from the
   first day; that is settled.
 
+- LUX IS ONE USE, NOT THE USE, 2026-12-03. THE OWNER: "just to reiterate - while our platform is ideal for
+  preparing data for LUX, that's not its only use. Fully aligned linked art is something we can use for our own
+  projects, discovery tools and more." A CORRECTION OF MY FRAMING in the three entries above, which read the
+  output through LUX's pipeline. SO, FOR STEP 4: the output is fully aligned Linked Art in its own right
+  (standard linked.art; `equivalent` on every decided entity; the relations kept: a place in its broader
+  place, a body and what it succeeded); A CONSUMER'S WANTS ARE A DELIVERY PROFILE ON TOP: LUX's (a tarball of
+  files named by identifier; its three corrections to PMC's records) is one profile; our own discovery
+  environment (a quad store, QLever likely) another; Laertes's import a third. Tests are against linked.art
+  first, a harvester's habits second. Docs do not call the tool a LUX preparation tool.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

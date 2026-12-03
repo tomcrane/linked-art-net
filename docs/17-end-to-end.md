@@ -164,7 +164,10 @@ an auction house under five names over two centuries; "National Gallery" meaning
 ## 9. Publish and use
 
 - `GAP` Serving the output at stable web addresses.
-- `GAP` Harvest by an aggregator such as LUX, or loading into a query engine for SPARQL.
+- `GAP` Use of the output. It is fully aligned Linked Art in its own right, for an institution's own projects
+  and discovery tools as much as for anyone else's: loaded into a query engine for SPARQL, or harvested by an
+  aggregator such as LUX. What one consumer wants (a packaging, a few adjustments) is a delivery setting on top
+  of the same output, not a different output.
 - `GAP` The kind of question the work is for ("everything sold by one auction house, under all its names, over two
   centuries") cannot yet be asked of the output.
 

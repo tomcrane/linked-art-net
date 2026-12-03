@@ -131,9 +131,9 @@ public static class MarcKnowledge
         ["meeting"] = new([EntityClass.Group, EntityClass.Event], "marc", AssertedField: "identifiers", Label: "meeting or exhibition", About: "A conference, exhibition or other event the record is entered under (MARC 111 and 711)."),
         ["publisher"] = new([EntityClass.Group, EntityClass.Person], "default", NamesAgents: true, Label: "publisher", About: "Who published the item, as the imprint gives it (MARC 260 and 264, subfield b)."),
         ["place"] = new([EntityClass.Place], Qualified: true, Label: "place of publication", About: "Where the item was published, as the imprint gives it (MARC 260 and 264, subfield a; 752)."),
-        ["subject"] = new([EntityClass.Type, EntityClass.Person, EntityClass.Group, EntityClass.Place], "marc", Home: "lcsh", ParseDatedOnly: true,
+        ["subject"] = new([EntityClass.Type, EntityClass.Person, EntityClass.Group, EntityClass.Place, EntityClass.Event], "marc", Home: "lcsh", ParseDatedOnly: true,
             Parts: new(PartsShape.Compound, "--", Context: "subject:sub", HeadContext: "subject:head"), AssertedField: "identifiers", Label: "subject heading", About: "What the item is about: a subject heading with its subdivisions (MARC 600 to 651)."),
-        ["subject:head"] = new([EntityClass.Type, EntityClass.Person, EntityClass.Group, EntityClass.Place], "marc", Home: "lcsh", ParseDatedOnly: true, Label: "subject, main heading", About: "The first part of a subject heading that has subdivisions."),
+        ["subject:head"] = new([EntityClass.Type, EntityClass.Person, EntityClass.Group, EntityClass.Place, EntityClass.Event], "marc", Home: "lcsh", ParseDatedOnly: true, Label: "subject, main heading", About: "The first part of a subject heading that has subdivisions."),
         ["subject:sub"] = new([EntityClass.Type, EntityClass.Place, EntityClass.Period], Home: "lcsh", Label: "subject subdivision", About: "A later part of a subject heading: a form, a place, a period or a narrower topic."),
         ["genre"] = new([EntityClass.Type], AssertedField: "identifiers", Label: "genre or form", About: "What kind of thing the item is (MARC 655)."),
     };

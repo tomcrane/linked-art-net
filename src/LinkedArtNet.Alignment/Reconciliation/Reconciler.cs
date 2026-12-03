@@ -721,8 +721,33 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             scored = [.. scored.Select(m => !uris.Contains(m.Candidate.Uri) && m.DatesConflict
                 ? m with { DatesConflict = false, Veto = m.Veto && m.Reason.Contains("not allowed here", StringComparison.Ordinal), Reason = m.Reason.Replace("dates conflict", "this source's dates differ, the record named agrees", StringComparison.Ordinal) }
                 : m)];
+        // and a FAST heading's form: a FAST record that names ONE Library of Congress heading as its source IS that heading written
+        // another way (undated, where the heading has dates: "Gilliam, Sam"; a place broadest first: "New York (State)--New
+        // York--Cloisters Gardens"). Where that heading is among the records named and fits, how the FAST record is written is
+        // no objection (the owner, 2026-12-03: "2 - yes").
+        var fitting = scored.Where(m => uris.Contains(m.Candidate.Uri) && m.Candidate.Class is { } c && reading.Classes.Contains(c) && !m.Veto && !m.DatesConflict).Select(m => m.Candidate.Uri).ToHashSet(StringComparer.Ordinal);
+        scored = [.. scored.Select(m => m.Candidate.Source == Authorities.FastLoader.Source && (m.Veto || m.DatesConflict || m.SetAside) && m.Candidate.SameAs is [var from] && fitting.Contains(from)
+            ? m with { Veto = false, DatesConflict = false, SetAside = false, Reason = m.Reason + "; FAST's form of the heading named, which fits" }
+            : m)];
         var groups = Groups(scored);
         var reached = groups.Where(g => g.Uris.Intersect(uris, StringComparer.Ordinal).Any()).ToList();
+        // the same words in the same field of a record under several vocabularies (a genre given as an AAT term, a FAST heading
+        // and a Library of Congress one) are the cataloguer saying they are ONE thing: for a CONCEPT, they are put together (the
+        // owner, 2026-12-03: "1 - yes"). Not for a person, a body or a place: two identifiers on one such name is the conflict
+        // this check exists for.
+        if (reached.Count > 1)
+        {
+            var named = scored.Where(m => uris.Contains(m.Candidate.Uri)).ToList();
+            if (named.Count > 1 && named.All(m => m.Candidate.Class == EntityClass.Type && !m.Veto && !m.DatesConflict))
+            {
+                var first = named[0].Candidate.Uri;
+                scored = [.. scored.Select(m => uris.Contains(m.Candidate.Uri) && m.Candidate.Uri != first
+                    ? m with { JoinedTo = first, Reason = m.Reason + "; given beside the others for the same words in its record: one thing" }
+                    : m)];
+                groups = Groups(scored);
+                reached = groups.Where(g => g.Uris.Intersect(uris, StringComparer.Ordinal).Any()).ToList();
+            }
+        }
         if (reached.Count != 1) return new Evaluation(Outcome.Queued, reading, groups, Note: "the identifiers its record gives reach more than one thing");
         var group = reached[0];
         if (group.Vetoed || group.Members.Any(m => m.Veto || m.DatesConflict))

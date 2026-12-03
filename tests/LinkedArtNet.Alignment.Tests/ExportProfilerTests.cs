@@ -298,6 +298,7 @@ public class ExportProfilerTests
             // a record's own way of writing the number is the same address
             Assert.Equal(["http://id.worldcat.org/fast/1050830"], LinkedArtNet.Alignment.Reconciliation.Reconciler.AssertedFor("subject: Painting, French = (OCoLC)fst01050830", "subject", StringKey.Normalise("Painting, French")));
             Assert.Equal("fast", AuthorityUris.SourceOf(AuthorityUris.Canonical("http://id.worldcat.org/fast/01050830/")));
+            Assert.Equal("http://id.loc.gov/authorities/genreForms/gf2014026098", LinkedArtNet.Alignment.Authorities.FastLoader.Link("(DLC)gf2014026098"));
         }
         finally { File.Delete(path); }
     }

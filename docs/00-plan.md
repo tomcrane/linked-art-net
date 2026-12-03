@@ -3679,6 +3679,34 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- WHERE THE SESSION STOPPED, 2026-12-03 EVENING (the owner shutting down; nothing running, the workbench
+  stopped, NOTHING PUSHED: de-pmc is some 45 commits ahead of origin; the day-end loop over tests/* run: Agents
+  101, Alignment 248, Dates.Service 24, Dates 1,461, Examples 943, ExamplesSite 55, LinkedArtNet 486 passed;
+  Workbench 5 of 5 on the FIFTH run, its four failures all the one flaky test of the entry above).
+  HIS LAST WORDS: "1 - yes 2 - yes 3 - yes 4 - yes" to: (1) the same words in one field of a record under
+  several vocabularies are one CONCEPT; (2) a FAST record's form is no objection where the one Library of
+  Congress heading it names fits; (3) events allowed as subjects; (4) load the Library of Congress genre/form
+  terms. BUILT AND COMMITTED, NOT YET RUN ON DATA: (1), (2), (3), and `AuthorityUris.LocGenreForms` (a "gf"
+  number is no longer given the names address). NOT DONE: (4): a download, so file, source and size go to him
+  first (id.loc.gov, "genreForms" bulk file: NOT LOOKED UP YET); then a loader (load-loc takes names and
+  subjects; a third vocabulary) and `LocGenreForms` added to the asserted namespaces.
+  TO DO FIRST NEXT TIME, IN THIS ORDER (each over half an hour, so not started tonight):
+  (a) FAST loaded again (33 minutes; `load-fast D:/datadumps/fast --version 2024-10-10`; nothing else on the
+  database meanwhile): the genre/form links take their right address;
+  (b) `met-pubs-ids` removed and built again (45 minutes): expect the 15 genres decided, the five FAST forms,
+  the two events; read what still waits; check the largest entity again (14 now);
+  (c) then the AUCTION SET (reports/samples/met-auction) through `build-project --marc`, and its owners field
+  (653: the entry 'WHILE FAST LOADED AGAIN'), which needs a reading for an uncontrolled field;
+  (d) step 3's leftovers: the helper's answer into readings for a non-MARC export; the baseline's misses (the
+  LoC label fault: "Schimmel"; exact names minted; subjects on a neighbouring heading).
+  THEN step 4 (the output: aligned Linked Art in its own right; Yale's crosswalk and the Leeds repositories
+  read by agents and NOT YET CHECKED BY ME at their sources; compare a few of LUX's PMC records with
+  C:/pmc/full_output), step 5 (the API split, with "down for maintenance"), step 6 (the desk: the flaky test's
+  possible fault; the 219 works findings; 28 family things).
+  HIS TO SAY, STILL OPEN: keep `pmc-families` (I would) or remove it; the trial projects `met-pubs` (the blind
+  baseline) and `met-pubs-ids` are mine and removable when he likes; a push.
+  NOT EXPLAINED: the reconcile of met-pubs-ids took 21 minutes once and 40 to 45 since FAST was loaded.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

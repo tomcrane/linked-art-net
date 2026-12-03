@@ -411,6 +411,8 @@ public static class AuthorityUris
     public const string Gnd = "https://d-nb.info/gnd/";
     public const string LocNames = "http://id.loc.gov/authorities/names/";
     public const string LocSubjects = "http://id.loc.gov/authorities/subjects/";
+    /// <summary>The Library of Congress Genre/Form Terms ("gf2014026098"): a vocabulary of its own, beside names and subjects.</summary>
+    public const string LocGenreForms = "http://id.loc.gov/authorities/genreForms/";
     public const string Lux = "https://lux.collections.yale.edu/data/";
     public const string PeriodO = "http://n2t.net/ark:/99152/";
     /// <summary>FAST, OCLC's subject headings: the number without its leading zeros, as OCLC's own records give the address.</summary>
@@ -443,7 +445,7 @@ public static class AuthorityUris
     }
 
     /// <summary>A Library of Congress identifier's URI: subject headings begin "sh", everything else is a name.</summary>
-    public static string Loc(string id) => (id.StartsWith("sh", StringComparison.OrdinalIgnoreCase) ? LocSubjects : LocNames) + id;
+    public static string Loc(string id) => (id.StartsWith("sh", StringComparison.OrdinalIgnoreCase) ? LocSubjects : id.StartsWith("gf", StringComparison.OrdinalIgnoreCase) ? LocGenreForms : LocNames) + id;
 
     /// <summary>
     /// An ArchivesSpace agent on any instance: the public URL carries the record's own identity, the agents path with its kind and

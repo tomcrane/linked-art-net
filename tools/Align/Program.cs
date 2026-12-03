@@ -192,7 +192,7 @@ switch (args[0])
         await store.InitialiseAsync();
         var result = await new FastLoader(store).LoadAsync(path, Option("--version"), new Progress<string>(m => Console.Error.WriteLine($"  {DateTime.Now:HH:mm:ss} {m}")));
         foreach (var (file, n) in result.ByFile) Console.WriteLine($"  {file,-28} {n,10:N0}");
-        Console.WriteLine($"FAST: {result.Read:N0} records read, {result.Records:N0} written, {result.WithLibraryOfCongressLink:N0} of them naming a Library of Congress heading, in {result.Elapsed:hh\:mm\:ss}");
+        Console.WriteLine($"FAST: {result.Read:N0} records read, {result.Records:N0} written, {result.WithLibraryOfCongressLink:N0} of them naming a Library of Congress heading, in {result.Elapsed:hh\\:mm\\:ss}");
         return 0;
     }
 

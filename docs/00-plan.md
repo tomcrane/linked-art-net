@@ -3446,6 +3446,31 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the back end's to know, so it belongs in the jobs part of the API, the first thing the split builds.
   Doc 17's reissue line gains it.
 
+- FAST LOADED, AND LOADED WRONGLY THE FIRST TIME: ITS LOOSE LINKS JOINED DIFFERENT THINGS, 2026-12-03.
+  THE FIRST LOAD: 2,016,250 records read, 1,947,120 written (the source's count says 1,947,101: 19 I take to be
+  headings in two files, unconfirmed), 31 minutes, most of it the indexes. Every FAST number of the Met set is
+  held (1,577 subject, 73 genre); 1,575 and 67 with a Library of Congress link.
+  THE TRIAL WITH IT (met-pubs-ids, alone on the database, 21 minutes) WENT WRONG: subjects queued ROSE from 181
+  (blind) to 349, 256 of them "the identifier its record gives is on two of the project's entities", and ONE
+  ENTITY, labelled "Islamic art", held 1,152 identifiers, the LCSH heading "Art, Modern" among them. CAUSE, MINE:
+  the loader took every 7XX link of a FAST record as "the same thing": FAST gives several Wikidata items for
+  one heading ("Exhibitions": four, and a GND number) and two LCSH headings for a heading made of two, and the
+  grouping by links chained them together. The blind baseline is untouched ("Art, Modern", one identifier), and
+  NO OTHER PROJECT was reconciled while the wrong links were in the table.
+  MENDED (b77993c; alignment tests 248; the workbench tests not run, the change is the loader's alone): a FAST
+  record is the same as the ONE Library of Congress heading it names, and as nothing when it names none or two;
+  its other links are kept in the record's data ("links"). RUNNING, one after the other: the load again, then
+  met-pubs-ids removed and built again (reports/load-fast.txt, reports/build-met-pubs-ids.txt).
+  FROM THE WRONG RUN, STILL TRUE: names: asserted 1,750, queued 21 (184 blind); the nine buildings and three
+  meetings no longer wait; genres asserted 88. TO READ IN THE NEW RUN: subjects queued against 181; the largest
+  entity by identifiers (a check to keep: NO ENTITY OF A TRIAL SHOULD HOLD DOZENS); the waits "at odds":
+  persons as subjects whose Wikidata dates differ though LoC's agree (the Limbourgs, Nicholas of Verdun, Juan
+  de Flandes: the note itself says "linked to loc's record, which agrees": a linked record's DATES, like its
+  type, perhaps should not outweigh the record named: THE OWNER'S, not built); FAST geographic headings written
+  another way round ("New York (State)--New York--Cloisters Gardens" against "Cloisters Gardens (New York,
+  N.Y.)"); events as subjects (type Event not allowed in the subject context: to allow, as for meetings?);
+  "Jade (rock)" read as a thing in a place.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

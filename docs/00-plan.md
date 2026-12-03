@@ -3532,6 +3532,47 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   NOT READ: the other units' configs and mappers (YCBA, YUAG, Peabody, and LUX's own pmc.json: to open, it is
   about the owner's own collection); the crosswalk's pages on dates, places, complex works, extent.
 
+- THE LEEDS REPOSITORIES SURVEYED (an agent's reading of the five clones in C:\git\uol-library, 2026-12-03; file
+  names in its report; what it inferred it marked; TO BE CHECKED in the files before anything is built on it).
+  THEIR PIPELINE: EMu (later Alma) exported to a Postgres cache; source-connector (not on this disk) reads it;
+  source-schemas VALIDATES each record (Pydantic models, closed enums for controlled values, the public fields a
+  base class and the full record its extension: privacy by inheritance); a planned gateway for business and
+  redaction rules; linked-art-transformations builds linked-art-schemas objects ("purely modelling", no
+  business rules); out to a QLever quad store; linked-art-api serves it; reconciliation a service BESIDE the
+  store, last on the plan and "not scoped ... considerable task". Run today as command-line tools piped
+  together.
+  HOW A TRANSFORMATION IS MADE: one transformer a (source record -> Linked Art class) with a folder of small
+  pure MAPPERS, one a source field, each returning a typed piece (an Identifier, a Statement) or nothing; about
+  40 for an object. The Linked Art side is typed models a document type ("partition"), typed references
+  (PersonReference), and AAT terms as ready-made instances carrying their metatype. Tests are Markdown pages of
+  source JSON beside expected JSON, each listing the source fields it covers.
+  IDENTIFIERS: a record's own PID (an 8-character NOID from an identifier service, written back into EMu) makes
+  its address, and references reuse it, so a link needs no lookup. UNSOLVED THERE: an address for a concept or a
+  derived thing (category, material, role, subject): a placeholder in 13 places; three options weighed (a hash
+  of field and value, value paths, registering each as a SKOS concept). Two PID policy drafts and the code name
+  three different bases; the newest (2 December) is ARKs with content negotiation.
+  RECONCILIATION THERE: AFTER the output, over the loaded graph, by SPARQL; results kept as separate authority
+  records in their own graph; no transformer emits an `equivalent` yet.
+  WHAT IS THEIRS ALONE: every source model and enum, the address base, the custodian, English assumed, the
+  table from EMu's qualifiers to AAT. No settings files: all in code.
+  READ WITH LUX'S, FOR OUR STEP 4:
+  (a) BOTH put alignment AFTER the Linked Art is made (LUX in its pipeline, Leeds as a service last on the
+  plan). Ours is BEFORE: the output can carry `equivalent` from the first day. That is the tool's offer to a
+  place like Leeds, and their unsolved "an address for a concept" is exactly what our entities ARE (a minted
+  address a decided thing, with its authority equivalents).
+  (b) A FIELD-BY-FIELD MAPPER LIST IS THE UNIT in both (Yale's crosswalk a MARC field at a time; Leeds a
+  mapper a field). Our readings (FieldReading: where a name is read from) are the same grain: an output
+  mapping could be the reading's other half: "this context, in this record, is its author / publisher /
+  subject / former owner".
+  (c) WHAT A USER MUST SUPPLY, both agreeing: an address base; a ROLE table (relator or qualifier to a role
+  concept); the holding body; a default language; which notes. Small, and a manifest's kind of knowledge.
+  (d) THE SHAPE FOR A LIBRARY RECORD is Yale's crosswalk's (a work and a carrier); Leeds have delayed
+  bibliographic records, so nothing of theirs to follow there; their object and actor mappers are the model for
+  the archive side.
+  (e) Leeds's Markdown tests (source beside expected output, readable by a curator) suit our "a tool for
+  humans": worth copying for the output step.
+  NOT DONE: none of this checked by me in the files; LUX's pmc.json and the crosswalk's own pages unread.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

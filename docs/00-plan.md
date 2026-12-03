@@ -3323,6 +3323,26 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   to a person): this would settle the 166 queued and the 13 minted at once. Then FAST beside LCSH for one
   subject, the 880 fields, the same on the auction set.
 
+- THE RECORD'S OWN IDENTIFIER AS THE CATALOGUER'S DECISION, FOR MARC, 2026-12-03 (1713d13). COUNTED FIRST on
+  met-pubs: 1,753 names of person, body, meeting with an id.loc.gov names identifier; NONE with two different
+  ones across its records; 13 with it in some records and not others; 311 names never identified. BUILT on the
+  archive's machinery (DecisionMethod.Asserted, AssertedField): `Reconciler.AssertedFor(value, context,
+  normalised)` reads the collector's line "context: name = identifier" for the string's OWN context and name
+  only, and only in a namespace the store keys (so a FAST number is not a thing to wait on); the MARC contexts
+  person, family, body, meeting name "identifiers" as their asserted field. Subjects and genres NOT yet (is a
+  subdivided heading's $0 the whole's or the head's: unsettled). As for the archive: dates more than ten years
+  out, two things reached, or an identifier the store lacks, wait for a person.
+  RUNNING: a second trial `met-pubs-ids` (mine, removable) with the identifiers used; `met-pubs` KEPT as the
+  blind baseline. Log reports/build-met-pubs-ids.txt. WHEN IT ENDS: asserted, queued and minted beside the
+  baseline's (166 queued, 13 minted, 8 differing); read what it queued and why.
+  THE 13 MINTED IN THE BASELINE, LOOKED AT: the store HOLDS all 1,753 records the identifiers name, so the 13
+  are ours. Two kinds seen, neither mended: (a) LoC's record for "Schimmel, Annemarie, 1922-2003" has an
+  Arabic-script variant as its label in our table and the Latin heading is not its first label: A FAULT OF THE
+  LoC LOAD to look into (how many records have a non-Latin label chosen); (b) "Hauser, Walter" (lifespan text
+  "1961-"), "Holmes, Mary Tavener" ("1985-"), "Aanavi, Don": exact labels held, yet minted: to read why (a date
+  veto against the record's year is my guess, unverified); (c) three meetings are type Event in the table and
+  the meeting context asks for a Group.
+
 - WHERE THE SESSION STOPPED, 2026-12-02 EVENING (the owner: "we'll do all of this tomorrow as I have to shut down
   now - make sure you show me the same point tomorrow"). RESUME HERE, AND SHOW HIM THIS FIRST:
   STATE: tree clean (his untracked resplit.txt apart); 38 commits ahead of origin/de-pmc, NOTHING PUSHED; the

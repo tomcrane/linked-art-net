@@ -3679,6 +3679,42 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE AUCTION SET BUILT AND READ: THE FIRST MEASURE, 2026-12-04 (`met-auction`, a trial project of mine,
+  removable; MARC's rules and its one reading of its own; no families, no desk). 16:05 to 16:07: TWO MINUTES
+  (the reconcile 1m48 for 2,411 strings: so the publications' 49 minutes is its 5,922 compound subjects or its
+  identifiers, not the size of the authority table alone: still to explain). 1,220 records, 2,487 strings, all
+  decided or queued; entities 2,328; accepted 330, matched in store 131, queued 422, minted 1,544.
+  THE HOUSES AND THE REST (small): body 61 strings: 52 on an authority record (12 by the record's identifier,
+  30 a source's one exact record, 8 by vote, 2 by name), 5 minted, 4 queued; publisher 77: 52 decided, 13
+  minted, 12 queued; subjects 107 wholes: 62 asserted, 2 queued; genre 7: 5 asserted (the lcgft and AAT
+  identifiers read), 1 minted; place 22: 1 queued.
+  THE OWNERS (2,063 strings): minted 1,508, QUEUED 395, on an authority record 132 (exact-single 63,
+  exact-name 62 of which some are the project's own entity of the name, vote 35). The role is kept: 358
+  owners' records say "(estate of)" or "(estate)" beside the name (281 of the minted, 63 of the queued).
+  READ, a random 45 of the matched and 30 of the queued:
+  RIGHT: museums and foundations ("Speed Art Museum", "Fine Arts Museums of San Francisco", "Paul Delvaux
+  Foundation" to LoC's "Fondation Paul Delvaux"), firms ("J.C. Penney Company", "Serendipity Books"), artists
+  as owners given-name first ("Hans Arp", "Sir Edward Burne-Jones", "Harry Bertoia", "Joe Tilson"). The
+  given-name-first reading works.
+  WRONG, TWO KINDS (rules for every project: HELD FOR HIS WORD):
+  (a) FAMILIES: 35 of the 132 are "X Family" put on LCSH's family heading, which is a heading for a SURNAME
+  and its spellings, not for one family: "Lea Family" on "Lee family", "Hardinge Family" on "Harding family",
+  "Barter Family" on "Bart family", "Jolie family" on "Jolly family", "Reid Family" on LCSH's "Reed family"
+  and ULAN's "Reid family" together. Even "Wakefield Family" on "Wakefield family" says only "a family called
+  Wakefield". PROPOSED: a family named as an OWNER (or maker, or any agent) is never LCSH's surname heading:
+  minted (144 owners are families; 109 already are minted or queued).
+  (b) A WIFE ON HER HUSBAND'S RECORD: "Mrs. Nelson A. Rockefeller" on LoC's and ULAN's "Rockefeller, Nelson
+  A.". One matched of 12 "Mrs." owners. PROPOSED: a name led by "Mrs." is never accepted onto a record
+  without a person: queued, the record offered.
+  THE QUEUE IS REASONABLE: mostly one or a few undated records of the name and nothing in the record to tell
+  ("Jean Simmons": 1929-2010 or 1983-; "Richard Nixon": three; "Tom Shadyac": one, undated); 27 one word, 8
+  couples. AN IDEA, NOT BUILT, HIS TO SAY: the sale's own date is evidence when the role is ESTATE: the owner
+  had died, and lately ("Estate of Margie Hart" beside LoC's "Hart, Margie, 1913-2000"; "Dodie Rosekrans,
+  1919-2010"): a record whose death is shortly before the sale agrees, one alive after it conflicts. 63 queued
+  owners carry the estate role; how many it would settle: NOT counted.
+  COUPLES: 400 owner strings have "and" or "&"; 2 matched (both rightly bodies: "J.J. Lally & Co.", ULAN's
+  "Lalanne, Claude and François-Xavier"), the rest minted as one entity each, as agreed.
+
 - THE MET PUBLICATIONS CLOSED: ONE STRING WAITS ON AN IDENTIFIER (25 BEFORE); THE OWNERS READING BUILT,
   2026-12-04.
   FAST LOADED AGAIN (14:40 to 15:11, 31 minutes; 1,947,101 records as before): 2,709 FAST genre headings now

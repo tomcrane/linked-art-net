@@ -3679,6 +3679,40 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE MET PUBLICATIONS CLOSED: ONE STRING WAITS ON AN IDENTIFIER (25 BEFORE); THE OWNERS READING BUILT,
+  2026-12-04.
+  FAST LOADED AGAIN (14:40 to 15:11, 31 minutes; 1,947,101 records as before): 2,709 FAST genre headings now
+  name a genre/form term's address, none the wrong one; "Exhibition catalogs", "Essays", "Festschriften" reach
+  their lcgft records.
+  met-pubs-ids BUILT AGAIN (15:12 to 16:02; the reconcile 49 MINUTES, still not explained; alone on the
+  database) with yesterday's three rules: queued 423 (454), minted 1,721 (1,723), accepted 7,096 (7,067),
+  entities 13,776, largest entity still 14 identifiers (then 11, 11, 10). WAITING BECAUSE OF AN IDENTIFIER: 1
+  ("Jade (rock)": the bracket AAT's own, read as a place: the qualifier reading's fault, not mended), where 25
+  waited. The 15 genres given three ways are each ONE entity ("Exhibition catalogs": aat, fast, the lcgft and
+  LCSH records, gnd, wikidata); the five FAST forms and the two events as subjects are decided. BY FIELD:
+  person asserted 1,511, queued 15, minted 186; body asserted 239, queued 1, minted 39; subject asserted 2,994,
+  queued 81, minted 407 (and 5,922 composites); genre asserted 111, queued 13, minted 37. WHAT WAITS NOW IS
+  WHAT HAS NO IDENTIFIER: 15 persons (undated or bracketed names: "Knox, George", "Morris, Michael
+  (Conservator)"), 13 genres that are not genres of any vocabulary ("New York (NY, 1977)", "Text", "Catalog",
+  French forms: "Mélanges (Recueils)"), 81 subjects (unread). THE PUBLICATIONS SET IS DONE AS FAR AS RULES GO:
+  what is left is a desk's work or the baseline's misses (step 3 (d)).
+  THE OWNERS READING, BUILT ON HIS THREE ANSWERS (the entry below): `ProjectManifest.Readings` (a project's own
+  readings, added to MARC's at `collect-marc`); `FieldReading.Around` and `MarcKnowledge.Within` (a phrase with
+  a star: the name at the star is the value, the phrase a role beside it, in the record's "role" field);
+  Align `manifest --use-marc --rules <file>` and `build-project --marc <file> --rules <file>` (a JSON file of
+  "contexts" and "readings"; a project's context may not take the name of one of MARC's; a reading must name a
+  defined context). A test (249 alignment tests; workbench 5 of 5 first time). Doc 17 and the guide. NO
+  WORKBENCH PAGE (after the split): doc 17 says GAP.
+  THE AUCTION SET'S RULES FILE: reports/samples/met-auction/met-auction-rules.json (not committed, with the
+  set): context "owner" (Person or Group, the "default" name reading; NOT "names agents": an owner whose estate
+  is sold was not alive to act at the sale), 653 $a each a value, ten phrases. COUNTED FROM THE FILE WITH EIGHT
+  OF THEM (reports/marc_owners.py): 2,145 different values become 2,075 names; taken: "estate of" 334,
+  "… collection" 264, "collection of" 74, "… estate" 27, 3 others; 65 names written more than one way now
+  coincide; 98 values that say estate, collection or property are NOT taken ("Formerly in the Collection of"
+  and "Previously in ..." since added: the rest are typing slips, "Estate. of", or collections OF things,
+  "Bikoff Collection of British marine art"); 135 names within a phrase are a bare surname or a couple.
+  NEXT: the auction set built (`met-auction`, a trial project of mine, removable).
+
 - THE OWNERS FIELD (653): THREE THINGS DECIDED BY THE OWNER, 2026-12-04; AND THE FLAKY DESK TEST NARROWED.
   PUT TO HIM while FAST loaded; HIS WORDS: "1 - yes I agree"; "2 - yes - although can linked art model this?";
   "3 - yes, and we can perhaps model the couple and its parts in linked art at the end".

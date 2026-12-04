@@ -11,6 +11,14 @@ namespace LinkedArtNet.Alignment.Reconciliation;
 public sealed record ProjectManifest
 {
     public Dictionary<string, ContextRuleJson> Contexts { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// What this project reads from its records BEYOND what the format's own rules read: a field whose meaning is this catalogue's
+    /// to state (MARC's 653, an uncontrolled index term, is keywords in most catalogues and the former owners in an auction
+    /// library's: the owner, 2026-12-04, "yes I agree": not gathered by MARC's rules, said by the project). Each names a context
+    /// of <see cref="Contexts"/>.
+    /// </summary>
+    public List<LinkedArtNet.Alignment.Import.FieldReading> Readings { get; init; } = [];
     public double AcceptScore { get; init; } = 0.9;
     public double ReviewScore { get; init; } = 0.6;
     public int MinIndependentSources { get; init; } = 2;

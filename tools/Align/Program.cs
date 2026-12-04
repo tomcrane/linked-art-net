@@ -490,7 +490,8 @@ switch (args[0])
         await store.InitialiseAsync();
         var cleared = await store.ClearExamplesAsync(dataset, system);
         var manifest = await ManifestAsync(store, dataset);
-        var report = await new LinkedArtNet.Alignment.Import.MarcCollector(store).CollectAsync(dataset, file, system, collect, manifest.Contexts, args.Contains("--create"), progress: new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
+        var report = await new LinkedArtNet.Alignment.Import.MarcCollector(store).CollectAsync(dataset, file, system, collect, manifest.Contexts, args.Contains("--create"),
+            readings: manifest.Readings.Count == 0 ? null : [.. LinkedArtNet.Alignment.Import.MarcKnowledge.Readings.Select(r => r.Reading), .. manifest.Readings], progress: new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
         foreach (var (context, n) in report.ByContext.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {context,-16} {n,7:N0} strings made");
         Console.WriteLine($"system {system}, collect {collect}: {report.Records:N0} records read{(report.Repeated > 0 ? $" ({report.Repeated:N0} more passed over: a control number already read)" : "")}, {report.Created:N0} strings made, {report.Occurrences:N0} occurrences written for {report.StringsCovered:N0} strings, {report.NamesWithIdentifier:N0} of the occurrences with an identifier of the record's own" + (cleared > 0 ? $" ({cleared:N0} earlier occurrences of this system replaced)" : ""));
         return 0;
@@ -617,7 +618,8 @@ switch (args[0])
         var self = Environment.GetCommandLineArgs()[0];
         var steps = new List<(string Name, string[] Args)>();
         var common = new[] { "--dataset", dataset }.Concat(address is null ? [] : new[] { "--base", address }).ToArray();
-        steps.Add(("project", ["manifest", marc is null ? "--use-default" : "--use-marc", .. common]));
+        if (Option("--rules") is { } ownRules && (marc is null || !File.Exists(ownRules))) { Console.Error.WriteLine(marc is null ? "--rules goes with --marc." : $"No file {ownRules}."); return 2; }
+        steps.Add(("project", ["manifest", marc is null ? "--use-default" : "--use-marc", .. Option("--rules") is { } rf ? new[] { "--rules", rf } : [], .. common]));
         string[] Marc(bool create) => ["collect-marc", "--file", marc!, "--system", "library", "--collect", collect, .. create ? new[] { "--create" } : [], .. common];
         if (marc is not null) steps.Add(("collect-marc", Marc(create: true)));
         if (args.Contains("--import-legacy")) steps.Add(("import", ["import-legacy", .. common]));
@@ -1117,9 +1119,20 @@ switch (args[0])
             var project = await store.GetProjectAsync(dataset);
             var now = DateTimeOffset.UtcNow;
             var kept = project?.ManifestJson is null ? [] : ProjectManifest.FromJson(project.ManifestJson).Families;
-            var json = (LinkedArtNet.Alignment.Import.MarcKnowledge.Manifest() with { Families = kept }).ToJson();
+            var rules = LinkedArtNet.Alignment.Import.MarcKnowledge.Manifest() with { Families = kept };
+            // --rules <file>: what THIS project says of its own records on top of MARC's rules: contexts of its own and the fields
+            // read into them (a JSON file of "contexts" and "readings", as a manifest writes them). Until the workbench has a
+            // page for it, the file is how a project's own knowledge of a field is given; MARC's own contexts are not replaced.
+            var own = Option("--rules") is { } rulesFile ? ProjectManifest.FromJson(File.ReadAllText(rulesFile)) : null;
+            if (own is not null)
+            {
+                if (own.Contexts.Keys.FirstOrDefault(rules.Contexts.ContainsKey) is { } taken) { Console.Error.WriteLine($"--rules: the context \"{taken}\" is one of MARC's own; a project's context needs a name of its own."); return 2; }
+                if (own.Readings.FirstOrDefault(r => !own.Contexts.ContainsKey(r.Context) && !rules.Contexts.ContainsKey(r.Context)) is { } lost) { Console.Error.WriteLine($"--rules: the reading of {lost.From} names the context \"{lost.Context}\", which is not defined."); return 2; }
+                rules = rules with { Contexts = new Dictionary<string, ContextRuleJson>(rules.Contexts.Concat(own.Contexts), StringComparer.OrdinalIgnoreCase), Readings = own.Readings };
+            }
+            var json = rules.ToJson();
             await store.UpsertProjectAsync(project is null ? new Project(dataset, dataset, null, scheme.Base, json, now, now) : project with { ManifestJson = json, UpdatedAt = now });
-            Console.WriteLine($"project {dataset}: the rules for MARC records are now its saved manifest{(kept.Count > 0 ? $"; what was said of {kept.Count} families is kept" : "")}");
+            Console.WriteLine($"project {dataset}: the rules for MARC records are now its saved manifest{(own is null ? "" : $", with {own.Readings.Count} readings and {own.Contexts.Count} contexts of its own")}{(kept.Count > 0 ? $"; what was said of {kept.Count} families is kept" : "")}");
             return 0;
         }
         if (args.Contains("--use-default"))

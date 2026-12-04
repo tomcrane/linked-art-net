@@ -142,6 +142,25 @@ public class ExportProfilerTests
     }
 
     [Fact]
+    public void A_phrase_round_a_name_is_kept_as_a_role_and_the_name_within_is_read()
+    {
+        // a project's own reading of a field MARC cannot settle (653 as former owners): the owner, 2026-12-04
+        var owners = new FieldReading("653", "owner", "a", Around: ["The Estate of *", "Estate of *", "Collection of *", "* Estate", "* Collection"]);
+        ReadValue Read(string written) => Assert.Single(MarcKnowledge.Read(owners, MarcKnowledge.Subfields(written)));
+        static string Said(ReadValue v) => v.Text + " | " + string.Join(", ", v.Roles);
+        Assert.Equal("Jane Doe | estate of", Said(Read("$a Estate of Jane Doe.")));
+        Assert.Equal("Jane Doe | estate", Said(Read("$a Jane Doe Estate")));
+        Assert.Equal("John and Mary Roe | collection", Said(Read("$a John and Mary Roe collection")));
+        Assert.Equal("Jane Doe", Read("$a Jane Doe").Text);
+        Assert.Empty(Read("$a Jane Doe").Roles);
+        Assert.Equal("Estate of", Read("$a Estate of").Text);   // a phrase must leave a name
+        // and the manifest carries a project's readings there and back
+        var manifest = LinkedArtNet.Alignment.Reconciliation.ProjectManifest.FromJson((MarcKnowledge.Manifest() with { Readings = [owners] }).ToJson());
+        Assert.Equal(owners.Around, Assert.Single(manifest.Readings).Around);
+        Assert.Equal("653", manifest.Readings[0].From);
+    }
+
+    [Fact]
     public void Marc_fields_are_read_as_marc_means_them()
     {
         ReadValue One(string tag, string context, string written, string? indicators = null)

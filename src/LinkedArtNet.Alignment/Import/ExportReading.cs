@@ -16,8 +16,13 @@ namespace LinkedArtNet.Alignment.Import;
 /// <param name="Indicator1">MARC: the first indicators the reading holds for, as a string of them; null for any.</param>
 /// <param name="Indicator2">MARC: the second indicators the reading holds for; null for any.</param>
 /// <param name="Each">MARC: each occurrence of a subfield is a value of its own (the places of an imprint), not part of one name.</param>
+/// <param name="Around">
+/// Phrases this catalogue writes ROUND a name in the field, the name's place marked by a star ("Estate of *", "* Collection"): the
+/// name within is what is matched, and the phrase is kept as a role beside it, so that "Estate of Jane Doe" and "Jane Doe" are one
+/// name (the owner, 2026-12-04). A project's own knowledge of one of its fields: none of MARC's readings has any.
+/// </param>
 public sealed record FieldReading(string From, string Context, string? Subfields = null, string? PartSubfields = null, string? RoleSubfields = null,
-    string? IdentifierSubfields = null, string? Indicator1 = null, string? Indicator2 = null, bool Each = false)
+    string? IdentifierSubfields = null, string? Indicator1 = null, string? Indicator2 = null, bool Each = false, IReadOnlyList<string>? Around = null)
 {
     public bool Holds(string? indicators) => indicators is not { Length: >= 2 } i || ((Indicator1 is null || Indicator1.Contains(i[0])) && (Indicator2 is null || Indicator2.Contains(i[1])));
 }
@@ -182,12 +187,33 @@ public static class MarcKnowledge
         // trial, 2026-12-03: six of the fifteen names decided against the record's identifier were these, "Handel ... $t Messiah")
         if (reading.Subfields is not null && !reading.Subfields.Contains('t') && subfields.Any(s => s.Code == 't')) identifiers = [];
         var names = subfields.Where(s => reading.Subfields is null || reading.Subfields.Contains(s.Code)).ToList();
-        if (reading.Each) return [.. names.Select(s => Tidy(s.Text)).Where(t => t.Length > 0).Select(t => new ReadValue(t, roles, identifiers))];
+        ReadValue Value(string text) => Within(text, reading.Around) is (var inner, { } phrase) ? new ReadValue(inner, [.. roles, phrase], identifiers) : new ReadValue(text, roles, identifiers);
+        if (reading.Each) return [.. names.Select(s => Tidy(s.Text)).Where(t => t.Length > 0).Select(Value)];
         var name = Tidy(string.Join(' ', names.Select(s => s.Text)));
         if (name.Length == 0) return [];
+        if (reading.Around is not null && reading.PartSubfields is null) return [Value(name)];
         if (reading.PartSubfields is not null)
             foreach (var part in subfields.Where(s => reading.PartSubfields.Contains(s.Code)).Select(s => Tidy(s.Text)).Where(t => t.Length > 0)) name += "--" + part;
         return [new ReadValue(name, roles, identifiers)];
+    }
+
+    /// <summary>
+    /// The name within a phrase a catalogue writes round it, and the phrase as a role ("Estate of *" on "Estate of Jane Doe": "Jane
+    /// Doe", "estate of"); the value itself and no role when none of the phrases fits. The first phrase that fits is taken, case
+    /// ignored; a phrase must leave a name.
+    /// </summary>
+    public static (string Name, string? Phrase) Within(string value, IReadOnlyList<string>? around)
+    {
+        foreach (var phrase in around ?? [])
+        {
+            var star = phrase.IndexOf('*');
+            if (star < 0) continue;
+            var (before, after) = (phrase[..star], phrase[(star + 1)..]);
+            if (value.Length <= before.Length + after.Length || !value.StartsWith(before, StringComparison.OrdinalIgnoreCase) || !value.EndsWith(after, StringComparison.OrdinalIgnoreCase)) continue;
+            var inner = Tidy(value[before.Length..(value.Length - after.Length)]);
+            if (inner.Length > 0) return (inner, string.Join(' ', (before + " " + after).ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries)));
+        }
+        return (value, null);
     }
 
     private static readonly string[] KeepsItsStop = ["Inc.", "Ltd.", "Co.", "Corp.", "Jr.", "Sr.", "Bros.", "etc.", "S.A.", "N.V.", "B.V.", "Dept.", "St.", "Mfg.", "Assn.", "Assoc.", "ca.", "fl.", "b.", "d.", "cent."];

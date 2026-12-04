@@ -52,6 +52,11 @@ identifiers.
   would be read. Fields MARC cannot settle (uncontrolled subject words, local fields, other scripts) are listed
   for a person, and fields deliberately not read are listed with the reason. For any other export it only lists
   the fields that look as if they name something, with why. Terminal; a report file, nothing is gathered yet.
+- `PART` A project says what one of its own fields means, on top of the format's rules: for instance that an
+  uncontrolled index field holds former owners in this catalogue, and that "Estate of ..." or "... Collection"
+  round a name is a role to keep while the name within is matched. Given as a small rules file when the project
+  is built. Terminal. `GAP` No workbench page for it; a couple written as one value ("Alexandra and Sidney
+  Sheldon") stays one entity, to be modelled as a group and its members at the output.
 - `PART` An AI model reads the description of an export and says which fields to gather and how each is
   written (what divides a list, what divides a subject from its subdivisions, where a role is given, other
   habits), which fields only look like names, which sort the records into kinds a project may leave out, and
@@ -94,8 +99,8 @@ identifiers.
   about a piece of text then applies to all its records at once.
 - `BUILT` Lists and compound subject headings are split into their parts.
 - `PART` Identifiers already in the records are gathered with the name they belong to. Built for an archive's
-  authority file where cataloguers wrote VIAF or ULAN numbers into a text field. `GAP` Identifiers in MARC records
-  (subfields `$0` and `$1`), which need the MARC knowledge of step 1.
+  authority file where cataloguers wrote VIAF or ULAN numbers into a text field, and for MARC records (subfields
+  `$0` and `$1`).
 - `PART` A newer export can be collected over an older one (new text added, vanished text marked). Tried only with
   the same export twice.
 

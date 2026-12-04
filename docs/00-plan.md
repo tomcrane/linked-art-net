@@ -3679,6 +3679,38 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- TWO RULES ON HIS WORD, THE AUCTION SET BUILT AGAIN; THE ESTATE-DATE IDEA COUNTED AND NOT WORTH BUILDING,
+  2026-12-04. THE OWNER: "yes to all three questions" (families never on a surname heading; "Mrs." always
+  queued; count the estate idea).
+  BUILT (59b66d3; a test; alignment 250, workbench 5 of 5 first run):
+  (1) in the scoring: a subject-headings record of a Group whose label ends " family" is ruled out ("a heading
+  for a surname and its spellings, not one family") in every context whose own vocabulary is not the subject
+  headings. COUNTED FIRST across the projects: pmc-families has 142 strings on such a heading in keywords
+  (which stand: Home is lcsh) and 4 in archive.family (exact-single 2, vote 1, exact-name 1), which a new
+  reconcile would no longer put there: the same fault, and his rule covers it (not re-decided now: the
+  reference build is left as it is); met-pubs-ids 3, all subjects.
+  (2) `NotHerHusband`, after the evaluation, beside `NoPersonForABodyAsync`: a string with "Mrs" accepted onto
+  person records, or matched to a person entity of the project not confirmed, none of which says "Mrs", is
+  queued with the row marked. (The straight match to the sources was already queued by the honorific rule; the
+  Rockefeller case came through the project's own entity of his name.)
+  met-auction BUILT AGAIN (two minutes): accepted 297 (330), queued 428 (422), minted 1,573 (1,544). OWNERS:
+  minted 1,537, queued 401, on a record or entity 125 (exact-name 60, exact-single 36, vote 29); of the 144
+  families 135 minted, 7 queued, 2 on the project's own entity of the name; of the 51 strings with "Mrs" 45
+  minted, 6 queued; NONE of either on an authority record.
+  THE ESTATE DATE, COUNTED (queued owners whose record gives the estate role, with a candidate from LoC or
+  ULAN: 63; the sale year from the record; a death within six years before the sale "fits"): fits exactly one
+  candidate: 2 ("Lauren Bacall", 2014, on "Bacall, Lauren, 1924-2014"; "Sylvia McLaughlin", 2016, on
+  "McLaughlin, Sylvia, 1916-2016"); every candidate conflicts: 2; NOTHING TO GO ON: 59, because the records
+  are undated or open ("Connery, Sean"; "Short, Bobby"; "Pearson, Billy, 1920-"): the sales are of 2014 to
+  2023 and the name files have not caught up with the deaths. NOT WORTH A RULE ON THIS EVIDENCE. What might
+  change that, NOT counted: the death dates Wikidata gives for a LoC record it links (there is an Align
+  command that dates LoC records through Wikidata; whether its dates are on these candidates I did not look).
+  THE MET SETS ARE THROUGH TO DECIDED STRINGS BY RULES ALONE (step 3's main part): publications 423 queued of
+  12,388, auction 428 of 2,411 (401 of them owners no record can settle without a person).
+  LEFT OF STEP 3: (d) a NON-MARC export by the same route (the helper's answer into readings a person
+  confirms: one general reader); the baseline's misses (the LoC label fault: "Schimmel"; exact names minted);
+  "Jade (rock)"; the publications' 49-minute reconcile unexplained. THEN STEP 4.
+
 - THE AUCTION SET BUILT AND READ: THE FIRST MEASURE, 2026-12-04 (`met-auction`, a trial project of mine,
   removable; MARC's rules and its one reading of its own; no families, no desk). 16:05 to 16:07: TWO MINUTES
   (the reconcile 1m48 for 2,411 strings: so the publications' 49 minutes is its 5,922 compound subjects or its

@@ -3709,9 +3709,14 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
     (f) "Hauser, Walter" and "Holmes, Mary Tavener": FOUND, exact, and RULED OUT BY A DATE THE RECORD DOES NOT
         HAVE: "born 1961, too late for the record this string is in, of 1932" on LoC's UNDATED "Hauser,
         Walter"; "born 1985 ... of 1999" on the undated "Holmes, Mary Tavener". The birth year came from
-        somewhere else (the dating of LoC records through Wikidata, I think: NOT VERIFIED), and it is wrong
-        for these two, whose own cataloguers named exactly these records. HIS TO SAY: should a date an undated
-        heading BORROWED through a link be able to rule the heading out, or only to support it? Not changed.
+        somewhere else: VERIFIED after: both records carry "datesFrom" a Wikidata entity (the Align command
+        that dates LoC records through Wikidata). AND THEY GO ONE EACH WAY: Hauser's heading n97052613 was made
+        from "Die Wurzeln der Wahrscheinlichkeitsrechnung, 1997": a mathematician born 1961: the CATALOGUER'S
+        identifier is the wrong man's for a publication of 1932, and the borrowed date was RIGHT to rule him
+        out. Holmes's heading was made from a work of 1986 ("A magic mirror"): she cannot have been born in
+        1985: the BORROWED DATE IS WRONG (Wikidata's, or the link to it). So a borrowed date is evidence, good
+        and bad. HIS TO SAY: should a date an undated heading borrowed through a link RULE OUT (as now), or
+        send to a person with the reason? I would queue, not mint: the record was found and is exact.
   A test of (a) to (d) on the names they were found on (alignment 252; the parser's own 101; workbench 5 of 5).
   NOT RUN ON DATA: a blind build again would show them (49 minutes): to go with the next run.
   The 3 meetings and the body ("Guo li gu gong bo wu yuan", whose record's label is "China (Republic :

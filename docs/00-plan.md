@@ -3679,6 +3679,37 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- WHERE THE SESSION STOPPED, 2026-12-04 EVENING (the owner shutting down; nothing running; the workbench
+  stopped; he pushes; the day-end loop over tests/* run: its result is in the commit message of this entry).
+  HIS LAST WORD: "borrowed dates: yes": a date an undated Library of Congress heading BORROWED through Wikidata
+  ("datesFrom" in the record's data: 354,980 name records), when it conflicts, sends the string to a PERSON
+  with the reason shown: it does not rule the record out and mint. DECIDED, NOT BUILT (ten minutes were left).
+  TO BUILD FIRST NEXT TIME: the candidate must carry that its dates are borrowed (the store's record has
+  "datesFrom"; `Candidate` does not show it yet); in the scoring, "born N, too late for the record ..." and
+  "dates conflict" on such a candidate become a reason and a queue, not a veto; a test on "Holmes, Mary
+  Tavener" (borrowed 1985, her heading made from a book of 1986) and "Hauser, Walter" (borrowed 1961, right:
+  must still NOT be accepted for a record of 1932: queued); COUNT FIRST on pmc-families how many minted or
+  vetoed strings it would move.
+  THE DAY: the genre/form terms loaded (2,681) and FAST again; the Met publications closed by rules (1 string
+  waits on an identifier, 25 before); the owners field of the auction set (a project's own readings, a phrase
+  round a name kept as a role; families never on a surname heading; "Mrs." queued; the estate date counted
+  and left); the NON-MARC ROUTE (the helper's answer into rules, one general reader, measured on PMC's own
+  export); supplied values in square brackets; four name faults of the blind baseline mended.
+  NEXT, IN ORDER: (1) the borrowed-dates rule; (2) both Met sets built again, alone (publications 50 minutes,
+  auction 2), to SEE on data: supplied values, the four name faults (a blind build `met-pubs` for those), the
+  borrowed dates; (3) the owner may turn to STEP 4, THE LINKED ART OUTPUT ("I may want to come back to the
+  linked art output tomorrow"): then the small pieces wait: leave-out by kind and "a role of X sends the name
+  to field Y" for the non-MARC route; "Jade (rock)"; the publications' 49-minute reconcile; the name file's
+  loader (the label where a record has several authoritative ones: "Schimmel"; "Green, Lara 1991-") with the
+  next load of the names; `build-project --export` never run end to end; a stale comment on
+  `AuthorityUris.Loc` ("everything else is a name": genre/form terms are not).
+  FOR STEP 4, ALREADY NOTED: the couple and its members; "Estate of X" has no pattern I know in linked.art
+  (to check its pages and issues); ownership as a Provenance activity; the roles kept beside names (estate
+  of, collection, supplied by the cataloguer) are there to be modelled; Yale's crosswalk and the Leeds
+  repositories read by agents and NOT YET CHECKED BY ME.
+  TRIAL PROJECTS IN THE STORE, MINE, REMOVABLE: met-pubs (the blind baseline), met-pubs-ids, met-auction.
+  pmc-families is the REFERENCE: not to be touched.
+
 - SUPPLIED VALUES, AND THE BLIND BASELINE'S THIRTEEN MISSES TRACED TO SIX SMALL FAULTS, 2026-12-04. THE OWNER:
   "go ahead with that order" (the square brackets, then the baseline's misses).
   (1) SUPPLIED VALUES (144bb5d): a value WHOLLY in square brackets is the cataloguer's ("[London]", "[New

@@ -2139,6 +2139,32 @@ public class ReconcilerStoreTests(PostgresFixture pg)
     }
 
     [PostgresFact]
+    public async Task Names_a_blind_run_missed_beside_their_own_headings_are_found()
+    {
+        // a library's publications built without sight of its identifiers (2026-12-03): 13 names minted beside the Library of
+        // Congress heading their records named; four causes mended here, each with the name it was found on
+        var ds = Dataset();
+        var scheme = new IdentifierScheme("https://data.example.org/" + ds);
+        var now = DateTimeOffset.UtcNow;
+        AuthorityRecord Loc(string id, params string[] labels) => new("http://id.loc.gov/authorities/names/" + id, "loc", labels[0], labels, "Person", null, [], null, now, "test");
+        await pg.Store.PutAuthorityAsync(Loc("nr2001032762", "Aanavi, Don"));
+        await pg.Store.PutAuthorityAsync(Loc("nr97001144", "Avissar, M.", "Avissar, Miriam"));
+        await pg.Store.PutAuthorityAsync(Loc("n90607707", "Barrington, Russell, Mrs., 1841-1933", "Barrington, Russell, Mrs", "Barrington, Emilie Isabel Wilson, 1841-1933")); // the second form is the undated one the name file's loader indexes
+        await pg.Store.PutAuthorityAsync(Loc("n82056480", "Takeuchi, Jun'ichi, 1941-", "Takeuchi, Jun'ichi"));
+        var reconciler = new Reconciler(pg.Store, scheme, [new LocalIndexSource(pg.Store, "loc")], LinkedArtNet.Alignment.Import.MarcKnowledge.Manifest().ToOptions());
+        async Task<Evaluation> Of(string name) => await reconciler.EvaluateAsync(ds, await pg.Store.CollectAsync(ds, "person", name));
+        bool Offers(Evaluation e, string id) => e.Groups.SelectMany(g => g.Members).Any(m => m.Candidate.Uri.EndsWith("/" + id) && !m.Veto);
+
+        var don = await Of("Aanavi, Don");                               // "Don" a forename, not the Spanish title
+        Assert.Equal("Aanavi, Don", don.Reading.Text); Assert.True(Offers(don, "nr2001032762"));
+        var initial = await Of("Avissar, M.");                           // one letter an initial, not "Monsieur"
+        Assert.StartsWith("Avissar, M", initial.Reading.Text); Assert.True(Offers(initial, "nr97001144"));
+        var wife = await Of("Barrington, Russell, Mrs., 1841-1933");                           // "Mrs." after the name, as the heading has it
+        Assert.True(Offers(wife, "n90607707"), $"read as \"{wife.Reading.Text}\", keys {string.Join(" | ", wife.Reading.Keys)}; {string.Join(" || ", wife.Groups.SelectMany(g => g.Members).Select(m => m.Candidate.Label + ": " + m.Reason))}");
+        Assert.True(Offers(await Of("Takeuchi, Jun\u02BCichi, 1941-"), "n82056480"));          // the apostrophe as a letter
+    }
+
+    [PostgresFact]
     public async Task A_family_named_as_an_owner_is_not_the_surname_heading_and_a_wife_is_not_put_on_her_husbands_record()
     {
         // the owner, 2026-12-04, at an auction library's owners: "Lea Family" on LCSH's "Lee family"; "Mrs. Nelson A. Rockefeller" on him

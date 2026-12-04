@@ -3679,6 +3679,44 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- SUPPLIED VALUES, AND THE BLIND BASELINE'S THIRTEEN MISSES TRACED TO SIX SMALL FAULTS, 2026-12-04. THE OWNER:
+  "go ahead with that order" (the square brackets, then the baseline's misses).
+  (1) SUPPLIED VALUES (144bb5d): a value WHOLLY in square brackets is the cataloguer's ("[London]", "[New
+  York?]", "[The Gilliss Press]"): `MarcKnowledge.Supplied`: the name within is read, "supplied by the
+  cataloguer" (", in doubt" for a "?") said beside it as a role; in BOTH readers. COUNTED FIRST: met-pubs-ids
+  has 61 such strings (44 publishers of 294, 17 places of 93), 18 beside the same name unbracketed, 23 minted
+  or queued; PMC's export 978 publishers. NOT RUN ON DATA YET (the next build of either Met set shows it).
+  (2) THE MISSES. `met-pubs` (built blind, 2026-12-03) minted 13 names whose records named a Library of
+  Congress heading: 9 persons, 3 meetings, 1 body. Yesterday I GUESSED "a label fault and a date veto"; READ
+  TODAY in each decision's evidence, the persons are SIX different faults:
+    (a) "Aanavi, Don" read as "Aanavi": "Don" taken for the Spanish title. MENDED: "Don" among the titles the
+        data uses as forenames, and such a word straight after the surname of an inverted heading is the
+        forename (the parser's trailing-segments step took it before the rule that knew better).
+    (b) "Avissar, M." read as "Avissar": "M." taken for "Monsieur". MENDED: one letter is an initial.
+    (c) "Barrington, Russell, Mrs., 1841-1933" and "Van Rensselaer, Schuyler, Mrs., 1851-1934": the heading
+        writes "Mrs." AFTER the name and is indexed "barrington, russell, mrs"; the string was looked for as
+        "barrington, russell". MENDED: "mrs" among the titles a heading writes after a name (sir, dame, lady,
+        lord). (`NotHerHusband` lets it through: the record itself says "Mrs".)
+    (d) "Takeuchi, Junʼichi, 1941-": the apostrophe as the letter U+02BC, the name file's as the typewriter's.
+        MENDED: such a name is looked for under the plain apostrophe too (U+02BC and U+2019).
+    (e) "Schimmel, Annemarie, 1922-2003": THE NAME FILE'S LOADER'S FAULT, NOT MENDED (needs a load of the names,
+        hours): the record n50004732 has an Arabic-script label and NO form "Schimmel, Annemarie" among its
+        twelve: the loader takes `min()` of a record's authoritative labels, and where the file gives several
+        (other scripts) the Latin heading is lost. TO COUNT before the next load: how many name records have
+        more than one authoritative label; the loader to prefer the Latin-script one and keep the rest as forms.
+        "Green, Lara" likewise the loader's: LoC writes "Green, Lara 1991-" with no comma before the date, and
+        the loader's undated form is not made. Both go with the next load of the names.
+    (f) "Hauser, Walter" and "Holmes, Mary Tavener": FOUND, exact, and RULED OUT BY A DATE THE RECORD DOES NOT
+        HAVE: "born 1961, too late for the record this string is in, of 1932" on LoC's UNDATED "Hauser,
+        Walter"; "born 1985 ... of 1999" on the undated "Holmes, Mary Tavener". The birth year came from
+        somewhere else (the dating of LoC records through Wikidata, I think: NOT VERIFIED), and it is wrong
+        for these two, whose own cataloguers named exactly these records. HIS TO SAY: should a date an undated
+        heading BORROWED through a link be able to rule the heading out, or only to support it? Not changed.
+  A test of (a) to (d) on the names they were found on (alignment 252; the parser's own 101; workbench 5 of 5).
+  NOT RUN ON DATA: a blind build again would show them (49 minutes): to go with the next run.
+  The 3 meetings and the body ("Guo li gu gong bo wu yuan", whose record's label is "China (Republic :
+  1949- ). 國立故宮博物院": the loader's label fault again): not read further.
+
 - THE NON-MARC ROUTE BUILT AND MEASURED ON PMC'S OWN EXPORT, 2026-12-04. THE OWNER: "Lets do the non-marc route,
   I may want to come back to the linked art output tomorrow so we can clear out any other small pieces before
   then." NO PAID CALL: the helper's agreed answer for PMC's library (reports/profiles/advice-2024-03-11_library.json,

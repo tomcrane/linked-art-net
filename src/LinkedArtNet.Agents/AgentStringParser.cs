@@ -125,6 +125,9 @@ public sealed partial class AgentStringParser
                     break;
                 }
                 if (segment.Kind == SegmentKind.Unknown) break;
+                // the part straight after the surname of an inverted heading is the forenames when it is a title the data uses as a
+                // forename: "Aanavi, Don" is Don Aanavi, not a Spanish gentleman with no forename (a library's publications, 2026-12-04)
+                if (segment.Kind == SegmentKind.Honorific && i == 1 && _profile.InvertedNames && _tables.IsForenameToo(segments[i].Trim())) break;
                 Take(segment, fromGroup: false);
                 keep = i;
             }
@@ -226,7 +229,9 @@ public sealed partial class AgentStringParser
 
         if (allowed.Contains(GroupMeaning.Qualifier) && _tables.TryQualifier(text, out var qualifier))
             return new Segment(SegmentKind.Qualifier, text, new[] { qualifier });
-        if (allowed.Contains(GroupMeaning.Honorific) && _tables.IsHonorific(text))
+        // one letter is an initial, not a title: "Avissar, M." is M. Avissar's heading, not "Monsieur" (a library's publications,
+        // 2026-12-04: the name was read as "Avissar" alone and its Library of Congress heading never met)
+        if (allowed.Contains(GroupMeaning.Honorific) && text.TrimEnd('.').Length > 1 && _tables.IsHonorific(text))
             return new Segment(SegmentKind.Honorific, text);
         if (allowed.Contains(GroupMeaning.Role) && _tables.TryRole(text, out var role))
             return new Segment(SegmentKind.Role, text, new AgentRole(text, role.Label, role.AatUri, role.IsOccupation));

@@ -17,6 +17,10 @@ public static class NameMatcher
         if (key.Length == 0) return [];
         var keys = new List<string>(StringKey.Variants(name));
         void Add(string k) { if (k.Length > 0 && !keys.Contains(k, StringComparer.Ordinal)) keys.Add(k); }
+        // a romanised name's apostrophe is written three ways (the letter U+02BC that cataloguing rules ask for, the typographic
+        // U+2019, the typewriter's): the name is looked for under the plain one too ("Takeuchi, Junʼichi" never met the Library of
+        // Congress's "Takeuchi, Jun'ichi": a library's publications, 2026-12-04)
+        if (name.IndexOfAny(['\u02BC', '\u2019']) >= 0) foreach (var k in Keys(name.Replace('\u02BC', '\'').Replace('\u2019', '\''))) Add(k);
         var comma = key.IndexOf(',');
         if (comma > 0 && comma < key.Length - 1)
         {
@@ -38,7 +42,7 @@ public static class NameMatcher
     }
 
     /// <summary>The titles of honour a heading writes after a person's name ("Davy, Humphry, Sir"), lower case: the assistant's list of the common British ones, from LoC's headings.</summary>
-    public static readonly string[] TitlesAfterAName = ["sir", "dame", "lady", "lord"];
+    public static readonly string[] TitlesAfterAName = ["sir", "dame", "lady", "lord", "mrs"];
 
     /// <summary>A normalised label without a title of honour after the name ("davy, humphry, sir, 1778-1829" to "davy, humphry, 1778-1829"); null when it has none.</summary>
     public static string? WithoutTitle(string normalised)

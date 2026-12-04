@@ -279,6 +279,21 @@ public static class ExportProfiler
             if (r is not null) yield return [.. r.Fields.Select(v => new MarcDataField(v.Path, v.Indicators, v.Text, v.Subs ?? []))];
     }
 
+    /// <summary>
+    /// The records of an XML export that is not MARC, each as its fields in the order written and by the names the profile gives
+    /// them ("@ID" an attribute of the record, "keywords" an element below it, "a/b" one below that): for a reader of the export
+    /// that needs what the profile learned of its make (which element is a record; the characters XML does not know).
+    /// </summary>
+    public static IEnumerable<IReadOnlyList<(string Path, string Text)>> XmlRecordFields(string path)
+    {
+        var head = new byte[4096];
+        int read;
+        using (var f = File.OpenRead(path)) read = f.Read(head, 0, head.Length);
+        var text = Encoding.UTF8.GetString(head, 0, read);
+        var (depth, name, _) = RecordElementOf(new XmlSource(path, text));
+        foreach (var record in XmlRecords(new XmlSource(path, text), depth, name)) yield return [.. Leaves(record).Select(v => (v.Path, v.Text))];
+    }
+
     // ---- binary MARC ----
 
     private sealed record MarcRecord(bool Unicode, List<Value> Fields);

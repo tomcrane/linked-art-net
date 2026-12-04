@@ -19,6 +19,9 @@ public sealed record ProjectManifest
     /// of <see cref="Contexts"/>.
     /// </summary>
     public List<LinkedArtNet.Alignment.Import.FieldReading> Readings { get; init; } = [];
+
+    /// <summary>For an export that is not MARC: the fields that name a record and give its title and year. Null for MARC, whose own fields these are.</summary>
+    public LinkedArtNet.Alignment.Import.RecordReading? Record { get; init; }
     public double AcceptScore { get; init; } = 0.9;
     public double ReviewScore { get; init; } = 0.6;
     public int MinIndependentSources { get; init; } = 2;

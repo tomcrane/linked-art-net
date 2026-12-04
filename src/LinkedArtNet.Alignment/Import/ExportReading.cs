@@ -16,13 +16,14 @@ namespace LinkedArtNet.Alignment.Import;
 /// <param name="Indicator1">MARC: the first indicators the reading holds for, as a string of them; null for any.</param>
 /// <param name="Indicator2">MARC: the second indicators the reading holds for; null for any.</param>
 /// <param name="Each">MARC: each occurrence of a subfield is a value of its own (the places of an imprint), not part of one name.</param>
+/// <param name="RoleAtEnd">Not MARC: a value may end with what the named one did, in round brackets ("Smith, John (editor)"): kept beside the name, not in it.</param>
 /// <param name="Around">
 /// Phrases this catalogue writes ROUND a name in the field, the name's place marked by a star ("Estate of *", "* Collection"): the
 /// name within is what is matched, and the phrase is kept as a role beside it, so that "Estate of Jane Doe" and "Jane Doe" are one
 /// name (the owner, 2026-12-04). A project's own knowledge of one of its fields: none of MARC's readings has any.
 /// </param>
 public sealed record FieldReading(string From, string Context, string? Subfields = null, string? PartSubfields = null, string? RoleSubfields = null,
-    string? IdentifierSubfields = null, string? Indicator1 = null, string? Indicator2 = null, bool Each = false, IReadOnlyList<string>? Around = null)
+    string? IdentifierSubfields = null, string? Indicator1 = null, string? Indicator2 = null, bool Each = false, IReadOnlyList<string>? Around = null, bool RoleAtEnd = false)
 {
     public bool Holds(string? indicators) => indicators is not { Length: >= 2 } i || ((Indicator1 is null || Indicator1.Contains(i[0])) && (Indicator2 is null || Indicator2.Contains(i[1])));
 }

@@ -116,6 +116,22 @@ if (args.Length > 0 && args[0] == "advise-export")
     return agreed ? 0 : 4;
 }
 
+if (args.Length > 0 && args[0] == "rules-from-advice")
+{
+    // the helper's answer for an export (advise-export's .json) made into the rules a project of it would be built by, for a person
+    // to read, mend and confirm: nothing is asked of anyone and nothing is built; needs no store
+    var file = Option("--file") ?? throw new ArgumentException("--file <export> is required");
+    var advicePath = Option("--advice") ?? throw new ArgumentException("--advice <the answer's .json> is required");
+    var outPath = Option("--out") ?? Path.Combine(Path.GetDirectoryName(Path.GetFullPath(advicePath))!, "rules-" + Path.GetFileNameWithoutExtension(file).Replace(' ', '-') + ".json");
+    var profile = LinkedArtNet.Alignment.Import.ExportProfiler.Profile(file, new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
+    var (rules, notes) = LinkedArtNet.Alignment.Import.ExportAdvice.Parse(File.ReadAllText(advicePath), "saved").ToRules(profile);
+    File.WriteAllText(outPath, rules.ToJson());
+    Console.WriteLine($"rules for {Path.GetFileName(file)}: a record is named by {rules.Record!.Id}; {rules.Readings.Count} fields gathered into {rules.Contexts.Count} contexts: {string.Join(", ", rules.Readings.Select(r => r.From))}");
+    foreach (var n in notes) Console.WriteLine($"  TO READ: {n}");
+    Console.WriteLine($"written: {outPath}   (a person reads and mends it; then: build-project --export <file> --rules <this file>)");
+    return 0;
+}
+
 var connection = Environment.GetEnvironmentVariable("LINKEDART_PG");
 if (string.IsNullOrWhiteSpace(connection)) { Console.Error.WriteLine("Set LINKEDART_PG to the store's connection string."); return 2; }
 await using var store = new PostgresAlignmentStore(connection);
@@ -497,6 +513,22 @@ switch (args[0])
         return 0;
     }
 
+    case "collect-export":
+    {
+        // one collect of an export that is not MARC (XML of any make) by the project's OWN rules: which field names a record and
+        // which fields are gathered into which contexts are in its manifest (manifest --use-rules); --create makes the strings
+        var file = Option("--file") ?? throw new ArgumentException("--file <export .xml> is required");
+        var system = Option("--system") ?? "library";
+        var collect = Option("--collect") ?? Path.GetFileNameWithoutExtension(file);
+        await store.InitialiseAsync();
+        var cleared = await store.ClearExamplesAsync(dataset, system);
+        var manifest = await ManifestAsync(store, dataset);
+        var report = await LinkedArtNet.Alignment.Import.ExportCollector.CollectAsync(new LinkedArtNet.Alignment.Import.MarcCollector(store), dataset, file, system, collect, manifest, args.Contains("--create"), new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
+        foreach (var (context, n) in report.ByContext.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {context,-16} {n,7:N0} strings made");
+        Console.WriteLine($"system {system}, collect {collect}: {report.Records:N0} records read{(report.Repeated > 0 ? $" ({report.Repeated:N0} more repeat an identifier already read and are passed over)" : "")}, {report.Created:N0} strings made, {report.Occurrences:N0} occurrences written for {report.StringsCovered:N0} strings ({cleared:N0} earlier ones of this system replaced)");
+        return 0;
+    }
+
     case "collect-archive":
     {
         // the collect of a DScribe archive: its authority file (which makes the strings) and its descriptions (their records)
@@ -609,7 +641,10 @@ switch (args[0])
         var archiveAuthorities = Option("--archive-authorities"); var archiveDescriptions = Option("--archive-descriptions");
         var collect = Option("--collect") ?? DateTime.Now.ToString("yyyy-MM-dd");
         var marc = Option("--marc");
-        if (library is null && archiveAuthorities is null && marc is null) { Console.Error.WriteLine("Give --library <export.xml>, --archive-authorities <authorities.xml> and/or --marc <export.mrc>."); return 2; }
+        var export = Option("--export");
+        if (export is not null && (marc is not null || library is not null || archiveAuthorities is not null || Option("--rules") is null))
+        { Console.Error.WriteLine("--export <file> builds a project by its OWN rules: give --rules <rules.json> (rules-from-advice writes its first form; a person confirms it), and not --marc, --library or --archive-authorities."); return 2; }
+        if (library is null && archiveAuthorities is null && marc is null && export is null) { Console.Error.WriteLine("Give --library <export.xml>, --archive-authorities <authorities.xml>, --marc <export.mrc> or --export <export.xml> --rules <rules.json>."); return 2; }
         if (marc is not null && (library is not null || archiveAuthorities is not null)) { Console.Error.WriteLine("--marc builds a project of MARC records by MARC's rules: not with --library or --archive-authorities, whose rules are another project's."); return 2; }
         if (await store.GetProjectAsync(dataset) is null && address is null) { Console.Error.WriteLine($"Project {dataset} is new: give --base <the address its entities are minted under>."); return 2; }
         if (dataset == "pmc" && !args.Contains("--yes")) { Console.Error.WriteLine("That is the working project. A build takes back nothing but adds strings and runs a reconcile: say --yes if it is meant."); return 2; }
@@ -618,10 +653,13 @@ switch (args[0])
         var self = Environment.GetCommandLineArgs()[0];
         var steps = new List<(string Name, string[] Args)>();
         var common = new[] { "--dataset", dataset }.Concat(address is null ? [] : new[] { "--base", address }).ToArray();
-        if (Option("--rules") is { } ownRules && (marc is null || !File.Exists(ownRules))) { Console.Error.WriteLine(marc is null ? "--rules goes with --marc." : $"No file {ownRules}."); return 2; }
-        steps.Add(("project", ["manifest", marc is null ? "--use-default" : "--use-marc", .. Option("--rules") is { } rf ? new[] { "--rules", rf } : [], .. common]));
+        if (Option("--rules") is { } ownRules && ((marc is null && export is null) || !File.Exists(ownRules))) { Console.Error.WriteLine(marc is null && export is null ? "--rules goes with --marc or --export." : $"No file {ownRules}."); return 2; }
+        string[] projectStep = export is not null ? ["manifest", "--use-rules", Option("--rules")!, .. common] : ["manifest", marc is null ? "--use-default" : "--use-marc", .. Option("--rules") is { } rf ? new[] { "--rules", rf } : [], .. common];
+        steps.Add(("project", projectStep));
         string[] Marc(bool create) => ["collect-marc", "--file", marc!, "--system", "library", "--collect", collect, .. create ? new[] { "--create" } : [], .. common];
+        string[] Export(bool create) => ["collect-export", "--file", export!, "--system", "library", "--collect", collect, .. create ? new[] { "--create" } : [], .. common];
         if (marc is not null) steps.Add(("collect-marc", Marc(create: true)));
+        if (export is not null) steps.Add(("collect-export", Export(create: true)));
         if (args.Contains("--import-legacy")) steps.Add(("import", ["import-legacy", .. common]));
         string[] Library(bool create) => ["collect-records", "--file", library!, "--system", "library", "--collect", collect, .. keywords is null ? [] : new[] { "--keywords", keywords }, .. create ? new[] { "--create" } : [], .. common];
         string[] Archive() => ["collect-archive", "--authorities", archiveAuthorities!, .. archiveDescriptions is null ? [] : new[] { "--descriptions", archiveDescriptions }, "--collect", collect, .. common];
@@ -646,9 +684,11 @@ switch (args[0])
             steps.Add(("families-check", ["families-check", .. common]));
         }
         if (marc is not null) steps.Add(("collect-marc-again", Marc(create: false)));
+        if (export is not null) steps.Add(("collect-export-again", Export(create: false)));
         if (library is not null) steps.Add(("collect-library-again", Library(create: false)));
         if (archiveAuthorities is not null) steps.Add(("collect-archive-again", Archive()));
-        steps.Add(("find-cited", ["find-cited", "--context", marc is null ? "persauthorfull" : "person", .. common]));
+        // (an export read by its own rules has no field known to name the makers: the step is passed over for it)
+        if (export is null) steps.Add(("find-cited", ["find-cited", "--context", marc is null ? "persauthorfull" : "person", .. common]));
         steps.Add(("stats", ["stats", .. common]));
         var n = 0;
         // --from <step>: the steps before it are passed over (a build that stopped for the families, or failed, taken up again)
@@ -1111,6 +1151,20 @@ switch (args[0])
             var mine = ProjectManifest.FromJson(project.ManifestJson);
             await store.UpsertProjectAsync(project with { ManifestJson = (mine with { Families = [.. theirs] }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow });
             Console.WriteLine($"project {dataset}: {theirs.Count} families brought from {source}{(mine.Families.Count > 0 ? $", in place of its own {mine.Families.Count}" : "")}.");
+            return 0;
+        }
+        if (Option("--use-rules") is { } useRules)
+        {
+            // the rules of a project whose export is not MARC: a file a person has read and confirmed (rules-from-advice writes its first form)
+            var project = await store.GetProjectAsync(dataset);
+            var now = DateTimeOffset.UtcNow;
+            var kept = project?.ManifestJson is null ? [] : ProjectManifest.FromJson(project.ManifestJson).Families;
+            var rules = ProjectManifest.FromJson(File.ReadAllText(useRules)) with { Families = kept };
+            if (rules.Record is null || rules.Readings.Count == 0) { Console.Error.WriteLine("--use-rules: the file must say which field names a record (\"record\") and have at least one reading."); return 2; }
+            if (rules.Readings.FirstOrDefault(r => !rules.Contexts.ContainsKey(r.Context)) is { } lost) { Console.Error.WriteLine($"--use-rules: the reading of {lost.From} names the context \"{lost.Context}\", which is not defined."); return 2; }
+            var json = rules.ToJson();
+            await store.UpsertProjectAsync(project is null ? new Project(dataset, dataset, null, scheme.Base, json, now, now) : project with { ManifestJson = json, UpdatedAt = now });
+            Console.WriteLine($"project {dataset}: the rules of {Path.GetFileName(useRules)} are now its saved manifest: {rules.Readings.Count} readings into {rules.Contexts.Count} contexts{(kept.Count > 0 ? $"; what was said of {kept.Count} families is kept" : "")}");
             return 0;
         }
         if (args.Contains("--use-marc"))

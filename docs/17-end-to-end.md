@@ -52,6 +52,17 @@ identifiers.
   would be read. Fields MARC cannot settle (uncontrolled subject words, local fields, other scripts) are listed
   for a person, and fields deliberately not read are listed with the reason. For any other export it only lists
   the fields that look as if they name something, with why. Terminal; a report file, nothing is gathered yet.
+- `PART` For an export that is not MARC, the AI helper's reading of the description (two models by turns until
+  they agree) is turned into a rules file: which field names a record, which fields are gathered and as what,
+  how a list or a heading's subdivisions are divided, where a role is written. Everything the helper said that
+  the rules do not carry (habits of punctuation, kinds of record to leave out, what was guessed) is listed for
+  the person who reads and mends the file. One general reader then gathers the export by that file and by no
+  code written for it. Tried on the first library's own export against the reader written for it by hand: the
+  same corporate authors (all 4,734), the same persons bar 3 in 100 once the role is set aside, the same places
+  bar 5 in 100 once brackets are; subject headings differ, because that library's were cleaned by hand before
+  they were ever gathered. Terminal. `GAP` No workbench page to confirm on; XML only (no CSV or JSON); the
+  reader does not send a name to another field by its role, leave records out by kind, or strip the brackets
+  of a supplied value: a project's rules cannot say those yet.
 - `PART` A project says what one of its own fields means, on top of the format's rules: for instance that an
   uncontrolled index field holds former owners in this catalogue, and that "Estate of ..." or "... Collection"
   round a name is a role to keep while the name within is matched. Given as a small rules file when the project

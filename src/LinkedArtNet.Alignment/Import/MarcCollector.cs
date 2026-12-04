@@ -50,37 +50,49 @@ public sealed class MarcCollector(IAlignmentStore store)
             foreach (var reading in readings)
             {
                 if (reading.From != f.Tag || !reading.Holds(f.Indicators)) continue;
-                foreach (var v in MarcKnowledge.Read(reading, f.Subfields))
-                {
-                    Field(reading.Context, v.Text);
-                    foreach (var role in v.Roles) Field("role", $"{v.Text} ({role})");
-                    foreach (var identifier in v.Identifiers) Field("identifiers", $"{reading.Context}: {v.Text} = {identifier}");
-                    names.Add(new(reading.Context, v.Text, reading.Context, null, v.Roles, v.Identifiers));
-                    if (!contexts.TryGetValue(reading.Context, out var rule) || rule.Parts is not { } parts) continue;
-                    var pieces = v.Text.Split(parts.Separator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-                    if (pieces.Length < 2) continue;
-                    for (var i = 0; i < pieces.Length; i++)
-                        names.Add(new(parts.Shape == PartsShape.Compound ? (i == 0 ? parts.HeadContext ?? reading.Context : parts.Context ?? reading.Context) : reading.Context,
-                            pieces[i], reading.Context, (reading.Context, v.Text), [], []));
-                }
+                foreach (var v in MarcKnowledge.Read(reading, f.Subfields)) Yield(reading.Context, v, contexts, names, Field);
             }
         return new(id, title, year, JsonSerializer.Serialize(fields), names);
     }
 
+    /// <summary>
+    /// One value of a context taken into a record's names and its fields for the desk: the whole value, its role and identifiers,
+    /// then the parts its context's rule divides it into. The same for a MARC field and for any other export's (<see cref="ExportCollector"/>).
+    /// </summary>
+    public static void Yield(string context, ReadValue v, IReadOnlyDictionary<string, ContextRuleJson> contexts, List<Yielded> names, Action<string, string> field)
+    {
+            field(context, v.Text);
+            foreach (var role in v.Roles) field("role", $"{v.Text} ({role})");
+            foreach (var identifier in v.Identifiers) field("identifiers", $"{context}: {v.Text} = {identifier}");
+            names.Add(new(context, v.Text, context, null, v.Roles, v.Identifiers));
+            if (!contexts.TryGetValue(context, out var rule) || rule.Parts is not { } parts) return;
+            var pieces = v.Text.Split(parts.Separator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (pieces.Length < 2) return;
+            for (var i = 0; i < pieces.Length; i++)
+                names.Add(new(parts.Shape == PartsShape.Compound ? (i == 0 ? parts.HeadContext ?? context : parts.Context ?? context) : context,
+                    pieces[i], context, (context, v.Text), [], []));
+    }
+
     /// <param name="create">Make the strings the export yields that the store lacks (the wholes only: the reconcile makes the parts as it decides a whole); without it only known strings gain their records, as when collecting again after a reconcile.</param>
-    public async Task<Report> CollectAsync(string dataset, string path, string system, string collect, IReadOnlyDictionary<string, ContextRuleJson> contexts, bool create,
+    public Task<Report> CollectAsync(string dataset, string path, string system, string collect, IReadOnlyDictionary<string, ContextRuleJson> contexts, bool create,
         IReadOnlyList<FieldReading>? readings = null, IProgress<string>? progress = null, CancellationToken ct = default)
     {
         readings ??= [.. MarcKnowledge.Readings.Select(r => r.Reading)];
+        return CollectReadsAsync(dataset, ExportProfiler.MarcRecords(path).Select(r => ReadRecord(r, readings, contexts)), system, collect, create, progress, ct);
+    }
+
+    /// <summary>The records of one collect, already read by whatever reads the export, written to the store: each record's row, the strings made when asked, and every occurrence.</summary>
+    public async Task<Report> CollectReadsAsync(string dataset, IEnumerable<Read?> reads, string system, string collect, bool create, IProgress<string>? progress = null, CancellationToken ct = default)
+    {
         var keys = new Dictionary<(string Context, string Normalised), long>(await store.StringKeysAsync(dataset, ct));
         var rows = new List<SourceRecord>(); var batch = new List<StringExample>();
         var covered = new HashSet<long>(); var byContext = new Dictionary<string, int>(StringComparer.Ordinal);
         int records = 0, created = 0, occurrences = 0, identified = 0, repeated = 0;
         var ids = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var record in ExportProfiler.MarcRecords(path))
+        foreach (var maybe in reads)
         {
             ct.ThrowIfCancellationRequested();
-            if (ReadRecord(record, readings, contexts) is not { } read) continue;
+            if (maybe is not { } read) continue;
             // an export may hold one control number twice (the first trial's did): the first record of a number stands, the rest are counted
             if (!ids.Add(read.Id)) { repeated++; continue; }
             records++;

@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using LinkedArtNet.Alignment.Reconciliation;
 
 namespace LinkedArtNet.Alignment.Import;
 
@@ -122,6 +123,64 @@ public sealed record ExportAdvice(string Summary, AdvisedNote RecordId, IReadOnl
             },
         };
         return JsonSerializer.SerializeToElement(schema).Deserialize<Dictionary<string, JsonElement>>()!;
+    }
+
+    /// <summary>
+    /// The answer as RULES a project could be built by, for a person to read, mend and confirm: a context for each field to
+    /// gather (named by the field), the reading of the field into it, which field names a record, and the values that are no
+    /// names. Nothing is acted on until the file made of this is given to a build. What the answer says in words only (a field's
+    /// habits, the questions for the cataloguers) is not in the rules and is said in the notes, so that nothing is taken for done.
+    /// The settings by kind are the ones tried on the first library (a person read by the "default" name reading; a subject as a
+    /// heading with the Library of Congress Subject Headings its own vocabulary, WHICH IS AN ASSUMPTION for any other export and
+    /// is said so). The title and year fields are GUESSED from the profile's field names and said so.
+    /// </summary>
+    public (ProjectManifest Rules, IReadOnlyList<string> Notes) ToRules(ExportProfile profile)
+    {
+        var contexts = new Dictionary<string, ContextRuleJson>(StringComparer.OrdinalIgnoreCase);
+        var readings = new List<FieldReading>();
+        var notes = new List<string>();
+        foreach (var g in Gather)
+        {
+            var key = g.Field.TrimStart('@').Replace('/', '.');
+            var (sub, list) = (g.SubdivisionSeparator.Trim(), g.ListSeparator.Trim());
+            if (sub.Length > 0 && list.Length > 0) notes.Add($"{g.Field}: both a list (\"{list}\") and subdivisions (\"{sub}\") are said: a context divides one way, so the subdivisions are taken and the list is NOT divided");
+            PartsRuleJson? parts = sub.Length > 0 ? new(PartsShape.Compound, sub, Context: key + ":sub", HeadContext: key + ":head") : list.Length > 0 ? new(PartsShape.List, list) : null;
+            string? label = g.Label.Length > 0 ? g.Label : null, about = g.About.Length > 0 ? g.About : null;
+            ContextRuleJson? rule = g.Holds switch
+            {
+                "person" => new([EntityClass.Person], "default", Parts: parts, Label: label, About: about),
+                "body" => new([EntityClass.Group], "default", Parts: parts, Label: label, About: about),
+                "person_or_body" => new([EntityClass.Group, EntityClass.Person], "default", Parts: parts, Label: label, About: about),
+                "place" => new([EntityClass.Place], Qualified: true, Parts: parts, Label: label, About: about),
+                "subject" => new([EntityClass.Type, EntityClass.Person, EntityClass.Group, EntityClass.Place, EntityClass.Event], "marc", Home: "lcsh", ParseDatedOnly: true, Parts: parts, Label: label, About: about),
+                "genre_or_form" => new([EntityClass.Type], Parts: parts, Label: label, About: about),
+                _ => null,
+            };
+            if (rule is null) { notes.Add($"{g.Field}: said to hold \"{g.Holds}\", which no kind of context reads: NOT in the rules; a person says what it is"); continue; }
+            contexts[key] = rule;
+            if (sub.Length > 0)
+            {
+                contexts[key + ":head"] = rule with { Parts = null, Label = (label ?? key) + ", main heading", About = null };
+                contexts[key + ":sub"] = new([EntityClass.Type, EntityClass.Place, EntityClass.Period], Home: rule.Home, Label: (label ?? key) + ", subdivision");
+            }
+            if (g.Holds == "subject") notes.Add($"{g.Field}: read as subject headings with the Library of Congress Subject Headings as their own vocabulary: an assumption, to be changed if the catalogue uses another");
+            if (sub == "-") notes.Add($"{g.Field}: the subdivisions are said to be divided by ONE hyphen: every hyphen divides, also the one inside a name (\"Burne-Jones\"): read the habits the answer gives before keeping this");
+            readings.Add(new FieldReading(g.Field, key, RoleAtEnd: g.Role == "brackets_at_end"));
+            if (g.Role is not ("none" or "brackets_at_end" or "")) notes.Add($"{g.Field}: its role is said to be written \"{g.Role}\", which the reader does not take out: it stays in the name");
+            if (g.Habits.Length > 0) notes.Add($"{g.Field}: habits the rules do not carry: {g.Habits}");
+        }
+        string? Named(params string[] names) => names.Select(n => profile.Fields.FirstOrDefault(f => string.Equals(f.Path, n, StringComparison.OrdinalIgnoreCase))?.Path).FirstOrDefault(p => p is not null);
+        var title = Named("title", "maintitle", "titlemain", "name");
+        var year = Named("year", "date", "pubdate", "datepub", "publicationdate", "pubyear", "dateofpublication");
+        notes.Add(title is null ? "no field named like a title was found: the desk will show none until a person names one" : $"the title is GUESSED to be the field \"{title}\" by its name");
+        notes.Add(year is null ? "no field named like a date was found: records are undated until a person names one" : $"the year is GUESSED to be read from the field \"{year}\" by its name");
+        foreach (var k in RecordKinds) notes.Add($"{k.Field} sorts the records into kinds a project might leave out: NOT in the rules ({k.Reason})");
+        var rules = new ProjectManifest
+        {
+            Contexts = contexts, Readings = readings, Record = new(RecordId.Field, title, year), NotNames = [.. NotNames],
+            Systems = new Dictionary<string, SourceSystemJson>(StringComparer.OrdinalIgnoreCase) { ["library"] = new("The export", RecordId.Field) },
+        };
+        return (rules, notes);
     }
 
     public static ExportAdvice Parse(string json, string model)

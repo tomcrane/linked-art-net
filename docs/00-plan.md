@@ -3679,6 +3679,45 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE NON-MARC ROUTE BUILT AND MEASURED ON PMC'S OWN EXPORT, 2026-12-04. THE OWNER: "Lets do the non-marc route,
+  I may want to come back to the linked art output tomorrow so we can clear out any other small pieces before
+  then." NO PAID CALL: the helper's agreed answer for PMC's library (reports/profiles/advice-2024-03-11_library.json,
+  paid for on 2026-12-03) was used.
+  BUILT: (1) `ExportAdvice.ToRules(profile)`: the answer as a manifest's part: a context per gathered field
+  (named by the field; classes and settings by what it holds; a list or subdivisions as the context's Parts,
+  with :head and :sub contexts), a reading per field (`RoleAtEnd` for a role in brackets at the end),
+  `ProjectManifest.Record` (which field names a record; title and year GUESSED from field names), NotNames; and
+  NOTES of everything the answer said that the rules do not carry, each printed "TO READ". (2) Align
+  `rules-from-advice --file --advice [--out]` (no store, asks no one). (3) `ExportCollector`: the ONE GENERAL
+  READER (XML): a record's fields by the profile's names, read by the manifest's Record and Readings; the
+  store written by the MARC collector's own code (`CollectReadsAsync`, `Yield`: shared). (4) `manifest
+  --use-rules <file>`, `collect-export`, `build-project --export <file> --rules <file>` (find-cited passed
+  over: no field is known to name the makers). A test without a database (251 alignment tests).
+  THE MEASURE THE PLAN SET (2026-12-03: "the profile and proposal should arrive at what the hand-written
+  reader does"): PMC's library export gathered into a trial project `pmc-route` (63,392 records, 76,750 strings
+  made, two minutes; NO reconcile), its strings held against the reference build's (pmc-families, the wholes
+  seen in the library system):
+    corpauthor: 4,734 in both, 226 only the general reader's (98 with a role of publisher, which the
+      hand-written reader sends to the publishers), 0 only the hand-written's.
+    persauthorfull: none alike AS WRITTEN (the hand-written keeps "(editor)" in the string, the general reader
+      sets it beside); THE ROLE SET ASIDE: 20,840 in both, 550 only the general's, 160 only the hand-written's.
+    place: 2,417 in both as written; brackets and "?" set aside: 2,690 in both, 43 and 111.
+    publisher: 10,685 in both; 1,961 only the general's (978 in square brackets, 773 "Printed by ..."
+      statements the manifest's rule drops); 826 only the hand-written's (names sent there by their role).
+    keywords: 12,591 in both, 21,950 and 18,226 apart: the reference build's are Yale's CLEANED headings
+      ("--"), the export's have one hyphen: not comparable, and the one-hyphen divider the helper named would
+      divide inside names: said in the rules' notes, NOT solved.
+    medium: 12, the general reader's alone (the helper's proposal).
+  SO: the route arrives where the hand-written reader does for names; what it lacks is exactly what the
+  hand-written reader knows of ONE library: a role that sends a name to another field; records left out by
+  kind; a supplied value's square brackets; statements that are not publishers; the cleaned subjects. Each is
+  a thing a project's rules cannot say yet: CANDIDATES for the rules (his to order): (a) strip square brackets
+  round a whole value (general: ISBD's "supplied"); (b) leave-out rules from the helper's "record kinds";
+  (c) "a role of X sends the name to context Y".
+  `pmc-route` REMOVED after the measure (a trial of mine; 76,750 undecided strings are no use in the store).
+  NOT DONE: a reconcile of an export-route project end to end (`build-project --export` is built, not run);
+  CSV and JSON; the workbench page (after the split).
+
 - TWO RULES ON HIS WORD, THE AUCTION SET BUILT AGAIN; THE ESTATE-DATE IDEA COUNTED AND NOT WORTH BUILDING,
   2026-12-04. THE OWNER: "yes to all three questions" (families never on a surname heading; "Mrs." always
   queued; count the estate idea).

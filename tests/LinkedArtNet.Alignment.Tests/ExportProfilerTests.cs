@@ -142,6 +142,46 @@ public class ExportProfilerTests
     }
 
     [Fact]
+    public void An_export_that_is_not_marc_is_read_by_rules_made_from_the_helpers_answer()
+    {
+        // the helper's answer (as advise-export keeps it) made into rules, and a record read by them and by nothing else
+        var advice = ExportAdvice.Parse("""
+            {"summary": "a catalogue", "record_id": {"field": "@ID", "reason": "unique"},
+             "gather": [
+               {"field": "maker", "holds": "person", "context": "makers", "label": "Maker", "about": "Who made it.", "list_separator": "", "subdivision_separator": "", "role": "brackets_at_end", "habits": "surname first", "confidence": "high", "reason": ""},
+               {"field": "where", "holds": "place", "context": "places", "label": "Place", "about": "", "list_separator": "; ", "subdivision_separator": "", "role": "none", "habits": "", "confidence": "high", "reason": ""},
+               {"field": "about", "holds": "subject", "context": "subjects", "label": "Subject", "about": "", "list_separator": "", "subdivision_separator": "--", "role": "none", "habits": "", "confidence": "high", "reason": ""},
+               {"field": "shelf", "holds": "other", "context": "shelf", "label": "", "about": "", "list_separator": "", "subdivision_separator": "", "role": "none", "habits": "", "confidence": "low", "reason": ""}],
+             "leave_alone": [], "record_kinds": [{"field": "kind", "reason": "books and files"}], "not_names": ["n/a"], "questions": []}
+            """, "test");
+        var None = new Dictionary<string, int>();
+        ExportProfile Profile(params string[] paths) => new("x.xml", 0, "XML", "item", 1, [.. paths.Select(p => new FieldProfile(p, 1, 1, 0, 1, false, false, 1, 1, 1, [], [], None, None, None, None, None))], []);
+        var (rules, notes) = advice.ToRules(Profile("@ID", "title", "date", "maker", "where", "about", "shelf", "kind"));
+        Assert.Equal(new RecordReading("@ID", "title", "date"), rules.Record);
+        Assert.Equal(["maker", "where", "about"], rules.Readings.Select(r => r.From));
+        Assert.True(rules.Readings[0].RoleAtEnd); Assert.False(rules.Readings[1].RoleAtEnd);
+        Assert.Equal(["about", "about:head", "about:sub", "maker", "where"], rules.Contexts.Keys.OrderBy(k => k, StringComparer.Ordinal));
+        Assert.Equal(LinkedArtNet.Alignment.Reconciliation.PartsShape.List, rules.Contexts["where"].Parts!.Shape);
+        Assert.Equal(";", rules.Contexts["where"].Parts!.Separator);
+        Assert.Equal(["n/a"], rules.NotNames);
+        Assert.Contains(notes, n => n.StartsWith("shelf:") && n.Contains("NOT in the rules"));   // what no context reads is said, not dropped in silence
+        Assert.Contains(notes, n => n.Contains("GUESSED") && n.Contains("\"title\""));
+        Assert.Contains(notes, n => n.StartsWith("kind sorts the records"));
+        // the rules go to a file and come back the same
+        var saved = LinkedArtNet.Alignment.Reconciliation.ProjectManifest.FromJson(rules.ToJson());
+        Assert.Equal(rules.Record, saved.Record);
+
+        var record = new List<(string, string)> { ("@ID", " B12 "), ("title", "A  book"), ("date", "printed 1907"), ("maker", "Doe, Jane [1850-1920] (editor)"), ("maker", "Roe, John"),
+            ("where", "London; New York"), ("about", "Painting--Exhibitions"), ("shelf", "Q1"), ("maker", "  ") };
+        var read = ExportCollector.ReadRecord(record, saved.Record!, saved.Readings, saved.Contexts)!;
+        Assert.Equal(("B12", "A book", "1907"), (read.Id, read.Title, read.Year));
+        Assert.Equal(["maker: Doe, Jane [1850-1920] [editor]", "maker: Roe, John", "where: London; New York", "where: London", "where: New York", "about: Painting--Exhibitions", "about:head: Painting", "about:sub: Exhibitions"],
+            read.Names.Select(n => $"{n.Context}: {n.Text}" + (n.Roles.Count > 0 ? $" [{string.Join(", ", n.Roles)}]" : "")));
+        Assert.Contains("\"role\":[\"Doe, Jane [1850-1920] (editor)\"]", read.FieldsJson);
+        Assert.Null(ExportCollector.ReadRecord([("title", "no identifier")], saved.Record!, saved.Readings, saved.Contexts));
+    }
+
+    [Fact]
     public void A_phrase_round_a_name_is_kept_as_a_role_and_the_name_within_is_read()
     {
         // a project's own reading of a field MARC cannot settle (653 as former owners): the owner, 2026-12-04

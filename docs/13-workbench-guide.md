@@ -317,6 +317,7 @@ store's connection string in the `LINKEDART_PG` environment variable:
 |---|---|
 | `tools/Align load-getty <folder> --vocab ulan` | loads a Getty vocabulary from its downloaded files (also `aat`, `tgn`) |
 | `tools/Align load-loc <file.nt.gz>` | loads the Library of Congress name file |
+| `tools/Align load-loc <file.nt.gz> --vocab genreforms` | loads the Library of Congress Genre/Form Terms (what a thing is: "Exhibition catalogs"), from the MADS/RDF N-Triples file of [id.loc.gov's downloads](https://id.loc.gov/download/) (Library of Congress; `--vocab subjects` for the subject headings). Reached by a record's own identifier, not searched by name |
 | `tools/Align load-fast <folder>` | loads FAST from its MARCXML authority files (all the files of the folder in one run). This tool contains information from [FAST (Faceted Application of Subject Terminology) Data](https://www.oclc.org/research/areas/data-science/fast/download.html) which is made available by OCLC Online Computer Library Center, Inc. under the [ODC Attribution License](https://www.oclc.org/research/areas/data-science/fast/odcby.html). |
 | `tools/Align reconcile --limit 500` | works through up to 500 undecided strings: override, store, indexes, then accept, queue or mint; `--verbose` shows each string as it is decided, `--candidates` the candidates too |
 | `tools/Align decisions --run <id>` | shows what a run decided, by field and method, with samples and evidence |

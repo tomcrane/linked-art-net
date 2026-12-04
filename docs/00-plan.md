@@ -3679,6 +3679,29 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE GENRE/FORM TERMS LOADED; FAST LOADING AGAIN; THE AUCTION SET COUNTED FROM ITS FILE, 2026-12-04. THE OWNER:
+  "Continue with this" (the order of the entry 'WHERE THE SESSION STOPPED, 2026-12-03 EVENING'; he had pushed:
+  origin level with 7c38381).
+  LOADED: `load-loc D:/datadumps/genreForms.madsrdf.nt.gz --vocab genreforms --version 2026-12-03`: 14:36 to
+  14:39 (THREE minutes, not the half hour I feared: the table's indexes were not rebuilt for so small a load);
+  2,681 records, source "lcgft", all Type; names, subjects and FAST counts unchanged (10,493,874; 468,104;
+  1,947,101). A COUNT OF MINE CORRECTED: I wrote "9,226 headings typed GenreForm": that counted the variants
+  too (6,352 blank nodes carry the type); the file has 2,681 headings with a label, and all are loaded. The
+  file gives NO links to other vocabularies (0 external authorities): a genre term joins AAT only through
+  FAST's link or the cataloguer's several-vocabularies rule. Read: "Exhibition catalogs" (gf2014026098, with
+  "Art exhibition catalogs", "Exhibit catalogs" among its other forms), "Essays", "Gravity anomaly maps".
+  Like FAST, "lcgft" is in no project's sources: reached by an identifier, not searched by name. Credit in
+  the guide's table and doc 17.
+  RUNNING: FAST again (the "gf" links to their right address); then met-pubs-ids.
+  THE AUCTION SET FROM ITS FILE (reports/marc_tags.py; no database): 1,220 records; 110 (the house) 1,219
+  fields, 52 different, 72 with an identifier (LoC names); 710 208 fields, 14 different, 14 with one; 700 19;
+  subjects 600 38, 610 106, 650 175, 651 9 (a quarter to a third with an identifier, FAST mostly); 655 3,882
+  fields of 8 different genres: 2,236 AAT, 1,223 + 27 lcgft, 383 LCSH by indicator, 7 FAST; identifiers on
+  3,472 (the AAT address written two ways, "…/aat/300266022." and "…/page/aat/…": the reader's canonical form
+  takes both: checked in the code, not yet on the data); 653 2,660 (the owners: none with an identifier);
+  264 1,214 fields, 321 different. SO: apart from the owners it is a SMALL set (some 60 names, 100 subjects, 8
+  genres), and mostly a test of bodies matched by name with no identifier (1,147 of 1,219 house fields).
+
 - THE GENRE/FORM TERMS IN HAND, THE LOADER READY, NOT LOADED, 2026-12-03 (the last thing of the day). THE OWNER
   downloaded D:/datadumps/genreForms.madsrdf.nt.gz (2.96 MB; 203,238 lines; 9,226 headings typed GenreForm; the
   same make as the names and subjects files). BUILT: `LocFile.GenreForms`, a third profile of the LoC loader

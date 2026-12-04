@@ -507,7 +507,7 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         var plain = await WithWholeConceptAsync(s, await WithHyphenatedHeadAsync(s, Read(s), ct), ct);
         var reading = await WithQualifierAncestorsAsync(plain, ct);
         Time("read", sw);
-        var first = KeptApart(s, reading, await NoPersonForABodyAsync(dataset, s, reading, await EvaluateReadingAsync(dataset, s, reading, includeStore, ct), ct));
+        var first = KeptApart(s, reading, NotHerHusband(s, reading, await NoPersonForABodyAsync(dataset, s, reading, await EvaluateReadingAsync(dataset, s, reading, includeStore, ct), ct)));
         if (first.Outcome is not (Outcome.Queued or Outcome.Minted)) return first;
         // finding 114 as a tie-breaker, not a reading: a sibling part's place qualifies the string only when the plain reading could not
         // settle it, since a country qualifier placed every English Hull and Nottingham equally and queued what the project's one entity
@@ -515,7 +515,7 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         var sibling = await WithSiblingPlacementAsync(s, plain, ct);
         if (sibling.Qualifier is null) return first;
         var placedReading = await WithQualifierAncestorsAsync(sibling, ct);
-        var second = KeptApart(s, placedReading, await NoPersonForABodyAsync(dataset, s, placedReading, await EvaluateReadingAsync(dataset, s, placedReading, includeStore, ct), ct));
+        var second = KeptApart(s, placedReading, NotHerHusband(s, placedReading, await NoPersonForABodyAsync(dataset, s, placedReading, await EvaluateReadingAsync(dataset, s, placedReading, includeStore, ct), ct)));
         return second.Outcome is Outcome.MatchedStore or Outcome.Accepted ? second : first;
     }
 
@@ -542,6 +542,29 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
     /// offending row. Names in the same thing, and names no family holds, pass untouched; an override or a person's decision is not
     /// an evaluation of the rules and is not touched here.
     /// </summary>
+    private static readonly System.Text.RegularExpressions.Regex WrittenAsAWife = new(@"\bMrs\b", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>
+    /// A name written as a wife's under her husband's ("Mrs. Nelson A. Rockefeller", "Mr. and Mrs. Dana G. Leavitt") is not put,
+    /// without a person's say, on a person's record or a person's entity that does not itself say "Mrs": the name within is HIS,
+    /// and the record found by it is most likely his (the owner, 2026-12-04: an auction library's owner so matched to the Library of
+    /// Congress's and ULAN's Nelson A. Rockefeller). The record is still offered: sometimes it is hers. A person's decision and an
+    /// override are not touched here.
+    /// </summary>
+    private static Evaluation NotHerHusband(SourceString s, StringReading reading, Evaluation e)
+    {
+        if (e.Outcome is not (Outcome.Accepted or Outcome.MatchedStore) || !WrittenAsAWife.IsMatch(s.Raw)) return e;
+        const string why = "the string is written as a wife's (\"Mrs\") and this may be her husband: the desk's";
+        if (e.Outcome == Outcome.Accepted)
+        {
+            var live = e.Accepted?.Members.Where(m => !m.Veto && !m.SetAside).ToList() ?? [];
+            if (live.Count == 0 || live.Any(m => m.Candidate.Class != EntityClass.Person || (m.Candidate.Label is { } l && WrittenAsAWife.IsMatch(l)))) return e;
+        }
+        else if (e.StoreMatch is not { Class: EntityClass.Person } entity || entity.Status == EntityStatus.Confirmed || entity.Labels.Append(entity.Label ?? "").Any(WrittenAsAWife.IsMatch)) return e;
+        var groups = e.Groups.Select(g => g with { Members = g.Members.Select(m => !m.Veto && m.Candidate.Class == EntityClass.Person && !m.Reason.Contains(why, StringComparison.Ordinal) ? m with { Reason = m.Reason + "; " + why } : m).ToList() }).ToList();
+        return new Evaluation(Outcome.Queued, reading, groups, Note: "written as a wife's name; the record or entity found may be her husband's");
+    }
+
     private Evaluation KeptApart(SourceString s, StringReading reading, Evaluation e)
     {
         if (e.Outcome is not (Outcome.Accepted or Outcome.MatchedStore) || SideOf(s.Raw) is not { } mine) return e;
@@ -1743,6 +1766,12 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             var datesConflict = false;
             var datesNear = false;
             if (c.Class is { } cls && !reading.Classes.Contains(cls)) { veto = true; reasons.Add($"type {cls} not allowed here"); }
+            // the subject headings' "Lee family" is a heading for a SURNAME and its spellings (Lea, Leigh), under which anything
+            // about any family of the name is filed: it is not one family. A family named as an owner, a maker or any agent is
+            // not it (the owner, 2026-12-04, at an auction library's owners: "Lea Family" on "Lee family", "Hardinge Family" on
+            // "Harding family", 35 of 132 owners matched). Where the field's own vocabulary is the subject headings it stands.
+            if (c.Source == "lcsh" && c.Class == EntityClass.Group && reading.Home != "lcsh" && c.Label is { } familyHeading && familyHeading.EndsWith(" family", StringComparison.OrdinalIgnoreCase))
+            { veto = true; reasons.Add("a heading for a surname and its spellings, not one family"); }
             if (c.ProvisionalQueued) reasons.Add("a placeholder awaiting review: carries nothing"); // finding 95: never a ground, see CarriedBy
             if (c.ByPossessive) reasons.Add("a firm named for the man: the possessive of the string's name, for the desk"); // finding 105
             // a heading that carries a lifespan names a person or a body: TGN's Gilbert Rivers are not "Gilbert, 1943-" (finding 31, 2026-10-22)

@@ -2138,6 +2138,36 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         Assert.DoesNotContain(guess, t => t.Any(n => n.Folded == "national gallery" || n.Folded == "national gallery of scotland"));
     }
 
+    [PostgresFact]
+    public async Task A_family_named_as_an_owner_is_not_the_surname_heading_and_a_wife_is_not_put_on_her_husbands_record()
+    {
+        // the owner, 2026-12-04, at an auction library's owners: "Lea Family" on LCSH's "Lee family"; "Mrs. Nelson A. Rockefeller" on him
+        var ds = Dataset();
+        var scheme = new IdentifierScheme("https://data.example.org/" + ds);
+        var now = DateTimeOffset.UtcNow;
+        const string family = "http://id.loc.gov/authorities/subjects/sh85075711", loc = "http://id.loc.gov/authorities/names/n79055297", ulan = "http://vocab.getty.edu/ulan/500251765";
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(family, "lcsh", "Lee family", ["Lee family", "Lea family", "Leigh family"], "Group", null, [], null, now, "test"));
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(loc, "loc", "Rockefeller, Nelson A. (Nelson Aldrich), 1908-1979", ["Rockefeller, Nelson A. (Nelson Aldrich), 1908-1979", "Rockefeller, Nelson A."], "Person", null, [ulan], null, now, "test"));
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(ulan, "ulan", "Rockefeller, Nelson A.", ["Rockefeller, Nelson A.", "Nelson A. Rockefeller"], "Person", null, [loc], null, now, "test"));
+        var manifest = LinkedArtNet.Alignment.Import.MarcKnowledge.Manifest();
+        manifest.Contexts["owner"] = new([EntityClass.Person, EntityClass.Group], "default", Label: "former owner");
+        var reconciler = new Reconciler(pg.Store, scheme, [new LocalIndexSource(pg.Store, "lcsh"), new LocalIndexSource(pg.Store, "loc"), new LocalIndexSource(pg.Store, "ulan")], manifest.ToOptions());
+
+        // as a subject the heading is the field's own vocabulary and stands; as an owner it is ruled out, with the reason
+        Assert.Equal(Outcome.Accepted, (await reconciler.EvaluateAsync(ds, await pg.Store.CollectAsync(ds, "subject", "Lee family"))).Outcome);
+        var lea = await reconciler.EvaluateAsync(ds, await pg.Store.CollectAsync(ds, "owner", "Lea Family"));
+        Assert.NotEqual(Outcome.Accepted, lea.Outcome);
+        Assert.Contains(lea.Groups.SelectMany(g => g.Members), m => m.Candidate.Uri == family && m.Veto && m.Reason.Contains("a heading for a surname"));
+
+        // the man is accepted; his wife, written under his name, waits with his record offered
+        // (the project's entity of his name is what her string finds: the case as it was met)
+        Assert.Equal(Outcome.Accepted, await reconciler.ReconcileOneAsync(ds, await pg.Store.CollectAsync(ds, "owner", "Nelson A. Rockefeller")));
+        var wife = await reconciler.EvaluateAsync(ds, await pg.Store.CollectAsync(ds, "owner", "Mrs. Nelson A. Rockefeller"));
+        Assert.Equal(Outcome.Queued, wife.Outcome);
+        Assert.Equal("written as a wife's name; the record or entity found may be her husband's", wife.Note);
+        Assert.Contains(wife.Groups.SelectMany(g => g.Members), m => !m.Veto && m.Reason.Contains("may be her husband"));
+    }
+
     [Fact]
     public void What_is_said_of_a_family_is_kept_in_the_manifest()
     {

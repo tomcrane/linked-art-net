@@ -188,14 +188,39 @@ public static class MarcKnowledge
         // trial, 2026-12-03: six of the fifteen names decided against the record's identifier were these, "Handel ... $t Messiah")
         if (reading.Subfields is not null && !reading.Subfields.Contains('t') && subfields.Any(s => s.Code == 't')) identifiers = [];
         var names = subfields.Where(s => reading.Subfields is null || reading.Subfields.Contains(s.Code)).ToList();
-        ReadValue Value(string text) => Within(text, reading.Around) is (var inner, { } phrase) ? new ReadValue(inner, [.. roles, phrase], identifiers) : new ReadValue(text, roles, identifiers);
+        ReadValue Value(string text)
+        {
+            var (plain, supplied) = Supplied(text);
+            var (inner, phrase) = Within(plain, reading.Around);
+            return new ReadValue(inner, supplied is null && phrase is null ? roles : [.. roles, .. new[] { supplied, phrase }.OfType<string>()], identifiers);
+        }
         if (reading.Each) return [.. names.Select(s => Tidy(s.Text)).Where(t => t.Length > 0).Select(Value)];
         var name = Tidy(string.Join(' ', names.Select(s => s.Text)));
         if (name.Length == 0) return [];
-        if (reading.Around is not null && reading.PartSubfields is null) return [Value(name)];
+        if (reading.PartSubfields is null) return [Value(name)];
         if (reading.PartSubfields is not null)
             foreach (var part in subfields.Where(s => reading.PartSubfields.Contains(s.Code)).Select(s => Tidy(s.Text)).Where(t => t.Length > 0)) name += "--" + part;
         return [new ReadValue(name, roles, identifiers)];
+    }
+
+    /// <summary>What is said beside a value the cataloguer supplied.</summary>
+    public const string SuppliedNote = "supplied by the cataloguer", SuppliedInDoubtNote = "supplied by the cataloguer, in doubt";
+
+    /// <summary>
+    /// A value WHOLLY in square brackets is one the cataloguer supplied, not found on the item ("[London]", "[New York?]",
+    /// "[The Gilliss Press]": ISBD's convention, kept by AACR2 and by most catalogues not in MARC): the name is what is within, a
+    /// question mark at its end is the cataloguer's doubt, and both are said beside the name, not kept in it (the owner,
+    /// 2026-12-04; a library's publications had 61 such places and publishers, 18 of them beside the same name unbracketed, and
+    /// the first library's export 978 publishers). Brackets round a PART of a value ("Smith, John [1850-1920]") are not this.
+    /// From my own knowledge of ISBD's area 4 and its general rule on supplied data; not checked against its text.
+    /// </summary>
+    public static (string Value, string? Note) Supplied(string value)
+    {
+        if (value.Length < 3 || value[0] != '[' || value[^1] != ']' || value.AsSpan(1, value.Length - 2).IndexOfAny('[', ']') >= 0) return (value, null);
+        var inner = value[1..^1].Trim();
+        var doubt = inner.EndsWith('?');
+        inner = Tidy(doubt ? inner[..^1] : inner);
+        return inner.Length == 0 ? (value, null) : (inner, doubt ? SuppliedInDoubtNote : SuppliedNote);
     }
 
     /// <summary>

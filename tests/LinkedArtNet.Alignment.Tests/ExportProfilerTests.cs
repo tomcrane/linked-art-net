@@ -179,6 +179,17 @@ public class ExportProfilerTests
             read.Names.Select(n => $"{n.Context}: {n.Text}" + (n.Roles.Count > 0 ? $" [{string.Join(", ", n.Roles)}]" : "")));
         Assert.Contains("\"role\":[\"Doe, Jane [1850-1920] (editor)\"]", read.FieldsJson);
         Assert.Null(ExportCollector.ReadRecord([("title", "no identifier")], saved.Record!, saved.Readings, saved.Contexts));
+        // a value wholly in square brackets was supplied by the cataloguer: the name is within, the doubt and the supplying said beside it
+        Assert.Equal(("Lyon", "supplied by the cataloguer"), MarcKnowledge.Supplied("[Lyon]"));
+        Assert.Equal(("New York", "supplied by the cataloguer, in doubt"), MarcKnowledge.Supplied("[New York?]"));
+        Assert.Equal(("Doe, Jane [1850-1920]", null), MarcKnowledge.Supplied("Doe, Jane [1850-1920]"));
+        Assert.Equal(("[London] [Paris]", null), MarcKnowledge.Supplied("[London] [Paris]"));
+        var supplied = ExportCollector.ReadRecord([("@ID", "B13"), ("where", "[Leicester?]")], saved.Record!, saved.Readings, saved.Contexts)!;
+        Assert.Equal("Leicester", Assert.Single(supplied.Names).Text);
+        Assert.Contains("Leicester (supplied by the cataloguer, in doubt)", supplied.FieldsJson);
+        var imprintSupplied = MarcKnowledge.Subfields("$a [New York] : $b [The Gilliss Press], $c 1911.");
+        Assert.Equal(["New York"], MarcKnowledge.Read(MarcKnowledge.Readings.First(r => r.Reading is { From: "264", Context: "place" }).Reading, imprintSupplied).Select(v => v.Text));
+        Assert.Equal(["The Gilliss Press | supplied by the cataloguer"], MarcKnowledge.Read(MarcKnowledge.Readings.First(r => r.Reading is { From: "264", Context: "publisher" }).Reading, imprintSupplied).Select(v => v.Text + " | " + string.Join(", ", v.Roles)));
     }
 
     [Fact]

@@ -17,7 +17,8 @@ public sealed record RecordReading(string Id, string? Title = null, string? Year
 /// The ONE general reader of an export that is not MARC: an XML export of any make, read by a project's own rules (its
 /// <see cref="ProjectManifest.Record"/> and <see cref="ProjectManifest.Readings"/>) and by nothing written for that export. What a
 /// field's value is made into: the text with its spaces closed up; a role in brackets at its end set beside the name where the
-/// reading says so; the name within a phrase the reading knows. A list in one value and a heading's subdivisions are the context
+/// reading says so; a value wholly in square brackets taken as supplied by the cataloguer (<see cref="MarcKnowledge.Supplied"/>);
+/// the name within a phrase the reading knows. A list in one value and a heading's subdivisions are the context
 /// rule's to divide, as for every project: the whole value is gathered and its parts go with it. What it does NOT do, which the
 /// reader written by hand for the first library did: send a name to another field by its role, read places out of notes, leave
 /// records out by their kind, or mend a habit of punctuation: those are a project's knowledge, to be said in its rules when the
@@ -37,6 +38,8 @@ public static class ExportCollector
         var roles = new List<string>();
         if (reading.RoleAtEnd && TrailingRole.Match(text) is { Success: true, Index: > 0 } role) { roles.Add(Clean(role.Groups[1].Value)); text = text[..role.Index].TrimEnd(); }
         if (text.Length == 0) return null;
+        (text, var supplied) = MarcKnowledge.Supplied(text);
+        if (supplied is not null) roles.Add(supplied);
         var (name, phrase) = MarcKnowledge.Within(text, reading.Around);
         if (phrase is not null) roles.Add(phrase);
         return new ReadValue(name, roles, []);

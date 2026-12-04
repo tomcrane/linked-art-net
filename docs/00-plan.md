@@ -3679,6 +3679,33 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE OWNERS FIELD (653): THREE THINGS DECIDED BY THE OWNER, 2026-12-04; AND THE FLAKY DESK TEST NARROWED.
+  PUT TO HIM while FAST loaded; HIS WORDS: "1 - yes I agree"; "2 - yes - although can linked art model this?";
+  "3 - yes, and we can perhaps model the couple and its parts in linked art at the end".
+  (1) 653's MEANING IS THE PROJECT'S TO STATE: MARC's 653 is an uncontrolled index term (keywords in most
+  catalogues, former owners in this one): NOT gathered by the vanilla MARC rules; a project's manifest says
+  what it is here (people and organisations who owned), and that must be makeable through the workbench.
+  (2) A PHRASE ROUND A NAME ("Estate of X", "X Estate", "Collection of X", "X Collection", family, trust: some
+  900 of 2,660 values): the name within is what is matched, the phrase KEPT (as a role on the occurrence, not
+  thrown away), so "Estate of Michael Curtiz" and "Michael Curtiz" are one entity.
+  (3) COUPLES ("Alexandra and Sidney Sheldon", "Mr. and Mrs. Dana G. Leavitt": 500 to 700): one string, one
+  minted entity for now, NOT split into two people; the couple and its parts to be modelled at the output.
+  CAN LINKED ART MODEL IT? MY ANSWER, FROM MY OWN KNOWLEDGE OF linked.art, NOT CHECKED AGAINST ITS PAGES (to
+  check at step 4, and its issues searched first): a COUPLE: yes, plainly: a Group, each spouse a Person
+  `member_of` it. The OWNERSHIP: a Provenance activity whose Acquisition has `transferred_title_from` the
+  owner: person or group alike. "X Collection": a Set (the collection) whose Creation is `carried_out_by` X is
+  the established pattern, though here nothing says the lots were the whole of a collection: the plain reading
+  is X as the former owner. "ESTATE OF X": the uncertain one: I know no linked.art pattern for an estate:
+  candidates are a Group classified as an estate and tied to the Person, or X as owner with the Acquisition
+  classified/noted as a sale by the estate. WHY THE PHRASE IS KEPT ON THE OCCURRENCE: so that either modelling
+  can be made later without reading the catalogue again.
+  THE FLAKY TEST (Two_of_the_projects_entities_ticked_together...), READ IN THE CODE, NOT MENDED: the desk page
+  does not show a queued string's stored evidence: `Review.cshtml.cs` calls `Desk.LookAgainAsync` (the matching
+  run again, live). The live run meets TWO placeholders of the name (the corpauthor string's own, and the
+  publisher string's) and the page shows one: when it is the publisher's, the corpauthor card calls another
+  field's placeholder its own ("a placeholder for ... (publisher)", Review.cshtml line 846). WHERE the two
+  become one I did not find; that their random identifiers decide is still my inference. Step 6 (the desk).
+
 - THE GENRE/FORM TERMS LOADED; FAST LOADING AGAIN; THE AUCTION SET COUNTED FROM ITS FILE, 2026-12-04. THE OWNER:
   "Continue with this" (the order of the entry 'WHERE THE SESSION STOPPED, 2026-12-03 EVENING'; he had pushed:
   origin level with 7c38381).

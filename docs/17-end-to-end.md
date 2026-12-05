@@ -212,7 +212,12 @@ an auction house under five names over two centuries; "National Gallery" meaning
   divide badly given to the AI helper beside the Library of Congress's own breakdown of its headings.
 - `GAP` Writing the relations between organisations (successor, merger, branch, co-publisher). How Linked Art
   should say each has been settled with the Linked Art community; none is written out yet.
-- `GAP` Checking the output and writing a change log that a harvester can follow.
+- `PART` A run to look and a run to keep. Any run can be made just to see what comes out, of a part or of
+  the whole. A whole run can be **kept as a version**: a file with a mark for every document. Two kept
+  versions are compared: what was added, what is gone (and, from the store, which of those were merged into
+  another), what changed, and which entities gained their first identifier. Terminal. Not yet: a change log
+  in a form a harvester follows, and showing what changed inside a document.
+- `GAP` Checking the output against Linked Art's own schemas.
 
 ## 9. Publish and use
 

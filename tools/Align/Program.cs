@@ -168,6 +168,48 @@ switch (args[0])
         Console.WriteLine($"  with at least one identifier (equivalent): {report.WithEquivalents:N0}; places given coordinates, a kind or a broader place: {report.Places:N0}; subdivided headings written with their parts: {report.Compounds:N0}");
         Console.WriteLine("  not yet in these documents:");
         foreach (var gap in LinkedArtNet.Alignment.Output.EntityDocument.NotYetPlaced) Console.WriteLine($"    - {gap}");
+        LinkedArtNet.Alignment.Output.OutputVersion.RecordRun(folder, "_entities", new { command = "write-entities", dataset, when = DateTimeOffset.UtcNow, limit = int.TryParse(Option("--limit"), out var entityLimit) ? entityLimit : (int?)null,
+            written = report.Written, withEquivalents = report.WithEquivalents, byClass = report.ByClass });
+        return 0;
+    }
+
+    // keep-output --dataset X --folder <output folder> --keep <folder of versions> [--note "..."]: A KEPT VERSION of the output:
+    // a file with a mark for every document of the folder and what the writers recorded of their runs; refused when a run in
+    // the folder was of a part only (a look). The folder itself is not copied. Reads only.
+    // compare-output --from <version file> --to <version file> [--dataset X]: what was added, gone and changed between two
+    // kept versions, and which entities gained their first identifier; with --dataset, what the store says became of those gone.
+    case "keep-output":
+    {
+        if (Option("--folder") is not { } kept || Option("--keep") is not { } versions) { Console.Error.WriteLine("Give --folder <output folder> --keep <folder of versions>."); return 2; }
+        if (LinkedArtNet.Alignment.Output.OutputVersion.RunsOf(kept).Refusal is { } refusal) { Console.Error.WriteLine($"Not kept: {refusal}."); return 2; }
+        var version = LinkedArtNet.Alignment.Output.OutputVersion.Make(kept, dataset, Option("--note"), new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
+        Directory.CreateDirectory(versions);
+        var versionFile = Path.Combine(versions, $"{dataset}-{version.Made:yyyyMMdd-HHmmss}.version.json");
+        version.Write(versionFile);
+        Console.WriteLine($"kept: {versionFile}: {version.Documents.Count:N0} documents, {version.Runs.Count} runs recorded");
+        foreach (var byType in version.Documents.Values.GroupBy(d => d.Type ?? "?").OrderByDescending(g => g.Count()))
+            Console.WriteLine($"  {byType.Count(),8:N0}  {byType.Key}{(byType.Any(d => d.Equivalents > 0) ? $"   ({byType.Count(d => d.Equivalents > 0):N0} with an identifier)" : "")}");
+        return 0;
+    }
+
+    case "compare-output":
+    {
+        if (Option("--from") is not { } fromFile || Option("--to") is not { } toFile) { Console.Error.WriteLine("Give --from <version file> --to <version file>."); return 2; }
+        var (before, after) = (LinkedArtNet.Alignment.Output.OutputVersion.Read(fromFile), LinkedArtNet.Alignment.Output.OutputVersion.Read(toFile));
+        var change = LinkedArtNet.Alignment.Output.VersionChange.Between(before, after);
+        Dictionary<string, string>? went = null;
+        if (args.Contains("--dataset") && change.GoneDocuments.Count > 0)
+        {
+            await store.InitialiseAsync();
+            if (await store.GetProjectAsync(dataset) is { } compared)
+            {
+                went = [];
+                var root = compared.IdentifierBase.TrimEnd('/') + "/";
+                foreach (var path in change.GoneDocuments.Take(5000))
+                    if (await store.GetEntityAsync(root + path) is { MergedInto: { } into }) went[path] = into.StartsWith(root, StringComparison.Ordinal) ? into[root.Length..] : into;
+            }
+        }
+        Console.Write(change.Text(before, after, went));
         return 0;
     }
 
@@ -248,6 +290,9 @@ switch (args[0])
         foreach (var (why, n) in report.LeftOut.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {n,8:N0}  {why}");
         Console.WriteLine("placed, by row of the profile (values):");
         foreach (var (row, n) in report.Placed.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {n,8:N0}  {row}");
+        LinkedArtNet.Alignment.Output.OutputVersion.RecordRun(folder, "_records-" + profile.System, new { command = "write-records", dataset, when = DateTimeOffset.UtcNow, export = Path.GetFileName(exportFile), use, limit = int.TryParse(Option("--limit"), out var recordLimit) ? recordLimit : (int?)null,
+            profile = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(profile, LinkedArtNet.Alignment.Output.OutputProfile.Json))), 0, 8).ToLowerInvariant(),
+            read = report.Read, written = report.Written, copies = report.Copies, leftOut = report.LeftOut, notPlaced = report.NotPlaced.ToDictionary(kv => kv.Key, kv => kv.Value.Count) });
         Console.WriteLine($"NOT PLACED: {report.NotPlaced.Values.Sum(v => v.Count):N0} values of {report.NotPlaced.Count} kinds");
         foreach (var (what, (n, example)) in report.NotPlaced.OrderByDescending(kv => kv.Value.Count).Take(int.TryParse(Option("--top"), out var top) ? top : 40)) Console.WriteLine($"  {n,8:N0}  {what}   e.g. {example}");
         return 0;

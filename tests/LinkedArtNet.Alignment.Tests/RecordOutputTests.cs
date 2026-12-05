@@ -268,6 +268,46 @@ public class RecordOutputTests : IDisposable
     }
 
     [Fact]
+    public void A_kept_version_is_compared_with_the_one_before_by_its_marks_and_a_look_of_a_part_is_not_kept()
+    {
+        string Folder(string name, params (string Path, string Json)[] documents)
+        {
+            var folder = Path.Combine(_folder, name);
+            foreach (var (path, json) in documents)
+            {
+                var file = Path.Combine(folder, path.Replace('/', Path.DirectorySeparatorChar) + ".json");
+                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                File.WriteAllText(file, json);
+            }
+            return folder;
+        }
+        const string Plain = """{"type":"Person","_label":"A"}""", Aligned = """{"type":"Person","_label":"A","equivalent":[{"id":"http://vocab.getty.edu/ulan/1"}]}""";
+        var first = Folder("v1", ("person/a", Plain), ("person/b", Plain), ("person/c", Plain), ("library/work/1", """{"type":"LinguisticObject"}"""), ("library/object/1/1", """{"type":"HumanMadeObject"}"""));
+        var second = Folder("v2", ("person/a", Aligned), ("person/b", Plain), ("person/d", Plain), ("library/work/1", """{"type":"LinguisticObject"}"""), ("library/object/1/1", """{"type":"HumanMadeObject","x":1}"""));
+
+        // nothing says what the folder holds: not kept; nor a run of a part
+        Assert.NotNull(OutputVersion.RunsOf(first).Refusal);
+        OutputVersion.RecordRun(first, "_entities", new { command = "write-entities", limit = 10 });
+        Assert.Contains("only a part", OutputVersion.RunsOf(first).Refusal);
+        OutputVersion.RecordRun(first, "_entities", new { command = "write-entities", limit = (int?)null, written = 3 });
+        Assert.Null(OutputVersion.RunsOf(first).Refusal);
+
+        var file = Path.Combine(_folder, "one.version.json");
+        OutputVersion.Make(first, "x", "the first").Write(file);
+        var before = OutputVersion.Read(file);
+        Assert.Equal(5, before.Documents.Count);
+        Assert.Single(before.Runs);
+        var change = VersionChange.Between(before, OutputVersion.Make(second, "x", null));
+        Assert.Equal(["person/a"], change.GainedIdentifier);
+        Assert.Equal(["person/c"], change.GoneDocuments);
+        Assert.Equal(["person/d"], change.AddedDocuments);
+        Assert.Equal(1, change.Changed["library/object"]);       // counted under its first two folders where the first holds few
+        Assert.Equal(1, change.Same["library/work"]);
+        Assert.Equal(1, change.Same["person"]);
+        Assert.Contains("person/c  ->  person/b", change.Text(before, before, new Dictionary<string, string> { ["person/c"] = "person/b" }));
+    }
+
+    [Fact]
     public void Copies_are_addressed_by_accession_number_then_by_place_then_counted()
     {
         Assert.Equal(["1"], RecordOutput.CopyKeys([], ["B1"]));

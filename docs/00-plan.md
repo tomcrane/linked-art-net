@@ -3679,6 +3679,39 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- A RUN TO KEEP, BUILT; THE OWNER ON OWNERS AND ON A PERSON WITH NO IDENTIFIER, 2026-12-05.
+  THE OWNER, on the former owner written as what the catalogue is about: "This is OK for now."
+  HIS QUESTION: "http://localhost:5211/person/kpwyewqa - would I expect to see alignment there? This person
+  would have entries in all our data sources." READ: "Michael Curtiz", an OWNER in the Met auction set:
+  QUEUED, not unmatched: the tool found ULAN 500471734 "Curtiz, Michael" (name 1.00) and LoC n82005652
+  "Curtiz, Michael, 1886-1962" (0.93) as TWO SEPARATE candidates: nothing we hold links the two records, the
+  string has no dates, and ULAN's dates for him are only in its description ("Hungarian artist, 1886-1962"),
+  not read as a lifespan; so no two sources AGREE and it waits for a person (one press at the desk). The
+  output shows only what is decided, so: no identifier yet. OF THE SET'S OWNERS: minted 1,537, queued 401,
+  accepted 125. TO COUNT, THEN HIS TO SAY (a matching rule for every project): how many queued names have
+  exactly two candidates from two sources whose DATES AGREE (one from the heading, one from a description)
+  and no third: those could be a vote. AND FOR THE OUTPUT/BROWSER: whether an entity waiting at the desk
+  should SAY so in its document (a short statement "waiting for a decision; candidates found: 2"), so the
+  absence is not read as "nothing known": NOT DECIDED, put to him.
+  THE LIBRARY WRITTEN AGAIN with class and the places: 55,847 works, 58,130 copies; NOT PLACED 6,999 values
+  of 27 kinds (310,184 at the first run): seriesno 2,361; HIE 1,243; no code 776; "not identified" 1,256;
+  roles not written 720; copy locations with no name in the table 294 (QUA, DUP, FHS, UO); years 266;
+  accession notes not shared out 52; language codes 13. Twelve place documents (eleven rooms and the Centre).
+  A RUN TO KEEP (his "a run just to see what comes out, and a versioned run that can be diffed"): each
+  writer now leaves a RUN RECORD in the folder (`_entities.run`, `_records-<system>.run`: when, the export,
+  the use, the profile's hash, the limit, the counts). `Align keep-output --dataset X --folder <folder>
+  --keep <folder of versions> [--note]` writes ONE FILE: a mark for every document (16 hex of its SHA-256,
+  its type, how many `equivalent`) and the run records; REFUSED when no run is recorded or one was of a
+  part. The folder is not copied. `Align compare-output --from A --to B [--dataset X]`: added, gone,
+  changed and the same by folder; ENTITIES THAT GAINED THEIR FIRST IDENTIFIER (and lost all); with the
+  dataset, which of those gone the store says were MERGED and into what. TRIED: the Met set kept
+  (reports/versions: 4,771 documents, 400 KB; persons 78 of 1,797 with an identifier, groups 115 of 375); a
+  folder with no run record refused. NOT TRIED: a comparison of two DIFFERENT real versions (there is only
+  one yet: the next rebuild gives the second); PMC not kept (its folder was written before the run
+  records: the next whole run). NOT DONE: what changed INSIDE a changed document (the older folder would
+  have to be kept, or the documents); a change log in a harvester's form (activity stream: his own old
+  TODO for entrydate). One test more (alignment 270, workbench 5 of 5).
+
 - THE SECOND COLLECTION (MARC), AND PMC'S CLASS AND COPY LOCATIONS, 2026-12-05. THE OWNER: "D drive is not to
   hand so we can't to that yet. For the step 6, it would have to be clever enough to know that 'Sewell,
   Brian' and 'Brian Sewell' are likely the same. Continue with Next -> 1 and 2."

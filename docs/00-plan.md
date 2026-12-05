@@ -3738,7 +3738,14 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   and one note; the note says each kind once with its bodies after it (first form repeated the kind for
   each body: too long). 108 groups were written for that one entity (what its relations point at, and
   theirs): the closure of "named" follows relations without end: TO WATCH on the discovery run.
-  PMC's whole run was still writing when this was recorded: its counts are in my report, not here.
+  PMC'S WHOLE RUN, READ: 55,847 works, 58,130 copies; NOT PLACED 6,268 values of 16 kinds (6,999 before:
+  the 720 roles are now written; left: seriesno 2,361, HIE 1,243, no code 776, "not identified" 1,256,
+  locations with no name 294, years 266, accession notes 52, languages 13, 2 bodies decided to be a
+  Place). Entities, all: 69,879 (relations said in 315 documents; 9,903 say they wait). KEPT:
+  reports/versions/pmc-families-20261205-150112 (183,868 documents). THE DISCOVERY OUTPUT (reports/
+  out-pmc-discovery, `--use discovery`, no waiting notes): the records name 63,866 entities; with what
+  their documents point at 68,618 are written: 1,261 FEWER than all (1,242 persons, 18 groups, 1 concept).
+  So following relations did not spread far here.
   Four tests more (alignment 273; workbench 5 of 5).
 
 - A RUN TO KEEP, BUILT; THE OWNER ON OWNERS AND ON A PERSON WITH NO IDENTIFIER, 2026-12-05.

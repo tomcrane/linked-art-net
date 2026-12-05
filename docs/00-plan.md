@@ -3679,6 +3679,28 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- DOES THE OUTPUT FOLLOW THE LINKED ART SITE'S PATTERNS? CHECKED, 2026-12-05 (the owner's question). AGAINST THE
+  1.0 SCHEMAS IN THE REPO (schemas/linked-art/1.0, a scratch checker in reports/schemacheck using
+  LinkedArtNet.Examples' SchemaValidation): Met auction output, ALL 4,771 documents: 4,769 valid; the 2 that
+  fail are the 2 Period entities, whose `equivalent` entries are typed Period where the schema wants Activity
+  (ours or the schema's narrowness: NOT YET LOOKED UP UPSTREAM). PMC output, one document in 25 (7,355): all
+  valid. VALID IS NOT THE SAME AS FOLLOWING THE PATTERNS. Read by eye against the site's model (from my own
+  knowledge of linked.art's document, object and people pages; the site not re-read today), WHERE WE DEPART:
+  (a) a SERIES is a Name on the work ("Series title"), where the site makes the series its own text that the
+  work is `part_of`; (b) the PHYSICAL STATEMENT (pages, size) is on the work, and belongs on the copy;
+  (c) an ONLINE resource (the Met's PDFs) is written as a HumanMadeObject copy with its address in an "Access
+  Statement" of words, where the site has a DigitalObject that `digitally_carries` the work, with
+  `access_point`; (d) a former owner is a statement on the copy and, for a sale catalogue, `about` (both
+  already recorded as stopgaps: the site's pattern is provenance activities); (e) no Set for the collection,
+  no owner or keeper on a copy (recorded); (f) succession between organisations as `formed_by` ... `caused_by`
+  the other's dissolution is OUR reading: the site documents no pattern for it; (g) who said a fact is one
+  note in words, where the site's pattern is an AttributeAssignment (`attributed_by`): chosen for brevity, the
+  owner's verdict still awaited; (h) a period ("twentieth century") is minted as a Period with an AAT concept
+  as its equivalent: AAT's is a concept, so this wants a decision. ALSO SEEN, an alignment matter not a
+  pattern one: the Met record 1159436890 has "Bonhams" as maker and as publisher on TWO entities
+  (group/tcfbpah7, group/ugmuatkf): names are decided per field, so one body can be two entities; TO COUNT.
+  NONE BUILT: (a), (b), (c) are profile and writer changes for step 4's remainder, the owner to say which.
+
 - THE BY-RECORD NAMES, SERIES, THE SHAPE OF ADDRESSES; AND THE LoC NAMES LOADING AGAIN, 2026-12-05. THE OWNER:
   "Continue in that order. D drive is now in so you can do that whenever is convenient".
   THE LoC NAMES LOAD, STARTED 15:10 (`Align load-loc D:\datadumps\names.madsrdf.nt.gz`, the same file as

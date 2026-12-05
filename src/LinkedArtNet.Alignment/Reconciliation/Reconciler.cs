@@ -1295,12 +1295,32 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             {
                 groups = groups.Select(g => g with { Members = g.Members.Select(m => conflicting.Contains(m) ? m with { Reason = m.Reason + (m.Candidate.EntityId is not null
                     ? "; the project's own entity of the name, its dates conflicting: the desk's, not a second entity"
-                    : $"; {m.Candidate.Source}'s one record of the name, its dates conflicting: the desk's, not a mint") } : m).ToList() }).ToList();
+                    : $"; {m.Candidate.Source}'s one record of the name, its dates conflicting: the desk's, not a mint") + (m.BorrowedDatesAtOdds ? BorrowedNote(m) : "") } : m).ToList() }).ToList();
+                return new Evaluation(Outcome.Queued, reading, groups, Truncated: truncated);
+            }
+        }
+        // a record of the name ruled out by a date that is NOT ITS OWN is a person's to say, not a mint: half of the Library of
+        // Congress's personal headings carry no dates and are given those of the one Wikidata item that names them, and that item may
+        // be wrong, or another person's (the owner, 2026-12-04, at a library's publications built without sight of their identifiers:
+        // "Holmes, Mary Tavener" minted beside the undated heading her own cataloguer named, on a birth of 1985 borrowed for a heading
+        // made from a book of 1986; "Hauser, Walter" of a record of 1932 beside a heading whose borrowed 1961 was right, and which a
+        // person turns away in a moment). Only here, where nothing else has decided the string: a string accepted on another record
+        // of the name leaves this one ruled out as before (counted on the first library's build: 120 such accepted strings stand,
+        // 13 minted ones come to the desk)
+        {
+            bool Exact(ScoredCandidate m) => m.Candidate.NameScore >= 0.97 && (m.Candidate.Class is not { } cls || reading.Classes.Contains(cls));
+            if (groups.SelectMany(g => g.Members).Any(m => m.BorrowedDatesAtOdds && !m.SetAside && Exact(m)))
+            {
+                groups = groups.Select(g => g with { Members = g.Members.Select(m => m.BorrowedDatesAtOdds && !m.SetAside && Exact(m)
+                    ? m with { Reason = m.Reason + BorrowedNote(m) + ": a person's to say, not a mint" } : m).ToList() }).ToList();
                 return new Evaluation(Outcome.Queued, reading, groups, Truncated: truncated);
             }
         }
         return new Evaluation(_options.MintWhenNothingFound ? Outcome.Minted : Outcome.Deferred, reading, groups, Truncated: truncated);
     }
+
+    /// <summary>What is said beside a candidate ruled out by a date that is not its own (<see cref="Candidate.DatesFrom"/>).</summary>
+    private static string BorrowedNote(ScoredCandidate m) => $"; the date is not the heading's own but borrowed through a link ({m.Candidate.DatesFrom}), which may be wrong or another person's";
 
     /// <summary>The group's prominence: the most sitelinks any Wikidata item linking one of its URIs has, with that item's URI; zero when none links it.</summary>
     private async Task<(int Sitelinks, string? Item)> ProminenceAsync(IReadOnlyList<string> uris, CancellationToken ct)
@@ -1536,6 +1556,8 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         var actors = makers || (rule?.NamesAgents ?? false);
         static int? Died(Lifespan? life) => life is { EndEarliest: { } from, EndLatest: { } to } && (to - from).TotalDays <= 800 ? to.Year : null;
         bool Person(ScoredCandidate m) => !m.Veto && (m.Candidate.Class ?? reading.Classes[0]) == EntityClass.Person;
+        // the birth is not the heading's own but one borrowed through a link (see the mint's last check)
+        static bool Borrowed(ScoredCandidate m) => m.Candidate.DatesFrom is not null && NamesakePerson.BirthInHeading(m.Candidate.Label) is null;
         // the project's own entities are read as the sources' records are, in a field that names who made or issued the record: an
         // undated author met an entity of the name made earlier in the same run from a dated heading, and was taken onto it by the
         // name alone (the first build of a project with no import, 2026-11-29: "Wright, Edward [Esq.] (author)" of a book of 1730 onto
@@ -1562,7 +1584,7 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         // "William Helburn" and "Armanni, Mario (publisher)" came back to the desk beside persons born after their books)
         if (!actors)
             return scored.Select(m => Born(m) && Year(m) is { } born && born > latest
-                ? m with { Veto = true, Reason = m.Reason + $"; born {born}, after every record this string is in (the latest of {latest})" } : m).ToList();
+                ? m with { Veto = true, BorrowedDatesAtOdds = Borrowed(m), Reason = m.Reason + $"; born {born}, after every record this string is in (the latest of {latest})" } : m).ToList();
         return scored.Select(m =>
         {
             // an author long dead is the author of a reprint; the writer of its introduction is not (the same build: "Wood,
@@ -1576,7 +1598,7 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             // people, as "Adam, Robert (author)" does, the architect of 1728-1792 on books of 1931 and 1975 and the architect born in
             // 1948 on one of 1990 (the owner's desk, 2026-11-27: the first form of the rule ruled the living man out on the first
             // record alone, and he fell off the card). Shown, not ruled out, and the string is the desk's, to decide by record
-            if (b > last - NamesakePerson.YearsBefore) return m with { Veto = true, Reason = m.Reason + (first == last ? $"; born {b}, too late for the record this string is in, of {first}" : $"; born {b}, too late for every record this string is in ({first} to {last})") };
+            if (b > last - NamesakePerson.YearsBefore) return m with { Veto = true, BorrowedDatesAtOdds = Borrowed(m), Reason = m.Reason + (first == last ? $"; born {b}, too late for the record this string is in, of {first}" : $"; born {b}, too late for every record this string is in ({first} to {last})") };
             if (b > first - NamesakePerson.YearsBefore) return m with { SomeRecordsOnly = true, Reason = m.Reason + $"; born {b}: too late for this string's earlier records (from {first}), of age for its later ones (to {last}); two people of the name, perhaps, to decide by record" };
             // the heading itself must be the name: a record that bears it only as a variant (a nickname, an earlier surname) is not its
             // source's record of the name (finding 74), and the one doubtful row in sixty read was such ("Hardie, William" on "Hardie, Bill")
@@ -1852,7 +1874,8 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
                     break;
                 case false: reasons.Add($"qualifier not placed ({reading.Qualifier} vs {c.Placement})"); break;
             }
-            list.Add(new ScoredCandidate(c, Math.Round(score, 3), veto, string.Join("; ", reasons), datesAgree, qualifierAgrees, DatesConflict: datesConflict, DatesNear: datesNear));
+            list.Add(new ScoredCandidate(c, Math.Round(score, 3), veto, string.Join("; ", reasons), datesAgree, qualifierAgrees, DatesConflict: datesConflict, DatesNear: datesNear,
+                BorrowedDatesAtOdds: datesConflict && c.DatesFrom is not null));
         }
         // a record whose whole chain is broader than the qualifier (TGN's Madison River, "United States, North and Central America,
         // World", for "Madison, Wisconsin") agrees with it only because its every word is among the qualifier's ancestors: it is somewhere

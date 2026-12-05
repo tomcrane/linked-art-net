@@ -145,6 +145,9 @@ an auction house under five names over two centuries; "National Gallery" meaning
 - `BUILT` An identifier the source record carries is followed first, then checked: the name and dates of the
   record it points to must fit (life dates more than ten years apart send it to a person), and the identifier's
   links to other authorities are followed so the entity gains those identifiers too.
+- `BUILT` A date that is not an authority record's own (an undated Library of Congress heading is given the
+  dates of the one Wikidata item that names it) can stop a match but cannot, alone, make the tool create a new
+  entity beside that record: a person looks, and is shown where the date came from.
 - `GAP` A report of the source's own identifiers that turned out wrong or out of date, to send back to the
   cataloguers.
 - `BUILT` A whole run can be previewed without changing anything, taken back, or re-judged later when the rules

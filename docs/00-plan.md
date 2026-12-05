@@ -3679,6 +3679,26 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- BORROWED DATES BUILT, 2026-12-05 (the owner, 2026-12-04: "borrowed dates: yes"; today: "go ahead with 1,2,3 and
+  then we'll load the LoC data"; the D drive is needed only for a load: the database is on C:).
+  THE RULE: a candidate carries where its dates came from (`Candidate.DatesFrom`, the record's "datesFrom"); ruled
+  out by such a date (born too late for the string's records; a conflict with the string's own dates) it is
+  marked (`ScoredCandidate.BorrowedDatesAtOdds`). It is STILL ruled out: no rule accepts the string onto it. But
+  at the last step, where the string would MINT, an exact record of the name so marked sends it to a PERSON,
+  the reason saying the date is not the heading's own and naming the item it came through.
+  COUNTED FIRST on pmc-families (the reference; not re-decided), in the stored evidence: 13 MINTED strings would
+  come to a person (10 born too late, 3 dates at odds: "Eberlein, H Donaldson (author)" of 1925 beside LoC's
+  undated "Eberlein, Harold Donaldson" with a borrowed 1964; "Heidegger, Heinrich" of 1819 beside a borrowed
+  1928; "Ghedini, Giacomo [active 1577-1583] (printer)" beside a borrowed 1992; also "Camron" the publisher
+  beside the rapper, which a person turns away in a moment). Some 120 strings ACCEPTED on another record of the name
+  (51 single, 68 vote, 3 cited, 1 composite: 123 by the count, some strings counted under two reasons; each with such a namesake ruled out beside it) are NOT moved: that is why the
+  rule sits at the mint and not at the veto. 36 already queued stay queued.
+  A test on the two names it was decided on (Holmes, Hauser), a heading's OWN date still minting, and a dated
+  string. Alignment 253, workbench 5 of 5. NOT YET SEEN ON DATA: the Met sets built again show it.
+  NEXT: both Met sets built again, alone; then step 4, the Linked Art output; then the load of the LoC names
+  (the loader's two faults to mend BEFORE it: the label where a record has several authoritative ones, and
+  "Green, Lara 1991-"), which needs the D drive.
+
 - WHERE THE SESSION STOPPED, 2026-12-04 EVENING (the owner shutting down; nothing running; the workbench
   stopped; he pushes; the day-end loop over tests/* run: its result is in the commit message of this entry).
   HIS LAST WORD: "borrowed dates: yes": a date an undated Library of Congress heading BORROWED through Wikidata

@@ -113,6 +113,43 @@ public class DescribedDatesTests(PostgresFixture pg)
     }
 
     [PostgresFact]
+    public async Task A_date_an_undated_heading_borrowed_sends_the_name_to_a_person_and_does_not_mint()
+    {
+        // the owner, 2026-12-04: "Holmes, Mary Tavener" (a birth of 1985 borrowed through Wikidata for a heading made from a book of
+        // 1986: wrong) and "Hauser, Walter" (1961, right, for a record of 1932): neither is accepted, neither mints
+        var ds = "bd-" + Guid.NewGuid().ToString("N")[..6];
+        var tag = ds[3..];
+        var scheme = new IdentifierScheme("https://data.example.org/" + ds);
+        var reconciler = new Reconciler(pg.Store, scheme, [new LocalIndexSource(pg.Store, "loc")], ProjectManifest.PmcDefault.ToOptions());
+        async Task<SourceString> Author(string name, string? heading, string born, string? data, string year, string? written = null)
+        {
+            var label = $"{name.Split(',')[0]}{tag},{name.Split(',')[1]}";
+            await pg.Store.PutAuthorityAsync(new AuthorityRecord($"http://id.loc.gov/authorities/names/{tag}{name.Split(',')[0]}", "loc", heading is null ? label : $"{label}, {heading}", [label], "Person",
+                GettyVocabLoader.LifespanFromYears(born, null), [], data, DateTimeOffset.UtcNow, "test"));
+            var s = await pg.Store.CollectAsync(ds, "persauthorfull", (written is null ? label : $"{label}, {written}") + " (author)");
+            await pg.Store.PutExamplesAsync([new StringExample(s.Id, name.Split(',')[0] + tag, "library", "A catalogue", year, "persauthorfull", "{}")]);
+            return s;
+        }
+        const string borrowed = """{"datesFrom":"http://www.wikidata.org/entity/Q1"}""";
+        foreach (var (name, born, year) in new[] { ("Holmes, Mary Tavener", "1985", "1999"), ("Hauser, Walter", "1961", "1932") })
+        {
+            var e = await reconciler.EvaluateAsync(ds, await Author(name, null, born, borrowed, year));
+            Assert.Equal(Outcome.Queued, e.Outcome);
+            var m = e.Groups.SelectMany(g => g.Members).Single();
+            Assert.True(m.Veto);                                              // no rule takes the string onto it
+            Assert.Contains($"born {born}, too late for the record", m.Reason);
+            Assert.Contains("borrowed through a link (http://www.wikidata.org/entity/Q1)", m.Reason);
+        }
+        // the heading's own date rules it out as before: a namesake, and the name mints
+        var own = await reconciler.EvaluateAsync(ds, await Author("Thomson, Kathleen", "1989-", "1989", """{"headingDates":"x"}""", "1824"));
+        Assert.Equal(Outcome.Minted, own.Outcome);
+        // a dated string against a borrowed date at odds with it: a person's too
+        var dated = await reconciler.EvaluateAsync(ds, await Author("Ghedini, Giacomo", null, "1992", borrowed, "1990", written: "1801-1870"));
+        Assert.Equal(Outcome.Queued, dated.Outcome);
+        Assert.Contains("borrowed through a link", dated.Groups.SelectMany(g => g.Members).Single().Reason);
+    }
+
+    [PostgresFact]
     public async Task An_undated_author_claims_a_dated_heading_whose_life_holds_the_records()
     {
         var ds = "al-" + Guid.NewGuid().ToString("N")[..6];

@@ -305,7 +305,8 @@ public sealed record Candidate(
     bool ByPossessive = false,
     int? Level = null,
     IReadOnlyList<string>? Labels = null,
-    IReadOnlyList<string>? Gives = null);
+    IReadOnlyList<string>? Gives = null,
+    string? DatesFrom = null);
 
 /// <summary>A candidate with the reconciler's verdict on it.</summary>
 /// <param name="DatesAgree">The string's dates and the candidate's were both known on the same side and overlapped; what the single-source rule needs.</param>
@@ -316,8 +317,9 @@ public sealed record Candidate(
 /// <param name="DatesNear">The dates agree as a near miss (finding 115: a year or two out on one side, the other the same): the record stands over undated namesakes as an agreeing one does, but does not carry a single source alone.</param>
 /// <param name="CitesRecord">The title of a record of the string that the candidate's own source cites as what its heading was made from; null when none, or the field does not name makers.</param>
 /// <param name="SomeRecordsOnly">A person born too late for the string's earlier records and of age for its later ones: the string may name two people, and no rule accepts it whole.</param>
+/// <param name="BorrowedDatesAtOdds">Ruled out by a date that is not its heading's own (<see cref="Candidate.DatesFrom"/>): no rule accepts it, and where nothing else decides the string it is a person's to say, not a mint.</param>
 /// <param name="AliveAtRecords">A person whose stated life holds the dates of every record the string is in, in a field that names who made the item: what an undated string has to check a dated heading by.</param>
-public sealed record ScoredCandidate(Candidate Candidate, double Score, bool Veto, string Reason, bool DatesAgree = false, bool? QualifierAgrees = null, string? JoinedTo = null, bool SetAside = false, bool DatesConflict = false, bool DatesNear = false, bool AliveAtRecords = false, bool SomeRecordsOnly = false, string? CitesRecord = null);
+public sealed record ScoredCandidate(Candidate Candidate, double Score, bool Veto, string Reason, bool DatesAgree = false, bool? QualifierAgrees = null, string? JoinedTo = null, bool SetAside = false, bool DatesConflict = false, bool DatesNear = false, bool AliveAtRecords = false, bool SomeRecordsOnly = false, string? CitesRecord = null, bool BorrowedDatesAtOdds = false);
 
 /// <summary>Candidates that are the same real-world thing across sources, joined through their mutual sameAs links, voting as one.</summary>
 /// <param name="Vetoed">Every member is vetoed, or a vetoed member is the same thing as a live one by the authorities' own links: the group cannot be the answer.</param>
@@ -390,6 +392,7 @@ public sealed class LocalIndexSource(IAlignmentStore store, string source, int l
         IReadOnlyList<string>? collections = null;
         string? description = null;
         IReadOnlyList<string>? citations = null;
+        string? datesFrom = null;
         if (r.DataJson is not null)
         {
             try
@@ -397,6 +400,8 @@ public sealed class LocalIndexSource(IAlignmentStore store, string source, int l
                 using var doc = System.Text.Json.JsonDocument.Parse(r.DataJson);
                 if (doc.RootElement.TryGetProperty("parentString", out var ps) && ps.ValueKind == System.Text.Json.JsonValueKind.String) parentString = ps.GetString();
                 if (doc.RootElement.TryGetProperty("description", out var ds) && ds.ValueKind == System.Text.Json.JsonValueKind.String) description = ds.GetString();
+                // the dates of an undated heading taken from the one Wikidata item that names it: not the heading's own
+                if (doc.RootElement.TryGetProperty("datesFrom", out var df) && df.ValueKind == System.Text.Json.JsonValueKind.String) datesFrom = df.GetString();
                 if (doc.RootElement.TryGetProperty(Authorities.SourcePull.SourcesKey, out var cs) && cs.ValueKind == System.Text.Json.JsonValueKind.Array)
                     citations = cs.EnumerateArray().Select(e => e.GetString()).OfType<string>().ToArray();
                 // a heading that stands for several namesakes cites each one's work: none of it says who the record is
@@ -463,7 +468,7 @@ public sealed class LocalIndexSource(IAlignmentStore store, string source, int l
         else if (lifespan is { IsEmpty: false } own && reading.Lifespan is { IsEmpty: false } written && own.Compare(written) == DateAgreement.Conflict && !written.NearMiss(own)
             && own.AsDescribed(written, description) is { } described && described.Compare(written) != DateAgreement.Conflict) lifespan = described;
         return new Candidate(r.Uri, r.Source, r.Label, cls, lifespan, sameAs, stage, nameScore, null, nationalities, Disambiguated: disambiguated,
-            Placement: placement, Collections: collections, PlaceType: placeType, ByVariant: byVariant, ByPossessive: byPossessive, Labels: r.Labels, Citations: citations);
+            Placement: placement, Collections: collections, PlaceType: placeType, ByVariant: byVariant, ByPossessive: byPossessive, Labels: r.Labels, Citations: citations, DatesFrom: datesFrom);
     }
 
     /// <summary>Letters only, two to eight, all capitals but for a plural's trailing "s": "SCOTS", "RIBA", and LoC's "SCOTs" (2026-10-22, the owner's query).</summary>

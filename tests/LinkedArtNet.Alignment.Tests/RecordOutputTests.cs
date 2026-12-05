@@ -180,6 +180,94 @@ public class RecordOutputTests : IDisposable
     }
 
     [Fact]
+    public async Task A_field_whose_values_are_of_several_kinds_has_a_row_for_each_and_a_copy_is_kept_in_a_place_of_the_table()
+    {
+        var export = Path.Combine(_folder, "class.xml");
+        File.WriteAllText(export, """
+            <?xml version="1.0" encoding="utf-8"?>
+            <records>
+              <record ID="C1"><title>A pamphlet</title><class>(PAMPHLET)</class><class>IN PROCESS - SOMEONE</class><class>708.2 LON</class><shelf>LS1</shelf></record>
+              <record ID="C2"><title>Elsewhere</title><shelf>ZZ</shelf></record>
+              <record ID="C3"><title>Filler</title></record>
+              <record ID="C4"><title>Filler</title></record>
+            </records>
+            """);
+        var profile = new OutputProfile
+        {
+            Rows =
+            [
+                new("@ID", As: OutputKinds.Id), new("title", As: OutputKinds.Title), new("shelf", As: OutputKinds.Location, On: "copy"),
+                new("class", As: OutputKinds.Identifier, Kind: new("http://vocab.getty.edu/aat/300435444", "Class")),     // the rest: written first, tried last
+                new("class", As: OutputKinds.Medium, Matches: @"^\(?PAMPHLET\)?$"),
+                new("class", As: OutputKinds.Nothing, Matches: "^IN PROCESS", Reason: "housekeeping"),
+            ],
+            Media = { ["(PAMPHLET)"] = new(Copy: new("http://vocab.getty.edu/aat/300220572", "Pamphlet")) },
+            Locations = { ["LS1"] = new("place/LS1", "Library Store 1") }, LocationsWithin = new("place/home", "The library"),
+        };
+        Task<IReadOnlyList<RecordName>> None(string d, string s, string r, CancellationToken ct) => Task.FromResult<IReadOnlyList<RecordName>>([]);
+        var report = await new RecordOutput(None).WriteAsync("x", "https://data.example.org/x/", profile, export, Path.Combine(_folder, "out"));
+
+        var work = Read("work/C1.json");
+        Assert.Contains(work.GetProperty("identified_by").EnumerateArray(), i => i.GetProperty("content").GetString() == "708.2 LON");
+        Assert.DoesNotContain(work.GetProperty("identified_by").EnumerateArray(), i => i.GetProperty("content").GetString()!.StartsWith("IN PROCESS"));
+        var copy = Read("object/C1/accloc_LS1.json");
+        Assert.Equal("Pamphlet", copy.GetProperty("classified_as")[0].GetProperty("_label").GetString());
+        Assert.Equal("https://data.example.org/x/place/LS1", copy.GetProperty("current_location").GetProperty("id").GetString());
+        // the place has a document of its own, within the one all the library's places lie in
+        Assert.Equal("https://data.example.org/x/place/home", Read("place/LS1.json").GetProperty("part_of")[0].GetProperty("id").GetString());
+        Assert.True(File.Exists(Path.Combine(_folder, "out", "place", "home.json")));
+        Assert.Equal(1, report.NotPlaced["a copy's location: not in the profile's table of places"].Count);
+    }
+
+    [Fact]
+    public async Task A_MARC_record_is_written_by_rows_of_tag_and_subfields_and_its_names_by_the_rows_of_what_they_were_gathered_as()
+    {
+        var export = Path.Combine(_folder, "marc.xml");
+        File.WriteAllText(export, """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <collection xmlns="http://www.loc.gov/MARC21/slim">
+              <record><leader>00000nam a2200000 a 4500</leader>
+                <controlfield tag="001">M1</controlfield>
+                <datafield tag="041" ind1=" " ind2=" "><subfield code="a">fre</subfield><subfield code="a">eng</subfield></datafield>
+                <datafield tag="110" ind1="2" ind2=" "><subfield code="a">Bonhams (Firm)</subfield></datafield>
+                <datafield tag="245" ind1="1" ind2="0"><subfield code="a">Fine jewellery :</subfield><subfield code="b">the property of a lady /</subfield><subfield code="c">Bonhams.</subfield></datafield>
+                <datafield tag="264" ind1=" " ind2="1"><subfield code="a">London :</subfield><subfield code="b">Bonhams,</subfield><subfield code="c">2015.</subfield></datafield>
+                <datafield tag="500" ind1=" " ind2=" "><subfield code="a">Title from cover.</subfield></datafield>
+                <datafield tag="655" ind1=" " ind2="7"><subfield code="a">Auction catalogs.</subfield><subfield code="2">lcgft</subfield></datafield>
+                <datafield tag="999" ind1=" " ind2=" "><subfield code="a">local</subfield></datafield>
+              </record>
+            </collection>
+            """);
+        Assert.True(ExportProfiler.IsMarc(export));
+        var draft = OutputProfiles.Draft(ExportProfiler.Profile(export), []);
+        Assert.Contains(draft.Rows, r => r.Field == "245" && r.Code == "b");
+        var profile = OutputProfiles.MarcDefaults(draft, MarcKnowledge.Readings.Select(r => r.Reading)) with { Languages = new() { ["fre"] = new("http://vocab.getty.edu/aat/300388306"), ["eng"] = new("http://vocab.getty.edu/aat/300388277") } };
+        Assert.Equal(OutputKinds.Title, profile.Row("245", "ab")!.As);          // the subfields of a title taken together
+        Assert.Equal(OutputKinds.Names, profile.Row("110", "a")!.As);           // read by the alignment
+        Assert.Equal(OutputKinds.Genre, profile.Row("genre")!.As);
+        Assert.Null(profile.Row("999", "a")!.As);                               // a library's own field: for a person
+
+        Task<IReadOnlyList<RecordName>> Names(string d, string s, string r, CancellationToken ct) => Task.FromResult<IReadOnlyList<RecordName>>(
+        [
+            new("body", 1, "Bonhams (Firm)", "https://data.example.org/x/group/b1", EntityClass.Group, "Bonhams", false, "vote"),
+            new("genre", 2, "Auction catalogs", "https://data.example.org/x/concept/g1", EntityClass.Type, "Auction catalogs", false, "exact-name"),
+            new("owner", 3, "A Lady", "https://data.example.org/x/person/o1", EntityClass.Person, "A Lady", false, "minted"),
+        ]);
+        var report = await new RecordOutput(Names).WriteAsync("x", "https://data.example.org/x/", profile, export, Path.Combine(_folder, "out"));
+
+        var work = Read("work/M1.json");
+        Assert.Equal("Fine jewellery : the property of a lady", work.GetProperty("_label").GetString());     // the punctuation that ends the element gone
+        Assert.Equal(2, work.GetProperty("language").GetArrayLength());                                      // each subfield a value
+        Assert.Equal("https://data.example.org/x/group/b1", work.GetProperty("created_by").GetProperty("part")[0].GetProperty("carried_out_by")[0].GetProperty("id").GetString());
+        Assert.Contains(work.GetProperty("classified_as").EnumerateArray(), t => t.GetProperty("id").GetString() == "https://data.example.org/x/concept/g1");
+        Assert.StartsWith("2015", work.GetProperty("used_for")[0].GetProperty("timespan").GetProperty("begin_of_the_begin").GetString());
+        Assert.Equal("Title from cover.", work.GetProperty("referred_to_by")[0].GetProperty("content").GetString());   // a statement as written
+        Assert.Equal(1, report.NotPlaced["245 (c): undecided"].Count);
+        Assert.Equal(1, report.NotPlaced["999 (a): undecided"].Count);
+        Assert.Equal(1, report.NotPlaced["owner: names with no row of the profile saying what they are to the record"].Count);
+    }
+
+    [Fact]
     public void Copies_are_addressed_by_accession_number_then_by_place_then_counted()
     {
         Assert.Equal(["1"], RecordOutput.CopyKeys([], ["B1"]));

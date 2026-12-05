@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using LinkedArtNet.Alignment.Import;
+using LinkedArtNet.Vocabulary;
 
 namespace LinkedArtNet.Alignment.Output;
 
@@ -14,17 +15,22 @@ public sealed record Concept(string Id, string? Label = null);
 /// left out is left out by a person's decision, seen and counted, and may differ by the use the output is for.
 /// A row is UNDECIDED until it has <see cref="As"/>: an undecided field is written nowhere and counted at every run.
 /// </summary>
-/// <param name="Field">The field as the export's description writes it ("title", "@ID", "notescsvx").</param>
-/// <param name="Code">For a coded field, the code this row is for ("BIB"); null for the field whole.</param>
+/// <param name="Field">The field as the export's description writes it ("title", "@ID", "notescsvx"; a MARC tag, "245"); or, for
+/// names, the field the alignment gathered them under ("publisher", "subject"): their row says what they are to the record.</param>
+/// <param name="Code">For a coded field, the code this row is for ("BIB"); null for the field whole. For a MARC field, the
+/// subfields the row takes: one letter, each occurrence a value of its own ("a"); several, written together as one value ("abnp").</param>
 /// <param name="As">What it becomes: one of <see cref="OutputKinds.All"/>; "nothing" leaves it out (say why in <see cref="Reason"/>); null is undecided.</param>
 /// <param name="Kind">For a name, an identifier or a statement: the concept that says which kind (an AAT address and its name).</param>
 /// <param name="Label">For a statement: a display name written beside it ("Seller").</param>
 /// <param name="On">"work" (what the record says) or "copy" (the thing on the shelf).</param>
 /// <param name="Administrative">Housekeeping (shelving, accession, dates of cataloguing): written for the use "full", left out of any other.</param>
 /// <param name="Reason">Why it is left out, or a note on the decision.</param>
+/// <param name="Matches">For a field whose values are of several kinds (a class mark, a size, a housekeeping word in one field): a
+/// regular expression; the row is for the values it matches. Rows of a field are tried in the order written, those with an
+/// expression first; a row with none takes the rest.</param>
 /// <param name="RoleInBrackets">For makers: a bracket ending the name is the part played ("Hawkes, Dean (editor)"), looked up in the profile's roles; one not in the table is reported.</param>
 public sealed record OutputRow(string Field, string? Code = null, int Records = 0, long Values = 0, string? Sample = null,
-    string? As = null, Concept? Kind = null, string? Label = null, string On = "work", bool Administrative = false, string? Reason = null, bool RoleInBrackets = false);
+    string? As = null, Concept? Kind = null, string? Label = null, string On = "work", bool Administrative = false, string? Reason = null, bool RoleInBrackets = false, string? Matches = null);
 
 /// <summary>A field whose one value holds several coded parts: "(BIB) Includes index || (GEN) Signed by the author".</summary>
 /// <param name="Pattern">A regular expression with two groups: the code, and the text.</param>
@@ -38,6 +44,9 @@ public sealed record LeaveOut(string Field, string? Is = null, string? StartsWit
 
 /// <summary>What a medium says of the work and of the copy ("Exhibition catalogue": an exhibition catalogue, a book).</summary>
 public sealed record MediumPair(Concept? Work = null, Concept? Copy = null);
+
+/// <summary>A place a copy is kept, as the export's code for it names it: its address below the project's, and its name.</summary>
+public sealed record OutputPlace(string Path, string Label);
 
 /// <summary>A role a name plays, and the kind of activity it is a part of: Creation (of the work), Production (of the copy), Provenance, Publication, Subject.</summary>
 public sealed record OutputRole(string Id, string? Label, string Activity);
@@ -62,6 +71,10 @@ public sealed record OutputProfile
     public Dictionary<string, Concept> Languages { get; init; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, MediumPair> Media { get; init; } = new(StringComparer.Ordinal);
     public Dictionary<string, OutputRole> Roles { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>The places copies are kept, by the export's code ("LS1"): a copy's current location. A code not here is counted.</summary>
+    public Dictionary<string, OutputPlace> Locations { get; init; } = new(StringComparer.Ordinal);
+    /// <summary>The place all of those lie within (the institution's building), if said.</summary>
+    public OutputPlace? LocationsWithin { get; init; }
     /// <summary>Words in a note of accession numbers that are not numbers ("All", "Archive"): dropped before the numbers are counted.</summary>
     public List<string> AccessionNoteWords { get; init; } = [];
     /// <summary>Where the tables came from: every shipped table says its source.</summary>
@@ -80,6 +93,21 @@ public sealed record OutputProfile
     public Concept? LanguageOf(string code) => Languages.FirstOrDefault(kv => string.Equals(kv.Key, code, StringComparison.OrdinalIgnoreCase)).Value;
     public OutputRole? RoleOf(string said) => Roles.FirstOrDefault(kv => string.Equals(kv.Key, said, StringComparison.OrdinalIgnoreCase)).Value;
 
+    private static readonly global::System.Collections.Concurrent.ConcurrentDictionary<string, Regex> Expressions = new();
+
+    /// <summary>The row for one value of a field: the first whose expression the value matches, else the row with none.</summary>
+    public OutputRow? RowFor(string field, string? code, string value)
+    {
+        OutputRow? rest = null;
+        foreach (var r in Rows)
+        {
+            if (!string.Equals(r.Field, field, StringComparison.OrdinalIgnoreCase) || r.Code != code) continue;
+            if (r.Matches is null) rest ??= r;
+            else if (Expressions.GetOrAdd(r.Matches, m => new Regex(m, RegexOptions.Compiled | RegexOptions.CultureInvariant)).IsMatch(value)) return r;
+        }
+        return rest;
+    }
+
     public OutputRow? Row(string field, string? code = null) => Rows.FirstOrDefault(r => string.Equals(r.Field, field, StringComparison.OrdinalIgnoreCase) && r.Code == code);
     public IEnumerable<OutputRow> Undecided => Rows.Where(r => r.As is null);
 }
@@ -87,7 +115,7 @@ public sealed record OutputProfile
 public static class OutputKinds
 {
     public const string Id = "id", Title = "title", Name = "name", Identifier = "identifier", Statement = "statement", Language = "language", Medium = "medium",
-        Maker = "maker", Publisher = "publisher", Place = "place", Subject = "subject", Year = "year", Location = "location", Accession = "accession", AccessionNote = "accession-note", Nothing = "nothing";
+        Maker = "maker", Publisher = "publisher", Place = "place", Subject = "subject", Year = "year", Location = "location", Accession = "accession", AccessionNote = "accession-note", Genre = "genre", Names = "names", Nothing = "nothing";
 
     /// <summary>What a field can become, each with what it means: the vocabulary of the profile's "as".</summary>
     public static readonly IReadOnlyDictionary<string, string> All = new Dictionary<string, string>
@@ -107,6 +135,8 @@ public static class OutputKinds
         [Location] = "where a copy is kept: one copy for each value",
         [Accession] = "a copy's accession number, in step with the locations",
         [AccessionNote] = "accession numbers written in a note, not beside each copy: shared out among the copies where that can be told (one copy; as many numbers as copies; one number), else counted as not placed",
+        [Genre] = "what kind of thing the work is, as an entity the alignment decided: the work is classified as it",
+        [Names] = "names the alignment reads from this field: written from what was decided of them, by the row of the field they were gathered under",
         [Nothing] = "left out: say why in reason",
     };
 }
@@ -119,6 +149,15 @@ public static class OutputProfiles
     /// </summary>
     public static OutputProfile Draft(ExportProfile described, IReadOnlyList<CodedField> coded)
     {
+        if (described.Format is ExportProfiler.Marc or ExportProfiler.MarcXml)
+        {
+            // MARC: a control field is one row; a data field a row for each of its subfields, counted
+            var marcRows = new List<OutputRow>();
+            foreach (var f in described.Fields.OrderBy(f => f.Path, StringComparer.Ordinal))
+                if (f.Subfields.Count == 0) marcRows.Add(new OutputRow(f.Path, null, f.Records, f.Values, f.Samples.FirstOrDefault()));
+                else foreach (var (code, n) in f.Subfields.OrderBy(kv => kv.Key, StringComparer.Ordinal)) marcRows.Add(new OutputRow(f.Path, code, f.Records, n, f.Samples.FirstOrDefault()));
+            return new OutputProfile { Export = described.File, Records = described.Records, Rows = marcRows };
+        }
         // (a coded field has no row of its own: its codes are its rows)
         var rows = described.Fields.Where(f => !coded.Any(c => string.Equals(c.Field, f.Path, StringComparison.OrdinalIgnoreCase)))
             .Select(f => new OutputRow(f.Path, null, f.Records, f.Values, f.Samples.FirstOrDefault())).ToList();
@@ -137,6 +176,63 @@ public static class OutputProfiles
         return new OutputProfile { Export = described.File, Records = described.Records, Coded = [.. coded], Rows = rows };
     }
 
+    /// <summary>
+    /// A drafted MARC profile with what MARC itself settles filled in: the fields the alignment reads as names (the standard
+    /// readings and the project's own), the commonest fields of a description, and a row for each kind of name. What a library
+    /// does of its own (local 9XX fields, a note of the date of a sale) stays undecided.
+    /// </summary>
+    /// <remarks>
+    /// Which field is what is from my own knowledge of MARC 21 (Claude, 2026-12-05), not copied from a document; to be held
+    /// against the Library of Congress's "MARC 21 Format for Bibliographic Data" (https://www.loc.gov/marc/bibliographic/).
+    /// The concepts are this library's vocabulary of linked.art's published terms.
+    /// </remarks>
+    public static OutputProfile MarcDefaults(OutputProfile draft, IEnumerable<FieldReading> readings)
+    {
+        var rows = draft.Rows.ToList();
+        static Concept C(LinkedArtNet.Type t) => new(t.Id!, t.Label);
+        void Take(string tag, string codes, string kind, Concept? concept = null, string? reason = null, bool each = false)
+        {
+            var mine = rows.Where(r => r.Field == tag && r.As is null && r.Code is { Length: 1 } c && codes.Contains(c)).ToList();
+            if (mine.Count == 0) return;
+            var at = rows.IndexOf(mine[0]);
+            foreach (var r in mine) rows.Remove(r);
+            if (each || mine.Count == 1) rows.InsertRange(at, mine.Select(r => r with { As = kind, Kind = concept, Reason = reason, Sample = null }));
+            else rows.Insert(at, mine[0] with { Code = string.Concat(codes.Where(c => mine.Any(r => r.Code == c.ToString()))), Values = mine.Max(r => r.Values), As = kind, Kind = concept, Reason = reason, Sample = null });
+        }
+        var contexts = new List<string>();
+        foreach (var reading in readings)
+        {
+            Take(reading.From, (reading.Subfields ?? "") + reading.PartSubfields + reading.RoleSubfields + reading.IdentifierSubfields + "2", OutputKinds.Names, reason: $"read by the alignment as {reading.Context}", each: true);
+            if (!contexts.Contains(reading.Context, StringComparer.OrdinalIgnoreCase)) contexts.Add(reading.Context);
+        }
+        Take("001", "", OutputKinds.Id);
+        if (rows.FirstOrDefault(r => r.Field == "001" && r.Code is null && r.As is null) is { } number) rows[rows.IndexOf(number)] = number with { As = OutputKinds.Id, Sample = null };
+        Take("020", "a", OutputKinds.Identifier, C(Aat.Isbn));
+        Take("245", "abnp", OutputKinds.Title);
+        Take("246", "abnp", OutputKinds.Name, C(Aat.AlternateName));
+        Take("250", "ab", OutputKinds.Statement, C(Aat.EditionStatement));
+        Take("260", "c", OutputKinds.Year); Take("264", "c", OutputKinds.Year);
+        Take("300", "abce", OutputKinds.Statement, C(Aat.PhysicalStatement));
+        Take("041", "a", OutputKinds.Language);
+        Take("500", "a", OutputKinds.Statement, C(Aat.Note));
+        Take("504", "a", OutputKinds.Statement, C(Aat.BibliographyStatement));
+        Take("520", "a", OutputKinds.Statement, C(Aat.Description));
+        Take("546", "a", OutputKinds.Statement, C(Aat.LanguageStatement));
+        Take("561", "a", OutputKinds.Statement, C(Aat.ProvenanceStatement));
+        string? For(string context) => context.ToLowerInvariant() switch
+        {
+            "person" or "body" or "meeting" or "family" => OutputKinds.Maker, "subject" => OutputKinds.Subject, "genre" => OutputKinds.Genre,
+            "place" => OutputKinds.Place, "publisher" => OutputKinds.Publisher, _ => null,
+        };
+        foreach (var context in contexts.Where(c => rows.All(r => !string.Equals(r.Field, c, StringComparison.OrdinalIgnoreCase))))
+            rows.Add(new OutputRow(context, As: For(context), Reason: "names gathered by the alignment" + (For(context) is null ? ": the project's own kind of name, for a person to say what they are to the record" : "")));
+        return draft with
+        {
+            Rows = rows,
+            Credit = "which MARC field is what: from Claude's own knowledge of MARC 21 (2026-12-05), not copied from a document, to be held against the Library of Congress's MARC 21 Format for Bibliographic Data; concepts from linked.art's published terms",
+        };
+    }
+
     /// <summary>The coded parts of one value; a part with no code is given the code "" (and is a row of its own).</summary>
     public static IEnumerable<(string Code, string Text)> Parts(string value, string separator, Regex pattern)
     {
@@ -151,7 +247,7 @@ public static class OutputProfiles
         w.WriteLine($"OUTPUT PROFILE of {Path.GetFileName(p.Export)} ({p.Records:N0} records)");
         w.WriteLine($"records left out whole: {(p.LeaveOut.Count == 0 ? "none" : "")}");
         foreach (var l in p.LeaveOut) w.WriteLine($"  {l.Field} {(l.Is is not null ? $"is \"{l.Is}\"" : $"starts \"{l.StartsWith}\"")}{(l.AndField is null ? "" : $" and {l.AndField} starts \"{l.AndStartsWith}\"")}: {l.Reason}");
-        string Line(OutputRow r) => $"  {r.Field + (r.Code is null ? "" : $" ({(r.Code.Length == 0 ? "no code" : r.Code)})"),-22} {(r.Code is null ? r.Records : r.Values),8:N0}  " +
+        string Line(OutputRow r) => $"  {r.Field + (r.Code is null ? "" : $" ({(r.Code.Length == 0 ? "no code" : r.Code)})") + (r.Matches is null ? "" : $" ~ {r.Matches}"),-22} {(r.Code is null ? r.Records : r.Values),8:N0}  " +
             (r.As is null ? "UNDECIDED" : r.As == OutputKinds.Nothing ? $"left out: {r.Reason}" : $"{r.As}{(r.Kind is null ? "" : $" [{r.Kind.Label ?? r.Kind.Id}]")} on the {r.On}{(r.Administrative ? " (administrative)" : "")}{(r.Label is null ? "" : $" as \"{r.Label}\"")}{(r.Reason is null ? "" : $"  ({r.Reason})")}") +
             (r.As is null && r.Sample is not null ? $"   e.g. {r.Sample}" : "");
         foreach (var group in new[] { ("WRITTEN", p.Rows.Where(r => r.As is not null && r.As != OutputKinds.Nothing)), ("LEFT OUT", p.Rows.Where(r => r.As == OutputKinds.Nothing)), ("UNDECIDED", p.Undecided) })
@@ -159,7 +255,7 @@ public static class OutputProfiles
             w.WriteLine($"{group.Item1}: {group.Item2.Count()}");
             foreach (var r in group.Item2) w.WriteLine(Line(r));
         }
-        w.WriteLine($"tables: languages {p.Languages.Count}, media {p.Media.Count}, roles {p.Roles.Count}{(p.Credit.Length > 0 ? $"; {p.Credit}" : "")}");
+        w.WriteLine($"tables: languages {p.Languages.Count}, media {p.Media.Count}, roles {p.Roles.Count}, places copies are kept {p.Locations.Count}{(p.Credit.Length > 0 ? $"; {p.Credit}" : "")}");
         return w.ToString();
     }
 }

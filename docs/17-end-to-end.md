@@ -183,14 +183,18 @@ an auction house under five names over two centuries; "National Gallery" meaning
   work or on the copy, or that it is left out and why; and which records are left out whole. It is drafted
   from the export with every row undecided, and a person fills it in. It is kept in the store with the
   project's other rules; it is worked on as a file, put in and taken out by a command (terminal). The page
-  that shows and edits it is not built. Not yet in it: a field whose values are of several kinds (a class
-  mark, a location and a housekeeping flag in one field), and two fields written as one.
+  that shows and edits it is not built. For a MARC export the rows are tags and their subfields, and what MARC
+  itself settles is filled in at the draft (title, publication, notes, and the fields the matching reads as
+  names), leaving a library's own fields for a person. A field whose values are of several kinds (a class
+  mark, a size, a housekeeping word) has a row for each kind. Not yet in it: two fields written as one.
 - `PART` Turning each source record into Linked Art by that profile: the export is read again and each record
   written as a work and a copy for each place it is kept, one file each. Every name in it is replaced by the
   entity it was decided to be, which carries the authority identifiers. Each run counts what it did not
-  place: fields nobody has decided, codes missing from a table, names with no entity. Terminal. Not yet
-  written: roles that belong to the copy and not the work (printer, binder, former owner), where a copy is
-  kept as a place, and a kept version of a run that can be compared with the one before.
+  place: fields nobody has decided, codes missing from a table, names with no entity. Terminal. A copy is
+  placed in the room it is kept in, from a table of the library's places in the profile. Works for an XML
+  export and for MARC; tried on two collections. Not yet written: roles that belong to the copy and not the
+  work (printer, binder, former owner), a sale as an event with its sellers and date, and a kept version of
+  a run that can be compared with the one before.
 - `PART` Writing the entities themselves (people, organisations, places, subjects): one Linked Art document
   each, with every name it was found under, its dates, and every identifier decided for it. A place also
   carries its coordinates, its kind and the place it lies within, from the Getty's place names. A subdivided

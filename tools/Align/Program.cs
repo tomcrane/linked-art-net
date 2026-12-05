@@ -210,8 +210,15 @@ switch (args[0])
             if (args[i] == "--coded" && args[i + 1].Split('|', 3) is { Length: 3 } c3) codedFields.Add(new(c3[0], c3[1].Replace("\\p", "|"), c3[2]));
         var described = LinkedArtNet.Alignment.Import.ExportProfiler.Profile(exportFile, new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
         var drafted = LinkedArtNet.Alignment.Output.OutputProfiles.Draft(described, codedFields);
+        // --marc-defaults [--dataset X]: what MARC itself settles filled in, with the project's own readings of names beside the standard ones
+        if (args.Contains("--marc-defaults"))
+        {
+            await store.InitialiseAsync();
+            var own = ProjectManifest.FromJson((await store.GetProjectAsync(dataset))?.ManifestJson).Readings;
+            drafted = LinkedArtNet.Alignment.Output.OutputProfiles.MarcDefaults(drafted, [.. LinkedArtNet.Alignment.Import.MarcKnowledge.Readings.Select(r => r.Reading), .. own]);
+        }
         drafted.Write(profileOut);
-        Console.WriteLine($"written: {profileOut}: {drafted.Rows.Count} rows, all undecided ({drafted.Records:N0} records)");
+        Console.WriteLine($"written: {profileOut}: {drafted.Rows.Count} rows, {drafted.Undecided.Count()} undecided ({drafted.Records:N0} records)");
         return 0;
     }
 

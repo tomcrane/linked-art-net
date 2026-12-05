@@ -3679,6 +3679,50 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE SECOND COLLECTION (MARC), AND PMC'S CLASS AND COPY LOCATIONS, 2026-12-05. THE OWNER: "D drive is not to
+  hand so we can't to that yet. For the step 6, it would have to be clever enough to know that 'Sewell,
+  Brian' and 'Brian Sewell' are likely the same. Continue with Next -> 1 and 2."
+  FOR STEP 6 (his point): the list of same-named entities must match across the WAYS A NAME IS WRITTEN
+  (inverted and direct order, the archive's "Sewell; Brian (1931-2015)"), not on the string. (What I counted
+  used the store's normalised names, which already brought those two Sewells under one key; whether a
+  direct-order "Brian Sewell" with no comma normalises to the same is NOT CHECKED: to test on the desk's
+  list before it is trusted, with the name parser's reading of each form as the key.)
+  (1) MARC: the profile's rows are a TAG and the SUBFIELDS a row takes (`code`): one letter, each occurrence
+  a value of its own ("041 a": two languages); several letters, written together as one value ("245
+  abnp"); a control field one row. The draft for MARC is a row a subfield, counted. `--marc-defaults
+  [--dataset X]` (`OutputProfiles.MarcDefaults`) fills in what MARC itself settles: 001 the id; 245 the
+  title; 246 another name; 250, 300, 500, 504, 520, 546, 561 statements of their kinds; 260/264 $c the
+  year; 041 language; 020 ISBN; and every tag the alignment READS AS NAMES (MarcKnowledge's readings and
+  the project's own, here 653 as owner) marked `names`: such names are written from the store by THE ROW OF
+  THE FIELD THEY WERE GATHERED UNDER (person, body, meeting, family: maker; subject; genre: a new kind, the
+  work classified as the entity; place; publisher); a project's own kind of name (owner) is left
+  UNDECIDED, and names with no row are now COUNTED (they were passed over silently: mended). Values of MARC
+  lose the punctuation that ends an element (MarcKnowledge.Tidy); a statement is kept as written. WHICH
+  FIELD IS WHAT IS FROM MY OWN KNOWLEDGE OF MARC 21, said in the code and in the profile's credit.
+  THE MET AUCTION SET (reports/output/met-auction-trial.json, mine, not saved in the store): 143 rows, 61
+  by the defaults; five of the set's own decided by me as a trial (518 the sale's date and place, 550, 588
+  notes; 856 $u an access statement; OWNER WRITTEN AS `about`, FOR NOW: HIS TO SAY; the sale as an
+  activity with its sellers and date is the real model and is not built); 77 left undecided on purpose
+  (003-008, 035, 040, 33X, 347, 776, the 9XX: what a dashboard is for). 1,220 records, each a work and one
+  copy; with the entities 4,771 files; 11,865 links from works, none missing.
+  (2) PMC: (a) A FIELD OF SEVERAL KINDS OF VALUE: a row may have `matches` (a regular expression); rows
+  with one are tried first, the row without takes the rest. PMC's `class` (87,994 values, 16,759
+  different, counted by kind first: sizes and forms 10,920; housekeeping 19,641; a location said again
+  20,314 by my first count, 3,033 more once the non-breaking spaces are read; "AUDIO VISUAL" 20; the rest
+  class marks): medium (looked up: Pamphlet, Large, Information files); left out as housekeeping (AUCTION
+  CATALOGUES, PMC SUPPORTED, PMC PUBLICATION, IN PROCESS..., YCBA..., "With Grants &..."); left out as the
+  copy's place said again; the rest an identifier of kind Class: ALL AS THE ORIGINAL DID, now rows a
+  person can read. (b) WHERE A COPY IS KEPT: `locations` (code to a place's address and name) and
+  `locationsWithin` in the profile; a copy's `current_location`; each place used gets a document, within
+  the one they all lie in. PMC's eleven rooms from the original's table; UO, QUA, DUP, FHS have no name
+  there ("No mapping provided", his comment) and are counted as not placed.
+  A FAULT OF MINE MENDED: in ab9cabd an `if` meant for the locations' count had come to guard the
+  accession notes instead (harmless in the runs made: both rows are administrative); gone with this change.
+  NOT DONE: the original's library Set and Groups (each copy a member of the library's collection; the
+  Centre as a Group with its identifiers); series + seriesno as one; MARC indicators in a row (264's second
+  indicator; all 264 $c taken as the year); 880 (other scripts); MARC $e roles of makers; the Met profile
+  not in the store. Three tests more (alignment 269, workbench 5 of 5).
+
 - WHICH ENTITIES AN OUTPUT WRITES IS A SETTING; AND HOW THE UNLINKED ONE IS FOUND, 2026-12-05. THE OWNER, to
   "an output writes only the entities its records name": "I _think_ so. Maybe it's a project setting too. I
   guess it depends on what the user wants the linked art for. In a discovery environment you might not want

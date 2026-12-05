@@ -268,6 +268,15 @@ public static class ExportProfiler
         if (v.Length <= 3 || (v.Length <= 8 && v.All(c => char.IsUpper(c) || char.IsDigit(c) || c is '/' or '-' or '.'))) yield return "a code";
     }
 
+    /// <summary>Whether the file is MARC: binary (a leader at its head) or MARCXML (the MARC 21 namespace in its first lines).</summary>
+    public static bool IsMarc(string path)
+    {
+        var head = new byte[4096];
+        int read;
+        using (var f = File.OpenRead(path)) read = f.Read(head, 0, head.Length);
+        return LooksLikeMarc(head, read) || Encoding.UTF8.GetString(head, 0, read).Contains("http://www.loc.gov/MARC21/slim", StringComparison.Ordinal);
+    }
+
     /// <summary>The records of a MARC file, binary or MARCXML, each as its fields in the record's order. A stretch of a binary file that is no record is passed over.</summary>
     public static IEnumerable<IReadOnlyList<MarcDataField>> MarcRecords(string path)
     {

@@ -77,8 +77,15 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
         var idField = profile.Rows.FirstOrDefault(r => r.As == OutputKinds.Id)?.Field ?? throw new InvalidOperationException("The profile has no row \"as\": \"id\": nothing says which field names a record.");
         var @base = identifierBase.TrimEnd('/') + "/";
         int read = 0, written = 0, copiesWritten = 0;
+        var placesUsed = new Dictionary<string, string>(StringComparer.Ordinal);
 
-        foreach (var record in ExportProfiler.XmlRecordFields(exportPath))
+        // a record as its fields: of an XML export as the description names them; of MARC by tag, with the subfields kept beside
+        var marc = ExportProfiler.IsMarc(exportPath);
+        IEnumerable<(IReadOnlyList<(string Path, string Text)> Fields, IReadOnlyList<MarcDataField>? Marc)> Records() => marc
+            ? ExportProfiler.MarcRecords(exportPath).Select(r => ((IReadOnlyList<(string Path, string Text)>)[.. r.Select(f => (f.Tag, f.Text))], (IReadOnlyList<MarcDataField>?)r))
+            : ExportProfiler.XmlRecordFields(exportPath).Select(r => (r, (IReadOnlyList<MarcDataField>?)null));
+
+        foreach (var (record, marcFields) in Records())
         {
             read++;
             if (record.FirstOrDefault(f => string.Equals(f.Path, idField, StringComparison.OrdinalIgnoreCase)).Text?.Trim() is not { Length: > 0 } id) { leftOut["no record number"] = leftOut.GetValueOrDefault("no record number") + 1; continue; }
@@ -89,7 +96,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
             var onCopies = new List<Action<HumanMadeObject>>();
             var locations = new List<string>(); var accessions = new List<string>();
             string? year = null; var hasPublishing = false; var accessionWritten = true;
-            var accessionNotes = new List<string>();
+            var accessionNotes = new List<string>(); var locationWritten = true;
 
             void Apply(OutputRow? row, string field, string? code, string value)
             {
@@ -99,7 +106,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                 if (row.As == OutputKinds.Nothing) return;
                 if (row.Administrative && use != "full")
                 {
-                    if (row.As == OutputKinds.Location) locations.Add(value);
+                    if (row.As == OutputKinds.Location) { locations.Add(value); locationWritten = false; }
                     if (row.As == OutputKinds.Accession) { accessions.Add(value); accessionWritten = false; }
                     return;
                 }
@@ -129,7 +136,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                         (work.Language ??= []).Add(new Language { Id = language.Id, Label = language.Label });
                         break;
                     case OutputKinds.Medium:
-                        if (!profile.Media.TryGetValue(value.Trim(), out var pair)) { Not($"{named}: a medium not in the table", value); return; }
+                        if (profile.Media.FirstOrDefault(kv => string.Equals(kv.Key, value.Trim(), StringComparison.Ordinal)).Value is not { } pair) { Not($"{named}: a medium not in the table", value); return; }
                         if (pair.Work is not null) work.WithClassifiedAs(T(pair.Work));
                         if (pair.Copy is not null) onCopies.Add(c => c.WithClassifiedAs(T(pair.Copy)));
                         break;
@@ -138,18 +145,39 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                     case OutputKinds.Accession: accessions.Add(value); break;
                     case OutputKinds.AccessionNote: accessionNotes.Add(value); break;
                     // the names: written below from what the store decided of them; here only counted as read
-                    case OutputKinds.Maker: case OutputKinds.Publisher: case OutputKinds.Place: case OutputKinds.Subject: break;
+                    case OutputKinds.Maker: case OutputKinds.Publisher: case OutputKinds.Place: case OutputKinds.Subject: case OutputKinds.Genre: case OutputKinds.Names: break;
                     default: Not($"{named}: \"{row.As}\" is not a thing a field can become", value); return;
                 }
                 Did(row);
             }
 
-            foreach (var (path, text) in record)
+            if (marcFields is not null)
+                foreach (var f in marcFields)
+                {
+                    if (f.Subfields.Count == 0) { if (f.Text.Trim() is { Length: > 0 } whole) Apply(profile.RowFor(f.Tag, null, whole), f.Tag, null, whole); continue; }
+                    // a row takes the subfields its code names: one letter, each occurrence a value; several, together as one value;
+                    // a row with no code takes what no other row does
+                    var rows = profile.Rows.Where(r => r.Field == f.Tag).ToList();
+                    var rest = rows.FirstOrDefault(r => r.Code is null);
+                    var together = new List<(OutputRow Row, List<string> Parts)>();
+                    // a statement is kept as written; anything else loses the punctuation that ends an element in a record
+                    string Clean(OutputRow row, string v) => row.As == OutputKinds.Statement ? v.Trim() : MarcKnowledge.Tidy(v);
+                    foreach (var (code, text) in f.Subfields)
+                    {
+                        if (text.Trim().Length == 0) continue;
+                        var row = rows.FirstOrDefault(r => r.Code is not null && r.Code.Contains(code)) ?? rest;
+                        if (row is null) { Not($"{f.Tag} ${code}: not in the profile", text); continue; }
+                        if (row.Code is { Length: 1 }) { Apply(row, f.Tag, row.Code, Clean(row, text)); continue; }
+                        if (together.FirstOrDefault(t => ReferenceEquals(t.Row, row)).Parts is { } parts) parts.Add(text.Trim()); else together.Add((row, [text.Trim()]));
+                    }
+                    foreach (var (row, parts) in together) Apply(row, f.Tag, row.Code, Clean(row, string.Join(' ', parts)));
+                }
+            else foreach (var (path, text) in record)
             {
                 if (text.Trim() is not { Length: > 0 } value) continue;
                 if (coded.TryGetValue(path, out var how))
-                    foreach (var (code, part) in OutputProfiles.Parts(value, how.Separator, how.Regex)) { if (part.Length > 0) Apply(profile.Row(path, code), path, code, part); }
-                else Apply(profile.Row(path), path, null, value);
+                    foreach (var (code, part) in OutputProfiles.Parts(value, how.Separator, how.Regex)) { if (part.Length > 0) Apply(profile.RowFor(path, code, part), path, code, part); }
+                else Apply(profile.RowFor(path, null, value), path, null, value);
             }
 
             // the names of the record, each the entity it was decided to be
@@ -158,7 +186,8 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
             foreach (var name in await namesOf(dataset, profile.System, id, ct))
             {
                 var row = profile.Row(name.Field);
-                if (row?.As is not (OutputKinds.Maker or OutputKinds.Publisher or OutputKinds.Place or OutputKinds.Subject) || (row.Administrative && use != "full")) continue;
+                if (row?.As is null) { Not($"{name.Field}: names with no row of the profile saying what they are to the record", name.Raw); continue; }
+                if (row.As is not (OutputKinds.Maker or OutputKinds.Publisher or OutputKinds.Place or OutputKinds.Subject or OutputKinds.Genre) || (row.Administrative && use != "full")) continue;
                 if (name.Under) continue;
                 if (name.EntityId is null || name.Class is not { } cls)
                 {
@@ -171,6 +200,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                 switch (row.As)
                 {
                     case OutputKinds.Subject: (work.About ??= []).Add(entity); break;
+                    case OutputKinds.Genre when entity is LinkedArtNet.Type kind: work.WithClassifiedAs(kind); break;
                     case OutputKinds.Place when entity is Place at: (Published().TookPlaceAt ??= []).Add(at); hasPublishing = true; break;
                     case OutputKinds.Publisher when entity is Actor who: (Published().CarriedOutBy ??= []).Add(who); hasPublishing = true; break;
                     case OutputKinds.Maker when entity is Actor maker:
@@ -202,9 +232,18 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                 foreach (var say in onCopies) say(copy);
                 if (accessionWritten && i < accessions.Count && accessions.Count == locations.Count) copy.WithIdentifier(accessions[i], a => a.AsAccessionNumber());
                 copy.Carries = [new LinguisticObject().WithId(work.Id).WithLabel(work.Label)];
+                // where the copy is kept: a place of the profile's table (the copies are in step with the locations)
+                if (locationWritten && i < locations.Count)
+                {
+                    if (profile.Locations.FirstOrDefault(kv => string.Equals(kv.Key, locations[i], StringComparison.Ordinal)).Value is { } kept)
+                    {
+                        copy.CurrentLocation = new Place().WithId(@base + kept.Path).WithLabel(kept.Label);
+                        placesUsed.TryAdd(kept.Path, kept.Label);
+                    }
+                    else Not("a copy's location: not in the profile's table of places", locations[i]);
+                }
                 copies.Add(copy);
             }
-            if (use == "full" || profile.Rows.FirstOrDefault(r => r.As == OutputKinds.Location) is not { Administrative: true })
                 // accession numbers from a note: the note does not say which copy, so only where it can be told (the first converter's rule)
             if (accessionNotes.Count > 1) Not("accession numbers in more than one note: not shared out among the copies", string.Join(" || ", accessionNotes));
             else if (accessionNotes.Count == 1)
@@ -219,13 +258,21 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                 else if (numbers.Count == 1) foreach (var copy in copies) Number(copy, numbers[0]);
                 else if (numbers.Count > 0) Not($"accession numbers in a note: {(numbers.Count > copies.Count ? "more" : "fewer")} numbers than copies, not shared out", accessionNotes[0]);
             }
-            foreach (var location in locations) Not("a copy's location: no table of places yet", location);
 
             await WriteAsync(folder, $"{profile.WorkPath}{id}", work, ct);
             foreach (var (copy, key) in copies.Zip(keys)) await WriteAsync(folder, $"{profile.CopyPath}{id}/{key}", copy, ct);
             written++; copiesWritten += copies.Count;
             if (written % 2000 == 0) progress?.Report($"{written:N0} records written");
             if (limit is { } most && written >= most) break;
+        }
+        // the places copies were found to be kept in: a document each, within the one the profile says they all lie in
+        if (placesUsed.Count > 0 && profile.LocationsWithin is { } within)
+            await WriteAsync(folder, within.Path, new Place().WithContext().WithId(@base + within.Path).WithLabel(within.Label).WithName(within.Label, n => n.AsPrimaryName()), ct);
+        foreach (var (path, label) in placesUsed)
+        {
+            var place = new Place().WithContext().WithId(@base + path).WithLabel(label).WithName(label, n => n.AsPrimaryName());
+            if (profile.LocationsWithin is { } inside) place.PartOf = [new Place().WithId(@base + inside.Path).WithLabel(inside.Label)];
+            await WriteAsync(folder, path, place, ct);
         }
         return new(read, written, copiesWritten, leftOut, placed, notPlaced);
     }

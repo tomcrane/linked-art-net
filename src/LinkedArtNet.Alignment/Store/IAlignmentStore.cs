@@ -71,6 +71,12 @@ public interface IAlignmentStore
     /// </summary>
     Task<IReadOnlyList<Entity>> CompositePartEntitiesAsync(string entityId, CancellationToken ct = default);
 
+    /// <summary>
+    /// The names the store holds of one record, in the record's order, each with the entity its valid decision gives (a merged
+    /// entity's survivor); for the record's Linked Art document.
+    /// </summary>
+    Task<IReadOnlyList<Output.RecordName>> RecordNamesAsync(string dataset, string system, string recordId, CancellationToken ct = default);
+
     /// <summary>Strings of the dataset whose normalised text contains the word.</summary>
     Task<IReadOnlyList<SourceString>> FindStringsAsync(string dataset, string containing, int limit = 200, CancellationToken ct = default);
 

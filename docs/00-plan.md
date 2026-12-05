@@ -3679,6 +3679,43 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE OUTPUT PROFILE AND THE RECORD DOCUMENTS BUILT, FILE FIRST, FOR PMC'S LIBRARY, 2026-12-05.
+  WHAT: `OutputProfile` (src/LinkedArtNet.Alignment/Output/OutputProfile.cs): rows (field, or field + code),
+  each `as` one of fifteen kinds (id, title, name, identifier, statement, language, medium, maker, publisher,
+  place, subject, year, location, accession, nothing) with a kind-concept, a display label, on work or copy,
+  administrative or not, a reason; `leaveOut` rules (a field's value, optionally with a second field);
+  `coded` fields (separator and pattern); tables of languages, media (work and copy) and roles; a credit.
+  `Align output-profile --file <export> --out <profile.json> [--coded "field|sep|pattern"]` DRAFTS it, every
+  row undecided, and will not write over a file a person has worked on; `--show` prints it (written, left
+  out, undecided). `Align write-records --dataset X --file <export> --profile <p> --out <folder> [--use
+  full|discovery] [--limit N]` writes a work (LinguisticObject) and its copies (HumanMadeObject, each
+  `carries` the work) a record, and prints LEFT OUT WHOLE by reason, PLACED by row, NOT PLACED by kind.
+  The names come from the store (`RecordNamesAsync`): the occurrence's string's valid decision, a MERGED
+  entity's survivor, and A RECORD'S OWN DECISION FIRST (record_decisions: Christie's by house); a list is
+  skipped for its members; a part of a heading that is itself decided is skipped (the heading's document
+  points at its parts); "not a name" is counted as said by a person.
+  A USE: `--use discovery` leaves out rows marked administrative. THE COPIES AND THEIR ADDRESSES DO NOT
+  CHANGE WITH THE USE (location and accession still decide them; only the accession number is not written).
+  PMC'S PROFILE: `reports/pmc_output_profile.py` fills the draft from the original converter's code and
+  tables (credited in the file): 64 rows: 50 written, 3 left out, 11 undecided; NOT COMMITTED (reports/ is
+  ignored): WHERE A PROJECT'S PROFILE LIVES IS HIS TO SAY (the manifest in the store, as the readings; or a
+  file beside the project). Kept as the original decided, with these said: SER written as a series title
+  (its table's intent; its code did nothing); afilecsvx kept as written, not an HTML anchor (that was for
+  LUX); TIT has no kind. LEFT UNDECIDED ON PURPOSE (the original never read them, or needs more than a row):
+  stdno, entrydate, moddate, relcat, seriesno, class (values of several kinds), notes ACN, HIE, no code,
+  AAU, ORI.
+  A LOOK, the first 3,000 written of 3,412 read: 3,116 copies; left out whole 412 (photo archive 363,
+  journals 25, missing 13, ordered 6, title "*" 5); EVERY NAME HAD AN ENTITY; not placed: the undecided rows,
+  2,791 copy locations (no table of the library's places yet), 69 "not identified" publishers and places,
+  14 years not understood ("[n.d.]"), 3 language codes (GAE), 11 roles of the copy (printer, binder,
+  bookseller, publisher-as-role). 66 seconds: ONE QUERY A RECORD (the whole library some 23 minutes; to
+  batch when it matters).
+  NOT DONE: roles of the kinds Production, Provenance, Publication (counted, not written); the copy's
+  location as a place; value-kinds within a field (class); two fields as one (series + seriesno); MARC (the
+  profile and the writer read XML fields only; MARC's defaults "built in" not begun); a VERSION (manifest,
+  hashes, diff); the Met auction set; the thin browser; no check against linked.art's schemas.
+  Five tests (RecordOutputTests); alignment 265, workbench 5 of 5.
+
 - THE OUTPUT PROFILE AGREED, FILE FIRST; A RUN TO LOOK AND A RUN TO KEEP; FILES AND A THIN BROWSER, 2026-12-05.
   THE OWNER: "yes, build it file-first for PMC's library. We'll see how it works."
   ON THE SERIES OF EXPORTS: "I assume that a user will want to do linked art export runs just to see what the

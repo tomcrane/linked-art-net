@@ -1,0 +1,224 @@
+using System.Text.RegularExpressions;
+using LinkedArtNet.Alignment.Import;
+using LinkedArtNet.Alignment.Store;
+using LinkedArtNet.Dates;
+using LinkedArtNet.Serialization;
+using LinkedArtNet.Vocabulary;
+
+namespace LinkedArtNet.Alignment.Output;
+
+/// <summary>A name the store holds of a record: the field it stood in, as written, and the entity it was decided to be (null: none yet).</summary>
+/// <param name="Under">True for a part of a longer value that itself has an entity (a subdivision of a heading that is a concept whole): the whole is what the record is about, and its document points at the parts.</param>
+/// <param name="Method">How it was decided ("list": its members carry the entities; "not-a-name": a person said it names nothing); null when nothing has been decided.</param>
+public sealed record RecordName(string Field, int Position, string Raw, string? EntityId, EntityClass? Class, string? Label, bool Under, string? Method = null);
+
+/// <summary>
+/// The records of an export as Linked Art documents, by the project's OUTPUT PROFILE: the export is read again, a record at a
+/// time, and the store is asked which entity each of its names was decided to be. A record is a WORK (what it says) and one
+/// COPY for each place it is kept, the copy carrying the work: the first converter's shape, and Yale's. Nothing is held between
+/// records (the owner, 2026-12-05, of the first converter: "It relies on holding a lot in memory, but we have more db
+/// functionality now").
+/// What a run did NOT place is counted and returned: a field the profile does not know, a row nobody has decided, a code not
+/// in a table, a role whose kind is not written yet.
+/// </summary>
+/// <param name="namesOf">The names the store holds of a record (dataset, system, record): <see cref="IAlignmentStore.RecordNamesAsync"/>.</param>
+public sealed class RecordOutput(Func<string, string, string, CancellationToken, Task<IReadOnlyList<RecordName>>> namesOf)
+{
+    public RecordOutput(IAlignmentStore store) : this(store.RecordNamesAsync) { }
+
+    public sealed record Report(int Read, int Written, int Copies, IReadOnlyDictionary<string, int> LeftOut, IReadOnlyDictionary<string, int> Placed,
+        IReadOnlyDictionary<string, (int Count, string Example)> NotPlaced);
+
+    private static readonly Regex TrailingRole = new(@"\(([^()]+)\)\s*$", RegexOptions.Compiled);
+    private static readonly LinkedArtNet.Type Publishing = new("http://vocab.getty.edu/aat/300054686", "Publishing");
+    private readonly TimeSpanParser _dates = new();
+
+    private static LinkedArtNet.Type T(Concept c) => new(c.Id, c.Label);
+
+    private static string Loose(string v) => v.ToUpperInvariant().Replace("(", "").Replace(")", "");
+
+    /// <summary>The reason a record is not written, by the profile's rules; null when it is.</summary>
+    public static string? LeftOut(OutputProfile profile, IReadOnlyList<(string Path, string Text)> record)
+    {
+        foreach (var rule in profile.LeaveOut)
+            foreach (var (path, text) in record)
+            {
+                if (!string.Equals(path, rule.Field, StringComparison.OrdinalIgnoreCase)) continue;
+                var value = rule.Loosely ? Loose(text.Trim()) : text.Trim();
+                if (!(rule.Is is { } exactly ? value == exactly : rule.StartsWith is { } start && value.StartsWith(start, StringComparison.Ordinal))) continue;
+                if (rule.AndField is null || record.Any(f => string.Equals(f.Path, rule.AndField, StringComparison.OrdinalIgnoreCase) && f.Text.Trim().StartsWith(rule.AndStartsWith ?? "", StringComparison.Ordinal)))
+                    return rule.Reason;
+            }
+        return null;
+    }
+
+    /// <summary>
+    /// The addresses of a record's copies as the first converter made them (kept, so what was published stays the same thing):
+    /// by accession number where each copy has its own, else by location where those differ, else counted; one copy when no
+    /// location is given.
+    /// </summary>
+    public static IReadOnlyList<string> CopyKeys(IReadOnlyList<string> locations, IReadOnlyList<string> accessions)
+    {
+        if (locations.Count == 0) return ["1"];
+        if (locations.Count == accessions.Count && accessions.Distinct(StringComparer.Ordinal).Count() == accessions.Count) return [.. accessions.Select(a => "accno_" + a)];
+        if (locations.Distinct(StringComparer.Ordinal).Count() == locations.Count) return [.. locations.Select(l => "accloc_" + l)];
+        return [.. Enumerable.Range(1, locations.Count).Select(i => i.ToString())];
+    }
+
+    public async Task<Report> WriteAsync(string dataset, string identifierBase, OutputProfile profile, string exportPath, string folder, string use = "full",
+        int? limit = null, IProgress<string>? progress = null, CancellationToken ct = default)
+    {
+        var leftOut = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var placed = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var notPlaced = new SortedDictionary<string, (int, string)>(StringComparer.Ordinal);
+        void Not(string what, string example) => notPlaced[what] = notPlaced.TryGetValue(what, out var seen) ? (seen.Item1 + 1, seen.Item2) : (1, example.Length > 90 ? example[..90] : example);
+        void Did(OutputRow row) { var key = row.Field + (row.Code is null ? "" : $" ({row.Code})"); placed[key] = placed.GetValueOrDefault(key) + 1; }
+        var coded = profile.Coded.ToDictionary(c => c.Field, c => (c.Separator, Regex: new Regex(c.Pattern, RegexOptions.Compiled | RegexOptions.Singleline)), StringComparer.OrdinalIgnoreCase);
+        var idField = profile.Rows.FirstOrDefault(r => r.As == OutputKinds.Id)?.Field ?? throw new InvalidOperationException("The profile has no row \"as\": \"id\": nothing says which field names a record.");
+        var @base = identifierBase.TrimEnd('/') + "/";
+        int read = 0, written = 0, copiesWritten = 0;
+
+        foreach (var record in ExportProfiler.XmlRecordFields(exportPath))
+        {
+            read++;
+            if (record.FirstOrDefault(f => string.Equals(f.Path, idField, StringComparison.OrdinalIgnoreCase)).Text?.Trim() is not { Length: > 0 } id) { leftOut["no record number"] = leftOut.GetValueOrDefault("no record number") + 1; continue; }
+            if (LeftOut(profile, record) is { } why) { leftOut[why] = leftOut.GetValueOrDefault(why) + 1; continue; }
+
+            var work = new LinguisticObject().WithContext().WithId($"{@base}{profile.WorkPath}{id}");
+            // what is said of the copies, applied when their number is known
+            var onCopies = new List<Action<HumanMadeObject>>();
+            var locations = new List<string>(); var accessions = new List<string>();
+            string? year = null; var hasPublishing = false; var accessionWritten = true;
+
+            void Apply(OutputRow? row, string field, string? code, string value)
+            {
+                var named = field + (code is null ? "" : $" ({(code.Length == 0 ? "no code" : code)})");
+                if (row is null) { Not($"{named}: not in the profile", value); return; }
+                if (row.As is null) { Not($"{named}: undecided", value); return; }
+                if (row.As == OutputKinds.Nothing) return;
+                if (row.Administrative && use != "full")
+                {
+                    if (row.As == OutputKinds.Location) locations.Add(value);
+                    if (row.As == OutputKinds.Accession) { accessions.Add(value); accessionWritten = false; }
+                    return;
+                }
+                var copy = row.On == "copy";
+                switch (row.As)
+                {
+                    case OutputKinds.Id: work.WithIdentifier(value, i => i.AsSystemAssignedNumber()); break;
+                    case OutputKinds.Title:
+                        work.WithLabel(work.Label ?? value).WithName(value, n => n.AsPrimaryName());
+                        onCopies.Add(c => c.WithLabel(c.Label ?? value).WithName(value, n => n.AsPrimaryName()));
+                        break;
+                    case OutputKinds.Name:
+                        if (copy) onCopies.Add(c => c.WithName(value, n => { if (row.Kind is not null) n.WithClassifiedAs(T(row.Kind)); }));
+                        else work.WithName(value, n => { if (row.Kind is not null) n.WithClassifiedAs(T(row.Kind)); });
+                        break;
+                    case OutputKinds.Identifier:
+                        if (copy) onCopies.Add(c => c.WithIdentifier(value, i => { if (row.Kind is not null) i.WithClassifiedAs(T(row.Kind)); }));
+                        else work.WithIdentifier(value, i => { if (row.Kind is not null) i.WithClassifiedAs(T(row.Kind)); });
+                        break;
+                    case OutputKinds.Statement:
+                        if (row.Kind is null) { Not($"{named}: a statement with no kind", value); return; }
+                        void Said(LinguisticObject s) { if (row.Label is not null) s.WithName(row.Label, n => n.WithClassifiedAs(Aat.DisplayName)); }
+                        if (copy) onCopies.Add(c => c.WithStatement(T(row.Kind), value, Said)); else work.WithStatement(T(row.Kind), value, Said);
+                        break;
+                    case OutputKinds.Language:
+                        if (!profile.Languages.TryGetValue(value.Trim(), out var language)) { Not($"{named}: a language code not in the table", value); return; }
+                        (work.Language ??= []).Add(new Language { Id = language.Id, Label = language.Label });
+                        break;
+                    case OutputKinds.Medium:
+                        if (!profile.Media.TryGetValue(value.Trim(), out var pair)) { Not($"{named}: a medium not in the table", value); return; }
+                        if (pair.Work is not null) work.WithClassifiedAs(T(pair.Work));
+                        if (pair.Copy is not null) onCopies.Add(c => c.WithClassifiedAs(T(pair.Copy)));
+                        break;
+                    case OutputKinds.Year: year ??= value; break;
+                    case OutputKinds.Location: locations.Add(value); break;
+                    case OutputKinds.Accession: accessions.Add(value); break;
+                    // the names: written below from what the store decided of them; here only counted as read
+                    case OutputKinds.Maker: case OutputKinds.Publisher: case OutputKinds.Place: case OutputKinds.Subject: break;
+                    default: Not($"{named}: \"{row.As}\" is not a thing a field can become", value); return;
+                }
+                Did(row);
+            }
+
+            foreach (var (path, text) in record)
+            {
+                if (text.Trim() is not { Length: > 0 } value) continue;
+                if (coded.TryGetValue(path, out var how))
+                    foreach (var (code, part) in OutputProfiles.Parts(value, how.Separator, how.Regex)) { if (part.Length > 0) Apply(profile.Row(path, code), path, code, part); }
+                else Apply(profile.Row(path), path, null, value);
+            }
+
+            // the names of the record, each the entity it was decided to be
+            Activity? publishing = null;
+            Activity Published() => publishing ??= new Activity { ClassifiedAs = [Publishing] };
+            foreach (var name in await namesOf(dataset, profile.System, id, ct))
+            {
+                var row = profile.Row(name.Field);
+                if (row?.As is not (OutputKinds.Maker or OutputKinds.Publisher or OutputKinds.Place or OutputKinds.Subject) || (row.Administrative && use != "full")) continue;
+                if (name.Under) continue;
+                if (name.EntityId is null || name.Class is not { } cls)
+                {
+                    // a list's members follow, each with its own entity; what a person said is no name is left out by that decision
+                    if (name.Method == DecisionMethod.List) continue;
+                    Not(name.Method == DecisionMethod.NotAName ? $"{name.Field}: said by a person to be no name" : $"{name.Field}: a name with no entity yet", name.Raw);
+                    continue;
+                }
+                var entity = EntityDocument.Reference(name.EntityId, cls, name.Label);
+                switch (row.As)
+                {
+                    case OutputKinds.Subject: (work.About ??= []).Add(entity); break;
+                    case OutputKinds.Place when entity is Place at: (Published().TookPlaceAt ??= []).Add(at); hasPublishing = true; break;
+                    case OutputKinds.Publisher when entity is Actor who: (Published().CarriedOutBy ??= []).Add(who); hasPublishing = true; break;
+                    case OutputKinds.Maker when entity is Actor maker:
+                        var said = TrailingRole.Match(name.Raw) is { Success: true } m ? m.Groups[1].Value.Trim() : null;
+                        OutputRole? role = null;
+                        // (a bracket after a body's name is mostly a qualifier, "Bonhams (Firm)": only a field said to carry roles reports one it does not know)
+                        if (said is not null && !profile.Roles.TryGetValue(said, out role) && row.RoleInBrackets) Not($"{name.Field}: a role not in the table: {said.ToLowerInvariant()}", name.Raw);
+                        if (role is not null && role.Activity != "Creation") { Not($"{name.Field}: a role of the kind {role.Activity} ({said!.ToLowerInvariant()}): not written yet", name.Raw); break; }
+                        var part = new Creation { CarriedOutBy = [maker] };
+                        if (role is not null) part.ClassifiedAs = [new LinkedArtNet.Type(role.Id, role.Label)];
+                        ((work.CreatedBy ??= new Creation()).Part ??= []).Add(part);
+                        break;
+                    default: Not($"{name.Field}: an entity of class {cls} where the profile says {row.As}", name.Raw); break;
+                }
+            }
+            if (year is not null)
+            {
+                var parsed = _dates.Parse(year);
+                if (parsed.TimeSpan is { } span) { Published().TimeSpan = span; span.WithName(year, n => n.WithClassifiedAs(Aat.DisplayName)); hasPublishing = true; }
+                else Not("year: a date not understood", year);
+            }
+            if (hasPublishing) work.UsedFor = [publishing!];
+
+            var keys = CopyKeys(locations, accessions);
+            var copies = new List<HumanMadeObject>();
+            for (var i = 0; i < keys.Count; i++)
+            {
+                var copy = new HumanMadeObject().WithContext().WithId($"{@base}{profile.CopyPath}{id}/{keys[i]}");
+                foreach (var say in onCopies) say(copy);
+                if (accessionWritten && i < accessions.Count && accessions.Count == locations.Count) copy.WithIdentifier(accessions[i], a => a.AsAccessionNumber());
+                copy.Carries = [new LinguisticObject().WithId(work.Id).WithLabel(work.Label)];
+                copies.Add(copy);
+            }
+            if (use == "full" || profile.Rows.FirstOrDefault(r => r.As == OutputKinds.Location) is not { Administrative: true })
+                foreach (var location in locations) Not("a copy's location: no table of places yet", location);
+
+            await WriteAsync(folder, $"{profile.WorkPath}{id}", work, ct);
+            foreach (var (copy, key) in copies.Zip(keys)) await WriteAsync(folder, $"{profile.CopyPath}{id}/{key}", copy, ct);
+            written++; copiesWritten += copies.Count;
+            if (written % 2000 == 0) progress?.Report($"{written:N0} records written");
+            if (limit is { } most && written >= most) break;
+        }
+        return new(read, written, copiesWritten, leftOut, placed, notPlaced);
+    }
+
+    private static async Task WriteAsync(string folder, string relative, LinkedArtObject doc, CancellationToken ct)
+    {
+        var safe = string.Join('/', relative.Split('/').Select(s => string.Concat(s.Select(c => Array.IndexOf(Path.GetInvalidFileNameChars(), c) >= 0 ? '_' : c))));
+        var path = Path.Combine(folder, safe.Replace('/', Path.DirectorySeparatorChar) + ".json");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        await File.WriteAllTextAsync(path, LinkedArtJson.Serialize(doc), ct);
+    }
+}

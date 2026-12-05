@@ -171,6 +171,47 @@ switch (args[0])
         return 0;
     }
 
+    // output-profile --file <export.xml> --out <profile.json> [--coded "field|separator|pattern" ...]: the first form of a
+    // project's OUTPUT PROFILE: every field of the export with its counts and a sample, each UNDECIDED, for a person to say
+    // what it becomes in the Linked Art (or that it is left out, and why). A coded field (one value holding "(BIB) ... || (GEN)
+    // ...") gets a row for each code. An existing file is not written over. With --show <profile.json>: the profile as a page.
+    case "output-profile":
+    {
+        if (Option("--show") is { } shown) { Console.Write(LinkedArtNet.Alignment.Output.OutputProfiles.Text(LinkedArtNet.Alignment.Output.OutputProfile.Read(shown))); return 0; }
+        if (Option("--file") is not { } exportFile || Option("--out") is not { } profileOut) { Console.Error.WriteLine("Give --file <export.xml> --out <profile.json>, or --show <profile.json>."); return 2; }
+        if (File.Exists(profileOut)) { Console.Error.WriteLine($"{profileOut} is there already: a profile a person has worked on is not written over."); return 2; }
+        var codedFields = new List<LinkedArtNet.Alignment.Output.CodedField>();
+        for (var i = 0; i < args.Length - 1; i++)
+            if (args[i] == "--coded" && args[i + 1].Split('|', 3) is { Length: 3 } c3) codedFields.Add(new(c3[0], c3[1].Replace("\\p", "|"), c3[2]));
+        var described = LinkedArtNet.Alignment.Import.ExportProfiler.Profile(exportFile, new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
+        var drafted = LinkedArtNet.Alignment.Output.OutputProfiles.Draft(described, codedFields);
+        drafted.Write(profileOut);
+        Console.WriteLine($"written: {profileOut}: {drafted.Rows.Count} rows, all undecided ({drafted.Records:N0} records)");
+        return 0;
+    }
+
+    // write-records --dataset X --file <export.xml> --profile <profile.json> --out <folder> [--use full|discovery] [--limit N]:
+    // the export's records as Linked Art documents by the project's output profile: a work and its copies a record, the names
+    // each the entity the store decided. Reads the store; writes nothing to it. Says what it did not place.
+    case "write-records":
+    {
+        await store.InitialiseAsync();
+        if (await store.GetProjectAsync(dataset) is not { } project) { Console.Error.WriteLine($"No project {dataset}."); return 2; }
+        if (Option("--file") is not { } exportFile || Option("--profile") is not { } profileFile || Option("--out") is not { } folder) { Console.Error.WriteLine("Give --file <export.xml> --profile <profile.json> --out <folder>."); return 2; }
+        var profile = LinkedArtNet.Alignment.Output.OutputProfile.Read(profileFile);
+        var use = Option("--use") ?? "full";
+        var report = await new LinkedArtNet.Alignment.Output.RecordOutput(store).WriteAsync(dataset, project.IdentifierBase, profile, exportFile, folder, use,
+            int.TryParse(Option("--limit"), out var most) ? most : null, new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
+        Console.WriteLine($"use \"{use}\": {report.Read:N0} records read, {report.Written:N0} written as a work and {report.Copies:N0} copies, to {Path.GetFullPath(folder)}");
+        Console.WriteLine($"left out whole: {report.LeftOut.Values.Sum():N0}");
+        foreach (var (why, n) in report.LeftOut.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {n,8:N0}  {why}");
+        Console.WriteLine("placed, by row of the profile (values):");
+        foreach (var (row, n) in report.Placed.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {n,8:N0}  {row}");
+        Console.WriteLine($"NOT PLACED: {report.NotPlaced.Values.Sum(v => v.Count):N0} values of {report.NotPlaced.Count} kinds");
+        foreach (var (what, (n, example)) in report.NotPlaced.OrderByDescending(kv => kv.Value.Count).Take(int.TryParse(Option("--top"), out var top) ? top : 40)) Console.WriteLine($"  {n,8:N0}  {what}   e.g. {example}");
+        return 0;
+    }
+
     case "stats":
     {
         var c = await store.CountsAsync(dataset == "all" ? null : dataset);

@@ -174,12 +174,22 @@ an auction house under five names over two centuries; "National Gallery" meaning
 ## 8. Produce Linked Art
 
 - `BUILT` A library that writes valid Linked Art for every class in the model, and parsers for dates and names.
-- `GAP` Turning each source record into a Linked Art record. An earlier output of this library was made by other
-  code; it has not been rebuilt on this tool.
-- `GAP` Putting each decided entity into the records in place of its text, with its authority identifiers.
-- **The rule for the output:** nothing in a source record is lost, and what the tool has learned is added
-  (identifiers, relations, facts from the authorities, decisions made at the desk). Anything not yet written
-  out is listed by the command that writes, so a gap is stated and not silent.
+- **The rule for the output:** nothing in a source record is lost by accident, and what the tool has learned
+  is added (identifiers, relations, facts from the authorities, decisions made at the desk). What is left out
+  is left out by a person's decision, seen and counted, and may differ by what the output is for: shelving and
+  accession details may be wanted in a full output and not in one made for discovery.
+- `PART` A project's **output profile**: a table with a row for every field of the export (and every code
+  inside a coded field, such as a note type), saying what the field becomes in the Linked Art, whether on the
+  work or on the copy, or that it is left out and why; and which records are left out whole. It is drafted
+  from the export with every row undecided, and a person fills it in. A file for now (terminal); the page
+  that shows and edits it is not built. Not yet in it: a field whose values are of several kinds (a class
+  mark, a location and a housekeeping flag in one field), and two fields written as one.
+- `PART` Turning each source record into Linked Art by that profile: the export is read again and each record
+  written as a work and a copy for each place it is kept, one file each. Every name in it is replaced by the
+  entity it was decided to be, which carries the authority identifiers. Each run counts what it did not
+  place: fields nobody has decided, codes missing from a table, names with no entity. Terminal. Not yet
+  written: roles that belong to the copy and not the work (printer, binder, former owner), where a copy is
+  kept as a place, and a kept version of a run that can be compared with the one before.
 - `PART` Writing the entities themselves (people, organisations, places, subjects): one Linked Art document
   each, with every name it was found under, its dates, and every identifier decided for it. A place also
   carries its coordinates, its kind and the place it lies within, from the Getty's place names. A subdivided

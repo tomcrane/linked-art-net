@@ -205,6 +205,34 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return parts;
     }
 
+    public async Task<IReadOnlyList<Output.RecordName>> RecordNamesAsync(string dataset, string system, string recordId, CancellationToken ct = default)
+    {
+        var names = new List<Output.RecordName>();
+        await using var cmd = _db.CreateCommand(
+            """
+            select o.field, o.position, s.raw, coalesce(rm.id, re.id, m.id, e.id), coalesce(rm.class, re.class, m.class, e.class), coalesce(rm.label, re.label, m.label, e.label),
+                   o.parent_string_id is not null and exists (select 1 from decisions pd where pd.source_string_id = o.parent_string_id and pd.valid and pd.entity_id is not null),
+                   coalesce(rd.method, d.method)
+              from occurrences o
+              join source_strings s on s.id = o.string_id
+              left join decisions d on d.source_string_id = s.id and d.valid
+              left join entities e on e.id = d.entity_id
+              left join entities m on m.id = e.merged_into
+              -- a name decided record by record: this record's own decision comes first
+              left join record_decisions rd on rd.dataset = o.dataset and rd.system = o.system and rd.record_id = o.record_id and rd.field = o.field
+                                           and rd.normalised = s.normalised and rd.valid
+              left join entities re on re.id = rd.entity_id
+              left join entities rm on rm.id = re.merged_into
+             where o.dataset = @dataset and o.system = @system and o.record_id = @record
+             order by o.position, o.string_id
+            """);
+        Add(cmd, "dataset", dataset); Add(cmd, "system", system); Add(cmd, "record", recordId);
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct))
+            names.Add(new(r.GetString(0), r.GetInt32(1), r.GetString(2), Str(r, 3), Str(r, 4) is { } cls ? Enum.Parse<EntityClass>(cls) : null, Str(r, 5), r.GetBoolean(6), Str(r, 7)));
+        return names;
+    }
+
     public async Task<bool> SetLabelAsideAsync(string entityId, string name, bool aside, CancellationToken ct = default)
     {
         await using var conn = await _db.OpenConnectionAsync(ct);

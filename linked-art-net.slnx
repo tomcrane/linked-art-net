@@ -23,6 +23,7 @@
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Align/Align.csproj" />
+    <Project Path="tools/Browse/Browse.csproj" />
     <Project Path="tools/Corpus/Corpus.csproj" />
     <Project Path="tools/ExampleManifest/ExampleManifest.csproj" />
     <Project Path="tools/ExampleSourceExtractor/ExampleSourceExtractor.csproj" />

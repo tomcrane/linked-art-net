@@ -3679,6 +3679,37 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE THIN BROWSER BUILT; THE PROFILE TO LIVE IN THE STORE; WHAT THE ORIGINAL DID WITH FOUR FIELDS, 2026-12-05.
+  THE OWNER, to my three questions: "1 - in the store. 2 - yes, build the thin browser now. 3 - were they in
+  the original pmc export?"
+  (2) BUILT: `tools/Browse` (a small web program of its own, not a workbench page; in the solution):
+  `dotnet run --project tools/Browse -- --folder <output folder> [--base <address>] [--port 5210]`. Reads
+  the folder, writes nothing, listens on this machine only. The base is told from the first document (its
+  address less its path). A document is a readable page (its name, type, own address, every property, an
+  object shown as its name with its type and the rest indented) and "the JSON" beside it (?raw); an address
+  under the base is a local link (said plainly when no document of that address is in the folder), any
+  other a link out; WHAT POINTS HERE, grouped by folder, from an index of every document's name, type and
+  references made by reading the folder once at the start (183,856 documents: under a minute; a note on
+  the page while it is being made); FIND BY NAME (part of a name, shortest first, 300); folders listed 200
+  at a time. TRIED on reports/out-pmc-library by fetching pages: a work; "Christie's (general entity)" with
+  its three identifiers and 8,143 works pointing at it; the find; a folder. NOT looked at in a browser by
+  me; no tests (one file, no logic of the alignment in it). NOT DONE: nothing drawn specially (a timespan
+  is shown as its four properties; a place has no map); LODox not tried as the thing that draws a record.
+  (1) THE PROFILE IN THE STORE: agreed, NOT BUILT. To do: where the manifest keeps a project's rules; a
+  command to put a profile file in and take it out (so file-first work carries over); write-records reading
+  it from the store when no --profile is given.
+  (3) "were they in the original pmc export?": READ AGAIN in the original (Library_Processor.cs 186-250,
+  561): the ACCESSION-NUMBER NOTES (ACN) WERE WRITTEN, and I HAD THAT WRONG (its table says "IGNORE!"; its
+  code does not): as accession numbers on the copies, by a rule: one copy, all of them to it; else the one
+  note split on a separator, with "X", "All", "PMF", "(PMF)", "Archive", "(Missing)" dropped, and if as
+  many numbers as copies, one each in order; if one number, to every copy ("Danger.. this may not be
+  valid", his comment); else to all. ENTRYDATE: not written, his note "TODO: use in Activity Stream": so it
+  belongs to the CHANGE LOG, not the documents. MODDATE and STDNO: never read. SO, MY PROPOSAL, PUT TO HIM:
+  ACN as the original wrote it (a kind of its own in the profile: "accession numbers from a note, shared
+  out among the copies"), administrative; entrydate and moddate left out of the documents with the reason
+  "for the change log" and used there when it is built; stdno left out where it only repeats the record
+  number or an ISBN already written (TO COUNT first).
+
 - THE OUTPUT PROFILE AND THE RECORD DOCUMENTS BUILT, FILE FIRST, FOR PMC'S LIBRARY, 2026-12-05.
   WHAT: `OutputProfile` (src/LinkedArtNet.Alignment/Output/OutputProfile.cs): rows (field, or field + code),
   each `as` one of fifteen kinds (id, title, name, identifier, statement, language, medium, maker, publisher,

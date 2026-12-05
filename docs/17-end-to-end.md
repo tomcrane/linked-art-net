@@ -197,6 +197,11 @@ an auction house under five names over two centuries; "National Gallery" meaning
   own right, so a query for the place or the period reaches the heading. Terminal. Not yet in the documents:
   the relations between organisations, who or what made each decision, and anything learned at the desk
   beyond the match itself.
+- `BUILT` A thin browser over a folder of the output (`tools/Browse`), for looking at what was written before
+  it is served anywhere: each document as a readable page with the JSON a click away; every address that
+  belongs to the project opens the local page for it, any other is a link out; a document lists what points
+  at it (the records that name a person or a firm); documents can be found by name. Not part of the
+  workbench; it only reads the folder.
 - `GAP` Subject headings read more closely: what each part is to the heading (topic, place, period, form of
   the work), a place written as "Scotland--Shetland" as one place within another, and headings the rules
   divide badly given to the AI helper beside the Library of Congress's own breakdown of its headings.

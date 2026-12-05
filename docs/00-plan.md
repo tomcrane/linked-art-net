@@ -3710,6 +3710,19 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   14 years not understood ("[n.d.]"), 3 language codes (GAE), 11 roles of the copy (printer, binder,
   bookseller, publisher-as-role). 66 seconds: ONE QUERY A RECORD (the whole library some 23 minutes; to
   batch when it matters).
+  THE WHOLE LIBRARY, the same day (reports/out-pmc-library; some 10 minutes): 63,392 read, 55,847 WRITTEN as
+  a work with 58,130 copies; LEFT OUT WHOLE 7,545 (photo archive 6,579, journals 343 by medium and 180 by
+  class, missing 298, ordered 90, title "*" 50, unavailable 4, quarantine 1): the original's count by my
+  script was 7,505 (photo archive 6,588): 40 APART, NOT YET EXPLAINED (order of the rules, or my script).
+  NO NAME WITHOUT AN ENTITY in any record. NOT PLACED 310,184 values of 28 kinds: the undecided rows (class
+  73,173; entrydate and stdno 55,847 each; moddate 43,793; ACN 23,525; seriesno 2,361; HIE 1,243; no code
+  776; relcat 2; AAU 1; ORI 1); copy locations 51,560 (no table of the library's places); "not identified"
+  publishers 662 and places 594; roles not written yet 510 (publisher as a role 283, printer 131,
+  bookseller 83, binder 8, addressee 5); years not understood 266; language codes 20; 3 names whose entity
+  is of a class the row does not expect (Comune di Milano a Place as a maker; St Helier, Jersey a Group as
+  a place: both faults of the alignment, for the desk).
+  CORRECTION: "272 distinct roles against the table's 33" (said earlier today) was wrong for the personal
+  authors: the store's names in persauthorfull end in 29 different brackets, every one in the table.
   NOT DONE: roles of the kinds Production, Provenance, Publication (counted, not written); the copy's
   location as a place; value-kinds within a field (class); two fields as one (series + seriesno); MARC (the
   profile and the writer read XML fields only; MARC's defaults "built in" not begun); a VERSION (manifest,

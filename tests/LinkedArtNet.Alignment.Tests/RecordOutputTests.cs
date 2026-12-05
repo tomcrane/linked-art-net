@@ -308,6 +308,56 @@ public class RecordOutputTests : IDisposable
     }
 
     [Fact]
+    public async Task A_role_that_is_not_a_part_in_making_the_work_goes_to_the_copy_the_publishing_or_the_subject()
+    {
+        var export = Path.Combine(_folder, "roles.xml");
+        File.WriteAllText(export, """
+            <?xml version="1.0" encoding="utf-8"?>
+            <records>
+              <record ID="R1"><title>A bound book</title><shelf>LS1</shelf><shelf>LS2</shelf></record>
+              <record ID="R2"><title>Filler</title></record><record ID="R3"><title>Filler</title></record><record ID="R4"><title>Filler</title></record>
+            </records>
+            """);
+        var profile = new OutputProfile
+        {
+            Rows = [new("@ID", As: OutputKinds.Id), new("title", As: OutputKinds.Title), new("shelf", As: OutputKinds.Location, On: "copy"), new("author", As: OutputKinds.Maker, RoleInBrackets: true)],
+            Roles =
+            {
+                ["printer"] = new("http://vocab.getty.edu/aat/300025733", "printer", "Production"), ["former owner"] = new("http://id.loc.gov/vocabulary/relators/fmo", "former owner", "Provenance"),
+                ["publisher"] = new("http://vocab.getty.edu/aat/300025574", "publisher", "Activity"), ["bookseller"] = new("http://vocab.getty.edu/aat/300025244", "bookseller", "Publication"),
+                ["addressee"] = new("http://id.loc.gov/vocabulary/relators/rcp", "addressee", "Other"),
+            },
+        };
+        static RecordName N(int at, string raw, string id) => new("author", at, raw, "https://data.example.org/x/" + id, id.StartsWith("group") ? EntityClass.Group : EntityClass.Person, raw[..raw.IndexOf(" (")], false, "vote");
+        Task<IReadOnlyList<RecordName>> Names(string d, string s, string r, CancellationToken ct) => Task.FromResult<IReadOnlyList<RecordName>>(r != "R1" ? [] :
+        [
+            N(1, "Heitz, Johann (printer)", "person/p1"), N(2, "Taunton School (Former owner)", "group/o1"), N(3, "Bell & Sons (Publisher)", "group/b1"),
+            N(4, "Bell, John (bookseller)", "person/s1"), N(5, "Repton, Humphry (addressee)", "person/a1"),
+        ]);
+        var writer = new RecordOutput(Names);
+        var report = await writer.WriteAsync("x", "https://data.example.org/x/", profile, export, Path.Combine(_folder, "out"));
+        Assert.DoesNotContain(report.NotPlaced.Keys, k => k.Contains("role"));
+
+        var work = Read("work/R1.json");
+        Assert.False(work.TryGetProperty("created_by", out _));                                   // none of them made the work
+        var publishing = work.GetProperty("used_for")[0];
+        Assert.Equal("https://data.example.org/x/group/b1", publishing.GetProperty("carried_out_by")[0].GetProperty("id").GetString());
+        Assert.Equal("bookseller", publishing.GetProperty("part")[0].GetProperty("classified_as")[0].GetProperty("_label").GetString());
+        Assert.Equal("https://data.example.org/x/person/s1", publishing.GetProperty("part")[0].GetProperty("carried_out_by")[0].GetProperty("id").GetString());
+        Assert.Equal("https://data.example.org/x/person/a1", work.GetProperty("about")[0].GetProperty("id").GetString());
+        foreach (var place in new[] { "LS1", "LS2" })                                             // every copy
+        {
+            var copy = Read($"object/R1/accloc_{place}.json");
+            var made = copy.GetProperty("produced_by").GetProperty("part")[0];
+            Assert.Equal("printer", made.GetProperty("classified_as")[0].GetProperty("_label").GetString());
+            Assert.Equal("https://data.example.org/x/person/p1", made.GetProperty("carried_out_by")[0].GetProperty("id").GetString());
+            Assert.Contains(copy.GetProperty("referred_to_by").EnumerateArray(), st => st.GetProperty("content").GetString() == "Taunton School (Former owner)"
+                && st.GetProperty("classified_as")[0].GetProperty("_label").GetString() == "Provenance Statement");
+        }
+        Assert.Equal(5, writer.Named.Count);                                                      // what an output of only the named entities writes
+    }
+
+    [Fact]
     public void Copies_are_addressed_by_accession_number_then_by_place_then_counted()
     {
         Assert.Equal(["1"], RecordOutput.CopyKeys([], ["B1"]));

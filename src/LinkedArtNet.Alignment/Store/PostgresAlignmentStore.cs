@@ -205,6 +205,26 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return parts;
     }
 
+    public async Task<IReadOnlyDictionary<string, int>> WaitingEntitiesAsync(string dataset, CancellationToken ct = default)
+    {
+        var waiting = new Dictionary<string, int>(StringComparer.Ordinal);
+        await using var cmd = _db.CreateCommand(
+            """
+            select coalesce(m.id, e.id),
+                   max(case when jsonb_typeof(d.evidence::jsonb -> 'groups') = 'array' then jsonb_array_length(d.evidence::jsonb -> 'groups') else 0 end)
+              from decisions d
+              join source_strings s on s.id = d.source_string_id
+              join entities e on e.id = d.entity_id
+              left join entities m on m.id = e.merged_into
+             where s.dataset = @dataset and d.valid and d.method = 'queued'
+             group by 1
+            """);
+        Add(cmd, "dataset", dataset);
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) waiting[r.GetString(0)] = r.GetInt32(1);
+        return waiting;
+    }
+
     public async Task<IReadOnlyList<Output.RecordName>> RecordNamesAsync(string dataset, string system, string recordId, CancellationToken ct = default)
     {
         var names = new List<Output.RecordName>();

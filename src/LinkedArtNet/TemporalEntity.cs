@@ -58,7 +58,7 @@ public abstract partial class TemporalEntity : LinkedArtObject
     [JsonPropertyName("caused_by")]
     [JsonPropertyOrder(210)]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public List<Event>? CausedBy { get; set; }
+    public List<TemporalEntity>? CausedBy { get; set; }
 
     /// <summary>P183i starts after the end of.</summary>
     [JsonPropertyName("after")]

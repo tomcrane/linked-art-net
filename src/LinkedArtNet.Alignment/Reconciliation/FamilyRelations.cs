@@ -16,6 +16,50 @@ public sealed record ConnectedBody(string Family, FamilyRelation Relation, bool 
 /// </summary>
 public static class FamilyRelations
 {
+    /// <summary>The kept relations of a whole project by the entity at either end, for the output, and what could not be tied to an entity.</summary>
+    /// <param name="NoEntity">Relations neither of whose ends stands on an entity.</param>
+    /// <param name="OtherHasNone">Relations with one end on an entity and the other only a name.</param>
+    /// <param name="OneEntity">Relations both of whose ends stand on ONE entity (one body under two names: nothing to say between entities).</param>
+    public sealed record OfProject(IReadOnlyDictionary<string, List<ConnectedBody>> ByEntity, int Relations, int NoEntity, int OtherHasNone, int OneEntity);
+
+    public static async Task<OfProject> ForProjectAsync(IAlignmentStore store, string dataset, ProjectManifest manifest, CancellationToken ct = default)
+    {
+        var byEntity = new Dictionary<string, List<ConnectedBody>>(StringComparer.Ordinal);
+        int relations = 0, noEntity = 0, otherHasNone = 0, oneEntity = 0;
+        var (bodies, _) = FamilyFields.Of(manifest);
+        var found = new Dictionary<string, Entity?>(StringComparer.Ordinal);
+        async Task<Entity?> EntityOfAsync(string label)
+        {
+            if (label.Length == 0) return null;
+            if (found.TryGetValue(label, out var known)) return known;
+            Entity? e = null;
+            foreach (var field in bodies)
+            {
+                if (await store.FindSourceStringAsync(dataset, field, label, ct) is not { } s) continue;
+                if ((await store.DecisionForAsync(s.Id, ct))?.EntityId is { } id && await store.ResolveEntityAsync(id, ct) is { } on) { e = on; break; }
+            }
+            return found[label] = e;
+        }
+        void Add(string id, ConnectedBody c)
+        {
+            if (!byEntity.TryGetValue(id, out var list)) byEntity[id] = list = [];
+            if (!list.Any(x => x.Outgoing == c.Outgoing && x.Relation.Kind == c.Relation.Kind && (x.Other?.Id ?? x.OtherLabel.ToLowerInvariant()) == (c.Other?.Id ?? c.OtherLabel.ToLowerInvariant()))) list.Add(c);
+        }
+        foreach (var family in manifest.Families.Where(f => f.Relations is { Count: > 0 }))
+            foreach (var r in family.Relations!)
+            {
+                relations++;
+                var fromLabel = r.FromLabel.Length > 0 ? r.FromLabel : r.From;
+                var (from, to) = (await EntityOfAsync(fromLabel), await EntityOfAsync(r.ToLabel));
+                if (from is null && to is null) { noEntity++; continue; }
+                if (from?.Id == to?.Id) { oneEntity++; continue; }
+                if (from is null || to is null) otherHasNone++;
+                if (from is not null) Add(from.Id, new ConnectedBody(family.Key, r, true, FamilyRelation.Says(r.Kind), r.ToLabel, to));
+                if (to is not null) Add(to.Id, new ConnectedBody(family.Key, r, false, FamilyRelation.SaysBack(r.Kind), fromLabel, from));
+            }
+        return new(byEntity, relations, noEntity, otherHasNone, oneEntity);
+    }
+
     public static async Task<IReadOnlyList<ConnectedBody>> ForEntityAsync(IAlignmentStore store, string dataset, ProjectManifest manifest, Entity entity, IEnumerable<SourceString> itsStrings, CancellationToken ct = default)
     {
         var families = manifest.Families.Where(f => f.Relations is { Count: > 0 }).ToList();

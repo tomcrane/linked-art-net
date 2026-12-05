@@ -192,16 +192,19 @@ an auction house under five names over two centuries; "National Gallery" meaning
   entity it was decided to be, which carries the authority identifiers. Each run counts what it did not
   place: fields nobody has decided, codes missing from a table, names with no entity. Terminal. A copy is
   placed in the room it is kept in, from a table of the library's places in the profile. Works for an XML
-  export and for MARC; tried on two collections. Not yet written: roles that belong to the copy and not the
-  work (printer, binder, former owner), a sale as an event with its sellers and date, and a kept version of
-  a run that can be compared with the one before.
+  export and for MARC; tried on two collections. A role that is not a part in making the work is written
+  where it belongs: a printer or binder on each copy's production, a former owner or donor as a provenance
+  statement on each copy, a bookseller as a part of the publishing, a person written to as a subject. Not yet
+  written: a sale as an event with its sellers and date.
 - `PART` Writing the entities themselves (people, organisations, places, subjects): one Linked Art document
   each, with every name it was found under, its dates, and every identifier decided for it. A place also
   carries its coordinates, its kind and the place it lies within, from the Getty's place names. A subdivided
   subject heading ("Arts, Modern--20th century--Scotland") points at each of its parts, each an entity in its
-  own right, so a query for the place or the period reaches the heading. Terminal. Not yet in the documents:
-  the relations between organisations, who or what made each decision, and anything learned at the desk
-  beyond the match itself.
+  own right, so a query for the place or the period reaches the heading. An entity still waiting for a
+  person's decision says so in a short note, with how many candidates were found, so that no identifier is
+  not read as nothing known; the note can be switched off for a run. A run writes every entity of the
+  project, or only those its records name (for an output made for discovery). Terminal. Not yet in the
+  documents: who or what made each decision, and anything learned at the desk beyond the match itself.
 - `BUILT` A thin browser over a folder of the output (`tools/Browse`), for looking at what was written before
   it is served anywhere: each document as a readable page with the JSON a click away; every address that
   belongs to the project opens the local page for it, any other is a link out; a document lists what points
@@ -210,8 +213,13 @@ an auction house under five names over two centuries; "National Gallery" meaning
 - `GAP` Subject headings read more closely: what each part is to the heading (topic, place, period, form of
   the work), a place written as "Scotland--Shetland" as one place within another, and headings the rules
   divide badly given to the AI helper beside the Library of Congress's own breakdown of its headings.
-- `GAP` Writing the relations between organisations (successor, merger, branch, co-publisher). How Linked Art
-  should say each has been settled with the Linked Art community; none is written out yet.
+- `PART` Writing the relations between organisations that a person kept on the Families page. A branch is
+  written as a member of the larger body; a body that followed another has its founding caused by the
+  other's end; a joint venture's founding points at its partners. Every kept relation is also said in words
+  in a note on the organisation, with its date and who said it (a person, or the AI helper unchecked), because
+  Linked Art has no shape for a takeover or a merger into an existing body and no place for the date of a
+  change of name. Only where both ends are entities of the project is the link itself written. Co-publishing
+  belongs on the records and is not written yet.
 - `PART` A run to look and a run to keep. Any run can be made just to see what comes out, of a part or of
   the whole. A whole run can be **kept as a version**: a file with a mark for every document. Two kept
   versions are compared: what was added, what is gone (and, from the store, which of those were merged into

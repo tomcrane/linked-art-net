@@ -75,6 +75,13 @@ public interface IAlignmentStore
     /// The names the store holds of one record, in the record's order, each with the entity its valid decision gives (a merged
     /// entity's survivor); for the record's Linked Art document.
     /// </summary>
+    /// <summary>
+    /// The dataset's entities that stand on a name still WAITING for a person (a valid decision "queued"), each with how many
+    /// candidate records the matching found for it (the most, over its names); for the output, so that no identifier is not read
+    /// as nothing known.
+    /// </summary>
+    Task<IReadOnlyDictionary<string, int>> WaitingEntitiesAsync(string dataset, CancellationToken ct = default);
+
     Task<IReadOnlyList<Output.RecordName>> RecordNamesAsync(string dataset, string system, string recordId, CancellationToken ct = default);
 
     /// <summary>Strings of the dataset whose normalised text contains the word.</summary>

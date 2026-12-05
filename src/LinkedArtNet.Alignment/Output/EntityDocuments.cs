@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using LinkedArtNet.Alignment.Reconciliation;
 using LinkedArtNet.Alignment.Store;
 using LinkedArtNet.Serialization;
 using LinkedArtNet.Vocabulary;
@@ -26,7 +27,6 @@ public static class EntityDocument
     public static readonly string[] NotYetPlaced =
     [
         "roles (the parts an entity played in the records it is named in: they belong on the records' documents)",
-        "relations a person kept between the bodies of a family (member of, succeeded by, merged into): the manifest has them",
         "the decision behind each equivalent (who or which rule, and when)",
         "what a desk help call learned (not built)",
     ];
@@ -53,8 +53,17 @@ public static class EntityDocument
             EndOfTheEnd = to is { } t ? new LinkedArtDate(t) : null,
         };
 
-    /// <summary>The document. <paramref name="place"/> and <paramref name="parts"/> are what was looked up for it; null where there is nothing.</summary>
-    public static LinkedArtObject Of(Entity e, PlaceFacts? place = null, IReadOnlyList<Entity>? parts = null)
+    /// <summary>
+    /// The document. <paramref name="place"/> and <paramref name="parts"/> are what was looked up for it; null where there is nothing.
+    /// <paramref name="relations"/>: what a person kept of how this body is connected to others of its family. Linked Art says
+    /// three of the kinds between two Groups (Rob Sanderson's answers of 2026-12-02, docs/upstream-issues.md section 7): a branch
+    /// is <c>member_of</c> the larger body; a body that followed another has a Formation <c>caused_by</c> the other's
+    /// Dissolution (each then has an address of its own to be pointed at); a joint venture's Formation is
+    /// <c>influenced_by</c> its partners. EVERY kept relation is also said in words, in one statement for each source, with when
+    /// it was and who said it: the kinds Linked Art has no shape for, the dates, and a helper's unchecked word are lost otherwise.
+    /// <paramref name="waiting"/>: the candidates found for an entity that waits for a person, said in a statement.
+    /// </summary>
+    public static LinkedArtObject Of(Entity e, PlaceFacts? place = null, IReadOnlyList<Entity>? parts = null, IReadOnlyList<ConnectedBody>? relations = null, int? waiting = null)
     {
         var name = e.Label ?? e.Labels.FirstOrDefault() ?? e.Id;
         var doc = Empty(e.Class).WithContext().WithId(e.Id).WithLabel(name);
@@ -102,6 +111,35 @@ public static class EntityDocument
         if (doc is LinkedArtNet.Type concept && parts is { Count: > 0 })
             concept.CreatedBy = new Creation { InfluencedBy = [.. parts.Select(p => Reference(p.Id, p.Class, p.Label ?? p.Labels.FirstOrDefault()))] };
 
+        if (relations is { Count: > 0 })
+        {
+            foreach (var c in relations)
+            {
+                if (doc is not Group body || c.Other is not { Class: EntityClass.Group } other) continue;
+                var there = (Group)Reference(other.Id, EntityClass.Group, other.Label ?? c.OtherLabel);
+                switch (c.Relation.Kind, c.Outgoing)
+                {
+                    case ("part_of", true): (body.MemberOf ??= []).Add(there); break;
+                    case ("succeeded_by", true): (body.DissolvedBy ??= new Dissolution()).Id = e.Id + "/dissolution"; break;
+                    case ("succeeded_by", false):
+                        body.FormedBy ??= new Formation();
+                        body.FormedBy.Id = e.Id + "/formation";
+                        (body.FormedBy.CausedBy ??= []).Add(new Dissolution { Id = other.Id + "/dissolution", Label = "The end of " + (other.Label ?? c.OtherLabel) });
+                        break;
+                    case ("joint_venture_of", true): ((body.FormedBy ??= new Formation()).InfluencedBy ??= []).Add(there); break;
+                }
+            }
+            if (doc is LinkedArtEntity told)
+                foreach (var said in relations.GroupBy(c => (c.Relation.Source, c.Relation.Checked)))
+                    told.WithStatement(Aat.Note, name + " " + string.Join("; ", said.Select(c => $"{c.Says} {c.OtherLabel}{(c.Relation.When.Length > 0 ? $" ({c.Relation.When})" : "")}"))
+                        + $". Said by {said.Key.Source}{(said.Key.Checked ? ", checked against a source" : ", not checked against a source")}.");
+        }
+
+        if (waiting is { } candidates && doc is LinkedArtEntity held)
+            held.WithStatement(Aat.Note, candidates > 0
+                ? $"Waiting for a person's decision: {candidates} candidate record{(candidates == 1 ? " was" : "s were")} found in the authorities and none accepted yet."
+                : "Waiting for a person's decision: no identifier accepted yet.");
+
         var equivalents = e.Equivalents.Select(q => q.Uri).Distinct(StringComparer.Ordinal).Select(uri => Empty(e.Class).WithId(uri)).ToList();
         if (equivalents.Count > 0)
         {
@@ -119,7 +157,9 @@ public sealed class EntityOutput(IAlignmentStore store)
     /// <param name="WithEquivalents">Of them, those with at least one identifier.</param>
     /// <param name="Places">Places given coordinates or a broader place from their authority record.</param>
     /// <param name="Compounds">Subdivided headings written with their parts.</param>
-    public sealed record Report(int Written, int WithEquivalents, int Places, int Compounds, IReadOnlyDictionary<string, int> ByClass);
+    /// <param name="Related">Documents that say a kept relation of a family.</param>
+    /// <param name="Waiting">Documents that say the entity waits for a person's decision.</param>
+    public sealed record Report(int Written, int WithEquivalents, int Places, int Compounds, IReadOnlyDictionary<string, int> ByClass, int Related = 0, int Waiting = 0);
 
     private readonly Dictionary<string, (string Id, string? Label)?> _within = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string?> _labels = new(StringComparer.Ordinal);
@@ -153,10 +193,56 @@ public sealed class EntityOutput(IAlignmentStore store)
         return facts is { Latitude: null, Longitude: null, PlaceType: null, Within: null } ? null : facts;
     }
 
-    public async Task<Report> WriteAsync(string dataset, string identifierBase, string folder, int? limit = null, IProgress<string>? progress = null, CancellationToken ct = default)
+    /// <param name="only">Write these entities and those their documents point at, and no others (a use that wants only what its records name); null: every entity of the project.</param>
+    /// <param name="relations">The kept relations of the project's families by entity (<see cref="FamilyRelations.ForProjectAsync"/>); null: none said.</param>
+    /// <param name="waiting">The entities waiting at the desk and their candidates (<see cref="IAlignmentStore.WaitingEntitiesAsync"/>); null: not said in the documents.</param>
+    public async Task<Report> WriteAsync(string dataset, string identifierBase, string folder, int? limit = null, IProgress<string>? progress = null, CancellationToken ct = default,
+        IReadOnlyCollection<string>? only = null, IReadOnlyDictionary<string, List<ConnectedBody>>? relations = null, IReadOnlyDictionary<string, int>? waiting = null)
     {
-        int written = 0, withEquivalents = 0, places = 0, compounds = 0;
+        int written = 0, withEquivalents = 0, places = 0, compounds = 0, related = 0, saidWaiting = 0;
         var byClass = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        Report Done() => new(written, withEquivalents, places, compounds, byClass, related, saidWaiting);
+
+        // writes one; says which of the project's entities its document points at
+        async Task<List<string>> WriteOneAsync(Entity e, bool composite)
+        {
+            var place = await PlaceFactsAsync(e, dataset, ct);
+            var parts = composite ? await store.CompositePartEntitiesAsync(e.Id, ct) : null;
+            var its = relations?.GetValueOrDefault(e.Id);
+            int? waits = e.Equivalents.Count == 0 && waiting is not null && waiting.TryGetValue(e.Id, out var candidates) ? candidates : null;
+            var path = Path.Combine(folder, PathOf(e.Id, identifierBase).Replace('/', Path.DirectorySeparatorChar));
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await File.WriteAllTextAsync(path, LinkedArtJson.Serialize(EntityDocument.Of(e, place, parts, its, waits)), ct);
+            written++;
+            if (e.Equivalents.Count > 0) withEquivalents++;
+            if (place is not null) places++;
+            if (parts is { Count: > 0 }) compounds++;
+            if (its is { Count: > 0 }) related++;
+            if (waits is not null) saidWaiting++;
+            byClass[e.Class.ToString()] = byClass.GetValueOrDefault(e.Class.ToString()) + 1;
+            var points = new List<string>();
+            if (place?.Within is { } within && within.Id.StartsWith(identifierBase, StringComparison.Ordinal)) points.Add(within.Id);
+            if (parts is not null) points.AddRange(parts.Select(x => x.Id));
+            if (its is not null) points.AddRange(its.Where(c => c.Other is not null).Select(c => c.Other!.Id));
+            return points;
+        }
+
+        if (only is not null)
+        {
+            var queue = new Queue<string>(only.Order(StringComparer.Ordinal));
+            var seen = new HashSet<string>(only, StringComparer.Ordinal);
+            var done = new HashSet<string>(StringComparer.Ordinal);
+            while (queue.TryDequeue(out var id))
+            {
+                if (await store.ResolveEntityAsync(id, ct) is not { } e || !done.Add(e.Id)) continue;
+                var composite = e.Class == EntityClass.Type && (await store.CompositeEntityIdsAsync([e.Id], ct)).Contains(e.Id);
+                foreach (var pointed in await WriteOneAsync(e, composite)) if (seen.Add(pointed)) queue.Enqueue(pointed);
+                if (written % 5000 == 0) progress?.Report($"{written:N0} entities written");
+                if (limit is { } few && written >= few) break;
+            }
+            return Done();
+        }
+
         string? after = null;
         while (true)
         {
@@ -166,20 +252,11 @@ public sealed class EntityOutput(IAlignmentStore store)
             var composite = await store.CompositeEntityIdsAsync([.. page.Where(e => e.Class == EntityClass.Type).Select(e => e.Id)], ct);
             foreach (var e in page)
             {
-                var place = await PlaceFactsAsync(e, dataset, ct);
-                var parts = composite.Contains(e.Id) ? await store.CompositePartEntitiesAsync(e.Id, ct) : null;
-                var path = Path.Combine(folder, PathOf(e.Id, identifierBase).Replace('/', Path.DirectorySeparatorChar));
-                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                await File.WriteAllTextAsync(path, LinkedArtJson.Serialize(EntityDocument.Of(e, place, parts)), ct);
-                written++;
-                if (e.Equivalents.Count > 0) withEquivalents++;
-                if (place is not null) places++;
-                if (parts is { Count: > 0 }) compounds++;
-                byClass[e.Class.ToString()] = byClass.GetValueOrDefault(e.Class.ToString()) + 1;
-                if (limit is { } most && written >= most) return new(written, withEquivalents, places, compounds, byClass);
+                await WriteOneAsync(e, composite.Contains(e.Id));
+                if (limit is { } most && written >= most) return Done();
             }
             progress?.Report($"{written:N0} entities written");
         }
-        return new(written, withEquivalents, places, compounds, byClass);
+        return Done();
     }
 }

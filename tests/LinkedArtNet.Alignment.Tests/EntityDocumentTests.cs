@@ -1,3 +1,4 @@
+using LinkedArtNet.Alignment.Reconciliation;
 using System.Text.Json;
 using LinkedArtNet.Alignment.Authorities;
 using LinkedArtNet.Alignment.Output;
@@ -76,4 +77,42 @@ public class EntityDocumentTests
     [Fact]
     public void A_document_goes_in_the_file_its_address_names() =>
         Assert.Equal("person/abc12345.json", EntityOutput.PathOf("https://data.example.org/x/person/abc12345", "https://data.example.org/x/"));
+
+    [Fact]
+    public void The_kept_relations_of_a_family_are_said_between_the_groups_and_in_words_with_who_said_them()
+    {
+        var (later, earlier, larger) = (An(EntityClass.Group, "group/later", "Christie, Manson & Woods"), An(EntityClass.Group, "group/earlier", "Christie & Ansell"), An(EntityClass.Group, "group/larger", "Christie's International"));
+        static FamilyRelation R(string kind, string from, string to, string when, bool check = false) => new(from.ToLowerInvariant(), kind, to.ToLowerInvariant(), to, when, "", "a-model", check) { FromLabel = from };
+        var follows = R("succeeded_by", "Christie & Ansell", "Christie, Manson & Woods", "1859");
+        var branch = R("part_of", "Christie, Manson & Woods", "Christie's International", "1973");
+        var outside = R("absorbed", "Christie, Manson & Woods", "Edmiston's", "", check: true);
+
+        var doc = Json(EntityDocument.Of(later, relations:
+        [
+            new("christie", follows, false, FamilyRelation.SaysBack("succeeded_by"), "Christie & Ansell", earlier),
+            new("christie", branch, true, FamilyRelation.Says("part_of"), "Christie's International", larger),
+            new("christie", outside, true, FamilyRelation.Says("absorbed"), "Edmiston's", null),       // the other body has no entity: in words only
+        ]));
+        Assert.Equal(larger.Id, doc.GetProperty("member_of")[0].GetProperty("id").GetString());
+        var formed = doc.GetProperty("formed_by");
+        Assert.Equal(later.Id + "/formation", formed.GetProperty("id").GetString());
+        Assert.Equal("Dissolution", formed.GetProperty("caused_by")[0].GetProperty("type").GetString());
+        Assert.Equal(earlier.Id + "/dissolution", formed.GetProperty("caused_by")[0].GetProperty("id").GetString());
+        var said = doc.GetProperty("referred_to_by").EnumerateArray().Select(x => x.GetProperty("content").GetString()!).ToList();
+        Assert.Equal(2, said.Count);                                                                 // one statement for each source and standing
+        Assert.Contains(said, x => x.Contains("Christie & Ansell (1859)") && x.Contains("Christie's International (1973)") && x.EndsWith("Said by a-model, not checked against a source."));
+        Assert.Contains(said, x => x.Contains("took over Edmiston's") && x.EndsWith("checked against a source."));
+
+        // the other end of the succession has the address its successor points at
+        var before = Json(EntityDocument.Of(earlier, relations: [new("christie", follows, true, FamilyRelation.Says("succeeded_by"), "Christie, Manson & Woods", later)]));
+        Assert.Equal(earlier.Id + "/dissolution", before.GetProperty("dissolved_by").GetProperty("id").GetString());
+    }
+
+    [Fact]
+    public void An_entity_that_waits_for_a_person_says_so_when_asked_to()
+    {
+        var doc = Json(EntityDocument.Of(An(EntityClass.Person, "person/w", "Michael Curtiz"), waiting: 2));
+        Assert.Contains("2 candidate records were found", doc.GetProperty("referred_to_by")[0].GetProperty("content").GetString());
+        Assert.False(Json(EntityDocument.Of(An(EntityClass.Person, "person/w", "Michael Curtiz"))).TryGetProperty("referred_to_by", out _));
+    }
 }

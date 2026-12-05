@@ -3679,6 +3679,58 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- RELATIONS, WHICH ENTITIES, THE WAITING NOTE, AND ROLES OF THE COPY: BUILT, 2026-12-05. THE OWNER: "Yes, carry
+  on with 1, 2 and 3. In answer to 'Two things this raises' ... 1 sounds good but we need to consider false
+  positives. It does perhaps also suggest a filter on the queue, or a means of applying a filter and seeing
+  groups of strings like this that can be quickly worked through. 2 - yes, maybe also a flag, you might want
+  it off for a 'versioned' run".
+  A CORRECTION OF MINE: I told him ULAN's dates for Curtiz were only in its description and not read. WRONG:
+  both records carry 1886-1962 as a lifespan in the store. They stood as two candidates because candidates
+  of different sources are grouped only by a LINK between the records, never by agreeing dates.
+  HIS POINT 1, COUNTED (read-only; the valid queued decisions of three builds; "agree": exactly two
+  candidates, of two sources, both with a birth and a death year, the years the same; all had names 0.90+):
+  met-auction 3 of 428 queued; met-pubs-ids 2 of 420; pmc-families 88 of 9,899 (and 27 where the two
+  DISAGREE; 1,430 queued names with more than two candidates of which two or more are dated). SO: as a rule
+  that accepts by itself it would move very little, and he is wary of false positives: NOT PROPOSED AS A
+  RULE. AS HIS FILTER ON THE QUEUE it is the better form: the desk (step 6) lists "two sources, the same
+  years" as one group to work through quickly, and more such filters beside it (one candidate with the
+  name exact; same name, one aligned and one not: the Sewells). TO DESIGN AT STEP 6, not built.
+  (1) RELATIONS OF THE FAMILIES IN THE ENTITY DOCUMENTS (`FamilyRelations.ForProjectAsync`: every kept
+  relation, each end looked for among the project's strings by the name as written, as the entity page
+  does). Written between two Groups, by Rob Sanderson's answers (docs/upstream-issues.md section 7):
+  `part_of`: the smaller `member_of` the larger; `succeeded_by`: the successor's `formed_by` (given the
+  address <entity>/formation) `caused_by` the other's Dissolution (<entity>/dissolution, which the other's
+  document carries as its `dissolved_by`); `joint_venture_of`: its Formation `influenced_by` the partner.
+  FOR THAT THE CORE MODEL CHANGED: `TemporalEntity.CausedBy` is a list of TemporalEntity, not of Event (a
+  Dissolution is not an Event in our class tree; the schema says "an event or activity"; the core's 486 and
+  the examples' 943 tests pass). NOT given a structure, ON PURPOSE: `merged_into` and `absorbed` (the body
+  that took another in existed already: its Formation was not caused by the other's end, and the one taken
+  over is not always dissolved); `renamed_to` across two entities (one body standing as two: the desk's);
+  `published_with` (belongs on the records); `other`. SO EVERY KEPT RELATION IS ALSO SAID IN WORDS: one
+  statement (aat Note) for each source and standing: "<name> is a branch ... of X (1973); took over Y. Said
+  by claude-opus-5-5, not checked against a source." THIS IS THE CONCISE SHAPE OF "WHERE A FACT CAME FROM"
+  he asked to see on one entity before more is built on it: TO SHOW HIM (Christie's). The helper's long
+  note of each relation is NOT written (padding). The date is in the words only (not parsed to a timespan).
+  (2) WHICH ENTITIES: `write-records` leaves `_records-<system>.named` (the entities its records named);
+  `write-entities --entities named` writes those and what their documents point at (the broader place, a
+  heading's parts, the other end of a relation), `all` every entity; `--use discovery` means named unless
+  said. Into a folder that already holds every entity the others are NOT removed: a fresh folder for it.
+  THE WAITING NOTE: `IAlignmentStore.WaitingEntitiesAsync` (entities standing on a valid queued decision,
+  with the most candidates found); an entity with no identifier that waits gets one statement: "Waiting
+  for a person's decision: 2 candidate records were found in the authorities and none accepted yet."
+  `--no-waiting` leaves it out (his flag); the run record says which (`saysWaiting`, `entities`).
+  (3) ROLES THAT ARE NOT A PART IN MAKING THE WORK, by the kind in the profile's table of roles (the first
+  converter's kinds and its notes: "binder and printer are Production on HMO", "former owner, donor ... to
+  Provenance Statement", "addressee becomes a subject"): Production: a part of EACH COPY'S `produced_by`
+  with the role and the entity; Provenance: a Provenance Statement on each copy, as written (THE ENTITY IS
+  NOT LINKED: an acquisition is its own document in Linked Art: not built); Activity (a publisher said
+  among the makers): the Publishing `carried_out_by`; Publication (bookseller): a `part` of the Publishing
+  with the role (Rob's answer 4: the role pattern on sub-activities); Other (addressee): `about`.
+  THE MET SET WRITTEN AGAIN AND KEPT: the FIRST COMPARISON OF TWO REAL VERSIONS: 428 documents changed
+  (the waiting notes: 392 persons, 26 groups, 9 concepts, 1 place), none added or gone, works and copies
+  the same. It has no families, so no relations. PMC's numbers: see the entry's end when its run is read.
+  Four tests more (alignment 273; workbench 5 of 5).
+
 - A RUN TO KEEP, BUILT; THE OWNER ON OWNERS AND ON A PERSON WITH NO IDENTIFIER, 2026-12-05.
   THE OWNER, on the former owner written as what the catalogue is about: "This is OK for now."
   HIS QUESTION: "http://localhost:5211/person/kpwyewqa - would I expect to see alignment there? This person

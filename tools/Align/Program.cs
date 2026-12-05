@@ -162,13 +162,29 @@ switch (args[0])
         if (await store.GetProjectAsync(dataset) is not { } project) { Console.Error.WriteLine($"No project {dataset}."); return 2; }
         if (Option("--out") is not { } folder) { Console.Error.WriteLine("Give --out <folder>: where the documents are written."); return 2; }
         var progress = new Progress<string>(m => Console.Error.WriteLine($"  {m}"));
+        // --entities named: only the entities the records written into this folder named (and those their documents point at);
+        // "all": every entity of the project. A use for discovery wants the first (the owner, 2026-12-05). --no-waiting: do not
+        // say in a document that its entity waits for a person. The relations a person kept of the families are always said.
+        var which = Option("--entities") ?? (Option("--use") == "discovery" ? "named" : "all");
+        HashSet<string>? only = null;
+        if (which == "named")
+        {
+            var lists = Directory.Exists(folder) ? Directory.GetFiles(folder, "*.named") : [];
+            if (lists.Length == 0) { Console.Error.WriteLine("--entities named: no records have been written into this folder yet (write-records first: it lists the entities they name)."); return 2; }
+            only = [.. lists.SelectMany(File.ReadLines).Where(l => l.Length > 0)];
+        }
+        else if (which != "all") { Console.Error.WriteLine("--entities is \"all\" or \"named\"."); return 2; }
+        var kept = await LinkedArtNet.Alignment.Reconciliation.FamilyRelations.ForProjectAsync(store, dataset, ProjectManifest.FromJson(project.ManifestJson));
+        var waiting = args.Contains("--no-waiting") ? null : await store.WaitingEntitiesAsync(dataset);
         var report = await new LinkedArtNet.Alignment.Output.EntityOutput(store).WriteAsync(dataset, project.IdentifierBase, folder,
-            int.TryParse(Option("--limit"), out var most) ? most : null, progress);
+            int.TryParse(Option("--limit"), out var most) ? most : null, progress, default, only, kept.ByEntity, waiting);
+        Console.WriteLine($"entities \"{which}\"{(only is null ? "" : $" ({only.Count:N0} named by the records)")}; relations kept of the families: {kept.Relations:N0}, said in {report.Related:N0} documents (neither end an entity {kept.NoEntity:N0}; one end only a name {kept.OtherHasNone:N0}; both ends one entity {kept.OneEntity:N0}); said to be waiting for a person: {(waiting is null ? "not said" : report.Waiting.ToString("N0"))}");
         Console.WriteLine($"{report.Written:N0} entities written to {Path.GetFullPath(folder)}: {string.Join(", ", report.ByClass.Select(kv => $"{kv.Key} {kv.Value:N0}"))}");
         Console.WriteLine($"  with at least one identifier (equivalent): {report.WithEquivalents:N0}; places given coordinates, a kind or a broader place: {report.Places:N0}; subdivided headings written with their parts: {report.Compounds:N0}");
         Console.WriteLine("  not yet in these documents:");
         foreach (var gap in LinkedArtNet.Alignment.Output.EntityDocument.NotYetPlaced) Console.WriteLine($"    - {gap}");
         LinkedArtNet.Alignment.Output.OutputVersion.RecordRun(folder, "_entities", new { command = "write-entities", dataset, when = DateTimeOffset.UtcNow, limit = int.TryParse(Option("--limit"), out var entityLimit) ? entityLimit : (int?)null,
+            entities = which, saysWaiting = waiting is not null, relations = report.Related, waiting = report.Waiting,
             written = report.Written, withEquivalents = report.WithEquivalents, byClass = report.ByClass });
         return 0;
     }
@@ -283,13 +299,15 @@ switch (args[0])
             Console.Error.WriteLine($"  the project's saved profile for \"{which}\"");
         }
         var use = Option("--use") ?? "full";
-        var report = await new LinkedArtNet.Alignment.Output.RecordOutput(store).WriteAsync(dataset, project.IdentifierBase, profile, exportFile, folder, use,
+        var records = new LinkedArtNet.Alignment.Output.RecordOutput(store);
+        var report = await records.WriteAsync(dataset, project.IdentifierBase, profile, exportFile, folder, use,
             int.TryParse(Option("--limit"), out var most) ? most : null, new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
         Console.WriteLine($"use \"{use}\": {report.Read:N0} records read, {report.Written:N0} written as a work and {report.Copies:N0} copies, to {Path.GetFullPath(folder)}");
         Console.WriteLine($"left out whole: {report.LeftOut.Values.Sum():N0}");
         foreach (var (why, n) in report.LeftOut.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {n,8:N0}  {why}");
         Console.WriteLine("placed, by row of the profile (values):");
         foreach (var (row, n) in report.Placed.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {n,8:N0}  {row}");
+        File.WriteAllLines(Path.Combine(folder, "_records-" + profile.System + ".named"), records.Named.Order(StringComparer.Ordinal));
         LinkedArtNet.Alignment.Output.OutputVersion.RecordRun(folder, "_records-" + profile.System, new { command = "write-records", dataset, when = DateTimeOffset.UtcNow, export = Path.GetFileName(exportFile), use, limit = int.TryParse(Option("--limit"), out var recordLimit) ? recordLimit : (int?)null,
             profile = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(profile, LinkedArtNet.Alignment.Output.OutputProfile.Json))), 0, 8).ToLowerInvariant(),
             read = report.Read, written = report.Written, copies = report.Copies, leftOut = report.LeftOut, notPlaced = report.NotPlaced.ToDictionary(kv => kv.Key, kv => kv.Value.Count) });

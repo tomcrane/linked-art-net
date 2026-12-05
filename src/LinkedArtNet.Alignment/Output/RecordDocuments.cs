@@ -29,6 +29,9 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
     public sealed record Report(int Read, int Written, int Copies, IReadOnlyDictionary<string, int> LeftOut, IReadOnlyDictionary<string, int> Placed,
         IReadOnlyDictionary<string, (int Count, string Example)> NotPlaced);
 
+    /// <summary>The entities the records written by this writer named: for an output that wants only those.</summary>
+    public HashSet<string> Named { get; } = new(StringComparer.Ordinal);
+
     private static readonly Regex TrailingRole = new(@"\(([^()]+)\)\s*$", RegexOptions.Compiled);
     private static readonly LinkedArtNet.Type Publishing = new("http://vocab.getty.edu/aat/300054686", "Publishing");
     private readonly TimeSpanParser _dates = new();
@@ -197,6 +200,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                     continue;
                 }
                 var entity = EntityDocument.Reference(name.EntityId, cls, name.Label);
+                Named.Add(name.EntityId);
                 switch (row.As)
                 {
                     case OutputKinds.Subject: (work.About ??= []).Add(entity); break;
@@ -208,7 +212,33 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                         var role = said is null ? null : profile.RoleOf(said);
                         // (a bracket after a body's name is mostly a qualifier, "Bonhams (Firm)": only a field said to carry roles reports one it does not know)
                         if (said is not null && role is null && row.RoleInBrackets) Not($"{name.Field}: a role not in the table: {said.ToLowerInvariant()}", name.Raw);
-                        if (role is not null && role.Activity != "Creation") { Not($"{name.Field}: a role of the kind {role.Activity} ({said!.ToLowerInvariant()}): not written yet", name.Raw); break; }
+                        if (role is not null && role.Activity != "Creation")
+                        {
+                            // a role that is not a part in making the WORK goes where it belongs (the first converter's notes: "binder and
+                            // printer are Production on HMO", "former owner, donor ... to Provenance Statement", "addressee becomes a subject")
+                            var kind = new LinkedArtNet.Type(role.Id, role.Label);
+                            switch (role.Activity)
+                            {
+                                case "Production":      // made the copy: a part of each copy's production, with the role
+                                    onCopies.Add(c => ((c.ProducedBy ??= new Production()).Part ??= []).Add(new Production { CarriedOutBy = [maker], ClassifiedAs = [kind] }));
+                                    break;
+                                case "Provenance":      // owned or gave the copy: a provenance statement on each copy, as written
+                                    var owned = name.Raw;
+                                    onCopies.Add(c => c.WithStatement(Aat.ProvenanceStatement, owned));
+                                    break;
+                                case "Activity":        // the publisher, said among the makers: the publishing is theirs
+                                    (Published().CarriedOutBy ??= []).Add(maker); hasPublishing = true;
+                                    break;
+                                case "Publication":     // had a part in the publishing (a bookseller): a part of it, with the role
+                                    (Published().Part ??= []).Add(new Activity { ClassifiedAs = [kind], CarriedOutBy = [maker] }); hasPublishing = true;
+                                    break;
+                                case "Other":           // written to, not written by: what the work is about
+                                    (work.About ??= []).Add(maker);
+                                    break;
+                                default: Not($"{name.Field}: a role of the kind {role.Activity} ({said!.ToLowerInvariant()}): not written yet", name.Raw); break;
+                            }
+                            break;
+                        }
                         var part = new Creation { CarriedOutBy = [maker] };
                         if (role is not null) part.ClassifiedAs = [new LinkedArtNet.Type(role.Id, role.Label)];
                         ((work.CreatedBy ??= new Creation()).Part ??= []).Add(part);

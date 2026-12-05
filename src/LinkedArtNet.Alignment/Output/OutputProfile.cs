@@ -48,6 +48,10 @@ public sealed record MediumPair(Concept? Work = null, Concept? Copy = null);
 /// <summary>A place a copy is kept, as the export's code for it names it: its address below the project's, and its name.</summary>
 public sealed record OutputPlace(string Path, string Label);
 
+/// <summary>(The kinds of activity of a role, and where each is written: "Creation" a part of the work's making; "Production" a
+/// part of each copy's making (printer, binder); "Provenance" a provenance statement on each copy (former owner, donor);
+/// "Activity" the publishing itself (a publisher said among the makers); "Publication" a part of the publishing (bookseller);
+/// "Other" what the work is about (addressee). The names are the first converter's.)</summary>
 /// <summary>A role a name plays, and the kind of activity it is a part of: Creation (of the work), Production (of the copy), Provenance, Publication, Subject.</summary>
 public sealed record OutputRole(string Id, string? Label, string Activity);
 

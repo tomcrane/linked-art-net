@@ -3679,6 +3679,59 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- STEP 5, THE API SPLIT: THE DESIGN I PROPOSE, 2026-12-05 EVENING (mine, as the owner asked on 2026-12-03: "a
+  chance to do some elegant API design"; PUT TO HIM, NOT YET BUILT; nothing below is his word yet).
+  WHAT THERE IS NOW: the workbench (18 pages, some 3,100 lines of page code) holds the store's connection
+  itself and calls 53 of the store's 153 methods and the library's services (ReviewService, CurationService,
+  Reconciler, SourcePull, FamilyAdvisor) in process; everything long (loads, builds, reconciles, output) is an
+  Align command in a terminal, its bodies written in tools/Align/Program.cs; "no build beside a load" is kept
+  by me, by hand.
+  THE TWO PROCESSES: (1) THE BACK END, a new app (src/LinkedArtNet.Alignment.Api) over the alignment library
+  and the store: the ONLY process with the store's connection string, the authority files and the AI key.
+  (2) THE FRONT END, the workbench as it is, holding no connection string: it signs people in and calls the
+  back end through one typed client (an interface in a small shared library of the API's records, so a test
+  can give it the back end in process and the workbench tests stay as they are).
+  WHO IS ACTING: the front end is the only caller the back end trusts (a shared secret from the environment;
+  both on one machine now, over the private network later); on each request it says whose act it is (the
+  signed-in login). Roles are checked in the back end (ProjectAccess moves there): a page cannot do what the
+  API would refuse.
+  JOBS FIRST (new, so nothing to migrate, and the heart of it). A job is anything that takes longer than a
+  page should wait: load an authority file, profile an export, collect, reconcile, build a project (a job of
+  steps), write an output, keep a version. A job has: an id, its kind, its project, its arguments, who asked,
+  a state (waiting, running, done, failed, stopped), its steps with their progress lines and times, a result
+  in a few figures, and its log. Jobs are rows in the store (a `jobs` table: they outlive a restart, and a job
+  found "running" at start-up is marked as interrupted, for a person to look at). ONE RUNNER in the back end
+  takes them in order. THE RULE I KEEP BY HAND BECOMES THE RUNNER'S: an authority load runs alone and sets the
+  MAINTENANCE STATE (what is loading, since when), cleared when its indexes are back; jobs that match or build
+  wait behind it; a load waits for running jobs to end; reading jobs (an output, a profile) may run beside a
+  build. Progress is read by asking for the job again (lines after the last one seen); no sockets yet.
+  THE LIBRARY HAS TO GAIN WHAT ALIGN'S COMMANDS NOW HOLD: the body of each long command moves out of
+  tools/Align/Program.cs into the library as an operation with arguments, progress and a result (most are
+  thin already: write-records, write-entities, keep-output, collect-marc, the loads; build-project's steps
+  become a job's steps and no longer the tool run again). Align then calls the same operations directly, as
+  now (a terminal still works with the back end off), and gains `job` commands that hand a job to the back
+  end and follow it. So nothing is written twice, and until a page exists the terminal is still the face of
+  each job (the rule of no new workbench pages holds until the desk is behind the API).
+  THE RESOURCES, in the order built: `/state` (up; maintenance or not; the store's schema); `/jobs`,
+  `/jobs/{id}`, `/projects/{p}/jobs` (ask for one, follow it, stop it); `/projects`, `/projects/{p}` (rules,
+  members, counts); then the desk: `/projects/{p}/queue` and its items with their evidence, `/entities/{id}`,
+  and the ACTS as things posted (a decision, a merge, a parting, a setting aside, a family kept), each
+  returning what changed so the page can say it. Named for what a person does at the desk, not for the
+  store's methods: the 53 calls come down to far fewer requests, because a page asks for what it shows in one.
+  THE FRONT END WHEN THE BACK END IS OFF OR IN MAINTENANCE: one plain page in place of every page, saying
+  which and since when; no stack trace, no half-drawn desk.
+  THE ORDER OF BUILDING, each step ending green and committed: (1) the shared records, the back end with
+  `/state`, the jobs table and runner, and ONE job kind end to end (write an output: it only reads the
+  store), followed from the terminal; (2) maintenance, and the loads and the build as jobs; (3) the
+  workbench's pages moved behind the client, smallest first (Home, Search, Entities, Members; then Entity,
+  Merge, Families, Checks; Review last, it is 829 lines), the workbench tests green at each; (4) the store
+  taken out of the workbench's services, and the two started as two processes; doc 17 and the guide changed.
+  NOT IN IT: a public API for outsiders, versions of it, a second front end; the output's own serving (the
+  thin browser stays as it is).
+  FOR THE OWNER TO SAY BEFORE I BUILD: is this the split he meant; and two choices I have made that he may
+  want otherwise: jobs kept in the store (not in memory), and the terminal keeping its direct route to the
+  library beside the new `job` commands.
+
 - AFTER THE LOAD: BOTH MET SETS, THE WHOLE PMC OUTPUT, THE ADDRESS SHAPE, THE FULL TEST LOOP, 2026-12-05 EVENING.
   (1) THE MET SETS, removed and built again, alone (`--no-families`, as before: my first command left it out
   and the build stopped for a person at once; nothing lost). met-auction: entities 2,331, strings 2,487 all

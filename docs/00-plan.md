@@ -3679,6 +3679,23 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- PMC'S LINKS DECIDED: ONLY THE 53 WEB-SITE RECORDS ARE ONLINE COPIES, 2026-12-05. THE OWNER, of my list
+  below: "Many of these links don't seem like online copies to me"; HE WAS RIGHT, MY LIST BELOW (about 85
+  "the text itself") WAS TOO GENEROUS. Read against the records they sit on: the 53 "Available on ... Click
+  here to access" are ALL of medium "Web site" with no place kept (the record IS the online thing); the 19
+  e-books and the Hathi Trust one are a book on the shelf with a pointer to someone else's copy of a related
+  edition; the 7 "digital facsimiles" are an artist's page in the photographic archive; JSTOR, Ingenta and
+  back issues point at a service's front page (and journals are left out whole); the "PDF" is a search
+  engine's redirect. HIS DECISION: "the 53 web-site records only, rest stay statements". BUILT: PMC's profile
+  has a row of `afilecsvx` for values matching "[AVAILABLE ON" as `access`; and `access` now reads a value
+  that is an address followed by words ("http://... [words]|") as the address and its note. NOT YET SEEN ON
+  REAL RECORDS (none of the 53 is in the first 4,000; the whole run waits for the load): TO CHECK THERE that
+  53 digital copies are written and those records have no shelf copy.
+  AND HIS REMARK, TO HOLD TO: "Some of these rules may become clearer once we are using the linked art for a
+  particular purpose, such as driving a discovery environment". So: these are ROWS OF A PROFILE, changed per
+  use without code; do not polish them further in the abstract; the arguable ones (the e-books, "absorbed",
+  the number of a work in a series) are to be looked at again when an output is driving something.
+
 - THE BOOKSELLER, THE MERGER, AND PMC'S KINDS OF LINK, 2026-12-05. THE OWNER: "Bookseller - yes a second
   used_for. Follow Rob with caused_by. Can you list the distinct link kinds?"
   (1) A role of the kind Publication (bookseller) is an Activity of its own under the work's `used_for`,

@@ -170,6 +170,14 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                         }
                         break;
                     case OutputKinds.Access:
+                        // a field that writes the address and then words about it ("http://... [Available on the website]"): the words are its note
+                        if (second is null && value.IndexOfAny([' ', '\t', '\n']) is > 0 and var cut)
+                        {
+                            second = value[cut..].Trim().Trim('|').Trim();
+                            if (second is ['[', .., ']']) second = second[1..^1].Trim();
+                            if (second.Length == 0) second = null;
+                            value = value[..cut];
+                        }
                         if (!Uri.TryCreate(value, UriKind.Absolute, out var address) || address.Scheme is not ("http" or "https")) { Not($"{named}: not an address on the web", value); return; }
                         online.Add((value, second));
                         break;

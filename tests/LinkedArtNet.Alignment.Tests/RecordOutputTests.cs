@@ -414,7 +414,7 @@ public class RecordOutputTests : IDisposable
             <records>
               <record ID="S1"><title>One</title><series>Studies in British Art</series><seriesno>17</seriesno><collation>200 p. ; 24 cm.</collation></record>
               <record ID="S2"><title>Two</title><series>Studies in British art.</series><seriesno></seriesno><collation></collation></record>
-              <record ID="S3"><title>Three</title><series>Another series</series><seriesno></seriesno><collation></collation></record>
+              <record ID="S3"><title>Three</title><series>Another series</series><seriesno></seriesno><collation></collation><link>http://site.example.org/three [AVAILABLE ON THE WEBSITE. CLICK HERE]|</link></record>
             </records>
             """);
         var profile = new OutputProfile
@@ -422,6 +422,7 @@ public class RecordOutputTests : IDisposable
             SeriesPath = "library/series/",
             Rows =
             [
+                new("link", As: OutputKinds.Access, Matches: @"(?i)\[AVAILABLE ON"),
                 new("@ID", As: OutputKinds.Id), new("title", As: OutputKinds.Title),
                 new("series", As: OutputKinds.Series, Then: "seriesno", ThenWith: ", number "),
                 new("seriesno", As: OutputKinds.Joined, Then: "series"),
@@ -448,6 +449,11 @@ public class RecordOutputTests : IDisposable
         var doc = Read(address["https://data.example.org/x/".Length..] + ".json");
         Assert.Equal("Studies in British Art", doc.GetProperty("_label").GetString());
         Assert.Equal("LinguisticObject", doc.GetProperty("type").GetString());
+        // an address with words after it in one field: the address is where the online copy is read, the words its note
+        var online = Read("digital/S3/1.json");
+        Assert.Equal("http://site.example.org/three", online.GetProperty("access_point")[0].GetProperty("id").GetString());
+        Assert.Equal("AVAILABLE ON THE WEBSITE. CLICK HERE", online.GetProperty("referred_to_by")[0].GetProperty("content").GetString());
+        Assert.False(Directory.Exists(Path.Combine(_folder, "out", "object", "S3")));
         // pages and size are said of the copy, not of the work
         Assert.False(one.TryGetProperty("referred_to_by", out _));
         Assert.Equal("200 p. ; 24 cm.", Read("object/S1/1.json").GetProperty("referred_to_by")[0].GetProperty("content").GetString());

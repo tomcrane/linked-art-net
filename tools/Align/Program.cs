@@ -145,6 +145,12 @@ if (Option("--base") is null && args[0] is not ("init" or "stats" or "vacuum" or
     if (saved is not null) scheme = ProjectManifest.FromJson(saved.ManifestJson).Scheme(saved.IdentifierBase);
     else if (dataset != "pmc") { Console.Error.WriteLine($"Project {dataset} is not in the store yet: give --base <the address its entities are minted under> the first time (manifest --use-default --dataset {dataset} --base ... makes it)."); return 2; }
 }
+// an address given on the line is still shaped by the project's own rules where it has saved them (build-project gives --base to
+// every step: without this a project's "addresses" held only for a step run by hand)
+else if (Option("--base") is { } given && args[0] is not ("init" or "stats" or "vacuum" or "load-getty" or "load-loc" or "load-wikidata" or "load-loc-citations" or "date-loc-through-wikidata"))
+{
+    try { if (await store.GetProjectAsync(dataset) is { ManifestJson: not null } saved) scheme = ProjectManifest.FromJson(saved.ManifestJson).Scheme(given); } catch (Npgsql.PostgresException) { }
+}
 
 switch (args[0])
 {
@@ -1337,8 +1343,11 @@ switch (args[0])
             // the rules a project of MARC records starts with (MarcKnowledge.Manifest): nothing of any one collection
             var project = await store.GetProjectAsync(dataset);
             var now = DateTimeOffset.UtcNow;
-            var kept = project?.ManifestJson is null ? [] : ProjectManifest.FromJson(project.ManifestJson).Families;
-            var rules = LinkedArtNet.Alignment.Import.MarcKnowledge.Manifest() with { Families = kept };
+            var before = project?.ManifestJson is null ? null : ProjectManifest.FromJson(project.ManifestJson);
+            var kept = before?.Families ?? [];
+            // what the project has said of its own output and of the shape of its addresses is not MARC's to replace: it stays
+            var rules = LinkedArtNet.Alignment.Import.MarcKnowledge.Manifest() with { Families = kept, Addresses = before?.Addresses };
+            if (before?.Output.Count > 0) rules = rules with { Output = before.Output };
             // --rules <file>: what THIS project says of its own records on top of MARC's rules: contexts of its own and the fields
             // read into them (a JSON file of "contexts" and "readings", as a manifest writes them). Until the workbench has a
             // page for it, the file is how a project's own knowledge of a field is given; MARC's own contexts are not replaced.
@@ -1348,10 +1357,13 @@ switch (args[0])
                 if (own.Contexts.Keys.FirstOrDefault(rules.Contexts.ContainsKey) is { } taken) { Console.Error.WriteLine($"--rules: the context \"{taken}\" is one of MARC's own; a project's context needs a name of its own."); return 2; }
                 if (own.Readings.FirstOrDefault(r => !own.Contexts.ContainsKey(r.Context) && !rules.Contexts.ContainsKey(r.Context)) is { } lost) { Console.Error.WriteLine($"--rules: the reading of {lost.From} names the context \"{lost.Context}\", which is not defined."); return 2; }
                 rules = rules with { Contexts = new Dictionary<string, ContextRuleJson>(rules.Contexts.Concat(own.Contexts), StringComparer.OrdinalIgnoreCase), Readings = own.Readings };
+                // the shape of the project's addresses ("addresses" in the file) is its own to say; it holds for entities minted from then on
+                if (own.Addresses is { Count: > 0 }) rules = rules with { Addresses = own.Addresses };
+                if (own.Output.Count > 0) rules = rules with { Output = own.Output };
             }
             var json = rules.ToJson();
             await store.UpsertProjectAsync(project is null ? new Project(dataset, dataset, null, scheme.Base, json, now, now) : project with { ManifestJson = json, UpdatedAt = now });
-            Console.WriteLine($"project {dataset}: the rules for MARC records are now its saved manifest{(own is null ? "" : $", with {own.Readings.Count} readings and {own.Contexts.Count} contexts of its own")}{(kept.Count > 0 ? $"; what was said of {kept.Count} families is kept" : "")}");
+            Console.WriteLine($"project {dataset}: the rules for MARC records are now its saved manifest{(own is null ? "" : $", with {own.Readings.Count} readings and {own.Contexts.Count} contexts of its own")}{(kept.Count > 0 ? $"; what was said of {kept.Count} families is kept" : "")}{(rules.Addresses is { Count: > 0 } ? $"; addresses of its own shape ({string.Join(", ", rules.Addresses.Select(a => $"{a.Key}: {a.Value}"))})" : "")}{(rules.Output.Count > 0 ? $"; {rules.Output.Count} output profiles kept" : "")}");
             return 0;
         }
         if (args.Contains("--use-default"))

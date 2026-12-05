@@ -3679,6 +3679,94 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- STEP 4 BEGUN: THE ORIGINAL CONVERTER READ, AND THE CROSSWALK AND linked.art CHECKED AT SOURCE, 2026-12-05.
+  THE OWNER, while I read: "Also use the code in my original version to inform the linked art transformation";
+  "That is quite rich"; "Whether the sequence is correct is another matter. It relies on holding a lot in
+  memory, but we have more db functionality now than I did then."
+  READ BY ME (branch pmc-2, LinkedArt/PmcTransformer: Library/Processor, Helpers, NotesField, MappedRole, Media;
+  Archive/Processor, Helpers, Authorities; Identity; Helpers/Language; and its tables in the clone
+  C:\git\digirati-co-uk\pmc-lux\mappings: library/roles.json 33 roles, common/noteTypes.json, lang-aat.json,
+  lang3-2.json) and one work of its output (C:\pmc\full_output\library\work).
+  WHAT THE ORIGINAL KNOWS (the richness to keep):
+  (a) A LIBRARY RECORD is a WORK (LinguisticObject: what it says) and ONE OBJECT A COPY (HumanMadeObject: one
+      for each location/accession pair), the object `carries` the work and is `member_of` the library's Set.
+  (b) ON THE WORK: the system number; the title (Primary Name); alternate titles, ISBN, numbers borne by the
+      item, the series (a Name classified series title, with its number); class marks as identifiers;
+      language (a table, code to AAT); the medium as classification, FROM A TABLE THAT GIVES A PAIR (what the
+      work is, what the object is: "Exhibition catalogue" -> exhibition catalogue, book; "Manuscript" -> text,
+      manuscript; "CD" -> sound, CD); edition, collation, contents, bibliography, summary, credit line,
+      language and general notes as statements, EACH NOTE CODE MAPPED TO A KIND (a table of some forty codes),
+      some with a display name ("Lugt Number", "Seller"); links as access statements; a publication statement
+      composed from place, publisher and year, beside the Publishing activity (place, publisher, timespan).
+  (c) ON THE OBJECT: accession numbers; where it is (a table of locations to Places); copy notes, binding,
+      physical description, provenance notes (donation, accession date, former owner).
+  (d) A NAME'S ROLE DECIDES WHERE IT GOES, by A ROLE TABLE that gives each role a concept AND A KIND OF
+      ACTIVITY: Creation (26 of 33: author, editor, translator, "foreword by" -> contributor ...); Production,
+      of the object (printer, binder); Provenance (former owner, donor: written as a statement on the object,
+      the name not linked); Publication (a person or body with the role publisher is taken IN PREFERENCE to
+      the publisher field: "less extraneous text"); addressee -> a SUBJECT, not a maker. A publisher value
+      that is a phrase ("printed for ...", "sold by ...") is a statement, not a body.
+  (e) SUBJECTS -> about; places of publication, the hierarchical place from a note in preference.
+  (f) THE ARCHIVE: a level above item is a Set, an item or file a HumanMadeObject; member_of its parent by the
+      reference number's path and of the archive's Set; a sort value; the level as classification where AAT
+      has one and as a statement always; the date as production (for a Set, on `members_exemplified_by`);
+      creator matched to the authority file BY NAME (with a hand table of 6 spellings); related names ->
+      about; extent, history, description, arrangement, related material as statements; thumbnails as
+      representation; "S123" in the alternative reference a LINK TO THE LIBRARY RECORD. An authority: Person,
+      or Group classified Family or Organization; name parts; born/died or formed/dissolved, or working dates
+      as a professional activity; VIAF and ULAN numbers read out of its text into `equivalent`.
+  (g) THE INSTITUTION: a Group, its library, archive and photo archive Groups members of it, and a Set each.
+  FAULTS SEEN IN IT (not to copy; some explain LUX's corrections): provenance STATEMENTS classified with the
+  Provenance ACTIVITY concept (aat 300055863: one of the three kinds LUX drops); printer and binder meant for
+  the object's production, written on the work's; a second publisher or place REPLACES the first (its own
+  comment: "#1 we have multiple places here"); physical description and collation share one AAT id; an
+  identifier concept "3004040012" (a digit too many); subject headings written under LoC's NAMES address
+  (seen in the output: authorities/names/sh85021504); corporate authors given no role.
+  WHAT IS GENERAL AND WHAT IS PMC'S OWN (the vanilla test): GENERAL: the work and its copies; a role table
+  with a kind of activity; a note-kind table; a medium pair table; a language table; publishing; about.
+  PMC'S OWN (its manifest's, as its readings are): which records are left out (journals, missing, ordered,
+  the photo archive's); what its "class" field means (a location, a size, a class mark); its note codes; its
+  locations; "Published for the PMC by Yale University Press" -> Yale UP; its access statement; its levels.
+  THE SEQUENCE, HIS POINT: the original read every record into memory, matched the names after, then went
+  back over the works to fill them in. OURS NEED NOT: the store has each record, each name in it by field,
+  and the name's decided entity; a record can be written whole, one at a time.
+  BUT THE STORE KEEPS ONLY A THIN SLICE OF A RECORD (counted: title, year, the name fields, role, identifiers;
+  NOT the notes, collation, language, copies, ISBN). SO THE OUTPUT IS A SECOND READING OF THE EXPORT, a record
+  at a time, asking the store "this name, in this field, of this record: which entity?" (the occurrences and
+  decisions answer it). Nothing new need be stored.
+  CHECKED AT SOURCE (web-fetch agents quoting pages; the pages they did not read are named):
+  Yale's crosswalk v2.6 (timathom/marc2linkedart, specs/md): content (LinguisticObject, VisualItem, Set) and
+  carrier (HumanMadeObject; DigitalObject for online holdings), joined by carries / shows / digitally_carries;
+  245 joined as the Primary Name, repeated on the carrier; publication `used_for` an Activity classified
+  Publishing ON THE CONTENT RECORD ONLY, place took_place_at, publisher carried_out_by, date from 008 first;
+  subjects `about`; a subdivided heading as whole-string concepts; 655 as `classified_as`, the genre concept
+  itself classified Genre (wikidata Q483394); X11 a Group classified Meeting (aat 300054788), X10 Organization
+  (300025948); `equivalent` only where the field has a $0. NOT READ there: roles, provenance statement,
+  complex headings, events, dates (pages named in the agent's report).
+  linked.art (model 1.0): a person `member_of` a Group; NO pattern for a family, a couple or an estate (a
+  Group labelled "Family of Oliver Payne" appears as a seller; a consortium of owners is "a Group with the
+  parties as members"); provenance is an Activity classified Provenance Activity with an Acquisition part
+  (transferred_title_of / _from / _to), and an unknown party is simply left out: NO lighter "former owner"
+  property; an AUCTION is an Activity (aat 300054751) carried out by the house, its catalogue a
+  LinguisticObject classified Auction Catalog (300026068) that is `about` the sale; top-level kinds: Abstract
+  Works, Concepts, Digital Objects, Events, Groups, People, Physical Objects, Places, Provenance Activities,
+  Sets, Textual Works, Visual Works. NOT READ: the ownership page; a text's subjects (`about` is shown for
+  visual works and used by Yale for texts).
+  MY PROPOSAL, HIS TO AGREE BEFORE IT IS BUILT:
+  (1) TWO KINDS OF OUTPUT, as the original had: ENTITY documents from the store alone (label, names, class,
+      dates, every decided `equivalent`, the relations kept), and RECORD documents from the export read again.
+  (2) THE RECORD MAPPING IS THE READING'S OTHER HALF: each context says what its names ARE to the record (a
+      maker with a role; publisher; place of publication; subject; genre; former owner); MARC's built in from
+      the crosswalk, a project's own in its manifest. The role, note, medium and language tables are DATA
+      (the original's, credited), a project able to add to them.
+  (3) THIN FIRST: entities, and for each record a work (number, title, makers with roles, publishing,
+      subjects, genre) and one object that carries it. THEN the original's richness, a table at a time.
+  QUESTIONS PUT TO HIM: which two collections (PMC's library and one Met set?); PMC's addresses kept as the
+  original's (library/work/, library/object/, person/ ...) so what LUX holds stays the same thing; a former
+  owner as a Provenance activity naming the aligned person (linked.art's way) or a statement (the
+  original's), or both; whether an entity still waiting at the desk is written (as the project's own, no
+  equivalents) or held back.
+
 - WHY A RECONCILE IS SLOW: FOUND, 2026-12-05 (the small piece "the publications' 49-minute reconcile", looked at
   while the Met sets built again). Every reconcile's own "time by stage" line said it and I had not read it:
   the stage "store" (looking for the name among the project's OWN entities) is most of the time in EVERY build:

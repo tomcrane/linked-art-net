@@ -3695,9 +3695,17 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   its three identifiers and 8,143 works pointing at it; the find; a folder. NOT looked at in a browser by
   me; no tests (one file, no logic of the alignment in it). NOT DONE: nothing drawn specially (a timespan
   is shown as its four properties; a place has no map); LODox not tried as the thing that draws a record.
-  (1) THE PROFILE IN THE STORE: agreed, NOT BUILT. To do: where the manifest keeps a project's rules; a
-  command to put a profile file in and take it out (so file-first work carries over); write-records reading
-  it from the store when no --profile is given.
+  (1) THE PROFILE IN THE STORE: BUILT the same day. `ProjectManifest.Output`: the profiles by source system
+  ("library"), in the project's saved rules; nothing of the matching reads it; `manifest --use-rules` keeps
+  it as it keeps the families. `Align output-profile --dataset X --put <file>` saves (or replaces) the one
+  for the file's system; `--take <file> [--system S]` writes it out to work on (never over a file);
+  `write-records` with no --profile uses the saved one. DONE FOR PMC: put into pmc-families (THE REFERENCE
+  BUILD'S RULES GAINED A PART; its 29 families and all else counted the same after); 200 records written
+  from the saved profile; taken out again and compared: the same rows and rules. NOTE: a workbench built
+  BEFORE this change would drop the part on saving a project's rules (it reads and writes them whole): the
+  local one is stopped and is rebuilt before it runs; THE DEPLOYED ONE has its own store and no profile.
+  A table read back from the store no longer compares without regard to case (JSON keeps no comparer):
+  the profile looks its languages and roles up itself (`LanguageOf`, `RoleOf`). Alignment 266, workbench 5.
   (3) "were they in the original pmc export?": READ AGAIN in the original (Library_Processor.cs 186-250,
   561): the ACCESSION-NUMBER NOTES (ACN) WERE WRITTEN, and I HAD THAT WRONG (its table says "IGNORE!"; its
   code does not): as accession numbers on the copies, by a rule: one copy, all of them to it; else the one
@@ -3708,7 +3716,8 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   ACN as the original wrote it (a kind of its own in the profile: "accession numbers from a note, shared
   out among the copies"), administrative; entrydate and moddate left out of the documents with the reason
   "for the change log" and used there when it is built; stdno left out where it only repeats the record
-  number or an ISBN already written (TO COUNT first).
+  number or an ISBN already written (COUNTED: stdno is the record number in all 63,392 records: it says
+  nothing more).
 
 - THE OUTPUT PROFILE AND THE RECORD DOCUMENTS BUILT, FILE FIRST, FOR PMC'S LIBRARY, 2026-12-05.
   WHAT: `OutputProfile` (src/LinkedArtNet.Alignment/Output/OutputProfile.cs): rows (field, or field + code),

@@ -74,6 +74,10 @@ public sealed record OutputProfile
     public static OutputProfile Read(string path) => JsonSerializer.Deserialize<OutputProfile>(File.ReadAllText(path), Json) ?? throw new InvalidOperationException($"{path} is not an output profile.");
     public void Write(string path) => File.WriteAllText(path, JsonSerializer.Serialize(this, Json));
 
+    // (a table read back from JSON does not keep its way of comparing: these look up without regard to case whatever made it)
+    public Concept? LanguageOf(string code) => Languages.FirstOrDefault(kv => string.Equals(kv.Key, code, StringComparison.OrdinalIgnoreCase)).Value;
+    public OutputRole? RoleOf(string said) => Roles.FirstOrDefault(kv => string.Equals(kv.Key, said, StringComparison.OrdinalIgnoreCase)).Value;
+
     public OutputRow? Row(string field, string? code = null) => Rows.FirstOrDefault(r => string.Equals(r.Field, field, StringComparison.OrdinalIgnoreCase) && r.Code == code);
     public IEnumerable<OutputRow> Undecided => Rows.Where(r => r.As is null);
 }

@@ -135,6 +135,23 @@ public class RecordOutputTests : IDisposable
     }
 
     [Fact]
+    public void A_profile_is_kept_with_the_projects_rules_and_comes_back_whole_with_its_tables_found_whatever_the_case()
+    {
+        var withLanguage = Profile();
+        withLanguage.Languages["ENG"] = new("http://vocab.getty.edu/aat/300388277");
+        var rules = new LinkedArtNet.Alignment.Reconciliation.ProjectManifest { Output = { ["library"] = withLanguage } };
+        var back = LinkedArtNet.Alignment.Reconciliation.ProjectManifest.FromJson(rules.ToJson());
+        var profile = back.Output["library"];
+        Assert.Equal(Profile().Rows.Count, profile.Rows.Count);
+        Assert.Equal("Seller", profile.Row("notes", "SEL")!.Label);
+        Assert.True(profile.Row("author")!.RoleInBrackets);
+        Assert.Equal("Creation", profile.RoleOf("Editor")!.Activity);
+        Assert.NotNull(profile.LanguageOf("eng"));
+        // rules written before there was an output profile read as having none
+        Assert.Empty(LinkedArtNet.Alignment.Reconciliation.ProjectManifest.FromJson("{}").Output);
+    }
+
+    [Fact]
     public void Copies_are_addressed_by_accession_number_then_by_place_then_counted()
     {
         Assert.Equal(["1"], RecordOutput.CopyKeys([], ["B1"]));

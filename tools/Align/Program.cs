@@ -178,6 +178,31 @@ switch (args[0])
     case "output-profile":
     {
         if (Option("--show") is { } shown) { Console.Write(LinkedArtNet.Alignment.Output.OutputProfiles.Text(LinkedArtNet.Alignment.Output.OutputProfile.Read(shown))); return 0; }
+        // --put <profile.json> --dataset X: the file becomes the project's saved profile for the profile's system (in the store,
+        // with the project's other rules); --take <file> --dataset X [--system S]: the saved profile written out, to work on.
+        if (Option("--put") is { } put)
+        {
+            await store.InitialiseAsync();
+            if (await store.GetProjectAsync(dataset) is not { ManifestJson: not null } putInto) { Console.Error.WriteLine($"No project {dataset} with saved rules: a profile is kept with a project's rules."); return 2; }
+            var toPut = LinkedArtNet.Alignment.Output.OutputProfile.Read(put);
+            var rulesNow = ProjectManifest.FromJson(putInto.ManifestJson);
+            var had = rulesNow.Output.ContainsKey(toPut.System);
+            var profiles = new Dictionary<string, LinkedArtNet.Alignment.Output.OutputProfile>(rulesNow.Output, StringComparer.OrdinalIgnoreCase) { [toPut.System] = toPut };
+            await store.UpsertProjectAsync(putInto with { ManifestJson = (rulesNow with { Output = profiles }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow });
+            Console.WriteLine($"project {dataset}: the output profile for \"{toPut.System}\" {(had ? "replaced" : "saved")}: {toPut.Rows.Count} rows, {toPut.Undecided.Count()} undecided.");
+            return 0;
+        }
+        if (Option("--take") is { } take)
+        {
+            await store.InitialiseAsync();
+            var saved = ProjectManifest.FromJson((await store.GetProjectAsync(dataset))?.ManifestJson).Output;
+            var which = Option("--system") ?? (saved.Count == 1 ? saved.Keys.Single() : null);
+            if (which is null || !saved.TryGetValue(which, out var taken)) { Console.Error.WriteLine($"project {dataset} has {(saved.Count == 0 ? "no saved output profile" : $"profiles for {string.Join(", ", saved.Keys)}: say which with --system")}."); return 2; }
+            if (File.Exists(take)) { Console.Error.WriteLine($"{take} is there already: not written over."); return 2; }
+            taken.Write(take);
+            Console.WriteLine($"written: {take}: the saved profile for \"{which}\", {taken.Rows.Count} rows.");
+            return 0;
+        }
         if (Option("--file") is not { } exportFile || Option("--out") is not { } profileOut) { Console.Error.WriteLine("Give --file <export.xml> --out <profile.json>, or --show <profile.json>."); return 2; }
         if (File.Exists(profileOut)) { Console.Error.WriteLine($"{profileOut} is there already: a profile a person has worked on is not written over."); return 2; }
         var codedFields = new List<LinkedArtNet.Alignment.Output.CodedField>();
@@ -197,8 +222,17 @@ switch (args[0])
     {
         await store.InitialiseAsync();
         if (await store.GetProjectAsync(dataset) is not { } project) { Console.Error.WriteLine($"No project {dataset}."); return 2; }
-        if (Option("--file") is not { } exportFile || Option("--profile") is not { } profileFile || Option("--out") is not { } folder) { Console.Error.WriteLine("Give --file <export.xml> --profile <profile.json> --out <folder>."); return 2; }
-        var profile = LinkedArtNet.Alignment.Output.OutputProfile.Read(profileFile);
+        if (Option("--file") is not { } exportFile || Option("--out") is not { } folder) { Console.Error.WriteLine("Give --file <export.xml> --out <folder> [--profile <profile.json>: else the project's saved one]."); return 2; }
+        LinkedArtNet.Alignment.Output.OutputProfile profile;
+        if (Option("--profile") is { } profileFile) profile = LinkedArtNet.Alignment.Output.OutputProfile.Read(profileFile);
+        else
+        {
+            var saved = ProjectManifest.FromJson(project.ManifestJson).Output;
+            var which = Option("--system") ?? (saved.Count == 1 ? saved.Keys.Single() : null);
+            if (which is null || !saved.TryGetValue(which, out var savedProfile)) { Console.Error.WriteLine($"project {dataset} has {(saved.Count == 0 ? "no saved output profile: give --profile, or save one with output-profile --put" : $"profiles for {string.Join(", ", saved.Keys)}: say which with --system")}."); return 2; }
+            profile = savedProfile;
+            Console.Error.WriteLine($"  the project's saved profile for \"{which}\"");
+        }
         var use = Option("--use") ?? "full";
         var report = await new LinkedArtNet.Alignment.Output.RecordOutput(store).WriteAsync(dataset, project.IdentifierBase, profile, exportFile, folder, use,
             int.TryParse(Option("--limit"), out var most) ? most : null, new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
@@ -1217,8 +1251,10 @@ switch (args[0])
             // the rules of a project whose export is not MARC: a file a person has read and confirmed (rules-from-advice writes its first form)
             var project = await store.GetProjectAsync(dataset);
             var now = DateTimeOffset.UtcNow;
-            var kept = project?.ManifestJson is null ? [] : ProjectManifest.FromJson(project.ManifestJson).Families;
+            var before = project?.ManifestJson is null ? null : ProjectManifest.FromJson(project.ManifestJson);
+            var kept = before?.Families ?? [];
             var rules = ProjectManifest.FromJson(File.ReadAllText(useRules)) with { Families = kept };
+            if (before?.Output.Count > 0 && rules.Output.Count == 0) rules = rules with { Output = before.Output };
             if (rules.Record is null || rules.Readings.Count == 0) { Console.Error.WriteLine("--use-rules: the file must say which field names a record (\"record\") and have at least one reading."); return 2; }
             if (rules.Readings.FirstOrDefault(r => !rules.Contexts.ContainsKey(r.Context)) is { } lost) { Console.Error.WriteLine($"--use-rules: the reading of {lost.From} names the context \"{lost.Context}\", which is not defined."); return 2; }
             var json = rules.ToJson();

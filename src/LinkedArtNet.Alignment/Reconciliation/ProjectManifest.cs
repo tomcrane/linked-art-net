@@ -125,6 +125,12 @@ public sealed record ProjectManifest
     /// </summary>
     public Dictionary<string, SourceSystemJson> Systems { get; init; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// What each source system's export becomes in the Linked Art output, by the system's key: the project's OUTPUT PROFILES
+    /// (the owner, 2026-12-05: in the store, with the project's other knowledge). Nothing of the matching reads them.
+    /// </summary>
+    public Dictionary<string, LinkedArtNet.Alignment.Output.OutputProfile> Output { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>A source system named to a person: the manifest's name for it, or its key.</summary>
     public string SystemName(string system) => Systems.TryGetValue(system, out var s) && !string.IsNullOrWhiteSpace(s.Name) ? s.Name : system;
 

@@ -124,7 +124,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                         if (copy) onCopies.Add(c => c.WithStatement(T(row.Kind), value, Said)); else work.WithStatement(T(row.Kind), value, Said);
                         break;
                     case OutputKinds.Language:
-                        if (!profile.Languages.TryGetValue(value.Trim(), out var language)) { Not($"{named}: a language code not in the table", value); return; }
+                        if (profile.LanguageOf(value.Trim()) is not { } language) { Not($"{named}: a language code not in the table", value); return; }
                         (work.Language ??= []).Add(new Language { Id = language.Id, Label = language.Label });
                         break;
                     case OutputKinds.Medium:
@@ -173,9 +173,9 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                     case OutputKinds.Publisher when entity is Actor who: (Published().CarriedOutBy ??= []).Add(who); hasPublishing = true; break;
                     case OutputKinds.Maker when entity is Actor maker:
                         var said = TrailingRole.Match(name.Raw) is { Success: true } m ? m.Groups[1].Value.Trim() : null;
-                        OutputRole? role = null;
+                        var role = said is null ? null : profile.RoleOf(said);
                         // (a bracket after a body's name is mostly a qualifier, "Bonhams (Firm)": only a field said to carry roles reports one it does not know)
-                        if (said is not null && !profile.Roles.TryGetValue(said, out role) && row.RoleInBrackets) Not($"{name.Field}: a role not in the table: {said.ToLowerInvariant()}", name.Raw);
+                        if (said is not null && role is null && row.RoleInBrackets) Not($"{name.Field}: a role not in the table: {said.ToLowerInvariant()}", name.Raw);
                         if (role is not null && role.Activity != "Creation") { Not($"{name.Field}: a role of the kind {role.Activity} ({said!.ToLowerInvariant()}): not written yet", name.Raw); break; }
                         var part = new Creation { CarriedOutBy = [maker] };
                         if (role is not null) part.ClassifiedAs = [new LinkedArtNet.Type(role.Id, role.Label)];

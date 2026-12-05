@@ -181,7 +181,8 @@ an auction house under five names over two centuries; "National Gallery" meaning
 - `PART` A project's **output profile**: a table with a row for every field of the export (and every code
   inside a coded field, such as a note type), saying what the field becomes in the Linked Art, whether on the
   work or on the copy, or that it is left out and why; and which records are left out whole. It is drafted
-  from the export with every row undecided, and a person fills it in. A file for now (terminal); the page
+  from the export with every row undecided, and a person fills it in. It is kept in the store with the
+  project's other rules; it is worked on as a file, put in and taken out by a command (terminal). The page
   that shows and edits it is not built. Not yet in it: a field whose values are of several kinds (a class
   mark, a location and a housekeeping flag in one field), and two fields written as one.
 - `PART` Turning each source record into Linked Art by that profile: the export is read again and each record

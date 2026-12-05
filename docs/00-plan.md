@@ -3679,6 +3679,61 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE OWNER'S FIVE ANSWERS ON THE OUTPUT, AND "LOSE NOTHING" MADE SUBTLER, 2026-12-05.
+  (1) THE TWO COLLECTIONS: PMC's library and the Met auction set: "yes, agree".
+  (2) ADDRESSES: "yes for PMC, although I think this should be configurable per project, because PMC revealed a
+      problem where an entity changes its class, leaving it with a misleading URI." So PMC keeps the original's
+      (library/work/, library/object/, person/ ...); ANOTHER PROJECT MAY CHOOSE addresses that do not name a
+      class. WHAT IS THERE: `IdentifierScheme.Segments` is already a table a scheme (class -> segment), so one
+      segment for every class is a setting, not new code; NOT in the manifest yet, and `IdentifierScheme.
+      ClassOf(uri)` reads a class OUT of an address: every use of it to be found and fed from the store instead
+      before a project may choose so. (Counted: in pmc-families today no entity's address names a class it
+      does not have: the trouble was the working project's.)
+  (3) NAMES STILL WAITING: "yes, project's own entities. There may be multiple exports of the linked art with the
+      number of 'own' entities reducing as the data is improved." So an export is ONE OF A SERIES: each wants
+      its date and counts (entities with and without an identifier), and a later one must be able to say what
+      changed (an own entity that gained an identifier keeps its address; one MERGED into another must be
+      said, so a consumer can follow: the change log of doc 17 section 8).
+  (4) WHERE A FACT CAME FROM (the helper's suggestion a person kept): "yes, if it can be concise and not generate
+      huge amounts of padding". So: ONE short statement on the relation or fact, not an attribution structure
+      a fact; to show him the shape on one entity before it is written for all.
+  (5) AI ON SUBJECT HEADINGS: "As before we could do some preliminary work using the session rather than paid
+      API. That model might be useful even at the desk for a superuser with separate token allowance. The desk
+      could prepare the prompt and then later accept an uploaded file of results. You'd still need on-demand
+      API assistance but this could be more economical." TWO THINGS: (a) NOW: I do the preliminary reading of
+      headings in the session (no paid calls), as the families' first pass was done; (b) A DESIGN FOR THE DESK
+      (step 6): any help the desk asks of a model has TWO ROUTES: on demand through the API (paid, one at a
+      time), or IN BULK: the desk PREPARES THE PROMPT FILE (the questions with their evidence), a superuser
+      runs it wherever they have allowance, and the desk ACCEPTS AN UPLOADED FILE OF ANSWERS, checked against
+      the questions it asked and then confirmed by a person like any other answer. The helper's answers
+      already have a kept form (family_advice); the bulk route is that form in and out as a file.
+  AND, ON "LOSE NOTHING": "My earlier 'don't lose anything' argument wasn't subtle enough. There may be
+  administrative metadata, library shelving information etc that is not going to be useful for a particular
+  intended use of the linked art (e.g., in a discovery environment). So there needs to be a dashboard that
+  can control what of the sources gets transformed into Linked Art. I'm not sure how this would work though.
+  Perhaps the PMC logic suggests an approach."
+  SO THE RULE IS: NOTHING IS LOST BY ACCIDENT; WHAT IS LEFT OUT IS LEFT OUT BY A PERSON'S DECISION, SEEN AND
+  COUNTED, AND MAY DIFFER BY THE USE THE OUTPUT IS FOR.
+  MY PROPOSAL, PUT TO HIM (what the PMC logic suggests): the original made FOUR kinds of choice, all in code:
+    (a) WHICH RECORDS (journals, missing, ordered, the photo archive: a field's value decides);
+    (b) WHICH FIELDS, and what each becomes (title a name; collation a statement; entrydate nothing);
+    (c) WITHIN A FIELD, BY A CODE OR A VALUE (the forty note codes, each to a kind or "ignore"; a class value
+        that is a location, a size, a class mark, or housekeeping like "IN PROCESS");
+    (d) WHAT THE WORK GETS AND WHAT THE COPY GETS (shelving, accession and copy notes are the copy's).
+  Each is a ROW IN A TABLE, and the export's description (step 2: every field, how many records have it,
+  samples, and for a coded field its codes) already lists the rows. So THE OUTPUT PROFILE of a project is that
+  description with ONE MORE COLUMN: for each field (and each code or value-kind within one): WRITTEN AS
+  (a kind the tool knows: name, identifier, statement of kind K, maker, publisher, subject ...), on the WORK
+  or the COPY; or LEFT OUT, with a reason. MARC's defaults built in; PMC's first table made from the original
+  code and credited; a field nobody has decided shows as UNDECIDED and is counted at every export.
+  AND A USE IS A VIEW OF IT: "full" writes everything decided; "discovery" leaves out the rows marked
+  administrative (shelving, accession, housekeeping): one table, a column a use, not two mappings. (Fits
+  "a consumer's wants are a delivery profile on top".)
+  THE DASHBOARD is then that table as a page: field, count, samples, what it becomes, in or out for each use,
+  and at its head the counts of the last export (records written, left out and why, fields undecided). NO
+  NEW PAGE BEFORE THE SPLIT (the agreed rule): until then the table is a file in the manifest and a report
+  from the command, as the readings were.
+
 - THE FIRST KIND OF DOCUMENT WRITTEN: A PROJECT'S ENTITIES, 2026-12-05 (the part of step 4 that waits on none
   of his answers; built while the Met sets built again). `Align write-entities --dataset X --out <folder>
   [--limit N]`: reads the store, writes nothing to it; one file an entity by its address

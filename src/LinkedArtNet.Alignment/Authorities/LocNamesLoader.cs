@@ -162,7 +162,10 @@ public sealed partial class LocNamesLoader(PostgresAlignmentStore store)
             -- and would make LoC's one heading two exact records (doc 10 section 7.6 finding 23)
             select s as uri, min(o) as type from {table} where p = '{RdfType}' and s like '{profile.Prefix}%' and s not like '%-781' group by s
         ),
-        auth as (select s as uri, min(o) as label from {table} where p = '{Mads}authoritativeLabel' and s like '{profile.Prefix}%' group by s),
+        -- a record may have SEVERAL authoritative labels (the heading in other scripts beside the Latin one): all are taken,
+        -- and the one the record is called by is chosen in PreferredLabel (min() of them once made an Arabic-script form the
+        -- label of "Schimmel, Annemarie, 1922-2003" and lost the Latin heading altogether)
+        auth as (select s as uri, array_agg(distinct o) as labels from {table} where p = '{Mads}authoritativeLabel' and s like '{profile.Prefix}%' group by s),
         broader as (select s as uri, array_agg(distinct o) as broader from {table} where p = '{Mads}hasBroaderAuthority' group by s),
         collections as (select s as uri, array_agg(distinct o) as collections from {table} where p = '{Mads}isMemberOfMADSCollection' group by s),
         listwalk as (
@@ -198,7 +201,7 @@ public sealed partial class LocNamesLoader(PostgresAlignmentStore store)
                    array_remove(array_agg(distinct case when x.p = '{Mads}occupation' then x.o end), null) as occupations
             from rwo join {table} x on x.s = rwo.rwo group by rwo.uri
         )
-        select h.uri, h.type, auth.label, variants.labels, links.same_as, rwoinfo.birth, rwoinfo.death, rwoinfo.occupations, broader.broader, components.components, collections.collections, citations.sources
+        select h.uri, h.type, auth.labels, variants.labels, links.same_as, rwoinfo.birth, rwoinfo.death, rwoinfo.occupations, broader.broader, components.components, collections.collections, citations.sources
         from headings h
         left join citations on citations.uri = h.uri
         left join auth on auth.uri = h.uri
@@ -225,7 +228,8 @@ public sealed partial class LocNamesLoader(PostgresAlignmentStore store)
             var madsClass = r.GetString(1);
             var type = profile.Types.GetValueOrDefault(madsClass);
             if (type is null) continue;
-            var label = r.IsDBNull(2) ? null : r.GetString(2);
+            var headings = r.IsDBNull(2) ? [] : r.GetFieldValue<string[]>(2);
+            var label = PreferredLabel(headings);
             var variants = r.IsDBNull(3) ? [] : r.GetFieldValue<string[]>(3);
             var links = r.IsDBNull(4) ? [] : r.GetFieldValue<string[]>(4);
             var birth = r.IsDBNull(5) ? null : r.GetString(5);
@@ -242,6 +246,8 @@ public sealed partial class LocNamesLoader(PostgresAlignmentStore store)
             var heading = splitDates ? SplitHeading(label) : (Name: label, Dates: (string?)null, Lifespan: (Lifespan?)null);
             var labels = new List<string>(variants.Length + 2) { label };
             if (heading.Name != label) labels.Add(heading.Name);
+            // the record's other authoritative labels (other scripts) are forms it is found under
+            foreach (var other in headings) if (other != label) { labels.Add(other); if (splitDates) { var so = SplitHeading(other).Name; if (so != other) labels.Add(so); } }
             foreach (var v in variants) { labels.Add(v); if (splitDates) { var sv = SplitHeading(v).Name; if (sv != v) labels.Add(sv); } }
             var sameAs = links.Select(GettyVocabLoader.CanonicalSameAs).Where(UsableLink).Distinct(StringComparer.Ordinal).ToArray();
             var lifespan = LifespanFrom(birth, death) ?? heading.Lifespan;
@@ -272,6 +278,22 @@ public sealed partial class LocNamesLoader(PostgresAlignmentStore store)
 
     [GeneratedRegex(@"^(?<name>.+?),\s*(?<dates>(approximately |ca\. |b\. |d\. |fl\. |active |flourished )?-?\d{3,4}(\??)[-–]?(\s*(approximately |ca\. )?\d{3,4}\??)?\.?|(?<dates2>-\d{3,4}))$")]
     private static partial Regex TrailingDates();
+
+    // LoC writes a few personal headings with no comma before the dates ("Green, Lara 1991-"): only a plain range of years
+    // after a name of one comma is read so ("Xu, Wei, jin shi 1541-" is a degree's year, and has two)
+    [GeneratedRegex(@"^(?<name>[^,]+,[^,]+?)\s+(?<dates>\d{4}-(\d{4})?)$")]
+    private static partial Regex DatesWithNoComma();
+
+    /// <summary>
+    /// The label a record is called by, of its authoritative labels: one in Latin script where there is one (the others are the
+    /// heading in other scripts), and of several the first in order, so the choice is the same at every load.
+    /// </summary>
+    internal static string? PreferredLabel(IReadOnlyList<string> labels)
+    {
+        if (labels.Count == 0) return null;
+        static bool Latin(string s) => s.All(c => !char.IsLetter(c) || c < '\u0250' || (c >= '\u1E00' && c <= '\u1EFF') || (c >= '\u02B0' && c <= '\u036F'));
+        return labels.OrderBy(l => Latin(l) ? 0 : 1).ThenBy(l => l, StringComparer.Ordinal).First();
+    }
 
     [GeneratedRegex(@"\d{1,3}[Xx]{1,3}|\d{1,3}[Uu]{1,3}|-?\d{3,4}")] // the unspecified-digit forms first, or "185X" would match as "185"
     private static partial Regex Year();
@@ -308,6 +330,7 @@ public sealed partial class LocNamesLoader(PostgresAlignmentStore store)
     internal static (string Name, string? Dates, Lifespan? Lifespan) SplitHeading(string label)
     {
         var m = TrailingDates().Match(label);
+        if (!m.Success) m = DatesWithNoComma().Match(label);
         if (!m.Success) return (label, null, null);
         var name = m.Groups["name"].Value.TrimEnd(',', ' ');
         var dates = m.Groups["dates"].Success ? m.Groups["dates"].Value : m.Groups["dates2"].Value;

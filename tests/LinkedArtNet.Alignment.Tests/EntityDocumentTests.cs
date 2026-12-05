@@ -109,6 +109,22 @@ public class EntityDocumentTests
     }
 
     [Fact]
+    public void A_name_record_is_called_by_its_Latin_heading_and_a_date_with_no_comma_before_it_is_read()
+    {
+        Assert.Equal("Schimmel, Annemarie, 1922-2003", LocNamesLoader.PreferredLabel(["\u060C\u0634\u064A\u0645\u0644 1922-2003", "Schimmel, Annemarie, 1922-2003"]));
+        Assert.Equal("D\u00FCrer, Albrecht, 1471-1528", LocNamesLoader.PreferredLabel(["D\u00FCrer, Albrecht, 1471-1528"]));
+        Assert.Equal("Takeuchi, Jun\u02BCichi, 1941-", LocNamesLoader.PreferredLabel(["\u7AF9\u5185\u9806\u4E00, 1941-", "Takeuchi, Jun\u02BCichi, 1941-"]));
+        Assert.Equal("\u7AF9\u5185", LocNamesLoader.PreferredLabel(["\u7AF9\u5185"]));          // no Latin one: what there is
+        Assert.Null(LocNamesLoader.PreferredLabel([]));
+
+        var (name, dates, life) = LocNamesLoader.SplitHeading("Green, Lara 1991-");
+        Assert.Equal(("Green, Lara", "1991-"), (name, dates));
+        Assert.Equal(1991, life!.BeginEarliest!.Value.Year);
+        Assert.Equal("Xu, Wei, jin shi 1541-", LocNamesLoader.SplitHeading("Xu, Wei, jin shi 1541-").Name);     // a degree's year, not a life
+        Assert.Equal("Henry VIII 1509", LocNamesLoader.SplitHeading("Henry VIII 1509").Name);
+    }
+
+    [Fact]
     public void An_entity_that_waits_for_a_person_says_so_when_asked_to()
     {
         var doc = Json(EntityDocument.Of(An(EntityClass.Person, "person/w", "Michael Curtiz"), waiting: 2));

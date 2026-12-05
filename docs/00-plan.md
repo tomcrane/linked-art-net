@@ -3679,6 +3679,36 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE OUTPUT PROFILE AGREED, FILE FIRST; A RUN TO LOOK AND A RUN TO KEEP; FILES AND A THIN BROWSER, 2026-12-05.
+  THE OWNER: "yes, build it file-first for PMC's library. We'll see how it works."
+  ON THE SERIES OF EXPORTS: "I assume that a user will want to do linked art export runs just to see what the
+  data looks like (I know I would). There's a distinction between a run just to see what comes out, and a
+  versioned run that can be diffed with a previous run". SO TWO KINDS OF RUN: A LOOK (any time, any part: a
+  few records, one class; into a scratch folder; overwritten; no promises) and A VERSION (the whole project,
+  named and dated, kept, its counts recorded, comparable with the version before: what was added, changed,
+  gone, merged). `write-entities` today is a look. A version wants: a manifest of the run (when, which
+  export, which profile and use, counts, a hash a document) so two versions are compared without reading
+  every file twice.
+  ON THE FORM: "how are you going to output the linked art? As individual files? The file boundary established
+  by the PMC example is useful - generally entity-per-file." YES: one file a document, its path its address
+  below the project's base (as write-entities does: person/abc12345.json; library/work/..., library/object/
+  ... for PMC). A harvester's tarball or a store's load file is made FROM the files (a delivery).
+  A THIN BROWSER: "there could be a thin browser proxy web app on top. It would need to rewrite URLs so that
+  for local data it can be navigated locally in a browser (pmc URLs obviously won't resolve). This can be
+  dead simple at first." MY READING: not a workbench page (so not against "no new pages before the split"):
+  a small program of its own over an output folder: an address under the project's base is answered from the
+  file of that path; every `id` in the document that is under the base becomes a local link, any other a
+  link out; the JSON shown as a readable page with the raw beside it; and WHAT POINTS HERE (the records
+  about this person) needs an index of references made when the folder is read: the first thing a person
+  will want and the files alone cannot answer.
+  "I don't know if there are existing linked art navigators": SEARCHED (web, two searches, summaries only,
+  NOTHING OPENED OR TRIED): no general browser of Linked Art records found. NEAREST: "LODox Data Viewer", a
+  web component that shows JSON-LD as cards with an adaptor for Linked Art (a workshop paper, ceur-ws.org
+  Vol-4313 dds-paper5): to open and try; Getty's linkedart.js (a library for reading the nested records, not
+  a viewer) and LOD Gateway (stores and serves records at their `id`, no browsing); LUX's own front end
+  (project-lux/lux-frontend, React) needs LUX's middle tier and MarkLogic behind it, not a folder of files.
+  So: ours first, dead simple, and LODox looked at as the thing that draws a record.
+
 - THE OWNER'S FIVE ANSWERS ON THE OUTPUT, AND "LOSE NOTHING" MADE SUBTLER, 2026-12-05.
   (1) THE TWO COLLECTIONS: PMC's library and the Met auction set: "yes, agree".
   (2) ADDRESSES: "yes for PMC, although I think this should be configurable per project, because PMC revealed a

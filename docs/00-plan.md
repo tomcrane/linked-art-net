@@ -3679,6 +3679,25 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- WHERE THE SESSION STOPPED, 2026-12-05 EVENING. THE OWNER, of the evening's report and the design below: "OK,
+  this all looks good, but I need to shut down so we will pick it up next time. Keep all this for next time
+  and present it to me again when we resume."
+  SO, ON RESUMING, FIRST PRESENT AGAIN (from the two entries below), before building anything:
+  (1) the PMC output's figures and the kept version (reports/versions/pmc-families-20261205-202920);
+  (2) the 16 schema failures: 10 Periods (known), and the 6 Groups where a Formation is `caused_by` a
+  reference typed Dissolution, which the 1.0 schema refuses (docs/upstream-issues.md section 7): his to raise;
+  (3) the Met sets, the reconcile's 19 minutes for 49 (not explained), the address shape's two mends, the
+  full test loop green;
+  (4) THE DESIGN OF THE API SPLIT and its three questions: is it the split he meant; jobs kept in the store
+  or in memory; the terminal keeping its direct route to the library beside the `job` commands.
+  "This all looks good" I TAKE AS HIS VIEW OF THE REPORT, NOT YET AS HIS ANSWERS TO THE THREE QUESTIONS (my
+  reading): ask them again; build step 5's first piece on his word.
+  STATE: working tree clean; nothing pushed (his); workbench stopped; no load or build running; the D drive
+  is out (not needed until an authority file is loaded again). Trial projects in the store, mine, removable:
+  met-pubs, met-pubs-ids, met-auction, met-auction-flat. The two thin browsers (ports 5210, 5211) end with
+  the machine; they read reports/out-pmc-library and reports/out-met-auction (the afternoon's; the evening's
+  are reports/out-pmc-library2 and reports/out-met-auction4). Align as last built: reports/testout-align-after3.
+
 - STEP 5, THE API SPLIT: THE DESIGN I PROPOSE, 2026-12-05 EVENING (mine, as the owner asked on 2026-12-03: "a
   chance to do some elegant API design"; PUT TO HIM, NOT YET BUILT; nothing below is his word yet).
   WHAT THERE IS NOW: the workbench (18 pages, some 3,100 lines of page code) holds the store's connection

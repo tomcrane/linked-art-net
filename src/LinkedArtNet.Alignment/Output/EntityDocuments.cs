@@ -120,8 +120,10 @@ public static class EntityDocument
                 switch (c.Relation.Kind, c.Outgoing)
                 {
                     case ("part_of", true): (body.MemberOf ??= []).Add(there); break;
-                    case ("succeeded_by", true): (body.DissolvedBy ??= new Dissolution()).Id = e.Id + "/dissolution"; break;
-                    case ("succeeded_by", false):
+                    // a merger is written as a succession (Rob Sanderson's answer covers both: the Formation of the body that
+                    // came of it is caused by the Dissolution of the one that went into it; the owner, 2026-12-05: "Follow Rob")
+                    case ("succeeded_by" or "merged_into", true): (body.DissolvedBy ??= new Dissolution()).Id = e.Id + "/dissolution"; break;
+                    case ("succeeded_by" or "merged_into", false):
                         body.FormedBy ??= new Formation();
                         body.FormedBy.Id = e.Id + "/formation";
                         (body.FormedBy.CausedBy ??= []).Add(new Dissolution { Id = other.Id + "/dissolution", Label = "The end of " + (other.Label ?? c.OtherLabel) });

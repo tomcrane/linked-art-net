@@ -103,6 +103,12 @@ public class EntityDocumentTests
         Assert.Contains(said, x => x.Contains("Christie & Ansell (1859)") && x.Contains("Christie's International (1973)") && x.EndsWith("Said by a-model, not checked against a source."));
         Assert.Contains(said, x => x.Contains("took over Edmiston's") && x.EndsWith("checked against a source."));
 
+        // a merger is written as a succession: the body that came of it is formed because the one that went into it ended
+        var merger = R("merged_into", "Christie & Ansell", "Christie, Manson & Woods", "1859");
+        var merged = Json(EntityDocument.Of(later, relations: [new("christie", merger, false, FamilyRelation.SaysBack("merged_into"), "Christie & Ansell", earlier)]));
+        Assert.Equal(earlier.Id + "/dissolution", merged.GetProperty("formed_by").GetProperty("caused_by")[0].GetProperty("id").GetString());
+        Assert.Equal(earlier.Id + "/dissolution", Json(EntityDocument.Of(earlier, relations: [new("christie", merger, true, FamilyRelation.Says("merged_into"), "Christie, Manson & Woods", later)])).GetProperty("dissolved_by").GetProperty("id").GetString());
+
         // the other end of the succession has the address its successor points at
         var before = Json(EntityDocument.Of(earlier, relations: [new("christie", follows, true, FamilyRelation.Says("succeeded_by"), "Christie, Manson & Woods", later)]));
         Assert.Equal(earlier.Id + "/dissolution", before.GetProperty("dissolved_by").GetProperty("id").GetString());

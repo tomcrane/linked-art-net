@@ -228,6 +228,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
             // the names of the record, each the entity it was decided to be
             Activity? publishing = null;
             Activity Published() => publishing ??= new Activity { ClassifiedAs = [Publishing] };
+            var otherUses = new List<Activity>();
             foreach (var name in await namesOf(dataset, profile.System, id, ct))
             {
                 var row = profile.Row(name.Field);
@@ -271,8 +272,9 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                                 case "Activity":        // the publisher, said among the makers: the publishing is theirs
                                     (Published().CarriedOutBy ??= []).Add(maker); hasPublishing = true;
                                     break;
-                                case "Publication":     // had a part in the publishing (a bookseller): a part of it, with the role
-                                    (Published().Part ??= []).Add(new Activity { ClassifiedAs = [kind], CarriedOutBy = [maker] }); hasPublishing = true;
+                                case "Publication":     // had a hand in its being issued (a bookseller): an activity of its own the work was used for, of the role's kind
+                                    // (not a part of the Publishing: the schema allows an activity under used_for no parts; the owner, 2026-12-05: "a second used_for")
+                                    otherUses.Add(new Activity { ClassifiedAs = [kind], CarriedOutBy = [maker] });
                                     break;
                                 case "Other":           // written to, not written by: what the work is about
                                     (work.About ??= []).Add(maker);
@@ -294,7 +296,8 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                 if (parsed.TimeSpan is { } span) { Published().TimeSpan = span; span.WithName(year, n => n.WithClassifiedAs(Aat.DisplayName)); hasPublishing = true; }
                 else Not("year: a date not understood", year);
             }
-            if (hasPublishing) work.UsedFor = [publishing!];
+            if (hasPublishing) otherUses.Insert(0, publishing!);
+            if (otherUses.Count > 0) work.UsedFor = otherUses;
 
             // a record with online copies and no place it is kept has no copy on a shelf
             var keys = locations.Count == 0 && online.Count > 0 ? [] : CopyKeys(locations, accessions);

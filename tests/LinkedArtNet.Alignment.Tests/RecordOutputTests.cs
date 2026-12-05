@@ -343,8 +343,10 @@ public class RecordOutputTests : IDisposable
         Assert.False(work.TryGetProperty("created_by", out _));                                   // none of them made the work
         var publishing = work.GetProperty("used_for")[0];
         Assert.Equal("https://data.example.org/x/group/b1", publishing.GetProperty("carried_out_by")[0].GetProperty("id").GetString());
-        Assert.Equal("bookseller", publishing.GetProperty("part")[0].GetProperty("classified_as")[0].GetProperty("_label").GetString());
-        Assert.Equal("https://data.example.org/x/person/s1", publishing.GetProperty("part")[0].GetProperty("carried_out_by")[0].GetProperty("id").GetString());
+        Assert.False(publishing.TryGetProperty("part", out _));                                    // the schema allows an activity under used_for no parts
+        var selling = work.GetProperty("used_for")[1];                                             // the bookseller's: a second activity, of the role's kind
+        Assert.Equal("bookseller", selling.GetProperty("classified_as")[0].GetProperty("_label").GetString());
+        Assert.Equal("https://data.example.org/x/person/s1", selling.GetProperty("carried_out_by")[0].GetProperty("id").GetString());
         Assert.Equal("https://data.example.org/x/person/a1", work.GetProperty("about")[0].GetProperty("id").GetString());
         foreach (var place in new[] { "LS1", "LS2" })                                             // every copy
         {

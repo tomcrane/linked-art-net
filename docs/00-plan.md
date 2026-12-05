@@ -3679,6 +3679,30 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE BOOKSELLER, THE MERGER, AND PMC'S KINDS OF LINK, 2026-12-05. THE OWNER: "Bookseller - yes a second
+  used_for. Follow Rob with caused_by. Can you list the distinct link kinds?"
+  (1) A role of the kind Publication (bookseller) is an Activity of its own under the work's `used_for`,
+  classified as the role, beside the Publishing (no `part`: the schema allows none there). The 4,000 PMC
+  records written again: all 8,388 documents valid.
+  (2) `merged_into` is written as `succeeded_by` is: the Formation of the body that came of it `caused_by`
+  the Dissolution of the one that went into it (Rob's answer names successor and merger). `absorbed` STAYS IN
+  WORDS: his answer does not cover a takeover (the "absorbed to caused_by" in docs/upstream-issues.md section
+  7 is MY line under his table, not his), and the body that took another over existed already, so no
+  Formation of its was caused by the other's end. TOLD TO THE OWNER; his to overrule.
+  (3) PMC's `afilecsvx`, COUNTED (2,647 records, 2,757 links, 33 distinct labels, 38 hosts, 4 not addresses):
+  2,354 "For information about access to 'Library Special Collections'" (the Centre's visit page); 211 "Link
+  to archive catalogue" (calmview); 40 "For more information see the Paul Mellon Centre website"; 38
+  "Available on the Tate website. Click here to access"; 19 "E-book available via the A&AePortal link.
+  Access only available to in person visitors"; 22 tables of contents (15 + 7, + "TOC", "Inhaltstext"); 12
+  publisher descriptions; 8 contributor biographies; 8 with no label; 7 "Digital facsimiles available
+  through the ... Photographic Archive website"; 6 cover images; 14 "Available on the ... website / WWW.
+  Click here to access" of five wordings; 3 JSTOR coverage; and ones (Hathi Trust, back issues, a podcast,
+  a title record, an issue record, a test record). THE TEXT ITSELF (candidates for an online copy): the
+  "Available on ..." ones (about 53), the e-books (19, readable only in the building), the digital
+  facsimiles (7), Hathi Trust (1), JSTOR and back issues (4). NOT the text: the visit page, the archive
+  catalogue, contents, descriptions, biographies, covers. HIS TO SAY; the rule would be a row's expression on
+  the label.
+
 - THE THREE DEPARTURES MENDED: SERIES, PAGES AND SIZE, ONLINE COPIES, 2026-12-05. THE OWNER: "Mend items 1-3,
   for sure"; AND A CORRECTION OF MINE: "Succession between organisations should be covered by Rob Sanderson's
   recommendation conveyed to me on Slack a few days ago". IT IS: I WAS WRONG to tell him (f) below was "our

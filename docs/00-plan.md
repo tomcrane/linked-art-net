@@ -3702,6 +3702,29 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
       WHERE the AI's part came from should show: a relation or fact that began as the helper's answer and that
       a person kept says so (my reading of "gleaned from AI interactions": to confirm with him how, a
       statement or an attribution).
+  HE ADDED: "...gleaned from AI interactions and alignments users make at the desk. In future there may be room
+  to add more beyond alignment at the desk." So what a PERSON decided at the desk is part of what the output
+  adds (it is: the entity, its equivalents, its relations), and the desk may come to record more than
+  alignment (facts about an entity): the entity document is where such things go, so its writer is built to
+  take more kinds of fact, not a fixed few.
+  AND: "geospatial information from the TGN is an example". HELD ALREADY: each TGN record in the store has
+  lat, long, its broader place and its place type (read from its data, 2026-12-05): a Place document can carry
+  its coordinates and `part_of` its broader place from the first day, where the entity has a TGN equivalent.
+  COUNTED, WHAT THE ORIGINAL LEFT OUT OF PMC'S LIBRARY (reports/pmc_lost.py over the export of 2024-03-11;
+  63,392 records; the file has a byte that is not UTF-8, line 1,508,086, and my strict reader stopped on it):
+  RECORDS LEFT OUT WHOLE: 7,505 (the photo archive's 6,588 "dealt with separately"; journals 343 + 180;
+  missing 298; ordered 90; 6 others). FIELDS NEVER READ: entrydate (all), moddate (45,336), relcat (2: a
+  related record's number), and stdno beside the ID. NOTE CODES: 37 placed, 12 "ignored for now" of which
+  SER 7,323 (a series note), FRE 48, USE 28, CHA 1; two the code does not know (AAU, ORI: one each); 1,016
+  note parts with no text after their code. CLASS VALUES set aside: "AUCTION CATALOGUES" 16,028 (said by
+  the medium too), "IN PROCESS" 3,354, "PMC SUPPORTED" 81, YCBA 47. ROLES: 272 distinct on names against the
+  table's 33 (author 27,302, editor 6,356, "firm" 2,498 and "great britain" 770 are qualifiers, not roles):
+  how the original met a role outside its table is NOT READ (`ParsedAgent`).
+  AND WHAT IS THERE TO ADD, seen in the same count: THE AUCTION CATALOGUES carry the sale: its date (DAT
+  14,500, AUC 1,404), its SELLER (SEL 10,421: "G H Stuart-Bunning Esq, 23 FitzGeorge Avenue ..."), its Lugt
+  number (7,799): the original wrote each as a note; linked.art has an auction as an Activity that the
+  catalogue is `about`, carried out by the house, and the Met's auction set names the same sales' owners.
+  A thing for the two collections to meet on; not for the thin first form.
   A former owner, by this rule, is BOTH the source's words kept as a statement AND the aligned person named
   in a Provenance activity: nothing lost, something added. (That answers one of the questions below.)
 

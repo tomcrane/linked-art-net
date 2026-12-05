@@ -3679,6 +3679,24 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE LoC NAMES LOAD ENDED, 2026-12-05 19:48 (4 h 37 min; exit 0; 10,493,874 records, as before). ITS STAGES,
+  TIMED FOR NEXT TIME: reading the file 9 minutes (15:11); indexing 69 (15:20); writing the records 130
+  (16:30; 78 on 2026-11-28, when one label a record was gathered and nothing else read the database); retiring
+  the records no longer in the file 58 (18:39; it removed none, and ends on a count of the whole source);
+  dating undated persons through Wikidata 11 (19:37; 354,845 dated). MY ESTIMATE TO THE OWNER (17:50) WAS
+  WRONG: the 78 minutes I took from the last load ran to `loaded_at`, which is the end of the WRITING, not of
+  the load. THE FILE IS READ ONLY IN THE FIRST NINE MINUTES: the drive can go once "indexing" is printed (the
+  owner took it out at 19:40; nothing had it open).
+  COUNTED AFTER: name records whose label has no (ASCII) Latin letter 1,230 to 19, and those 19 are headings
+  that have none ("Æ", "008", "20/1631, 1863-1926", "Ōō, -1842"); n50004732 is "Schimmel, Annemarie,
+  1922-2003" with the Arabic-script forms among its 14 labels; "Green, Lara 1991-" (no2024037020) has its
+  lifespan "1991-".
+  RUNNING FROM 19:55, ALONE: `met-auction` then `met-pubs-ids` removed and built again
+  (reports/after-load-met-20261205.txt; Align from reports/testout-align-after1). BEFORE: met-auction
+  entities 2,331, strings 2,487 all decided; met-pubs-ids entities 13,766, strings 16,130, 4 undecided.
+  THEN: the whole PMC output run, the profile saved to pmc-families, the address shape on a small build, the
+  full test loop.
+
 - PMC'S LINKS DECIDED: ONLY THE 53 WEB-SITE RECORDS ARE ONLINE COPIES, 2026-12-05. THE OWNER, of my list
   below: "Many of these links don't seem like online copies to me"; HE WAS RIGHT, MY LIST BELOW (about 85
   "the text itself") WAS TOO GENEROUS. Read against the records they sit on: the 53 "Available on ... Click

@@ -152,6 +152,34 @@ public class RecordOutputTests : IDisposable
     }
 
     [Fact]
+    public async Task Accession_numbers_in_a_note_go_to_the_copies_only_where_it_can_be_told_which()
+    {
+        var export = Path.Combine(_folder, "acn.xml");
+        File.WriteAllText(export, """
+            <?xml version="1.0" encoding="utf-8"?>
+            <records>
+              <record ID="B1"><title>One copy</title><notes>(ACN) 2014.0683 All</notes></record>
+              <record ID="B2"><title>Two copies, two numbers</title><shelf>LS1</shelf><shelf>LS2</shelf><notes>(ACN) 2001.1, 2001.2 Archive</notes></record>
+              <record ID="B3"><title>Two copies, three numbers</title><shelf>LS1</shelf><shelf>LS2</shelf><notes>(ACN) 1, 2, 3</notes></record>
+              <record ID="B4"><title>Filler</title></record>
+            </records>
+            """);
+        var profile = new OutputProfile
+        {
+            Coded = [new("notes", "||", Notes)], AccessionNoteWords = ["All", "Archive"],
+            Rows = [new("@ID", As: OutputKinds.Id), new("title", As: OutputKinds.Title), new("shelf", As: OutputKinds.Location, On: "copy"), new("notes", "ACN", As: OutputKinds.AccessionNote, On: "copy")],
+        };
+        Task<IReadOnlyList<RecordName>> None(string d, string s, string r, CancellationToken ct) => Task.FromResult<IReadOnlyList<RecordName>>([]);
+        var report = await new RecordOutput(None).WriteAsync("x", "https://data.example.org/x/", profile, export, Path.Combine(_folder, "out"));
+        bool Has(string file, string number) => Read(file).TryGetProperty("identified_by", out var ids) && ids.EnumerateArray().Any(i => i.GetProperty("type").GetString() == "Identifier" && i.GetProperty("content").GetString() == number);
+        Assert.True(Has("object/B1/1.json", "2014.0683 All"));          // one copy: the note whole, as the first converter wrote it
+        Assert.True(Has("object/B2/accloc_LS1.json", "2001.1"));
+        Assert.True(Has("object/B2/accloc_LS2.json", "2001.2"));
+        Assert.False(Has("object/B3/accloc_LS1.json", "1"));
+        Assert.Equal(1, report.NotPlaced["accession numbers in a note: more numbers than copies, not shared out"].Count);
+    }
+
+    [Fact]
     public void Copies_are_addressed_by_accession_number_then_by_place_then_counted()
     {
         Assert.Equal(["1"], RecordOutput.CopyKeys([], ["B1"]));

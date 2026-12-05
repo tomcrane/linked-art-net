@@ -62,6 +62,8 @@ public sealed record OutputProfile
     public Dictionary<string, Concept> Languages { get; init; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, MediumPair> Media { get; init; } = new(StringComparer.Ordinal);
     public Dictionary<string, OutputRole> Roles { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Words in a note of accession numbers that are not numbers ("All", "Archive"): dropped before the numbers are counted.</summary>
+    public List<string> AccessionNoteWords { get; init; } = [];
     /// <summary>Where the tables came from: every shipped table says its source.</summary>
     public string Credit { get; init; } = "";
 
@@ -85,7 +87,7 @@ public sealed record OutputProfile
 public static class OutputKinds
 {
     public const string Id = "id", Title = "title", Name = "name", Identifier = "identifier", Statement = "statement", Language = "language", Medium = "medium",
-        Maker = "maker", Publisher = "publisher", Place = "place", Subject = "subject", Year = "year", Location = "location", Accession = "accession", Nothing = "nothing";
+        Maker = "maker", Publisher = "publisher", Place = "place", Subject = "subject", Year = "year", Location = "location", Accession = "accession", AccessionNote = "accession-note", Nothing = "nothing";
 
     /// <summary>What a field can become, each with what it means: the vocabulary of the profile's "as".</summary>
     public static readonly IReadOnlyDictionary<string, string> All = new Dictionary<string, string>
@@ -104,6 +106,7 @@ public static class OutputKinds
         [Year] = "when it was published: a time span on the Publishing activity",
         [Location] = "where a copy is kept: one copy for each value",
         [Accession] = "a copy's accession number, in step with the locations",
+        [AccessionNote] = "accession numbers written in a note, not beside each copy: shared out among the copies where that can be told (one copy; as many numbers as copies; one number), else counted as not placed",
         [Nothing] = "left out: say why in reason",
     };
 }

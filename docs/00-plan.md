@@ -3679,6 +3679,44 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE FOUR FIELDS DONE; THE MET SETS READ; AN ENTITY NO WRITTEN RECORD NAMES: HIS QUESTION, 2026-12-05.
+  THE OWNER: "Go ahead with the four as proposed." DONE: stdno, entrydate, moddate LEFT OUT with their
+  reasons (the record number again; for the change log); ACN a new kind `accession-note`: the original's
+  rule (one copy: the note whole; as many numbers as copies: one each in order; one number: every copy;
+  several notes, or numbers that do not match the copies: NOT PLACED and counted, where the original
+  logged and wrote nothing), the words dropped before counting a list in the profile
+  (`accessionNoteWords`), administrative, a number a copy already bears not written twice. PMC's saved
+  profile replaced: 57 rows decided, 7 undecided (class, seriesno, relcat, HIE, no code, AAU, ORI). One
+  test more (alignment 267, workbench 5 of 5). The library written again over the same folder.
+  HIS QUESTION, looking at the browser: two "Sewell, Brian", the second with NO document pointing at it:
+  "This would lead me to the desk to clear up - but should it make it into the output?" TRACED: the first
+  is the library's (aligned to LoC nr88011117, 40-odd records); the second is THE ARCHIVE'S name "Sewell;
+  Brian (1931-2015)", waiting at the desk, and only the LIBRARY's records have been written, so nothing in
+  the folder names it. COUNTED on the folder: of 69,879 entities, 1,591 are named by no other document
+  (1,563 persons, 27 groups, 1 concept); the store: 68,582 entities are named by the library's records,
+  2,066 by the archive's authority file, 1,953 by the archive's records. SO TWO THINGS: (a) the two Sewells
+  are one person and the desk is where that is said (a same-name, same-dates pair across systems: a check
+  the desk could offer); (b) WHICH ENTITIES AN OUTPUT WRITES. MY PROPOSAL, PUT TO HIM: an output writes the
+  entities ITS RECORDS NAME (and those such entities point at: a heading's parts, a broader place), not
+  every entity of the project: so the library's output has no archive-only entity until the archive's
+  records are written too; and a run SAYS how many entities it left for that reason.
+  THE MET SETS BUILT AGAIN (the morning's run, ended 13:48):
+  AUCTION: as yesterday (accepted 297, queued 428, minted 1,573).
+  PUBLICATIONS WITH IDENTIFIERS: considered 12,363 (12,388 yesterday: the supplied values now read as the
+  name within), accepted 7,095, queued 420, minted 1,715 (7,096 / 423 / 1,721); no borrowed-date case.
+  THE BLIND BASELINE re-decided (run-20261205-125653-nekvj5; 51 minutes): the faults of 2026-12-04 ON DATA:
+  "Aanavi, Don", "Avissar, M.", "Barrington, Russell, Mrs., 1841-1933", "Van Rensselaer, Schuyler, Mrs.,
+  1851-1934" now ACCEPTED on their LoC headings (mended); "Takeuchi, Jun'ichi, 1941-" now FOUND (the plain
+  apostrophe) but QUEUED, not accepted: one source at 0.90, the name scored 0.85 for the apostrophe: a
+  small thing left; "Hauser, Walter" and "Holmes, Mary Tavener" QUEUED where they were minted (BORROWED
+  DATES SEEN ON DATA: to a person); "Schimmel, Annemarie, 1922-2003" and "Green, Lara" still minted: the
+  loader's two faults, for the next load of the names.
+  THE ONE-QUERY LOOKUP ON DATA: the auction set built again with it (13:48): EVERY DECISION THE SAME (2,487
+  strings: context, string, method and identifiers compared line by line, no difference). THE TIME DOES NOT
+  SHOW THE GAIN CLEANLY: the store stage 129s to 81s, but every other stage was some 40% quicker in that run
+  too (the machine was doing less). So: safe; how much it saves is NOT SHOWN; the publications build (the
+  one that took 1,286s in the store) is the measure, when one is next run.
+
 - THE THIN BROWSER BUILT; THE PROFILE TO LIVE IN THE STORE; WHAT THE ORIGINAL DID WITH FOUR FIELDS, 2026-12-05.
   THE OWNER, to my three questions: "1 - in the store. 2 - yes, build the thin browser now. 3 - were they in
   the original pmc export?"

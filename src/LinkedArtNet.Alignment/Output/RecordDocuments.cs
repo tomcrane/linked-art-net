@@ -89,6 +89,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
             var onCopies = new List<Action<HumanMadeObject>>();
             var locations = new List<string>(); var accessions = new List<string>();
             string? year = null; var hasPublishing = false; var accessionWritten = true;
+            var accessionNotes = new List<string>();
 
             void Apply(OutputRow? row, string field, string? code, string value)
             {
@@ -135,6 +136,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                     case OutputKinds.Year: year ??= value; break;
                     case OutputKinds.Location: locations.Add(value); break;
                     case OutputKinds.Accession: accessions.Add(value); break;
+                    case OutputKinds.AccessionNote: accessionNotes.Add(value); break;
                     // the names: written below from what the store decided of them; here only counted as read
                     case OutputKinds.Maker: case OutputKinds.Publisher: case OutputKinds.Place: case OutputKinds.Subject: break;
                     default: Not($"{named}: \"{row.As}\" is not a thing a field can become", value); return;
@@ -203,7 +205,21 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                 copies.Add(copy);
             }
             if (use == "full" || profile.Rows.FirstOrDefault(r => r.As == OutputKinds.Location) is not { Administrative: true })
-                foreach (var location in locations) Not("a copy's location: no table of places yet", location);
+                // accession numbers from a note: the note does not say which copy, so only where it can be told (the first converter's rule)
+            if (accessionNotes.Count > 1) Not("accession numbers in more than one note: not shared out among the copies", string.Join(" || ", accessionNotes));
+            else if (accessionNotes.Count == 1)
+            {
+                void Number(HumanMadeObject copy, string number)
+                {
+                    if (copy.IdentifiedBy?.OfType<Identifier>().Any(i => i.Content == number) != true) copy.WithIdentifier(number, a => a.AsAccessionNumber());
+                }
+                var numbers = accessionNotes[0].Split([',', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(n => !profile.AccessionNoteWords.Contains(n, StringComparer.Ordinal)).ToList();
+                if (copies.Count == 1) Number(copies[0], accessionNotes[0]);
+                else if (numbers.Count == copies.Count) for (var i = 0; i < numbers.Count; i++) Number(copies[i], numbers[i]);
+                else if (numbers.Count == 1) foreach (var copy in copies) Number(copy, numbers[0]);
+                else if (numbers.Count > 0) Not($"accession numbers in a note: {(numbers.Count > copies.Count ? "more" : "fewer")} numbers than copies, not shared out", accessionNotes[0]);
+            }
+            foreach (var location in locations) Not("a copy's location: no table of places yet", location);
 
             await WriteAsync(folder, $"{profile.WorkPath}{id}", work, ct);
             foreach (var (copy, key) in copies.Zip(keys)) await WriteAsync(folder, $"{profile.CopyPath}{id}/{key}", copy, ct);

@@ -26,7 +26,7 @@ public sealed class ProjectServices(IAlignmentStore store, LinkedArtNet.Alignmen
         if (project is null) { Invalidate(dataset); return null; }
         if (_cache.TryGetValue(dataset, out var cached) && cached.Project.UpdatedAt == project.UpdatedAt && cached.Project.ManifestJson == project.ManifestJson) return cached;
         var manifest = ProjectManifest.FromJson(project.ManifestJson);
-        var scheme = new IdentifierScheme(project.IdentifierBase);
+        var scheme = manifest.Scheme(project.IdentifierBase);
         var sources = manifest.Sources.Select(s => (IAuthoritySource)new LocalIndexSource(store, s)).ToList();
         var reconciler = new Reconciler(store, scheme, sources, manifest.ToOptions());
         var context = new ProjectContext(project, scheme, manifest, reconciler, new ReviewService(store, scheme, reconciler), new CurationService(store, scheme, reconciler),

@@ -28,9 +28,12 @@ public sealed record Concept(string Id, string? Label = null);
 /// <param name="Matches">For a field whose values are of several kinds (a class mark, a size, a housekeeping word in one field): a
 /// regular expression; the row is for the values it matches. Rows of a field are tried in the order written, those with an
 /// expression first; a row with none takes the rest.</param>
+/// <param name="Then">Two fields written as one. On the row that is written: the field whose value in the same record is put
+/// after this one's ("series" then "seriesno"). On a row "as": "joined": the field this one is written with.</param>
+/// <param name="ThenWith">What stands between the two (", number "); a space where not said.</param>
 /// <param name="RoleInBrackets">For makers: a bracket ending the name is the part played ("Hawkes, Dean (editor)"), looked up in the profile's roles; one not in the table is reported.</param>
 public sealed record OutputRow(string Field, string? Code = null, int Records = 0, long Values = 0, string? Sample = null,
-    string? As = null, Concept? Kind = null, string? Label = null, string On = "work", bool Administrative = false, string? Reason = null, bool RoleInBrackets = false, string? Matches = null);
+    string? As = null, Concept? Kind = null, string? Label = null, string On = "work", bool Administrative = false, string? Reason = null, bool RoleInBrackets = false, string? Matches = null, string? Then = null, string? ThenWith = null);
 
 /// <summary>A field whose one value holds several coded parts: "(BIB) Includes index || (GEN) Signed by the author".</summary>
 /// <param name="Pattern">A regular expression with two groups: the code, and the text.</param>
@@ -119,7 +122,7 @@ public sealed record OutputProfile
 public static class OutputKinds
 {
     public const string Id = "id", Title = "title", Name = "name", Identifier = "identifier", Statement = "statement", Language = "language", Medium = "medium",
-        Maker = "maker", Publisher = "publisher", Place = "place", Subject = "subject", Year = "year", Location = "location", Accession = "accession", AccessionNote = "accession-note", Genre = "genre", Names = "names", Nothing = "nothing";
+        Maker = "maker", Publisher = "publisher", Place = "place", Subject = "subject", Year = "year", Location = "location", Accession = "accession", AccessionNote = "accession-note", Genre = "genre", Names = "names", Joined = "joined", Nothing = "nothing";
 
     /// <summary>What a field can become, each with what it means: the vocabulary of the profile's "as".</summary>
     public static readonly IReadOnlyDictionary<string, string> All = new Dictionary<string, string>
@@ -142,6 +145,7 @@ public static class OutputKinds
         [Genre] = "what kind of thing the work is, as an entity the alignment decided: the work is classified as it",
         [Names] = "names the alignment reads from this field: written from what was decided of them, by the row of the field they were gathered under",
         [Nothing] = "left out: say why in reason",
+        [Joined] = "written with another field's value as one, on that field's row (then names it): not by itself",
     };
 }
 

@@ -1,3 +1,4 @@
+using LinkedArtNet.Alignment.Reconciliation;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using LinkedArtNet.Alignment.Import;
@@ -355,6 +356,51 @@ public class RecordOutputTests : IDisposable
                 && st.GetProperty("classified_as")[0].GetProperty("_label").GetString() == "Provenance Statement");
         }
         Assert.Equal(5, writer.Named.Count);                                                      // what an output of only the named entities writes
+    }
+
+    [Fact]
+    public async Task Two_fields_are_written_as_one_and_the_second_alone_is_counted()
+    {
+        var export = Path.Combine(_folder, "series.xml");
+        File.WriteAllText(export, """
+            <?xml version="1.0" encoding="utf-8"?>
+            <records>
+              <record ID="S1"><title>One</title><series>Studies in British Art</series><seriesno>17</seriesno></record>
+              <record ID="S2"><title>Two</title><series>Studies in British Art</series><seriesno></seriesno></record>
+              <record ID="S3"><title>Three</title><series></series><seriesno>4</seriesno></record>
+              <record ID="S4"><title>Four</title><series></series><seriesno></seriesno></record>
+            </records>
+            """);
+        var profile = new OutputProfile
+        {
+            Rows =
+            [
+                new("@ID", As: OutputKinds.Id), new("title", As: OutputKinds.Title),
+                new("series", As: OutputKinds.Name, Kind: new("http://vocab.getty.edu/aat/300417214", "Series title"), Then: "seriesno", ThenWith: ", number "),
+                new("seriesno", As: OutputKinds.Joined, Then: "series"),
+            ],
+        };
+        Task<IReadOnlyList<RecordName>> None(string d, string s, string r, CancellationToken ct) => Task.FromResult<IReadOnlyList<RecordName>>([]);
+        var report = await new RecordOutput(None).WriteAsync("x", "https://data.example.org/x/", profile, export, Path.Combine(_folder, "out"));
+        Assert.Contains(Read("work/S1.json").GetProperty("identified_by").EnumerateArray(), n => n.GetProperty("content").GetString() == "Studies in British Art, number 17");
+        Assert.Contains(Read("work/S2.json").GetProperty("identified_by").EnumerateArray(), n => n.GetProperty("content").GetString() == "Studies in British Art");
+        Assert.Equal(1, report.NotPlaced["seriesno: written with series, and the record has none"].Count);
+        Assert.Single(report.NotPlaced);
+    }
+
+    [Fact]
+    public void A_project_may_say_the_shape_of_its_addresses_and_one_with_no_class_in_it_does_not_say_the_class()
+    {
+        var usual = new ProjectManifest().Scheme("https://data.example.org/x/");
+        Assert.StartsWith("https://data.example.org/x/person/", usual.Mint(EntityClass.Person));
+        Assert.Equal(EntityClass.Type, usual.ClassOf("https://data.example.org/x/concept/abc"));
+
+        var neutral = ProjectManifest.FromJson(new ProjectManifest { Addresses = new() { ["*"] = "entity", ["place"] = "place" } }.ToJson()).Scheme("https://data.example.org/x/");
+        Assert.StartsWith("https://data.example.org/x/entity/", neutral.Mint(EntityClass.Person));
+        Assert.StartsWith("https://data.example.org/x/entity/", neutral.Mint(EntityClass.Group));
+        Assert.StartsWith("https://data.example.org/x/place/", neutral.Mint(EntityClass.Place));
+        Assert.Null(neutral.ClassOf("https://data.example.org/x/entity/abc"));            // a person that becomes a group keeps a true address
+        Assert.Equal(EntityClass.Place, neutral.ClassOf("https://data.example.org/x/place/abc"));
     }
 
     [Fact]

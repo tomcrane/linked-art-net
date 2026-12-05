@@ -38,7 +38,9 @@ public sealed record IdentifierScheme(string Base, IReadOnlyDictionary<EntityCla
         var slash = rest.IndexOf('/');
         if (slash <= 0) return null;
         var segment = rest[..slash];
-        foreach (var (cls, seg) in Segments ?? DefaultSegments)
+        // a project's own shape may put several classes under one segment ("entity"): then the address does not say the class
+        if (Segments is not null) return Segments.Where(s => s.Value == segment).Select(s => (EntityClass?)s.Key).Distinct().Take(2).ToList() is [var only] ? only : null;
+        foreach (var (cls, seg) in DefaultSegments)
             if (seg == segment) return cls;
         return null;
     }

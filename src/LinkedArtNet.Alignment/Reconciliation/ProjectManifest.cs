@@ -129,6 +129,27 @@ public sealed record ProjectManifest
     /// What each source system's export becomes in the Linked Art output, by the system's key: the project's OUTPUT PROFILES
     /// (the owner, 2026-12-05: in the store, with the project's other knowledge). Nothing of the matching reads them.
     /// </summary>
+    /// <summary>
+    /// THE SHAPE OF THE PROJECT'S ADDRESSES (the owner, 2026-12-05: "this should be configurable per project, because PMC
+    /// revealed a problem where an entity changes its class, leaving it with a misleading URI"): the path segment an entity of a
+    /// class is minted under, by the class's name ("Person": "agent"), with "*" for every class not named ("*": "entity": no
+    /// class in any address). Null: the usual ones (person, group, place, concept, period, event). It is read when an entity is
+    /// MINTED: entities a project already has keep their addresses, so it is a choice for a project's start.
+    /// </summary>
+    public Dictionary<string, string>? Addresses { get; init; }
+
+    /// <summary>The project's identifier scheme under its base: the usual segments, or its own (<see cref="Addresses"/>).</summary>
+    public IdentifierScheme Scheme(string identifierBase)
+    {
+        if (Addresses is not { Count: > 0 }) return new IdentifierScheme(identifierBase);
+        var segments = new Dictionary<EntityClass, string>();
+        foreach (var cls in Enum.GetValues<EntityClass>())
+            if (Addresses.FirstOrDefault(a => string.Equals(a.Key, cls.ToString(), StringComparison.OrdinalIgnoreCase)).Value is { Length: > 0 } own) segments[cls] = own;
+            else if (Addresses.GetValueOrDefault("*") is { Length: > 0 } every) segments[cls] = every;
+            else if (IdentifierScheme.DefaultSegments.TryGetValue(cls, out var usual)) segments[cls] = usual;
+        return new IdentifierScheme(identifierBase, segments);
+    }
+
     public Dictionary<string, LinkedArtNet.Alignment.Output.OutputProfile> Output { get; init; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>A source system named to a person: the manifest's name for it, or its key.</summary>

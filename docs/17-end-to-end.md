@@ -186,7 +186,8 @@ an auction house under five names over two centuries; "National Gallery" meaning
   that shows and edits it is not built. For a MARC export the rows are tags and their subfields, and what MARC
   itself settles is filled in at the draft (title, publication, notes, and the fields the matching reads as
   names), leaving a library's own fields for a person. A field whose values are of several kinds (a class
-  mark, a size, a housekeeping word) has a row for each kind. Not yet in it: two fields written as one.
+  mark, a size, a housekeeping word) has a row for each kind. Two fields can be written as one (a series and
+  its number).
 - `PART` Turning each source record into Linked Art by that profile: the export is read again and each record
   written as a work and a copy for each place it is kept, one file each. Every name in it is replaced by the
   entity it was decided to be, which carries the authority identifiers. Each run counts what it did not
@@ -205,6 +206,13 @@ an auction house under five names over two centuries; "National Gallery" meaning
   not read as nothing known; the note can be switched off for a run. A run writes every entity of the
   project, or only those its records name (for an output made for discovery). Terminal. Not yet in the
   documents: who or what made each decision, and anything learned at the desk beyond the match itself.
+  (The relations of an organisation whose name is decided record by record are said on the entity most of
+  its records were given.)
+- `PART` The shape of a project's addresses is a setting in its rules: the usual one puts the kind of thing
+  in the address (`person/...`, `group/...`), which misleads when an entity later turns out to be of another
+  kind; a project can choose a shape with no kind in it (`entity/...`). It is read when an entity is first
+  given its address, so it is a choice for a project's start; entities a project already has are not
+  re-addressed. Set in the rules file (terminal); no page for it.
 - `BUILT` A thin browser over a folder of the output (`tools/Browse`), for looking at what was written before
   it is served anywhere: each document as a readable page with the JSON a click away; every address that
   belongs to the project opens the local page for it, any other is a link out; a document lists what points

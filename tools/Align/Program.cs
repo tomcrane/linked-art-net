@@ -142,7 +142,7 @@ if (Option("--base") is null && args[0] is not ("init" or "stats" or "vacuum" or
 {
     Project? saved = null;
     try { saved = await store.GetProjectAsync(dataset); } catch (Npgsql.PostgresException) { }
-    if (saved is not null) scheme = new IdentifierScheme(saved.IdentifierBase);
+    if (saved is not null) scheme = ProjectManifest.FromJson(saved.ManifestJson).Scheme(saved.IdentifierBase);
     else if (dataset != "pmc") { Console.Error.WriteLine($"Project {dataset} is not in the store yet: give --base <the address its entities are minted under> the first time (manifest --use-default --dataset {dataset} --base ... makes it)."); return 2; }
 }
 
@@ -1140,7 +1140,7 @@ switch (args[0])
         await store.InitialiseAsync();
         var manifest = await ManifestAsync(store, dataset);
         var project = await store.GetProjectAsync(dataset);
-        var own = project?.IdentifierBase is { Length: > 0 } ib ? new IdentifierScheme(ib) : scheme;
+        var own = project?.IdentifierBase is { Length: > 0 } ib ? ProjectManifest.FromJson(project.ManifestJson).Scheme(ib) : scheme;
         var reconciler = new Reconciler(store, own, [], manifest.ToOptions());
         var applier = new FamilyApply(store, reconciler, new ReviewService(store, own, reconciler), new CurationService(store, own, reconciler));
         var only = Option("--family");
@@ -1179,7 +1179,7 @@ switch (args[0])
         await store.InitialiseAsync();
         var manifest = await ManifestAsync(store, dataset);
         var project = await store.GetProjectAsync(dataset);
-        var own = project?.IdentifierBase is { Length: > 0 } ib ? new IdentifierScheme(ib) : scheme;
+        var own = project?.IdentifierBase is { Length: > 0 } ib ? ProjectManifest.FromJson(project.ManifestJson).Scheme(ib) : scheme;
         var reconciler = new Reconciler(store, own, await SourcesAsync(store, dataset), manifest.ToOptions());
         var applier = new FamilyApply(store, reconciler, new ReviewService(store, own, reconciler), new CurationService(store, own, reconciler));
         var only = Option("--family");
@@ -1210,7 +1210,7 @@ switch (args[0])
         await store.InitialiseAsync();
         var manifest = await ManifestAsync(store, dataset);
         var project = await store.GetProjectAsync(dataset);
-        var own = project?.IdentifierBase is { Length: > 0 } ib ? new IdentifierScheme(ib) : scheme;
+        var own = project?.IdentifierBase is { Length: > 0 } ib ? ProjectManifest.FromJson(project.ManifestJson).Scheme(ib) : scheme;
         var reconciler = new Reconciler(store, own, await SourcesAsync(store, dataset), manifest.ToOptions());
         var applier = new FamilyApply(store, reconciler, new ReviewService(store, own, reconciler), new CurationService(store, own, reconciler));
         var only = Option("--family");

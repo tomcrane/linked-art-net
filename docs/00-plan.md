@@ -3679,6 +3679,43 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE BY-RECORD NAMES, SERIES, THE SHAPE OF ADDRESSES; AND THE LoC NAMES LOADING AGAIN, 2026-12-05. THE OWNER:
+  "Continue in that order. D drive is now in so you can do that whenever is convenient".
+  THE LoC NAMES LOAD, STARTED 15:10 (`Align load-loc D:\datadumps\names.madsrdf.nt.gz`, the same file as
+  before, of 2026-10-18; log reports/load-loc-names-20261205.err; run from reports/testout-align-load1,
+  NOT TO BE REBUILT WHILE IT RUNS). NO BUILD OR RECONCILE UNTIL IT ENDS. THE LOADER'S TWO FAULTS MENDED
+  FIRST (08e7ace): (a) a record's authoritative labels are ALL taken (the file gives several where the
+  heading is also in other scripts; `min()` of them had made an Arabic-script form the label of n50004732
+  and lost "Schimmel, Annemarie, 1922-2003" altogether); the label is the Latin-script one
+  (`PreferredLabel`), the others are forms it is found under. COUNTED BEFORE: 1,230 of 10,493,874 name
+  records have a label with no Latin letter; how many of those have a Latin heading too is not known till
+  the load ends: TO COUNT AFTER. (b) "Green, Lara 1991-": a plain range of years after a name of ONE comma
+  is read as its dates with no comma before them ("Xu, Wei, jin shi 1541-" is not: two commas, a degree's
+  year). AFTER THE LOAD: the count; then both Met sets rebuilt (Schimmel, Green expected accepted), alone.
+  A WHOLE PMC OUTPUT RUN waits for the load's end too (it would only read, but it is forty minutes of the
+  database's time beside the load).
+  (1) A NAME DECIDED RECORD BY RECORD has no one entity; for its family's relations it now stands on THE
+  ENTITY MOST OF ITS RECORDS WERE GIVEN (`FamilyRelations.EntityOfStringAsync`, on the entity page too).
+  "Christie, Manson & Woods": all 11,536 records "Christie's (general entity)" (group/gkx66jw9), whose
+  document now says member of Christie's International PLC and the chain in words. PMC: one end only a
+  name 149 to 137; both ends one entity 18 to 20; neither 9 to 7. The 137 left are mostly bodies that are
+  not among the project's names at all (the helper's "Groupe Artemis"): true gaps, in words only.
+  (2) TWO FIELDS WRITTEN AS ONE: a row's `then` names the field whose value in the same record follows
+  this one's, `thenWith` what stands between; the second field's own row is `as: joined` (`then`: the
+  first) and is COUNTED where the record has no first. PMC: series, then ", number " and seriesno, as the
+  original (Library_Helpers.AddSeriesStatement). On the first 4,000 written: 311 series, 2 numbers with no
+  series. PMC's saved profile: 63 rows decided, 5 undecided (relcat, HIE, no code, AAU, ORI).
+  (3) THE SHAPE OF ADDRESSES IS THE PROJECT'S (his point of this morning: an entity that changes class is
+  left with a misleading address): `ProjectManifest.Addresses` (class name to path segment, "*" for every
+  class not named: {"*": "entity"} puts no class in any address); `ProjectManifest.Scheme(base)` is what
+  Align and the workbench now make a project's scheme with. `IdentifierScheme.ClassOf` says no class for a
+  segment several classes share (its one use, an override naming one of our own addresses not yet in the
+  store, then takes the string's reading). READ AT MINTING ONLY: PMC and every existing project unchanged
+  (no `addresses`); an existing project's entities are NOT re-addressed (that would be a migration with
+  redirects: not built, not proposed). NOT TRIED on a real build (no build beside the load): TO TRY on a
+  small set (the Met auction set under a second name) after it.
+  Three tests more (alignment 276; workbench 5 of 5).
+
 - RELATIONS, WHICH ENTITIES, THE WAITING NOTE, AND ROLES OF THE COPY: BUILT, 2026-12-05. THE OWNER: "Yes, carry
   on with 1, 2 and 3. In answer to 'Two things this raises' ... 1 sounds good but we need to consider false
   positives. It does perhaps also suggest a filter on the queue, or a means of applying a filter and seeing

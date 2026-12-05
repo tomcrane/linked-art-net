@@ -107,6 +107,14 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                 if (row is null) { Not($"{named}: not in the profile", value); return; }
                 if (row.As is null) { Not($"{named}: undecided", value); return; }
                 if (row.As == OutputKinds.Nothing) return;
+                // two fields written as one: the second is said on the first's row; alone, it is counted
+                string? Other(string? path) => path is null ? null : record.FirstOrDefault(f => string.Equals(f.Path, path, StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(f.Text)).Text?.Trim();
+                if (row.As == OutputKinds.Joined)
+                {
+                    if (Other(row.Then) is null) Not($"{named}: written with {row.Then}, and the record has none", value);
+                    return;
+                }
+                if (Other(row.Then) is { } second) value += (row.ThenWith ?? " ") + second;
                 if (row.Administrative && use != "full")
                 {
                     if (row.As == OutputKinds.Location) { locations.Add(value); locationWritten = false; }

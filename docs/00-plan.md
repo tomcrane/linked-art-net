@@ -3679,6 +3679,25 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- WHICH ENTITIES AN OUTPUT WRITES IS A SETTING; AND HOW THE UNLINKED ONE IS FOUND, 2026-12-05. THE OWNER, to
+  "an output writes only the entities its records name": "I _think_ so. Maybe it's a project setting too. I
+  guess it depends on what the user wants the linked art for. In a discovery environment you might not want
+  unlinked entities. But in something else you might." AND: "Just wondering how we would _find_ the unlinked
+  Brian Sewell (or anything else) to align if we didn't know it was there."
+  SO (not built): (a) A SETTING OF THE USE, beside "administrative": the entities written are ALL the
+  project's, or ONLY THOSE THE WRITTEN RECORDS NAME (with what they point at); my default: "full" all,
+  "discovery" only the named; the run says how many it left and why.
+  (b) FINDING IT IS NOT THE OUTPUT'S JOB: leaving it out of a file must never be how it is hidden, and
+  seeing it in the browser was luck. THE DESK must list it. COUNTED on pmc-families (live entities sharing
+  a normalised name with another of the same class): persons 3,149 names shared by 7,365 entities, of
+  which 1,552 names have ONE ENTITY ALIGNED AND ONE NOT (the Sewell kind; beside the 1,563 persons no
+  library record names: nearly all of them are this); groups 703 names (66 one aligned, one not); places
+  102 (56); concepts 231 (12). So TWO LISTS FOR THE DESK (step 6; to check first what the desk's existing
+  checks already show of these): (1) "the same name on two of the project's entities, one with an
+  identifier and one without", dates agreeing or absent first: mostly one press to say they are one;
+  (2) "entities no record of the chosen systems names". And the run's own report (entities left out, by
+  reason) points at both. NOT COUNTED: how many of the 1,552 the archive's dates would confirm.
+
 - THE FOUR FIELDS DONE; THE MET SETS READ; AN ENTITY NO WRITTEN RECORD NAMES: HIS QUESTION, 2026-12-05.
   THE OWNER: "Go ahead with the four as proposed." DONE: stdno, entrydate, moddate LEFT OUT with their
   reasons (the record number again; for the change log); ACN a new kind `accession-note`: the original's

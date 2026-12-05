@@ -24,6 +24,14 @@ public interface IAlignmentStore
     /// <summary>Entities whose label or alternate labels normalise to the key, optionally within a dataset and class. Merged entities are left out.</summary>
     Task<IReadOnlyList<Entity>> FindEntitiesByLabelAsync(string normalisedLabel, string? dataset = null, EntityClass? cls = null, CancellationToken ct = default);
 
+    /// <summary>
+    /// The dataset's entities of any of the classes whose labels normalise to any of the keys, in ONE question to the database, and
+    /// in the order that asking <see cref="FindEntitiesByLabelAsync"/> for each class and, within it, each key would give them (each
+    /// entity once, where it is first met). A reconcile asked class by key, some tens of questions for one string, and that was most
+    /// of its time (measured 2026-12-05: 1,699 of a build's 2,300 seconds).
+    /// </summary>
+    Task<IReadOnlyList<Entity>> FindEntitiesByLabelsAsync(IReadOnlyList<string> normalisedLabels, string dataset, IReadOnlyList<EntityClass> classes, CancellationToken ct = default);
+
     /// <summary>A page of the dataset's entities by id, optionally only those with an equivalent from one source ("ulan"), starting after an id; merged entities are left out.</summary>
     Task<IReadOnlyList<Entity>> ListEntitiesAsync(string dataset, string? equivalentSource = null, string? afterId = null, int limit = 500, CancellationToken ct = default);
 

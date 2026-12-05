@@ -825,10 +825,9 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         ScoredCandidate? fromTheTop = null; // the store's one answer to a queued string, held until the indexes say it is at the top (finding 110)
         if (includeStore)
         {
-            foreach (var cls in reading.Classes)
-                foreach (var key in reading.Keys)
-                    foreach (var e in await store.FindEntitiesByLabelAsync(key, dataset, cls, ct))
-                        storeMatches[e.Id] = e;
+            // (one question for every class and key of the reading: asked one by one they were most of a reconcile's time)
+            foreach (var e in await store.FindEntitiesByLabelsAsync(reading.Keys, dataset, reading.Classes, ct))
+                storeMatches[e.Id] = e;
             // the string's own placeholder is never a candidate (finding 104, 2026-10-26, the owner's decision after run awn284): the
             // provisional entity minted from the string when it was queued copies its name, qualifier and dates, so it agrees with the
             // string on everything, and every rule that reads agreement among candidates was a hole until told otherwise (findings 95, 101

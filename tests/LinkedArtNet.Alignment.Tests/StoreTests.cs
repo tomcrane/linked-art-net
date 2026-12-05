@@ -53,6 +53,34 @@ public class StoreTests(PostgresFixture pg)
     }
 
     [PostgresFact]
+    public async Task Entities_asked_for_by_several_keys_and_classes_at_once_come_as_they_would_one_by_one()
+    {
+        var ds = "fl-" + Guid.NewGuid().ToString("N")[..6];
+        var scheme = new IdentifierScheme("https://data.example.org/" + ds);
+        // made in an order that is not the order of asking: a place, two persons, a body, a merged person, another project's person
+        await pg.Store.AddEntityAsync(ds, new NewEntity(EntityClass.Place, "Turner", ["Turner, Maine"]), scheme);
+        await pg.Store.AddEntityAsync(ds, new NewEntity(EntityClass.Person, "Turner, William", ["William Turner"]), scheme);
+        await pg.Store.AddEntityAsync(ds, new NewEntity(EntityClass.Person, "Turner", ["Turner, J. M. W.", "Turner, William"]), scheme);
+        await pg.Store.AddEntityAsync(ds, new NewEntity(EntityClass.Group, "William Turner", ["Turner"]), scheme);
+        await pg.Store.AddEntityAsync(ds, new NewEntity(EntityClass.Person, "Turner", [], Status: EntityStatus.Merged), scheme);
+        await pg.Store.AddEntityAsync(ds + "x", new NewEntity(EntityClass.Person, "Turner"), new IdentifierScheme("https://data.example.org/" + ds + "x"));
+        string[] keys = [StringKey.Normalise("William Turner"), StringKey.Normalise("Turner"), StringKey.Normalise("Turner, William"), StringKey.Normalise("nobody of the name")];
+        foreach (var classes in new EntityClass[][] { [EntityClass.Person, EntityClass.Group, EntityClass.Place], [EntityClass.Place, EntityClass.Person], [EntityClass.Type], [EntityClass.Group] })
+        {
+            var oneByOne = new List<string>();
+            foreach (var cls in classes)
+                foreach (var key in keys)
+                    foreach (var e in await pg.Store.FindEntitiesByLabelAsync(key, ds, cls))
+                        if (!oneByOne.Contains(e.Id)) oneByOne.Add(e.Id);
+            var atOnce = await pg.Store.FindEntitiesByLabelsAsync(keys, ds, classes);
+            Assert.Equal(oneByOne, atOnce.Select(e => e.Id).ToList());
+            Assert.All(atOnce, e => Assert.Equal(ds, e.Dataset));
+        }
+        Assert.Equal(4, (await pg.Store.FindEntitiesByLabelsAsync(keys, ds, [EntityClass.Person, EntityClass.Group, EntityClass.Place])).Count);
+        Assert.Empty(await pg.Store.FindEntitiesByLabelsAsync([], ds, [EntityClass.Person]));
+    }
+
+    [PostgresFact]
     public async Task Equivalents_align_a_provisional_entity_and_are_found_by_uri()
     {
         var ds = Dataset();

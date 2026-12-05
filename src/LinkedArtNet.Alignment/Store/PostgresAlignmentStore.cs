@@ -134,6 +134,24 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
             (dataset is null ? "" : " and e.dataset = @dataset") + (cls is null ? "" : " and e.class = @class") + " order by e.created_at",
             cmd => { Add(cmd, "key", new[] { normalisedLabel }); if (dataset is not null) Add(cmd, "dataset", dataset); if (cls is not null) Add(cmd, "class", cls.ToString()!); }, ct);
 
+    public async Task<IReadOnlyList<Entity>> FindEntitiesByLabelsAsync(IReadOnlyList<string> normalisedLabels, string dataset, IReadOnlyList<EntityClass> classes, CancellationToken ct = default)
+    {
+        if (normalisedLabels.Count == 0 || classes.Count == 0) return [];
+        var keysOf = new Dictionary<string, string[]>(StringComparer.Ordinal);
+        var found = await QueryEntitiesAsync(
+            $"select {EntityColumns}, e.normalised_labels from entities e where e.normalised_labels && @keys and e.status <> 'merged' and e.dataset = @dataset and e.class = any(@classes) order by e.created_at",
+            cmd => { Add(cmd, "keys", normalisedLabels.ToArray()); Add(cmd, "dataset", dataset); Add(cmd, "classes", classes.Select(c => c.ToString()).ToArray()); }, ct, keysOf);
+        if (found.Count < 2) return found;
+        // the order of the questions asked one by one: by class, then by key, then as made
+        var ordered = new List<Entity>(found.Count);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var cls in classes)
+            foreach (var key in normalisedLabels)
+                foreach (var e in found)
+                    if (e.Class == cls && keysOf[e.Id].Contains(key, StringComparer.Ordinal) && seen.Add(e.Id)) ordered.Add(e);
+        return ordered;
+    }
+
     public Task<IReadOnlyList<Entity>> ListEntitiesAsync(string dataset, string? equivalentSource = null, string? afterId = null, int limit = 500, CancellationToken ct = default) =>
         QueryEntitiesAsync(
             $"select {EntityColumns} from entities e where e.dataset = @dataset and e.merged_into is null"
@@ -325,7 +343,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         await tx.CommitAsync(ct);
     }
 
-    private async Task<IReadOnlyList<Entity>> QueryEntitiesAsync(string sql, Action<NpgsqlCommand> bind, CancellationToken ct)
+    private async Task<IReadOnlyList<Entity>> QueryEntitiesAsync(string sql, Action<NpgsqlCommand> bind, CancellationToken ct, Dictionary<string, string[]>? normalisedLabels = null)
     {
         var entities = new List<Entity>();
         await using (var cmd = _db.CreateCommand(sql))
@@ -338,6 +356,8 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
                     r.GetString(0), r.GetString(1), Enum.Parse<EntityClass>(r.GetString(2)), Str(r, 3), r.GetFieldValue<string[]>(4),
                     ReadLifespan(r, 5), r.GetFieldValue<string[]>(10), r.GetFieldValue<string[]>(11),
                     Enum.Parse<EntityStatus>(r.GetString(12), ignoreCase: true), Str(r, 13), [], r.GetFieldValue<DateTimeOffset>(14), r.GetFieldValue<DateTimeOffset>(15), Str(r, 16)) { SetAsideLabels = r.GetFieldValue<string[]>(17) });
+                // (a query that asks for them after the entity's columns: the keys each entity is filed under)
+                normalisedLabels?.TryAdd(r.GetString(0), r.GetFieldValue<string[]>(18));
             }
         }
         if (entities.Count == 0) return entities;

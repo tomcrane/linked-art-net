@@ -3679,6 +3679,24 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- WHY A RECONCILE IS SLOW: FOUND, 2026-12-05 (the small piece "the publications' 49-minute reconcile", looked at
+  while the Met sets built again). Every reconcile's own "time by stage" line said it and I had not read it:
+  the stage "store" (looking for the name among the project's OWN entities) is most of the time in EVERY build:
+  met-pubs-ids 1,699 of some 2,300 seconds; the blind met-pubs 1,363; the auction set 34 of 80; PMC'S OWN BUILD
+  (pmc-families) 8,873 SECONDS, two and a half hours, beside 1,250 for all five authority indexes together.
+  SAMPLED on the running build (the active query, 40 times): over half the samples were the one query
+  `FindEntitiesByLabelAsync`, asked once for each CLASS of the reading and each KEY of the name (a subject
+  heading has five classes, a name several keys: some tens of questions for one string, each a few
+  milliseconds and each followed by a second for the entities' identifiers).
+  MENDED: `FindEntitiesByLabelsAsync`, one question for all the keys and classes, the answer put back in the
+  order the questions one by one gave (a test holds the two to the same answer and order, with a merged
+  entity, another project's and three classes). Nothing about WHAT is decided is meant to change: TO SHOW ON
+  DATA by building the auction set again with it and comparing every decision with today's build without it,
+  and the time by building the publications again.
+  NOT DONE, noticed in passing: every query takes a connection from the pool and gives it back (a "DISCARD
+  ALL" each time), so no statement stays prepared; the queued-placeholder and authority lookups made for each
+  of the project's entities found (`StoreCandidateAsync`) are asked one by one too. To measure after this one.
+
 - BORROWED DATES BUILT, 2026-12-05 (the owner, 2026-12-04: "borrowed dates: yes"; today: "go ahead with 1,2,3 and
   then we'll load the LoC data"; the D drive is needed only for a load: the database is on C:).
   THE RULE: a candidate carries where its dates came from (`Candidate.DatesFrom`, the record's "datesFrom"); ruled

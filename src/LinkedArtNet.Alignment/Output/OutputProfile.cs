@@ -72,6 +72,10 @@ public sealed record OutputProfile
     /// <summary>The address of a work below the project's, and of its copies ("library/work/", "library/object/").</summary>
     public string WorkPath { get; init; } = "work/";
     public string CopyPath { get; init; } = "object/";
+    /// <summary>The address of a series below the project's: a text of its own, which the works in it are parts of.</summary>
+    public string SeriesPath { get; init; } = "series/";
+    /// <summary>The address of a record's online copies below the project's.</summary>
+    public string DigitalPath { get; init; } = "digital/";
     public List<CodedField> Coded { get; init; } = [];
     public List<LeaveOut> LeaveOut { get; init; } = [];
     public List<OutputRow> Rows { get; init; } = [];
@@ -115,6 +119,9 @@ public sealed record OutputProfile
         return rest;
     }
 
+    /// <summary>Whether a value is one a row's expression is for (a row with none: every value).</summary>
+    public static bool Fits(OutputRow row, string value) => row.Matches is null || Expressions.GetOrAdd(row.Matches, m => new Regex(m, RegexOptions.Compiled | RegexOptions.CultureInvariant)).IsMatch(value);
+
     public OutputRow? Row(string field, string? code = null) => Rows.FirstOrDefault(r => string.Equals(r.Field, field, StringComparison.OrdinalIgnoreCase) && r.Code == code);
     public IEnumerable<OutputRow> Undecided => Rows.Where(r => r.As is null);
 }
@@ -122,7 +129,7 @@ public sealed record OutputProfile
 public static class OutputKinds
 {
     public const string Id = "id", Title = "title", Name = "name", Identifier = "identifier", Statement = "statement", Language = "language", Medium = "medium",
-        Maker = "maker", Publisher = "publisher", Place = "place", Subject = "subject", Year = "year", Location = "location", Accession = "accession", AccessionNote = "accession-note", Genre = "genre", Names = "names", Joined = "joined", Nothing = "nothing";
+        Maker = "maker", Publisher = "publisher", Place = "place", Subject = "subject", Year = "year", Location = "location", Accession = "accession", AccessionNote = "accession-note", Genre = "genre", Names = "names", Joined = "joined", Series = "series", Access = "access", Nothing = "nothing";
 
     /// <summary>What a field can become, each with what it means: the vocabulary of the profile's "as".</summary>
     public static readonly IReadOnlyDictionary<string, string> All = new Dictionary<string, string>
@@ -145,6 +152,8 @@ public static class OutputKinds
         [Genre] = "what kind of thing the work is, as an entity the alignment decided: the work is classified as it",
         [Names] = "names the alignment reads from this field: written from what was decided of them, by the row of the field they were gathered under",
         [Nothing] = "left out: say why in reason",
+        [Series] = "a series the work is one of: the series is a text of its own and the work a part of it; then names the field that holds the work's number in it (MARC: the first subfield of the code is the title, the others the number)",
+        [Access] = "an address where the text itself can be read online: an online copy of the work with this as its access point (a link to something else, a price list or a page about visiting, is a statement); MARC: the first subfield of the code is the address, the others a note on it",
         [Joined] = "written with another field's value as one, on that field's row (then names it): not by itself",
     };
 }
@@ -198,14 +207,14 @@ public static class OutputProfiles
     {
         var rows = draft.Rows.ToList();
         static Concept C(LinkedArtNet.Type t) => new(t.Id!, t.Label);
-        void Take(string tag, string codes, string kind, Concept? concept = null, string? reason = null, bool each = false)
+        void Take(string tag, string codes, string kind, Concept? concept = null, string? reason = null, bool each = false, string on = "work")
         {
             var mine = rows.Where(r => r.Field == tag && r.As is null && r.Code is { Length: 1 } c && codes.Contains(c)).ToList();
             if (mine.Count == 0) return;
             var at = rows.IndexOf(mine[0]);
             foreach (var r in mine) rows.Remove(r);
-            if (each || mine.Count == 1) rows.InsertRange(at, mine.Select(r => r with { As = kind, Kind = concept, Reason = reason, Sample = null }));
-            else rows.Insert(at, mine[0] with { Code = string.Concat(codes.Where(c => mine.Any(r => r.Code == c.ToString()))), Values = mine.Max(r => r.Values), As = kind, Kind = concept, Reason = reason, Sample = null });
+            if (each || mine.Count == 1) rows.InsertRange(at, mine.Select(r => r with { As = kind, Kind = concept, Reason = reason, Sample = null, On = on }));
+            else rows.Insert(at, mine[0] with { Code = string.Concat(codes.Where(c => mine.Any(r => r.Code == c.ToString()))), Values = mine.Max(r => r.Values), As = kind, Kind = concept, Reason = reason, Sample = null, On = on });
         }
         var contexts = new List<string>();
         foreach (var reading in readings)
@@ -220,7 +229,7 @@ public static class OutputProfiles
         Take("246", "abnp", OutputKinds.Name, C(Aat.AlternateName));
         Take("250", "ab", OutputKinds.Statement, C(Aat.EditionStatement));
         Take("260", "c", OutputKinds.Year); Take("264", "c", OutputKinds.Year);
-        Take("300", "abce", OutputKinds.Statement, C(Aat.PhysicalStatement));
+        Take("300", "abce", OutputKinds.Statement, C(Aat.PhysicalStatement), on: "copy");   // pages and size are the copy's (linked.art/model/document)
         Take("041", "a", OutputKinds.Language);
         Take("500", "a", OutputKinds.Statement, C(Aat.Note));
         Take("504", "a", OutputKinds.Statement, C(Aat.BibliographyStatement));

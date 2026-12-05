@@ -3679,6 +3679,51 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE THREE DEPARTURES MENDED: SERIES, PAGES AND SIZE, ONLINE COPIES, 2026-12-05. THE OWNER: "Mend items 1-3,
+  for sure"; AND A CORRECTION OF MINE: "Succession between organisations should be covered by Rob Sanderson's
+  recommendation conveyed to me on Slack a few days ago". IT IS: I WAS WRONG to tell him (f) below was "our
+  reading with no pattern": `caused_by` between Formation and Dissolution is Rob Sanderson's answer 1 of
+  2026-12-02 (docs/upstream-issues.md section 7; the plan entry "LINKED ART'S ANSWER TO THE FOUR QUESTIONS"),
+  and I built it from that this very afternoon. Now in memory too (reference-linked-art-slack-answers), so the
+  next reading of the output starts from it. What is STILL ours: `merged_into` and `absorbed` are in words
+  only (his answer has them as `caused_by` too; my reason for holding back is in the entry of this afternoon:
+  FOR HIM TO SAY).
+  THE SITE READ FIRST (linked.art/model/document and /model/digital, fetched 2026-12-05): a part of a larger
+  text is `part_of`, text to text; the Physical Statement is on the HumanMadeObject in the site's own example;
+  a digital copy is a DigitalObject that `digitally_carries` the text, `access_point` a list of {id: the
+  address, type: DigitalObject}. THE SITE SAYS NOTHING of a series as such, nor of a work's NUMBER in one, nor
+  of a PDF: those parts are mine.
+  (1) SERIES (`as: series`): the series is a LinguisticObject of its own (<base><seriesPath><key>, written at
+  the end of the run, named as first met, classified only if the row gives a kind), the work `part_of` it. THE
+  NUMBER (the row's `then`; MARC: the subfields of the code after the first, 490 "av") is an Identifier on the
+  work whose display name is the phrase as the catalogue would write it ("Studies in British Art, number 17"):
+  MY CHOICE, the site having none. A SERIES IS NOT AN ALIGNED ENTITY: its address is its title folded (small
+  letters, anything not a letter or digit one hyphen, eight letters of a hash): "Studies in British art." and
+  "Studies in British Art" are one, any greater difference two. PMC, first 4,000 written: 311 records in 210
+  series. NOT DONE: MARC's defaults leave 490/8XX undecided (a record often has the series twice, as written
+  and as authorised: which to take is a person's); PMC's note code SER stays a name (its values are shelving
+  sequences, "Artists A-Z", not published series).
+  (2) PAGES AND SIZE on the copy: the rows' `on: copy` (PMC `collation`, the Met's 300; MARC's default for 300
+  now says copy).
+  (3) ONLINE COPIES (`as: access`): a value that is a web address is an online copy of the work: a
+  DigitalObject at <base><digitalPath><record>/<n>, with what the profile says of copies (title, physical
+  statement), the note beside the address as a Note; a record with online copies and no place it is kept has
+  NO copy on a shelf. WHICH addresses are the text itself is the profile's (a row's expression, tried on the
+  whole MARC field): the Met set's 856 has the catalogue's PDF and a price list's; the first is a copy, the
+  second stays a statement on the work, now with its note. The expression first matched the note "Full text
+  PDF" and missed one record whose note is misspelt ("Full texxt"): matched on the host as well. MET AUCTION
+  SET WRITTEN AGAIN (reports/out-met-auction3): 1,220 works, 1,221 digital copies (one record has two PDFs),
+  no shelf copies; all 2,441 documents valid against the schemas. THE ADDRESSES OF THE MET'S COPIES CHANGE
+  (object/ to digital/): a trial set, nothing published. No file format is written (not guessed from ".pdf").
+  PMC's `afilecsvx` (2,643 records with an address) is LEFT a statement: most are not the text (a page about
+  visiting, a link to the archive catalogue), a few are ("AVAILABLE ON THE TATE WEBSITE"): a person's
+  decision by kind, TO PUT TO HIM.
+  FOUND BY VALIDATING EVERY DOCUMENT OF 4,000 PMC RECORDS (the one-in-25 sample had missed it): 3 works FAIL
+  the schema: a bookseller written as a `part` of the Publishing activity (this afternoon's roles work, from
+  Rob's answer 4); the schema allows no `part` on an activity under `used_for`. NOT MENDED: to put to him
+  (a second `used_for` activity with the role as its kind would be valid). The whole PMC run, and saving the
+  profile to pmc-families, wait for the load. Alignment tests 278, workbench 5 of 5.
+
 - DOES THE OUTPUT FOLLOW THE LINKED ART SITE'S PATTERNS? CHECKED, 2026-12-05 (the owner's question). AGAINST THE
   1.0 SCHEMAS IN THE REPO (schemas/linked-art/1.0, a scratch checker in reports/schemacheck using
   LinkedArtNet.Examples' SchemaValidation): Met auction output, ALL 4,771 documents: 4,769 valid; the 2 that

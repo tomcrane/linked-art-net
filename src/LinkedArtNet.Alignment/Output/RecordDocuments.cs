@@ -15,7 +15,10 @@ public sealed record RecordName(string Field, int Position, string Raw, string? 
 /// <summary>
 /// The records of an export as Linked Art documents, by the project's OUTPUT PROFILE: the export is read again, a record at a
 /// time, and the store is asked which entity each of its names was decided to be. A record is a WORK (what it says) and one
-/// COPY for each place it is kept, the copy carrying the work: the first converter's shape, and Yale's. Nothing is held between
+/// COPY for each place it is kept, the copy carrying the work: the first converter's shape, and Yale's. A copy that is ONLINE
+/// (an address where the text itself is read) is a digital object that digitally carries the work, with the address as its
+/// access point; a SERIES is a text of its own that the work is a part of (linked.art/model/document and /model/digital, read
+/// 2026-12-05; the site has no pattern for a work's NUMBER in a series: it is an identifier on the work, named with the series). Nothing is held between
 /// records (the owner, 2026-12-05, of the first converter: "It relies on holding a lot in memory, but we have more db
 /// functionality now").
 /// What a run did NOT place is counted and returned: a field the profile does not know, a row nobody has decided, a code not
@@ -81,6 +84,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
         var @base = identifierBase.TrimEnd('/') + "/";
         int read = 0, written = 0, copiesWritten = 0;
         var placesUsed = new Dictionary<string, string>(StringComparer.Ordinal);
+        var seriesUsed = new Dictionary<string, (string Label, Concept? Kind)>(StringComparer.Ordinal);
 
         // a record as its fields: of an XML export as the description names them; of MARC by tag, with the subfields kept beside
         var marc = ExportProfiler.IsMarc(exportPath);
@@ -96,12 +100,13 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
 
             var work = new LinguisticObject().WithContext().WithId($"{@base}{profile.WorkPath}{id}");
             // what is said of the copies, applied when their number is known
-            var onCopies = new List<Action<HumanMadeObject>>();
+            var onCopies = new List<Action<LinkedArtEntity>>();
+            var online = new List<(string Address, string? Note)>();
             var locations = new List<string>(); var accessions = new List<string>();
             string? year = null; var hasPublishing = false; var accessionWritten = true;
             var accessionNotes = new List<string>(); var locationWritten = true;
 
-            void Apply(OutputRow? row, string field, string? code, string value)
+            void Apply(OutputRow? row, string field, string? code, string value, string? second = null)
             {
                 var named = field + (code is null ? "" : $" ({(code.Length == 0 ? "no code" : code)})");
                 if (row is null) { Not($"{named}: not in the profile", value); return; }
@@ -114,7 +119,8 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                     if (Other(row.Then) is null) Not($"{named}: written with {row.Then}, and the record has none", value);
                     return;
                 }
-                if (Other(row.Then) is { } second) value += (row.ThenWith ?? " ") + second;
+                second ??= Other(row.Then);
+                if (second is not null && row.As is not (OutputKinds.Series or OutputKinds.Access)) value += (row.ThenWith ?? " ") + second;
                 if (row.Administrative && use != "full")
                 {
                     if (row.As == OutputKinds.Location) { locations.Add(value); locationWritten = false; }
@@ -151,6 +157,22 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                         if (pair.Work is not null) work.WithClassifiedAs(T(pair.Work));
                         if (pair.Copy is not null) onCopies.Add(c => c.WithClassifiedAs(T(pair.Copy)));
                         break;
+                    case OutputKinds.Series:
+                        // the series is a text of its own (a document written at the end); the work is a part of it
+                        var path = profile.SeriesPath + SeriesKey(value);
+                        seriesUsed.TryAdd(path, (value, row.Kind));
+                        if (work.PartOf?.Any(p => p.Id == @base + path) != true) (work.PartOf ??= []).Add(new LinguisticObject().WithId(@base + path).WithLabel(seriesUsed[path].Label));
+                        if (second is not null)
+                        {
+                            var numberKind = row.Then is null ? null : profile.Row(row.Then)?.Kind;
+                            var inWords = value + (row.ThenWith ?? " ") + second;
+                            work.WithIdentifier(second, i => { if (numberKind is not null) i.WithClassifiedAs(T(numberKind)); i.WithName(inWords, n => n.WithClassifiedAs(Aat.DisplayName)); });
+                        }
+                        break;
+                    case OutputKinds.Access:
+                        if (!Uri.TryCreate(value, UriKind.Absolute, out var address) || address.Scheme is not ("http" or "https")) { Not($"{named}: not an address on the web", value); return; }
+                        online.Add((value, second));
+                        break;
                     case OutputKinds.Year: year ??= value; break;
                     case OutputKinds.Location: locations.Add(value); break;
                     case OutputKinds.Accession: accessions.Add(value); break;
@@ -168,9 +190,10 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                     if (f.Subfields.Count == 0) { if (f.Text.Trim() is { Length: > 0 } whole) Apply(profile.RowFor(f.Tag, null, whole), f.Tag, null, whole); continue; }
                     // a row takes the subfields its code names: one letter, each occurrence a value; several, together as one value;
                     // a row with no code takes what no other row does
-                    var rows = profile.Rows.Where(r => r.Field == f.Tag).ToList();
+                    // (rows with an expression are for the fields whose whole text it matches, and are tried first)
+                    var rows = profile.Rows.Where(r => r.Field == f.Tag && r.Matches is not null && OutputProfile.Fits(r, f.Text)).Concat(profile.Rows.Where(r => r.Field == f.Tag && r.Matches is null)).ToList();
                     var rest = rows.FirstOrDefault(r => r.Code is null);
-                    var together = new List<(OutputRow Row, List<string> Parts)>();
+                    var together = new List<(OutputRow Row, List<(char Code, string Text)> Parts)>();
                     // a statement is kept as written; anything else loses the punctuation that ends an element in a record
                     string Clean(OutputRow row, string v) => row.As == OutputKinds.Statement ? v.Trim() : MarcKnowledge.Tidy(v);
                     foreach (var (code, text) in f.Subfields)
@@ -179,9 +202,20 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                         var row = rows.FirstOrDefault(r => r.Code is not null && r.Code.Contains(code)) ?? rest;
                         if (row is null) { Not($"{f.Tag} ${code}: not in the profile", text); continue; }
                         if (row.Code is { Length: 1 }) { Apply(row, f.Tag, row.Code, Clean(row, text)); continue; }
-                        if (together.FirstOrDefault(t => ReferenceEquals(t.Row, row)).Parts is { } parts) parts.Add(text.Trim()); else together.Add((row, [text.Trim()]));
+                        if (together.FirstOrDefault(t => ReferenceEquals(t.Row, row)).Parts is { } parts) parts.Add((code, text.Trim())); else together.Add((row, [(code, text.Trim())]));
                     }
-                    foreach (var (row, parts) in together) Apply(row, f.Tag, row.Code, Clean(row, string.Join(' ', parts)));
+                    foreach (var (row, parts) in together)
+                    {
+                        // a series and an online address are two things in one field: the first subfield of the code, and the rest
+                        if (row.As is OutputKinds.Series or OutputKinds.Access)
+                        {
+                            var first = Clean(row, string.Join(' ', parts.Where(p => p.Code == row.Code![0]).Select(p => p.Text)));
+                            var others = Clean(row, string.Join(' ', parts.Where(p => p.Code != row.Code![0]).Select(p => p.Text)));
+                            if (first.Length == 0) Not($"{f.Tag} ${row.Code}: no ${row.Code![0]} in the field", others);
+                            else Apply(row, f.Tag, row.Code, first, others.Length > 0 ? others : null);
+                        }
+                        else Apply(row, f.Tag, row.Code, Clean(row, string.Join(' ', parts.Select(p => p.Text))));
+                    }
                 }
             else foreach (var (path, text) in record)
             {
@@ -228,7 +262,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                             switch (role.Activity)
                             {
                                 case "Production":      // made the copy: a part of each copy's production, with the role
-                                    onCopies.Add(c => ((c.ProducedBy ??= new Production()).Part ??= []).Add(new Production { CarriedOutBy = [maker], ClassifiedAs = [kind] }));
+                                    onCopies.Add(c => { if (c is HumanMadeObject made) ((made.ProducedBy ??= new Production()).Part ??= []).Add(new Production { CarriedOutBy = [maker], ClassifiedAs = [kind] }); });
                                     break;
                                 case "Provenance":      // owned or gave the copy: a provenance statement on each copy, as written
                                     var owned = name.Raw;
@@ -262,7 +296,8 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
             }
             if (hasPublishing) work.UsedFor = [publishing!];
 
-            var keys = CopyKeys(locations, accessions);
+            // a record with online copies and no place it is kept has no copy on a shelf
+            var keys = locations.Count == 0 && online.Count > 0 ? [] : CopyKeys(locations, accessions);
             var copies = new List<HumanMadeObject>();
             for (var i = 0; i < keys.Count; i++)
             {
@@ -299,7 +334,17 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
 
             await WriteAsync(folder, $"{profile.WorkPath}{id}", work, ct);
             foreach (var (copy, key) in copies.Zip(keys)) await WriteAsync(folder, $"{profile.CopyPath}{id}/{key}", copy, ct);
-            written++; copiesWritten += copies.Count;
+            // the online copies: each a digital object that carries the work, read at its address
+            for (var i = 0; i < online.Count; i++)
+            {
+                var digital = new DigitalObject().WithContext().WithId($"{@base}{profile.DigitalPath}{id}/{i + 1}");
+                foreach (var say in onCopies) say(digital);
+                digital.DigitallyCarries = [new LinguisticObject().WithId(work.Id).WithLabel(work.Label)];
+                digital.AccessPoint = [new DigitalObject().WithId(online[i].Address)];
+                if (online[i].Note is { } note) digital.WithStatement(Aat.Note, note);
+                await WriteAsync(folder, $"{profile.DigitalPath}{id}/{i + 1}", digital, ct);
+            }
+            written++; copiesWritten += copies.Count + online.Count;
             if (written % 2000 == 0) progress?.Report($"{written:N0} records written");
             if (limit is { } most && written >= most) break;
         }
@@ -312,7 +357,27 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
             if (profile.LocationsWithin is { } inside) place.PartOf = [new Place().WithId(@base + inside.Path).WithLabel(inside.Label)];
             await WriteAsync(folder, path, place, ct);
         }
+        // the series the works were found to be parts of: a text each, named as first met
+        foreach (var (path, (label, kind)) in seriesUsed)
+        {
+            var series = new LinguisticObject().WithContext().WithId(@base + path).WithLabel(label).WithName(label, n => n.AsPrimaryName());
+            if (kind is not null) series.WithClassifiedAs(T(kind));
+            await WriteAsync(folder, path, series, ct);
+        }
+        if (seriesUsed.Count > 0) progress?.Report($"{seriesUsed.Count:N0} series written");
         return new(read, written, copiesWritten, leftOut, placed, notPlaced);
+    }
+
+    /// <summary>
+    /// The address of a series, from its title: the title in small letters with what is not a letter or digit as one hyphen (so
+    /// "Studies in British art." and "Studies in British Art" are one series), cut at sixty, with eight letters of its hash so two
+    /// long titles never share one. A series is NOT an aligned entity: two spellings that differ in more than that are two series.
+    /// </summary>
+    public static string SeriesKey(string title)
+    {
+        var folded = string.Join('-', Regex.Split(title.Normalize(System.Text.NormalizationForm.FormKC).ToLowerInvariant(), @"[^\p{L}\p{Nd}]+").Where(p => p.Length > 0));
+        var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(folded)))[..8].ToLowerInvariant();
+        return (folded.Length > 60 ? folded[..60].TrimEnd('-') : folded) + "-" + hash;
     }
 
     private static async Task WriteAsync(string folder, string relative, LinkedArtObject doc, CancellationToken ct)

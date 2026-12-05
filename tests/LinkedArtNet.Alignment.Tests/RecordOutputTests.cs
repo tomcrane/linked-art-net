@@ -404,6 +404,114 @@ public class RecordOutputTests : IDisposable
     }
 
     [Fact]
+    public async Task A_series_is_a_text_of_its_own_that_the_work_is_a_part_of_and_its_number_an_identifier_on_the_work()
+    {
+        var export = Path.Combine(_folder, "series2.xml");
+        File.WriteAllText(export, """
+            <?xml version="1.0" encoding="utf-8"?>
+            <records>
+              <record ID="S1"><title>One</title><series>Studies in British Art</series><seriesno>17</seriesno><collation>200 p. ; 24 cm.</collation></record>
+              <record ID="S2"><title>Two</title><series>Studies in British art.</series><seriesno></seriesno><collation></collation></record>
+              <record ID="S3"><title>Three</title><series>Another series</series><seriesno></seriesno><collation></collation></record>
+            </records>
+            """);
+        var profile = new OutputProfile
+        {
+            SeriesPath = "library/series/",
+            Rows =
+            [
+                new("@ID", As: OutputKinds.Id), new("title", As: OutputKinds.Title),
+                new("series", As: OutputKinds.Series, Then: "seriesno", ThenWith: ", number "),
+                new("seriesno", As: OutputKinds.Joined, Then: "series"),
+                new("collation", As: OutputKinds.Statement, Kind: new("http://vocab.getty.edu/aat/300435452", "Physical Statement"), On: "copy"),
+            ],
+        };
+        Task<IReadOnlyList<RecordName>> None(string d, string s, string r, CancellationToken ct) => Task.FromResult<IReadOnlyList<RecordName>>([]);
+        var report = await new RecordOutput(None).WriteAsync("x", "https://data.example.org/x/", profile, export, Path.Combine(_folder, "out"));
+        Assert.Empty(report.NotPlaced);
+
+        var one = Read("work/S1.json");
+        var series = one.GetProperty("part_of")[0];
+        Assert.Equal("LinguisticObject", series.GetProperty("type").GetString());
+        var address = series.GetProperty("id").GetString()!;
+        Assert.StartsWith("https://data.example.org/x/library/series/studies-in-british-art-", address);
+        Assert.Equal(address, Read("work/S2.json").GetProperty("part_of")[0].GetProperty("id").GetString());         // two spellings that differ in capitals and a full stop: one series
+        Assert.NotEqual(address, Read("work/S3.json").GetProperty("part_of")[0].GetProperty("id").GetString());
+        // the number: an identifier on the work, named with the series as the catalogue wrote it; the series is no longer a name of the work
+        var number = one.GetProperty("identified_by").EnumerateArray().Single(i => i.GetProperty("content").GetString() == "17");
+        Assert.Equal("Identifier", number.GetProperty("type").GetString());
+        Assert.Equal("Studies in British Art, number 17", number.GetProperty("identified_by")[0].GetProperty("content").GetString());
+        Assert.DoesNotContain(one.GetProperty("identified_by").EnumerateArray(), n => n.GetProperty("content").GetString()!.StartsWith("Studies"));
+        // the series has a document of its own, named as first met
+        var doc = Read(address["https://data.example.org/x/".Length..] + ".json");
+        Assert.Equal("Studies in British Art", doc.GetProperty("_label").GetString());
+        Assert.Equal("LinguisticObject", doc.GetProperty("type").GetString());
+        // pages and size are said of the copy, not of the work
+        Assert.False(one.TryGetProperty("referred_to_by", out _));
+        Assert.Equal("200 p. ; 24 cm.", Read("object/S1/1.json").GetProperty("referred_to_by")[0].GetProperty("content").GetString());
+    }
+
+    [Fact]
+    public async Task An_address_where_the_text_is_read_online_is_a_digital_copy_and_any_other_address_a_statement()
+    {
+        var export = Path.Combine(_folder, "online.xml");
+        File.WriteAllText(export, """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <collection xmlns="http://www.loc.gov/MARC21/slim">
+              <record><leader>00000nam a2200000 a 4500</leader>
+                <controlfield tag="001">D1</controlfield>
+                <datafield tag="245" ind1="1" ind2="0"><subfield code="a">The oak interior.</subfield></datafield>
+                <datafield tag="300" ind1=" " ind2=" "><subfield code="a">1 online resource (324 PDF pages) :</subfield><subfield code="b">illustrations.</subfield></datafield>
+                <datafield tag="490" ind1="1" ind2=" "><subfield code="a">Sale catalogues ;</subfield><subfield code="v">no. 22</subfield></datafield>
+                <datafield tag="856" ind1="4" ind2="0"><subfield code="u">http://files.example.org/D1.pdf</subfield><subfield code="z">Full text PDF</subfield></datafield>
+                <datafield tag="856" ind1="4" ind2="2"><subfield code="u">http://prices.example.org/D1.pdf</subfield><subfield code="z">Check for price list</subfield></datafield>
+              </record>
+              <record><leader>00000nam a2200000 a 4500</leader>
+                <controlfield tag="001">D2</controlfield>
+                <datafield tag="245" ind1="1" ind2="0"><subfield code="a">On paper only.</subfield></datafield>
+                <datafield tag="300" ind1=" " ind2=" "><subfield code="a">20 pages</subfield></datafield>
+              </record>
+            </collection>
+            """);
+        var draft = OutputProfiles.MarcDefaults(OutputProfiles.Draft(ExportProfiler.Profile(export), []), MarcKnowledge.Readings.Select(r => r.Reading));
+        Assert.Equal("copy", draft.Rows.Single(r => r.Field == "300").On);                    // MARC itself settles that pages and size are the copy's
+        var access = new Concept("http://vocab.getty.edu/aat/300133046", "Access Statement");
+        var profile = draft with
+        {
+            Rows =
+            [
+                .. draft.Rows.Where(r => r.Field is not ("490" or "856")),
+                new("490", "av", As: OutputKinds.Series),
+                new("856", "uz", As: OutputKinds.Access, Matches: "(?i)full ?text"),
+                new("856", "uz", As: OutputKinds.Statement, Kind: access),
+            ],
+        };
+        Task<IReadOnlyList<RecordName>> None(string d, string s, string r, CancellationToken ct) => Task.FromResult<IReadOnlyList<RecordName>>([]);
+        var report = await new RecordOutput(None).WriteAsync("x", "https://data.example.org/x/", profile, export, Path.Combine(_folder, "out"));
+        Assert.Empty(report.NotPlaced);
+        Assert.Equal(2, report.Copies);
+
+        // the record that is only online: no copy on a shelf; a digital object that carries the work, read at the address
+        Assert.False(Directory.Exists(Path.Combine(_folder, "out", "object", "D1")));
+        var online = Read("digital/D1/1.json");
+        Assert.Equal("DigitalObject", online.GetProperty("type").GetString());
+        Assert.Equal("https://data.example.org/x/work/D1", online.GetProperty("digitally_carries")[0].GetProperty("id").GetString());
+        Assert.Equal("http://files.example.org/D1.pdf", online.GetProperty("access_point")[0].GetProperty("id").GetString());
+        Assert.Equal("DigitalObject", online.GetProperty("access_point")[0].GetProperty("type").GetString());
+        var said = online.GetProperty("referred_to_by").EnumerateArray().Select(s => s.GetProperty("content").GetString()).ToList();
+        Assert.Contains("1 online resource (324 PDF pages) : illustrations.", said);              // its extent is the copy's
+        Assert.Contains("Full text PDF", said);
+        Assert.False(File.Exists(Path.Combine(_folder, "out", "digital", "D1", "2.json")));       // the price list is not a copy of the work
+        var work = Read("work/D1.json");
+        Assert.Equal("http://prices.example.org/D1.pdf Check for price list", work.GetProperty("referred_to_by").EnumerateArray().Single().GetProperty("content").GetString());
+        // a MARC series: the title its first subfield, the number the other
+        Assert.StartsWith("https://data.example.org/x/series/sale-catalogues-", work.GetProperty("part_of")[0].GetProperty("id").GetString());
+        Assert.Contains(work.GetProperty("identified_by").EnumerateArray(), i => i.GetProperty("content").GetString() == "no. 22");
+        // the record with no address is a copy on a shelf as before
+        Assert.Equal("HumanMadeObject", Read("object/D2/1.json").GetProperty("type").GetString());
+    }
+
+    [Fact]
     public void Copies_are_addressed_by_accession_number_then_by_place_then_counted()
     {
         Assert.Equal(["1"], RecordOutput.CopyKeys([], ["B1"]));

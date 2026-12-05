@@ -189,7 +189,9 @@ an auction house under five names over two centuries; "National Gallery" meaning
   mark, a size, a housekeeping word) has a row for each kind. Two fields can be written as one (a series and
   its number).
 - `PART` Turning each source record into Linked Art by that profile: the export is read again and each record
-  written as a work and a copy for each place it is kept, one file each. Every name in it is replaced by the
+  written as a work and a copy for each place it is kept, one file each. A copy that is read online is a
+  digital object with the address it is read at; a series is a text of its own that its works are parts of;
+  pages and size are said of the copy. Every name in it is replaced by the
   entity it was decided to be, which carries the authority identifiers. Each run counts what it did not
   place: fields nobody has decided, codes missing from a table, names with no entity. Terminal. A copy is
   placed in the room it is kept in, from a table of the library's places in the profile. Works for an XML

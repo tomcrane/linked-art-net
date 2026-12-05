@@ -3679,6 +3679,47 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- SUBDIVIDED SUBJECT HEADINGS IN THE OUTPUT: A REQUIREMENT, THE OWNER, 2026-12-05: "And we need a much better
+  treatment of compound / hierarchcal subject headings to enable later complex queries in whatever system/
+  triple store the linked data goes in to"; and: "(it occurred to me that AI+LoC data is an excellent way of
+  analaysing and understanding the compound subject headings and cleaning them up for linked art)".
+  WHAT THE ORIGINAL DID: one Type a whole string ("Arts and crafts movement--England--Influence"), nothing
+  said of its parts: a query for "everything about England" cannot reach it. Yale's crosswalk the same
+  (whole-string concepts).
+  linked.art's PATTERN, quoted at source by an agent (model/concept, "Creation and Influences"): "Some concepts
+  are the coordination or compilation of other concepts or entities": the compound is a Type whose
+  `created_by` Creation is `influenced_by` its components, "which can refer to any entity": the page's
+  example, "History of France", is influenced by the concept History AND THE PLACE France, and "would be the
+  same with an additional related period of time". Such parts "cannot be part of the narrower/broader
+  hierarchy" (a Place is not a Type). Whether a work `about` the compound should also be `about` its parts:
+  NOT SAID there. Our model library has it (`Type.CreatedBy`).
+  WHAT THE STORE HOLDS ALREADY (counted, pmc-families): the 16,084 subdivided headings of PMC's keywords are
+  each decided as a concept of its own (method composite) with its parts kept IN ORDER (`source_string_parts`:
+  head and sub), each part a string decided on its own to AN ENTITY OF ITS OWN CLASS: 25,038 topics, 10,509
+  places, 4,668 persons, 3,381 periods, 1,502 bodies. "Arts, Modern--20th century--Scotland--Shetland" is a
+  topic (LoC), a period (4 identifiers), Scotland and Shetland (TGN and LoC each). So the pattern can be
+  written TODAY: the heading's document `influenced_by` four aligned entities, in order.
+  AND LoC's OWN BREAKDOWN IS IN THE STORE: 197,060 of the 468,104 subject records are compound, each with its
+  `components` (the component headings' addresses, in order; `madsClass` ComplexSubject): for a heading LoC
+  has whole, its parts are LoC's and need no reading of ours.
+  WHAT "MUCH BETTER" STILL WANTS (to design with him):
+  (1) what each part IS TO the heading: LoC's subdivisions are of four kinds (topical, geographic,
+      chronological, form), MARC says which ($x $z $y $v) and so does a component's own LoC record; our
+      parts keep only "head" and "sub". To keep the kind on the part (a MARC collect can; PMC's cleaned
+      keywords cannot, but the part's decided class says most of it: a Place is geographic, a Period
+      chronological; "Biography", "Exhibitions" are FORMS, which belong to the WORK as its genre, not its
+      subject: the cleaning he means).
+  (2) a place written indirectly ("Scotland--Shetland", "England--London") is ONE place within another, not
+      two subjects: the narrower place, `part_of` the broader.
+  (3) whether the work is also `about` the parts (a query's convenience; linked.art silent): a choice of
+      delivery, or of the model.
+  (4) HIS IDEA, AI + LoC: for the headings LoC does not have whole and our rules read badly (2,922 keywords
+      still minted or queued; 921 heads; 438 subs), the helper, given the heading and LoC's records for its
+      candidate parts, says what each part is and how the heading should be divided: a paid call for each, so
+      his word and a count first; its answers kept and confirmed by a person, as the families' are.
+  PLACE IN THE ORDER: part of step 4's entity documents (the pattern, from what the store holds), (1) and (2)
+  after the thin first form, (4) with the desk's help calls (step 6) unless he wants it sooner.
+
 - THE OUTPUT'S RULE, THE OWNER, 2026-12-05 (on the entry below, as I wrote it): "That mapping was designed with
   LUX in mind. Generally, I don't want to lose any information, and ideally we add MORE information gleaned
   from any AI interactions. The family/predecessor/successor chains (with the model you have aloready been

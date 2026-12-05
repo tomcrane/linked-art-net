@@ -1,0 +1,185 @@
+using System.Globalization;
+using System.Text.Json;
+using LinkedArtNet.Alignment.Store;
+using LinkedArtNet.Serialization;
+using LinkedArtNet.Vocabulary;
+
+namespace LinkedArtNet.Alignment.Output;
+
+/// <summary>What the authorities say of a place that its document carries: where it is, what kind of place, and the place it is within.</summary>
+/// <param name="From">The authority record these came from (a TGN address): shown, so the added facts have a source.</param>
+/// <param name="Within">The broader place: the project's own entity for it where it has one, else the authority's own address and name.</param>
+public sealed record PlaceFacts(string From, double? Latitude, double? Longitude, string? PlaceType, string? PlaceTypeLabel, (string Id, string? Label)? Within);
+
+/// <summary>
+/// A project's entity as a Linked Art document: step 4 of the agreed order, its first kind of document. The owner's rule for the
+/// output (2026-12-05): lose nothing, and ADD what the tool learned. So the document carries the name the project uses and every
+/// other name it was found under; the dates; every identifier a decision gave it (<c>equivalent</c>); for a place, the
+/// coordinates, kind and broader place its authority record has; and for a subdivided subject heading, the entities of its
+/// parts in order (linked.art's pattern for a concept that is the coordination of others: its Creation <c>influenced_by</c>
+/// them, model/concept "Creation and Influences"). What is NOT yet written is listed by <see cref="NotYetPlaced"/>, so a gap is
+/// said and not silent.
+/// </summary>
+public static class EntityDocument
+{
+    /// <summary>What the store knows of an entity that no document carries yet.</summary>
+    public static readonly string[] NotYetPlaced =
+    [
+        "roles (the parts an entity played in the records it is named in: they belong on the records' documents)",
+        "relations a person kept between the bodies of a family (member of, succeeded by, merged into): the manifest has them",
+        "the decision behind each equivalent (who or which rule, and when)",
+        "what a desk help call learned (not built)",
+    ];
+
+    private static LinkedArtObject Empty(EntityClass cls) => cls switch
+    {
+        EntityClass.Person => new Person(),
+        EntityClass.Group => new Group(),
+        EntityClass.Place => new Place(),
+        EntityClass.Material => new Material(),
+        EntityClass.Language => new Language(),
+        EntityClass.Period => new Period(),
+        EntityClass.Event => new Event(),
+        _ => new LinkedArtNet.Type(),
+    };
+
+    /// <summary>A reference to an entity: its address, class and name, no more.</summary>
+    public static LinkedArtObject Reference(string id, EntityClass cls, string? label) => Empty(cls).WithId(id).WithLabel(label);
+
+    private static LinkedArtTimeSpan? Span(DateTimeOffset? from, DateTimeOffset? to) =>
+        from is null && to is null ? null : new LinkedArtTimeSpan
+        {
+            BeginOfTheBegin = from is { } f ? new LinkedArtDate(f) : null,
+            EndOfTheEnd = to is { } t ? new LinkedArtDate(t) : null,
+        };
+
+    /// <summary>The document. <paramref name="place"/> and <paramref name="parts"/> are what was looked up for it; null where there is nothing.</summary>
+    public static LinkedArtObject Of(Entity e, PlaceFacts? place = null, IReadOnlyList<Entity>? parts = null)
+    {
+        var name = e.Label ?? e.Labels.FirstOrDefault() ?? e.Id;
+        var doc = Empty(e.Class).WithContext().WithId(e.Id).WithLabel(name);
+        doc.WithName(name, n => n.AsPrimaryName());
+        foreach (var other in e.Labels.Where(l => l != name && !e.SetAsideLabels.Contains(l)).Distinct(StringComparer.Ordinal))
+            doc.WithName(other, n => n.WithClassifiedAs(Aat.AlternateName));
+
+        if (e.Lifespan is { IsEmpty: false } life)
+        {
+            var begin = Span(life.BeginEarliest, life.BeginLatest);
+            var end = Span(life.EndEarliest, life.EndLatest);
+            if (life.IsWorking && doc is Actor working)
+            {
+                // the years a person or body is known to have worked, not a life: an activity of its own, as the first converter had it
+                var active = new Activity().WithClassifiedAs(Aat.ProfessionalActivity);
+                active.TimeSpan = Span(life.BeginLatest, life.EndEarliest);
+                if (life.Text is { Length: > 0 } said) active.TimeSpan?.WithName(said, n => n.WithClassifiedAs(Aat.DisplayName));
+                working.CarriedOut = [active];
+            }
+            else if (doc is Person person)
+            {
+                if (begin is not null) person.Born = new Birth { TimeSpan = begin };
+                if (end is not null) person.Died = new Death { TimeSpan = end };
+            }
+            else if (doc is Group group)
+            {
+                if (begin is not null) group.FormedBy = new Formation { TimeSpan = begin };
+                if (end is not null) group.DissolvedBy = new Dissolution { TimeSpan = end };
+            }
+            else if (doc is Period period)
+                period.TimeSpan = Span(life.BeginEarliest, life.EndLatest);
+        }
+
+        foreach (var nationality in e.Nationalities.Where(n => n.StartsWith("http", StringComparison.Ordinal)))
+            doc.WithClassifiedAs(new LinkedArtNet.Type(nationality, null), Aat.Nationality);
+
+        if (doc is Place here && place is not null)
+        {
+            if (place is { Latitude: { } lat, Longitude: { } lng })
+                here.DefinedBy = string.Create(CultureInfo.InvariantCulture, $"POINT({lng} {lat})");
+            if (place.PlaceType is { } kind) here.WithClassifiedAs(new LinkedArtNet.Type(kind, place.PlaceTypeLabel));
+            if (place.Within is { } within) here.PartOf = [(Place)Reference(within.Id, EntityClass.Place, within.Label)];
+        }
+
+        if (doc is LinkedArtNet.Type concept && parts is { Count: > 0 })
+            concept.CreatedBy = new Creation { InfluencedBy = [.. parts.Select(p => Reference(p.Id, p.Class, p.Label ?? p.Labels.FirstOrDefault()))] };
+
+        var equivalents = e.Equivalents.Select(q => q.Uri).Distinct(StringComparer.Ordinal).Select(uri => Empty(e.Class).WithId(uri)).ToList();
+        if (equivalents.Count > 0)
+        {
+            if (doc is LinkedArtEntity entity) entity.Equivalent = equivalents;
+            else if (doc is Period p) p.Equivalent = equivalents;
+        }
+        return doc;
+    }
+}
+
+/// <summary>Writes a project's entities as Linked Art documents, one file each, under a folder: the store read a page at a time, nothing held.</summary>
+public sealed class EntityOutput(IAlignmentStore store)
+{
+    /// <param name="Written">Documents written.</param>
+    /// <param name="WithEquivalents">Of them, those with at least one identifier.</param>
+    /// <param name="Places">Places given coordinates or a broader place from their authority record.</param>
+    /// <param name="Compounds">Subdivided headings written with their parts.</param>
+    public sealed record Report(int Written, int WithEquivalents, int Places, int Compounds, IReadOnlyDictionary<string, int> ByClass);
+
+    private readonly Dictionary<string, (string Id, string? Label)?> _within = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string?> _labels = new(StringComparer.Ordinal);
+
+    /// <summary>The file an entity's document goes in: its address below the project's, as a path ("person/abc12345.json").</summary>
+    public static string PathOf(string entityId, string identifierBase) =>
+        (entityId.StartsWith(identifierBase, StringComparison.Ordinal) ? entityId[identifierBase.Length..] : Uri.EscapeDataString(entityId)).Trim('/') + ".json";
+
+    public async Task<PlaceFacts?> PlaceFactsAsync(Entity e, string dataset, CancellationToken ct = default)
+    {
+        if (e.Class != EntityClass.Place || e.Equivalents.FirstOrDefault(q => q.Source == "tgn") is not { } tgn) return null;
+        if (await store.GetAuthorityAsync(tgn.Uri, ct) is not { DataJson: { } json }) return null;
+        using var data = JsonDocument.Parse(json);
+        double? Number(string key) => data.RootElement.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : null;
+        string? Text(string key) => data.RootElement.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+        (string, string?)? within = null;
+        if (Text("broader") is { } broader)
+        {
+            if (!_within.TryGetValue(broader, out within))
+            {
+                // the project's own entity of the broader place where it has one; else the authority's address and name
+                var own = (await store.FindEntitiesByEquivalentAsync(broader, ct)).FirstOrDefault(x => x.Dataset == dataset && x.Class == EntityClass.Place && x.MergedInto is null);
+                within = own is not null ? (own.Id, own.Label) : (broader, (await store.GetAuthorityAsync(broader, ct))?.Label);
+                _within[broader] = within;
+            }
+        }
+        string? kindLabel = null;
+        if (Text("placeType") is { } kind && !_labels.TryGetValue(kind, out kindLabel))
+            _labels[kind] = kindLabel = (await store.GetAuthorityAsync(kind, ct))?.Label;
+        var facts = new PlaceFacts(tgn.Uri, Number("lat"), Number("long"), Text("placeType"), kindLabel, within);
+        return facts is { Latitude: null, Longitude: null, PlaceType: null, Within: null } ? null : facts;
+    }
+
+    public async Task<Report> WriteAsync(string dataset, string identifierBase, string folder, int? limit = null, IProgress<string>? progress = null, CancellationToken ct = default)
+    {
+        int written = 0, withEquivalents = 0, places = 0, compounds = 0;
+        var byClass = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        string? after = null;
+        while (true)
+        {
+            var page = await store.ListEntitiesAsync(dataset, null, after, 500, ct);
+            if (page.Count == 0) break;
+            after = page[^1].Id;
+            var composite = await store.CompositeEntityIdsAsync([.. page.Where(e => e.Class == EntityClass.Type).Select(e => e.Id)], ct);
+            foreach (var e in page)
+            {
+                var place = await PlaceFactsAsync(e, dataset, ct);
+                var parts = composite.Contains(e.Id) ? await store.CompositePartEntitiesAsync(e.Id, ct) : null;
+                var path = Path.Combine(folder, PathOf(e.Id, identifierBase).Replace('/', Path.DirectorySeparatorChar));
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                await File.WriteAllTextAsync(path, LinkedArtJson.Serialize(EntityDocument.Of(e, place, parts)), ct);
+                written++;
+                if (e.Equivalents.Count > 0) withEquivalents++;
+                if (place is not null) places++;
+                if (parts is { Count: > 0 }) compounds++;
+                byClass[e.Class.ToString()] = byClass.GetValueOrDefault(e.Class.ToString()) + 1;
+                if (limit is { } most && written >= most) return new(written, withEquivalents, places, compounds, byClass);
+            }
+            progress?.Report($"{written:N0} entities written");
+        }
+        return new(written, withEquivalents, places, compounds, byClass);
+    }
+}

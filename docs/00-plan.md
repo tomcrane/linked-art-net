@@ -3679,6 +3679,28 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE FIRST KIND OF DOCUMENT WRITTEN: A PROJECT'S ENTITIES, 2026-12-05 (the part of step 4 that waits on none
+  of his answers; built while the Met sets built again). `Align write-entities --dataset X --out <folder>
+  [--limit N]`: reads the store, writes nothing to it; one file an entity by its address
+  ("person/abc12345.json"). `EntityDocument.Of` (src/LinkedArtNet.Alignment/Output): the project's name as
+  Primary Name, every other name as Alternate Name (those a person set aside left out); a life as born and
+  died, a body's as formed and dissolved, WORKING dates as a professional activity (the original's way);
+  nationality; every `equivalent`, typed as the entity; A PLACE'S coordinates (`defined_by`, WKT, longitude
+  first), kind and `part_of` its broader place from its TGN record (the project's own entity of the broader
+  place where it has one, else TGN's address and name); A SUBDIVIDED HEADING'S PARTS IN ORDER
+  (`created_by` a Creation `influenced_by` them: new store method `CompositePartEntitiesAsync`).
+  Written through the model library's strict serialiser. The command LISTS WHAT IS NOT YET IN THE DOCUMENTS
+  (roles; the kept relations of families; the decision behind each equivalent; desk help): the rule's
+  "a gap is said".
+  TRIED on met-auction: 2,331 documents (person 1,797, group 375, type 130, place 27, period 2); 270 with an
+  identifier; 19 places given coordinates or a broader place; 60 headings with their parts. READ: Edinburgh
+  (TGN's point, "inhabited places", within TGN's "Edinburgh" the council area: TGN's own hierarchy, the
+  project having no entity for it); "Art, Medieval--Private collections--Catalogs" pointing at three
+  concepts ("Catalogs" there is a FORM: the closer reading the entry below asks for).
+  Six tests (alignment 260; workbench 5 of 5). NOT DONE: pmc-families not written (69,879 entities: to run
+  when no build is going); no check against linked.art's JSON schemas beyond the library's own; an entity
+  still waiting at the desk is written like any other (his question below, not answered).
+
 - SUBDIVIDED SUBJECT HEADINGS IN THE OUTPUT: A REQUIREMENT, THE OWNER, 2026-12-05: "And we need a much better
   treatment of compound / hierarchcal subject headings to enable later complex queries in whatever system/
   triple store the linked data goes in to"; and: "(it occurred to me that AI+LoC data is an excellent way of

@@ -183,6 +183,28 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return found;
     }
 
+    public async Task<IReadOnlyList<Entity>> CompositePartEntitiesAsync(string entityId, CancellationToken ct = default)
+    {
+        var ids = new List<string>();
+        await using (var cmd = _db.CreateCommand(
+            """
+            select pd.entity_id
+              from source_string_parts p
+              join decisions pd on pd.source_string_id = p.part_id and pd.valid and pd.entity_id is not null
+             where p.parent_id = (select min(d.source_string_id) from decisions d where d.valid and d.method = 'composite' and d.entity_id = @id)
+             order by p.position
+            """))
+        {
+            Add(cmd, "id", entityId);
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            while (await r.ReadAsync(ct)) ids.Add(r.GetString(0));
+        }
+        var parts = new List<Entity>(ids.Count);
+        foreach (var id in ids)
+            if (await ResolveEntityAsync(id, ct) is { } part && part.Id != entityId) parts.Add(part);
+        return parts;
+    }
+
     public async Task<bool> SetLabelAsideAsync(string entityId, string name, bool aside, CancellationToken ct = default)
     {
         await using var conn = await _db.OpenConnectionAsync(ct);

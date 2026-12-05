@@ -177,7 +177,19 @@ an auction house under five names over two centuries; "National Gallery" meaning
 - `GAP` Turning each source record into a Linked Art record. An earlier output of this library was made by other
   code; it has not been rebuilt on this tool.
 - `GAP` Putting each decided entity into the records in place of its text, with its authority identifiers.
-- `GAP` Writing the entities themselves (people, organisations, places, subjects).
+- **The rule for the output:** nothing in a source record is lost, and what the tool has learned is added
+  (identifiers, relations, facts from the authorities, decisions made at the desk). Anything not yet written
+  out is listed by the command that writes, so a gap is stated and not silent.
+- `PART` Writing the entities themselves (people, organisations, places, subjects): one Linked Art document
+  each, with every name it was found under, its dates, and every identifier decided for it. A place also
+  carries its coordinates, its kind and the place it lies within, from the Getty's place names. A subdivided
+  subject heading ("Arts, Modern--20th century--Scotland") points at each of its parts, each an entity in its
+  own right, so a query for the place or the period reaches the heading. Terminal. Not yet in the documents:
+  the relations between organisations, who or what made each decision, and anything learned at the desk
+  beyond the match itself.
+- `GAP` Subject headings read more closely: what each part is to the heading (topic, place, period, form of
+  the work), a place written as "Scotland--Shetland" as one place within another, and headings the rules
+  divide badly given to the AI helper beside the Library of Congress's own breakdown of its headings.
 - `GAP` Writing the relations between organisations (successor, merger, branch, co-publisher). How Linked Art
   should say each has been settled with the Linked Art community; none is written out yet.
 - `GAP` Checking the output and writing a change log that a harvester can follow.

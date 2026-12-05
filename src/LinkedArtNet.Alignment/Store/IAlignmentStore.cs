@@ -64,6 +64,13 @@ public interface IAlignmentStore
     /// <summary>Of the entities given, those that are a compound heading's own concept (a valid decision of method composite points at them), for a list to tag.</summary>
     Task<IReadOnlySet<string>> CompositeEntityIdsAsync(IReadOnlyCollection<string> entityIds, CancellationToken ct = default);
 
+    /// <summary>
+    /// The entities of the parts of a subdivided heading's concept, in the heading's order: the parts of the first string decided
+    /// onto the entity as a composite, each part's own valid decision followed to its entity (merged ones to their survivor). A
+    /// part not decided onto an entity is left out. For the heading's Linked Art document.
+    /// </summary>
+    Task<IReadOnlyList<Entity>> CompositePartEntitiesAsync(string entityId, CancellationToken ct = default);
+
     /// <summary>Strings of the dataset whose normalised text contains the word.</summary>
     Task<IReadOnlyList<SourceString>> FindStringsAsync(string dataset, string containing, int limit = 200, CancellationToken ct = default);
 

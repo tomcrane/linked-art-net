@@ -153,6 +153,24 @@ switch (args[0])
         Console.WriteLine("Schema is current.");
         return 0;
 
+    // write-entities --dataset X --out <folder> [--limit N]: the project's entities as Linked Art documents, one file each under
+    // the folder by the entity's address (person/abc12345.json). Reads the store; writes nothing to it. Step 4's first kind of
+    // document (the records' documents come from the export read again).
+    case "write-entities":
+    {
+        await store.InitialiseAsync();
+        if (await store.GetProjectAsync(dataset) is not { } project) { Console.Error.WriteLine($"No project {dataset}."); return 2; }
+        if (Option("--out") is not { } folder) { Console.Error.WriteLine("Give --out <folder>: where the documents are written."); return 2; }
+        var progress = new Progress<string>(m => Console.Error.WriteLine($"  {m}"));
+        var report = await new LinkedArtNet.Alignment.Output.EntityOutput(store).WriteAsync(dataset, project.IdentifierBase, folder,
+            int.TryParse(Option("--limit"), out var most) ? most : null, progress);
+        Console.WriteLine($"{report.Written:N0} entities written to {Path.GetFullPath(folder)}: {string.Join(", ", report.ByClass.Select(kv => $"{kv.Key} {kv.Value:N0}"))}");
+        Console.WriteLine($"  with at least one identifier (equivalent): {report.WithEquivalents:N0}; places given coordinates, a kind or a broader place: {report.Places:N0}; subdivided headings written with their parts: {report.Compounds:N0}");
+        Console.WriteLine("  not yet in these documents:");
+        foreach (var gap in LinkedArtNet.Alignment.Output.EntityDocument.NotYetPlaced) Console.WriteLine($"    - {gap}");
+        return 0;
+    }
+
     case "stats":
     {
         var c = await store.CountsAsync(dataset == "all" ? null : dataset);

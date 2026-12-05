@@ -131,7 +131,7 @@ public static class EntityDocument
             }
             if (doc is LinkedArtEntity told)
                 foreach (var said in relations.GroupBy(c => (c.Relation.Source, c.Relation.Checked)))
-                    told.WithStatement(Aat.Note, name + " " + string.Join("; ", said.Select(c => $"{c.Says} {c.OtherLabel}{(c.Relation.When.Length > 0 ? $" ({c.Relation.When})" : "")}"))
+                    told.WithStatement(Aat.Note, name + " " + string.Join("; ", said.GroupBy(c => c.Says).Select(kind => kind.Key + " " + string.Join(", ", kind.Select(c => $"{c.OtherLabel}{(c.Relation.When.Length > 0 ? $" ({c.Relation.When})" : "")}").Distinct(StringComparer.Ordinal))))
                         + $". Said by {said.Key.Source}{(said.Key.Checked ? ", checked against a source" : ", not checked against a source")}.");
         }
 

@@ -3728,7 +3728,17 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   with the role (Rob's answer 4: the role pattern on sub-activities); Other (addressee): `about`.
   THE MET SET WRITTEN AGAIN AND KEPT: the FIRST COMPARISON OF TWO REAL VERSIONS: 428 documents changed
   (the waiting notes: 392 persons, 26 groups, 9 concepts, 1 place), none added or gone, works and copies
-  the same. It has no families, so no relations. PMC's numbers: see the entry's end when its run is read.
+  the same. It has no families, so no relations.
+  PMC'S RELATIONS, COUNTED (pmc-families): 429 kept; both ends on one entity 18; neither end an entity 9;
+  ONE END ONLY A NAME 149 (in words on the one document, no link). A CAUSE FOUND, NOT MENDED: a name DECIDED
+  RECORD BY RECORD ("Christie, Manson & Woods", "Christie & Manson": method by-record) has no one entity,
+  so its relations hang on nothing: the Christie family's chain is mostly unsaid in the output. TO DO: for
+  such a name, the entity of most of its records (or each of them). SEEN ON ONE (reports/
+  out-sample-relations, group/kcra8ej7 "Arts Council of Great Britain"): `dissolved_by` with its address,
+  and one note; the note says each kind once with its bodies after it (first form repeated the kind for
+  each body: too long). 108 groups were written for that one entity (what its relations point at, and
+  theirs): the closure of "named" follows relations without end: TO WATCH on the discovery run.
+  PMC's whole run was still writing when this was recorded: its counts are in my report, not here.
   Four tests more (alignment 273; workbench 5 of 5).
 
 - A RUN TO KEEP, BUILT; THE OWNER ON OWNERS AND ON A PERSON WITH NO IDENTIFIER, 2026-12-05.

@@ -16,6 +16,20 @@ public sealed record ConnectedBody(string Family, FamilyRelation Relation, bool 
 /// </summary>
 public static class FamilyRelations
 {
+    /// <summary>
+    /// The entity a string stands on: its decision's; or, for a name decided RECORD BY RECORD (which has no one entity), the
+    /// entity most of its records were given ("Christie, Manson &amp; Woods": every record the one general Christie's).
+    /// </summary>
+    private static async Task<Entity?> EntityOfStringAsync(IAlignmentStore store, long stringId, CancellationToken ct)
+    {
+        var decision = await store.DecisionForAsync(stringId, ct);
+        var id = decision?.EntityId;
+        if (id is null && decision is not null)
+            id = (await store.RecordDecisionsForStringAsync(stringId, ct)).Where(d => d.EntityId is not null).GroupBy(d => d.EntityId!)
+                .OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).FirstOrDefault()?.Key;
+        return id is null ? null : await store.ResolveEntityAsync(id, ct);
+    }
+
     /// <summary>The kept relations of a whole project by the entity at either end, for the output, and what could not be tied to an entity.</summary>
     /// <param name="NoEntity">Relations neither of whose ends stands on an entity.</param>
     /// <param name="OtherHasNone">Relations with one end on an entity and the other only a name.</param>
@@ -36,7 +50,7 @@ public static class FamilyRelations
             foreach (var field in bodies)
             {
                 if (await store.FindSourceStringAsync(dataset, field, label, ct) is not { } s) continue;
-                if ((await store.DecisionForAsync(s.Id, ct))?.EntityId is { } id && await store.ResolveEntityAsync(id, ct) is { } on) { e = on; break; }
+                if (await EntityOfStringAsync(store, s.Id, ct) is { } on) { e = on; break; }
             }
             return found[label] = e;
         }
@@ -75,7 +89,7 @@ public static class FamilyRelations
             foreach (var field in bodies)
             {
                 if (await store.FindSourceStringAsync(dataset, field, label, ct) is not { } s) continue;
-                if ((await store.DecisionForAsync(s.Id, ct))?.EntityId is { } id && await store.ResolveEntityAsync(id, ct) is { } on) { e = on; break; }
+                if (await EntityOfStringAsync(store, s.Id, ct) is { } on) { e = on; break; }
             }
             return found[label] = e;
         }

@@ -3679,6 +3679,32 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE OUTPUT'S RULE, THE OWNER, 2026-12-05 (on the entry below, as I wrote it): "That mapping was designed with
+  LUX in mind. Generally, I don't want to lose any information, and ideally we add MORE information gleaned
+  from any AI interactions. The family/predecessor/successor chains (with the model you have aloready been
+  told about) is one example. Information learned in an at-the-desk entity help call (which we haven't built
+  yet) could also go in."
+  SO THE PROPOSAL BELOW IS CHANGED IN TWO WAYS:
+  (1) LOSE NOTHING. The original's tables are a start, not the measure: it left fields and note codes out on
+      purpose for LUX (a dozen note codes "ignored for now", whole kinds of record skipped, former owners
+      flattened to a statement). OURS: every field of a source record goes somewhere in its documents, and
+      THE OUTPUT REPORTS WHAT IT DID NOT PLACE (field, how many records, an example), so a gap is a counted
+      thing and never a silence. A field with no better home is a statement of a general kind with its
+      field's name beside it. What a project leaves out is ITS decision, said in its manifest. "Thin first"
+      then means few KINDS OF DOCUMENT first, not few fields.
+  (2) ADD WHAT THE TOOL LEARNED. On the entity documents: every decided `equivalent`; the dates, nationality
+      and roles the authorities and the source gave; AND THE RELATIONS PEOPLE KEPT ON THE FAMILIES PAGE
+      (`FamilyRule.Relations` in the manifest: from, kind, to, when, note, source, checked), written by the
+      model agreed with linked.art's editor on 2026-12-02 (docs/upstream-issues.md section 7): a branch or arm
+      `member_of` its body; successor, merger and absorption as `caused_by` between a Formation and a
+      Dissolution (each needing an address of its own); renamed: one Group with both names, the dates kept in
+      our own data. LATER, WHEN BUILT: what a desk help call learned of an entity (not built: step 6).
+      WHERE the AI's part came from should show: a relation or fact that began as the helper's answer and that
+      a person kept says so (my reading of "gleaned from AI interactions": to confirm with him how, a
+      statement or an attribution).
+  A former owner, by this rule, is BOTH the source's words kept as a statement AND the aligned person named
+  in a Provenance activity: nothing lost, something added. (That answers one of the questions below.)
+
 - STEP 4 BEGUN: THE ORIGINAL CONVERTER READ, AND THE CROSSWALK AND linked.art CHECKED AT SOURCE, 2026-12-05.
   THE OWNER, while I read: "Also use the code in my original version to inform the linked art transformation";
   "That is quite rich"; "Whether the sequence is correct is another matter. It relies on holding a lot in

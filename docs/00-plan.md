@@ -3679,6 +3679,52 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- AFTER THE LOAD: BOTH MET SETS, THE WHOLE PMC OUTPUT, THE ADDRESS SHAPE, THE FULL TEST LOOP, 2026-12-05 EVENING.
+  (1) THE MET SETS, removed and built again, alone (`--no-families`, as before: my first command left it out
+  and the build stopped for a person at once; nothing lost). met-auction: entities 2,331, strings 2,487 all
+  decided (the same); reconcile 2 minutes. met-pubs-ids: entities 13,765 (13,766), strings 16,130, 4 undecided
+  (the same); "Schimmel, Annemarie, 1922-2003" and "Green, Lara" both asserted and aligned, with the right
+  labels (n50004732, no2024037020). THE RECONCILE OF met-pubs-ids TOOK 19 MINUTES, not 49: its "store" stage
+  90 seconds where it was 1,699 (source:loc 192 where it was 45). So the slowness "not explained" since FAST
+  was loaded went with the names load (the authority table written whole and its indexes made again): NOT
+  ESTABLISHED WHY; to watch at the next load. `met-pubs` (the blind baseline of 2026-12-03, built before
+  identifiers were read) is LEFT AS IT WAS: built again it would no longer be blind.
+  (2) THE WHOLE PMC OUTPUT (reports/out-pmc-library2; records 10 minutes, entities 3): the profile SAVED to
+  pmc-families first (69 rows, 5 undecided; it replaced the one there). 63,392 read, 55,847 works; 58,077
+  copies on the shelf and 53 ONLINE COPIES, AND NONE OF THOSE 53 RECORDS HAS A SHELF COPY (checked each);
+  1,657 series; NOT PLACED 3,913 values of 16 kinds (6,268: the series numbers are written now; 6 numbers
+  with no series). Entities 69,879 as before; relations said in 315 documents (one end only a name 137,
+  both ends one entity 20, neither 7). KEPT: reports/versions/pmc-families-20261205-202920 (185,525
+  documents). COMPARED with the 15:01 version: 53 objects gone and 53 digital objects added (the same
+  records); 1,657 series added; 9 groups changed (the merger written as a succession; the by-record names'
+  relations); works and copies changed as the profile changed; every person, place, concept and period the
+  same; no entity gained a first identifier (the output was not built again from a new reconcile).
+  ALL 185,525 DOCUMENTS VALIDATED: 16 fail. 10 Periods (`equivalent` typed Period where the schema wants
+  Activity: known, open). AND 6 GROUPS, NEW TO ME: a Formation `caused_by` a reference typed `Dissolution`
+  (e.g. group/b8wpc2fr, Manchester City Art Gallery, caused by the end of the Royal Manchester Institution):
+  the 1.0 schema's `caused_by` takes a reference typed `Event` or `Activity` only. So THE SHAPE ROB SANDERSON
+  RECOMMENDED CANNOT BE WRITTEN TO VALIDATE AGAINST THE 1.0 SCHEMA as it stands (docs/upstream-issues.md
+  section 7 has the note). NOT CHANGED: it is his recommendation and the model allows it; THE OWNER'S TO
+  RAISE (the schema's reference type, or how the reference should be typed). My earlier checks missed it
+  because they were of records, or of one entity in 25.
+  (3) THE ADDRESS SHAPE, TRIED, AND IT DID NOT WORK AT FIRST: (a) a MARC project's own rules file was read
+  for contexts and readings only, so its "addresses" never reached the saved rules; (b) `build-project`
+  gives `--base` to every step, and an address given on the line made a plain scheme, passing over the
+  project's rules. BOTH MENDED (85d8482): the MARC route carries a rules file's addresses and output
+  profiles, and keeps a project's saved ones when its MARC rules are saved again; an address given on the
+  line takes the shape the project's saved rules say. `met-auction-flat` (mine, a trial; removable; rules
+  reports/samples/met-auction/met-auction-rules-flat.json, {"*": "entity"}): all 2,331 entities under
+  `entity/`, works and digital copies under their own paths, the output valid but for its 2 Periods
+  (reports/out-met-auction-flat3).
+  (4) THE FULL TEST LOOP, all eight projects green: Alignment 278, Workbench 5, Agents 101, Dates 1,461,
+  Dates.Service 24, Examples 943, ExamplesSite 55, the model 486. NOT PUSHED (his).
+  STEP 4 IS DONE AS FAR AS IT GOES WITHOUT A USE. NEXT: STEP 5, THE API SPLIT (the entry 'WHEN THE API SPLIT
+  COMES': jobs first, with the maintenance state; then the desk's reads and acts behind it page by page).
+  The workbench as it stands: 18 pages, some 3,100 lines of page code, 53 of the store's methods called.
+  OPEN WITH THE OWNER: the caused_by reference type (above); the Periods; "absorbed" in words; whether the
+  relations note is short enough; the two-Bonhams count; the trial projects (met-pubs, met-pubs-ids,
+  met-auction, met-auction-flat) removable when he likes.
+
 - THE LoC NAMES LOAD ENDED, 2026-12-05 19:48 (4 h 37 min; exit 0; 10,493,874 records, as before). ITS STAGES,
   TIMED FOR NEXT TIME: reading the file 9 minutes (15:11); indexing 69 (15:20); writing the records 130
   (16:30; 78 on 2026-11-28, when one label a record was gathered and nothing else read the database); retiring

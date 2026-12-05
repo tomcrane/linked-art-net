@@ -103,3 +103,9 @@ needs both events to have identifiers of their own; `renamed_to` is one Group wi
 our own data until Phases or an extension can carry them; `published_with` is the role pattern on the publishing
 activity. A common "successor" relationship across datasets is the thing to raise upstream if ours proves common.
 
+Found writing it, 2026-12-05 (not yet raised): the 1.0 JSON schema does not accept this shape as we write it. Its
+`caused_by` (core.json `caused_byProp`) takes references typed `Event` or `Activity` only, so a Formation
+`caused_by: [{"id": ".../dissolution", "type": "Dissolution"}]` fails validation (6 Group documents of 12,990 in
+PMC's output). Either the schema's reference should admit the other event classes (Dissolution, Formation, and
+presumably Birth, Death, Destruction), or the reference is meant to be typed `Event`: to ask.
+

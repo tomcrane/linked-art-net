@@ -214,7 +214,8 @@ an auction house under five names over two centuries; "National Gallery" meaning
   in the address (`person/...`, `group/...`), which misleads when an entity later turns out to be of another
   kind; a project can choose a shape with no kind in it (`entity/...`). It is read when an entity is first
   given its address, so it is a choice for a project's start; entities a project already has are not
-  re-addressed. Set in the rules file (terminal); no page for it.
+  re-addressed. Set in the rules file (terminal); no page for it. Tried on a small collection: every entity
+  under one path.
 - `BUILT` A thin browser over a folder of the output (`tools/Browse`), for looking at what was written before
   it is served anywhere: each document as a readable page with the JSON a click away; every address that
   belongs to the project opens the local page for it, any other is a link out; a document lists what points

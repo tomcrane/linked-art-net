@@ -31,7 +31,7 @@ The kinds of job this back end can do. Needs the client's key; no person. Given 
 | --- | --- | --- |
 | `kind` | string | its name, given when asking for a job |
 | `about` | string | what it does |
-| `nature` | string | `reads`, `writes` or `loads`: see [Jobs](../../../concepts/jobs/#kinds) |
+| `nature` | string | `reads`, `writes` or `loads`: see [Jobs](../../concepts/jobs/#kinds) |
 | `role` | string | the least role in the project a person needs to ask for it |
 | `needsProject` | boolean | whether it is a job of one project |
 | `arguments` | array | the arguments it takes |

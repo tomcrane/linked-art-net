@@ -37,6 +37,10 @@ export into a project, matching a project's names, writing a collection's output
 
 `done`, `failed`, `stopped` and `interrupted` are **ended** states: a job in one of them never changes again.
 
+A job may end `done` having stopped on purpose for a person to do something before it can go further: its `result`
+then says so (`"completed": false`, and what it waits for). Today one kind does:
+[`build-project`](../../reference/job-kinds/build-project/#it-stops-for-a-person).
+
 ## What runs beside what
 
 The back end's runner begins waiting jobs in the order they were asked for, as these rules allow:
@@ -69,7 +73,7 @@ A kind has a **nature**:
 | Nature | Meaning | Kinds |
 | --- | --- | --- |
 | `reads` | reads the store, writes files only | [`write-output`](../../reference/job-kinds/write-output/) |
-| `writes` | changes a project's part of the store | [`collect`](../../reference/job-kinds/collect/), [`reconcile`](../../reference/job-kinds/reconcile/) |
+| `writes` | changes a project's part of the store | [`collect`](../../reference/job-kinds/collect/), [`reconcile`](../../reference/job-kinds/reconcile/), [`build-project`](../../reference/job-kinds/build-project/) |
 | `loads` | writes an authority file's records; runs alone | [`load-authority`](../../reference/job-kinds/load-authority/) |
 
 ## Lines and steps

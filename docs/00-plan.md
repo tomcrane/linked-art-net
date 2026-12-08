@@ -3679,6 +3679,40 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- STEP 5, PIECE 2 (SECOND HALF) BUILT: A PROJECT BUILT AS ONE JOB, 2026-12-08. PIECE 2 IS DONE.
+  THE KIND `build-project` (Jobs/ProjectJobs.cs, BuildProjectOperation): collect (create) -> families -> reconcile ->
+  house-rules -> families-divide -> families-join -> families-join-again -> families-check -> collect-again ->
+  find-cited -> counts, IN ONE PROCESS (Align's own build-project still starts itself again for each step, and
+  keeps what is one library's: --library, --archive-authorities, --import-legacy, the making of the project).
+  Arguments: export, system, collect, families (kept|none), from (a step to take it up again from).
+  IT STOPS FOR A PERSON AS A RESULT, NOT A STATE: when nothing has been said of the families the job ends `done`
+  after the collect with `{ completed: false, waitingFor: "families", next: "reconcile" }`; a client shows a step
+  waiting for a person; asked again with from=reconcile it goes on. (Mine to propose: a seventh job state
+  "waiting for a person" was the other way; a result keeps the states few, and the job really has ended.)
+  THE PROJECT MUST EXIST WITH ITS RULES SAVED: making a project is not part of the job (it is the next thing the
+  API needs: a projects resource that makes one and saves its rules, which is where piece 3 begins anyway).
+  MOVED OUT OF ALIGN, each one body now (Jobs/FamilyRuns.cs): HouseRulesAsync, DivideAsync, JoinAsync,
+  CheckSummary, FindCitedAsync; Align's house-rules, families-divide, families-apply, families-check and
+  find-cited call them. Run again on pmc-families without --apply (reads only): the same kind of answers as
+  before (house rule 210 records to Christie, Manson & Woods; nothing to divide; 29 things held; 100 strings to
+  decide).
+  TRIED FOR REAL through a running back end (port 5300, a throwaway key since deleted; stopped after): a new trial
+  project `met-auction-api` (MARC's rules, made with Align). First build: collected 1,220 records, 348 strings,
+  STOPPED FOR THE FAMILIES. Asked again from reconcile with families none: 348 considered, 67 matched in store,
+  233 accepted, 27 queued, 37 minted, 60 compounds; collected again; 333 entities, 424 strings; 41 SECONDS.
+  FOUND DOING IT: I had called the store's "unresolved" count "waiting for a person"; it is strings on no entity
+  at all (a queued string stands on a placeholder). The result now says onAnEntity / onNone, and the docs point
+  at reconcile.queued for the desk's work.
+  TESTS: Api.Tests 19 (the build stopping for the families, a wrong step refused, taken up again from the
+  reconcile, the steps it went through); the full loop green (nine projects).
+  DOCUMENTATION, same commit: reference/job-kinds/build-project, guides/build-a-project, the kinds' list, the
+  jobs concept ("a job may end done having stopped for a person"); 21 pages, links and anchors checked.
+  SIDE EFFECTS ON THE STORE, all on my trial projects: `met-auction-api` made and built; `met-auction` collected
+  again (collect name "regress") and one empty run recorded, checking Align's commands after the move.
+  NEXT IN ORDER: PIECE 3, the workbench's pages behind the client, smallest first (Home, Search, Entities,
+  Members; then Entity, Merge, Families, Checks; Review last). It begins with the PROJECTS RESOURCE (a project's
+  rules, members, figures; making one), which the Home page and the build job both need.
+
 - STEP 5, PIECE 2 (FIRST HALF) BUILT: WHAT RUNS BESIDE WHAT, MAINTENANCE, AND THREE MORE KINDS OF JOB, 2026-12-08.
   THE RULES (Jobs/JobRules.cs, mine to propose, his to change): (1) AN AUTHORITY LOAD RUNS ALONE: begins only when
   nothing runs; nothing begins while it runs; (2) nothing asked for AFTER A WAITING LOAD begins before it; (3) THE

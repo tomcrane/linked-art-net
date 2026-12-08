@@ -50,10 +50,9 @@ A client should build what it offers from this list: a new kind then appears wit
 | [`load-authority`](./load-authority/) | loads | owner of the back end | an authority file loaded into the store |
 | [`collect`](./collect/) | writes | operator | an export read into a project |
 | [`reconcile`](./reconcile/) | writes | operator | a project's undecided names matched |
+| [`build-project`](./build-project/) | writes | operator | a project built from an export end to end: collect, the families of names, reconcile, the checks |
 | [`write-output`](./write-output/) | reads | operator | a project's Linked Art output written into a folder |
 
-In the order a project meets them: the authority files are loaded once for every project; then a project's export is
-collected, its names reconciled, people settle what is left, and its output is written.
-
-Building a whole project as one job (collect, the families of names, reconcile, collect again, the checks) is still a
-terminal command; it will be a kind.
+In the order a project meets them: the authority files are loaded once for every project; then a project is built
+from its export (or its export collected and its names reconciled as jobs of their own), people settle what is left,
+and its output is written. A walk through: [Build a project](../../guides/build-a-project/).

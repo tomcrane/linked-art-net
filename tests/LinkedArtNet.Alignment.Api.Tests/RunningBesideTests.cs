@@ -254,4 +254,73 @@ public class RunningBesideTests(ApiFixture fixture)
         // the name the Getty knows, with the same years, is matched to it
         Assert.True(r.GetProperty("accepted").GetInt32() >= 1, reconciled.Result.Value.GetRawText());
     }
+
+    private const string TwoRecords = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <collection xmlns="http://www.loc.gov/MARC21/slim">
+          <record>
+            <leader>00000nam a2200000 a 4500</leader>
+            <controlfield tag="001">b1</controlfield>
+            <datafield tag="100" ind1="1" ind2=" "><subfield code="a">Nobody, Nemo,</subfield><subfield code="d">1901-1990.</subfield></datafield>
+            <datafield tag="245" ind1="1" ind2="0"><subfield code="a">A book by no one known.</subfield></datafield>
+            <datafield tag="710" ind1="2" ind2=" "><subfield code="a">A Firm of Auctioneers.</subfield></datafield>
+          </record>
+          <record>
+            <leader>00000nam a2200000 a 4500</leader>
+            <controlfield tag="001">b2</controlfield>
+            <datafield tag="100" ind1="1" ind2=" "><subfield code="a">Someone, Else.</subfield></datafield>
+            <datafield tag="245" ind1="1" ind2="0"><subfield code="a">Another.</subfield></datafield>
+          </record>
+        </collection>
+        """;
+
+    [ApiFact]
+    public async Task A_project_is_built_as_one_job_which_stops_for_a_person_at_the_families_and_is_taken_up_again()
+    {
+        var client = fixture.Client();
+        var kind = Assert.Single(await client.JobKindsAsync(), k => k.Kind == "build-project");
+        Assert.Equal("writes", kind.Nature);
+        Assert.Equal("collect", kind.Steps[0]);
+        Assert.Equal("counts", kind.Steps[^1]);
+
+        var project = await ProjectAsync(marc: true);
+        var export = project + ".xml";
+        File.WriteAllText(Path.Combine(fixture.Exports, export), TwoRecords);
+
+        // nothing has been said of its families: the build collects, and stops there for a person
+        var first = await fixture.EndedAsync(client, "olga", (await client.AskAsync("olga", new JobRequest("build-project", project, Args(new { export, collect = "first" })))).Id, 120);
+        Assert.True(first.State == "done", first.Error);
+        Assert.Equal("families", first.Step);
+        var stopped = first.Result!.Value;
+        Assert.False(stopped.GetProperty("completed").GetBoolean());
+        Assert.Equal("families", stopped.GetProperty("waitingFor").GetString());
+        Assert.Equal("reconcile", stopped.GetProperty("next").GetString());
+        Assert.Equal(2, stopped.GetProperty("collect").GetProperty("records").GetInt32());
+        Assert.Empty(await fixture.Store.RunsAsync(project));
+        var before = await fixture.Store.CountsAsync(project);
+        Assert.True(before.SourceStrings >= 3);
+        Assert.Equal(0, before.Decided);
+
+        // a step that is not one of the build's is the job's error
+        var wrong = await fixture.EndedAsync(client, "olga", (await client.AskAsync("olga", new JobRequest("build-project", project, Args(new { export, from = "nonesuch" })))).Id);
+        Assert.Equal("failed", wrong.State);
+        Assert.Contains("No step", wrong.Error);
+
+        // taken up again from the reconcile, without the families: every string decided, the records collected again, the counts said
+        var second = await fixture.EndedAsync(client, "olga", (await client.AskAsync("olga", new JobRequest("build-project", project, Args(new { export, collect = "first", families = "none", from = "reconcile" })))).Id, 120);
+        Assert.True(second.State == "done", second.Error);
+        Assert.Equal("counts", second.Step);
+        var built = second.Result!.Value;
+        Assert.True(built.GetProperty("completed").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, built.GetProperty("collect").ValueKind); // passed over: the build began at the reconcile
+        Assert.Equal(JsonValueKind.Null, built.GetProperty("families").ValueKind);
+        Assert.True(built.GetProperty("reconcile").GetProperty("considered").GetInt32() >= 3);
+        Assert.Equal(2, built.GetProperty("collectAgain").GetProperty("records").GetInt32());
+        Assert.Equal(0, built.GetProperty("collectAgain").GetProperty("stringsMade").GetInt32());
+        Assert.Equal(0, built.GetProperty("counts").GetProperty("onNone").GetInt32());
+        Assert.True(built.GetProperty("counts").GetProperty("entities").GetInt32() >= 3);
+        Assert.Single(await fixture.Store.RunsAsync(project));
+        var steps = (await client.LinesAsync("olga", second.Id)).Where(l => l.Step is not null).Select(l => l.Step!).ToList();
+        Assert.Equal(["reconcile", "collect-again", "find-cited", "counts"], steps);
+    }
 }

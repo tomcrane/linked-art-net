@@ -281,3 +281,150 @@ public sealed class ReconcileOperation : IJobOperation
         };
     }
 }
+
+/// <summary>
+/// The job "build-project": a project built from an export end to end, by its own saved rules: its strings collected, what a
+/// person said of its families of names read, one reconcile, the families carried out, the records collected again for the
+/// strings the reconcile made, the sixth check's list, the counts. A project of which nothing has been said of its families
+/// yet STOPS after the collect for a person (the owner, 2026-12-01: the families "before the reconcile"), and is taken up
+/// again from the reconcile.
+/// </summary>
+public sealed class BuildProjectOperation : IJobOperation
+{
+    public string Kind => "build-project";
+    public string About => "Builds a project from an export end to end, by the project's saved rules: its names are collected, what a person has said of its families of names is read, the names are reconciled, the families are carried out (names kept as one brought onto one entity, those kept apart divided), the records are collected again for the names the reconcile made, and the checks are made. A project of which nothing has yet been said of its families stops after the collect, for a person to say it; it is then asked for again from \"reconcile\".";
+    public JobNature Nature => JobNature.Writes;
+    public string RequiredRole => ProjectRole.Operator;
+    public bool NeedsProject => true;
+    public IReadOnlyList<string> Steps { get; } = ["collect", "families", "reconcile", "house-rules", "families-divide", "families-join", "families-join-again", "families-check", "collect-again", "find-cited", "counts"];
+    public IReadOnlyList<JobArgument> Arguments { get; } =
+    [
+        new("export", "string", true, "the export file to read, by its name below the back end's folder of exports"),
+        new("system", "string", false, "the source system the export is of, as the project names it; \"library\" when left out"),
+        new("collect", "string", false, "a name for this reading of the export, kept with each record; today's date when left out"),
+        new("families", "string", false, "\"kept\" (the default): what a person has said of the project's families of names is carried out, and a project of which nothing has been said stops after the collect for a person. \"none\": build without the families"),
+        new("from", "string", false, "take the build up again from this step, passing over those before it: \"reconcile\" after the families have been said, or the step a build failed at"),
+    ];
+
+    public async Task<object?> RunAsync(JobRun run, CancellationToken ct)
+    {
+        var dataset = run.Job.Dataset!;
+        var store = run.Store;
+        var (_, manifest, scheme) = await ProjectRuns.SavedAsync(store, dataset, ct);
+        var name = run.Text("export")!;
+        var file = JobFolders.Below(run.Folders.Exports, "exports", name);
+        if (!File.Exists(file)) throw new JobRefusalException("There is no such export file.");
+        var system = run.Text("system") ?? "library";
+        var collect = run.Text("collect") ?? DateTime.Now.ToString("yyyy-MM-dd");
+        var families = run.Text("families") ?? "kept";
+        if (families is not ("kept" or "none")) throw new JobRefusalException("\"families\" is \"kept\" or \"none\".");
+        var withFamilies = families == "kept";
+        var steps = Steps.Where(s => withFamilies || s is not ("families" or "house-rules" or "families-divide" or "families-join" or "families-join-again" or "families-check")).ToList();
+        var from = run.Text("from");
+        if (from is not null && !steps.Contains(from)) throw new JobRefusalException($"No step \"{from}\": the steps are {string.Join(", ", steps)}.");
+        var marc = ExportProfiler.IsMarc(file);
+
+        // a step's own lines, some of which the terminal began with an empty line
+        void Say(string text) { foreach (var line in text.Split('\n')) if (line.Trim().Length > 0) run.Say(line.TrimEnd('\r')); }
+        var passing = from is not null;
+        bool Begin(string step)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (!steps.Contains(step)) return false;
+            if (passing && step != from) return false;
+            passing = false;
+            run.Step(step);
+            return true;
+        }
+
+        object? collected = null, reconciled = null, housed = null, divided = null, joined = null, checkedNow = null, collectedAgain = null, cited = null;
+        static object Of(ProjectRuns.Collected done) => new { rules = done.Rules, cleared = done.Cleared, records = done.Report.Records, stringsMade = done.Report.Created, occurrences = done.Report.Occurrences, stringsCovered = done.Report.StringsCovered };
+
+        if (Begin("collect"))
+        {
+            var done = await ProjectRuns.CollectAsync(store, dataset, manifest, file, system, collect, create: true, run.Progress, ct);
+            foreach (var line in ProjectRuns.Summary(done, system, collect)) Say(line);
+            collected = Of(done);
+        }
+        if (Begin("families"))
+        {
+            var kept = manifest.Families.Count(f => !f.Left);
+            if (kept == 0)
+            {
+                Say("Nothing has been said of this project's families of names yet: the build stops here for a person. When the families that matter are kept, ask for the build again from \"reconcile\" (or with families \"none\", to build without).");
+                return new { completed = false, waitingFor = "families", next = "reconcile", collect = collected };
+            }
+            Say($"{kept} families kept ({manifest.Families.Sum(f => f.Things.Count)} things of several names, {manifest.Families.Sum(f => f.Relations?.Count ?? 0)} relations); {manifest.Families.Count(f => f.Left)} left.");
+        }
+        IAuthoritySource[]? sources = null;
+        async Task<IAuthoritySource[]> SourcesAsync() => sources ??= await ProjectRuns.SourcesAsync(store, dataset, Say, ct);
+        if (Begin("reconcile"))
+        {
+            var done = await ProjectRuns.ReconcileAsync(store, dataset, scheme, await SourcesAsync(), manifest.ToOptions(), 0, run.Progress, null, ct);
+            Say($"run {done.Run}: {done.Report}");
+            Say($"time by stage: {done.Timings}");
+            var r = done.Report;
+            reconciled = new { run = done.Run, considered = r.Considered, matchedInStore = r.MatchedStore, accepted = r.Accepted, queued = r.Queued, minted = r.Minted, deferred = r.Deferred, skipped = r.Skipped };
+        }
+        if (Begin("house-rules"))
+        {
+            if (manifest.Houses.Count == 0) Say("The project has no house rules.");
+            else
+            {
+                var outcomes = await FamilyRuns.HouseRulesAsync(store, dataset, manifest, new Reconciler(store, scheme, await SourcesAsync(), manifest.ToOptions()), apply: true, Say, ct);
+                housed = new { strings = outcomes.Count, recordsDecided = outcomes.Sum(o => o.Decided) };
+            }
+        }
+        if (Begin("families-divide"))
+        {
+            var reconciler = new Reconciler(store, scheme, await SourcesAsync(), manifest.ToOptions());
+            var done = await FamilyRuns.DivideAsync(store, dataset, manifest, scheme, reconciler, null, apply: true, Say, ct);
+            divided = new { identifiersMoved = done?.Identifiers ?? 0, entitiesMade = done?.Made ?? 0, stringsFollowed = done?.Strings ?? 0, decidedAgain = done?.Reopened ?? 0 };
+        }
+        foreach (var step in new[] { "families-join", "families-join-again" })
+            if (Begin(step))
+            {
+                // the second pass: the divide's strings, decided again, and the names the first join freed may now follow their thing
+                var done = await FamilyRuns.JoinAsync(store, dataset, manifest, scheme, new Reconciler(store, scheme, [], manifest.ToOptions()), null, apply: true, Say, ct);
+                var now = (Merged: done?.Merged ?? 0, Moved: done?.Moved ?? 0, Decided: done?.Decided ?? 0);
+                joined = joined is ValueTuple<int, int, int> before ? (before.Item1 + now.Merged, before.Item2 + now.Moved, before.Item3 + now.Decided) : (now.Merged, now.Moved, now.Decided);
+            }
+        if (joined is ValueTuple<int, int, int> j) joined = new { entitiesMerged = j.Item1, stringsMoved = j.Item2, stringsDecided = j.Item3 };
+        if (Begin("families-check"))
+        {
+            var checks = await FamilyCheck.RunAsync(store, dataset, manifest, ct);
+            var (join, decide, part) = FamilyRuns.CheckSummary(checks, Say);
+            checkedNow = new { toJoin = join, toDecide = decide, toPart = part };
+        }
+        if (Begin("collect-again"))
+        {
+            var done = await ProjectRuns.CollectAsync(store, dataset, manifest, file, system, collect, create: false, run.Progress, ct);
+            foreach (var line in ProjectRuns.Summary(done, system, collect)) Say(line);
+            collectedAgain = Of(done);
+        }
+        if (Begin("find-cited"))
+        {
+            // an export read by a project's own rules has no field known to name the makers: the check is passed over for it
+            if (!marc) Say("Passed over: the export is read by the project's own rules, which do not say which field names the makers.");
+            else
+            {
+                var done = await FamilyRuns.FindCitedAsync(store, dataset, new Reconciler(store, scheme, await SourcesAsync(), manifest.ToOptions()), ["person"], run.Progress, ct);
+                Say($"{done.Rows:N0} rows found for {done.Strings:N0} strings; {done.Written:N0} written (a row a reviewer dismissed is kept as it was)");
+                cited = new { rows = done.Rows, strings = done.Strings, written = done.Written };
+            }
+        }
+        object? counts = null;
+        if (Begin("counts"))
+        {
+            var c = await store.CountsAsync(dataset, ct);
+            Say($"entities {c.Entities:N0}, strings {c.SourceStrings:N0} (on an entity {c.Decided:N0}, on none {c.Unresolved:N0}), runs {c.Runs:N0}");
+            counts = new { entities = c.Entities, strings = c.SourceStrings, onAnEntity = c.Decided, onNone = c.Unresolved, runs = c.Runs };
+        }
+        return new
+        {
+            completed = true, waitingFor = (string?)null, next = (string?)null, collect = collected, reconcile = reconciled,
+            families = withFamilies ? new { houseRules = housed, divide = divided, join = joined, check = checkedNow } : null,
+            collectAgain = collectedAgain, cited, counts,
+        };
+    }
+}

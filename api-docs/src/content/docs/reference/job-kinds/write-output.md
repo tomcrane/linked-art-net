@@ -2,7 +2,7 @@
 title: write-output
 description: A project's Linked Art output written into a folder, and kept as a version when asked.
 sidebar:
-  order: 5
+  order: 6
 ---
 
 Writes a project's Linked Art output into a folder: the records of an export as works and their copies, by the

@@ -591,10 +591,8 @@ switch (args[0])
         await store.InitialiseAsync();
         var contexts = (Option("--context") ?? "persauthorfull").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var progress = new Progress<string>(m => Console.Error.WriteLine($"  {m}"));
-        var finder = new CitedElsewhereFinder(store, new Reconciler(store, scheme, await SourcesAsync(store, dataset), (await ManifestAsync(store, dataset)).ToOptions()));
-        var rows = await finder.FindAsync(dataset, contexts, progress);
-        var written = await store.ReplaceCitedElsewhereAsync(dataset, rows);
-        Console.WriteLine($"find-cited: {rows.Count:N0} rows found for {rows.Select(r => r.StringId).Distinct().Count():N0} strings of {string.Join(", ", contexts)}; {written:N0} written (a row a reviewer dismissed is kept as it was)");
+        var cited = await LinkedArtNet.Alignment.Jobs.FamilyRuns.FindCitedAsync(store, dataset, new Reconciler(store, scheme, await SourcesAsync(store, dataset), (await ManifestAsync(store, dataset)).ToOptions()), contexts, progress);
+        Console.WriteLine($"find-cited: {cited.Rows:N0} rows found for {cited.Strings:N0} strings of {string.Join(", ", contexts)}; {cited.Written:N0} written (a row a reviewer dismissed is kept as it was)");
         return 0;
     }
 
@@ -1159,28 +1157,7 @@ switch (args[0])
             Console.WriteLine($"\n{read} strings of the kept families read again: {held} the rules would now send to the desk as kept apart; outcomes {string.Join(", ", outcomes.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Key} {kv.Value}"))}. Nothing changed.");
             return 0;
         }
-        int join = 0, decide = 0, part = 0;
-        foreach (var c in checks)
-        {
-            Console.WriteLine($"\n== {c.Rule.Key}: {c.Rule.Things.Count} things said to be one, {c.Rule.Names.Count} names{(c.NamesWithNoString > 0 ? $" ({c.NamesWithNoString} of them only ever part of a longer string)" : "")}");
-            foreach (var t in c.Things)
-            {
-                var state = t.Entities.Count == 0 ? "on NO entity yet" : t.Entities.Count == 1 ? "on ONE entity already" : $"on {t.Entities.Count} ENTITIES: would be joined";
-                Console.WriteLine($"  {t.Thing.Name}: {t.Thing.Names.Count} names, {t.Strings.Count} strings in {t.Strings.Sum(x => x.Records):N0} records; {state}{(t.Waiting.Count > 0 ? $"; {t.Waiting.Count} strings waiting or on a placeholder ({t.Waiting.Sum(x => x.Records):N0} records): would be decided" : "")}");
-                foreach (var (entity, strings, records) in t.Entities) Console.WriteLine($"      {records,7:N0} records, {strings} strings on  {entity.Label}  [{entity.Class}; {entity.Equivalents.Count} identifiers]  {entity.Id[(entity.Id.LastIndexOf('/') + 1)..]}");
-                if (t.Strings.Where(x => x.Method == FamilyCheck.ByRecord).ToList() is { Count: > 0 } housed) Console.WriteLine($"      {housed.Sum(x => x.Records),7:N0} records, {housed.Count} strings decided RECORD BY RECORD by a house rule (by each record's place, to several entities): {string.Join("; ", housed.Select(x => $"\"{x.String.Raw}\" in {x.String.Context}").Take(5))}");
-                foreach (var w in t.Waiting.OrderByDescending(x => x.Records).Take(6)) Console.WriteLine($"      {w.Records,7:N0} records  WAITING ({w.Method})  \"{w.String.Raw}\" in {w.String.Context}");
-                if (t.Entities.Count > 1) join++;
-                decide += t.Waiting.Count;
-            }
-            foreach (var g in c.Together)
-            {
-                part++;
-                Console.WriteLine($"  KEPT APART, STANDING TOGETHER on  {g.Entity.Label}  {g.Entity.Id[(g.Entity.Id.LastIndexOf('/') + 1)..]}:");
-                foreach (var (name, thing, records) in g.Names) Console.WriteLine($"      {records,7:N0} records  \"{name}\"  {(thing is null ? "(apart)" : "(of " + thing + ")")}");
-            }
-        }
-        Console.WriteLine($"\nIN ALL: {join} things stand on more than one entity (to join); {decide} strings of a thing wait or stand on a placeholder (to decide); {part} entities hold names that were kept apart (to part). Nothing changed.");
+        LinkedArtNet.Alignment.Jobs.FamilyRuns.CheckSummary(checks, Console.WriteLine);
         return 0;
     }
 
@@ -1195,31 +1172,7 @@ switch (args[0])
         var project = await store.GetProjectAsync(dataset);
         var own = project?.IdentifierBase is { Length: > 0 } ib ? ProjectManifest.FromJson(project.ManifestJson).Scheme(ib) : scheme;
         var reconciler = new Reconciler(store, own, [], manifest.ToOptions());
-        var applier = new FamilyApply(store, reconciler, new ReviewService(store, own, reconciler), new CurationService(store, own, reconciler));
-        var only = Option("--family");
-        var plans = (await applier.PlanAsync(dataset, manifest)).Where(pl => only is null || pl.Family == only).ToList();
-        if (plans.Count == 0) { Console.WriteLine($"project {dataset}: no thing kept{(only is null ? "" : $" in the family \"{only}\"")}."); return 0; }
-        string Id(Entity e) => e.Id[(e.Id.LastIndexOf('/') + 1)..];
-        foreach (var family in plans.GroupBy(pl => pl.Family))
-        {
-            Console.WriteLine($"\n== {family.Key}");
-            foreach (var pl in family)
-            {
-                Console.WriteLine($"  {pl.Thing.Name} ({pl.Thing.Names.Count} names)");
-                if (pl.Target is null) { Console.WriteLine($"      HELD: {pl.Held}"); continue; }
-                Console.WriteLine($"      ON  {pl.Target.Label}  [{pl.Target.Class}; {pl.Target.Equivalents.Count} identifiers]  {Id(pl.Target)}  ({pl.Why})");
-                foreach (var (entity, n, records) in pl.Merge) Console.WriteLine($"      MERGE INTO IT  {entity.Label}  [{entity.Equivalents.Count} identifiers]  {Id(entity)}: it holds only this thing's names ({n} strings, {records:N0} records)");
-                foreach (var g in pl.Move.GroupBy(x => x.From.Id)) Console.WriteLine($"      MOVE {g.Count()} strings ({g.Sum(x => x.String.Records):N0} records) OFF  {g.First().From.Label}  {Id(g.First().From)}, which holds other names too: {string.Join("; ", g.Take(4).Select(x => $"\"{x.String.String.Raw}\" in {x.String.String.Context}"))}");
-                if (pl.Decide.Count > 0) Console.WriteLine($"      DECIDE {pl.Decide.Count} waiting strings ({pl.Decide.Sum(x => x.Records):N0} records): {string.Join("; ", pl.Decide.OrderByDescending(x => x.Records).Take(5).Select(x => $"\"{x.String.Raw}\" in {x.String.Context} {x.Records:N0}"))}");
-                if (pl.Housed.Count > 0) Console.WriteLine($"      LEFT TO THE HOUSE RULE: {pl.Housed.Count} strings decided record by record ({pl.Housed.Sum(x => x.Records):N0} records)");
-                if (pl.Merge.Count + pl.Move.Count + pl.Decide.Count == 0) Console.WriteLine("      nothing to do: its names already stand together");
-            }
-        }
-        var totals = (Merge: plans.Sum(pl => pl.Merge.Count), Move: plans.Sum(pl => pl.Move.Count), Decide: plans.Sum(pl => pl.Decide.Count), Held: plans.Count(pl => pl.Target is null));
-        Console.WriteLine($"\nIN ALL: {totals.Merge} entities to merge, {totals.Move} strings to move off entities that hold other names, {totals.Decide} waiting strings to decide ({plans.Sum(pl => pl.Decide.Sum(x => x.Records)):N0} records); {totals.Held} things held.");
-        if (!args.Contains("--apply")) { Console.WriteLine("nothing changed (--apply does it)."); return 0; }
-        var done = await applier.ApplyAsync(dataset, manifest, plans);
-        Console.WriteLine($"DONE: {done.Merged} entities merged, {done.Moved} strings moved, {done.Decided} waiting strings decided.");
+        await LinkedArtNet.Alignment.Jobs.FamilyRuns.JoinAsync(store, dataset, manifest, own, reconciler, Option("--family"), args.Contains("--apply"), Console.WriteLine);
         return 0;
     }
 
@@ -1265,24 +1218,7 @@ switch (args[0])
         var project = await store.GetProjectAsync(dataset);
         var own = project?.IdentifierBase is { Length: > 0 } ib ? ProjectManifest.FromJson(project.ManifestJson).Scheme(ib) : scheme;
         var reconciler = new Reconciler(store, own, await SourcesAsync(store, dataset), manifest.ToOptions());
-        var applier = new FamilyApply(store, reconciler, new ReviewService(store, own, reconciler), new CurationService(store, own, reconciler));
-        var only = Option("--family");
-        var plans = (await applier.PlanDivideAsync(dataset, manifest)).Where(pl => only is null || pl.Family == only).ToList();
-        if (plans.Count == 0) { Console.WriteLine($"project {dataset}: no entity to divide."); return 0; }
-        string Id(Entity e) => e.Id[(e.Id.LastIndexOf('/') + 1)..];
-        foreach (var pl in plans)
-        {
-            Console.WriteLine($"\n== {pl.Family}: {pl.Entity.Label}  [{pl.Entity.Class}]  {Id(pl.Entity)}{(pl.Relabel is null ? "" : $"   TO BE RELABELLED \"{pl.Relabel}\"")}");
-            Console.WriteLine($"   KEPT BY {(pl.Keeper.IsThing ? "thing" : "apart")} \"{pl.Keeper.Name}\": {pl.Keeper.Strings.Count} strings, {pl.Keeper.Records:N0} records stay");
-            foreach (var i in pl.Identifiers)
-                Console.WriteLine($"   identifier {i.Uri}  \"{i.Label ?? "(no record loaded)"}\"  {(i.New ? $"-> A NEW ENTITY for \"{i.Owner}\"" : i.To is not null ? $"-> {i.To.Label} {Id(i.To)}, where \"{i.Owner}\" stands" : i.Owner is null ? "stays (named as nothing of the family)" : "stays (the keeper's)")}");
-            foreach (var m in pl.Sides)
-                Console.WriteLine($"   {(m.Side.IsThing ? "thing" : "apart")} \"{m.Side.Name}\": {m.Side.Strings.Count} strings, {m.Side.Records:N0} records {(m.Reopened ? "TAKEN OFF AND DECIDED AGAIN (no identifier here is named as it)" : m.New ? "-> the new entity" : $"-> {m.To!.Label} {Id(m.To)}")}");
-        }
-        Console.WriteLine($"\nIN ALL: {plans.Count} entities; {plans.Sum(pl => pl.Identifiers.Count(i => i.To is not null || i.New))} identifiers to move ({plans.Sum(pl => pl.Identifiers.Where(i => i.New).Select(i => i.Owner).Distinct().Count())} new entities); {plans.Sum(pl => pl.Sides.Where(m => !m.Reopened).Sum(m => m.Side.Strings.Count))} strings to follow them; {plans.Sum(pl => pl.Sides.Where(m => m.Reopened).Sum(m => m.Side.Strings.Count))} strings to be decided again.");
-        if (!args.Contains("--apply")) { Console.WriteLine("nothing changed (--apply does it)."); return 0; }
-        var done = await applier.ApplyDivideAsync(dataset, manifest, plans);
-        Console.WriteLine($"DONE: {done.Identifiers} identifiers moved, {done.Made} entities made, {done.Strings} strings followed, {done.Reopened} decided again.");
+        await LinkedArtNet.Alignment.Jobs.FamilyRuns.DivideAsync(store, dataset, manifest, own, reconciler, Option("--family"), args.Contains("--apply"), Console.WriteLine);
         return 0;
     }
 
@@ -1331,17 +1267,7 @@ switch (args[0])
             Console.WriteLine($"project {dataset}: {await new HouseRules(store, reconciler).TakeBackAsync(dataset, manifest.Houses):N0} records' decisions by a house rule taken back.");
             return 0;
         }
-        var outcomes = await new HouseRules(store, reconciler).RunAsync(dataset, manifest.Houses, apply);
-        foreach (var o in outcomes)
-        {
-            var standing = await store.DecisionForAsync(o.String.Id);
-            Console.WriteLine($"{o.House}: \"{o.String.Raw}\" in {o.String.Context} (stands by {standing?.Method ?? "nothing"}): {o.ByTarget.Values.Sum():N0} records the rule decides, {o.PlacesLeft.Values.Sum():N0} it leaves, {o.ByAPerson:N0} a person has decided" + (apply ? $"; {o.Decided:N0} decided now" : ""));
-            foreach (var (target, n) in o.ByTarget.OrderByDescending(kv => kv.Value))
-                Console.WriteLine($"    {n,6:N0}  {(await store.GetAuthorityAsync(target))?.Label ?? target}");
-            foreach (var (place, n) in o.PlacesLeft.OrderByDescending(kv => kv.Value).Take(12))
-                Console.WriteLine($"    {n,6:N0}  LEFT, the place \"{place}\" is not in the rule");
-        }
-        if (!apply) Console.WriteLine("nothing changed (--apply decides the records).");
+        await LinkedArtNet.Alignment.Jobs.FamilyRuns.HouseRulesAsync(store, dataset, manifest, reconciler, apply, Console.WriteLine);
         return 0;
     }
 

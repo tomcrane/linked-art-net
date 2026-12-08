@@ -268,8 +268,10 @@ do, another application will be able to do through the same API. The API has its
   application has a key of its own and says which person it acts for; what that person may do is their role in
   the project, checked by the back end.
 - `PART` Kinds of job: loading an authority file (section 0), reading an export into a project (section 3),
-  matching a project's names (section 5), and writing its output (section 8), with a version kept when asked.
-  Building a whole project in one act, with the families step, is still a terminal command only.
+  matching a project's names (section 5), building a whole project in one act (collect, the families, the
+  matching, the checks: it stops after the collect for a person when nothing has yet been said of the families),
+  and writing its output (section 8), with a version kept when asked. Not yet a job: making a project and saving
+  its rules, and one library's own formats of export.
 - `BUILT` What runs beside what, kept by the back end: an authority load runs alone; the jobs of one project run
   one at a time unless they only read; jobs of different projects run together, up to a set number. A job is never
   refused for this: it waits.

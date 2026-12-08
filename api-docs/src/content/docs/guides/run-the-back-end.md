@@ -2,7 +2,7 @@
 title: Run the back end
 description: What the back end needs to start, and how clients are given keys.
 sidebar:
-  order: 4
+  order: 5
 ---
 
 This page is for whoever runs the back end, not for someone writing a client.

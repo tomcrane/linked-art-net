@@ -2,7 +2,7 @@
 title: Write a project's output
 description: A collection written out as Linked Art, to look at or to keep.
 sidebar:
-  order: 3
+  order: 4
 ---
 
 A project's **output** is its collection as Linked Art documents, one file each: the records of an export as works and

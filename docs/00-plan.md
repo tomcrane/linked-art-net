@@ -3679,6 +3679,18 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE DOCUMENTATION SITE BUILT LOCALLY; WHERE IT WILL BE PUBLISHED, 2026-12-08. THE OWNER: "1 yes, run npm
+  install. 2 yes, we can publish there... but not yet. I'll hold it back for now and just view locally."
+  DONE: `npm install` in api-docs/ (package-lock.json committed), `npm run build`: 16 pages; every internal
+  link of the built site checked (303, none broken, after one mended and a favicon added). Read locally with
+  `npm run dev` in api-docs/ (http://localhost:4321/linked-art-net/).
+  DECIDED BY HIM: it will be published at this repository's GitHub Pages (as the config assumes), NOT YET: no
+  deploy workflow is to be added until he says.
+  TO DO BEFORE IT IS PUBLISHED (mine to raise then): `npm audit` reports 8 advisories in the versions his other
+  sites use and I copied (Astro 5.18 where 7.4 is current; Starlight 0.37 where 0.43 is; sharp, zod, esbuild,
+  i18next): they concern rendering on a server and untrusted input, which a static site of our own pages does
+  not have, but the versions should be raised before it goes public (a second download: his word).
+
 - STEP 5, PIECE 1 BUILT: THE BACK END, JOBS, ONE KIND OF JOB, THE DOCUMENTATION'S FIRST PAGES, 2026-12-08.
   THE OWNER, while it was being built: "from now on we keep documentation in sync as we develop - or retire -
   application functionality" (in memory: feedback-docs-in-sync).

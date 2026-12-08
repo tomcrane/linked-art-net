@@ -1,9 +1,12 @@
+extern alias backend;
 using System.Diagnostics;
 using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
 
 namespace LinkedArtNet.Workbench.Tests;
@@ -11,11 +14,16 @@ namespace LinkedArtNet.Workbench.Tests;
 /// <summary>
 /// The workbench against a disposable PostgreSQL: LINKEDART_TEST_PG when set, else a container through Testcontainers.
 /// The app applies the schema on start; tests use their own dataset keys so a shared scratch database stays usable.
+/// THE BACK END runs in the same process against the same database, and the workbench calls it through the real client
+/// over its in-memory server: the pages behind the API are tested through the API.
 /// </summary>
 public sealed class WorkbenchFixture : IAsyncLifetime
 {
     private PostgreSqlContainer? _container;
     public WebApplicationFactory<Program> Factory { get; private set; } = null!;
+    public WebApplicationFactory<backend::Program> Backend { get; private set; } = null!;
+    private readonly string _key = "bench-" + Guid.NewGuid().ToString("N");
+    private readonly string _folders = Path.Combine(Path.GetTempPath(), "la-wb-" + Guid.NewGuid().ToString("N"));
 
     public static string? ExternalConnectionString => Environment.GetEnvironmentVariable("LINKEDART_TEST_PG");
 
@@ -49,6 +57,19 @@ public sealed class WorkbenchFixture : IAsyncLifetime
             await _container.StartAsync();
             connection = _container.GetConnectionString();
         }
+        Backend = new WebApplicationFactory<backend::Program>().WithWebHostBuilder(b =>
+        {
+            b.UseEnvironment("Testing");
+            b.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:Store"] = connection,
+                ["Api:Clients:0:Name"] = "workbench", ["Api:Clients:0:Key"] = _key,
+                ["Api:Owners:0"] = "owner",
+                ["Api:Folders:Exports"] = Path.Combine(_folders, "exports"), ["Api:Folders:Output"] = Path.Combine(_folders, "output"),
+                ["Api:Folders:Versions"] = Path.Combine(_folders, "versions"), ["Api:Folders:Authorities"] = Path.Combine(_folders, "authorities"),
+            }));
+        });
+        _ = Backend.Server; // the back end first: it applies the schema
         Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
         {
             b.UseEnvironment("Testing");
@@ -58,6 +79,8 @@ public sealed class WorkbenchFixture : IAsyncLifetime
                 ["Workbench:AllowLocalSignIn"] = "true",
                 ["Workbench:Owners:0"] = "owner",
             }));
+            b.ConfigureTestServices(services => services.AddSingleton<LinkedArtNet.Alignment.Client.IAlignmentApi>(
+                LinkedArtNet.Alignment.Client.AlignmentClient.Create("http://backend", _key, Backend.Server.CreateHandler())));
         });
         _ = Factory.Server; // start the host, which applies the schema
     }
@@ -65,6 +88,8 @@ public sealed class WorkbenchFixture : IAsyncLifetime
     public async Task DisposeAsync()
     {
         await Factory.DisposeAsync();
+        await Backend.DisposeAsync();
+        try { Directory.Delete(_folders, true); } catch (IOException) { }
         if (_container is not null) await _container.DisposeAsync();
     }
 

@@ -47,6 +47,16 @@ builder.Services.AddSingleton<IAlignmentStore>(sp =>
 });
 // the live sources (plan section 7, "From the sources, on demand"): one HttpClient for the process, as the runtime recommends
 builder.Services.AddSingleton<LinkedArtNet.Alignment.Authorities.IWebFetch>(_ => new LinkedArtNet.Alignment.Authorities.HttpWebFetch(new HttpClient()));
+// THE BACK END (the API split, piece 3): the pages moved behind it ask through this client. Its address and this workbench's
+// key come from Workbench:Api (Workbench__Api__Address, Workbench__Api__Key in the environment or deploy/workbench/.env); the
+// key is one of the back end's Api:Clients keys and is never in the repository. Without a key the back end answers 401 and
+// every page says so.
+builder.Services.AddSingleton<LinkedArtNet.Alignment.Client.IAlignmentApi>(sp =>
+{
+    var backend = sp.GetRequiredService<IConfiguration>().GetSection("Workbench:Api").Get<BackendOptions>() ?? new BackendOptions();
+    return LinkedArtNet.Alignment.Client.AlignmentClient.Create(string.IsNullOrWhiteSpace(backend.Address) ? "http://localhost:5300" : backend.Address, backend.Key ?? "");
+});
+builder.Services.AddSingleton<BackendStatus>();
 builder.Services.AddSingleton<ProjectServices>();
 builder.Services.AddSingleton<ProjectAccess>();
 builder.Services.AddSingleton<FamilyAdvisor>();
@@ -97,6 +107,20 @@ builder.Services.AddAuthorization();
 var app = builder.Build();
 if (!app.Environment.IsDevelopment()) app.UseExceptionHandler("/error");
 app.UseStaticFiles();
+// a page behind the API when the back end is off, or refuses this workbench's key: said plainly, not as a fault of the page
+app.Use(async (context, next) =>
+{
+    try { await next(); }
+    catch (LinkedArtNet.Alignment.Client.AlignmentApiException said) when (!context.Response.HasStarted && (said.Unreachable || said.Status == System.Net.HttpStatusCode.Unauthorized))
+    {
+        context.Response.Clear();
+        context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        context.Response.ContentType = "text/plain; charset=utf-8";
+        await context.Response.WriteAsync(said.Unreachable
+            ? "The workbench's back end does not answer: it is off, or cannot be reached from here. Start it (src/LinkedArtNet.Alignment.Api) and load this page again."
+            : "The back end refused this workbench's key. Set Workbench__Api__Key to one of the back end's client keys (deploy/workbench/.env.example) and start the workbench again.");
+    }
+});
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapRazorPages();

@@ -157,6 +157,8 @@ v1.MapGet("/projects", async (HttpContext http, Access access, CancellationToken
 .WithDescription("Every project the person named in X-Acting-For has a role in, with that role. An owner of the back end sees every project.")
 .Produces<List<Wire.ProjectSummary>>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized);
 
+ProjectEndpoints.Map(v1);
+
 // ---- jobs ---------------------------------------------------------------------------------------------------------------
 v1.MapGet("/job-kinds", (JobRunner runner) =>
     Results.Ok(runner.Operations.OrderBy(o => o.Kind, StringComparer.Ordinal).Select(o => new Wire.JobKind(o.Kind, o.About, o.Nature.ToString().ToLowerInvariant(), o.RequiredRole, o.NeedsProject,

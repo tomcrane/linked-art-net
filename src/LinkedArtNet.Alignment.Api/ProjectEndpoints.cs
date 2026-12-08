@@ -1,0 +1,215 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using LinkedArtNet.Alignment.Import;
+using LinkedArtNet.Alignment.Reconciliation;
+using LinkedArtNet.Alignment.Store;
+using Wire = LinkedArtNet.Alignment.Client;
+
+namespace LinkedArtNet.Alignment.Api;
+
+/// <summary>
+/// PROJECTS (the API split, piece 3, 2026-12-08): a project's figures, rules, members, runs and recent changes, and the making of
+/// one. What the workbench's Projects, Overview and Members pages show and do; any other application the same way.
+/// </summary>
+public static partial class ProjectEndpoints
+{
+    [GeneratedRegex("^[a-z0-9][a-z0-9-]{0,40}$")] private static partial Regex ProjectKey();
+
+    /// <summary>The sets of rules a project may start from, by name: what the toolkit knows of a format or a system, and nothing of any one collection unless it says so.</summary>
+    public static readonly IReadOnlyList<(string Name, string About, Func<ProjectManifest> Rules)> StartingRules =
+    [
+        ("none", "No rules: a name from any field may be a person, a body, a place or a subject, no field is read as made of parts, and every authority file loaded is asked.", () => new ProjectManifest()),
+        ("marc", "MARC bibliographic records: which fields name people, bodies, meetings, places and subjects, and how each is read. Nothing of any one collection.", MarcKnowledge.Manifest),
+        ("pmc-library", "The Paul Mellon Centre library's own export: its fields and its conventions. One library's rules, kept as the worked example they were written for.", () => ProjectManifest.PmcDefault),
+    ];
+
+    private static IResult Refuse(int status, string title, string detail) => Results.Problem(detail: detail, statusCode: status, title: title);
+    private static Caller CallerOf(HttpContext http) => (Caller)http.Items[typeof(Caller)]!;
+    private static IResult NoPerson() => Refuse(StatusCodes.Status400BadRequest, "No person named", $"Say which person the request is made for: \"{Wire.AlignmentClient.ActingForHeader}: <login>\".");
+    private static IResult NoProject(string project) => Refuse(StatusCodes.Status404NotFound, "No such project", $"There is no project \"{project}\".");
+
+    /// <summary>The project and the person's role in it, when they have at least the role needed; else what to answer.</summary>
+    private static async Task<(Project? Project, string Role, IResult? Refused)> InAsync(HttpContext http, Access access, IAlignmentStore store, string project, string needed, CancellationToken ct)
+    {
+        if (CallerOf(http).Login is not { } login) return (null, "", NoPerson());
+        if (await store.GetProjectAsync(project, ct) is not { } found || await access.RoleAsync(found.Dataset, login, ct) is not { } role) return (null, "", NoProject(project));
+        if (!ProjectRole.Covers(role, needed)) return (null, "", Refuse(StatusCodes.Status403Forbidden, "Not allowed", $"That needs the role \"{needed}\" in the project; {login} is \"{role}\"."));
+        return (found, role, null);
+    }
+
+    private static Wire.ProjectRules RulesOf(Project project, string? compareWith)
+    {
+        var manifest = ProjectManifest.FromJson(project.ManifestJson);
+        IReadOnlyList<string>? differences = null;
+        if (compareWith is not null && StartingRules.FirstOrDefault(s => s.Name == compareWith) is { Rules: not null } starting)
+            differences = manifest.Differences(starting.Rules(), "the project's rules", $"the starting rules \"{compareWith}\"");
+        return new(JsonDocument.Parse(manifest.ToJson()).RootElement.Clone(), project.ManifestJson is not null, project.UpdatedAt, compareWith is null || differences is null ? null : compareWith, differences);
+    }
+
+    public static void Map(RouteGroupBuilder v1)
+    {
+        // ---- the person a request is made for ---------------------------------------------------------------------------
+        v1.MapGet("/me", async (HttpContext http, Access access, IAlignmentStore store, CancellationToken ct) =>
+        {
+            if (CallerOf(http).Login is not { } login) return NoPerson();
+            await store.UpsertUserAsync(login, null, ct);
+            return Results.Ok(new Wire.Person(login, access.IsOwner(login)));
+        })
+        .WithName("GetMe").WithTags("People").WithSummary("The person a request is made for")
+        .WithDescription("Whether the person named in X-Acting-For owns the back end (and so every project, and may make one). The back end records the person the first time it is asked: a front end asks this when someone signs in.")
+        .Produces<Wire.Person>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized);
+
+        // ---- making a project -------------------------------------------------------------------------------------------
+        v1.MapGet("/starting-rules", () => Results.Ok(StartingRules.Select(s => new Wire.StartingRules(s.Name, s.About)).ToList()))
+        .WithName("ListStartingRules").WithTags("Projects").WithSummary("The sets of rules a project may start from")
+        .WithDescription("Each by name, with what it knows. A project is made with one, and its rules may be replaced by one later; what a person has said of the project's families of names, its output and the shape of its addresses is kept.")
+        .Produces<List<Wire.StartingRules>>().ProducesProblem(StatusCodes.Status401Unauthorized);
+
+        v1.MapPost("/projects", async (Wire.NewProject request, HttpContext http, Access access, IAlignmentStore store, CancellationToken ct) =>
+        {
+            if (CallerOf(http).Login is not { } login) return NoPerson();
+            if (!access.IsOwner(login)) return Refuse(StatusCodes.Status403Forbidden, "Not allowed", "A project is made by an owner of the back end.");
+            var key = (request.Project ?? "").Trim();
+            if (!ProjectKey().IsMatch(key)) return Refuse(StatusCodes.Status400BadRequest, "Not a project key", "A project's key is lower-case letters, digits and hyphens, beginning with a letter or digit, 41 characters at most. It never changes.");
+            if (string.IsNullOrWhiteSpace(request.Name)) return Refuse(StatusCodes.Status400BadRequest, "No name", "Give the project a name, for people.");
+            if (!Uri.TryCreate(request.Base, UriKind.Absolute, out var address) || address.Scheme is not ("http" or "https"))
+                return Refuse(StatusCodes.Status400BadRequest, "Not an address", "\"base\" is the address the project's entities are minted under: an absolute http or https address.");
+            var startFrom = string.IsNullOrWhiteSpace(request.StartFrom) ? "none" : request.StartFrom;
+            if (StartingRules.FirstOrDefault(s => s.Name == startFrom) is not { Rules: not null } starting)
+                return Refuse(StatusCodes.Status400BadRequest, "No such starting rules", $"\"{startFrom}\" is not a set of starting rules (there are: {string.Join(", ", StartingRules.Select(s => s.Name))}).");
+            if (await store.GetProjectAsync(key, ct) is not null) return Refuse(StatusCodes.Status409Conflict, "The key is taken", $"There is already a project \"{key}\".");
+            var now = DateTimeOffset.UtcNow;
+            var made = new Project(key, request.Name.Trim(), string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim(), address.ToString(), starting.Rules().ToJson(), now, now);
+            await store.UpsertProjectAsync(made, ct);
+            return Results.Created($"/v1/projects/{key}", new Wire.ProjectSummary(made.Dataset, made.Name, made.Description, made.IdentifierBase, ProjectRole.Owner));
+        })
+        .WithName("MakeProject").WithTags("Projects").WithSummary("Make a project")
+        .WithDescription("An owner of the back end makes a project: its key (which never changes), its name, the address its entities are minted under, and the rules it starts from. It has no members but the owners until some are added.")
+        .Produces<Wire.ProjectSummary>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status409Conflict);
+
+        // ---- one project ------------------------------------------------------------------------------------------------
+        v1.MapGet("/projects/{project}", async (string project, HttpContext http, Access access, IAlignmentStore store, CancellationToken ct) =>
+        {
+            var (p, role, refused) = await InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+            if (refused is not null) return refused;
+            var counts = await store.CountsAsync(p!.Dataset, ct);
+            var queue = await store.QueueCountsAsync(p.Dataset, DecisionMethod.Queued, ct);
+            return Results.Ok(new Wire.ProjectDetail(p.Dataset, p.Name, p.Description, p.IdentifierBase, role, p.ManifestJson is not null, p.CreatedAt, p.UpdatedAt,
+                new(counts.Entities, counts.SourceStrings, counts.Decided, counts.Unresolved, counts.Overrides, counts.Runs, counts.AuthorityRecords),
+                [.. queue.Select(q => new Wire.QueueCount(q.Context, q.Count))]));
+        })
+        .WithName("GetProject").WithTags("Projects").WithSummary("A project, with its figures and what waits for a person")
+        .WithDescription("The project, the person's role in it, how much it holds, and how many names wait at the desk in each context.")
+        .Produces<Wire.ProjectDetail>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
+
+        v1.MapGet("/projects/{project}/rules", async (string project, string? compareWith, HttpContext http, Access access, IAlignmentStore store, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+            if (refused is not null) return refused;
+            if (compareWith is not null && StartingRules.All(s => s.Name != compareWith))
+                return Refuse(StatusCodes.Status400BadRequest, "No such starting rules", $"\"{compareWith}\" is not a set of starting rules (there are: {string.Join(", ", StartingRules.Select(s => s.Name))}).");
+            return Results.Ok(RulesOf(p!, compareWith));
+        })
+        .WithName("GetProjectRules").WithTags("Projects").WithSummary("A project's rules")
+        .WithDescription("How the project's records are read and its names matched: its manifest, whole. With \"compareWith\", also how it differs from a set of starting rules, in words.")
+        .Produces<Wire.ProjectRules>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
+
+        v1.MapPut("/projects/{project}/rules", async (string project, Wire.RulesChange change, HttpContext http, Access access, IAlignmentStore store, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await InAsync(http, access, store, project, ProjectRole.Operator, ct);
+            if (refused is not null) return refused;
+            var before = ProjectManifest.FromJson(p!.ManifestJson);
+            ProjectManifest rules;
+            if (change.StartFrom is { Length: > 0 } startFrom)
+            {
+                if (change.Rules is not null) return Refuse(StatusCodes.Status400BadRequest, "One or the other", "Give \"rules\" or \"startFrom\", not both.");
+                if (StartingRules.FirstOrDefault(s => s.Name == startFrom) is not { Rules: not null } starting)
+                    return Refuse(StatusCodes.Status400BadRequest, "No such starting rules", $"\"{startFrom}\" is not a set of starting rules (there are: {string.Join(", ", StartingRules.Select(s => s.Name))}).");
+                // what a person has said of the project (its families of names, its output, the shape of its addresses) is the project's own and stays
+                rules = starting.Rules() with { Families = before.Families, Addresses = before.Addresses };
+                if (before.Output.Count > 0) rules = rules with { Output = before.Output };
+            }
+            else if (change.Rules is { ValueKind: JsonValueKind.Object } given)
+            {
+                try { rules = ProjectManifest.FromJson(given.GetRawText()); }
+                catch (JsonException wrong) { return Refuse(StatusCodes.Status400BadRequest, "Not rules", "The rules cannot be read: " + wrong.Message); }
+            }
+            else return Refuse(StatusCodes.Status400BadRequest, "Nothing to save", "Give \"rules\" (the rules whole, an object) or \"startFrom\" (the name of a set of starting rules).");
+            var saved = p with { ManifestJson = rules.ToJson(), UpdatedAt = DateTimeOffset.UtcNow };
+            await store.UpsertProjectAsync(saved, ct);
+            return Results.Ok(RulesOf(saved, null));
+        })
+        .WithName("SaveProjectRules").WithTags("Projects").WithSummary("Save a project's rules")
+        .WithDescription("Replaces the project's rules: with the rules given whole, or with a set of starting rules by name (what a person has said of its families of names, its output and its addresses is then kept). The rules hold for what is read and matched from then on; nothing already decided is changed.")
+        .Produces<Wire.ProjectRules>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound);
+
+        // ---- members ----------------------------------------------------------------------------------------------------
+        v1.MapGet("/projects/{project}/members", async (string project, HttpContext http, Access access, IAlignmentStore store, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await InAsync(http, access, store, project, ProjectRole.Owner, ct);
+            if (refused is not null) return refused;
+            return Results.Ok((await store.MembershipsAsync(p!.Dataset, ct)).Select(m => new Wire.Member(m.Login, m.Role, m.AddedAt)).ToList());
+        })
+        .WithName("ListMembers").WithTags("Projects").WithSummary("A project's members")
+        .WithDescription("Who has a role in the project, and which. For the project's owners. The owners of the back end own every project and are not listed.")
+        .Produces<List<Wire.Member>>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound);
+
+        v1.MapPut("/projects/{project}/members/{login}", async (string project, string login, Wire.MemberRole body, HttpContext http, Access access, IAlignmentStore store, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await InAsync(http, access, store, project, ProjectRole.Owner, ct);
+            if (refused is not null) return refused;
+            login = login.Trim();
+            if (login.Length is 0 or > 60) return Refuse(StatusCodes.Status400BadRequest, "Not a login", "A login is 1 to 60 characters.");
+            if (!ProjectRole.All.Contains(body.Role)) return Refuse(StatusCodes.Status400BadRequest, "No such role", $"A role is one of: {string.Join(", ", ProjectRole.All)}.");
+            await store.UpsertUserAsync(login, null, ct);
+            await store.SetMembershipAsync(p!.Dataset, login, body.Role, ct);
+            var member = (await store.MembershipsAsync(p.Dataset, ct)).First(m => string.Equals(m.Login, login, StringComparison.Ordinal));
+            return Results.Ok(new Wire.Member(member.Login, member.Role, member.AddedAt));
+        })
+        .WithName("SetMember").WithTags("Projects").WithSummary("Give a person a role in a project")
+        .WithDescription("Adds the person as a member with the role, or changes the role of one who is. The person need not have signed in yet.")
+        .Produces<Wire.Member>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound);
+
+        v1.MapDelete("/projects/{project}/members/{login}", async (string project, string login, HttpContext http, Access access, IAlignmentStore store, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await InAsync(http, access, store, project, ProjectRole.Owner, ct);
+            if (refused is not null) return refused;
+            await store.RemoveMembershipAsync(p!.Dataset, login, ct);
+            return Results.NoContent();
+        })
+        .WithName("RemoveMember").WithTags("Projects").WithSummary("Take a person's role in a project away")
+        .WithDescription("The person is no longer a member. What they decided stays, with their name on it. Removing someone who is not a member changes nothing and is not an error.")
+        .Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound);
+
+        // ---- what has happened in it ------------------------------------------------------------------------------------
+        v1.MapGet("/projects/{project}/runs", async (string project, int? limit, HttpContext http, Access access, IAlignmentStore store, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+            if (refused is not null) return refused;
+            return Results.Ok((await store.RunsAsync(p!.Dataset, Math.Clamp(limit ?? 20, 1, 200), ct)).Select(r => new Wire.Run(r.Id, r.StartedAt, r.FinishedAt, r.Report)).ToList());
+        })
+        .WithName("ListRuns").WithTags("Projects").WithSummary("A project's runs, the latest first")
+        .WithDescription("Each time the project's names were matched automatically: when, and what it did in a sentence. At most \"limit\" (20 unless said; 200 at most).")
+        .Produces<List<Wire.Run>>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
+
+        v1.MapGet("/projects/{project}/changes", async (string project, int? limit, HttpContext http, Access access, IAlignmentStore store, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+            if (refused is not null) return refused;
+            var most = Math.Clamp(limit ?? 30, 1, 200);
+            var changes = new List<Wire.Change>();
+            // what the audit wrote of an entity or a string (label, class, identifiers, merges, reopens), and the decisions people made at the desk
+            foreach (var n in await store.RecentNotesAsync(p!.Dataset, most, ct))
+            {
+                if (n.Target.StartsWith("string:", StringComparison.Ordinal) && long.TryParse(n.Target[7..], out var id)) changes.Add(new(n.CreatedAt, n.Author, n.Text, "string", id.ToString(), null));
+                else changes.Add(new(n.CreatedAt, n.Author, n.Text, "entity", n.Target, (await store.ResolveEntityAsync(n.Target, ct))?.Label));
+            }
+            foreach (var d in await store.RecentHumanDecisionsAsync(p.Dataset, most, ct))
+                changes.Add(new(d.Decision.DecidedAt, d.Decision.Reviewer, $"\"{d.String.Raw}\" ({d.String.Context}) decided: {d.Decision.Method}", "string", d.String.Id.ToString(), d.String.Raw));
+            return Results.Ok(changes.OrderByDescending(c => c.At).Take(most).ToList());
+        })
+        .WithName("ListChanges").WithTags("Projects").WithSummary("What people have lately changed in a project")
+        .WithDescription("The latest changes made by hand, newest first: decisions at the desk, and changes to an entity's label, class and identifiers, merges and reopenings. Each says who, when, what, and the string or entity it was about. At most \"limit\" (30 unless said; 200 at most).")
+        .Produces<List<Wire.Change>>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
+    }
+}

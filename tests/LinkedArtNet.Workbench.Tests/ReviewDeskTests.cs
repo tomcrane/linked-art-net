@@ -157,9 +157,10 @@ public class ReviewDeskTests(WorkbenchFixture wb)
         Assert.Equal(HttpStatusCode.Redirect, undone.StatusCode);
         Assert.Equal(DecisionMethod.Queued, (await store.DecisionForAsync(smith.Id))!.Method);
 
-        // membership: a stranger is refused; added as a reviewer they get in, but not to the members page
+        // membership: to a stranger there is no such project (the back end does not say that a project they have no part in
+        // exists; the API split, piece 3); added as a reviewer they get in, but not to the members page
         var bob = await wb.SignedInAsync("bob");
-        await AssertDeniedAsync(bob, "/p/" + ds);
+        Assert.Equal(HttpStatusCode.NotFound, (await bob.GetAsync("/p/" + ds)).StatusCode);
         Assert.DoesNotContain("Desk test", await bob.GetStringAsync("/"));
         var added = await WorkbenchFixture.PostFormAsync(owner, $"/p/{ds}/members?handler=Add", $"/p/{ds}/members", new() { ["login"] = "bob", ["role"] = "reviewer" });
         Assert.Equal(HttpStatusCode.Redirect, added.StatusCode);

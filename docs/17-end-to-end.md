@@ -270,8 +270,11 @@ do, another application will be able to do through the same API. The API has its
 - `PART` Kinds of job: loading an authority file (section 0), reading an export into a project (section 3),
   matching a project's names (section 5), building a whole project in one act (collect, the families, the
   matching, the checks: it stops after the collect for a person when nothing has yet been said of the families),
-  and writing its output (section 8), with a version kept when asked. Not yet a job: making a project and saving
-  its rules, and one library's own formats of export.
+  and writing its output (section 8), with a version kept when asked. Not yet a job: one library's own formats
+  of export.
+- `BUILT` Projects through the API: making one (from no rules, the MARC rules, or the first library's), its
+  figures and what waits for a person, its rules read and saved, its members and their roles, its runs, and what
+  people have lately changed. To a person with no part in a project it is not there at all.
 - `BUILT` What runs beside what, kept by the back end: an authority load runs alone; the jobs of one project run
   one at a time unless they only read; jobs of different projects run together, up to a set number. A job is never
   refused for this: it waits.
@@ -285,10 +288,13 @@ do, another application will be able to do through the same API. The API has its
 - `PART` The documentation site: concepts, guides and reference written for everything above, and built into
   pages to read on one's own machine. Not yet published anywhere.
 - `PART` "In maintenance" while an authority file loads: the back end says so, with what is loading and since when,
-  and everything asked for meanwhile waits. No page shows it yet, and a terminal command run directly beside a
-  load is not seen by the back end: there the rule is still kept by hand.
-- `GAP` The workbench calling the back end. Today it still reads the database itself; its pages move behind the
-  API one at a time.
+  and everything asked for meanwhile waits. Every workbench page shows it. The pages do not yet withhold what
+  decides or matches by hand meanwhile, and a terminal command run directly beside a load is not seen by the back
+  end: there the rule is still kept by hand.
+- `PART` The workbench calling the back end. Moved: the list of projects and making one, a project's overview
+  (figures, queue, rules, recent changes, runs), and its members. The back end must be running for these; when it
+  is not, every page says so. Still reading the database themselves: search, entities, an entity, merging,
+  families, checks, the other lists, and the review desk.
 - `GAP` Fetching the written output through the API. It is read from the back end's disk.
 
 ## Where it stands

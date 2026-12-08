@@ -3679,6 +3679,34 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- STEP 5, PIECE 3 BEGUN: THE PROJECTS RESOURCE, AND THE FIRST THREE PAGES BEHIND THE API, 2026-12-08.
+  BUILT. (1) THE API (Api/ProjectEndpoints.cs; reference/projects in api-docs; the OpenAPI copy): GET /v1/me;
+  GET /v1/starting-rules (none, marc, pmc-library); POST /v1/projects (an owner of the back end); GET
+  /v1/projects/{project} (figures; the queue by context); GET and PUT .../rules (whole, or startFrom a set of
+  starting rules, keeping families, output and addresses; compareWith gives the differences in words); GET
+  .../members, PUT and DELETE .../members/{login}; GET .../runs; GET .../changes. Api.Tests 35.
+  (2) THE WORKBENCH (Services/Backend.cs): IAlignmentApi from Workbench:Api (Address, Key; the key in the
+  environment or deploy/workbench/.env, the same string as the back end's client "workbench"); a page base
+  BackendProjectPageModel beside the old ProjectPageModel; MOVED: Index (the list, making a project), Home (the
+  overview), Members. EVERY PAGE shows maintenance, or that the back end does not answer (asked at most every 5
+  seconds); a page behind the API answers 503 in words when the back end is off or refuses the key.
+  (3) THE WORKBENCH'S TESTS host the back end in their own process (the Api project referenced under the alias
+  "backend") and call it through the real client. Workbench.Tests 5.
+  TRIED on the real store through both programs (throwaway key, gone): the projects list and the overviews of pmc
+  and pmc-2026 as claude. The back end's start brought the real store to schema 24.
+  WHAT CHANGED FOR A PERSON, to confirm with the owner:
+  (a) THE WORKBENCH NO LONGER RUNS ALONE: the back end is started first, and both need the key.
+  (b) A project one has no part in now answers 404 on the moved pages (the API does not say it exists), where the
+  workbench used to send one to sign in. The unmoved pages still do the old thing until they move.
+  (c) "Replace with the PMC library rules" now keeps the project's output and addresses as well as its families
+  (it kept only the families).
+  (d) OWNERS ARE NAMED TWICE meanwhile (Api:Owners for the moved pages, Workbench:Owners for the rest): keep them
+  the same; Workbench:Owners goes when the last page moves.
+  OPEN, MINE TO DO IN THIS PIECE: sign-in still writes the user to the store itself (to become GET /v1/me); the
+  overview's button and sentence name the PMC library rules (to become a choice among the starting rules: the
+  vanilla project); nothing is yet withheld during maintenance (the pages that decide have not moved).
+  NEXT: Search, Entities; then Entity, Merge, Families, Checks; Review last.
+
 - THE RULES AGREED; PROGRESS AND ESTIMATES FOR EVERY JOB; THE TRIAL PROJECTS REMOVED, 2026-12-08. THE OWNER: "The
   'What runs beside what' rules - I agree; while authority loads are happening the site/api are effectively in a
   maintenance mode. For all jobs, it would be good to see progress and estimated completion time - general

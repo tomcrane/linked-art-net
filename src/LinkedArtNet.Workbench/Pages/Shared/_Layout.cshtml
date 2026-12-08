@@ -1,3 +1,5 @@
+@inject LinkedArtNet.Workbench.Services.BackendStatus Backend
+@{ var (backendState, backendProblem) = await Backend.NowAsync(); }
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -45,6 +47,15 @@
     </div>
 </header>
 <main data-keep-place="@(ViewData["KeepPlace"] is true ? "page" : null)">
+    @* what the back end says of itself, on every page (the API split, piece 3): maintenance while an authority file loads, and when it does not answer *@
+    @if (backendProblem is not null)
+    {
+        <p class="notice" id="backend-problem"><strong>The back end is not answering.</strong> @backendProblem Pages that ask it will not open until it does.</p>
+    }
+    else if (backendState?.Maintenance is { } maintenance)
+    {
+        <p class="notice" id="backend-maintenance"><strong>Maintenance:</strong> @maintenance.What, since @maintenance.Since.ToString("yyyy-MM-dd HH:mm") UTC. Names are not matched or built until it ends; what is here can be read meanwhile.</p>
+    }
     @RenderBody()
 </main>
 @if (ViewData["Dataset"] is string trayDs)

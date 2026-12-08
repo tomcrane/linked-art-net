@@ -37,6 +37,92 @@ public sealed record JobCounts(int Waiting, int Running);
 /// <param name="Role">The person's role in it: "reviewer", "operator" or "owner", each including the one before.</param>
 public sealed record ProjectSummary(string Project, string Name, string? Description, string Base, string Role);
 
+/// <summary>The person a request is made for.</summary>
+/// <param name="Login">Their login.</param>
+/// <param name="Owner">Whether they own the back end: every project is theirs, and they may make one.</param>
+public sealed record Person(string Login, bool Owner);
+
+/// <summary>A set of rules a project may start from.</summary>
+/// <param name="Name">Its name, given when making a project or replacing its rules.</param>
+/// <param name="About">What it knows.</param>
+public sealed record StartingRules(string Name, string About);
+
+/// <summary>A project to make.</summary>
+/// <param name="Project">Its key: lower-case letters, digits and hyphens. It never changes.</param>
+/// <param name="Name">Its name, for people.</param>
+/// <param name="Base">The address its entities are minted under.</param>
+/// <param name="Description">What it is, in a sentence.</param>
+/// <param name="StartFrom">The set of starting rules it begins with; "none" when left out.</param>
+public sealed record NewProject(string Project, string Name, string Base, string? Description = null, string? StartFrom = null);
+
+/// <summary>A project, with how much it holds and what waits for a person.</summary>
+/// <param name="Project">The project's key.</param>
+/// <param name="Name">Its name, for a person.</param>
+/// <param name="Description">What it is, in a sentence, where one has been given.</param>
+/// <param name="Base">The address its entities are minted under.</param>
+/// <param name="Role">The person's role in it.</param>
+/// <param name="RulesSaved">Whether rules have been saved for it.</param>
+/// <param name="CreatedAt">When it was made.</param>
+/// <param name="UpdatedAt">When the project or its rules last changed.</param>
+/// <param name="Figures">How much it holds.</param>
+/// <param name="Queue">How many names wait at the desk, context by context; empty when none wait.</param>
+public sealed record ProjectDetail(string Project, string Name, string? Description, string Base, string Role, bool RulesSaved, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt,
+    ProjectFigures Figures, IReadOnlyList<QueueCount> Queue);
+
+/// <summary>How much a project holds.</summary>
+/// <param name="Entities">Its entities: the people, bodies, places and subjects its names have been found to mean.</param>
+/// <param name="Strings">Its strings: each distinct piece of text in a field that names something.</param>
+/// <param name="OnAnEntity">Strings that stand on an entity (a name left for a person stands on one of its own meanwhile).</param>
+/// <param name="OnNone">Strings on no entity yet: not yet matched.</param>
+/// <param name="Overrides">Strings a rule of the project decides by name.</param>
+/// <param name="Runs">How many times its names have been matched automatically.</param>
+/// <param name="AuthorityRecords">Authority records loaded in the back end: shared by every project.</param>
+public sealed record ProjectFigures(long Entities, long Strings, long OnAnEntity, long OnNone, long Overrides, long Runs, long AuthorityRecords);
+
+/// <summary>How many names of one context wait at the desk.</summary>
+/// <param name="Context">The context: the kind of field the names were found in.</param>
+/// <param name="Count">How many wait.</param>
+public sealed record QueueCount(string Context, long Count);
+
+/// <summary>A project's rules.</summary>
+/// <param name="Rules">The rules, whole: how its records are read and its names matched.</param>
+/// <param name="Saved">Whether these were saved for the project; false when it has none and these are the empty rules.</param>
+/// <param name="UpdatedAt">When the project or its rules last changed.</param>
+/// <param name="ComparedWith">The set of starting rules they were compared with, when one was asked for.</param>
+/// <param name="Differences">How they differ from it, each in words; empty when they are the same; null when no comparison was asked for.</param>
+public sealed record ProjectRules(JsonElement Rules, bool Saved, DateTimeOffset UpdatedAt, string? ComparedWith, IReadOnlyList<string>? Differences);
+
+/// <summary>A change to a project's rules: one of the two.</summary>
+/// <param name="Rules">The rules, whole, to save in place of the project's.</param>
+/// <param name="StartFrom">Or the name of a set of starting rules to replace them with.</param>
+public sealed record RulesChange(JsonElement? Rules = null, string? StartFrom = null);
+
+/// <summary>A member of a project.</summary>
+/// <param name="Login">Their login.</param>
+/// <param name="Role">Their role: "reviewer", "operator" or "owner".</param>
+/// <param name="AddedAt">When they were added.</param>
+public sealed record Member(string Login, string Role, DateTimeOffset AddedAt);
+
+/// <summary>The role to give a member.</summary>
+/// <param name="Role">"reviewer", "operator" or "owner".</param>
+public sealed record MemberRole(string Role);
+
+/// <summary>One time a project's names were matched automatically.</summary>
+/// <param name="Id">The run's name.</param>
+/// <param name="StartedAt">When it began.</param>
+/// <param name="FinishedAt">When it ended; null while it runs, and for a run that was cut short.</param>
+/// <param name="Report">What it did, in a sentence.</param>
+public sealed record Run(string Id, DateTimeOffset StartedAt, DateTimeOffset? FinishedAt, string? Report);
+
+/// <summary>Something a person changed in a project.</summary>
+/// <param name="At">When.</param>
+/// <param name="Who">Who (a login); null where it was not recorded.</param>
+/// <param name="What">What was done, in words.</param>
+/// <param name="About">"string" or "entity": what it was done to.</param>
+/// <param name="Id">That string's number, or that entity's address.</param>
+/// <param name="Label">Its text or label, where known.</param>
+public sealed record Change(DateTimeOffset At, string? Who, string What, string About, string Id, string? Label);
+
 /// <summary>A kind of job the back end can do.</summary>
 /// <param name="Kind">Its name, given when asking for a job.</param>
 /// <param name="About">What it does.</param>

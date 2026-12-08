@@ -14,7 +14,16 @@ All addresses are below the back end's own address. Every request to `/v1` carri
 | `GET` | `/healthz` | | whether the back end is up; no key |
 | `GET` | `/v1/openapi.json` | | [the API described for programs](../openapi/); no key |
 | `GET` | [`/v1/state`](../state/) | | what the back end is doing now |
-| `GET` | [`/v1/projects`](../projects/) | person | the projects a person may see |
+| `GET` | [`/v1/me`](../projects/#the-person) | person | the person a request is made for |
+| `GET` | [`/v1/projects`](../projects/#list-projects) | person | the projects a person may see |
+| `POST` | [`/v1/projects`](../projects/#make-a-project) | person | make a project |
+| `GET` | [`/v1/starting-rules`](../projects/#starting-rules) | | the sets of rules a project may start from |
+| `GET` | [`/v1/projects/{project}`](../projects/#a-project) | person | a project, its figures, what waits for a person |
+| `GET` `PUT` | [`/v1/projects/{project}/rules`](../projects/#a-projects-rules) | person | its rules, read and saved |
+| `GET` | [`/v1/projects/{project}/members`](../projects/#members) | person | its members |
+| `PUT` `DELETE` | [`/v1/projects/{project}/members/{login}`](../projects/#give-a-role) | person | give a person a role, take it away |
+| `GET` | [`/v1/projects/{project}/runs`](../projects/#runs) | person | each time its names were matched |
+| `GET` | [`/v1/projects/{project}/changes`](../projects/#recent-changes) | person | what people have lately changed |
 | `GET` | [`/v1/job-kinds`](../job-kinds/) | | the kinds of job the back end can do |
 | `POST` | [`/v1/jobs`](../jobs/#ask-for-a-job) | person | ask for a job |
 | `GET` | [`/v1/jobs`](../jobs/#list-jobs) | person | jobs, the latest asked first |

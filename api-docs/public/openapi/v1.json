@@ -81,6 +81,754 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Make a project",
+        "description": "An owner of the back end makes a project: its key (which never changes), its name, the address its entities are minted under, and the rules it starts from. It has no members but the owners until some are added.",
+        "operationId": "MakeProject",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewProject"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me": {
+      "get": {
+        "tags": [
+          "People"
+        ],
+        "summary": "The person a request is made for",
+        "description": "Whether the person named in X-Acting-For owns the back end (and so every project, and may make one). The back end records the person the first time it is asked: a front end asks this when someone signs in.",
+        "operationId": "GetMe",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/starting-rules": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "The sets of rules a project may start from",
+        "description": "Each by name, with what it knows. A project is made with one, and its rules may be replaced by one later; what a person has said of the project\u0027s families of names, its output and the shape of its addresses is kept.",
+        "operationId": "ListStartingRules",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StartingRules"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "A project, with its figures and what waits for a person",
+        "description": "The project, the person\u0027s role in it, how much it holds, and how many names wait at the desk in each context.",
+        "operationId": "GetProject",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/rules": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "A project\u0027s rules",
+        "description": "How the project\u0027s records are read and its names matched: its manifest, whole. With \u0022compareWith\u0022, also how it differs from a set of starting rules, in words.",
+        "operationId": "GetProjectRules",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "compareWith",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectRules"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Save a project\u0027s rules",
+        "description": "Replaces the project\u0027s rules: with the rules given whole, or with a set of starting rules by name (what a person has said of its families of names, its output and its addresses is then kept). The rules hold for what is read and matched from then on; nothing already decided is changed.",
+        "operationId": "SaveProjectRules",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RulesChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectRules"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/members": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "A project\u0027s members",
+        "description": "Who has a role in the project, and which. For the project\u0027s owners. The owners of the back end own every project and are not listed.",
+        "operationId": "ListMembers",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Member"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/members/{login}": {
+      "put": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Give a person a role in a project",
+        "description": "Adds the person as a member with the role, or changes the role of one who is. The person need not have signed in yet.",
+        "operationId": "SetMember",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "login",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberRole"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Take a person\u0027s role in a project away",
+        "description": "The person is no longer a member. What they decided stays, with their name on it. Removing someone who is not a member changes nothing and is not an error.",
+        "operationId": "RemoveMember",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "login",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/runs": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "A project\u0027s runs, the latest first",
+        "description": "Each time the project\u0027s names were matched automatically: when, and what it did in a sentence. At most \u0022limit\u0022 (20 unless said; 200 at most).",
+        "operationId": "ListRuns",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Run"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/changes": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "What people have lately changed in a project",
+        "description": "The latest changes made by hand, newest first: decisions at the desk, and changes to an entity\u0027s label, class and identifiers, merges and reopenings. Each says who, when, what, and the string or entity it was about. At most \u0022limit\u0022 (30 unless said; 200 at most).",
+        "operationId": "ListChanges",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Change"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/job-kinds": {
@@ -550,6 +1298,51 @@
           }
         },
         "description": "What the back end is doing now."
+      },
+      "Change": {
+        "required": [
+          "at",
+          "who",
+          "what",
+          "about",
+          "id",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "description": "When.",
+            "format": "date-time"
+          },
+          "who": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Who (a login); null where it was not recorded."
+          },
+          "what": {
+            "type": "string",
+            "description": "What was done, in words."
+          },
+          "about": {
+            "type": "string",
+            "description": "\u0022string\u0022 or \u0022entity\u0022: what it was done to."
+          },
+          "id": {
+            "type": "string",
+            "description": "That string\u0027s number, or that entity\u0027s address."
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Its text or label, where known."
+          }
+        },
+        "description": "Something a person changed in a project."
       },
       "Job": {
         "required": [
@@ -1083,6 +1876,80 @@
         },
         "description": "Why the back end is in maintenance."
       },
+      "Member": {
+        "required": [
+          "login",
+          "role",
+          "addedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "login": {
+            "type": "string",
+            "description": "Their login."
+          },
+          "role": {
+            "type": "string",
+            "description": "Their role: \u0022reviewer\u0022, \u0022operator\u0022 or \u0022owner\u0022."
+          },
+          "addedAt": {
+            "type": "string",
+            "description": "When they were added.",
+            "format": "date-time"
+          }
+        },
+        "description": "A member of a project."
+      },
+      "MemberRole": {
+        "required": [
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "\u0022reviewer\u0022, \u0022operator\u0022 or \u0022owner\u0022."
+          }
+        },
+        "description": "The role to give a member."
+      },
+      "NewProject": {
+        "required": [
+          "project",
+          "name",
+          "base"
+        ],
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": "Its key: lower-case letters, digits and hyphens. It never changes."
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name, for people."
+          },
+          "base": {
+            "type": "string",
+            "description": "The address its entities are minted under."
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What it is, in a sentence."
+          },
+          "startFrom": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The set of starting rules it begins with; \u0022none\u0022 when left out."
+          }
+        },
+        "description": "A project to make."
+      },
       "PageOfJob": {
         "required": [
           "items",
@@ -1106,6 +1973,24 @@
           }
         },
         "description": "A list, a page at a time: the same shape for every list of the API that is paged."
+      },
+      "Person": {
+        "required": [
+          "login",
+          "owner"
+        ],
+        "type": "object",
+        "properties": {
+          "login": {
+            "type": "string",
+            "description": "Their login."
+          },
+          "owner": {
+            "type": "boolean",
+            "description": "Whether they own the back end: every project is theirs, and they may make one."
+          }
+        },
+        "description": "The person a request is made for."
       },
       "ProblemDetails": {
         "type": "object",
@@ -1145,6 +2030,193 @@
           }
         }
       },
+      "ProjectDetail": {
+        "required": [
+          "project",
+          "name",
+          "description",
+          "base",
+          "role",
+          "rulesSaved",
+          "createdAt",
+          "updatedAt",
+          "figures",
+          "queue"
+        ],
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": "The project\u0027s key."
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name, for a person."
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What it is, in a sentence, where one has been given."
+          },
+          "base": {
+            "type": "string",
+            "description": "The address its entities are minted under."
+          },
+          "role": {
+            "type": "string",
+            "description": "The person\u0027s role in it."
+          },
+          "rulesSaved": {
+            "type": "boolean",
+            "description": "Whether rules have been saved for it."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When it was made.",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the project or its rules last changed.",
+            "format": "date-time"
+          },
+          "figures": {
+            "description": "How much it holds.",
+            "$ref": "#/components/schemas/ProjectFigures"
+          },
+          "queue": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueueCount"
+            },
+            "description": "How many names wait at the desk, context by context; empty when none wait."
+          }
+        },
+        "description": "A project, with how much it holds and what waits for a person."
+      },
+      "ProjectFigures": {
+        "required": [
+          "entities",
+          "strings",
+          "onAnEntity",
+          "onNone",
+          "overrides",
+          "runs",
+          "authorityRecords"
+        ],
+        "type": "object",
+        "properties": {
+          "entities": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Its entities: the people, bodies, places and subjects its names have been found to mean.",
+            "format": "int64"
+          },
+          "strings": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Its strings: each distinct piece of text in a field that names something.",
+            "format": "int64"
+          },
+          "onAnEntity": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Strings that stand on an entity (a name left for a person stands on one of its own meanwhile).",
+            "format": "int64"
+          },
+          "onNone": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Strings on no entity yet: not yet matched.",
+            "format": "int64"
+          },
+          "overrides": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Strings a rule of the project decides by name.",
+            "format": "int64"
+          },
+          "runs": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many times its names have been matched automatically.",
+            "format": "int64"
+          },
+          "authorityRecords": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Authority records loaded in the back end: shared by every project.",
+            "format": "int64"
+          }
+        },
+        "description": "How much a project holds."
+      },
+      "ProjectRules": {
+        "required": [
+          "rules",
+          "saved",
+          "updatedAt",
+          "comparedWith",
+          "differences"
+        ],
+        "type": "object",
+        "properties": {
+          "rules": {
+            "description": "The rules, whole: how its records are read and its names matched.",
+            "$ref": "#/components/schemas/JsonElement"
+          },
+          "saved": {
+            "type": "boolean",
+            "description": "Whether these were saved for the project; false when it has none and these are the empty rules."
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the project or its rules last changed.",
+            "format": "date-time"
+          },
+          "comparedWith": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The set of starting rules they were compared with, when one was asked for."
+          },
+          "differences": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "How they differ from it, each in words; empty when they are the same; null when no comparison was asked for."
+          }
+        },
+        "description": "A project\u0027s rules."
+      },
       "ProjectSummary": {
         "required": [
           "project",
@@ -1180,6 +2252,99 @@
           }
         },
         "description": "A project the person acted for may see, with their role in it."
+      },
+      "QueueCount": {
+        "required": [
+          "context",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "context": {
+            "type": "string",
+            "description": "The context: the kind of field the names were found in."
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many wait.",
+            "format": "int64"
+          }
+        },
+        "description": "How many names of one context wait at the desk."
+      },
+      "RulesChange": {
+        "type": "object",
+        "properties": {
+          "rules": {
+            "description": "The rules, whole, to save in place of the project\u0027s."
+          },
+          "startFrom": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Or the name of a set of starting rules to replace them with."
+          }
+        },
+        "description": "A change to a project\u0027s rules: one of the two."
+      },
+      "Run": {
+        "required": [
+          "id",
+          "startedAt",
+          "finishedAt",
+          "report"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The run\u0027s name."
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "When it began.",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When it ended; null while it runs, and for a run that was cut short.",
+            "format": "date-time"
+          },
+          "report": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What it did, in a sentence."
+          }
+        },
+        "description": "One time a project\u0027s names were matched automatically."
+      },
+      "StartingRules": {
+        "required": [
+          "name",
+          "about"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Its name, given when making a project or replacing its rules."
+          },
+          "about": {
+            "type": "string",
+            "description": "What it knows."
+          }
+        },
+        "description": "A set of rules a project may start from."
       }
     },
     "securitySchemes": {
@@ -1201,6 +2366,9 @@
     },
     {
       "name": "Projects"
+    },
+    {
+      "name": "People"
     },
     {
       "name": "Jobs"

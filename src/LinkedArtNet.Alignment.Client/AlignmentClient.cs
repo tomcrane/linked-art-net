@@ -18,6 +18,17 @@ public interface IAlignmentApi
 {
     Task<BackendState> StateAsync(CancellationToken ct = default);
     Task<IReadOnlyList<ProjectSummary>> ProjectsAsync(string actingFor, CancellationToken ct = default);
+    Task<Person> MeAsync(string actingFor, CancellationToken ct = default);
+    Task<IReadOnlyList<StartingRules>> StartingRulesAsync(CancellationToken ct = default);
+    Task<ProjectSummary> MakeProjectAsync(string actingFor, NewProject project, CancellationToken ct = default);
+    Task<ProjectDetail> ProjectAsync(string actingFor, string project, CancellationToken ct = default);
+    Task<ProjectRules> RulesAsync(string actingFor, string project, string? compareWith = null, CancellationToken ct = default);
+    Task<ProjectRules> SaveRulesAsync(string actingFor, string project, RulesChange change, CancellationToken ct = default);
+    Task<IReadOnlyList<Member>> MembersAsync(string actingFor, string project, CancellationToken ct = default);
+    Task<Member> SetMemberAsync(string actingFor, string project, string login, string role, CancellationToken ct = default);
+    Task RemoveMemberAsync(string actingFor, string project, string login, CancellationToken ct = default);
+    Task<IReadOnlyList<Run>> RunsAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default);
+    Task<IReadOnlyList<Change>> ChangesAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default);
     Task<IReadOnlyList<JobKind>> JobKindsAsync(CancellationToken ct = default);
     Task<Job> AskAsync(string actingFor, JobRequest request, CancellationToken ct = default);
     Task<Job> JobAsync(string actingFor, string id, CancellationToken ct = default);
@@ -55,6 +66,7 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
         catch (HttpRequestException unreachable) { throw new AlignmentApiException(0, "The back end did not answer: it is off, or cannot be reached from here.", unreachable); }
         using (response)
         {
+            if (response.StatusCode == System.Net.HttpStatusCode.NoContent) return default!;
             if (response.IsSuccessStatusCode) return (await response.Content.ReadFromJsonAsync<T>(Json, ct))!;
             Problem? problem = null;
             try { problem = await response.Content.ReadFromJsonAsync<Problem>(Json, ct); } catch (JsonException) { } catch (NotSupportedException) { }
@@ -66,6 +78,35 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<IReadOnlyList<ProjectSummary>> ProjectsAsync(string actingFor, CancellationToken ct = default) =>
         SendAsync<IReadOnlyList<ProjectSummary>>(HttpMethod.Get, "v1/projects", actingFor, null, ct);
+
+    private static string P(string project) => "v1/projects/" + Uri.EscapeDataString(project);
+
+    public Task<Person> MeAsync(string actingFor, CancellationToken ct = default) => SendAsync<Person>(HttpMethod.Get, "v1/me", actingFor, null, ct);
+
+    public Task<IReadOnlyList<StartingRules>> StartingRulesAsync(CancellationToken ct = default) => SendAsync<IReadOnlyList<StartingRules>>(HttpMethod.Get, "v1/starting-rules", null, null, ct);
+
+    public Task<ProjectSummary> MakeProjectAsync(string actingFor, NewProject project, CancellationToken ct = default) => SendAsync<ProjectSummary>(HttpMethod.Post, "v1/projects", actingFor, project, ct);
+
+    public Task<ProjectDetail> ProjectAsync(string actingFor, string project, CancellationToken ct = default) => SendAsync<ProjectDetail>(HttpMethod.Get, P(project), actingFor, null, ct);
+
+    public Task<ProjectRules> RulesAsync(string actingFor, string project, string? compareWith = null, CancellationToken ct = default) =>
+        SendAsync<ProjectRules>(HttpMethod.Get, P(project) + "/rules" + (compareWith is null ? "" : "?compareWith=" + Uri.EscapeDataString(compareWith)), actingFor, null, ct);
+
+    public Task<ProjectRules> SaveRulesAsync(string actingFor, string project, RulesChange change, CancellationToken ct = default) => SendAsync<ProjectRules>(HttpMethod.Put, P(project) + "/rules", actingFor, change, ct);
+
+    public Task<IReadOnlyList<Member>> MembersAsync(string actingFor, string project, CancellationToken ct = default) => SendAsync<IReadOnlyList<Member>>(HttpMethod.Get, P(project) + "/members", actingFor, null, ct);
+
+    public Task<Member> SetMemberAsync(string actingFor, string project, string login, string role, CancellationToken ct = default) =>
+        SendAsync<Member>(HttpMethod.Put, P(project) + "/members/" + Uri.EscapeDataString(login), actingFor, new MemberRole(role), ct);
+
+    public Task RemoveMemberAsync(string actingFor, string project, string login, CancellationToken ct = default) =>
+        SendAsync<object?>(HttpMethod.Delete, P(project) + "/members/" + Uri.EscapeDataString(login), actingFor, null, ct);
+
+    public Task<IReadOnlyList<Run>> RunsAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default) =>
+        SendAsync<IReadOnlyList<Run>>(HttpMethod.Get, P(project) + "/runs" + (limit is null ? "" : "?limit=" + limit), actingFor, null, ct);
+
+    public Task<IReadOnlyList<Change>> ChangesAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default) =>
+        SendAsync<IReadOnlyList<Change>>(HttpMethod.Get, P(project) + "/changes" + (limit is null ? "" : "?limit=" + limit), actingFor, null, ct);
 
     public Task<IReadOnlyList<JobKind>> JobKindsAsync(CancellationToken ct = default) => SendAsync<IReadOnlyList<JobKind>>(HttpMethod.Get, "v1/job-kinds", null, null, ct);
 

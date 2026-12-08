@@ -3679,6 +3679,44 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE API SPLIT AGREED; A LIGHT FRONT END; AN API FOR OTHERS, DOCUMENTED, 2026-12-08. THE OWNER, of the design
+  in the entry below and its three questions (is it the split he meant; jobs in the store; the terminal's
+  direct route beside `job` commands): "Yes to the three questions. The front end application should be
+  lightweight so that it can run on a cheap virtual server. The existing linked art web application runs on
+  that server too (it's already there at linkedart.net). The API would allow other custom applications to be
+  built, or to adapt the bench into other workflows. It should be comprehensively and clearly documented;
+  elsewhere I have used starlight+astro sites for this purpose" (github.com/dlcs/public-docs, live at
+  dlcs.github.io/public-docs; github.com/digirati-co-uk/digital-preservation-docs, its `site` folder, live at
+  digirati-co-uk.github.io/digital-preservation-docs; the first is on disk at C:/git/dlcs/public-docs: Astro 5,
+  Starlight 0.37, the site in a folder of its own, sections by folder of content, deployed to GitHub Pages by
+  an action).
+  WHAT THIS CHANGES IN THE DESIGN BELOW (mine, from his words):
+  (1) THE FRONT END IS TO BE LIGHT: when step 5 ends the workbench does not reference the alignment library
+  at all (no database driver, no reconciler, no authority code, no AI client): it references only the small
+  client library of the API's records. Everything that computes, reads files or calls a model is the back
+  end's: the AI helper (FamilyAdvisor) and its key move there. The front end keeps: sign-in, the pages, the
+  help. It is deployed beside the examples site on the virtual server (deploy/edge, deploy/workbench); the
+  back end is elsewhere (the desk machine, over the private network) and may be off, which the front end
+  says plainly.
+  (2) THE API IS FOR OTHER APPLICATIONS TOO, so my "NOT IN IT: a public API for outsiders" below is WITHDRAWN.
+  It follows: (a) the API is described by an OpenAPI document made from the code, so the reference cannot
+  drift from what runs; (b) names are of what a person or an application does (a job, a queue, a decision),
+  consistent across resources, with one shape for errors (problem details) and for lists (paged the same
+  way everywhere); (c) a path version from the first day (`/v1`); (d) a caller is a named CLIENT with a key
+  of its own (the workbench is one client; another application gets another), and says which person it acts
+  for; what a client may do is the role of that person in the project, checked in the back end; (e) nothing
+  the workbench needs is reachable only by a private door: if the bench can do it, another client can.
+  (3) THE DOCUMENTATION is a Starlight site in the repository (`api-docs/`, as his others are laid out):
+  concepts (projects, strings, entities, decisions, jobs, the maintenance state), how to authenticate and
+  act for a person, a guide per workflow (start a project from an export, follow a job, work a queue, write
+  an output), and the reference generated from the OpenAPI document. Written AS EACH RESOURCE IS BUILT, in
+  the same commit (as doc 17 is kept). Building the site needs packages from npm: A DOWNLOAD, SO HIS WORD
+  FIRST EACH TIME; until then the pages are written and the site not built.
+  THE ORDER STAYS: (1) the client library's records, the back end with `/v1/state`, the jobs table and
+  runner, one job kind (write an output), followed from the terminal, and its documentation pages; (2)
+  maintenance, loads and builds as jobs; (3) the pages behind the client; (4) the alignment library taken
+  out of the workbench; two processes; deployment notes for the virtual server.
+
 - WHERE THE SESSION STOPPED, 2026-12-05 EVENING. THE OWNER, of the evening's report and the design below: "OK,
   this all looks good, but I need to shut down so we will pick it up next time. Keep all this for next time
   and present it to me again when we resume."

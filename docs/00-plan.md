@@ -3679,6 +3679,25 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- PARKED BY THE OWNER UNTIL FRIDAY 2026-12-11 (said 2026-12-08). RESUME HERE.
+  WHERE IT STANDS: step 5, piece 3 begun (the entry below); everything committed (latest code commit 2d6d60b);
+  nothing pushed since 45a126e (the owner pushes); the full loop over tests/* green at the park (Agents 101,
+  Api 35, Alignment 278, Dates.Service 24, Dates 1461, Examples 943, ExamplesSite 55, LinkedArtNet 486,
+  Workbench 5).
+  THE OWNER'S MACHINE NOW: he has made deploy/api/.env (the clients' keys, the four folders, set to places of his
+  own outside the repository) and put the workbench's key and the back end's address in deploy/workbench/.env.
+  NOT KNOWN TO BE SET: Api__Owners__0 (it has no default; I passed Api__Owners__0=local on the command line each
+  time I started the back end; ask, or pass it again). The real store is at schema 24.
+  TO START BOTH (the back end first; say so each time): from the repository's root,
+  `dotnet run --project src/LinkedArtNet.Alignment.Api` (port 5300, from his .env) and
+  `dotnet run --project src/LinkedArtNet.Workbench` (port 5200); the docs preview, `npm run dev -- --port 4321`
+  in api-docs.
+  WAITING FOR HIS WORD (asked in the report of 2026-12-08, not answered): a stranger's 404 on the moved pages;
+  "Replace with the PMC library rules" keeping output and addresses as well as families.
+  NEXT: piece 3 continues: Search, Entities; then Entity, Merge, Families, Checks; Review last. Within it, mine:
+  sign-in through GET /v1/me; the overview's choice among the starting rules; what is withheld in maintenance.
+  Then piece 4, then step 6 (the desk).
+
 - STEP 5, PIECE 3 BEGUN: THE PROJECTS RESOURCE, AND THE FIRST THREE PAGES BEHIND THE API, 2026-12-08.
   BUILT. (1) THE API (Api/ProjectEndpoints.cs; reference/projects in api-docs; the OpenAPI copy): GET /v1/me;
   GET /v1/starting-rules (none, marc, pmc-library); POST /v1/projects (an owner of the back end); GET

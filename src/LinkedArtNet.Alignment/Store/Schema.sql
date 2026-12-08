@@ -488,3 +488,13 @@ create table if not exists job_lines (
     primary key (job_id, n)
 );
 insert into schema_version (version) values (23) on conflict do nothing;
+
+-- Version 24: A JOB'S PROGRESS (the owner, 2026-12-08: "for all jobs, it would be good to see progress and estimated completion
+-- time"): when the step it is in began, and the latest count the step reported (how many done, of how many where that is
+-- known, of what). Estimates are worked out from these and from how long earlier jobs like it took (their lines' times).
+alter table jobs add column if not exists step_started_at timestamptz;
+alter table jobs add column if not exists progress_done bigint;
+alter table jobs add column if not exists progress_total bigint;
+alter table jobs add column if not exists progress_unit text;
+alter table jobs add column if not exists progress_at timestamptz;
+insert into schema_version (version) values (24) on conflict do nothing;

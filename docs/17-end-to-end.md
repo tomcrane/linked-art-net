@@ -275,6 +275,10 @@ do, another application will be able to do through the same API. The API has its
 - `BUILT` What runs beside what, kept by the back end: an authority load runs alone; the jobs of one project run
   one at a time unless they only read; jobs of different projects run together, up to a set number. A job is never
   refused for this: it waits.
+- `BUILT` Progress and estimates for every job: which step it is in and which of how many; the step's count and
+  rate, read from what the step already reports; when the step and the job are expected to end, from that rate
+  where the step has a total and from how long the last jobs like it took. Where nothing supports an estimate
+  (a first load of a file), none is given. How long each step took is kept.
 - `BUILT` Following a job from the terminal (`Align job ask ... --follow`).
 - `BUILT` The API describes itself (OpenAPI), and a test fails when the copy kept with the documentation falls
   behind the code.

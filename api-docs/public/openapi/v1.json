@@ -281,7 +281,7 @@
           "Jobs"
         ],
         "summary": "A job as it stands",
-        "description": "Its state, the step it is in, how many lines it has said, and its result or error once it has ended. To follow a job, ask again every second or two until its state is an ended one, and ask for its lines after the last seen.",
+        "description": "Its state, the step it is in, how many lines it has said, how far it has got and when it is expected to end while it runs, how long each of its steps took, and its result or error once it has ended. To follow a job, ask again every second or two until its state is an ended one, and ask for its lines after the last seen.",
         "operationId": "GetJob",
         "parameters": [
           {
@@ -663,6 +663,38 @@
           "stopAsked": {
             "type": "boolean",
             "description": "A person has asked for it to stop and it has not yet."
+          },
+          "progress": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "How far the step it is in has got, while it runs; null before it begins, after it ends, and when the step has reported nothing to count.",
+                "$ref": "#/components/schemas/JobProgress"
+              }
+            ]
+          },
+          "estimate": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "When it is expected to end, while it runs; null when nothing supports an estimate.",
+                "$ref": "#/components/schemas/JobEstimate"
+              }
+            ]
+          },
+          "stepTimes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/JobStepTime"
+            },
+            "description": "Its steps as they went, each with when it began and how long it took. Given when one job is asked for; null in a list of jobs."
           }
         },
         "description": "A job: asked for, taken in turn, followed by its lines."
@@ -694,6 +726,61 @@
           }
         },
         "description": "How many jobs have not ended."
+      },
+      "JobEstimate": {
+        "required": [
+          "end",
+          "stepEnd",
+          "basis",
+          "typicalSeconds",
+          "basedOn"
+        ],
+        "type": "object",
+        "properties": {
+          "end": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the whole job is expected to end; null when nothing says.",
+            "format": "date-time"
+          },
+          "stepEnd": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the step it is in is expected to end; null when nothing says.",
+            "format": "date-time"
+          },
+          "basis": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What it is based on: \u0022rate\u0022 (how fast the step\u0027s count is rising towards its total), \u0022history\u0022 (how long earlier jobs like it took) or \u0022rate and history\u0022."
+          },
+          "typicalSeconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "How long earlier jobs of the same kind, project and arguments took, on average; null when there are none.",
+            "format": "int32"
+          },
+          "basedOn": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many earlier jobs that is drawn from (the last three at most).",
+            "format": "int32"
+          }
+        },
+        "description": "When a running job is expected to end. An estimate, not a promise: it is given only where something supports it."
       },
       "JobKind": {
         "required": [
@@ -809,6 +896,102 @@
         },
         "description": "One line a job said. Lines are numbered from 1 in the order said."
       },
+      "JobProgress": {
+        "required": [
+          "step",
+          "stepStartedAt",
+          "stepNumber",
+          "stepCount",
+          "done",
+          "total",
+          "unit",
+          "perSecond",
+          "at"
+        ],
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The step."
+          },
+          "stepStartedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the step began.",
+            "format": "date-time"
+          },
+          "stepNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Which of the kind\u0027s steps it is, counted from 1; null when the kind does not list it.",
+            "format": "int32"
+          },
+          "stepCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many steps the kind has.",
+            "format": "int32"
+          },
+          "done": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The step\u0027s latest count: how many done. Null when the step has reported none.",
+            "format": "int64"
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Of how many, where the step knows; null where it does not (a file read to its end).",
+            "format": "int64"
+          },
+          "unit": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Of what (\u0022records\u0022, \u0022triples\u0022), where the step says."
+          },
+          "perSecond": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "description": "How many a second, over the step so far.",
+            "format": "double"
+          },
+          "at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When that count was reported.",
+            "format": "date-time"
+          }
+        },
+        "description": "How far the step a running job is in has got."
+      },
       "JobRequest": {
         "required": [
           "kind",
@@ -841,6 +1024,36 @@
           }
         },
         "description": "A request for a job."
+      },
+      "JobStepTime": {
+        "required": [
+          "step",
+          "startedAt",
+          "seconds"
+        ],
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "description": "The step."
+          },
+          "startedAt": {
+            "type": "string",
+            "description": "When it began.",
+            "format": "date-time"
+          },
+          "seconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "description": "How long it took; null for the step a running job is still in.",
+            "format": "double"
+          }
+        },
+        "description": "One step of a job as it went."
       },
       "JsonElement": {},
       "Maintenance": {

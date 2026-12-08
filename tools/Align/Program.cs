@@ -150,7 +150,21 @@ if (args.Length > 0 && args[0] == "job")
     var api = LinkedArtNet.Alignment.Client.AlignmentClient.Create(address, key);
     string? Id() => args.Length > 2 && !args[2].StartsWith("--", StringComparison.Ordinal) ? args[2] : null;
     static string Line(LinkedArtNet.Alignment.Client.Job j) =>
-        $"{j.Id}  {j.State,-11} {j.Kind}{(j.Project is null ? "" : " of " + j.Project)}, asked by {j.AskedBy} {j.AskedAt.ToLocalTime():yyyy-MM-dd HH:mm:ss}{(j.Step is null ? "" : $"; step \"{j.Step}\"")}; {j.Lines:N0} lines{(j.Error is null ? "" : "; " + j.Error)}";
+        $"{j.Id}  {j.State,-11} {j.Kind}{(j.Project is null ? "" : " of " + j.Project)}, asked by {j.AskedBy} {j.AskedAt.ToLocalTime():yyyy-MM-dd HH:mm:ss}{(j.Step is null ? "" : $"; step \"{j.Step}\"{(j.Progress?.StepNumber is { } sn ? $" ({sn} of {j.Progress.StepCount})" : "")}")}; {j.Lines:N0} lines{Progress(j)}{(j.Error is null ? "" : "; " + j.Error)}";
+    // how far a running job has got and when it is expected to end, where the back end can say
+    static string Progress(LinkedArtNet.Alignment.Client.Job j)
+    {
+        var text = "";
+        if (j.Progress is { Done: { } done } p)
+            text += $"; {done:N0}{(p.Total is { } total and > 0 ? $" of {total:N0} ({100.0 * done / total:0}%)" : "")}{(p.Unit is null ? "" : " " + p.Unit)}{(p.PerSecond is { } rate ? $", {rate:#,0.#} a second" : "")}";
+        if (j.Estimate is { } e)
+        {
+            if (e.End is { } end) text += $"; expected to end about {end.ToLocalTime():HH:mm:ss}{(end.ToLocalTime().Date != DateTime.Now.Date ? end.ToLocalTime().ToString(" 'on' d MMM") : "")} (by {e.Basis})";
+            else if (e.StepEnd is { } stepEnd) text += $"; this step expected to end about {stepEnd.ToLocalTime():HH:mm:ss} (by {e.Basis})";
+            else if (e.TypicalSeconds is { } typical) text += $"; jobs like it have taken about {TimeSpan.FromSeconds(typical):hh\\:mm\\:ss}";
+        }
+        return text;
+    }
     async Task<int> FollowAsync(string id)
     {
         var seen = 0;

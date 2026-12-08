@@ -107,6 +107,23 @@ static IResult NoPerson() => Refuse(StatusCodes.Status400BadRequest, "No person 
 Wire.Job View(Job job) => new(job.Id, job.Kind, job.Dataset, JsonDocument.Parse(job.ArgumentsJson).RootElement.Clone(), job.AskedBy, job.Client, job.State, job.AskedAt, job.StartedAt, job.EndedAt,
     job.Step, job.Lines, job.ResultJson is null ? null : JsonDocument.Parse(job.ResultJson).RootElement.Clone(), job.Error, job.StopAsked && !JobState.Ended(job.State));
 
+// a running job with how far it has got and when it is expected to end; one job asked for alone also with its steps' times
+async Task<Wire.Job> ViewWithProgressAsync(Job job, JobRunner runner, IJobStore jobs, bool withSteps, CancellationToken ct)
+{
+    var view = View(job);
+    if (withSteps && job.StartedAt is not null) view = view with { StepTimes = [.. (await jobs.StepTimesAsync(job.Id, ct)).Select(s => new Wire.JobStepTime(s.Step, s.StartedAt, s.Seconds))] };
+    if (job.State != JobState.Running) return view;
+    var steps = runner.Operation(job.Kind)?.Steps ?? [];
+    var typical = await jobs.TypicalAsync(job, ct);
+    var estimate = JobEstimates.Of(job, steps, typical, DateTimeOffset.UtcNow);
+    var number = job.Step is null ? -1 : steps.ToList().IndexOf(job.Step);
+    return view with
+    {
+        Progress = new(job.Step, job.StepStartedAt, number < 0 ? null : number + 1, steps.Count, job.ProgressDone, job.ProgressTotal, job.ProgressUnit, JobEstimates.PerSecond(job) is { } rate ? Math.Round(rate, 2) : null, job.ProgressAt),
+        Estimate = estimate is null && typical.BasedOn == 0 ? null : new(estimate?.End, estimate?.StepEnd, estimate?.Basis, typical.BasedOn == 0 ? null : (int)Math.Round(typical.Seconds), typical.BasedOn),
+    };
+}
+
 // a job is seen by those with a role in its project; a job of no one project by the owners
 static async Task<string?> RoleInAsync(Access access, Job job, string login, CancellationToken ct) =>
     job.Dataset is null ? (access.IsOwner(login) ? ProjectRole.Owner : null) : await access.RoleAsync(job.Dataset, login, ct);
@@ -173,7 +190,7 @@ v1.MapPost("/jobs", async (Wire.JobRequest request, HttpContext http, Access acc
 .WithDescription("The job is recorded as waiting and begun by the back end's runner when it may start (an authority load runs alone; the jobs of one project run one at a time unless they only read); the answer is the job, with the id to follow it by. What is wrong with the request (an unknown kind, a missing argument) is said at once; what goes wrong as it runs is in the job's error and lines.")
 .Produces<Wire.Job>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound);
 
-v1.MapGet("/jobs", async (string? project, string? state, string? before, int? limit, HttpContext http, Access access, IJobStore jobs, CancellationToken ct) =>
+v1.MapGet("/jobs", async (string? project, string? state, string? before, int? limit, HttpContext http, Access access, JobRunner runner, IJobStore jobs, CancellationToken ct) =>
 {
     if (CallerOf(http).Login is not { } login) return NoPerson();
     if (state is not null && !JobState.All.Contains(state)) return Refuse(StatusCodes.Status400BadRequest, "No such state", $"A job's state is one of: {string.Join(", ", JobState.All)}.");
@@ -194,20 +211,22 @@ v1.MapGet("/jobs", async (string? project, string? state, string? before, int? l
     else datasets = withNoProject ? null : [.. (await access.ProjectsAsync(login, ct)).Select(p => p.Project.Dataset)];
     var found = await jobs.ListAsync(datasets, withNoProject, state, earlier, most + 1, ct);
     var page = found.Take(most).ToList();
-    return Results.Ok(new Wire.Page<Wire.Job>([.. page.Select(View)], found.Count > most ? page[^1].AskedAt.ToUniversalTime().ToString("O") : null));
+    var views = new List<Wire.Job>();
+    foreach (var job in page) views.Add(await ViewWithProgressAsync(job, runner, jobs, withSteps: false, ct));
+    return Results.Ok(new Wire.Page<Wire.Job>(views, found.Count > most ? page[^1].AskedAt.ToUniversalTime().ToString("O") : null));
 })
 .WithName("ListJobs").WithTags("Jobs").WithSummary("Jobs, the latest asked first")
 .WithDescription("The jobs of the projects the person may see (of one project with \"project\"; in one state with \"state\"), a page at a time: give a page's \"next\" as \"before\" for the page after it.")
 .Produces<Wire.Page<Wire.Job>>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
 
-v1.MapGet("/jobs/{id}", async (string id, HttpContext http, Access access, IJobStore jobs, CancellationToken ct) =>
+v1.MapGet("/jobs/{id}", async (string id, HttpContext http, Access access, JobRunner runner, IJobStore jobs, CancellationToken ct) =>
 {
     if (CallerOf(http).Login is not { } login) return NoPerson();
     if (await jobs.GetAsync(id, ct) is not { } job || await RoleInAsync(access, job, login, ct) is null) return Refuse(StatusCodes.Status404NotFound, "No such job", $"There is no job \"{id}\".");
-    return Results.Ok(View(job));
+    return Results.Ok(await ViewWithProgressAsync(job, runner, jobs, withSteps: true, ct));
 })
 .WithName("GetJob").WithTags("Jobs").WithSummary("A job as it stands")
-.WithDescription("Its state, the step it is in, how many lines it has said, and its result or error once it has ended. To follow a job, ask again every second or two until its state is an ended one, and ask for its lines after the last seen.")
+.WithDescription("Its state, the step it is in, how many lines it has said, how far it has got and when it is expected to end while it runs, how long each of its steps took, and its result or error once it has ended. To follow a job, ask again every second or two until its state is an ended one, and ask for its lines after the last seen.")
 .Produces<Wire.Job>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
 
 v1.MapGet("/jobs/{id}/lines", async (string id, int? after, int? limit, HttpContext http, Access access, IJobStore jobs, CancellationToken ct) =>

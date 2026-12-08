@@ -82,6 +82,29 @@ As it runs, a job says **lines**, numbered from 1. A kind is made of named **ste
 carries the step's name, and the job's `step` is the one it is in. To follow a job, ask for the lines after the last
 number you saw. See [Follow a job](../../guides/follow-a-job/).
 
+## Progress and estimates
+
+Every running job says how far it has got and, where something supports it, when it is expected to end. None of this
+is special to a kind of job.
+
+- **Steps.** The job's `progress` says which step it is in, which of the kind's steps that is (3 of 11), and when
+  the step began.
+- **A count.** Where the step counts what it does, `progress` carries the latest count: how many `done`, of what
+  (`unit`), how many a second, and of how many (`total`) where the step can know. A step that reads a file to its end
+  knows how many it has read and not how many there are.
+- **An estimate.** `estimate.stepEnd` is when the step is expected to end; `estimate.end` when the whole job is. They
+  come from two things, and `estimate.basis` says which:
+  - `rate`: the step's count is rising towards a total, so the rest can be worked out;
+  - `history`: how long each step took in the last jobs *like this one* (the same kind, project and arguments; up
+    to three of them, that ran to their end).
+- **How long it took.** A job asked for on its own carries `stepTimes`: each step with when it began and how many
+  seconds it took. They are what later estimates are made from.
+
+Where nothing supports an estimate, none is given: the first load of an authority file has no total and no history,
+and says only how many it has read and how fast. Show a person what there is, and do not invent the rest.
+
+An estimate is not a promise. It is worked out afresh each time the job is asked for; expect it to move.
+
 ## Files a job reads and writes
 
 A job never takes a path on the back end's machine. The back end is configured with four folders, for **exports**,

@@ -3679,6 +3679,32 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- THE RULES AGREED; PROGRESS AND ESTIMATES FOR EVERY JOB; THE TRIAL PROJECTS REMOVED, 2026-12-08. THE OWNER: "The
+  'What runs beside what' rules - I agree; while authority loads are happening the site/api are effectively in a
+  maintenance mode. For all jobs, it would be good to see progress and estimated completion time - general
+  instrumentation where possible. Feel free to delete/remove any projects you have set up to test functionality.
+  Continue with piece 3".
+  (1) THE RULES OF JobRules.cs ARE AGREED. "EFFECTIVELY IN A MAINTENANCE MODE" FOR THE SITE TOO: recorded for piece
+  3: while /v1/state says maintenance the workbench shows it on every page, and (mine, to confirm when the pages
+  move) does not offer what decides or matches by hand, since a match beside a load reads half a file.
+  (2) PROGRESS AND ESTIMATES (schema 24: jobs.step_started_at, progress_done/total/unit/at; Jobs/JobEstimates.cs):
+  GENERAL, nothing per kind. A COUNT is read from what an operation already reports through its IProgress ("1,500
+  of 3,984", "5,000 records read"), or given outright (JobRun.Count); written at most once a second. THE STEP'S END
+  from the RATE where the count has a total, else from HISTORY; THE JOB'S END adds the steps to come from HISTORY:
+  how long each step took in the last three done jobs of the same kind, project and arguments (note, collect,
+  folder, version left out of "the same"; a build that stopped for a person is not counted). No support, no
+  estimate. A job's view carries progress {step, stepNumber of stepCount, done, total, unit, perSecond},
+  estimate {end, stepEnd, basis, typicalSeconds, basedOn}, and (one job asked for) stepTimes. Align's `job show`
+  and `job list` print them. Tests: Api.Tests 33.
+  WHAT IT CANNOT SAY YET: a first load of an authority file has no total (the loaders count triples read, not the
+  file's size) and no history, so it shows count and rate only. THE NEXT THING THAT WOULD HELP: the readers
+  reporting bytes read of the file's size, which gives every file-reading step a total; and the collect and the
+  output's writers giving their totals (records in the export, entities of the project), which are knowable.
+  (3) REMOVED with Align remove-project: met-pubs, met-pubs-ids, met-auction, met-auction-flat, met-auction-api.
+  KEPT: pmc, pmc-families (the reference build), pmc-2024 and pmc-2026 (clean-slate measurements, not mine to
+  call tests: his to say). The Met outputs on disk (reports/out-met-*, reports/versions) and the trial profile
+  (reports/output/met-auction-trial.json) stay; the samples stay in reports/samples.
+
 - STEP 5, PIECE 2 (SECOND HALF) BUILT: A PROJECT BUILT AS ONE JOB, 2026-12-08. PIECE 2 IS DONE.
   THE KIND `build-project` (Jobs/ProjectJobs.cs, BuildProjectOperation): collect (create) -> families -> reconcile ->
   house-rules -> families-divide -> families-join -> families-join-again -> families-check -> collect-again ->

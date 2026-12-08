@@ -29,8 +29,14 @@ public static class JobState
 /// <param name="Step">The step it is in, or ended in.</param>
 /// <param name="ResultJson">What it did, in a few figures (a JSON object), when done.</param>
 /// <param name="Lines">How many lines it has said so far.</param>
+/// <param name="StepStartedAt">When the step it is in began.</param>
+/// <param name="ProgressDone">The latest count the step it is in reported: how many done.</param>
+/// <param name="ProgressTotal">Of how many, where the step knows.</param>
+/// <param name="ProgressUnit">Of what ("records", "triples"), where the step says.</param>
+/// <param name="ProgressAt">When that count was reported.</param>
 public sealed record Job(string Id, string Kind, string? Dataset, string ArgumentsJson, string AskedBy, string? Client, string State,
-    DateTimeOffset AskedAt, DateTimeOffset? StartedAt, DateTimeOffset? EndedAt, string? Step, string? ResultJson, string? Error, bool StopAsked, int Lines);
+    DateTimeOffset AskedAt, DateTimeOffset? StartedAt, DateTimeOffset? EndedAt, string? Step, string? ResultJson, string? Error, bool StopAsked, int Lines,
+    DateTimeOffset? StepStartedAt = null, long? ProgressDone = null, long? ProgressTotal = null, string? ProgressUnit = null, DateTimeOffset? ProgressAt = null);
 
 /// <summary>One line a job said: numbered from 1 in the order said, so a follower asks for those after the last it saw.</summary>
 public sealed record JobLine(int Number, DateTimeOffset At, string? Step, string Text);
@@ -50,6 +56,12 @@ public interface IJobStore
     /// <summary>Adds a line and returns its number; with <paramref name="step"/>, the job is in that step from now.</summary>
     Task<int> AppendLineAsync(string id, string? step, string text, CancellationToken ct = default);
     Task<IReadOnlyList<JobLine>> LinesAsync(string id, int after, int limit, CancellationToken ct = default);
+    /// <summary>The latest count of the step the job is in: how many done, of how many (where known), of what (where said).</summary>
+    Task ProgressAsync(string id, long done, long? total, string? unit, CancellationToken ct = default);
+    /// <summary>The job's steps as they went: when each began and how long it took (null for the step a running job is in).</summary>
+    Task<IReadOnlyList<JobStepTime>> StepTimesAsync(string id, CancellationToken ct = default);
+    /// <summary>How long jobs like this one have taken: the last few of the same kind, project and arguments that ran to their end.</summary>
+    Task<JobTypical> TypicalAsync(Job like, CancellationToken ct = default);
     Task FinishAsync(string id, string state, string? resultJson, string? error, CancellationToken ct = default);
     /// <summary>A waiting job is stopped at once; a running one is marked, and its runner stops it. False when the job has ended or is unknown.</summary>
     Task<bool> AskStopAsync(string id, CancellationToken ct = default);
@@ -105,8 +117,11 @@ public sealed class JobFolders
 }
 
 /// <summary>A job as it runs: what was asked, the store, the folders, and how it says what it is doing.</summary>
-public sealed class JobRun(Job job, JsonElement arguments, IAlignmentStore store, JobFolders folders, Action<string?, string> say)
+public sealed class JobRun(Job job, JsonElement arguments, IAlignmentStore store, JobFolders folders, Action<string?, string> say, Action<long, long?, string?>? count = null)
 {
+    /// <summary>The step's count so far: how many done, of how many where that is known, of what. Shown to whoever follows the job, and what its end is estimated from.</summary>
+    public void Count(long done, long? total = null, string? unit = null) => count?.Invoke(done, total, unit);
+
     public Job Job => job;
     public JsonElement Arguments => arguments;
     public IAlignmentStore Store => store;
@@ -116,16 +131,21 @@ public sealed class JobRun(Job job, JsonElement arguments, IAlignmentStore store
     public void Step(string name) => say(name, name);
     public void Say(string text) => say(null, text);
     /// <summary>For the library's writers and readers, which report as they go: each report is a line of the job, in the order made.</summary>
-    public IProgress<string> Progress => new Lines(say);
+    public IProgress<string> Progress => new Lines(say, count);
 
     public string? Text(string name) => arguments.ValueKind == JsonValueKind.Object && arguments.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String && v.GetString() is { Length: > 0 } s ? s : null;
     public int? Number(string name) => arguments.ValueKind == JsonValueKind.Object && arguments.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n) ? n : null;
     public bool Flag(string name) => arguments.ValueKind == JsonValueKind.Object && arguments.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.True;
 
     // not Progress<T>, which posts its reports and may deliver them out of order
-    private sealed class Lines(Action<string?, string> say) : IProgress<string>
+    // a count the report carries ("1,500 of 3,984", "5,000 records read") is the step's progress too
+    private sealed class Lines(Action<string?, string> say, Action<long, long?, string?>? count) : IProgress<string>
     {
-        public void Report(string value) => say(null, value);
+        public void Report(string value)
+        {
+            say(null, value);
+            if (count is not null && JobEstimates.CountIn(value) is { } c) count(c.Done, c.Total, c.Unit);
+        }
     }
 }
 

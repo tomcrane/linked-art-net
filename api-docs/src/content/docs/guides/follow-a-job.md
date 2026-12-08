@@ -123,6 +123,18 @@ while (true)
 }
 ```
 
+### Show how far it has got
+
+Each time you ask for the job while it runs, it carries `progress` and, where there is one, an `estimate`:
+
+- say the step and which it is: "reconcile, step 3 of 11";
+- where `progress.done` is set, say the count, with a bar when there is a `total` and the rate when there is not:
+  "1,500 of 3,984" or "40,000,000 triples, 310,000 a second";
+- where `estimate.end` is set, say when: "expected to end about 10:19". Where only `estimate.stepEnd` is set, say it of
+  the step. Where neither is, say nothing of the time: there is nothing to base it on yet.
+
+The fields: [the job while it runs](../../reference/jobs/#while-it-runs).
+
 ## 4. Read how it ended
 
 | `state` | Read |
@@ -160,4 +172,5 @@ Align job show jgrhfss9x8x
 Align job stop jgrhfss9x8x
 ```
 
-`--follow` prints the lines as they are said and exits `0` when the job is done, `1` otherwise.
+`--follow` prints the lines as they are said and exits `0` when the job is done, `1` otherwise. `show` and `list`
+say how far a running job has got and when it is expected to end, where the back end can say.

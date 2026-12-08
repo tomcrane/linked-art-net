@@ -81,6 +81,8 @@ public sealed class ApiFixture : IAsyncLifetime
                 services.AddSingleton<IJobOperation>(new WaitOperation("test-wait", JobNature.Reads));
                 services.AddSingleton<IJobOperation>(new WaitOperation("test-write", JobNature.Writes));
                 services.AddSingleton<IJobOperation>(new WaitOperation("test-load", JobNature.Loads));
+                services.AddSingleton<IJobOperation, CountOperation>();
+                services.AddSingleton<IJobOperation, StepsOperation>();
             });
         });
         _ = Factory.Server; // start the host, which applies the schema and starts the runner
@@ -132,6 +134,47 @@ public sealed class WaitOperation(string kind, JobNature nature) : IJobOperation
         run.Say("waiting to be stopped");
         await Task.Delay(Timeout.Infinite, ct);
         return null;
+    }
+}
+
+/// <summary>A kind of job for the tests alone: its one step reports a count with a total, as the library's operations do, and waits to be stopped.</summary>
+public sealed class CountOperation : IJobOperation
+{
+    public string Kind => "test-count";
+    public string About => "Reports 3 of 10 and waits until it is stopped (for the tests).";
+    public JobNature Nature => JobNature.Reads;
+    public string RequiredRole => ProjectRole.Operator;
+    public bool NeedsProject => true;
+    public IReadOnlyList<JobArgument> Arguments { get; } = [];
+    public IReadOnlyList<string> Steps { get; } = ["counting"];
+    public async Task<object?> RunAsync(JobRun run, CancellationToken ct)
+    {
+        run.Step("counting");
+        await Task.Delay(700, ct);
+        run.Progress.Report("3 of 10: things looked at");
+        await Task.Delay(Timeout.Infinite, ct);
+        return null;
+    }
+}
+
+/// <summary>A kind of job for the tests alone: two short steps, and done.</summary>
+public sealed class StepsOperation : IJobOperation
+{
+    public string Kind => "test-steps";
+    public string About => "Goes through two short steps (for the tests).";
+    public JobNature Nature => JobNature.Reads;
+    public string RequiredRole => ProjectRole.Operator;
+    public bool NeedsProject => true;
+    public IReadOnlyList<JobArgument> Arguments { get; } = [];
+    public IReadOnlyList<string> Steps { get; } = ["first", "second"];
+    public async Task<object?> RunAsync(JobRun run, CancellationToken ct)
+    {
+        run.Step("first");
+        await Task.Delay(300, ct);
+        run.Step("second");
+        run.Count(5, null, "things");
+        await Task.Delay(300, ct);
+        return new { steps = 2 };
     }
 }
 

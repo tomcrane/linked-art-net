@@ -6,12 +6,14 @@ namespace LinkedArtNet.Alignment.Jobs;
 /// <summary>Jobs kept in the alignment store's database (its tables <c>jobs</c> and <c>job_lines</c>, schema 23).</summary>
 public sealed class PostgresJobStore(NpgsqlDataSource db) : IJobStore
 {
-    private const string Columns = "id, kind, dataset, arguments::text, asked_by, client, state, asked_at, started_at, ended_at, step, result::text, error, stop_asked, lines";
+    private const string Columns = "id, kind, dataset, arguments::text, asked_by, client, state, asked_at, started_at, ended_at, step, result::text, error, stop_asked, lines, step_started_at, progress_done, progress_total, progress_unit, progress_at";
 
     private static Job Read(NpgsqlDataReader r) => new(r.GetString(0), r.GetString(1), r.IsDBNull(2) ? null : r.GetString(2), r.GetString(3), r.GetString(4),
         r.IsDBNull(5) ? null : r.GetString(5), r.GetString(6), r.GetFieldValue<DateTimeOffset>(7), r.IsDBNull(8) ? null : r.GetFieldValue<DateTimeOffset>(8),
         r.IsDBNull(9) ? null : r.GetFieldValue<DateTimeOffset>(9), r.IsDBNull(10) ? null : r.GetString(10), r.IsDBNull(11) ? null : r.GetString(11),
-        r.IsDBNull(12) ? null : r.GetString(12), r.GetBoolean(13), r.GetInt32(14));
+        r.IsDBNull(12) ? null : r.GetString(12), r.GetBoolean(13), r.GetInt32(14),
+        r.IsDBNull(15) ? null : r.GetFieldValue<DateTimeOffset>(15), r.IsDBNull(16) ? null : r.GetInt64(16), r.IsDBNull(17) ? null : r.GetInt64(17),
+        r.IsDBNull(18) ? null : r.GetString(18), r.IsDBNull(19) ? null : r.GetFieldValue<DateTimeOffset>(19));
 
     private static async Task<Job?> OneAsync(NpgsqlCommand cmd, CancellationToken ct)
     {
@@ -90,7 +92,11 @@ public sealed class PostgresJobStore(NpgsqlDataSource db) : IJobStore
     public async Task<int> AppendLineAsync(string id, string? step, string text, CancellationToken ct = default)
     {
         await using var cmd = db.CreateCommand("""
-            with numbered as (update jobs set lines = lines + 1, step = coalesce(@s, step) where id = @id returning lines)
+            with numbered as (update jobs set lines = lines + 1, step = coalesce(@s, step),
+                                  step_started_at = case when @s::text is null then step_started_at else now() end,
+                                  progress_done = case when @s::text is null then progress_done end, progress_total = case when @s::text is null then progress_total end,
+                                  progress_unit = case when @s::text is null then progress_unit end, progress_at = case when @s::text is null then progress_at end
+                              where id = @id returning lines)
             insert into job_lines (job_id, n, step, text) select @id, lines, @s, @t from numbered returning n
             """);
         cmd.Parameters.AddWithValue("id", id);
@@ -107,6 +113,59 @@ public sealed class PostgresJobStore(NpgsqlDataSource db) : IJobStore
         await using var r = await cmd.ExecuteReaderAsync(ct);
         while (await r.ReadAsync(ct)) list.Add(new(r.GetInt32(0), r.GetFieldValue<DateTimeOffset>(1), r.IsDBNull(2) ? null : r.GetString(2), r.GetString(3)));
         return list;
+    }
+
+    public async Task ProgressAsync(string id, long done, long? total, string? unit, CancellationToken ct = default)
+    {
+        await using var cmd = db.CreateCommand("update jobs set progress_done = @d, progress_total = @t, progress_unit = @u, progress_at = now() where id = @id and state = 'running'");
+        cmd.Parameters.AddWithValue("id", id); cmd.Parameters.AddWithValue("d", done);
+        cmd.Parameters.Add(new NpgsqlParameter("t", NpgsqlTypes.NpgsqlDbType.Bigint) { Value = (object?)total ?? DBNull.Value });
+        cmd.Parameters.Add(new NpgsqlParameter("u", NpgsqlTypes.NpgsqlDbType.Text) { Value = (object?)unit ?? DBNull.Value });
+        await cmd.ExecuteNonQueryAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<JobStepTime>> StepTimesAsync(string id, CancellationToken ct = default)
+    {
+        await using var cmd = db.CreateCommand("""
+            select l.step, l.at, extract(epoch from coalesce(lead(l.at) over (order by l.n), j.ended_at) - l.at)::float8
+            from job_lines l join jobs j on j.id = l.job_id where l.job_id = @id and l.step is not null order by l.n
+            """);
+        cmd.Parameters.AddWithValue("id", id);
+        var list = new List<JobStepTime>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) list.Add(new(r.GetString(0), r.GetFieldValue<DateTimeOffset>(1), r.IsDBNull(2) ? null : r.GetDouble(2)));
+        return list;
+    }
+
+    // what does not change how long a job takes is left out of "the same arguments": a note, the names things are kept under
+    private static readonly string[] NotOfTheWork = ["note", "collect", "folder", "version"];
+
+    public async Task<JobTypical> TypicalAsync(Job like, CancellationToken ct = default)
+    {
+        await using var cmd = db.CreateCommand("""
+            with past as (
+                select id, started_at, ended_at from jobs
+                where kind = @k and dataset is not distinct from @d and state = 'done' and id <> @id and started_at is not null and ended_at is not null
+                  and coalesce(result->>'completed', 'true') <> 'false' and (arguments - @not) = (@a::jsonb - @not)
+                order by ended_at desc limit 3),
+            steps as (
+                select l.step, extract(epoch from coalesce(lead(l.at) over (partition by l.job_id order by l.n), p.ended_at) - l.at)::float8 as seconds
+                from job_lines l join past p on p.id = l.job_id where l.step is not null)
+            select null::text, avg(extract(epoch from ended_at - started_at))::float8, count(*)::int from past
+            union all
+            select step, avg(seconds)::float8, 0 from steps group by step
+            """);
+        cmd.Parameters.AddWithValue("k", like.Kind); cmd.Parameters.AddWithValue("id", like.Id);
+        cmd.Parameters.Add(new NpgsqlParameter("d", NpgsqlTypes.NpgsqlDbType.Text) { Value = (object?)like.Dataset ?? DBNull.Value });
+        cmd.Parameters.AddWithValue("a", like.ArgumentsJson); cmd.Parameters.AddWithValue("not", NotOfTheWork);
+        double seconds = 0; var basedOn = 0; var steps = new Dictionary<string, double>(StringComparer.Ordinal);
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct))
+        {
+            if (r.IsDBNull(0)) { basedOn = r.GetInt32(2); seconds = r.IsDBNull(1) ? 0 : r.GetDouble(1); }
+            else if (!r.IsDBNull(1)) steps[r.GetString(0)] = r.GetDouble(1);
+        }
+        return basedOn == 0 ? JobTypical.None : new(seconds, steps, basedOn);
     }
 
     public async Task FinishAsync(string id, string state, string? resultJson, string? error, CancellationToken ct = default)

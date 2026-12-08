@@ -76,13 +76,43 @@ public sealed record JobRequest(string Kind, string? Project, JsonElement? Argum
 /// <param name="Result">What it did, in a few figures, when done; its shape is the kind's.</param>
 /// <param name="Error">Why it failed, stopped or was interrupted, in words for a person.</param>
 /// <param name="StopAsked">A person has asked for it to stop and it has not yet.</param>
+/// <param name="Progress">How far the step it is in has got, while it runs; null before it begins, after it ends, and when the step has reported nothing to count.</param>
+/// <param name="Estimate">When it is expected to end, while it runs; null when nothing supports an estimate.</param>
+/// <param name="StepTimes">Its steps as they went, each with when it began and how long it took. Given when one job is asked for; null in a list of jobs.</param>
 public sealed record Job(string Id, string Kind, string? Project, JsonElement Arguments, string AskedBy, string? Client, string State,
-    DateTimeOffset AskedAt, DateTimeOffset? StartedAt, DateTimeOffset? EndedAt, string? Step, int Lines, JsonElement? Result, string? Error, bool StopAsked)
+    DateTimeOffset AskedAt, DateTimeOffset? StartedAt, DateTimeOffset? EndedAt, string? Step, int Lines, JsonElement? Result, string? Error, bool StopAsked,
+    JobProgress? Progress = null, JobEstimate? Estimate = null, IReadOnlyList<JobStepTime>? StepTimes = null)
 {
     /// <summary>Whether the job has ended, however it ended.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool Ended => State is "done" or "failed" or "stopped" or "interrupted";
 }
+
+/// <summary>How far the step a running job is in has got.</summary>
+/// <param name="Step">The step.</param>
+/// <param name="StepStartedAt">When the step began.</param>
+/// <param name="StepNumber">Which of the kind's steps it is, counted from 1; null when the kind does not list it.</param>
+/// <param name="StepCount">How many steps the kind has.</param>
+/// <param name="Done">The step's latest count: how many done. Null when the step has reported none.</param>
+/// <param name="Total">Of how many, where the step knows; null where it does not (a file read to its end).</param>
+/// <param name="Unit">Of what ("records", "triples"), where the step says.</param>
+/// <param name="PerSecond">How many a second, over the step so far.</param>
+/// <param name="At">When that count was reported.</param>
+public sealed record JobProgress(string? Step, DateTimeOffset? StepStartedAt, int? StepNumber, int StepCount, long? Done, long? Total, string? Unit, double? PerSecond, DateTimeOffset? At);
+
+/// <summary>When a running job is expected to end. An estimate, not a promise: it is given only where something supports it.</summary>
+/// <param name="End">When the whole job is expected to end; null when nothing says.</param>
+/// <param name="StepEnd">When the step it is in is expected to end; null when nothing says.</param>
+/// <param name="Basis">What it is based on: "rate" (how fast the step's count is rising towards its total), "history" (how long earlier jobs like it took) or "rate and history".</param>
+/// <param name="TypicalSeconds">How long earlier jobs of the same kind, project and arguments took, on average; null when there are none.</param>
+/// <param name="BasedOn">How many earlier jobs that is drawn from (the last three at most).</param>
+public sealed record JobEstimate(DateTimeOffset? End, DateTimeOffset? StepEnd, string? Basis, int? TypicalSeconds, int BasedOn);
+
+/// <summary>One step of a job as it went.</summary>
+/// <param name="Step">The step.</param>
+/// <param name="StartedAt">When it began.</param>
+/// <param name="Seconds">How long it took; null for the step a running job is still in.</param>
+public sealed record JobStepTime(string Step, DateTimeOffset StartedAt, double? Seconds);
 
 /// <summary>One line a job said. Lines are numbered from 1 in the order said.</summary>
 /// <param name="Number">The line's number: ask for the lines after the last number seen.</param>

@@ -25,7 +25,13 @@ What a job is: [Jobs](../../concepts/jobs/). A walk through: [Follow a job](../.
   "lines": 78,
   "result": { "…": "the kind's own figures" },
   "error": null,
-  "stopAsked": false
+  "stopAsked": false,
+  "progress": null,
+  "estimate": null,
+  "stepTimes": [
+    { "step": "records", "startedAt": "2026-12-08T09:32:36.607514+00:00", "seconds": 1.9 },
+    { "step": "entities", "startedAt": "2026-12-08T09:32:38.512+00:00", "seconds": 0.8 }
+  ]
 }
 ```
 
@@ -46,6 +52,62 @@ What a job is: [Jobs](../../concepts/jobs/). A walk through: [Follow a job](../.
 | `result` | object or `null` | what it did, when `done`; its shape is the kind's |
 | `error` | string or `null` | why it failed, stopped or was interrupted, in words for a person |
 | `stopAsked` | boolean | a person has asked for it to stop and it has not yet |
+| `progress` | object or `null` | how far it has got, while it is `running`: see below |
+| `estimate` | object or `null` | when it is expected to end, while it is `running`; `null` when nothing supports one |
+| `stepTimes` | array or `null` | its steps as they went. Given by `GET /v1/jobs/{id}`; `null` in a list of jobs |
+
+### While it runs
+
+```json
+{
+  "id": "j7x2mqk4bnd",
+  "kind": "build-project",
+  "state": "running",
+  "step": "reconcile",
+  "…": "…",
+  "progress": {
+    "step": "reconcile",
+    "stepStartedAt": "2026-12-08T10:11:10.2+00:00",
+    "stepNumber": 3,
+    "stepCount": 11,
+    "done": 1500,
+    "total": 3984,
+    "unit": null,
+    "perSecond": 12.4,
+    "at": "2026-12-08T10:13:11.1+00:00"
+  },
+  "estimate": {
+    "end": "2026-12-08T10:19:40+00:00",
+    "stepEnd": "2026-12-08T10:16:31+00:00",
+    "basis": "rate and history",
+    "typicalSeconds": 505,
+    "basedOn": 2
+  }
+}
+```
+
+| Field | Type | |
+| --- | --- | --- |
+| `progress.step` | string or `null` | the step it is in |
+| `progress.stepStartedAt` | time or `null` | when that step began |
+| `progress.stepNumber` | integer or `null` | which of the kind's steps it is, from 1 |
+| `progress.stepCount` | integer | how many steps the kind has |
+| `progress.done` | integer or `null` | the step's latest count; `null` when the step has reported none |
+| `progress.total` | integer or `null` | of how many, where the step knows |
+| `progress.unit` | string or `null` | of what (`records`, `triples`), where the step says |
+| `progress.perSecond` | number or `null` | how many a second, over the step so far |
+| `progress.at` | time or `null` | when that count was reported |
+| `estimate.end` | time or `null` | when the whole job is expected to end |
+| `estimate.stepEnd` | time or `null` | when the step it is in is expected to end |
+| `estimate.basis` | string or `null` | `rate`, `history` or `rate and history` |
+| `estimate.typicalSeconds` | integer or `null` | how long earlier jobs like it took, on average |
+| `estimate.basedOn` | integer | how many earlier jobs that is drawn from: three at most, `0` when there are none |
+| `stepTimes[].step` | string | a step it has been through |
+| `stepTimes[].startedAt` | time | when the step began |
+| `stepTimes[].seconds` | number or `null` | how long it took; `null` for the step it is still in |
+
+How these are worked out, and when there is nothing to give: [progress and estimates](../../concepts/jobs/#progress-and-estimates).
+A count is written about once a second, however fast the step counts.
 
 ## Ask for a job
 

@@ -43,8 +43,8 @@ curl -H "Authorization: Bearer $LINKEDART_API_KEY" http://localhost:5300/v1/stat
 }
 ```
 
-A front end asks this first. If `maintenance` is not `null`, show the person what it says and offer nothing that
-matches or builds. If there is no answer at all, say that the back end cannot be reached. See
+A front end asks this first. If `maintenance` is not `null`, show the person what it says, and that work asked for
+now waits until it has ended. If there is no answer at all, say that the back end cannot be reached. See
 [the state](../../reference/state/).
 
 ## Something for a person

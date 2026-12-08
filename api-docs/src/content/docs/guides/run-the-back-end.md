@@ -17,6 +17,8 @@ This page is for whoever runs the back end, not for someone writing a client.
 | Exports | `Api__Folders__Exports` | the folder jobs may read exports from |
 | Output | `Api__Folders__Output` | the folder jobs write output into, a folder for each project |
 | Versions | `Api__Folders__Versions` | the folder kept versions are written into |
+| Authority files | `Api__Folders__Authorities` | the folder the downloads of authority files are kept in, for [loads](../../reference/job-kinds/load-authority/) |
+| Jobs at once | `Api__JobsAtOnce` | how many jobs may run together; 2 unless said. A load always runs alone: see [what runs beside what](../../concepts/jobs/#what-runs-beside-what) |
 | Address | `ASPNETCORE_URLS` | where it listens, for example `http://localhost:5300` |
 
 These may be set in the environment, or in a file `deploy/api/.env` (git-ignored; see `deploy/api/.env.example`),
@@ -43,6 +45,13 @@ dotnet run --project src/LinkedArtNet.Alignment.Api
 
 On start it brings the store's schema up to date, marks as `interrupted` any job a previous run left `running`, and
 begins taking waiting jobs.
+
+## The terminal beside it
+
+The `Align` commands that work on the store directly (a load, a reconcile, a build) do not go through the back end,
+and its rules for what runs beside what do not see them. Until those commands are gone, whoever runs one keeps the
+rule by hand: **no match or build beside an authority load**. Work asked for as a job (`Align job ask …`) is kept to
+the rules by the back end.
 
 ## Where it should run
 

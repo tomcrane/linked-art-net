@@ -47,7 +47,7 @@ be, and its rules. A project has a short key (`pmc-families`) that every address
 
 ## Jobs
 
-Anything that takes longer than a page should wait is a **job**: it is asked for, waits its turn, runs, and says what
+Anything that takes longer than a page should wait is a **job**: it is asked for, waits until it may begin, runs, and says what
 it is doing as it goes. See [Jobs](../jobs/).
 
 ## When the back end is not there

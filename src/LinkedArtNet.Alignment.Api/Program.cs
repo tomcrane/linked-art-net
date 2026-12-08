@@ -51,7 +51,11 @@ builder.Services.AddSingleton<IJobStore>(sp => new PostgresJobStore(sp.GetRequir
 builder.Services.AddSingleton<Access>();
 // the kinds of job this back end can do
 builder.Services.AddSingleton<IJobOperation, WriteOutputOperation>();
-builder.Services.AddSingleton(sp => new JobRunner(sp.GetRequiredService<IJobStore>(), sp.GetRequiredService<IAlignmentStore>(), sp.GetServices<IJobOperation>(), sp.GetRequiredService<ApiOptions>().Folders));
+builder.Services.AddSingleton<IJobOperation, LoadAuthorityOperation>();
+builder.Services.AddSingleton<IJobOperation, CollectOperation>();
+builder.Services.AddSingleton<IJobOperation, ReconcileOperation>();
+builder.Services.AddSingleton(sp => new JobRunner(sp.GetRequiredService<IJobStore>(), sp.GetRequiredService<IAlignmentStore>(), sp.GetServices<IJobOperation>(), sp.GetRequiredService<ApiOptions>().Folders)
+    { AtOnce = Math.Max(sp.GetRequiredService<ApiOptions>().JobsAtOnce, 1) });
 builder.Services.AddHostedService<JobWork>();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi("v1", o => o.AddDocumentTransformer((document, _, _) =>
@@ -107,13 +111,21 @@ static async Task<string?> RoleInAsync(Access access, Job job, string login, Can
     job.Dataset is null ? (access.IsOwner(login) ? ProjectRole.Owner : null) : await access.RoleAsync(job.Dataset, login, ct);
 
 // ---- the back end's state -----------------------------------------------------------------------------------------------
-v1.MapGet("/state", async (IJobStore jobs, CancellationToken ct) =>
+v1.MapGet("/state", async (IJobStore jobs, JobRunner runner, CancellationToken ct) =>
 {
     var counts = await jobs.CountsByStateAsync(ct);
-    return Results.Ok(new Wire.BackendState("v1", PostgresAlignmentStore.SchemaVersion, null, new(counts.GetValueOrDefault(JobState.Waiting), counts.GetValueOrDefault(JobState.Running))));
+    // in maintenance while an authority file loads: the load runs alone, and what is asked for meanwhile waits for it
+    Wire.Maintenance? maintenance = null;
+    if (counts.GetValueOrDefault(JobState.Running) > 0 &&
+        (await jobs.ListAsync(null, true, JobState.Running, null, 50, ct)).FirstOrDefault(j => runner.NatureOf(j.Kind) == JobNature.Loads) is { } load)
+    {
+        using var arguments = JsonDocument.Parse(load.ArgumentsJson);
+        maintenance = new(runner.Operation(load.Kind)!.Doing(arguments.RootElement), load.StartedAt ?? load.AskedAt, load.Id);
+    }
+    return Results.Ok(new Wire.BackendState("v1", PostgresAlignmentStore.SchemaVersion, maintenance, new(counts.GetValueOrDefault(JobState.Waiting), counts.GetValueOrDefault(JobState.Running))));
 })
 .WithName("GetState").WithTags("State").WithSummary("What the back end is doing now")
-.WithDescription("Whether the back end is in maintenance (an authority file loading: it answers, and takes no new work that matches or builds), and how many jobs wait and run. A client asks this first, and shows a person plainly when the back end is in maintenance or does not answer at all.")
+.WithDescription("Whether the back end is in maintenance (an authority file loading: it answers, and every job asked for meanwhile waits until the load has ended), and how many jobs wait and run. A client asks this first, and shows a person plainly when the back end is in maintenance or does not answer at all.")
 .Produces<Wire.BackendState>().ProducesProblem(StatusCodes.Status401Unauthorized);
 
 // ---- projects -----------------------------------------------------------------------------------------------------------
@@ -157,7 +169,7 @@ v1.MapPost("/jobs", async (Wire.JobRequest request, HttpContext http, Access acc
     return Results.Created($"/v1/jobs/{job.Id}", View(job));
 })
 .WithName("AskForJob").WithTags("Jobs").WithSummary("Ask for a job")
-.WithDescription("The job is recorded as waiting and taken in its turn by the back end's one runner; the answer is the job, with the id to follow it by. What is wrong with the request (an unknown kind, a missing argument) is said at once; what goes wrong as it runs is in the job's error and lines.")
+.WithDescription("The job is recorded as waiting and begun by the back end's runner when it may start (an authority load runs alone; the jobs of one project run one at a time unless they only read); the answer is the job, with the id to follow it by. What is wrong with the request (an unknown kind, a missing argument) is said at once; what goes wrong as it runs is in the job's error and lines.")
 .Produces<Wire.Job>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound);
 
 v1.MapGet("/jobs", async (string? project, string? state, string? before, int? limit, HttpContext http, Access access, IJobStore jobs, CancellationToken ct) =>

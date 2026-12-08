@@ -12,7 +12,7 @@
           "State"
         ],
         "summary": "What the back end is doing now",
-        "description": "Whether the back end is in maintenance (an authority file loading: it answers, and takes no new work that matches or builds), and how many jobs wait and run. A client asks this first, and shows a person plainly when the back end is in maintenance or does not answer at all.",
+        "description": "Whether the back end is in maintenance (an authority file loading: it answers, and every job asked for meanwhile waits until the load has ended), and how many jobs wait and run. A client asks this first, and shows a person plainly when the back end is in maintenance or does not answer at all.",
         "operationId": "GetState",
         "responses": {
           "200": {
@@ -124,7 +124,7 @@
           "Jobs"
         ],
         "summary": "Ask for a job",
-        "description": "The job is recorded as waiting and taken in its turn by the back end\u0027s one runner; the answer is the job, with the id to follow it by. What is wrong with the request (an unknown kind, a missing argument) is said at once; what goes wrong as it runs is in the job\u0027s error and lines.",
+        "description": "The job is recorded as waiting and begun by the back end\u0027s runner when it may start (an authority load runs alone; the jobs of one project run one at a time unless they only read); the answer is the job, with the id to follow it by. What is wrong with the request (an unknown kind, a missing argument) is said at once; what goes wrong as it runs is in the job\u0027s error and lines.",
         "operationId": "AskForJob",
         "requestBody": {
           "content": {

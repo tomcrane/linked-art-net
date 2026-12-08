@@ -61,14 +61,30 @@ public sealed class PostgresJobStore(NpgsqlDataSource db) : IJobStore
         return list;
     }
 
-    public async Task<Job?> ClaimNextAsync(CancellationToken ct = default)
+    public async Task<Job?> ClaimNextAsync(Func<IReadOnlyList<Job>, IReadOnlyList<Job>, string?> choose, CancellationToken ct = default)
     {
-        await using var cmd = db.CreateCommand($"""
-            update jobs set state = 'running', started_at = now()
-            where id = (select id from jobs where state = 'waiting' order by asked_at, id limit 1 for update skip locked)
-            returning {Columns}
-            """);
-        return await OneAsync(cmd, ct);
+        await using var connection = await db.OpenConnectionAsync(ct);
+        await using var tx = await connection.BeginTransactionAsync(ct);
+        // one chooser at a time: what may start depends on what is running, so two must not look at once
+        await using (var locking = new NpgsqlCommand("select pg_advisory_xact_lock(7203112024)", connection, tx)) await locking.ExecuteNonQueryAsync(ct);
+        var running = new List<Job>(); var waiting = new List<Job>();
+        await using (var cmd = new NpgsqlCommand($"""
+            (select {Columns} from jobs where state = 'running')
+            union all
+            (select {Columns} from jobs where state = 'waiting' order by asked_at, id limit 500)
+            order by 8, 1
+            """, connection, tx))
+        await using (var r = await cmd.ExecuteReaderAsync(ct))
+            while (await r.ReadAsync(ct)) { var job = Read(r); (job.State == JobState.Running ? running : waiting).Add(job); }
+        if (waiting.Count == 0 || choose(running, waiting) is not { } id) return null;
+        Job? taken;
+        await using (var take = new NpgsqlCommand($"update jobs set state = 'running', started_at = now() where id = @id and state = 'waiting' returning {Columns}", connection, tx))
+        {
+            take.Parameters.AddWithValue("id", id);
+            taken = await OneAsync(take, ct);
+        }
+        await tx.CommitAsync(ct);
+        return taken;
     }
 
     public async Task<int> AppendLineAsync(string id, string? step, string text, CancellationToken ct = default)

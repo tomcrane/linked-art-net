@@ -197,12 +197,12 @@ public class JobsApiTests(ApiFixture fixture)
     }
 
     [ApiFact]
-    public async Task A_job_is_stopped_by_the_one_who_asked_or_one_who_could_have_and_one_job_runs_at_a_time()
+    public async Task A_job_is_stopped_by_the_one_who_asked_or_one_who_could_have_and_a_projects_writes_run_one_at_a_time()
     {
         var (project, _) = await ProjectAsync(reviewer: "rosa", operatorLogin: "olga");
         var client = fixture.Client();
-        var first = await client.AskAsync("olga", new JobRequest("test-wait", project, null));
-        var second = await client.AskAsync("olga", new JobRequest("test-wait", project, null));
+        var first = await client.AskAsync("olga", new JobRequest("test-write", project, null));
+        var second = await client.AskAsync("olga", new JobRequest("test-write", project, null));
 
         // the first is taken; the second waits behind it
         var until = DateTime.UtcNow.AddSeconds(30);

@@ -47,7 +47,13 @@ A client should build what it offers from this list: a new kind then appears wit
 
 | Kind | Nature | Role | |
 | --- | --- | --- | --- |
+| [`load-authority`](./load-authority/) | loads | owner of the back end | an authority file loaded into the store |
+| [`collect`](./collect/) | writes | operator | an export read into a project |
+| [`reconcile`](./reconcile/) | writes | operator | a project's undecided names matched |
 | [`write-output`](./write-output/) | reads | operator | a project's Linked Art output written into a folder |
 
-Loading an authority file, reading an export, matching a project's names and building a project will be kinds when
-they are moved behind the API.
+In the order a project meets them: the authority files are loaded once for every project; then a project's export is
+collected, its names reconciled, people settle what is left, and its output is written.
+
+Building a whole project as one job (collect, the families of names, reconcile, collect again, the checks) is still a
+terminal command; it will be a kind.

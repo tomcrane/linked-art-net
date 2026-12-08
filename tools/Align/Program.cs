@@ -501,17 +501,14 @@ switch (args[0])
             MintWhenNothingFound = !args.Contains("--no-mint"),
         };
         var sources = await SourcesAsync(store, dataset);
-        var run = await store.StartRunAsync(dataset, System.Text.Json.JsonSerializer.Serialize(options));
-        var reconciler = new Reconciler(store, scheme, sources, options);
         var progress = new Progress<string>(m => Console.Error.WriteLine($"  {m}"));
         // --verbose: one line per string as it is decided (what carried it); --candidates: the top groups' members too, as the
         // decisions command prints them. The lines go to standard output; the progress counts stay on standard error
         var verbose = args.Contains("--verbose") || args.Contains("--candidates");
         var withCandidates = args.Contains("--candidates");
-        var report = await reconciler.RunAsync(dataset, limit, run.Id, progress, verbose ? (e, n, total) => Console.Write(EvaluationText.Narrate(e, withCandidates, prefix: $"{n}/{total} ")) : null);
-        await store.FinishRunAsync(run.Id, System.Text.Json.JsonSerializer.Serialize(report), report.ToString());
-        Console.WriteLine($"run {run.Id}: {report}");
-        Console.WriteLine($"time by stage: {reconciler.TimingsText}");
+        var done = await LinkedArtNet.Alignment.Jobs.ProjectRuns.ReconcileAsync(store, dataset, scheme, sources, options, limit, progress, verbose ? (e, n, total) => Console.Write(EvaluationText.Narrate(e, withCandidates, prefix: $"{n}/{total} ")) : null);
+        Console.WriteLine($"run {done.Run}: {done.Report}");
+        Console.WriteLine($"time by stage: {done.Timings}");
         return 0;
     }
 
@@ -722,12 +719,12 @@ switch (args[0])
         var system = Option("--system") ?? "library";
         var collect = Option("--collect") ?? Path.GetFileNameWithoutExtension(file);
         await store.InitialiseAsync();
-        var cleared = await store.ClearExamplesAsync(dataset, system);
-        var manifest = await ManifestAsync(store, dataset);
-        var report = await new LinkedArtNet.Alignment.Import.MarcCollector(store).CollectAsync(dataset, file, system, collect, manifest.Contexts, args.Contains("--create"),
-            readings: manifest.Readings.Count == 0 ? null : [.. LinkedArtNet.Alignment.Import.MarcKnowledge.Readings.Select(r => r.Reading), .. manifest.Readings], progress: new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
-        foreach (var (context, n) in report.ByContext.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {context,-16} {n,7:N0} strings made");
-        Console.WriteLine($"system {system}, collect {collect}: {report.Records:N0} records read{(report.Repeated > 0 ? $" ({report.Repeated:N0} more passed over: a control number already read)" : "")}, {report.Created:N0} strings made, {report.Occurrences:N0} occurrences written for {report.StringsCovered:N0} strings, {report.NamesWithIdentifier:N0} of the occurrences with an identifier of the record's own" + (cleared > 0 ? $" ({cleared:N0} earlier occurrences of this system replaced)" : ""));
+        try
+        {
+            var done = await LinkedArtNet.Alignment.Jobs.ProjectRuns.CollectAsync(store, dataset, await ManifestAsync(store, dataset), file, system, collect, args.Contains("--create"), new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
+            foreach (var line in LinkedArtNet.Alignment.Jobs.ProjectRuns.Summary(done, system, collect)) Console.WriteLine(line);
+        }
+        catch (LinkedArtNet.Alignment.Jobs.JobRefusalException refused) { Console.Error.WriteLine(refused.Message); return 2; }
         return 0;
     }
 
@@ -739,11 +736,12 @@ switch (args[0])
         var system = Option("--system") ?? "library";
         var collect = Option("--collect") ?? Path.GetFileNameWithoutExtension(file);
         await store.InitialiseAsync();
-        var cleared = await store.ClearExamplesAsync(dataset, system);
-        var manifest = await ManifestAsync(store, dataset);
-        var report = await LinkedArtNet.Alignment.Import.ExportCollector.CollectAsync(new LinkedArtNet.Alignment.Import.MarcCollector(store), dataset, file, system, collect, manifest, args.Contains("--create"), new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
-        foreach (var (context, n) in report.ByContext.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {context,-16} {n,7:N0} strings made");
-        Console.WriteLine($"system {system}, collect {collect}: {report.Records:N0} records read{(report.Repeated > 0 ? $" ({report.Repeated:N0} more repeat an identifier already read and are passed over)" : "")}, {report.Created:N0} strings made, {report.Occurrences:N0} occurrences written for {report.StringsCovered:N0} strings ({cleared:N0} earlier ones of this system replaced)");
+        try
+        {
+            var done = await LinkedArtNet.Alignment.Jobs.ProjectRuns.CollectAsync(store, dataset, await ManifestAsync(store, dataset), file, system, collect, args.Contains("--create"), new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
+            foreach (var line in LinkedArtNet.Alignment.Jobs.ProjectRuns.Summary(done, system, collect)) Console.WriteLine(line);
+        }
+        catch (LinkedArtNet.Alignment.Jobs.JobRefusalException refused) { Console.Error.WriteLine(refused.Message); return 2; }
         return 0;
     }
 
@@ -1611,31 +1609,13 @@ switch (args[0])
 
 // The manifest in force: the project's saved one, the PMC default when the project has none. Says so, and says when the
 // saved one has drifted from the library's default, which grows with the toolkit (manifest --use-default brings it up to date).
-static async Task<ProjectManifest> ManifestAsync(IAlignmentStore store, string dataset)
-{
-    var project = await store.GetProjectAsync(dataset);
-    if (project?.ManifestJson is null) { Console.Error.WriteLine("  manifest: none saved; the PMC library rules apply"); return ProjectManifest.PmcDefault; }
-    var manifest = ProjectManifest.FromJson(project.ManifestJson);
-    var differences = manifest.Differences(ProjectManifest.PmcDefault, "the saved manifest", "the library rules");
-    Console.Error.WriteLine(differences.Count == 0
-        ? "  manifest: the project's saved manifest, equal to the PMC library rules"
-        : $"  manifest: the project's saved manifest, which differs from the PMC library rules: {string.Join("; ", differences)} (manifest --use-default replaces it)");
-    return manifest;
-}
+static Task<ProjectManifest> ManifestAsync(IAlignmentStore store, string dataset) =>
+    LinkedArtNet.Alignment.Jobs.ProjectRuns.ManifestAsync(store, dataset, line => Console.Error.WriteLine("  " + line));
 
 // The local indexes to ask: the project's manifest names them (the default list when the project has none), and only
 // those with records loaded are asked. The 2026-10-19 corpus run never asked lcsh because this list was written by hand.
-static async Task<IAuthoritySource[]> SourcesAsync(IAlignmentStore store, string dataset)
-{
-    var project = await store.GetProjectAsync(dataset);
-    var manifest = project is null ? ProjectManifest.PmcDefault : ProjectManifest.FromJson(project.ManifestJson);
-    var loaded = (await store.AuthoritySourcesAsync()).Where(x => x.Records > 0).Select(x => x.Source).ToHashSet(StringComparer.Ordinal);
-    var asked = manifest.Sources.Where(loaded.Contains).ToList();
-    var missing = manifest.Sources.Where(x => !loaded.Contains(x)).ToList();
-    var unused = loaded.Where(x => !manifest.Sources.Contains(x, StringComparer.Ordinal)).OrderBy(x => x, StringComparer.Ordinal).ToList();
-    Console.Error.WriteLine($"  sources: {string.Join(", ", asked)}" + (missing.Count > 0 ? $" (in the manifest but not loaded: {string.Join(", ", missing)})" : "") + (unused.Count > 0 ? $" (loaded but not in the manifest: {string.Join(", ", unused)})" : ""));
-    return asked.Select(x => (IAuthoritySource)new LocalIndexSource(store, x)).ToArray();
-}
+static Task<IAuthoritySource[]> SourcesAsync(IAlignmentStore store, string dataset) =>
+    LinkedArtNet.Alignment.Jobs.ProjectRuns.SourcesAsync(store, dataset, line => Console.Error.WriteLine("  " + line));
 
 static void Usage() => Console.WriteLine(
     """

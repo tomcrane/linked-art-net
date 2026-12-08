@@ -21,6 +21,9 @@ public sealed class ApiOptions
     /// <summary>The folders of this machine a job may read and write.</summary>
     public JobFolders Folders { get; set; } = new();
 
+    /// <summary>How many jobs may run at once (an authority load always runs alone). 2 unless said.</summary>
+    public int JobsAtOnce { get; set; } = 2;
+
     public bool IsOwner(string? login) => login is not null && Owners.Any(o => string.Equals(o, login, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The client whose key this is; compared in constant time, so a wrong key learns nothing from how long the answer took.</summary>
@@ -64,7 +67,7 @@ public sealed class Access(IAlignmentStore store, ApiOptions options)
     }
 }
 
-/// <summary>The runner at work for as long as the back end is up: one job after another, a short wait when none is waiting.</summary>
+/// <summary>The runner at work for as long as the back end is up: each waiting job begun when the rules let it start, a short wait when none can.</summary>
 public sealed class JobWork(JobRunner runner, IJobStore jobs, ILogger<JobWork> log) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -76,11 +79,15 @@ public sealed class JobWork(JobRunner runner, IJobStore jobs, ILogger<JobWork> l
             if (interrupted > 0) log.LogWarning("{Count} jobs were running when the back end last stopped; marked interrupted", interrupted);
         }
         catch (OperationCanceledException) { return; }
+        var running = new List<Task>();
         while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
-                if (!await runner.RunNextAsync(stoppingToken)) await Task.Delay(TimeSpan.FromMilliseconds(500), stoppingToken);
+                running.RemoveAll(t => t.IsCompleted);
+                if (await runner.StartNextAsync(stoppingToken) is { } begun) { running.Add(begun); continue; }
+                // nothing could start: look again when a running job ends, or shortly
+                await Task.WhenAny([.. running, Task.Delay(TimeSpan.FromMilliseconds(500), stoppingToken)]);
             }
             catch (OperationCanceledException) { }
             catch (Exception fault)
@@ -89,5 +96,7 @@ public sealed class JobWork(JobRunner runner, IJobStore jobs, ILogger<JobWork> l
                 try { await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken); } catch (OperationCanceledException) { }
             }
         }
+        // closing: each running job marks itself interrupted before the back end goes
+        await Task.WhenAll(running);
     }
 }

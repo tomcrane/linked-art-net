@@ -1,12 +1,12 @@
 ---
 title: Jobs
-description: Long work asked for, taken in turn, followed by its lines.
+description: Long work asked for, begun when it may start, followed by its lines.
 sidebar:
   order: 2
 ---
 
-A **job** is a piece of work that takes longer than a request should wait: writing a collection's output, and (as they
-are built) loading an authority file, reading an export, matching a project's names.
+A **job** is a piece of work that takes longer than a request should wait: loading an authority file, reading an
+export into a project, matching a project's names, writing a collection's output.
 
 ## The life of a job
 
@@ -16,7 +16,7 @@ are built) loading an authority file, reading an export, matching a project's na
          ┌───▼────┐   stop    ┌─────────┐
          │waiting ├──────────►│ stopped │
          └───┬────┘           └─────────┘
-             │ the runner takes it        ▲
+             │ the runner begins it       ▲
          ┌───▼────┐   stop                │
          │running ├────────────────────────┘
          └───┬────┘
@@ -28,7 +28,7 @@ are built) loading an authority file, reading an export, matching a project's na
 
 | State | Meaning |
 | --- | --- |
-| `waiting` | asked for, not yet taken |
+| `waiting` | asked for, not yet begun |
 | `running` | being done now |
 | `done` | it finished; its `result` says what it did |
 | `failed` | it could not do what was asked; its `error` says why, in words for a person |
@@ -37,11 +37,24 @@ are built) loading an authority file, reading an export, matching a project's na
 
 `done`, `failed`, `stopped` and `interrupted` are **ended** states: a job in one of them never changes again.
 
-## One runner
+## What runs beside what
 
-The back end has one runner, which takes waiting jobs in the order they were asked for. **For now it runs one job at a
-time.** (When loads and builds become jobs, a job that only reads will be allowed to run beside one that builds, and a
-load will run alone with the back end in maintenance.)
+The back end's runner begins waiting jobs in the order they were asked for, as these rules allow:
+
+1. **An authority load runs alone.** It begins only when nothing is running, and nothing begins while it runs. The
+   back end says it is [in maintenance](../../reference/state/) for as long as it does.
+2. **Nothing asked for after a waiting load begins before it.** Otherwise a busy back end would never reach the load.
+3. **The jobs of one project run one at a time, unless they only read.** A job that writes a project runs beside no
+   other job of that project, and a job never overtakes an earlier waiting job of its own project. Two jobs that only
+   read the same project may run together.
+4. **Jobs of different projects run beside each other**, up to the number the back end allows at once (2 unless
+   [whoever runs it](../../guides/run-the-back-end/) says otherwise).
+
+A job is never refused because of these rules: it is recorded, and waits. A client that wants to say why can look at
+[the state](../../reference/state/) and at the jobs running.
+
+The reasons: a load rewrites the tables every match reads, so a match made beside it would be made against half a
+file; and an output written while its project is being built would be of a project half built.
 
 Jobs are kept in the store, so a job and what it said are still there after the back end restarts.
 
@@ -53,11 +66,11 @@ says, not a list of its own.
 
 A kind has a **nature**:
 
-| Nature | Meaning |
-| --- | --- |
-| `reads` | reads the store, writes files only |
-| `writes` | changes a project's part of the store |
-| `loads` | writes an authority file's records; runs alone |
+| Nature | Meaning | Kinds |
+| --- | --- | --- |
+| `reads` | reads the store, writes files only | [`write-output`](../../reference/job-kinds/write-output/) |
+| `writes` | changes a project's part of the store | [`collect`](../../reference/job-kinds/collect/), [`reconcile`](../../reference/job-kinds/reconcile/) |
+| `loads` | writes an authority file's records; runs alone | [`load-authority`](../../reference/job-kinds/load-authority/) |
 
 ## Lines and steps
 
@@ -67,8 +80,8 @@ number you saw. See [Follow a job](../../guides/follow-a-job/).
 
 ## Files a job reads and writes
 
-A job never takes a path on the back end's machine. The back end is configured with three folders, for **exports**,
-**output** and **kept versions**, and a job is given a *name below* one of them. A name that would climb out of its
+A job never takes a path on the back end's machine. The back end is configured with four folders, for **exports**,
+**output**, **kept versions** and **authority files**, and a job is given a *name below* one of them. A name that would climb out of its
 folder (`../…`) is refused.
 
 ## Who may see and stop a job

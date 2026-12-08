@@ -42,8 +42,11 @@ public interface IJobStore
     Task<Job?> GetAsync(string id, CancellationToken ct = default);
     /// <summary>Jobs, the latest asked first. <paramref name="datasets"/>: only those of these projects (null: of any, and of none).</summary>
     Task<IReadOnlyList<Job>> ListAsync(IReadOnlyCollection<string>? datasets, bool withNoProject, string? state, DateTimeOffset? before, int limit, CancellationToken ct = default);
-    /// <summary>The waiting job asked for first becomes running and is returned; null when none waits. Two runners never take the same job.</summary>
-    Task<Job?> ClaimNextAsync(CancellationToken ct = default);
+    /// <summary>
+    /// One waiting job becomes running and is returned: the one <paramref name="choose"/> names, given the jobs running and the jobs
+    /// waiting (the one asked for first first); null when it names none. Two runners never choose at once.
+    /// </summary>
+    Task<Job?> ClaimNextAsync(Func<IReadOnlyList<Job>, IReadOnlyList<Job>, string?> choose, CancellationToken ct = default);
     /// <summary>Adds a line and returns its number; with <paramref name="step"/>, the job is in that step from now.</summary>
     Task<int> AppendLineAsync(string id, string? step, string text, CancellationToken ct = default);
     Task<IReadOnlyList<JobLine>> LinesAsync(string id, int after, int limit, CancellationToken ct = default);
@@ -85,6 +88,8 @@ public sealed class JobFolders
     public string? Output { get; set; }
     /// <summary>Where kept versions of an output are written.</summary>
     public string? Versions { get; set; }
+    /// <summary>Where the downloads of the authority files a load may read are kept.</summary>
+    public string? Authorities { get; set; }
 
     /// <summary>The full path of <paramref name="name"/> below <paramref name="root"/>; refuses a root not set, and a name that is not below it.</summary>
     public static string Below(string? root, string what, string name)
@@ -138,6 +143,8 @@ public interface IJobOperation
     IReadOnlyList<JobArgument> Arguments { get; }
     /// <summary>The steps it goes through, in order, as they will be named in its lines.</summary>
     IReadOnlyList<string> Steps { get; }
+    /// <summary>What a job of this kind is doing, in words for a person: shown as the reason while the back end is in maintenance for it.</summary>
+    string Doing(JsonElement arguments) => Kind;
     /// <summary>Does the job and returns its result, a small object of figures; a <see cref="JobRefusalException"/> says what was wrong with what was asked.</summary>
     Task<object?> RunAsync(JobRun run, CancellationToken ct);
 }

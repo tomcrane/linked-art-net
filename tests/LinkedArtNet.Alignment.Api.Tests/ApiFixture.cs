@@ -13,8 +13,9 @@ namespace LinkedArtNet.Alignment.Api.Tests;
 /// <summary>
 /// The back end against a disposable PostgreSQL: LINKEDART_TEST_PG when set, else a container through Testcontainers. The app
 /// applies the schema on start; tests use their own project keys so a shared scratch database stays usable. It has two clients
-/// ("bench", "other"), one owner ("owner"), folders of its own under the temporary folder, and one more kind of job than a real
-/// back end: "test-wait", which runs until it is stopped.
+/// ("bench", "other"), one owner ("owner"), folders of its own under the temporary folder, and three more kinds of job than a
+/// real back end, each of which runs until it is stopped: "test-wait" (it only reads), "test-write" (it writes its project)
+/// and "test-load" (a load, of no one project).
 /// </summary>
 public sealed class ApiFixture : IAsyncLifetime
 {
@@ -45,6 +46,7 @@ public sealed class ApiFixture : IAsyncLifetime
     public string Exports => Path.Combine(Root, "exports");
     public string Output => Path.Combine(Root, "output");
     public string Versions => Path.Combine(Root, "versions");
+    public string Authorities => Path.Combine(Root, "authorities");
 
     public async Task InitializeAsync()
     {
@@ -72,9 +74,14 @@ public sealed class ApiFixture : IAsyncLifetime
                 ["Api:Clients:0:Name"] = "bench", ["Api:Clients:0:Key"] = BenchKey,
                 ["Api:Clients:1:Name"] = "other", ["Api:Clients:1:Key"] = OtherKey,
                 ["Api:Owners:0"] = "owner",
-                ["Api:Folders:Exports"] = Exports, ["Api:Folders:Output"] = Output, ["Api:Folders:Versions"] = Versions,
+                ["Api:Folders:Exports"] = Exports, ["Api:Folders:Output"] = Output, ["Api:Folders:Versions"] = Versions, ["Api:Folders:Authorities"] = Authorities,
             }));
-            b.ConfigureServices(services => services.AddSingleton<IJobOperation, WaitOperation>());
+            b.ConfigureServices(services =>
+            {
+                services.AddSingleton<IJobOperation>(new WaitOperation("test-wait", JobNature.Reads));
+                services.AddSingleton<IJobOperation>(new WaitOperation("test-write", JobNature.Writes));
+                services.AddSingleton<IJobOperation>(new WaitOperation("test-load", JobNature.Loads));
+            });
         });
         _ = Factory.Server; // start the host, which applies the schema and starts the runner
     }
@@ -109,13 +116,14 @@ public sealed class ApiFixture : IAsyncLifetime
 }
 
 /// <summary>A kind of job for the tests alone: it says a line and then waits until it is stopped.</summary>
-public sealed class WaitOperation : IJobOperation
+public sealed class WaitOperation(string kind, JobNature nature) : IJobOperation
 {
-    public string Kind => "test-wait";
+    public string Kind => kind;
     public string About => "Waits until it is stopped (for the tests).";
-    public JobNature Nature => JobNature.Reads;
+    public JobNature Nature => nature;
     public string RequiredRole => ProjectRole.Operator;
-    public bool NeedsProject => true;
+    public bool NeedsProject => nature != JobNature.Loads;
+    public string Doing(System.Text.Json.JsonElement arguments) => "Loading a file for the tests";
     public IReadOnlyList<JobArgument> Arguments { get; } = [];
     public IReadOnlyList<string> Steps { get; } = ["waiting"];
     public async Task<object?> RunAsync(JobRun run, CancellationToken ct)

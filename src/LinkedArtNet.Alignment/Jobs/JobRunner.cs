@@ -5,9 +5,10 @@ using LinkedArtNet.Alignment.Store;
 namespace LinkedArtNet.Alignment.Jobs;
 
 /// <summary>
-/// THE ONE RUNNER: takes the waiting jobs in the order asked and does each by its kind's operation, writing what the job says
-/// as its lines, and ending it done, failed, stopped (a person asked) or interrupted (the back end is closing). One job at a
-/// time for now; what may run beside what (a reading job beside a build; a load alone) comes with the loads.
+/// THE RUNNER: takes the waiting jobs in the order asked, as <see cref="JobRules"/> allow (a load alone; the jobs of one
+/// project one at a time unless they only read; no more than <see cref="AtOnce"/> together), and does each by its kind's
+/// operation, writing what the job says as its lines, and ending it done, failed, stopped (a person asked) or interrupted
+/// (the back end is closing).
 /// </summary>
 public sealed class JobRunner(IJobStore jobs, IAlignmentStore store, IEnumerable<IJobOperation> operations, JobFolders folders)
 {
@@ -16,16 +17,32 @@ public sealed class JobRunner(IJobStore jobs, IAlignmentStore store, IEnumerable
 
     public IReadOnlyCollection<IJobOperation> Operations => _operations.Values;
     public IJobOperation? Operation(string kind) => _operations.GetValueOrDefault(kind);
+    public JobNature NatureOf(string kind) => Operation(kind)?.Nature ?? JobNature.Reads;
 
     /// <summary>How often a running job is asked whether someone wants it stopped.</summary>
     public TimeSpan StopCheck { get; init; } = TimeSpan.FromSeconds(1);
 
-    /// <summary>Takes the next waiting job and runs it to its end. False when none was waiting.</summary>
+    /// <summary>How many jobs may run at once.</summary>
+    public int AtOnce { get; init; } = 2;
+
+    /// <summary>Takes the next waiting job that may start and runs it to its end. False when none could be taken.</summary>
     /// <param name="closing">Cancelled when the back end is closing: the job running then is marked interrupted.</param>
     public async Task<bool> RunNextAsync(CancellationToken closing)
     {
-        if (await jobs.ClaimNextAsync(closing) is not { } job) return false;
+        if (await StartNextAsync(closing) is not { } running) return false;
+        await running;
+        return true;
+    }
 
+    /// <summary>Takes the next waiting job that may start and begins it: the task returned ends when the job does. Null when none could be taken.</summary>
+    public async Task<Task?> StartNextAsync(CancellationToken closing)
+    {
+        if (await jobs.ClaimNextAsync((running, waiting) => JobRules.Next(running, waiting, NatureOf, AtOnce), closing) is not { } job) return null;
+        return Task.Run(() => RunAsync(job, closing), CancellationToken.None);
+    }
+
+    private async Task RunAsync(Job job, CancellationToken closing)
+    {
         // lines are said from the operation's own threads and written one at a time, in the order said
         var said = Channel.CreateUnbounded<(string? Step, string Text)>(new UnboundedChannelOptions { SingleReader = true });
         var writing = Task.Run(async () =>
@@ -39,16 +56,16 @@ public sealed class JobRunner(IJobStore jobs, IAlignmentStore store, IEnumerable
         var stopAsked = false;
         var watching = Task.Run(async () =>
         {
-            try
+            while (!stop.IsCancellationRequested)
             {
-                while (!stop.IsCancellationRequested)
+                try
                 {
                     await Task.Delay(StopCheck, stop.Token);
                     if (await jobs.GetAsync(job.Id, stop.Token) is { StopAsked: true }) { stopAsked = true; stop.Cancel(); }
                 }
+                catch (OperationCanceledException) { return; }
+                catch (Exception) { /* the store unreachable for a moment: the job goes on, and is asked again */ }
             }
-            catch (OperationCanceledException) { }
-            catch (Exception) { /* the store unreachable for a moment: the job goes on */ }
         }, CancellationToken.None);
 
         string state; string? result = null, error = null;
@@ -76,6 +93,5 @@ public sealed class JobRunner(IJobStore jobs, IAlignmentStore store, IEnumerable
         said.Writer.Complete();
         await Task.WhenAll(writing, watching);
         await jobs.FinishAsync(job.Id, state, result, error, CancellationToken.None);
-        return true;
     }
 }

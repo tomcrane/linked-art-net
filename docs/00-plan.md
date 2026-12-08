@@ -3679,6 +3679,39 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- STEP 5, PIECE 2 (FIRST HALF) BUILT: WHAT RUNS BESIDE WHAT, MAINTENANCE, AND THREE MORE KINDS OF JOB, 2026-12-08.
+  THE RULES (Jobs/JobRules.cs, mine to propose, his to change): (1) AN AUTHORITY LOAD RUNS ALONE: begins only when
+  nothing runs; nothing begins while it runs; (2) nothing asked for AFTER A WAITING LOAD begins before it; (3) THE
+  JOBS OF ONE PROJECT ONE AT A TIME UNLESS THEY ONLY READ, and none overtakes an earlier waiting job of its own
+  project; (4) jobs of different projects together, up to `Api:JobsAtOnce` (2 unless said). A job is never refused
+  for these: it waits. The claim is one transaction under an advisory lock (the running and the waiting read, the
+  rules asked, one job taken). The runner now begins a job and goes back for the next (JobWork holds the running).
+  MAINTENANCE: `/v1/state`.maintenance is set while a job of the nature `loads` runs: what ("Loading the Library of
+  Congress names"), since, and the job to follow.
+  KINDS: `load-authority` (source ulan|aat|tgn|loc-names|loc-subjects|loc-genreforms|fast|wikidata; file below the
+  new folder `Api:Folders:Authorities`; version, languages, sitelinks; an owner's), `collect` (export, system,
+  collect, create; MARC told from the file, any other export read by the project's own rules), `reconcile` (limit;
+  the project's own thresholds, where the terminal's command still takes them from its line). Their bodies are in
+  Jobs/ProjectJobs.cs (`ProjectRuns`: ManifestAsync, SourcesAsync, SavedAsync, ReconcileAsync, CollectAsync), which
+  Align's `reconcile`, `collect-marc` and `collect-export` now call too. A RECONCILE STOPPED is now recorded as a
+  run "stopped before its end" (before, the run was left without an end).
+  TESTS: Api.Tests 18 (7 of the rules alone; a load alone with maintenance shown and a later job waiting; one
+  project's writes in turn while another project's job runs beside; a small Getty file loaded, a MARC export of two
+  records collected and reconciled, the name the Getty knows accepted).
+  DOCUMENTATION, same commit: concepts/jobs ("What runs beside what"), reference/state (maintenance, real now),
+  reference/job-kinds/{load-authority, collect, reconcile}, guides/run-the-back-end (the fourth folder, jobs at
+  once, the terminal beside it), deploy/api/.env.example; the site builds (19 pages, links and anchors checked).
+  NOT DONE, NEXT (piece 2, second half): `build-project` as a job: its steps in one process (it starts Align again
+  for each step today), which needs the bodies of the families steps (families-kept, house-rules, families-divide,
+  families-apply, families-check), find-cited and the making of a project moved out of Align; a build that stops
+  for a person at the families step ends as a state a client can show. THEN piece 3.
+  OPEN: (a) THE TERMINAL BESIDE THE BACK END: an Align command run directly is not seen by the rules (a load from
+  the terminal sets no maintenance; a reconcile from the terminal runs beside a load job). Kept by hand, and said
+  in the docs; it ends when the direct commands do, or Align could look at the jobs table first. (b) PMC's own
+  collects (collect-records, collect-archive) are not kinds: they are one library's formats; whether PMC is
+  re-collected through its own rules file instead is a question for the vanilla principle. (c) a fault's stack
+  trace goes into a job's lines, with the machine's paths in it.
+
 - THE DOCUMENTATION SITE BUILT LOCALLY; WHERE IT WILL BE PUBLISHED, 2026-12-08. THE OWNER: "1 yes, run npm
   install. 2 yes, we can publish there... but not yet. I'll hold it back for now and just view locally."
   DONE: `npm install` in api-docs/ (package-lock.json committed), `npm run build`: 16 pages; every internal

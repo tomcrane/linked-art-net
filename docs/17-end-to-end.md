@@ -267,15 +267,20 @@ do, another application will be able to do through the same API. The API has its
   it says; it can be listed and stopped, and is kept in the database, so it survives a restart. A calling
   application has a key of its own and says which person it acts for; what that person may do is their role in
   the project, checked by the back end.
-- `PART` Kinds of job: one so far, writing a project's output (section 8), with a version kept when asked. Loading
-  an authority file, gathering, matching and building a project are still terminal commands only.
+- `PART` Kinds of job: loading an authority file (section 0), reading an export into a project (section 3),
+  matching a project's names (section 5), and writing its output (section 8), with a version kept when asked.
+  Building a whole project in one act, with the families step, is still a terminal command only.
+- `BUILT` What runs beside what, kept by the back end: an authority load runs alone; the jobs of one project run
+  one at a time unless they only read; jobs of different projects run together, up to a set number. A job is never
+  refused for this: it waits.
 - `BUILT` Following a job from the terminal (`Align job ask ... --follow`).
 - `BUILT` The API describes itself (OpenAPI), and a test fails when the copy kept with the documentation falls
   behind the code.
-- `PART` The documentation site: concepts, guides and reference written for everything above. Not yet built into
-  pages or published anywhere.
-- `GAP` "Down for maintenance" while an authority file loads, and the rule that nothing matches or builds beside a
-  load kept by the back end itself (it is kept by hand today).
+- `PART` The documentation site: concepts, guides and reference written for everything above, and built into
+  pages to read on one's own machine. Not yet published anywhere.
+- `PART` "In maintenance" while an authority file loads: the back end says so, with what is loading and since when,
+  and everything asked for meanwhile waits. No page shows it yet, and a terminal command run directly beside a
+  load is not seen by the back end: there the rule is still kept by hand.
 - `GAP` The workbench calling the back end. Today it still reads the database itself; its pages move behind the
   API one at a time.
 - `GAP` Fetching the written output through the API. It is read from the back end's disk.

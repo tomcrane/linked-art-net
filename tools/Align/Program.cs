@@ -132,6 +132,82 @@ if (args.Length > 0 && args[0] == "rules-from-advice")
     return 0;
 }
 
+if (args.Length > 0 && args[0] == "job")
+{
+    // WORK HANDED TO THE BACK END (the API split, 2026-12-08): asked for through its API as any client asks, taken in turn by its
+    // runner (which keeps "no build beside a load"), and followed here by its lines. Needs no store: the back end has it.
+    //   job kinds                                              the kinds of job the back end does, with their arguments
+    //   job ask --kind K [--dataset X] [--arg name=value]... [--follow]
+    //   job show <id> | job follow <id> | job stop <id> | job list [--dataset X] [--state s]
+    // LINKEDART_API is the back end's address, LINKEDART_API_KEY this client's key (never on the line), and the person asked
+    // for is --as <login> or LINKEDART_API_AS.
+    var address = Environment.GetEnvironmentVariable("LINKEDART_API");
+    var key = Environment.GetEnvironmentVariable("LINKEDART_API_KEY");
+    if (string.IsNullOrWhiteSpace(address) || string.IsNullOrWhiteSpace(key)) { Console.Error.WriteLine("Set LINKEDART_API to the back end's address and LINKEDART_API_KEY to this client's key."); return 2; }
+    var who = Option("--as") ?? Environment.GetEnvironmentVariable("LINKEDART_API_AS");
+    var verb = args.Length > 1 ? args[1] : "";
+    if (string.IsNullOrWhiteSpace(who) && verb != "kinds") { Console.Error.WriteLine("Say whose work it is: --as <login>, or set LINKEDART_API_AS."); return 2; }
+    var api = LinkedArtNet.Alignment.Client.AlignmentClient.Create(address, key);
+    string? Id() => args.Length > 2 && !args[2].StartsWith("--", StringComparison.Ordinal) ? args[2] : null;
+    static string Line(LinkedArtNet.Alignment.Client.Job j) =>
+        $"{j.Id}  {j.State,-11} {j.Kind}{(j.Project is null ? "" : " of " + j.Project)}, asked by {j.AskedBy} {j.AskedAt.ToLocalTime():yyyy-MM-dd HH:mm:ss}{(j.Step is null ? "" : $"; step \"{j.Step}\"")}; {j.Lines:N0} lines{(j.Error is null ? "" : "; " + j.Error)}";
+    async Task<int> FollowAsync(string id)
+    {
+        var seen = 0;
+        while (true)
+        {
+            var job = await api.JobAsync(who!, id);
+            foreach (var line in await api.LinesAsync(who!, id, seen))
+            {
+                Console.WriteLine(line.Step is null ? $"  {line.At.ToLocalTime():HH:mm:ss} {line.Text}" : $"{line.At.ToLocalTime():HH:mm:ss} STEP {line.Step}");
+                seen = line.Number;
+            }
+            if (job.Ended && seen >= job.Lines)
+            {
+                Console.WriteLine(Line(job));
+                if (job.Result is { } result) Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(result, new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
+                return job.State == "done" ? 0 : 1;
+            }
+            await Task.Delay(1000);
+        }
+    }
+    try
+    {
+        switch (verb)
+        {
+            case "kinds":
+                foreach (var kind in await api.JobKindsAsync())
+                {
+                    Console.WriteLine($"{kind.Kind}   ({kind.Nature}; needs the role \"{kind.Role}\"{(kind.NeedsProject ? "; of a project" : "")}; steps: {string.Join(", ", kind.Steps)})");
+                    Console.WriteLine($"  {kind.About}");
+                    foreach (var a in kind.Arguments) Console.WriteLine($"    {a.Name,-10} {a.Type,-8} {(a.Required ? "needed  " : "optional")} {a.About}");
+                }
+                return 0;
+            case "ask":
+            {
+                if (Option("--kind") is not { } kind) { Console.Error.WriteLine("Give --kind <a kind of job> (job kinds lists them)."); return 2; }
+                var given = new Dictionary<string, object>(StringComparer.Ordinal);
+                for (var i = 2; i < args.Length - 1; i++)
+                    if (args[i] == "--arg" && args[i + 1].Split('=', 2) is { Length: 2 } pair)
+                        given[pair[0]] = pair[1] is "true" or "false" ? pair[1] == "true" : int.TryParse(pair[1], out var number) && pair[1].All(char.IsAsciiDigit) ? number : pair[1];
+                var asked = await api.AskAsync(who!, new(kind, Option("--dataset"), System.Text.Json.JsonSerializer.SerializeToElement(given)));
+                Console.WriteLine(Line(asked));
+                return args.Contains("--follow") ? await FollowAsync(asked.Id) : 0;
+            }
+            case "show" when Id() is { } id: Console.WriteLine(Line(await api.JobAsync(who!, id))); return 0;
+            case "follow" when Id() is { } id: return await FollowAsync(id);
+            case "stop" when Id() is { } id: Console.WriteLine(Line(await api.StopAsync(who!, id))); return 0;
+            case "list":
+                foreach (var job in (await api.JobsAsync(who!, Option("--dataset"), Option("--state"))).Items) Console.WriteLine(Line(job));
+                return 0;
+            default:
+                Console.Error.WriteLine("job kinds | job ask --kind K [--dataset X] [--arg name=value]... [--follow] | job show <id> | job follow <id> | job stop <id> | job list [--dataset X] [--state s]");
+                return 2;
+        }
+    }
+    catch (LinkedArtNet.Alignment.Client.AlignmentApiException said) { Console.Error.WriteLine(said.Unreachable ? $"{said.Message} ({address})" : $"The back end says ({(int)said.Status}): {said.Message}"); return said.Unreachable ? 3 : 1; }
+}
+
 var connection = Environment.GetEnvironmentVariable("LINKEDART_PG");
 if (string.IsNullOrWhiteSpace(connection)) { Console.Error.WriteLine("Set LINKEDART_PG to the store's connection string."); return 2; }
 await using var store = new PostgresAlignmentStore(connection);
@@ -171,28 +247,15 @@ switch (args[0])
         // --entities named: only the entities the records written into this folder named (and those their documents point at);
         // "all": every entity of the project. A use for discovery wants the first (the owner, 2026-12-05). --no-waiting: do not
         // say in a document that its entity waits for a person. The relations a person kept of the families are always said.
+        // The run itself is the library's (OutputRuns), which a job of the back end calls too.
         var which = Option("--entities") ?? (Option("--use") == "discovery" ? "named" : "all");
-        HashSet<string>? only = null;
-        if (which == "named")
+        try
         {
-            var lists = Directory.Exists(folder) ? Directory.GetFiles(folder, "*.named") : [];
-            if (lists.Length == 0) { Console.Error.WriteLine("--entities named: no records have been written into this folder yet (write-records first: it lists the entities they name)."); return 2; }
-            only = [.. lists.SelectMany(File.ReadLines).Where(l => l.Length > 0)];
+            var written = await LinkedArtNet.Alignment.Output.OutputRuns.WriteEntitiesAsync(store, project, folder, which, !args.Contains("--no-waiting"), int.TryParse(Option("--limit"), out var most) ? most : null, progress);
+            foreach (var line in written.Summary) Console.WriteLine(line);
+            return 0;
         }
-        else if (which != "all") { Console.Error.WriteLine("--entities is \"all\" or \"named\"."); return 2; }
-        var kept = await LinkedArtNet.Alignment.Reconciliation.FamilyRelations.ForProjectAsync(store, dataset, ProjectManifest.FromJson(project.ManifestJson));
-        var waiting = args.Contains("--no-waiting") ? null : await store.WaitingEntitiesAsync(dataset);
-        var report = await new LinkedArtNet.Alignment.Output.EntityOutput(store).WriteAsync(dataset, project.IdentifierBase, folder,
-            int.TryParse(Option("--limit"), out var most) ? most : null, progress, default, only, kept.ByEntity, waiting);
-        Console.WriteLine($"entities \"{which}\"{(only is null ? "" : $" ({only.Count:N0} named by the records)")}; relations kept of the families: {kept.Relations:N0}, said in {report.Related:N0} documents (neither end an entity {kept.NoEntity:N0}; one end only a name {kept.OtherHasNone:N0}; both ends one entity {kept.OneEntity:N0}); said to be waiting for a person: {(waiting is null ? "not said" : report.Waiting.ToString("N0"))}");
-        Console.WriteLine($"{report.Written:N0} entities written to {Path.GetFullPath(folder)}: {string.Join(", ", report.ByClass.Select(kv => $"{kv.Key} {kv.Value:N0}"))}");
-        Console.WriteLine($"  with at least one identifier (equivalent): {report.WithEquivalents:N0}; places given coordinates, a kind or a broader place: {report.Places:N0}; subdivided headings written with their parts: {report.Compounds:N0}");
-        Console.WriteLine("  not yet in these documents:");
-        foreach (var gap in LinkedArtNet.Alignment.Output.EntityDocument.NotYetPlaced) Console.WriteLine($"    - {gap}");
-        LinkedArtNet.Alignment.Output.OutputVersion.RecordRun(folder, "_entities", new { command = "write-entities", dataset, when = DateTimeOffset.UtcNow, limit = int.TryParse(Option("--limit"), out var entityLimit) ? entityLimit : (int?)null,
-            entities = which, saysWaiting = waiting is not null, relations = report.Related, waiting = report.Waiting,
-            written = report.Written, withEquivalents = report.WithEquivalents, byClass = report.ByClass });
-        return 0;
+        catch (LinkedArtNet.Alignment.Jobs.JobRefusalException refused) { Console.Error.WriteLine(refused.Message); return 2; }
     }
 
     // keep-output --dataset X --folder <output folder> --keep <folder of versions> [--note "..."]: A KEPT VERSION of the output:
@@ -203,15 +266,12 @@ switch (args[0])
     case "keep-output":
     {
         if (Option("--folder") is not { } kept || Option("--keep") is not { } versions) { Console.Error.WriteLine("Give --folder <output folder> --keep <folder of versions>."); return 2; }
-        if (LinkedArtNet.Alignment.Output.OutputVersion.RunsOf(kept).Refusal is { } refusal) { Console.Error.WriteLine($"Not kept: {refusal}."); return 2; }
-        var version = LinkedArtNet.Alignment.Output.OutputVersion.Make(kept, dataset, Option("--note"), new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
-        Directory.CreateDirectory(versions);
-        var versionFile = Path.Combine(versions, $"{dataset}-{version.Made:yyyyMMdd-HHmmss}.version.json");
-        version.Write(versionFile);
-        Console.WriteLine($"kept: {versionFile}: {version.Documents.Count:N0} documents, {version.Runs.Count} runs recorded");
-        foreach (var byType in version.Documents.Values.GroupBy(d => d.Type ?? "?").OrderByDescending(g => g.Count()))
-            Console.WriteLine($"  {byType.Count(),8:N0}  {byType.Key}{(byType.Any(d => d.Equivalents > 0) ? $"   ({byType.Count(d => d.Equivalents > 0):N0} with an identifier)" : "")}");
-        return 0;
+        try
+        {
+            foreach (var line in LinkedArtNet.Alignment.Output.OutputRuns.Keep(kept, versions, dataset, Option("--note"), new Progress<string>(m => Console.Error.WriteLine($"  {m}"))).Summary) Console.WriteLine(line);
+            return 0;
+        }
+        catch (LinkedArtNet.Alignment.Jobs.JobRefusalException refused) { Console.Error.WriteLine(refused.Message); return 2; }
     }
 
     case "compare-output":
@@ -294,32 +354,21 @@ switch (args[0])
         await store.InitialiseAsync();
         if (await store.GetProjectAsync(dataset) is not { } project) { Console.Error.WriteLine($"No project {dataset}."); return 2; }
         if (Option("--file") is not { } exportFile || Option("--out") is not { } folder) { Console.Error.WriteLine("Give --file <export.xml> --out <folder> [--profile <profile.json>: else the project's saved one]."); return 2; }
-        LinkedArtNet.Alignment.Output.OutputProfile profile;
-        if (Option("--profile") is { } profileFile) profile = LinkedArtNet.Alignment.Output.OutputProfile.Read(profileFile);
-        else
+        try
         {
-            var saved = ProjectManifest.FromJson(project.ManifestJson).Output;
-            var which = Option("--system") ?? (saved.Count == 1 ? saved.Keys.Single() : null);
-            if (which is null || !saved.TryGetValue(which, out var savedProfile)) { Console.Error.WriteLine($"project {dataset} has {(saved.Count == 0 ? "no saved output profile: give --profile, or save one with output-profile --put" : $"profiles for {string.Join(", ", saved.Keys)}: say which with --system")}."); return 2; }
-            profile = savedProfile;
-            Console.Error.WriteLine($"  the project's saved profile for \"{which}\"");
+            LinkedArtNet.Alignment.Output.OutputProfile profile;
+            if (Option("--profile") is { } profileFile) profile = LinkedArtNet.Alignment.Output.OutputProfile.Read(profileFile);
+            else
+            {
+                profile = LinkedArtNet.Alignment.Output.OutputRuns.SavedProfile(project, Option("--system"));
+                Console.Error.WriteLine($"  the project's saved profile for \"{profile.System}\"");
+            }
+            var written = await LinkedArtNet.Alignment.Output.OutputRuns.WriteRecordsAsync(store, project, profile, exportFile, folder, Option("--use") ?? "full",
+                int.TryParse(Option("--limit"), out var most) ? most : null, int.TryParse(Option("--top"), out var top) ? top : 40, new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
+            foreach (var line in written.Summary) Console.WriteLine(line);
+            return 0;
         }
-        var use = Option("--use") ?? "full";
-        var records = new LinkedArtNet.Alignment.Output.RecordOutput(store);
-        var report = await records.WriteAsync(dataset, project.IdentifierBase, profile, exportFile, folder, use,
-            int.TryParse(Option("--limit"), out var most) ? most : null, new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
-        Console.WriteLine($"use \"{use}\": {report.Read:N0} records read, {report.Written:N0} written as a work and {report.Copies:N0} copies, to {Path.GetFullPath(folder)}");
-        Console.WriteLine($"left out whole: {report.LeftOut.Values.Sum():N0}");
-        foreach (var (why, n) in report.LeftOut.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {n,8:N0}  {why}");
-        Console.WriteLine("placed, by row of the profile (values):");
-        foreach (var (row, n) in report.Placed.OrderByDescending(kv => kv.Value)) Console.WriteLine($"  {n,8:N0}  {row}");
-        File.WriteAllLines(Path.Combine(folder, "_records-" + profile.System + ".named"), records.Named.Order(StringComparer.Ordinal));
-        LinkedArtNet.Alignment.Output.OutputVersion.RecordRun(folder, "_records-" + profile.System, new { command = "write-records", dataset, when = DateTimeOffset.UtcNow, export = Path.GetFileName(exportFile), use, limit = int.TryParse(Option("--limit"), out var recordLimit) ? recordLimit : (int?)null,
-            profile = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(System.Text.Json.JsonSerializer.Serialize(profile, LinkedArtNet.Alignment.Output.OutputProfile.Json))), 0, 8).ToLowerInvariant(),
-            read = report.Read, written = report.Written, copies = report.Copies, leftOut = report.LeftOut, notPlaced = report.NotPlaced.ToDictionary(kv => kv.Key, kv => kv.Value.Count) });
-        Console.WriteLine($"NOT PLACED: {report.NotPlaced.Values.Sum(v => v.Count):N0} values of {report.NotPlaced.Count} kinds");
-        foreach (var (what, (n, example)) in report.NotPlaced.OrderByDescending(kv => kv.Value.Count).Take(int.TryParse(Option("--top"), out var top) ? top : 40)) Console.WriteLine($"  {n,8:N0}  {what}   e.g. {example}");
-        return 0;
+        catch (LinkedArtNet.Alignment.Jobs.JobRefusalException refused) { Console.Error.WriteLine(refused.Message); return 2; }
     }
 
     case "stats":

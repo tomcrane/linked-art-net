@@ -1,0 +1,183 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using LinkedArtNet.Alignment.Jobs;
+using LinkedArtNet.Alignment.Reconciliation;
+using LinkedArtNet.Alignment.Store;
+
+namespace LinkedArtNet.Alignment.Output;
+
+/// <summary>
+/// The output's three runs, each written once and called from the terminal (tools/Align) and from a job (the back end): the
+/// records of an export written as documents, the project's entities written as documents, and a folder so filled kept as a
+/// version. Each returns what it did and the lines that say it; each leaves its record in the folder (a "*.run" file).
+/// What is wrong with what was asked is a <see cref="JobRefusalException"/>.
+/// </summary>
+public static class OutputRuns
+{
+    public sealed record Records(string Use, string System, RecordOutput.Report Report, IReadOnlyList<string> Summary);
+    public sealed record Entities(string Which, int? Named, EntityOutput.Report Report, int RelationsKept, IReadOnlyList<string> Summary);
+    public sealed record Kept(string File, OutputVersion Version, IReadOnlyList<string> Summary);
+
+    /// <summary>The project's saved output profile for a system: the only one when none is named.</summary>
+    public static OutputProfile SavedProfile(Project project, string? system)
+    {
+        var saved = ProjectManifest.FromJson(project.ManifestJson).Output;
+        var which = system ?? (saved.Count == 1 ? saved.Keys.Single() : null);
+        if (which is null || !saved.TryGetValue(which, out var profile))
+            throw new JobRefusalException($"project {project.Dataset} has {(saved.Count == 0 ? "no saved output profile: give one, or save one with output-profile --put" : $"profiles for {string.Join(", ", saved.Keys)}: say which system")}.");
+        return profile;
+    }
+
+    /// <summary>The export's records as Linked Art documents by the profile: a work and its copies a record, the names each the entity the store decided. Reads the store; writes nothing to it.</summary>
+    /// <param name="top">How many kinds of value not placed are listed in the summary.</param>
+    public static async Task<Records> WriteRecordsAsync(IAlignmentStore store, Project project, OutputProfile profile, string exportFile, string folder, string use = "full",
+        int? limit = null, int top = 40, IProgress<string>? progress = null, CancellationToken ct = default)
+    {
+        if (use is not ("full" or "discovery")) throw new JobRefusalException("The use is \"full\" or \"discovery\".");
+        if (!File.Exists(exportFile)) throw new JobRefusalException($"No export file {Path.GetFileName(exportFile)}.");
+        var records = new RecordOutput(store);
+        var report = await records.WriteAsync(project.Dataset, project.IdentifierBase, profile, exportFile, folder, use, limit, progress, ct);
+        var lines = new List<string>
+        {
+            $"use \"{use}\": {report.Read:N0} records read, {report.Written:N0} written as a work and {report.Copies:N0} copies, to {Path.GetFullPath(folder)}",
+            $"left out whole: {report.LeftOut.Values.Sum():N0}",
+        };
+        foreach (var (why, n) in report.LeftOut.OrderByDescending(kv => kv.Value)) lines.Add($"  {n,8:N0}  {why}");
+        lines.Add("placed, by row of the profile (values):");
+        foreach (var (row, n) in report.Placed.OrderByDescending(kv => kv.Value)) lines.Add($"  {n,8:N0}  {row}");
+        File.WriteAllLines(Path.Combine(folder, "_records-" + profile.System + ".named"), records.Named.Order(StringComparer.Ordinal));
+        OutputVersion.RecordRun(folder, "_records-" + profile.System, new
+        {
+            command = "write-records", dataset = project.Dataset, when = DateTimeOffset.UtcNow, export = Path.GetFileName(exportFile), use, limit,
+            profile = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(profile, OutputProfile.Json))), 0, 8).ToLowerInvariant(),
+            read = report.Read, written = report.Written, copies = report.Copies, leftOut = report.LeftOut, notPlaced = report.NotPlaced.ToDictionary(kv => kv.Key, kv => kv.Value.Count),
+        });
+        lines.Add($"NOT PLACED: {report.NotPlaced.Values.Sum(v => v.Count):N0} values of {report.NotPlaced.Count} kinds");
+        foreach (var (what, (n, example)) in report.NotPlaced.OrderByDescending(kv => kv.Value.Count).Take(top)) lines.Add($"  {n,8:N0}  {what}   e.g. {example}");
+        return new(use, profile.System, report, lines);
+    }
+
+    /// <summary>The project's entities as Linked Art documents, one file each under the folder by the entity's address. Reads the store; writes nothing to it.</summary>
+    /// <param name="which">"all": every entity of the project; "named": only those the records written into this folder named, and those their documents point at.</param>
+    /// <param name="sayWaiting">Say in a document that its entity waits for a person's decision.</param>
+    public static async Task<Entities> WriteEntitiesAsync(IAlignmentStore store, Project project, string folder, string which = "all", bool sayWaiting = true,
+        int? limit = null, IProgress<string>? progress = null, CancellationToken ct = default)
+    {
+        HashSet<string>? only = null;
+        if (which == "named")
+        {
+            var lists = Directory.Exists(folder) ? Directory.GetFiles(folder, "*.named") : [];
+            if (lists.Length == 0) throw new JobRefusalException("entities \"named\": no records have been written into this folder yet (the records first: they list the entities they name).");
+            only = [.. lists.SelectMany(File.ReadLines).Where(l => l.Length > 0)];
+        }
+        else if (which != "all") throw new JobRefusalException("The entities written are \"all\" or \"named\".");
+        var dataset = project.Dataset;
+        var kept = await FamilyRelations.ForProjectAsync(store, dataset, ProjectManifest.FromJson(project.ManifestJson));
+        var waiting = sayWaiting ? await store.WaitingEntitiesAsync(dataset) : null;
+        var report = await new EntityOutput(store).WriteAsync(dataset, project.IdentifierBase, folder, limit, progress, ct, only, kept.ByEntity, waiting);
+        var lines = new List<string>
+        {
+            $"entities \"{which}\"{(only is null ? "" : $" ({only.Count:N0} named by the records)")}; relations kept of the families: {kept.Relations:N0}, said in {report.Related:N0} documents (neither end an entity {kept.NoEntity:N0}; one end only a name {kept.OtherHasNone:N0}; both ends one entity {kept.OneEntity:N0}); said to be waiting for a person: {(waiting is null ? "not said" : report.Waiting.ToString("N0"))}",
+            $"{report.Written:N0} entities written to {Path.GetFullPath(folder)}: {string.Join(", ", report.ByClass.Select(kv => $"{kv.Key} {kv.Value:N0}"))}",
+            $"  with at least one identifier (equivalent): {report.WithEquivalents:N0}; places given coordinates, a kind or a broader place: {report.Places:N0}; subdivided headings written with their parts: {report.Compounds:N0}",
+            "  not yet in these documents:",
+        };
+        foreach (var gap in EntityDocument.NotYetPlaced) lines.Add($"    - {gap}");
+        OutputVersion.RecordRun(folder, "_entities", new
+        {
+            command = "write-entities", dataset, when = DateTimeOffset.UtcNow, limit,
+            entities = which, saysWaiting = waiting is not null, relations = report.Related, waiting = report.Waiting,
+            written = report.Written, withEquivalents = report.WithEquivalents, byClass = report.ByClass,
+        });
+        return new(which, only?.Count, report, kept.Relations, lines);
+    }
+
+    /// <summary>A KEPT VERSION of a folder the writers filled whole: a file with a mark for every document. Refused when a run in the folder was of a part only.</summary>
+    public static Kept Keep(string folder, string versions, string dataset, string? note, IProgress<string>? progress = null)
+    {
+        if (!Directory.Exists(folder)) throw new JobRefusalException("There is no such output folder.");
+        if (OutputVersion.RunsOf(folder).Refusal is { } refusal) throw new JobRefusalException($"Not kept: {refusal}.");
+        var version = OutputVersion.Make(folder, dataset, note, progress);
+        Directory.CreateDirectory(versions);
+        var file = Path.Combine(versions, $"{dataset}-{version.Made:yyyyMMdd-HHmmss}.version.json");
+        version.Write(file);
+        var lines = new List<string> { $"kept: {file}: {version.Documents.Count:N0} documents, {version.Runs.Count} runs recorded" };
+        foreach (var byType in version.Documents.Values.GroupBy(d => d.Type ?? "?").OrderByDescending(g => g.Count()))
+            lines.Add($"  {byType.Count(),8:N0}  {byType.Key}{(byType.Any(d => d.Equivalents > 0) ? $"   ({byType.Count(d => d.Equivalents > 0):N0} with an identifier)" : "")}");
+        return new(file, version, lines);
+    }
+}
+
+/// <summary>
+/// The job "write-output": a project's output written whole into a folder of the back end's (the records of an export, then the
+/// entities), and kept as a version when asked. It only reads the store.
+/// </summary>
+public sealed class WriteOutputOperation : IJobOperation
+{
+    public string Kind => "write-output";
+    public string About => "Writes a project's Linked Art output into a folder: the records of an export as works and their copies by the project's saved output profile, then the project's entities. With \"keep\", the folder is then kept as a version that a later one can be compared with. Reads the store and changes nothing in it.";
+    public JobNature Nature => JobNature.Reads;
+    public string RequiredRole => ProjectRole.Operator;
+    public bool NeedsProject => true;
+    public IReadOnlyList<string> Steps { get; } = ["records", "entities", "keep"];
+    public IReadOnlyList<JobArgument> Arguments { get; } =
+    [
+        new("export", "string", true, "the export file to read, by its name below the back end's folder of exports"),
+        new("folder", "string", true, "the folder to write into, a name of letters, digits, dots and hyphens; it is made below the project's own folder of output, and what a run finds there it writes over"),
+        new("system", "string", false, "which of the project's saved output profiles to write by, when it has more than one (\"library\")"),
+        new("use", "string", false, "\"full\" (everything the profile places; the default) or \"discovery\" (what is administrative left out, only the entities the records name, no notes of what waits for a person)"),
+        new("limit", "integer", false, "write only this many records and entities: a run to look at, which cannot be kept as a version"),
+        new("keep", "boolean", false, "keep the folder as a version when it is written (not with \"limit\")"),
+        new("note", "string", false, "a note kept with the version"),
+    ];
+
+    public async Task<object?> RunAsync(JobRun run, CancellationToken ct)
+    {
+        var dataset = run.Job.Dataset!;
+        if (await run.Store.GetProjectAsync(dataset, ct) is not { } project) throw new JobRefusalException($"No project {dataset}.");
+        var name = run.Text("folder")!;
+        if (name is "." or ".." || name.Any(c => !(char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_'))) throw new JobRefusalException("The folder's name is of letters, digits, dots and hyphens.");
+        var use = run.Text("use") ?? "full";
+        var limit = run.Number("limit");
+        var keep = run.Flag("keep");
+        if (keep && limit is not null) throw new JobRefusalException("A run of a part (a limit) cannot be kept as a version: a version is of the whole.");
+        var export = JobFolders.Below(run.Folders.Exports, "exports", run.Text("export")!);
+        var folder = JobFolders.Below(JobFolders.Below(run.Folders.Output, "output", dataset), "output", name);
+        var versions = keep ? JobFolders.Below(run.Folders.Versions, "kept versions", dataset) : null;
+        var profile = OutputRuns.SavedProfile(project, run.Text("system"));
+        Directory.CreateDirectory(folder);
+
+        // a job's lines are read by clients elsewhere: they name the folder as it was asked for, never a path of this machine
+        void Tell(string line)
+        {
+            line = line.Replace(Path.GetFullPath(folder), $"{dataset}/{name}", StringComparison.OrdinalIgnoreCase);
+            if (versions is not null) line = line.Replace(Path.GetFullPath(versions) + Path.DirectorySeparatorChar, "", StringComparison.OrdinalIgnoreCase);
+            run.Say(line);
+        }
+
+        run.Step("records");
+        var records = await OutputRuns.WriteRecordsAsync(run.Store, project, profile, export, folder, use, limit, 40, run.Progress, ct);
+        foreach (var line in records.Summary) Tell(line);
+
+        run.Step("entities");
+        var entities = await OutputRuns.WriteEntitiesAsync(run.Store, project, folder, use == "discovery" ? "named" : "all", sayWaiting: use != "discovery", limit, run.Progress, ct);
+        foreach (var line in entities.Summary) Tell(line);
+
+        string? version = null;
+        if (keep)
+        {
+            run.Step("keep");
+            var kept = OutputRuns.Keep(folder, versions!, dataset, run.Text("note"), run.Progress);
+            foreach (var line in kept.Summary) Tell(line);
+            version = Path.GetFileName(kept.File);
+        }
+        return new
+        {
+            folder = name, use, system = records.System,
+            records = new { read = records.Report.Read, written = records.Report.Written, copies = records.Report.Copies, leftOut = records.Report.LeftOut.Values.Sum(), notPlaced = records.Report.NotPlaced.Values.Sum(v => v.Count) },
+            entities = new { written = entities.Report.Written, withIdentifier = entities.Report.WithEquivalents, byClass = entities.Report.ByClass, relations = entities.Report.Related, waiting = entities.Report.Waiting },
+            version,
+        };
+    }
+}

@@ -1,0 +1,139 @@
+using System.Diagnostics;
+using LinkedArtNet.Alignment.Client;
+using LinkedArtNet.Alignment.Jobs;
+using LinkedArtNet.Alignment.Store;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Testcontainers.PostgreSql;
+
+namespace LinkedArtNet.Alignment.Api.Tests;
+
+/// <summary>
+/// The back end against a disposable PostgreSQL: LINKEDART_TEST_PG when set, else a container through Testcontainers. The app
+/// applies the schema on start; tests use their own project keys so a shared scratch database stays usable. It has two clients
+/// ("bench", "other"), one owner ("owner"), folders of its own under the temporary folder, and one more kind of job than a real
+/// back end: "test-wait", which runs until it is stopped.
+/// </summary>
+public sealed class ApiFixture : IAsyncLifetime
+{
+    private PostgreSqlContainer? _container;
+    public WebApplicationFactory<Program> Factory { get; private set; } = null!;
+    public string Root { get; } = Path.Combine(Path.GetTempPath(), "la-api-" + Guid.NewGuid().ToString("N"));
+    public string BenchKey { get; } = "bench-" + Guid.NewGuid().ToString("N");
+    public string OtherKey { get; } = "other-" + Guid.NewGuid().ToString("N");
+
+    public static string? ExternalConnectionString => Environment.GetEnvironmentVariable("LINKEDART_TEST_PG");
+
+    public static readonly Lazy<bool> DockerAvailable = new(() =>
+    {
+        try
+        {
+            using var p = Process.Start(new ProcessStartInfo("docker", "info --format {{.ServerVersion}}") { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false });
+            if (p is null) return false;
+            if (!p.WaitForExit(15_000)) { try { p.Kill(); } catch { } return false; }
+            return p.ExitCode == 0;
+        }
+        catch { return false; }
+    });
+
+    public static bool Available => !string.IsNullOrWhiteSpace(ExternalConnectionString) || DockerAvailable.Value;
+
+    public IAlignmentStore Store => Factory.Services.GetRequiredService<IAlignmentStore>();
+    public IJobStore Jobs => Factory.Services.GetRequiredService<IJobStore>();
+    public string Exports => Path.Combine(Root, "exports");
+    public string Output => Path.Combine(Root, "output");
+    public string Versions => Path.Combine(Root, "versions");
+
+    public async Task InitializeAsync()
+    {
+        string connection;
+        if (!string.IsNullOrWhiteSpace(ExternalConnectionString))
+        {
+            // the tests of this repository drop and recreate tables: only a database whose name says it is for tests may be pointed at
+            var database = new Npgsql.NpgsqlConnectionStringBuilder(ExternalConnectionString).Database ?? "";
+            if (!database.Contains("test", StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException($"LINKEDART_TEST_PG points at database '{database}'; the tests drop tables, so the name must contain 'test'.");
+            connection = ExternalConnectionString;
+        }
+        else
+        {
+            _container = new PostgreSqlBuilder("postgres:15-alpine").Build();
+            await _container.StartAsync();
+            connection = _container.GetConnectionString();
+        }
+        Directory.CreateDirectory(Exports);
+        Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+        {
+            b.UseEnvironment("Testing");
+            b.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:Store"] = connection,
+                ["Api:Clients:0:Name"] = "bench", ["Api:Clients:0:Key"] = BenchKey,
+                ["Api:Clients:1:Name"] = "other", ["Api:Clients:1:Key"] = OtherKey,
+                ["Api:Owners:0"] = "owner",
+                ["Api:Folders:Exports"] = Exports, ["Api:Folders:Output"] = Output, ["Api:Folders:Versions"] = Versions,
+            }));
+            b.ConfigureServices(services => services.AddSingleton<IJobOperation, WaitOperation>());
+        });
+        _ = Factory.Server; // start the host, which applies the schema and starts the runner
+    }
+
+    public async Task DisposeAsync()
+    {
+        await Factory.DisposeAsync();
+        if (_container is not null) await _container.DisposeAsync();
+        try { Directory.Delete(Root, true); } catch (IOException) { }
+    }
+
+    /// <summary>The typed client, as the workbench ("bench") unless another key is given.</summary>
+    public AlignmentClient Client(string? key = null)
+    {
+        var http = Factory.CreateClient();
+        http.DefaultRequestHeaders.Authorization = new("Bearer", key ?? BenchKey);
+        return new AlignmentClient(http);
+    }
+
+    /// <summary>Asks for the job again until it has ended, as a follower does.</summary>
+    public async Task<LinkedArtNet.Alignment.Client.Job> EndedAsync(AlignmentClient client, string actingFor, string id, int seconds = 60)
+    {
+        var until = DateTime.UtcNow.AddSeconds(seconds);
+        while (true)
+        {
+            var job = await client.JobAsync(actingFor, id);
+            if (job.Ended) return job;
+            if (DateTime.UtcNow > until) throw new TimeoutException($"The job {id} is still {job.State} after {seconds} seconds.");
+            await Task.Delay(100);
+        }
+    }
+}
+
+/// <summary>A kind of job for the tests alone: it says a line and then waits until it is stopped.</summary>
+public sealed class WaitOperation : IJobOperation
+{
+    public string Kind => "test-wait";
+    public string About => "Waits until it is stopped (for the tests).";
+    public JobNature Nature => JobNature.Reads;
+    public string RequiredRole => ProjectRole.Operator;
+    public bool NeedsProject => true;
+    public IReadOnlyList<JobArgument> Arguments { get; } = [];
+    public IReadOnlyList<string> Steps { get; } = ["waiting"];
+    public async Task<object?> RunAsync(JobRun run, CancellationToken ct)
+    {
+        run.Step("waiting");
+        run.Say("waiting to be stopped");
+        await Task.Delay(Timeout.Infinite, ct);
+        return null;
+    }
+}
+
+public sealed class ApiFactAttribute : FactAttribute
+{
+    public ApiFactAttribute()
+    {
+        if (!ApiFixture.Available) Skip = "No PostgreSQL available: set LINKEDART_TEST_PG or run Docker for a test container.";
+    }
+}
+
+[CollectionDefinition("api")]
+public sealed class ApiCollection : ICollectionFixture<ApiFixture>;

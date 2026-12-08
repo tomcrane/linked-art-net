@@ -61,7 +61,9 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
     {
         if (await CurrentSchemaVersionAsync(ct) >= SchemaVersion) return;
         // a migration may rebuild an index over millions of rows; no client timeout. The script runs as one transaction.
-        await using var cmd = _db.CreateCommand(SchemaSql);
+        // one upgrader at a time: two processes started together (the back end and a terminal command, 2026-12-08) each ran the
+        // script and deadlocked on each other's table locks. The lock is the transaction's; the second finds the work done.
+        await using var cmd = _db.CreateCommand("select pg_advisory_xact_lock(7203112023); " + SchemaSql);
         cmd.CommandTimeout = 0;
         await cmd.ExecuteNonQueryAsync(ct);
     }
@@ -76,7 +78,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
     /// <summary>Drops every table of the store. For disposable test databases only.</summary>
     internal async Task DropAllAsync(CancellationToken ct = default)
     {
-        await using var cmd = _db.CreateCommand("drop table if exists family_advice, work_agents, work_lookups, cited_elsewhere, decisions, hyphenated_names, entity_equivalents, overrides, source_strings, authority_records, authority_sources, runs, entities, schema_version, getty_staging, triple_staging, memberships, notes, projects, users cascade; do $$ declare t text; begin for t in select tablename from pg_tables where schemaname = current_schema() and tablename like 'triple_staging_%' loop execute 'drop table if exists ' || quote_ident(t); end loop; end $$");
+        await using var cmd = _db.CreateCommand("drop table if exists job_lines, jobs, family_advice, work_agents, work_lookups, cited_elsewhere, decisions, hyphenated_names, entity_equivalents, overrides, source_strings, authority_records, authority_sources, runs, entities, schema_version, getty_staging, triple_staging, memberships, notes, projects, users cascade; do $$ declare t text; begin for t in select tablename from pg_tables where schemaname = current_schema() and tablename like 'triple_staging_%' loop execute 'drop table if exists ' || quote_ident(t); end loop; end $$");
         await cmd.ExecuteNonQueryAsync(ct);
     }
 

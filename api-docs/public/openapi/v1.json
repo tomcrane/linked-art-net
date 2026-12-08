@@ -1,0 +1,996 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Linked Art alignment back end",
+    "description": "The alignment toolkit\u0027s back end: projects, the long work done as jobs, and (as it is built) the desk\u0027s queues and decisions. Every request carries the client\u0027s key as a bearer token; a request made for a person names them in X-Acting-For. Errors are problem details (RFC 9457).",
+    "version": "v1"
+  },
+  "paths": {
+    "/v1/state": {
+      "get": {
+        "tags": [
+          "State"
+        ],
+        "summary": "What the back end is doing now",
+        "description": "Whether the back end is in maintenance (an authority file loading: it answers, and takes no new work that matches or builds), and how many jobs wait and run. A client asks this first, and shows a person plainly when the back end is in maintenance or does not answer at all.",
+        "operationId": "GetState",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BackendState"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "The projects a person may see",
+        "description": "Every project the person named in X-Acting-For has a role in, with that role. An owner of the back end sees every project.",
+        "operationId": "ListProjects",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectSummary"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/job-kinds": {
+      "get": {
+        "tags": [
+          "Jobs"
+        ],
+        "summary": "The kinds of job this back end can do",
+        "description": "Each kind with what it does, the arguments it takes, the role a person needs to ask for it, and the steps it goes through. What a client offers a person comes from this list, not from a list of its own.",
+        "operationId": "ListJobKinds",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/JobKind"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/jobs": {
+      "post": {
+        "tags": [
+          "Jobs"
+        ],
+        "summary": "Ask for a job",
+        "description": "The job is recorded as waiting and taken in its turn by the back end\u0027s one runner; the answer is the job, with the id to follow it by. What is wrong with the request (an unknown kind, a missing argument) is said at once; what goes wrong as it runs is in the job\u0027s error and lines.",
+        "operationId": "AskForJob",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JobRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Jobs"
+        ],
+        "summary": "Jobs, the latest asked first",
+        "description": "The jobs of the projects the person may see (of one project with \u0022project\u0022; in one state with \u0022state\u0022), a page at a time: give a page\u0027s \u0022next\u0022 as \u0022before\u0022 for the page after it.",
+        "operationId": "ListJobs",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfJob"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/jobs/{id}": {
+      "get": {
+        "tags": [
+          "Jobs"
+        ],
+        "summary": "A job as it stands",
+        "description": "Its state, the step it is in, how many lines it has said, and its result or error once it has ended. To follow a job, ask again every second or two until its state is an ended one, and ask for its lines after the last seen.",
+        "operationId": "GetJob",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/jobs/{id}/lines": {
+      "get": {
+        "tags": [
+          "Jobs"
+        ],
+        "summary": "What a job has said",
+        "description": "The job\u0027s lines in the order said, numbered from 1: those after the number given as \u0022after\u0022 (none given: from the first), at most \u0022limit\u0022 (500 unless said; 2,000 at most). The line that begins a step carries the step\u0027s name.",
+        "operationId": "GetJobLines",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/JobLine"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/jobs/{id}/stop": {
+      "post": {
+        "tags": [
+          "Jobs"
+        ],
+        "summary": "Ask a job to stop",
+        "description": "A waiting job is stopped at once. A running job is marked, and stops within a moment at the next point it can; what it had written by then is left as it was. A job that has ended cannot be stopped (409).",
+        "operationId": "StopJob",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Job"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BackendState": {
+        "required": [
+          "version",
+          "schema",
+          "maintenance",
+          "jobs"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "The API\u0027s version (\u0022v1\u0022)."
+          },
+          "schema": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The version of the store\u0027s schema.",
+            "format": "int32"
+          },
+          "maintenance": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Set while the back end can answer but must not be given work that matches or builds (an authority file is loading); null otherwise.",
+                "$ref": "#/components/schemas/Maintenance"
+              }
+            ]
+          },
+          "jobs": {
+            "description": "How many jobs are waiting and running.",
+            "$ref": "#/components/schemas/JobCounts"
+          }
+        },
+        "description": "What the back end is doing now."
+      },
+      "Job": {
+        "required": [
+          "id",
+          "kind",
+          "project",
+          "arguments",
+          "askedBy",
+          "client",
+          "state",
+          "askedAt",
+          "startedAt",
+          "endedAt",
+          "step",
+          "lines",
+          "result",
+          "error",
+          "stopAsked"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The job\u0027s name, to follow it by."
+          },
+          "kind": {
+            "type": "string",
+            "description": "The kind of job it is."
+          },
+          "project": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The project it is of; null for a job of no one project."
+          },
+          "arguments": {
+            "description": "What was asked, as the kind\u0027s arguments.",
+            "$ref": "#/components/schemas/JsonElement"
+          },
+          "askedBy": {
+            "type": "string",
+            "description": "The person it was asked for."
+          },
+          "client": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The client that asked on their behalf."
+          },
+          "state": {
+            "type": "string",
+            "description": "\u0022waiting\u0022, \u0022running\u0022, \u0022done\u0022, \u0022failed\u0022, \u0022stopped\u0022 (a person asked) or \u0022interrupted\u0022 (the back end stopped while it ran)."
+          },
+          "askedAt": {
+            "type": "string",
+            "description": "When it was asked for.",
+            "format": "date-time"
+          },
+          "startedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the runner took it; null while it waits.",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When it ended, however it ended; null until then.",
+            "format": "date-time"
+          },
+          "step": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The step it is in, or ended in."
+          },
+          "lines": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many lines it has said so far (GET /v1/jobs/{id}/lines).",
+            "format": "int32"
+          },
+          "result": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "What it did, in a few figures, when done; its shape is the kind\u0027s.",
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why it failed, stopped or was interrupted, in words for a person."
+          },
+          "stopAsked": {
+            "type": "boolean",
+            "description": "A person has asked for it to stop and it has not yet."
+          }
+        },
+        "description": "A job: asked for, taken in turn, followed by its lines."
+      },
+      "JobCounts": {
+        "required": [
+          "waiting",
+          "running"
+        ],
+        "type": "object",
+        "properties": {
+          "waiting": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Asked for and not yet taken.",
+            "format": "int32"
+          },
+          "running": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Being done now.",
+            "format": "int32"
+          }
+        },
+        "description": "How many jobs have not ended."
+      },
+      "JobKind": {
+        "required": [
+          "kind",
+          "about",
+          "nature",
+          "role",
+          "needsProject",
+          "arguments",
+          "steps"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "Its name, given when asking for a job."
+          },
+          "about": {
+            "type": "string",
+            "description": "What it does."
+          },
+          "nature": {
+            "type": "string",
+            "description": "\u0022reads\u0022 (the store is only read), \u0022writes\u0022 (a project\u0027s part of the store is changed) or \u0022loads\u0022 (an authority file: runs alone, the back end in maintenance)."
+          },
+          "role": {
+            "type": "string",
+            "description": "The least role in the project a person needs to ask for it."
+          },
+          "needsProject": {
+            "type": "boolean",
+            "description": "Whether it is a job of one project."
+          },
+          "arguments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobKindArgument"
+            },
+            "description": "The arguments it takes."
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The steps it goes through, in order, as its lines name them."
+          }
+        },
+        "description": "A kind of job the back end can do."
+      },
+      "JobKindArgument": {
+        "required": [
+          "name",
+          "type",
+          "required",
+          "about"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The argument\u0027s name in the request\u0027s \u0060arguments\u0060."
+          },
+          "type": {
+            "type": "string",
+            "description": "\u0022string\u0022, \u0022integer\u0022 or \u0022boolean\u0022."
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Whether a request without it is refused."
+          },
+          "about": {
+            "type": "string",
+            "description": "What it is, and what is assumed when it is left out."
+          }
+        },
+        "description": "One argument of a kind of job."
+      },
+      "JobLine": {
+        "required": [
+          "number",
+          "at",
+          "step",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The line\u0027s number: ask for the lines after the last number seen.",
+            "format": "int32"
+          },
+          "at": {
+            "type": "string",
+            "description": "When it was said.",
+            "format": "date-time"
+          },
+          "step": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The step\u0027s name, on the line that begins a step; null on every other line."
+          },
+          "text": {
+            "type": "string",
+            "description": "What was said."
+          }
+        },
+        "description": "One line a job said. Lines are numbered from 1 in the order said."
+      },
+      "JobRequest": {
+        "required": [
+          "kind",
+          "project",
+          "arguments"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "One of the back end\u0027s kinds (GET /v1/job-kinds)."
+          },
+          "project": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The project it is of, for a kind that needs one."
+          },
+          "arguments": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The kind\u0027s arguments, an object of names and values.",
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
+          }
+        },
+        "description": "A request for a job."
+      },
+      "JsonElement": {},
+      "Maintenance": {
+        "required": [
+          "what",
+          "since",
+          "job"
+        ],
+        "type": "object",
+        "properties": {
+          "what": {
+            "type": "string",
+            "description": "What is being done, in words for a person (\u0022loading the Library of Congress names\u0022)."
+          },
+          "since": {
+            "type": "string",
+            "description": "When it began.",
+            "format": "date-time"
+          },
+          "job": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The job doing it, to follow."
+          }
+        },
+        "description": "Why the back end is in maintenance."
+      },
+      "PageOfJob": {
+        "required": [
+          "items",
+          "next"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Job"
+            },
+            "description": "This page\u0027s items."
+          },
+          "next": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What to give as \u0060before\u0060 for the page after this one; null when this is the last."
+          }
+        },
+        "description": "A list, a page at a time: the same shape for every list of the API that is paged."
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instance": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ProjectSummary": {
+        "required": [
+          "project",
+          "name",
+          "description",
+          "base",
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": "The project\u0027s key, used in every address and request that names it."
+          },
+          "name": {
+            "type": "string",
+            "description": "The project\u0027s name, for a person."
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the project is, in a sentence, where one has been given."
+          },
+          "base": {
+            "type": "string",
+            "description": "The address its entities are minted under."
+          },
+          "role": {
+            "type": "string",
+            "description": "The person\u0027s role in it: \u0022reviewer\u0022, \u0022operator\u0022 or \u0022owner\u0022, each including the one before."
+          }
+        },
+        "description": "A project the person acted for may see, with their role in it."
+      }
+    },
+    "securitySchemes": {
+      "clientKey": {
+        "type": "http",
+        "description": "The key of the calling application (a client), given to it by whoever runs the back end. Not a person\u0027s: the person a request is made for is named in X-Acting-For.",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "security": [
+    {
+      "clientKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "State"
+    },
+    {
+      "name": "Projects"
+    },
+    {
+      "name": "Jobs"
+    }
+  ]
+}

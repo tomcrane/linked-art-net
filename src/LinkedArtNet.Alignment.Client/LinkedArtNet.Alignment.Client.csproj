@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>LinkedArtNet.Alignment.Client</RootNamespace>
+    <Description>The alignment back end's API as its callers see it: the records it sends and takes, and a typed client over HTTP. It depends on nothing else of the toolkit (no database driver, no reconciler), so a front end that references only this stays small.</Description>
+    <!-- the records' and endpoints' own comments are what the OpenAPI document says of each field -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+</Project>

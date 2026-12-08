@@ -3679,6 +3679,47 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- STEP 5, PIECE 1 BUILT: THE BACK END, JOBS, ONE KIND OF JOB, THE DOCUMENTATION'S FIRST PAGES, 2026-12-08.
+  THE OWNER, while it was being built: "from now on we keep documentation in sync as we develop - or retire -
+  application functionality" (in memory: feedback-docs-in-sync).
+  BUILT. (1) THE LIBRARY (src/LinkedArtNet.Alignment/Jobs): `Job`, `JobLine`, `IJobStore`/`PostgresJobStore`
+  (tables `jobs`, `job_lines`: SCHEMA 23), `IJobOperation` (a kind: its arguments, role, nature reads/writes/
+  loads, steps), `JobRunner` (takes the waiting job asked for first; ONE AT A TIME for now; the job's lines
+  written in the order said; stop asked is seen within a second; ended done, failed, stopped or interrupted),
+  `JobFolders` (a caller names a file BELOW the back end's folders of exports, output, versions, never a path).
+  (2) THE OUTPUT'S RUNS MOVED OUT OF ALIGN (Output/OutputRuns.cs: WriteRecordsAsync, WriteEntitiesAsync, Keep),
+  so `write-records`, `write-entities`, `keep-output` and the job `write-output` are one body each.
+  (3) THE CLIENT LIBRARY (src/LinkedArtNet.Alignment.Client): the API's records and `AlignmentClient`
+  (`IAlignmentApi`); it references nothing of the toolkit, which is what will keep the front end light.
+  (4) THE BACK END (src/LinkedArtNet.Alignment.Api): `/healthz`, `/v1/openapi.json`, `/v1/state`,
+  `/v1/projects`, `/v1/job-kinds`, `/v1/jobs` (ask, list by page), `/v1/jobs/{id}`, `.../lines?after=`,
+  `.../stop`. A client's key as a bearer token (config `Api:Clients`, env or deploy/api/.env, never the
+  repository), the person in `X-Acting-For`, roles checked here (a stranger to a project is told it is not
+  there); errors are problem details; the OpenAPI document carries a sentence for every field (the records'
+  own comments).
+  (5) ALIGN: `job kinds | ask --kind K --dataset X --arg n=v ... [--follow] | show | follow | stop | list`
+  (LINKEDART_API, LINKEDART_API_KEY, --as or LINKEDART_API_AS); needs no store.
+  (6) THE DOCUMENTATION (api-docs/, Starlight as his others): concepts (how it fits together, jobs, errors
+  and lists), guides (first call, follow a job, write an output, run the back end), reference (at a glance,
+  state, projects, jobs, job kinds, write-output, OpenAPI); `public/openapi/v1.json` is WRITTEN BY THE API'S
+  TESTS (UPDATE_OPENAPI=1) and a test fails while it is stale. THE SITE IS NOT BUILT: `npm install` is a
+  download, HIS WORD FIRST; where it is published (the config assumes this repository's GitHub Pages) is his.
+  (7) TESTS: tests/LinkedArtNet.Alignment.Api.Tests, 8 (who may call; projects by role; kinds; an output asked
+  for, followed, kept, listed by page; refusals at once and failures in the run; stop, and one at a time;
+  interrupted; the OpenAPI copy).
+  TRIED FOR REAL: the back end started on this machine (port 5300, a throwaway key since deleted), `Align job
+  ask --kind write-output --dataset met-auction ... --limit 50 --follow`: taken, 78 lines followed, done in 3
+  seconds. The Met trial profile was saved to `met-auction` for it (my trial project).
+  FOUND DOING IT: (a) THE BACK END AND AN ALIGN COMMAND STARTED TOGETHER BOTH UPGRADED THE SCHEMA AND
+  DEADLOCKED (the back end died; Align's upgrade stood; nothing lost): `InitialiseAsync` now takes an advisory
+  lock, so the second waits and finds the work done. (b) a job's lines carried the full path of the output
+  folder on the back end's machine: they now name it as asked ("met-auction/trial1"), with a test.
+  NOT DONE, NEXT IN ORDER (piece 2): the maintenance state; the loads, collect, reconcile and build as kinds of
+  job (their bodies moved out of Align as the output's were); what may run beside what; then piece 3, the
+  workbench's pages behind the client, and piece 4, the alignment library out of the workbench.
+  OPEN: a removed project's jobs stay listed (they are history; to decide); fetching written documents through
+  the API; the client key is all that guards the back end, so it stays on a private network.
+
 - THE API SPLIT AGREED; A LIGHT FRONT END; AN API FOR OTHERS, DOCUMENTED, 2026-12-08. THE OWNER, of the design
   in the entry below and its three questions (is it the split he meant; jobs in the store; the terminal's
   direct route beside `job` commands): "Yes to the three questions. The front end application should be

@@ -20,7 +20,7 @@ Some steps are run by a person at a web page (the **workbench**); others are sti
 line says which. Scale, for reference: the first library it was built on has about 86,000 distinct strings, and one
 automatic pass over them takes about three hours.
 
-Last checked: 2026-12-03. This page is kept current as steps are built.
+Last checked: 2026-12-08. This page is kept current as steps are built.
 
 ## 0. Once, before any project
 
@@ -152,7 +152,8 @@ an auction house under five names over two centuries; "National Gallery" meaning
   cataloguers.
 - `BUILT` A whole run can be previewed without changing anything, taken back, or re-judged later when the rules
   improve.
-- `PART` Run from the terminal. `GAP` Running it from the workbench with progress and history.
+- `PART` Run from the terminal. `GAP` Running it from the workbench with progress and history (section 11:
+  the long steps are becoming jobs of a back end, which a page can then ask for and follow).
 
 ## 6. A person settles the rest (the workbench "desk")
 
@@ -254,6 +255,31 @@ an auction house under five names over two centuries; "National Gallery" meaning
   changed. The parts exist; they have not been run together as one act.
 - `PART` The workbench is deployed on one server for one library. No second library has been set up.
 
+## 11. Other programs: the back end and its API
+
+The tool is being split into two programs: a **back end** that holds the database and does the long work, and
+front ends that call it. The workbench is to be one front end, small enough for a cheap server; anything it can
+do, another application will be able to do through the same API. The API has its own documentation site
+(`api-docs/`), changed in the same commit as what it describes.
+
+- `BUILT` The back end as a program of its own, with an API under `/v1`: what it is doing now, the projects a
+  person may see, and JOBS. A job is long work asked for, taken in turn by one runner, and followed by the lines
+  it says; it can be listed and stopped, and is kept in the database, so it survives a restart. A calling
+  application has a key of its own and says which person it acts for; what that person may do is their role in
+  the project, checked by the back end.
+- `PART` Kinds of job: one so far, writing a project's output (section 8), with a version kept when asked. Loading
+  an authority file, gathering, matching and building a project are still terminal commands only.
+- `BUILT` Following a job from the terminal (`Align job ask ... --follow`).
+- `BUILT` The API describes itself (OpenAPI), and a test fails when the copy kept with the documentation falls
+  behind the code.
+- `PART` The documentation site: concepts, guides and reference written for everything above. Not yet built into
+  pages or published anywhere.
+- `GAP` "Down for maintenance" while an authority file loads, and the rule that nothing matches or builds beside a
+  load kept by the back end itself (it is kept by hand today).
+- `GAP` The workbench calling the back end. Today it still reads the database itself; its pages move behind the
+  API one at a time.
+- `GAP` Fetching the written output through the API. It is read from the back end's disk.
+
 ## Where it stands
 
 **Strong today:** everything between "the text is gathered" and "every piece of text has a decision with its
@@ -261,8 +287,9 @@ reasons", including the organisation families, the automatic matching, and the p
 
 **The largest gaps:**
 
-1. Section 8. Nothing yet turns the decisions into Linked Art records.
-2. Starting a second library: the tool cannot yet look at an unfamiliar export and work out what is in it, and
-   has no built-in knowledge of MARC.
-3. Running the terminal steps from the workbench.
+1. Sections 8 and 9. The output is written for two collections, and kept in versions; it is not yet served,
+   and nothing uses it.
+2. Starting a second library at a web page: reading an unfamiliar export and the rules for MARC are built, but
+   only as terminal commands.
+3. Running the terminal steps from the workbench (section 11 is the way there).
 4. The routine for a newer export.

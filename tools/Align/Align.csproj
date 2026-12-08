@@ -12,6 +12,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\LinkedArtNet.Alignment\LinkedArtNet.Alignment.csproj" />
+    <!-- the `job` commands hand work to the back end through its API, as any other client does -->
+    <ProjectReference Include="..\..\src\LinkedArtNet.Alignment.Client\LinkedArtNet.Alignment.Client.csproj" />
   </ItemGroup>
 
 </Project>

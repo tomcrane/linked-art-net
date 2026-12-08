@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>LinkedArtNet.Alignment.Api</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- the records' and endpoints' own comments are what the OpenAPI document says of each field -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Description>The alignment toolkit's BACK END (plan section 0, the API split, 2026-12-08): the one process that holds the store's connection, the authority files and the model key; it does the long work as jobs and answers every client (the workbench, the terminal, another application) through one documented API.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LinkedArtNet.Alignment\LinkedArtNet.Alignment.csproj" />
+    <ProjectReference Include="..\LinkedArtNet.Alignment.Client\LinkedArtNet.Alignment.Client.csproj" />
+    <!-- the API described from the code itself (/v1/openapi.json), so the reference cannot drift from what runs -->
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.11" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LinkedArtNet.Alignment.Api.Tests" />
+  </ItemGroup>
+
+</Project>

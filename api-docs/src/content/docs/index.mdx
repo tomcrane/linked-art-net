@@ -1,0 +1,38 @@
+---
+title: Linked Art alignment API
+description: The API of the alignment toolkit's back end, for the workbench and for any other application.
+template: splash
+hero:
+  tagline: Align a collection's names to shared identities, and write it out as Linked Art. This is the API the workbench itself uses; anything it can do, another application can do.
+  actions:
+    - text: How it fits together
+      link: ./concepts/overview/
+      icon: right-arrow
+    - text: Reference
+      link: ./reference/overview/
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+<CardGrid>
+	<LinkCard title="Concepts" href="./concepts/overview/" description="Clients and people, projects, jobs, and the shapes every answer shares." />
+	<LinkCard title="Call it for the first time" href="./guides/first-call/" description="A key, a person, and a first request." />
+	<LinkCard title="Follow a job" href="./guides/follow-a-job/" description="Ask for long work, watch what it says, stop it." />
+	<LinkCard title="Reference" href="./reference/overview/" description="Every resource, request and answer of version 1." />
+</CardGrid>
+
+## What is here so far
+
+The API is being built in the open, a piece at a time, and **this site describes only what runs**. Version 1 has today:
+
+| Part | State |
+| --- | --- |
+| The back end's state | built |
+| Projects a person may see | built |
+| Jobs: ask, follow, list, stop | built |
+| Job kind `write-output` | built |
+| Maintenance while an authority file loads; loads, collects, reconciles and builds as jobs | next |
+| The desk: queues, evidence, decisions, entities, families | after that |
+
+A page is added, changed or removed in the same change as the thing it describes.

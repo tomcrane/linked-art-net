@@ -456,3 +456,35 @@ create table if not exists family_advice (
     primary key (dataset, family)
 );
 insert into schema_version (version) values (22) on conflict do nothing;
+
+-- Version 23: JOBS (the API split, 2026-12-08): anything that takes longer than a page should wait, asked for through the
+-- back end and taken in turn by its one runner. Kept here so a job outlives a restart; one found "running" when a back end
+-- starts is marked "interrupted". A job's lines are what it said as it went, numbered from 1.
+create table if not exists jobs (
+    id          text primary key,
+    kind        text not null,               -- 'write-output', ...
+    dataset     text,                        -- the project it is of; null for a job of no one project (an authority load)
+    arguments   jsonb not null default '{}',
+    asked_by    text not null,               -- the person it was asked for
+    client      text,                        -- the client that asked on their behalf
+    state       text not null default 'waiting',  -- waiting, running, done, failed, stopped, interrupted
+    asked_at    timestamptz not null default now(),
+    started_at  timestamptz,
+    ended_at    timestamptz,
+    step        text,
+    result      jsonb,
+    error       text,
+    stop_asked  boolean not null default false,
+    lines       integer not null default 0
+);
+create index if not exists jobs_state_asked on jobs (state, asked_at);
+create index if not exists jobs_dataset_asked on jobs (dataset, asked_at desc);
+create table if not exists job_lines (
+    job_id  text not null references jobs (id) on delete cascade,
+    n       integer not null,
+    at      timestamptz not null default now(),
+    step    text,
+    text    text not null,
+    primary key (job_id, n)
+);
+insert into schema_version (version) values (23) on conflict do nothing;

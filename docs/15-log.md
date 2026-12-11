@@ -9,6 +9,18 @@ run it was measured on; their "Expect ..." sentences are the expectations as wri
 paragraphs say what came. The owner's numbered decisions are in doc 10 section 13; the ones recorded here are kept with
 the queries that answered them.
 
+
+## 2026-11-24 to 2026-12-11: kept in the archived plan
+
+The day-by-day account of these weeks was written into section 0 of the plan, not here, until the plan was
+8,904 lines. On 2026-12-11 the plan was cut down to where things stand and what is open, and the old one kept
+whole as [archive/00-plan-to-2026-12-11.md](archive/00-plan-to-2026-12-11.md): its section 0 (lines 65 to 6873)
+IS the log of this period, newest entries first within each stretch, each entry headed in capitals with its date.
+In order of time: the held items answered and the archive collected (2026-11-27 to 29); the clean slate and
+`pmc-2026` (11-29 to 12-01); house rules, the families and the AI helper (12-01 to 03); an export analysed, MARC
+and the Met sets, FAST (12-03 to 04); the Linked Art output (12-05); the API split (12-05 to 11); the desk again
+(12-11). From 2026-12-12 a day's account is written here again.
+
 ## The reconciliation cycles, 2026-10-19 to 2026-10-26
 
 Six sources loaded (ULAN, AAT, TGN, LoC names, LCSH; the Wikidata extract from 2026-10-23) and the reconciler tuned

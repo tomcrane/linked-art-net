@@ -2,7 +2,8 @@
 
 | Doc | What |
 |---|---|
-| [00-plan.md](00-plan.md) | The resume point (section 0), objectives, phases, decisions, layout, risks, open questions, and the open items by area |
+| [00-plan.md](00-plan.md) | Where things stand and what is next (section 0), what waits for the owner, the brief for a session that is not Fable, the open items by area, standing rules, reference. Kept short: tidied 2026-12-11 |
+| [archive/](archive/) | The plan as it was on 2026-12-11 (8,904 lines, the diary of 2026-11-24 to 12-11 in its section 0), kept whole, and every open item read out of it |
 | [01-current-state.md](01-current-state.md) | Audit of the `de-pmc` branch, the `pmc-2` pipeline and the `py_datetime` prototype |
 | [02-model-library.md](02-model-library.md) | `LinkedArtNet`: class hierarchy, serialisation, fluent API, `LinkedArtDate`, vocabulary registry, 100% example coverage |
 | [03-timespan-parser.md](03-timespan-parser.md) | `LinkedArtNet.Dates`: parse-then-realise architecture, AST, canonical form, profiles, intents, LLM plug-in, API |

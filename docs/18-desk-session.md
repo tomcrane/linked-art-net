@@ -3,7 +3,8 @@
 Written 2026-12-11 for the owner's session of 2026-12-12, after step 5 (the API split) and step 6 (the desk) were
 built. Everything here was built since he last used the workbench and has been tried only by tests and by a look as
 `claude` with nothing pressed, unless a line says otherwise. Each line says what to do, what should happen, and what
-would be a fault. Tick or annotate as you go; faults go to section 0 of the plan.
+would be a fault. Tick or annotate as you go; faults go to section 3 of the plan
+(or, from a session that is not Fable, to its "Held for Fable" block).
 
 Addresses are for the project `pmc-2026` on this machine. Another project's are the same with its key.
 

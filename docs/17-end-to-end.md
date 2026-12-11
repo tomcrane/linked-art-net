@@ -291,6 +291,9 @@ do, another application will be able to do through the same API. The API has its
 - `BUILT` The other lists through the API: what the desk set aside, the spellings of one thing and the act that
   says several strings are one, what people decided by hand beside what the rules alone would do now, the findings
   for the cataloguers (marked, taken to send, a joined name taken back), and the overrides as a file.
+- `PART` The review desk through the API: every act on a string (accept, same as, together, local authority, each
+  record its own, not a name, the ways out, skip, undo) is done by the back end, which says what was done and where
+  the desk goes next. `GAP`: the card itself is still read from the database by the workbench.
 - `BUILT` Comparing and merging through the API: several entities side by side with what tells them apart (where a
   place lies, what stands on each, what each identifier is), one suggested to keep, and the two answers: merged
   into one, with identifiers left out where they describe something else, or noted as two things.

@@ -1005,3 +1005,34 @@ public sealed record FindingsSent(IReadOnlyList<FindingRow> Items);
 
 /// <summary>A joined name to take back.</summary>
 public sealed record NameToUnjoin(string Name);
+
+// THE DESK: what a person does with one string, and what comes of it.
+
+/// <summary>
+/// What is said with an act at the desk; each act reads the fields it needs and no others (the reference lists them by act).
+/// <c>Target</c>: a record's address or an entity's id. <c>Entity</c>: an entity's id. <c>Targets</c>: records and entities that are
+/// one thing. <c>Records</c>: record selectors as the card gives them ("rec|system|record", "by|field|value"), to decide only those
+/// records. <c>Also</c>: other waiting strings that are the same thing written another way. <c>Decision</c>: a record decision's id.
+/// </summary>
+public sealed record DeskAct(string? Target = null, string? Entity = null, IReadOnlyList<string>? Targets = null, IReadOnlyList<string>? Records = null, IReadOnlyList<long>? Also = null, string? Note = null,
+    string? Survivor = null, bool Confirmed = false, bool Always = false, string? Class = null, string? Label = null, string? Url = null, string? Reason = null, string? Kind = null, string? ShouldRead = null,
+    string? Name = null, bool Mixed = false, string? Text = null, IReadOnlyList<RecordPick>? Picks = null, string? Local = null, IReadOnlyList<string>? Uris = null, long? Decision = null);
+
+/// <summary>One record given its own: the record's selector, and what it names (an entity's id, a record's address, or "@local").</summary>
+public sealed record RecordPick(string Record, string Target);
+
+/// <summary>
+/// What an act at the desk did. <c>Said</c>: in words. <c>Entity</c>: the entity it made or chose. Where the desk goes next:
+/// <c>Open</c>, a string's card (this one again, or the next of its name); or <c>After</c>, on down the list after that string; or
+/// neither, the list from its front. <c>Just</c>: the entity just decided, when <c>Open</c> is another string of the name, and
+/// <c>Near</c> when that string was only a spelling among the candidates. <c>Settled</c>: strings of the name the rules then decided.
+/// <c>OfTheName</c>: what of the name still waits. <c>ToConfirm</c>: nothing was done; these targets would merge entities of the
+/// project, and are to be sent again confirmed.
+/// </summary>
+public sealed record DeskDone(string Said, EntityRef? Entity, long? Open, long? After, string? Just = null, bool Near = false, IReadOnlyList<StringRef>? Settled = null, NameLeft? OfTheName = null, IReadOnlyList<string>? ToConfirm = null);
+
+/// <summary>The name just decided, the waiting strings of it (twelve at most) and how many more there are.</summary>
+public sealed record NameLeft(string Name, IReadOnlyList<WaitingOfName> Waiting, int More);
+
+/// <summary>A string still waiting: under the name itself (the desk goes there next), or carrying the name within it.</summary>
+public sealed record WaitingOfName(long Id, string Text, string Field, bool Under);

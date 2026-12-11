@@ -35,6 +35,8 @@ public interface IAlignmentApi
     Task<EntityDetail> EntityAsync(string actingFor, string project, string id, CancellationToken ct = default);
     Task<Comparison> CompareAsync(string actingFor, string project, IEnumerable<string> ids, CancellationToken ct = default);
     /// <summary>What the desk could not decide as it stood.</summary>
+    /// <summary>An act at the desk on one string: <paramref name="act"/> is "accept", "same-as", "accept-together", "local", "override", "share", "record-undo", "not-a-name", "record-wrong", "join-hyphen", "set-aside", "report-entity", "ask-works", "fetch", "note", "skip", "unskip" or "undo".</summary>
+    Task<DeskDone> DeskActAsync(string actingFor, string project, long id, string act, DeskAct? said = null, CancellationToken ct = default);
     Task<SetAside> SetAsideAsync(string actingFor, string project, CancellationToken ct = default);
     /// <summary>The strings that contain the most distinctive word of <paramref name="seed"/>, by the entity each stands on.</summary>
     Task<Variants> VariantsAsync(string actingFor, string project, string seed, CancellationToken ct = default);
@@ -187,6 +189,9 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<CheckDone> CheckActAsync(string actingFor, string project, string act, object body, CancellationToken ct = default) =>
         SendAsync<CheckDone>(HttpMethod.Post, P(project) + "/checks/" + act, actingFor, body, ct);
+
+    public Task<DeskDone> DeskActAsync(string actingFor, string project, long id, string act, DeskAct? said = null, CancellationToken ct = default) =>
+        SendAsync<DeskDone>(HttpMethod.Post, P(project) + "/desk/" + id + "/" + act, actingFor, said ?? new DeskAct(), ct);
 
     public Task<SetAside> SetAsideAsync(string actingFor, string project, CancellationToken ct = default) =>
         SendAsync<SetAside>(HttpMethod.Get, P(project) + "/set-aside", actingFor, null, ct);

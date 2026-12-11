@@ -3679,6 +3679,20 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- STEP 5, PIECE 3: THE DESK, FIRST HALF: ITS ACTS BEHIND THE API, 2026-12-11. The review desk is moved in two
+  commits. BUILT, in Api/DeskEndpoints.cs: `POST desk/{id}/{act}` for eighteen acts (accept, same-as, accept-together,
+  local, override, share, record-undo, not-a-name, record-wrong, join-hyphen, set-aside, report-entity, ask-works,
+  fetch, note, skip, unskip, undo), one body (`DeskAct`) and one answer (`DeskDone`: what was said, the entity, where
+  the desk goes next, what the rules then settled, what of the name still waits, or what is to be confirmed first).
+  The page's handlers only send the act and go where the answer says. Docs: reference/desk.
+  - STILL ON THE STORE: the card (Review's OnGet and its 1,194 lines of markup, which derive a great deal from library
+    types: the order of the candidates, the map's pins, why the card waits, the pair boxes, the choices of the share
+    panel). SECOND HALF: `GET desk` answering a card made ready to draw, the markup rewritten onto it. Then the
+    workbench's own CheckLists copy and FamilyAdvisor go, and piece 4.
+  - TO LOOK AT (met in the API test, not changed): `undo` on a string that only a run has decided answers "Nothing to
+    undo." and yet the string is then refused by the next act with "No decided string": the undo seems to take away
+    its only decision. The workbench offers Undo on every card; to be confirmed and mended in ReviewService.UndoAsync.
+  - Checks: Api.Tests 44, Workbench.Tests 5, docs.
 - STEP 5, PIECE 3: THE OTHER LISTS BEHIND THE API, 2026-12-11. BUILT, in Api/ListEndpoints.cs: `GET set-aside`,
   `GET variants` and `POST variants/cluster`, `GET by-hand`, `GET findings` with `POST findings/status`,
   `findings/send` and `findings/unjoin`, and `GET overrides`. The five pages (Set aside, Variants, By hand, For

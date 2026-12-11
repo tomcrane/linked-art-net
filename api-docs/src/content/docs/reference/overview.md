@@ -52,6 +52,7 @@ All addresses are below the back end's own address. Every request to `/v1` carri
 | `POST` | [`/v1/projects/{project}/findings/send`](../lists/#take-the-open-findings-to-send) | person | take the open findings, marking each sent |
 | `POST` | [`/v1/projects/{project}/findings/unjoin`](../lists/#take-back-a-joined-name) | person | take back a name joined at a hyphen |
 | `GET` | [`/v1/projects/{project}/overrides`](../lists/#the-overrides-as-a-file) | person | the project's overrides, as a file |
+| `POST` | [`/v1/projects/{project}/desk/{id}/{act}`](../desk/) | person | an act at the review desk on one string |
 | `GET` | [`/v1/job-kinds`](../job-kinds/) | | the kinds of job the back end can do |
 | `POST` | [`/v1/jobs`](../jobs/#ask-for-a-job) | person | ask for a job |
 | `GET` | [`/v1/jobs`](../jobs/#list-jobs) | person | jobs, the latest asked first |

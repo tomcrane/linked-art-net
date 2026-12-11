@@ -1,4 +1,6 @@
+using System.Net;
 using LinkedArtNet.Alignment.Authorities;
+using LinkedArtNet.Alignment.Client;
 using LinkedArtNet.Alignment;
 using LinkedArtNet.Alignment.Reconciliation;
 using LinkedArtNet.Workbench.Services;
@@ -11,7 +13,7 @@ namespace LinkedArtNet.Workbench.Pages.Projects;
 /// actions. Navigation is by string id: <c>id</c> pins an item, <c>after</c> asks for the next one in the filtered
 /// queue. Every action redirects to the next item so the reviewer keeps moving; undo pins the item it restored.
 /// </summary>
-public sealed class ReviewModel(ProjectServices services, ProjectAccess access) : ProjectPageModel(services, access)
+public sealed class ReviewModel(ProjectServices services, ProjectAccess access, IAlignmentApi api) : ProjectPageModel(services, access)
 {
     [BindProperty(SupportsGet = true)] public string Method { get; set; } = DecisionMethod.Queued;
     [BindProperty(SupportsGet = true)] public string? Context { get; set; }
@@ -493,337 +495,102 @@ public sealed class ReviewModel(ProjectServices services, ProjectAccess access) 
         }
     }
 
-    public Task<IActionResult> OnPostAcceptAsync(long id, string target, string? note, string[]? records, long[]? also) =>
-        records is { Length: > 0 } ? ByRecord(id, records, target, note)
-        : Act(id, async () => ("Accepted.", await Project.Desk.AcceptAsync(Dataset, id, target, Reviewer, note)), also);
-
-    /// <summary>Records were ticked: they are decided, each for itself, and the string is not; the card comes back to show it (design doc 12 section 14.3).</summary>
-    private async Task<IActionResult> ByRecord(long id, string[] records, string target, string? note)
-    {
-        try
-        {
-            var (entity, n, all) = await Project.Desk.DecideRecordsAsync(Dataset, id, records, target, Reviewer, note, HttpContext.RequestAborted);
-            var said = $"{n} record{(n == 1 ? "" : "s")} decided as {entity.Label}, for {(n == 1 ? "that record" : "those records")} only.";
-            return all
-                ? Flash(said + " Every record of this string now has its own decision, so the string has left the queue.", new { dataset = Dataset, method = Method, context = Context, after = id }, entity)
-                : Flash(said + " " + await StillToDecideAsync(id), new { dataset = Dataset, method = Method, context = Context, id }, entity);
-        }
-        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { return Flash(e.Message, new { dataset = Dataset, method = Method, context = Context, id }); }
-    }
-
-    /// <summary>How far a string decided record by record has got, in words for the banner: the order of the presses does not matter, and the card says so (the owner, 2026-11-27: "my concern would be which way round to do it").</summary>
-    private async Task<string> StillToDecideAsync(long id)
-    {
-        var total = await Services.Store.RecordCountAsync(id, HttpContext.RequestAborted);
-        var have = (await Services.Store.RecordDecisionsForStringAsync(id, HttpContext.RequestAborted)).Select(d => d.System + "|" + d.RecordId).Distinct().Count();
-        var left = Math.Max(total - have, 0);
-        return $"{have} of this string's {total} records {(have == 1 ? "has" : "have")} a decision of {(have == 1 ? "its" : "their")} own now; the other {(left == 1 ? "one waits" : left + " wait")} here. Decide {(left == 1 ? "it" : "them")} the same way, in any order: each record's decision stands by itself.";
-    }
-
     /// <summary>The choice in the panel that is none of the card's candidates: a new local authority.</summary>
     public const string ShareLocal = "@local";
     public const string ShareNothingChosen = "Nothing was chosen, so nothing was decided: every record was left at \"leave it\". Choose who or what a record names, or \"none of these\" to keep it as a local authority.";
 
+    // THE ACTS: each is done by the back end (the API split, piece 3, 2026-12-11), which says what was done and where the desk goes
+    // next; the page carries that to the card it lands on.
+
+    /// <summary>
+    /// Sends an act to the back end and goes where it says: a card (this one again, or the next of the name), on down the list, or the
+    /// list from its front. What it said travels with the redirect; a refusal comes back to the card in the back end's words.
+    /// </summary>
+    private async Task<IActionResult> DoAsync(long id, string act, DeskAct said, string? fragment = null, string? q = null)
+    {
+        DeskDone done;
+        try { done = await api.DeskActAsync(Reviewer, Dataset, id, act, said, HttpContext.RequestAborted); }
+        catch (AlignmentApiException refused) when (refused.Status is HttpStatusCode.NotFound or HttpStatusCode.Conflict or HttpStatusCode.BadRequest or HttpStatusCode.ServiceUnavailable)
+        {
+            TempData["Flash"] = refused.Message;
+            return RedirectToPage(new { dataset = Dataset, method = Method, context = Context, id });
+        }
+        // two or more of the project's own entities among the ticked are a merge: shown first, done on the reviewer's word. The confirm
+        // step lands in view: the page scrolls to it, and a line at the top says it is there (the owner, 2026-11-07: "I'd be lost")
+        if (done.ToConfirm is { } toConfirm)
+            return RedirectToPage(pageName: null, pageHandler: null, routeValues: new { dataset = Dataset, method = Method, context = Context, id, confirm = true, targets = toConfirm.ToArray(), survivor = said.Survivor, always = said.Always }, fragment: "confirm-together");
+        if (done.Said.Length > 0) TempData["Flash"] = done.Said;
+        TempData["FlashEntityId"] = done.Entity?.Id;
+        TempData["FlashEntityLabel"] = done.Entity?.Label;
+        static string One(string x) => x.Replace('\t', ' ').Replace('\n', ' ');
+        if (done.Settled is { Count: > 0 } settled) TempData["FlashSettled"] = string.Join('\n', settled.Select(x => $"{x.Id}\t{One(x.Text)}\t{x.Field}"));
+        if (done.OfTheName is { } name)
+            TempData["FlashName"] = string.Join('\n', new[] { One(name.Name), name.More.ToString() }.Concat(name.Waiting.Select(w => $"{w.Id}\t{One(w.Text)}\t{w.Field}\t{(w.Under ? "under" : "within")}")));
+        object route = done.Open is { } open
+            ? open == id ? new { dataset = Dataset, method = Method, context = Context, id = open, q } : new { dataset = Dataset, method = Method, context = Context, id = open, just = done.Just, near = done.Near ? true : (bool?)null }
+            : done.After is { } after ? new { dataset = Dataset, method = Method, context = Context, after } : new { dataset = Dataset, method = Method, context = Context };
+        return done.Open == id && fragment is not null ? RedirectToPage(pageName: null, pageHandler: null, routeValues: route, fragment: fragment) : RedirectToPage(route);
+    }
+
+    public Task<IActionResult> OnPostAcceptAsync(long id, string target, string? note, string[]? records, long[]? also) =>
+        DoAsync(id, "accept", new DeskAct(Target: target, Note: note, Records: records, Also: also));
+
     /// <summary>The panel "Give each record its own": every record given a choice is decided as that choice, for itself, in one press.</summary>
-    public async Task<IActionResult> OnPostShareAsync(long id, string[]? pick, string? note, string? local)
+    public Task<IActionResult> OnPostShareAsync(long id, string[]? pick, string? note, string? local)
     {
         // a record left at "leave it" posts an empty value, which arrives as null
-        var chosen = (pick ?? []).Where(p => !string.IsNullOrEmpty(p)).Select(p => p.Split("=>", 2)).Where(p => p.Length == 2 && p[0].Length > 0 && p[1].Length > 0).GroupBy(p => p[1], p => p[0], StringComparer.Ordinal).ToList();
-        if (chosen.Count == 0) return FlashAt(ShareNothingChosen, new { dataset = Dataset, method = Method, context = Context, id }, "share");
-        try
+        var picks = (pick ?? []).Where(p => !string.IsNullOrEmpty(p)).Select(p => p.Split("=>", 2)).Where(p => p.Length == 2 && p[0].Length > 0 && p[1].Length > 0).Select(p => new RecordPick(p[0], p[1])).ToList();
+        if (picks.Count == 0)
         {
-            var said = new List<string>();
-            var everyOne = false;
-            Entity? last = null;
-            foreach (var g in chosen)
-            {
-                // "none of these": the records so chosen are kept together on one new local authority of the string's name, as "Keep as a
-                // local authority" does with records ticked (the owner, 2026-11-27: the last record had no right candidate, and the panel
-                // came back for ever)
-                var target = g.Key == ShareLocal ? (await Project.Desk.NewLocalAsync(Dataset, id, local, null, HttpContext.RequestAborted)).Id : g.Key;
-                var (entity, n, all) = await Project.Desk.DecideRecordsAsync(Dataset, id, g.Distinct(StringComparer.Ordinal).ToList(), target, Reviewer, note, HttpContext.RequestAborted);
-                said.Add($"{n} as {entity.Label}");
-                everyOne = all; last = entity; note = null;
-            }
-            var total = chosen.Sum(g => g.Distinct(StringComparer.Ordinal).Count());
-            var message = $"{total} record{(total == 1 ? "" : "s")} decided, each for itself: {string.Join("; ", said)}.";
-            return everyOne
-                ? Flash(message + " Every record of this string now has its own decision, so the string has left the queue.", new { dataset = Dataset, method = Method, context = Context, after = id }, last)
-                : Flash(message + " " + await StillToDecideAsync(id), new { dataset = Dataset, method = Method, context = Context, id, q = string.IsNullOrWhiteSpace(Q) ? null : Q }, last);
+            TempData["Flash"] = ShareNothingChosen;
+            return Task.FromResult<IActionResult>(RedirectToPage(pageName: null, pageHandler: null, routeValues: new { dataset = Dataset, method = Method, context = Context, id }, fragment: "share"));
         }
-        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { return Flash(e.Message, new { dataset = Dataset, method = Method, context = Context, id }); }
+        return DoAsync(id, "share", new DeskAct(Picks: picks, Note: note, Local: local), q: string.IsNullOrWhiteSpace(Q) ? null : Q);
     }
 
-    public async Task<IActionResult> OnPostRecordUndoAsync(long id, long decision)
-    {
-        var undone = await Project.Desk.UndoRecordDecisionAsync(Dataset, id, decision, HttpContext.RequestAborted);
-        return Flash(undone ? "That record's own decision is taken back; the string's decision stands for it again." : "Nothing to undo.", new { dataset = Dataset, method = Method, context = Context, id });
-    }
+    public Task<IActionResult> OnPostRecordUndoAsync(long id, long decision) => DoAsync(id, "record-undo", new DeskAct(Decision: decision));
 
-    public async Task<IActionResult> OnPostAcceptTogetherAsync(long id, string[]? targets, string? note, string? survivor, bool confirmed, bool always, EntityClass? cls = null, string[]? records = null, long[]? also = null)
-    {
-        // a group's tick carries its members' URIs in one value, space-joined (the group is the card, 2026-11-06)
-        var all = (targets ?? []).SelectMany(t => t.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).Distinct(StringComparer.Ordinal).ToArray();
-        if (all.Length == 0) return Flash("Tick the records that are the thing first.", new { dataset = Dataset, method = Method, context = Context, id });
-        // records ticked: decided for themselves onto the group's entity of the project, or its first record
-        if (records is { Length: > 0 }) return await ByRecord(id, records, all.FirstOrDefault(Project.Scheme.Owns) ?? all[0], note);
-        // two or more of the project's own entities among the ticked are a merge: shown first, done on the reviewer's word. Entities, not
-        // URIs: two rows for one entity (a merge since the evidence was written) are no merge (the owner, 2026-11-06, sent to a confirm
-        // step with one entity on it)
-        var merging = false;
-        if (all.Count(Project.Scheme.Owns) > 1 && !confirmed)
-        {
-            try { merging = (await Project.Desk.PlanTogetherAsync(Dataset, id, all, survivor)).Merging.Count > 0; }
-            catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { return Flash(e.Message, new { dataset = Dataset, method = Method, context = Context, id }); }
-            // the confirm step lands in view: the page scrolls to it, and a line at the top says it is there (the owner, 2026-11-07: "I'd be lost")
-            if (merging) return RedirectToPage(pageName: null, pageHandler: null, routeValues: new { dataset = Dataset, method = Method, context = Context, id, confirm = true, targets = all, survivor, always }, fragment: "confirm-together");
-        }
-        return await Act(id, async () =>
-        {
-            var entity = await Project.Desk.AcceptTogetherAsync(Dataset, id, all, Reviewer, note, survivor, mergeOurs: true, always, cls);
-            var message = confirmed ? $"Merged and accepted together: {entity.Label}, with {entity.Equivalents.Count} identifiers." : $"Accepted together, with {entity.Equivalents.Count} identifiers.";
-            return (always ? message + " This spelling will always mean it in this field." : message, entity);
-        }, also);
-    }
+    public Task<IActionResult> OnPostAcceptTogetherAsync(long id, string[]? targets, string? note, string? survivor, bool confirmed, bool always, string? cls = null, string[]? records = null, long[]? also = null) =>
+        DoAsync(id, "accept-together", new DeskAct(Targets: targets, Note: note, Survivor: survivor, Confirmed: confirmed, Always: always, Class: cls, Records: records, Also: also));
 
     public Task<IActionResult> OnPostSameAsAsync(long id, string entity, string? note, string[]? records, long[]? also) =>
-        records is { Length: > 0 } ? ByRecord(id, records, entity, note)
-        : Act(id, async () => ("Accepted: the same as the project's entity.", await Project.Desk.SameAsAsync(Dataset, id, entity, Reviewer, note)), also);
+        DoAsync(id, "same-as", new DeskAct(Entity: entity, Note: note, Records: records, Also: also));
 
-    /// <summary>Pulls the records named (LoC's and ULAN's among a card's candidates, twelve at most) so that the card can show what each heading was made from; decides nothing.</summary>
-    public async Task<IActionResult> OnPostWorksAsync(long id, string[]? uris)
-    {
-        var failed = 0;
-        foreach (var uri in (uris ?? []).Where(LinkedArtNet.Alignment.Authorities.SourcePull.CanPull).Distinct().Take(12))
-        {
-            try { if ((await Project.Pull.PullAsync(uri, HttpContext.RequestAborted)).Error is not null) failed++; }
-            catch (Exception e) when (e is HttpRequestException or TaskCanceledException or InvalidOperationException) { failed++; }
-        }
-        TempData["Flash"] = failed == 0 ? "Fetched: each candidate now says what its heading was made from, where its source says." : $"Fetched, but {failed} could not be reached just now.";
-        return RedirectToPage(new { dataset = Dataset, method = Method, context = Context, id });
-    }
+    /// <summary>Asks the sources for the records named (LoC's and ULAN's among a card's candidates) so that the card can show what each heading was made from; decides nothing.</summary>
+    public Task<IActionResult> OnPostWorksAsync(long id, string[]? uris) => DoAsync(id, "fetch", new DeskAct(Uris: uris));
 
-    /// <summary>Kept as a local authority: the string, with the strings ticked as the same thing; or, with records ticked, those records only, on a new local entity (the ticks are honoured as Accept honours them: 2026-11-27).</summary>
-    public async Task<IActionResult> OnPostLocalAsync(long id, string? label, string? note, string? url, EntityClass? cls, string[]? records, long[]? also)
-    {
-        if (records is not { Length: > 0 })
-            return await Act(id, async () => (string.IsNullOrWhiteSpace(url) ? "Kept as a local authority." : "Kept as a local authority, with the URL as its identifier.", await Project.Desk.KeepLocalAsync(Dataset, id, Reviewer, label, note, url, cls)), also);
-        if (!string.IsNullOrWhiteSpace(url)) return Flash("With records ticked, keep them as a local authority first; its identifier is added on the entity's page.", new { dataset = Dataset, method = Method, context = Context, id });
-        try { return await ByRecord(id, records, (await Project.Desk.NewLocalAsync(Dataset, id, label, cls, HttpContext.RequestAborted)).Id, note); }
-        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { return Flash(e.Message, new { dataset = Dataset, method = Method, context = Context, id }); }
-    }
+    /// <summary>Kept as a local authority: the string, with the strings ticked as the same thing; or, with records ticked, those records only, on a new local entity.</summary>
+    public Task<IActionResult> OnPostLocalAsync(long id, string? label, string? note, string? url, string? cls, string[]? records, long[]? also) =>
+        DoAsync(id, "local", new DeskAct(Label: label, Note: note, Url: url, Class: cls, Records: records, Also: also));
 
-    /// <summary>The string is not a name (the owner, 2026-11-22): no entity, and it leaves the queue. The reason is one of two, and the desk goes on.</summary>
-    public async Task<IActionResult> OnPostNotANameAsync(long id, string? reason, string? note, long[]? also)
-    {
-        var with = 0;
-        try
-        {
-            await Project.Curation.NotANameAsync(Dataset, id, Reviewer, reason ?? "", note, HttpContext.RequestAborted);
-            // the strings ticked as the same thing written another way are not names either, in the one act
-            foreach (var other in (also ?? []).Distinct().Where(x => x != id)) { await Project.Curation.NotANameAsync(Dataset, other, Reviewer, reason ?? "", note, HttpContext.RequestAborted); with++; }
-        }
-        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { return Flash(e.Message, new { dataset = Dataset, method = Method, context = Context, id }); }
-        return Flash((reason == CurationService.NothingKnown
-            ? "Decided: not a name, the cataloguer's way of saying nothing is known. No entity stands for it."
-            : "Decided: not a name, and its record wants fixing. No entity stands for it.") + (with == 0 ? "" : $" {with} more string{(with == 1 ? "" : "s")} decided with it."), new { dataset = Dataset, method = Method, context = Context, after = id });
-    }
+    /// <summary>The string is not a name (the owner, 2026-11-22): no entity, and it leaves the queue.</summary>
+    public Task<IActionResult> OnPostNotANameAsync(long id, string? reason, string? note, long[]? also) => DoAsync(id, "not-a-name", new DeskAct(Reason: reason, Note: note, Also: also));
 
     /// <summary>A way out: the record is wrong. The finding is raised, and the card comes back searched for what the text should have read.</summary>
-    public async Task<IActionResult> OnPostRecordWrongAsync(long id, string kind, string? shouldRead, string? note)
-    {
-        int raised;
-        try { raised = await Project.Desk.RecordWrongAsync(Dataset, id, Reviewer, kind, shouldRead, note, HttpContext.RequestAborted); }
-        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { return Flash(e.Message, new { dataset = Dataset, method = Method, context = Context, id }); }
-        var said = raised == 0 ? "Already on the cataloguers' list for this." : $"Logged for the cataloguers, on {raised} record{(raised == 1 ? "" : "s")}.";
-        return string.IsNullOrWhiteSpace(shouldRead)
-            ? Flash(said + " The string is still to decide.", new { dataset = Dataset, method = Method, context = Context, id })
-            : FlashAt(said + $" Now choose what it should have been, from the results for \"{shouldRead.Trim()}\" below.", new { dataset = Dataset, method = Method, context = Context, id, q = shouldRead.Trim() }, "something-else");
-    }
+    public Task<IActionResult> OnPostRecordWrongAsync(long id, string kind, string? shouldRead, string? note) =>
+        string.IsNullOrWhiteSpace(shouldRead) ? DoAsync(id, "record-wrong", new DeskAct(Kind: kind, Note: note))
+            : DoAsync(id, "record-wrong", new DeskAct(Kind: kind, ShouldRead: shouldRead, Note: note), "something-else", shouldRead.Trim());
 
-    /// <summary>
-    /// A way out for half of a hyphenated name ("Drury" of "Drury--Lowe family"): the name is kept as the reviewer's, every heading that
-    /// carries it is read again with it joined and decided now, and the fragment goes with its card. The desk goes on.
-    /// </summary>
-    public async Task<IActionResult> OnPostJoinHyphenAsync(long id, string name)
-    {
-        var part = await Services.Store.GetSourceStringAsync(id, HttpContext.RequestAborted);
-        if (part is null || part.Dataset != Dataset) return NotFound();
-        var resplit = new HeadingResplit(Services.Store);
-        if (!(await resplit.ProposedJoinsAsync(part, HttpContext.RequestAborted)).Any(j => string.Equals(j.Name, name, StringComparison.OrdinalIgnoreCase)))
-            return Flash("That name is not one this string's headings would make.", new { dataset = Dataset, method = Method, context = Context, id });
-        var read = await resplit.JoinNameAsync(Dataset, name, Reviewer, Project.Reconciler, HttpContext.RequestAborted);
-        var gone = await Services.Store.GetSourceStringAsync(id, HttpContext.RequestAborted) is null;
-        var said = $"\"{name}\" is kept as one name: {read} heading{(read == 1 ? "" : "s")} read again with it joined.";
-        return gone
-            ? Flash(said + " This string was only its half, and has gone from the desk.", new { dataset = Dataset, method = Method, context = Context, after = id })
-            : Flash(said + " Other headings still carry this string, so it stays.", new { dataset = Dataset, method = Method, context = Context, id });
-    }
+    /// <summary>A way out for half of a hyphenated name ("Drury" of "Drury--Lowe family").</summary>
+    public Task<IActionResult> OnPostJoinHyphenAsync(long id, string name) => DoAsync(id, "join-hyphen", new DeskAct(Name: name));
 
     /// <summary>A way out: set aside, as different things in different records or with a question. The desk goes on.</summary>
-    public async Task<IActionResult> OnPostSetAsideAsync(long id, bool mixed, string? text, long[]? also)
-    {
-        try
-        {
-            await Project.Desk.SetAsideAsync(Dataset, id, Reviewer, mixed, text, HttpContext.RequestAborted);
-            foreach (var other in (also ?? []).Distinct().Where(x => x != id)) await Project.Desk.SetAsideAsync(Dataset, other, Reviewer, mixed, text, HttpContext.RequestAborted);
-        }
-        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { return Flash(e.Message, new { dataset = Dataset, method = Method, context = Context, id }); }
-        return Flash(mixed ? "Set aside: it wants deciding record by record. It is on the Set aside list." : "Set aside with your question. It is on the Set aside list.", new { dataset = Dataset, method = Method, context = Context });
-    }
+    public Task<IActionResult> OnPostSetAsideAsync(long id, bool mixed, string? text, long[]? also) => DoAsync(id, "set-aside", new DeskAct(Mixed: mixed, Text: text, Also: also));
 
     /// <summary>A way out: an entity of the project is wrong. A note on the entity; the card stays.</summary>
-    public async Task<IActionResult> OnPostReportEntityAsync(long id, string entity, string? text)
-    {
-        try
-        {
-            var reported = await Project.Desk.ReportEntityAsync(Dataset, id, entity, Reviewer, text, HttpContext.RequestAborted);
-            return Flash($"\"{reported.Label}\" reported as wrong, with your note on it. It is on the Set aside list. The string is still to decide.", new { dataset = Dataset, method = Method, context = Context, id }, reported);
-        }
-        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { return Flash(e.Message, new { dataset = Dataset, method = Method, context = Context, id }); }
-    }
+    public Task<IActionResult> OnPostReportEntityAsync(long id, string entity, string? text) => DoAsync(id, "report-entity", new DeskAct(Entity: entity, Text: text));
 
-    public Task<IActionResult> OnPostOverrideAsync(long id, string target, string? note) =>
-        Act(id, async () => ("Override saved and applied.", await Project.Desk.OverrideAsync(Dataset, id, target, Reviewer, note)));
+    public Task<IActionResult> OnPostOverrideAsync(long id, string target, string? note) => DoAsync(id, "override", new DeskAct(Target: target, Note: note));
 
-    /// <summary>
-    /// Asks the Library of Congress's records of works about this string's records (a few, three seconds a call) and keeps what they
-    /// say; the card then shows it. Decides nothing.
-    /// </summary>
-    public async Task<IActionResult> OnPostAskWorksAsync(long id)
-    {
-        if (await Project.Desk.GetAsync(id) is not { } card || card.String.Dataset != Dataset) return NotFound();
-        var asked = await new WorkLookup(Services.Store).AskAsync(card.String, 3, HttpContext.RequestAborted);
-        return FlashAt(asked == 0 ? "Every record of this string has been asked about already." : $"Asked the Library of Congress's records of works about {asked} record{(asked == 1 ? "" : "s")} of this string; what they say is below.",
-            new { dataset = Dataset, method = Method, context = Context, id }, "works-say");
-    }
+    /// <summary>Asks the Library of Congress's records of works about this string's records and keeps what they say; the card then shows it. Decides nothing.</summary>
+    public Task<IActionResult> OnPostAskWorksAsync(long id) => DoAsync(id, "ask-works", new DeskAct(), "works-say");
 
-    public async Task<IActionResult> OnPostFlagAsync(long id, string text)
-    {
-        if (!string.IsNullOrWhiteSpace(text)) await Project.Desk.FlagAsync(Dataset, id, Reviewer, text.Trim());
-        return Flash("Note added.", new { dataset = Dataset, method = Method, context = Context, id });
-    }
+    public Task<IActionResult> OnPostFlagAsync(long id, string text) => DoAsync(id, "note", new DeskAct(Text: text));
 
     /// <summary>Skip sends the string to the back of the desk's order, kept in the store, so it does not come back to the front next session (the owner, 2026-11-07).</summary>
-    public async Task<IActionResult> OnPostSkipAsync(long id)
-    {
-        try { await Project.Desk.SkipAsync(Dataset, id); }
-        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException) { return Flash(e.Message, new { dataset = Dataset, method = Method, context = Context, id }); }
-        // from the front: the skipped string is now at the back, and the next unskipped one is the desk's next
-        return RedirectToPage(new { dataset = Dataset, method = Method, context = Context });
-    }
+    public Task<IActionResult> OnPostSkipAsync(long id) => DoAsync(id, "skip", new DeskAct());
 
-    public async Task<IActionResult> OnPostUnskipAsync(long id)
-    {
-        try { await Project.Desk.UnskipAsync(Dataset, id); }
-        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException) { return Flash(e.Message, new { dataset = Dataset, method = Method, context = Context, id }); }
-        return Flash("Back in its place.", new { dataset = Dataset, method = Method, context = Context, id });
-    }
+    public Task<IActionResult> OnPostUnskipAsync(long id) => DoAsync(id, "unskip", new DeskAct());
 
-    public async Task<IActionResult> OnPostUndoAsync(long id)
-    {
-        Decision? restored;
-        try { restored = await Project.Desk.UndoAsync(Dataset, id); }
-        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException) { return Flash(e.Message, new { dataset = Dataset, method = Method, context = Context, id }); }
-        return Flash(restored is null ? "Nothing to undo." : $"Undone; the earlier decision ({restored.Method}) stands again.", new { dataset = Dataset, method = Method, context = Context, id });
-    }
-
-    /// <summary>A flash that lands at a part of the page, where what it speaks of is.</summary>
-    private IActionResult FlashAt(string message, object routeValues, string fragment)
-    {
-        TempData["Flash"] = message;
-        return RedirectToPage(pageName: null, pageHandler: null, routeValues: routeValues, fragment: fragment);
-    }
-
-    private async Task<IActionResult> Act(long id, Func<Task<(string Message, Entity Entity)>> action, long[]? also = null)
-    {
-        // the queued strings whose placeholders stand among this card's candidates, read before the card is decided: a spelling near
-        // enough to be offered is the next thing to settle (seen as a user, 2026-11-20: after "Allen and Unwin" the desk left "Allen and
-        // Unwin [etc.]", a candidate on that card, and went on down the list)
-        List<DecidedString> cardmates = [];
-        var correcting = false;
-        string? named = null;
-        if (await Project.Desk.GetAsync(id) is { } card && card.String.Dataset == Dataset)
-        {
-            // a string that was not waiting is being corrected: the person wants to see the card they changed, not the queue
-            // (seen as a user, 2026-11-22, moving "Charterhouse": the desk went on to a string of the queue)
-            correcting = card.Decision.Method is not (DecisionMethod.Queued or DecisionMethod.Minted);
-            named = Project.Reconciler.Read(card.String).Text;
-            cardmates = card.Evidence.Groups.SelectMany(g => g.Members).Where(m => m.IsStore && card.Entities.TryGetValue(m.Uri, out var f) && f.IsPlaceholder)
-                .SelectMany(m => card.Entities[m.Uri].Strings).Where(x => x.String.Id != id && x.Decision.Method == DecisionMethod.Queued).DistinctBy(x => x.String.Id).ToList();
-        }
-        (string Message, Entity Entity) done;
-        try { done = await action(); }
-        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException)
-        {
-            return Flash(e.Message, new { dataset = Dataset, method = Method, context = Context, id });
-        }
-        // the desk finishes a name before it leaves it: the other queued strings under this one's name come next, in list order, and only
-        // then the list goes on (the owner, 2026-11-06, after the first merge at "Chris Beetles Ltd")
-        // the strings ticked as the same thing written another way are decided with it, in the one act
-        var with = 0;
-        foreach (var other in (also ?? []).Distinct().Where(x => x != id))
-        {
-            try { await Project.Desk.SameAsAsync(Dataset, other, done.Entity.Id, Reviewer, $"decided with string {id}, as the same thing"); with++; }
-            catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { }
-        }
-        if (with > 0) done = (done.Message + $" {with} more string{(with == 1 ? "" : "s")} decided with it.", done.Entity);
-        if (correcting) return Flash(done.Message + " This card shows it as it now stands.", new { dataset = Dataset, method = Method, context = Context, id }, done.Entity);
-        // what the act has settled besides: the strings still waiting under this name, and the spellings that were among the card's
-        // candidates, are looked at again as a run's second pass looks at them, and those the rules now decide are decided, each
-        // named in the banner so that it can be opened and undone (the owner, 2026-12-01: a subject heading of the firm he had just
-        // accepted and merged still waited, though the rules would by then have matched it; "as long as it reports what it just did
-        // clearly, the user can see and decide whether to undo the automatic actions")
-        var settledNow = new List<string>();
-        foreach (var waiting in (await Project.Desk.SiblingsAsync(Dataset, id, done.Entity)).Concat(cardmates).DistinctBy(x => x.String.Id).Take(25))
-        {
-            try
-            {
-                if (await Project.Desk.GetAsync(waiting.String.Id) is not { Decision.Method: DecisionMethod.Queued }) continue;
-                // only onto the entity just decided, and only a string whose field may name a thing of its kind: "Chris Beetles" as a
-                // personal author is not settled onto the firm of the name because the firm's records carry a vote there; the desk goes
-                // to that card, as it always did (the workbench's own test of the desk, which this first broke)
-                var would = await Project.Reconciler.EvaluateAsync(Dataset, waiting.String, ct: HttpContext.RequestAborted);
-                var onIt = would.Outcome == Outcome.MatchedStore ? would.StoreMatch?.Id == done.Entity.Id
-                    : would.Outcome == Outcome.Accepted && would.TargetUris.Any(u => u == done.Entity.Id || done.Entity.Equivalents.Any(q => q.Uri == u));
-                var makersField = Project.Reconciler.Options.Contexts.TryGetValue(waiting.String.Context, out var itsRule) && itsRule.NamesMakers;
-                if (!onIt || !Project.Reconciler.Read(waiting.String).Classes.Contains(done.Entity.Class) || (makersField && done.Entity.Class != EntityClass.Person)) continue;
-                var again = await Project.Reconciler.ReconsiderQueuedAsync(Dataset, waiting.String, ct: HttpContext.RequestAborted);
-                if (again.Outcome is Outcome.MatchedStore or Outcome.Accepted)
-                    settledNow.Add($"{waiting.String.Id}\t{waiting.String.Raw.Replace('\t', ' ').Replace('\n', ' ')}\t{Project.Manifest.FieldName(waiting.String.Context)}");
-            }
-            catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { }
-        }
-        if (settledNow.Count > 0) TempData["FlashSettled"] = string.Join('\n', settledNow);
-        var siblings = await Project.Desk.SiblingsAsync(Dataset, id, done.Entity);
-        // what of the name still waits, said on the page the act lands on: those under the name (the desk goes to them next) and
-        // the waiting strings that carry the name within them, found as the project's search finds them (without accents, the name
-        // turned round, a role or a date after it, "The" before it). A name of fewer than five letters is in too many strings to say.
-        if (named is { Length: >= 5 })
-        {
-            const int Shown = 12;
-            static string Line(SourceString s, string field, bool under) => $"{s.Id}\t{s.Raw.Replace('\t', ' ').Replace('\n', ' ')}\t{field}\t{(under ? "under" : "within")}";
-            var lines = siblings.Select(x => Line(x.String, Project.Manifest.FieldName(x.String.Context), true)).ToList();
-            var seen = siblings.Select(x => x.String.Id).Append(id).ToHashSet();
-            var within = new List<SourceString>();
-            foreach (var text in new[] { named, done.Entity.Label }.OfType<string>().Where(t => t.Length >= 5).Distinct(StringComparer.OrdinalIgnoreCase))
-                foreach (var hit in await Services.Store.SearchStringsAsync(Dataset, text, 60, HttpContext.RequestAborted))
-                    if (hit.Method == DecisionMethod.Queued && seen.Add(hit.String.Id)) within.Add(hit.String);
-            lines.AddRange(within.Select(s => Line(s, Project.Manifest.FieldName(s.Context), false)));
-            TempData["FlashName"] = string.Join('\n', new[] { named.Replace('\n', ' '), Math.Max(0, lines.Count - Shown).ToString() }.Concat(lines.Take(Shown)));
-        }
-        if (siblings.Count == 0)
-        {
-            foreach (var mate in cardmates)
-            {
-                // still waiting, the decision just made not having settled it too
-                if (await Project.Desk.GetAsync(mate.String.Id) is not { Decision.Method: DecisionMethod.Queued }) continue;
-                return Flash($"{done.Message} Next: \"{mate.String.Raw}\" in {mate.String.Context}, a spelling that was among that card's candidates.", new { dataset = Dataset, method = Method, context = Context, id = mate.String.Id, just = done.Entity.Id, near = true }, done.Entity);
-            }
-            return Flash(done.Message, new { dataset = Dataset, method = Method, context = Context, after = id }, done.Entity);
-        }
-        var next = siblings[0];
-        var more = siblings.Count - 1;
-        return Flash($"{done.Message} Next: \"{next.String.Raw}\" in {next.String.Context}, also under this name{(more == 0 ? "" : $" ({more} more)")}.", new { dataset = Dataset, method = Method, context = Context, id = next.String.Id, just = done.Entity.Id }, done.Entity);
-    }
+    public Task<IActionResult> OnPostUndoAsync(long id) => DoAsync(id, "undo", new DeskAct());
 }

@@ -1,0 +1,225 @@
+---
+title: Checks
+description: Tests run over a project's own entities, each listing what it finds doubtful for a person to decide.
+sidebar:
+  order: 8
+---
+
+A **check** is a test run over the project's own entities that lists what it finds doubtful. Nothing on a list is
+changed until a person says so: each row is decided by one of the acts below, or on [the entity](../entity/) itself.
+There are six, each known by a word:
+
+| Check | Lists |
+| --- | --- |
+| `duplicates` | pairs of entities that may be one thing |
+| `places` | places an import aligned to a namesake of the place meant |
+| `notnames` | entities every one of whose strings is no name ("s.n.", "S.l.", a stray letter) |
+| `namesakes` | people with an identifier born too late for the first record that names them |
+| `cited` | strings on one record of a name, where another record of that name cites the string's book |
+| `thin` | places with no gazetteer's or Wikidata's identifier, whose name the gazetteer has |
+
+Reading and deciding both need a `reviewer`. A project the person has no role in is answered `404`.
+
+:::note
+On [an entity](../entity/), `onChecks` names the `places` check by the word `away`.
+:::
+
+## Count the checks
+
+### `GET /v1/projects/{project}/checks`
+
+```json
+{
+  "countedAt": "2026-12-11T14:02:11Z",
+  "homePlace": "United Kingdom",
+  "checks": [
+    { "check": "duplicates", "title": "Entities that may be one thing", "waiting": 147,
+      "parts": { "probably-one": 61, "to-look-at": 52, "different-kinds": 20, "places-apart": 14 } },
+    { "check": "places", "title": "Places the import aligned to a namesake", "waiting": 2, "parts": { "noted": 2 } },
+    { "check": "notnames", "title": "Entities that are not names", "waiting": 0, "parts": { "records": 0 } },
+    { "check": "namesakes", "title": "People aligned to a namesake", "waiting": 31, "parts": { "none-born-in-time": 12 } },
+    { "check": "cited", "title": "Authors whose book another record cites", "waiting": 418, "parts": {} },
+    { "check": "thin", "title": "Places that say too little", "waiting": 99, "parts": { "one-to-give": 40 } }
+  ]
+}
+```
+
+`waiting` is how many rows the check holds; `parts` counts some of them by name (for `places`, `noted` is how many
+were left with a note; for `notnames`, `records` is how many records the entities stand in).
+
+The counts come from the lists **as kept**: made at the first asking (some seconds for a large project), served as
+they stand afterwards, made again behind the answer once two minutes old, and dropped when something is decided
+here. `countedAt` says when. A check's own list, below, is always made afresh.
+
+## The lists
+
+Each answers an object with `items`.
+
+### `GET /v1/projects/{project}/checks/duplicates`
+
+Two entities, each with identifiers, whose authority records say they are one (`linked`) or that bear one label
+(`sameLabel`). Each side has `id`, `label`, `class`, `records` and, where there is something to tell it by, `about`.
+
+`part` sorts the pair by what the row itself shows: `probably-one` (their records say so and their names agree),
+`to-look-at`, `different-kinds` (a body and its building, a place and a person of its name) or `places-apart`
+(places of one name in different places).
+
+A pair is decided by [comparing the two](../comparison/), then merging them or noting them as two things.
+
+### `GET /v1/projects/{project}/checks/places`
+
+A place whose name has no qualifier, whose Wikidata identifier came from an import, where a place of exactly that
+name stands in the project's **home place** (`homePlace`, from its rules; with none the list is empty).
+
+| Field | |
+| --- | --- |
+| `part` | `likely` (wrong: a string names the place at home, or that place is at least as written about), `look`, `unknown` (the item is not in the local index), `elsewhere` (a bare name on a place labelled as somewhere else) or `same-record` (the same place under another record) |
+| `id`, `label`, `status`, `strings` | the entity, and how many strings stand on it |
+| `name` | the bare name the row is about |
+| `written` | its strings, as the records write them |
+| `reason` | what a string itself, or a note left here, says of it |
+| `item`, `itemSays`, `itemWrittenAbout` | the import's Wikidata item, what it says it is, and how many Wikipedia editions write about it |
+| `homeUri`, `homeChain` | the place compared with it, and the places that is in, narrowest first |
+| `homeCounted`, `homeWrittenAbout` | how much is written of that place, where known |
+| `homeDoubt` | said when every string of the entity places it, and none in a place of the name at home |
+
+### `GET /v1/projects/{project}/checks/notnames`
+
+An entity with no identifier, every one of whose strings is no name. `strings` are its strings (`id`, `text`);
+`records` how many records they are in; `waiting` how many of them wait at the desk; `reason` the one the strings
+suggest: `nothing-known` (the cataloguer's "s.n.", "S.l.", "[publisher not identified]") or `record-wants-fixing`
+(a stray letter or number).
+
+### `GET /v1/projects/{project}/checks/namesakes`
+
+`yearsBefore` is the fewest years a person is born before the first record that names them. Each item is a person
+(`id`, `label`), the year of that first record (`firstYear`), their `strings`, and their `identifiers`: `uri`,
+`source`, `label`, `born` (where its source says), `tooLate`, and `kept`: whether the check would keep it (where
+none was born in time, none is kept: the whole cluster is another person's).
+
+### `GET /v1/projects/{project}/checks/cited`
+
+A list made by the `find-cited` command, as it stood when that last ran. `skip` and `limit` (50 unless said, 200
+at most) page through it; `total` is how many strings there are.
+
+Each item is a string (`string`, `text`), a book it is in (`title`), how many `records`, the entity it was decided
+as (`entity`, `entityLabel`), and `cites`: the records of the same name whose source cites the book (`uri`, `label`,
+`citation`). `entityHasSource` false means the entity has no record of that source, and may be the person, lacking
+only the record. `linked` means one of its identifiers and the citing record are linked in their sources: the same
+person.
+
+### `GET /v1/projects/{project}/checks/thin`
+
+| Field | |
+| --- | --- |
+| `part` | `one` (one record to give), `doubt` (one, in the home place, and not where the entity's own label says it is), `held` (the record is on another entity: the two may be one place) or `several` |
+| `id`, `label`, `strings`, `sources` | the entity, how many strings stand on it, and where its identifiers come from |
+| `name` | its name without its qualifier, to search by |
+| `offer` | the record to give in one press: `uri`, `label`, `chain` (the places it is in) |
+| `holder` | the project's entity that already holds the offered record |
+| `named`, `atHome` | how many records of the name the gazetteer has, and how many of them in the home place |
+| `choices` | for `several`: the likeliest four, each with its `kind` of place and how much is written of it, where known |
+
+## What there is to decide of a place
+
+### `GET /v1/projects/{project}/checks/places/decision?id=…`
+
+Everything a person needs to decide one entity of the `places` check, string by string. `404` when the entity is
+not on the list.
+
+| Query | |
+| --- | --- |
+| `id` | the entity |
+| `find` | optional: search the project's places, for one known by another name. Answered in `found` |
+| `ifind` | optional: search the authority files, for a place the project does not have. Answered in `records` |
+
+| Field | |
+| --- | --- |
+| `id`, `label`, `homePlace` | the entity and the project's home place |
+| `item` | the import's Wikidata item: `uri`, `says`, and `lat`, `long` where known |
+| `pulled` | said when the item was not in the local index: it was fetched from Wikidata and kept, or why it could not be |
+| `homes[]` | the places of the name in the home place: `uri`, `name`, `chain`, `kind`, `lat`, `long`, `kmFromItem`; `holds` (the entity is this place by the gazetteer identifier it holds), `onEntity` (this identifier is on the entity), `holder` (the project's other entity that has it) |
+| `agreeing` | the place at home the item itself names: the entity is then probably right |
+| `meant` | set when the item is one place of the name and the entity, by its identifier or its strings, another |
+| `preselect` | the place to have chosen for the person, where there is exactly one such |
+| `odd` | a string that is neither where the item is nor in the place the item names |
+| `rival` | a better-known place of the same name elsewhere, which the bare label would be taken for |
+| `suggestedLabel` | a label with a qualifier: the Library of Congress heading the entity holds |
+| `strings[]` | its strings: `id`, `text`, `field`, `records`, and `shown`, some of the records |
+| `others[]`, `found[]` | the project's other places of the name, and those `find` found: `id`, `label`, `status`, `sources`, `placement`, `strings` |
+| `records[]` | what `ifind` found: `uri`, `source`, `label`, `type`, `chain`, `says` |
+| `identifiers[]` | the entity's identifiers: `uri`, `source`, `method`, and `imported` (an import gave it, so it probably describes the same wrong place) |
+| `swap` | offered where the entity may be the right place with only its Wikidata item another record: `itemSays`, Wikidata's places of the name (`items`) and the gazetteer's (`gazetteer`) |
+
+:::note
+This reading may call out: an item missing from the local index is fetched from Wikidata, once. Not while the back
+end is [in maintenance](../state/#maintenance).
+:::
+
+## What a person decides
+
+Every act answers `200` with what was done, in a sentence for a person:
+
+```json
+{ "said": "\"Glencoe\" confirmed as it is. Nothing is left to decide for it.", "entity": { "id": "k2x9wq4h", "label": "Glencoe", "class": "place", "status": "confirmed" }, "stillListed": false }
+```
+
+`entity` is the entity it was done to, where it is still there; `stillListed` whether the row is still on its list.
+The kept lists are dropped, so the next [count](#count-the-checks) is made afresh. Each is refused with `503` while
+the back end is [in maintenance](../state/#maintenance).
+
+| Address, after `/v1/projects/{project}/checks/` | Body | |
+| --- | --- | --- |
+| `places/decide` | see below | decide a place string by string |
+| `places/swap-item` | `{ "id", "item", "gazetteer": [] }` | the entity is the place, and only its Wikidata item is another record: replace the item |
+| `places/note` | `{ "id", "text" }` | not decided: the row stays, with a note on the entity |
+| `notnames/decide` | `{ "id", "reason" }` | every string decided as not a name (`nothing-known` or `record-wants-fixing`), and the entity removed |
+| `namesakes/mend` | `{ "id", "keep": [] }` | the identifiers named are kept and the rest removed; with none kept, the strings are decided again without the entity |
+| `namesakes/string` | `{ "id", "string" }` | the entity is right, and this one string is another person of the name: taken off and decided again |
+| `namesakes/right` | `{ "id", "why" }` | the source's date is what is wrong: off the list, with a note |
+| `cited/move` | `{ "moves": [{ "string", "uri" }] }` | each string decided as the record that cites its book |
+| `cited/give` | `{ "id", "uri" }` | the entity is the person and lacks only the record: the record is added to it |
+| `cited/stays` | `{ "string" }` | the string is right where it is: off the list, and not brought back |
+| `thin/give` | `{ "give": [{ "id", "uri" }] }` | each place given the gazetteer's record named |
+| `thin/none` | `{ "id" }` | no gazetteer record is this place: off the list, with a note |
+
+Where several are done in one act (`cited/move`, `thin/give` with more than one), what could not be done is said in
+`said` and the rest still is. One alone is refused as itself: `409`, with `holder` naming the entity that already
+holds a record.
+
+### `POST /v1/projects/{project}/checks/places/decide`
+
+```json
+{
+  "id": "k2x9wq4h",
+  "go": [4411, 4412],
+  "place": "http://vocab.getty.edu/tgn/7010376",
+  "records": [],
+  "remove": ["http://www.wikidata.org/entity/Q1234"],
+  "label": "Glencoe",
+  "give": null
+}
+```
+
+| Field | |
+| --- | --- |
+| `go` | the strings that are another place. The entity's other strings stay |
+| `place` | where they go: an identifier's address, or `entity:` and the id of an entity of the project |
+| `records` | instead of `place`: records of the authority files that are all the one place (one place often stands in several files). One the project already holds comes first; the entity that takes the strings is given the rest |
+| `remove` | when every string goes: the identifiers to take off the entity |
+| `label` | for the strings that stay: what the entity is called |
+| `give` | an identifier to give the entity, when it is right and lacks the gazetteer's |
+
+Every string stays: the entity is kept and confirmed under the label. Every string goes: the entity is merged into
+the project's entity for the other place, or given that place's identifier. Some of each: those that go are decided
+onto the other place, and the entity is confirmed for the rest.
+
+## Statuses
+
+| Status | When |
+| --- | --- |
+| `400` | no `X-Acting-For`; no `id` |
+| `401` | no known client key |
+| `404` | no such project, or the person has no role in it; no such entity; the entity is not on the list |
+| `409` | the library refuses, in its own words (`detail`); a record held by another entity (`holder`) |
+| `503` | decided while the back end is [in maintenance](../state/#maintenance) |

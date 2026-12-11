@@ -3679,6 +3679,31 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- STEP 5, PIECE 3: THE CHECKS BEHIND THE API, 2026-12-11. BUILT, in Api/CheckEndpoints.cs: `GET /v1/projects/{p}/checks`
+  (how much each holds, from the lists as kept), a list for each of the six (`checks/duplicates`, `places`, `notnames`,
+  `namesakes`, `cited`, `thin`), `GET checks/places/decision` (the deciding screen, with its two searches), and twelve
+  acts (`places/decide`, `places/swap-item`, `places/note`, `notnames/decide`, `namesakes/mend`, `namesakes/string`,
+  `namesakes/right`, `cited/move`, `cited/give`, `cited/stays`, `thin/give`, `thin/none`), each answering `CheckDone`
+  (what was done in a sentence, the entity, whether the row is still listed). The page (Pages/Projects/Checks.cshtml
+  and .cs) is on `BackendProjectPageModel` and holds no logic but the form's reading.
+  - Moved from the page into the back end: how a pair of the second check is sorted ("probably-one" and the rest), the
+    parts of the first and fourth checks, and the whole of "Apply" (which record comes first, the other identifiers
+    given after). The words the page says after each act are now the back end's.
+  - The entity's `onChecks` still calls the first check `away`, where its list's address says `places`: said in the
+    reference page; to make one word of the two when Review moves (the workbench's cards read the word).
+  - The deciding screen's reading fetches a missing Wikidata item (as the page did on load): the same open question
+    as the comparison's pulls, for the owner. Not done in maintenance.
+  - The workbench keeps its own copy of the kept lists (CheckLists) only for the desk's cards, dropped when its Checks
+    or Merge page posts; it goes when Review moves.
+  - `OnPostTwoThings` on the Checks page had no button (the pair is noted on the Compare page): not carried over.
+  - SEEN ON THE REAL STORE as claude, nothing pressed: the list of checks on pmc-2026 (60 pairs, 11 people, 4 strings,
+    145 places), five lists there, and on pmc the first check's 32 places and the deciding screen for "Salem". The
+    first count of a project's checks took 24 seconds (two makings ran at once: my own second asking cancelled the
+    first, and a cancelled first asking lets the next start its own making; as it was in the workbench. To mend in
+    CheckLists: keep the one making for whoever asks next).
+  - Checks: Api.Tests 42, Workbench.Tests 5, Alignment.Tests 278, docs.
+  - NEXT in piece 3: the other lists still on the store (Variants, By hand, Set aside, For cataloguers, the overrides
+    export), then Review last.
 - STEP 5, PIECE 3: THE FAMILIES BEHIND THE API, 2026-12-11. BUILT: `GET /v1/projects/{p}/families`, `GET .../family`
   (Client `FamilyDetail`, made ready to show: the names in their groups, the letters, the relations, the helper's
   answer and verdict), `POST .../family/say`, `POST .../family/ask`, `GET .../family/asking`, `GET .../family/prompt`;

@@ -39,6 +39,10 @@ All addresses are below the back end's own address. Every request to `/v1` carri
 | `POST` | [`/v1/projects/{project}/family/ask`](../families/#ask-the-helper) | person | ask the AI helper about a family (it spends money) |
 | `GET` | [`/v1/projects/{project}/family/asking`](../families/#is-it-still-asking) | person | whether the helper is still being asked |
 | `GET` | [`/v1/projects/{project}/family/prompt`](../families/#the-helpers-message) | person | the message the helper would be sent |
+| `GET` | [`/v1/projects/{project}/checks`](../checks/#count-the-checks) | person | how much each check on the project's entities holds |
+| `GET` | [`/v1/projects/{project}/checks/{check}`](../checks/#the-lists) | person | one check's list |
+| `GET` | [`/v1/projects/{project}/checks/places/decision`](../checks/#what-there-is-to-decide-of-a-place) | person | what there is to decide of one place |
+| `POST` | [`/v1/projects/{project}/checks/{check}/{act}`](../checks/#what-a-person-decides) | person | decide a row of a check |
 | `GET` | [`/v1/job-kinds`](../job-kinds/) | | the kinds of job the back end can do |
 | `POST` | [`/v1/jobs`](../jobs/#ask-for-a-job) | person | ask for a job |
 | `GET` | [`/v1/jobs`](../jobs/#list-jobs) | person | jobs, the latest asked first |

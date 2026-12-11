@@ -1,0 +1,441 @@
+using LinkedArtNet.Alignment.Authorities;
+using LinkedArtNet.Alignment.Jobs;
+using LinkedArtNet.Alignment.Reconciliation;
+using LinkedArtNet.Alignment.Store;
+using Wire = LinkedArtNet.Alignment.Client;
+
+namespace LinkedArtNet.Alignment.Api;
+
+/// <summary>
+/// THE CHECKS (the API split, piece 3, 2026-12-11): tests run over a project's own entities, each listing what it finds
+/// doubtful for a person to decide. How much each holds, each check's list, the screen that decides one place string by
+/// string, and what a person does to a row. What the workbench's Checks page shows and does.
+/// </summary>
+public static class CheckEndpoints
+{
+    /// <summary>How many strings of the sixth check are given unless more are asked for.</summary>
+    private const int CitedAtOnce = 50;
+
+    private static string Letters(string? x) => new string((x ?? "").Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+    private static bool SaysLittle(string? about) => about is null || about.StartsWith("identifiers:", StringComparison.Ordinal);
+
+    // the pairs of the second check are not of one sort (the owner, 2026-11-20: "some of the 'entities that may be one thing' obviously
+    // are, and some obviously aren't"): sorted by what the row itself shows
+    private static string PartOf(PossibleDuplicate d)
+    {
+        if (d.AClass != d.BClass) return "different-kinds";
+        var (la, lb) = (Letters(d.ALabel), Letters(d.BLabel));
+        var oneInOther = la.Length >= 6 && lb.Length >= 6 && (la.Contains(lb, StringComparison.Ordinal) || lb.Contains(la, StringComparison.Ordinal));
+        if (d.Linked && (d.SameLabel || oneInOther)) return "probably-one";
+        if (d.SameLabel && d.AClass == "Type") return "probably-one";
+        if (!d.Linked && d.SameLabel && d.AClass == "Place" && !SaysLittle(d.AAbout) && !SaysLittle(d.BAbout) && d.AAbout != d.BAbout) return "places-apart";
+        return "to-look-at";
+    }
+
+    private static string PartOf(AwayFinding a) => a.Outweighed ? (a.SamePlace ? "same-record" : "elsewhere") : a.Likely ? "likely" : a.Row.ItemDescription is null ? "unknown" : "look";
+
+    private static string PartOf(ThinPlace p) => p.Offer is null ? "several" : p.Holder is not null ? "held" : p.Doubt ? "doubt" : "one";
+
+    private static Wire.EntityRef Ref(Entity e) => new(e.Id, e.Label, EntityEndpoints.Word(e.Class), EntityEndpoints.Word(e.Status));
+
+    private static Wire.DuplicatePair Of(PossibleDuplicate d) =>
+        new(PartOf(d), new(d.AId, d.ALabel, d.AClass.ToLowerInvariant(), d.ARecords, d.AAbout), new(d.BId, d.BLabel, d.BClass.ToLowerInvariant(), d.BRecords, d.BAbout), d.Linked, d.SameLabel);
+
+    private static Wire.AwayPlace Of(AwayFinding f)
+    {
+        var r = f.Row;
+        return new(PartOf(f), r.EntityId, r.EntityLabel ?? r.Label, r.Label, r.Status, r.Strings, f.Strings, f.Reason, r.Item, r.ItemDescription, r.ItemSitelinks,
+            r.HomeUri, r.HomeChain, r.HomeItem is not null, r.HomeSitelinks, f.HomeDoubt);
+    }
+
+    private static Wire.NotName Of(NotNameEntity n) =>
+        new(n.EntityId, n.Label, n.Class.ToLowerInvariant(), [.. n.Strings.Select((s, k) => new Wire.TextOfString(n.StringIds[k], s))], n.Records, n.Queued, CurationService.SuggestedReason(n.Strings));
+
+    private static Wire.Namesake Of(NamesakePerson p)
+    {
+        var kept = p.Kept.Select(i => i.Uri).ToHashSet(StringComparer.Ordinal);
+        return new(p.EntityId, p.Label, p.FirstYear, [.. p.Strings.Select((s, k) => new Wire.TextOfString(p.StringIds[k], s))],
+            [.. p.Identifiers.Select(i => new Wire.NamesakeId(i.Uri, i.Source, i.Label, i.Born, p.BornTooLate(i), kept.Contains(i.Uri)))]);
+    }
+
+    private static Wire.GazetteerRecord Of(AuthorityRecord r, ThinPlace? p = null) =>
+        new(r.Uri, r.Label, ReviewService.ChainOf(r), p is not null && p.Kinds.TryGetValue(r.Uri, out var kind) ? kind : null, p is not null && p.Written.TryGetValue(r.Uri, out var written) ? written : null);
+
+    private static Wire.ThinPlaceFound Of(ThinPlace p) =>
+        new(PartOf(p), p.Row.EntityId, p.Row.Label, p.Name, p.Row.Strings, p.Row.Sources, p.Offer is { } offer ? Of(offer) : null, p.Holder is { } holder ? Ref(holder) : null,
+            p.Named.Count, p.AtHome, p.Offer is null ? [.. p.Named.Take(4).Select(n => Of(n, p))] : []);
+
+    private static List<Wire.CitedString> Cited(IReadOnlyList<CitedElsewhereRow> rows) =>
+        [.. rows.GroupBy(c => c.StringId).Select(g =>
+        {
+            var first = g.First();
+            return new Wire.CitedString(first.StringId, first.Raw, first.Title, first.Records, first.EntityId, first.EntityLabel, first.EntityHasSource, first.Linked,
+                [.. g.Select(c => new Wire.CitingRecord(c.CitedUri, c.CitedLabel, c.Citation))]);
+        })];
+
+    private static Dictionary<string, int> Parts<T>(IEnumerable<T> rows, Func<T, string> part, params string[] every)
+    {
+        var parts = every.ToDictionary(e => e, _ => 0, StringComparer.Ordinal);
+        foreach (var row in rows) parts[part(row)] = parts.GetValueOrDefault(part(row)) + 1;
+        return parts;
+    }
+
+    private static async Task<(ProjectContext? Context, IResult? Refused)> ReadAsync(HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, string project, CancellationToken ct)
+    {
+        var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+        return refused is not null ? (null, refused) : ((await projects.GetAsync(p!.Dataset, ct))!, null);
+    }
+
+    /// <summary>Does what a person decided of a check's row and says what was done; the lists as kept are dropped, and what the library refuses is answered in its own words.</summary>
+    private static async Task<IResult> ActAsync(HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, string project,
+        Func<ProjectContext, string, Task<Wire.CheckDone>> act, CancellationToken ct)
+    {
+        var (context, refused) = await ReadAsync(http, access, store, projects, project, ct);
+        if (refused is not null) return refused;
+        if (await Maintaining.RefusalAsync(jobs, runner, ct) is { } maintenance) return maintenance;
+        var login = ((Caller)http.Items[typeof(Caller)]!).Login!;
+        try { return Results.Ok(await act(context!, login)); }
+        catch (IdentifierInUseException held)
+        {
+            return Results.Problem(detail: held.Message, statusCode: StatusCodes.Status409Conflict, title: "Held by another entity", extensions: new Dictionary<string, object?> { ["holder"] = held.Holder.Id });
+        }
+        catch (KeyNotFoundException none) { return ProjectEndpoints.Refuse(StatusCodes.Status404NotFound, "Not found", none.Message); }
+        catch (Exception wrong) when (wrong is InvalidOperationException or ArgumentException) { return ProjectEndpoints.Refuse(StatusCodes.Status409Conflict, "Not done", wrong.Message); }
+        finally { CheckLists.Forget(context!.Project.Dataset); }
+    }
+
+    private static RouteHandlerBuilder Listed<T>(this RouteHandlerBuilder route, string name, string summary, string description) =>
+        route.WithName(name).WithTags("Checks").WithSummary(summary).WithDescription(description)
+            .Produces<T>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
+
+    private static RouteHandlerBuilder Decided(this RouteHandlerBuilder route, string name, string summary, string description) =>
+        route.WithName(name).WithTags("Checks").WithSummary(summary).WithDescription(description + " Refused with 503 while the back end is in maintenance.")
+            .Produces<Wire.CheckDone>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+    private static string S(int n) => n == 1 ? "" : "s";
+
+    /// <summary>The screen that decides one place: what the entity is aligned to, the places of its name at home, its strings with their records, and where the strings that go may go.</summary>
+    private static async Task<IResult> DecisionAsync(ProjectContext p, IAlignmentStore store, string id, string? find, string? ifind, bool mayPull, CancellationToken ct)
+    {
+        var dataset = p.Project.Dataset;
+        var home = p.Manifest.HomePlace;
+        MendPlan? plan;
+        try { plan = await p.Curation.MendPlanAsync(dataset, id, home, ct); }
+        catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException) { return ProjectEndpoints.Refuse(StatusCodes.Status404NotFound, "Not on the list", e.Message); }
+        if (plan is null) return ProjectEndpoints.Refuse(StatusCodes.Status404NotFound, "Not on the list", "That entity is not on the list any more.");
+
+        // the item is pulled when the screen is opened and the index does not have it, one item for one decision (the owner,
+        // 2026-11-15: "a mend page that needs to pull from wikidata could do so on load ... better than a button to load all
+        // wikidata, which while OK here may not be appropriate if there are hundreds of items")
+        string? pulled = null;
+        if (plan is { Homes: [{ ItemDescription: null, Item: var item }, ..] })
+        {
+            if (!mayPull) pulled = "The Wikidata item is not in the local index, and nothing is pulled while an authority file loads.";
+            else
+                try
+                {
+                    var result = await p.Pull.PullAsync(item, ct);
+                    if (result.Error is not null) pulled = "The Wikidata item is not in the local index and could not be pulled just now: " + result.Error;
+                    else
+                    {
+                        plan = await p.Curation.MendPlanAsync(dataset, id, home, ct) ?? plan;
+                        pulled = plan.Homes[0].ItemDescription is { } says
+                            ? $"The Wikidata item was not in the local index, so it was pulled from Wikidata just now. It says it is: {says}."
+                            : "The Wikidata item was not in the local index; it was pulled from Wikidata just now, and has no description.";
+                    }
+                }
+                catch (Exception e) when (e is HttpRequestException or TaskCanceledException or InvalidOperationException)
+                {
+                    pulled = "The Wikidata item is not in the local index and could not be pulled just now: " + e.Message;
+                }
+        }
+
+        var pe = plan.Entity;
+        var first = plan.Homes[0];
+        var strings = new List<Wire.DecisionString>();
+        foreach (var s in (await store.StringsForEntityAsync(pe.Id, 60, ct)).OrderBy(s => s.String.Raw, StringComparer.Ordinal))
+            strings.Add(new(s.String.Id, s.String.Raw, p.Manifest.FieldName(s.String.Context), await store.RecordCountAsync(s.String.Id, ct),
+                [.. (await p.Desk.ExamplesForAsync(s.String.Id, ct)).Select(x => new Wire.RecordSeen(x.RecordId, x.Title, x.Date, x.Field, [.. x.NamingFields().Select(f => new Wire.NamedValues(f.Name, f.Values))]))]));
+
+        string? suggested = null;
+        foreach (var q in pe.Equivalents.Where(q => q.Source == "loc"))
+            if (await store.GetAuthorityAsync(q.Uri, ct) is { Label: { } heading } && heading.StartsWith(pe.Label + " (", StringComparison.Ordinal) && heading.EndsWith(')')) { suggested = heading; break; }
+
+        IReadOnlyList<Entity> found = [];
+        if (!string.IsNullOrWhiteSpace(find))
+            found = (await p.Desk.SearchEntitiesAsync(dataset, find.Trim())).Where(e => e.Class == EntityClass.Place && e.MergedInto is null && e.Id != pe.Id && plan.Others.All(o => o.Id != e.Id)).Take(12).ToList();
+        IReadOnlyList<AuthorityRecord> records = [];
+        if (!string.IsNullOrWhiteSpace(ifind))
+            // every index that has places, and in LCSH and Wikidata the houses and museums typed as bodies too (the owner, 2026-11-22, at
+            // "Wallington": the Northumberland house is LCSH's "Wallington Hall (England)" and a Wikidata item typed as a body)
+            records = (await p.Desk.SearchIndexesAsync(ifind.Trim(), null, 120, ct))
+                .Where(r => ((r.Type == "Place" && r.Source is "tgn" or "loc" or "lcsh" or "wikidata") || (r.Type == "Group" && r.Source is "lcsh" or "wikidata")) && pe.Equivalents.All(q => q.Uri != r.Uri))
+                .OrderBy(r => r.Type == "Place" ? 0 : 1).Take(16).ToList();
+
+        async Task<Wire.PlaceEntity> PlaceAsync(Entity e)
+        {
+            var clue = await p.Desk.ClueAsync(e, ct);
+            return new(e.Id, e.Label, EntityEndpoints.Word(e.Status), [.. e.Equivalents.Select(q => q.Source)], clue.Placement, clue.Strings);
+        }
+        var others = new List<Wire.PlaceEntity>();
+        foreach (var other in plan.Others) others.Add(await PlaceAsync(other));
+        var foundPlaces = new List<Wire.PlaceEntity>();
+        foreach (var other in found) foundPlaces.Add(await PlaceAsync(other));
+
+        return Results.Ok(new Wire.PlaceDecision(pe.Id, pe.Label, home, pulled,
+            new(first.Item, first.ItemDescription, first.ItemAt?.Lat, first.ItemAt?.Long),
+            [.. plan.Homes.Select(h => new Wire.PlaceAtHome(h.HomeUri, h.Label, h.HomeChain, h.HomeKind, h.Holds, pe.Equivalents.Any(q => q.Uri == h.HomeUri),
+                plan.Holders.GetValueOrDefault(h.HomeUri) is { } holder ? Ref(holder) : null, h.HomeAt?.Lat, h.HomeAt?.Long,
+                first.ItemAt is { } a && h.HomeAt is { } b ? AwayRow.Km(a, b) : null))],
+            plan.Agreeing, plan.Meant, plan.Preselect, plan.Odd, plan.Rival is { } rival ? new(rival.Uri, rival.Description, rival.Sitelinks) : null, suggested,
+            strings, others, foundPlaces,
+            [.. records.Select(r => new Wire.IndexRecord(r.Uri, r.Source, r.Label, r.Type, ReviewService.ChainOf(r), RecordSummary.Says(r)))],
+            [.. pe.Equivalents.Select(q => new Wire.IdentifierOnPlace(q.Uri, q.Source, q.Method, q.Method.StartsWith("imported", StringComparison.Ordinal) || q.Method.StartsWith("through", StringComparison.Ordinal)))],
+            plan.Swap is { } swap
+                ? new(swap.ItemDescription, [.. plan.SwapItems.Select(c => new Wire.SwapItem(c.Record.Uri, c.Record.Label, RecordSummary.Says(c.Record), c.Sitelinks, c.Gazetteer))], [.. plan.SwapGazetteer.Select(g => Of(g))])
+                : null));
+    }
+
+    /// <summary>
+    /// The one act of the deciding screen: each string stays or goes, and the rest says where the going ones go, what the entity is
+    /// called for those that stay, and which identifiers leave it when all go.
+    /// </summary>
+    private static async Task<Wire.CheckDone> DecideAsync(ProjectContext p, IAlignmentStore store, Wire.PlaceDecided body, string who, CancellationToken ct)
+    {
+        var dataset = p.Project.Dataset;
+        var id = body.Id;
+        var goes = (body.Go ?? []).ToHashSet();
+        static int Rank(string uri) => AuthorityUris.SourceOf(uri) switch { "tgn" => 0, "loc" or "lcsh" => 1, "wikidata" => 3, _ => 2 };
+        var picked = goes.Count == 0 ? [] : (body.Records ?? []).Where(r => !string.IsNullOrWhiteSpace(r)).Distinct(StringComparer.Ordinal).OrderBy(Rank).ToList();
+        // a record an entity of the project holds already comes first: the strings go to that entity, and it is given the others
+        // (the owner at "Charterhouse", 2026-11-22: Wikidata's item was held by the project's London Charterhouse, the strings
+        // went to a new entity made for LCSH's heading, and the project had the building twice)
+        var heldFirst = new List<string>();
+        foreach (var uri in picked)
+            if ((await store.FindEntitiesByEquivalentAsync(uri, ct)).Any(e => e.Dataset == dataset && e.MergedInto is null && e.Id != id)) heldFirst.Add(uri);
+        picked = heldFirst.Concat(picked.Except(heldFirst)).ToList();
+        var target = picked.Count > 0 ? picked[0] : body.Place?.Trim();
+        var (result, summary) = await p.Curation.ApplyAsync(dataset, id, goes, target, [.. body.Remove ?? []], (body.Label ?? "").Trim(), string.IsNullOrWhiteSpace(body.Give) ? null : body.Give, who, ct);
+        // the place's other identifiers, on whichever entity holds the first now
+        if (picked.Count > 1 && (await store.FindEntitiesByEquivalentAsync(picked[0], ct)).FirstOrDefault(e => e.Dataset == dataset && e.MergedInto is null) is { } placed)
+        {
+            var added = 0; var refused = new List<string>();
+            foreach (var uri in picked.Skip(1).Where(u => placed.Equivalents.All(q => q.Uri != u)))
+            {
+                try { await p.Curation.AddEquivalentAsync(dataset, placed.Id, uri, who, ct); added++; }
+                catch (Exception e) when (e is InvalidOperationException or KeyNotFoundException or ArgumentException or IdentifierInUseException) { refused.Add($"{uri} ({e.Message})"); }
+            }
+            if (added > 0) summary += $" \"{placed.Label}\" also given {added} more identifier{S(added)} of the place.";
+            if (refused.Count > 0) summary += " Not added: " + string.Join("; ", refused) + ".";
+            if (result.Id == placed.Id) result = (await store.GetEntityAsync(placed.Id, ct)) ?? result;
+        }
+        var still = result.Id == id && (await p.Curation.PlacesAlignedAwayAsync(dataset, p.Manifest.HomePlace, ct)).Any(f => f.Row.EntityId == id);
+        return new(summary, Ref(result), still);
+    }
+
+    public static void Map(RouteGroupBuilder v1)
+    {
+        var checks = v1.MapGroup("/projects/{project}/checks");
+
+        checks.MapGet("", async (string project, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
+        {
+            var (p, refused) = await ReadAsync(http, access, store, projects, project, ct);
+            if (refused is not null) return refused;
+            var kept = await CheckLists.ListsAsync(p!, ct);
+            return Results.Ok(new Wire.ChecksSummary(kept.At, p!.Manifest.HomePlace,
+            [
+                new("duplicates", "Entities that may be one thing", kept.Duplicates.Count, Parts(kept.Duplicates, PartOf, "probably-one", "to-look-at", "different-kinds", "places-apart")),
+                new("places", "Places the import aligned to a namesake", kept.Away.Count, new Dictionary<string, int> { ["noted"] = kept.Away.Count(f => f.Reason is not null) }),
+                new("notnames", "Entities that are not names", kept.NotNames.Count, new Dictionary<string, int> { ["records"] = kept.NotNames.Sum(n => n.Records) }),
+                new("namesakes", "People aligned to a namesake", kept.Namesakes.Count, new Dictionary<string, int> { ["none-born-in-time"] = kept.Namesakes.Count(n => n.Kept.Count == 0) }),
+                new("cited", "Authors whose book another record cites", kept.Cited.Select(c => c.StringId).Distinct().Count(), new Dictionary<string, int>()),
+                new("thin", "Places that say too little", kept.Thin.Count, new Dictionary<string, int> { ["one-to-give"] = kept.Thin.Count(t => t.Offer is not null && t.Holder is null) }),
+            ]));
+        })
+        .Listed<Wire.ChecksSummary>("CountChecks", "How much each check holds", "Counted from the lists as kept: made at the first asking (some seconds for a large project), served as they stand afterwards and made again behind the answer once two minutes old; dropped when something is decided. A check's own list is made afresh.");
+
+        checks.MapGet("/duplicates", async (string project, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
+        {
+            var (p, refused) = await ReadAsync(http, access, store, projects, project, ct);
+            if (refused is not null) return refused;
+            return Results.Ok(new Wire.DuplicateList([.. (await p!.Curation.PossibleDuplicatesAsync(p.Project.Dataset, ct)).Select(Of)]));
+        })
+        .Listed<Wire.DuplicateList>("ListPossibleDuplicates", "Entities that may be one thing", "Pairs of the project's entities, each with identifiers, whose authority records say they are one, or that bear one label. Each pair is compared (GET comparison), then merged or noted as two things.");
+
+        checks.MapGet("/places", async (string project, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
+        {
+            var (p, refused) = await ReadAsync(http, access, store, projects, project, ct);
+            if (refused is not null) return refused;
+            return Results.Ok(new Wire.AwayPlaceList(p!.Manifest.HomePlace, [.. (await p.Curation.PlacesAlignedAwayAsync(p.Project.Dataset, p.Manifest.HomePlace, ct)).Select(Of)]));
+        })
+        .Listed<Wire.AwayPlaceList>("ListPlacesAlignedAway", "Places an import aligned to a namesake", "A place whose name has no qualifier, whose Wikidata identifier came from an import, where a place of exactly that name stands in the project's home place. Empty where the project's rules name no home place.");
+
+        checks.MapGet("/places/decision", async (string project, string? id, string? find, string? ifind, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+        {
+            var (p, refused) = await ReadAsync(http, access, store, projects, project, ct);
+            if (refused is not null) return refused;
+            if (string.IsNullOrWhiteSpace(id)) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "No entity named", "Give \"id\": the entity's identifier.");
+            return await DecisionAsync(p!, store, id, find, ifind, await Maintaining.NowAsync(jobs, runner, ct) is null, ct);
+        })
+        .Listed<Wire.PlaceDecision>("GetPlaceDecision", "What there is to decide of one place", "What the entity is aligned to, the places of its name in the home place, its strings with the records each is in, and where the strings that go may go. \"find\" searches the project's places for one known by another name; \"ifind\" searches the authority files. Where the entity's Wikidata item is not in the local index it is fetched from Wikidata and kept (not in maintenance): \"pulled\" says so.");
+
+        checks.MapPost("/places/decide", (string project, Wire.PlaceDecided body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, (p, who) => DecideAsync(p, store, body, who, ct), ct))
+        .Decided("DecidePlace", "Decide a place string by string", "Each string stays or goes. Every string stays: the entity is kept and confirmed under the label given. Every string goes: the identifiers named are removed and the entity is merged into the project's entity for the other place, or given that place's identifier. Some of each: those that go are decided onto the other place, and the entity is confirmed for the rest.");
+
+        checks.MapPost("/places/swap-item", (string project, Wire.ItemSwap body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                if (string.IsNullOrWhiteSpace(body.Item)) throw new ArgumentException("Choose which record is this place first.");
+                var (entity, summary) = await p.Curation.ReplaceItemAsync(p.Project.Dataset, body.Id, who, body.Item, [.. body.Gazetteer ?? []], ct);
+                return new(summary, Ref(entity), false);
+            }, ct))
+        .Decided("ReplacePlaceItem", "Replace a place's Wikidata item with another record", "For an entity that is the place its strings mean, with only its Wikidata item another record. The item is taken off and the one chosen put in its place, with the gazetteer's record where the project has that nowhere else.");
+
+        checks.MapPost("/places/note", (string project, Wire.NoteToAdd body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                if (string.IsNullOrWhiteSpace(body.Text)) throw new ArgumentException("Write the note first: what is wrong, and what you could not do.");
+                var entity = await store.GetEntityAsync(body.Id, ct);
+                if (entity is null || entity.Dataset != p.Project.Dataset) throw new KeyNotFoundException("No such entity in this project.");
+                await p.Curation.NoteAsync(p.Project.Dataset, body.Id, who, "Left undecided at the checks: " + body.Text.Trim());
+                return new($"\"{entity.Label}\" left on the list, with your note on it.", Ref(entity), true);
+            }, ct))
+        .Decided("LeavePlaceUndecided", "Leave a place on the list with a note", "Nothing is decided. The note is kept on the entity for whoever takes it up, and the row says it has one.");
+
+        checks.MapGet("/notnames", async (string project, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
+        {
+            var (p, refused) = await ReadAsync(http, access, store, projects, project, ct);
+            if (refused is not null) return refused;
+            return Results.Ok(new Wire.NotNameList([.. (await p!.Curation.NotNameEntitiesAsync(p.Project.Dataset, ct)).Select(Of)]));
+        })
+        .Listed<Wire.NotNameList>("ListNotNames", "Entities that are not names", "A person, a body or a place with no identifier, every one of whose strings is no name: a cataloguer's \"s.n.\" or \"S.l.\", or a stray letter or number.");
+
+        checks.MapPost("/notnames/decide", (string project, Wire.NotANameDecision body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var label = (await store.GetEntityAsync(body.Id, ct))?.Label ?? body.Id;
+                var (strings, removed) = await p.Curation.NotANameEntityAsync(p.Project.Dataset, body.Id, who, body.Reason, ct);
+                return new($"\"{label}\": {strings} string{S(strings)} decided as not a name ({(body.Reason == CurationService.NothingKnown ? "nothing is known" : "the record wants fixing")}). {(removed ? "The entity is gone." : "The entity is kept: something else still points at it.")} Each string's card can undo it.", null, false);
+            }, ct))
+        .Decided("DecideNotAName", "Decide an entity's strings as not names", "Every string of the entity is decided as not a name, for the reason given (\"nothing-known\" or \"record-wants-fixing\"), and the entity is removed unless something else points at it.");
+
+        checks.MapGet("/namesakes", async (string project, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
+        {
+            var (p, refused) = await ReadAsync(http, access, store, projects, project, ct);
+            if (refused is not null) return refused;
+            return Results.Ok(new Wire.NamesakeList(NamesakePerson.YearsBefore, [.. (await p!.Curation.NamesakePeopleAsync(p.Project.Dataset, ct)).Select(Of)]));
+        })
+        .Listed<Wire.NamesakeList>("ListNamesakes", "People aligned to a namesake", "A person one of whose identifiers says they were born after the first record that names them, or too few years before it: the identifier is another person's of the same name.");
+
+        checks.MapPost("/namesakes/mend", (string project, Wire.NamesakeMend body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var label = (await store.GetEntityAsync(body.Id, ct))?.Label ?? body.Id;
+                var (removed, redecided, settled) = await p.Curation.MendNamesakeAsync(p.Project.Dataset, body.Id, [.. body.Keep ?? []], who, ct);
+                return new($"\"{label}\": {removed} identifier{S(removed)} of a namesake removed." + (redecided == 0 ? "" : $" Its {redecided} string{S(redecided)} decided again without it: {settled} settled by the rules, {redecided - settled} at the desk."), null, false);
+            }, ct))
+        .Decided("MendNamesake", "Remove a namesake's identifiers from a person", "The identifiers named in \"keep\" stay and the rest are removed. With none kept, the entity's strings are decided again without it, and what the rules cannot settle goes to the desk.");
+
+        checks.MapPost("/namesakes/string", (string project, Wire.StringOfEntity body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var s = await store.GetSourceStringAsync(body.String, ct);
+                var n = await p.Curation.ReopenAsync(p.Project.Dataset, [body.String], who, body.Id, ct, decideAfresh: true);
+                return new(n == 0 ? "Nothing was changed." : $"\"{s?.Raw}\" taken off this entity and decided again without it: if the rules could not settle it, it is at the desk.", null, false);
+            }, ct))
+        .Decided("TakeNamesakeString", "Take one string off a person as another of the name", "The entity and its identifiers are right, and one string on it is another person's. The string is taken off and decided again from the authority files alone.");
+
+        checks.MapPost("/namesakes/right", (string project, Wire.RightAsItIs body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var entity = await p.Curation.NotANamesakeAsync(p.Project.Dataset, body.Id, who, body.Why, ct);
+                return new($"\"{entity.Label}\" noted as rightly aligned; it is off the list.", Ref(entity), false);
+            }, ct))
+        .Decided("KeepNamesake", "Say a person is rightly aligned", "The source's date is the one that is wrong: the row leaves the list with a note saying so.");
+
+        checks.MapGet("/cited", async (string project, int? skip, int? limit, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
+        {
+            var (p, refused) = await ReadAsync(http, access, store, projects, project, ct);
+            if (refused is not null) return refused;
+            var all = Cited(await p!.Curation.CitedElsewhereAsync(p.Project.Dataset, ct));
+            return Results.Ok(new Wire.CitedList(all.Count, [.. all.Skip(Math.Max(0, skip ?? 0)).Take(Math.Clamp(limit ?? CitedAtOnce, 1, 200))]));
+        })
+        .Listed<Wire.CitedList>("ListCitedElsewhere", "Authors whose book another record cites", "A string decided as one record of a name, where the source of another record of that name cites a book the string is in. A list made by the find-cited command, as it stood when that last ran. \"skip\" and \"limit\" (50 unless said, 200 at most) page through it.");
+
+        checks.MapPost("/cited/move", (string project, Wire.CitedMoves body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var moved = new List<string>(); var refused = new List<string>();
+                foreach (var move in (body.Moves ?? []).Where(m => !string.IsNullOrWhiteSpace(m.Uri)).Distinct())
+                {
+                    try
+                    {
+                        var entity = await p.Desk.AcceptAsync(p.Project.Dataset, move.String, move.Uri, who, "At the checks: the source of this record cites a record of the string.");
+                        moved.Add(entity.Label ?? entity.Id);
+                    }
+                    catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { refused.Add(e.Message); }
+                }
+                if (moved.Count == 0 && refused.Count == 0) throw new ArgumentException("Tick the strings to move first.");
+                return new($"{moved.Count} string{S(moved.Count)} decided as the record that cites {(moved.Count == 1 ? "its" : "their")} book: {string.Join("; ", moved.Take(12))}{(moved.Count > 12 ? $" and {moved.Count - 12} more" : "")}.{(refused.Count > 0 ? " Not moved: " + string.Join("; ", refused.Take(5)) + "." : "")} Each string's card can undo it.", null, false);
+            }, ct))
+        .Decided("MoveCitedStrings", "Move strings to the record that cites their book", "Each string named is decided as the record given, as accepting it at the desk would decide it. The entity it leaves keeps its identifiers and its other strings. What could not be moved is said, and the rest still is.");
+
+        checks.MapPost("/cited/give", (string project, Wire.IdentifierToAdd body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var entity = await p.Curation.AddEquivalentAsync(p.Project.Dataset, body.Id, body.Uri, who, ct);
+                return new($"\"{entity.Label}\" given the record that cites its string's book. Its page can remove it.", Ref(entity), false);
+            }, ct))
+        .Decided("GiveCitingRecord", "Give an entity the record that cites its string's book", "The entity is the person and lacks only the record: the record is added to its identifiers, and the string stays. Refused with 409 and \"holder\" when another entity holds the record.");
+
+        checks.MapPost("/cited/stays", (string project, Wire.StringNamed body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                await store.DismissCitedElsewhereAsync(p.Project.Dataset, body.String, who, ct);
+                return new("Left where it is; the row is off the list.", null, false);
+            }, ct))
+        .Decided("KeepCitedString", "Say a string is right where it is", "Its rows leave the list and are not brought back.");
+
+        checks.MapGet("/thin", async (string project, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
+        {
+            var (p, refused) = await ReadAsync(http, access, store, projects, project, ct);
+            if (refused is not null) return refused;
+            return Results.Ok(new Wire.ThinPlaceList(p!.Manifest.HomePlace, [.. (await p.Curation.ThinPlacesAsync(p.Project.Dataset, p.Manifest.HomePlace, ct)).Select(Of)]));
+        })
+        .Listed<Wire.ThinPlaceList>("ListThinPlaces", "Places that say too little", "A place none of whose identifiers is a gazetteer's or Wikidata's, so nothing the project holds says where it is, and whose name the gazetteer has.");
+
+        checks.MapPost("/thin/give", (string project, Wire.RecordsToGive body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var pairs = (body.Give ?? []).Where(g => !string.IsNullOrWhiteSpace(g.Id) && !string.IsNullOrWhiteSpace(g.Uri)).Distinct().ToList();
+                if (pairs.Count == 0) throw new ArgumentException("Tick a place, or choose a record on a row of several, first.");
+                if (pairs.Count == 1)
+                {
+                    // one alone is refused as itself, so that a record held by another entity names its holder
+                    var entity = await p.Curation.AddEquivalentAsync(p.Project.Dataset, pairs[0].Id, pairs[0].Uri, who, ct);
+                    var record = await store.GetAuthorityAsync(pairs[0].Uri, ct);
+                    return new($"\"{entity.Label}\" given the gazetteer's {record?.Label ?? pairs[0].Uri}{(record is not null && ReviewService.ChainOf(record) is { } chain ? " (" + chain + ")" : "")}. Its page can remove it.", Ref(entity), false);
+                }
+                var given = new List<string>(); var refused = new List<string>();
+                foreach (var pair in pairs)
+                {
+                    try { given.Add((await p.Curation.AddEquivalentAsync(p.Project.Dataset, pair.Id, pair.Uri, who, ct)).Label ?? pair.Id); }
+                    catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException or IdentifierInUseException) { refused.Add(e.Message); }
+                }
+                return new($"{given.Count} place{S(given.Count)} given the gazetteer's record: {string.Join(", ", given)}.{(refused.Count > 0 ? " Not given: " + string.Join("; ", refused) + "." : "")} Each one's page can remove it.", null, false);
+            }, ct))
+        .Decided("GiveGazetteerRecords", "Give places the gazetteer's record of them", "Each pair is an entity and the record to add to its identifiers. One pair alone is refused as itself (409 with \"holder\" when another entity holds the record); of several, what could not be given is said and the rest still is.");
+
+        checks.MapPost("/thin/none", (string project, Wire.EntityNamed body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var entity = await store.GetEntityAsync(body.Id, ct);
+                if (entity is null || entity.Dataset != p.Project.Dataset) throw new KeyNotFoundException("No such entity in this project.");
+                await p.Curation.NoteAsync(p.Project.Dataset, body.Id, who, CurationService.NoGazetteerRecord + ": none of the records of its name is it.");
+                return new($"\"{entity.Label}\" noted as in no gazetteer; it is off the list.", Ref(entity), false);
+            }, ct))
+        .Decided("NoGazetteerRecord", "Say no gazetteer record is this place", "A note is put on the entity and it leaves the list.");
+    }
+}

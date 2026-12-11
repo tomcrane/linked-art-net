@@ -794,3 +794,151 @@ public sealed record JobLine(int Number, DateTimeOffset At, string? Step, string
 /// <param name="Detail">What is wrong, in words for a person, and what would put it right.</param>
 /// <param name="Holder">Only when an identifier was refused because another entity of the project holds it: that entity.</param>
 public sealed record Problem(string? Type, string? Title, int? Status, string? Detail, string? Holder = null);
+
+// THE CHECKS: tests run over a project's own entities, each listing what it finds doubtful for a person to decide.
+
+/// <summary>How much each check holds, as last counted (<c>CountedAt</c>), and the project's home place where its rules name one.</summary>
+public sealed record ChecksSummary(DateTimeOffset CountedAt, string? HomePlace, IReadOnlyList<CheckCount> Checks);
+
+/// <summary>One check: its word (the last part of its list's address), its title, how many rows wait, and counts of some of its parts by name.</summary>
+public sealed record CheckCount(string Check, string Title, int Waiting, IReadOnlyDictionary<string, int> Parts);
+
+/// <summary>The second check's list: entities that may be one thing.</summary>
+public sealed record DuplicateList(IReadOnlyList<DuplicatePair> Items);
+
+/// <summary>Two entities that may be one. <c>Part</c> sorts the pair by what the row itself shows: "probably-one", "to-look-at", "different-kinds" or "places-apart". <c>Linked</c>: their authority records say they are one; <c>SameLabel</c>: they bear one label.</summary>
+public sealed record DuplicatePair(string Part, DuplicateSide A, DuplicateSide B, bool Linked, bool SameLabel);
+
+/// <summary>One of a pair: the entity, how many records stand on it, and a line that tells it from the other where there is one.</summary>
+public sealed record DuplicateSide(string Id, string? Label, string Class, int Records, string? About);
+
+/// <summary>The first check's list: places an import aligned to a namesake.</summary>
+public sealed record AwayPlaceList(string? HomePlace, IReadOnlyList<AwayPlace> Items);
+
+/// <summary>
+/// A place whose imported Wikidata item may be a namesake of the place meant. <c>Part</c>: "likely" (wrong), "look", "unknown" (the item is
+/// not in the local index), "elsewhere" (a bare name on a place labelled as somewhere else) or "same-record" (the same place under another
+/// record). <c>Label</c> is the entity's, <c>Name</c> the bare name the row is about; <c>Written</c> the strings on it as the records write
+/// them. The item and the place compared with it (<c>HomeUri</c>, <c>HomeChain</c>: the places it is in, narrowest first) each carry how many
+/// Wikipedia editions write about them; <c>HomeCounted</c> is false where that is not known for the place.
+/// </summary>
+public sealed record AwayPlace(string Part, string Id, string Label, string Name, string Status, int Strings, IReadOnlyList<string> Written, string? Reason, string Item, string? ItemSays, int ItemWrittenAbout,
+    string HomeUri, string HomeChain, bool HomeCounted, int HomeWrittenAbout, string? HomeDoubt);
+
+/// <summary>What there is to decide of one place of the first check: see the reference page for each part.</summary>
+public sealed record PlaceDecision(string Id, string? Label, string? HomePlace, string? Pulled, PlaceItem Item, IReadOnlyList<PlaceAtHome> Homes, string? Agreeing, string? Meant, string? Preselect, string? Odd,
+    PlaceRival? Rival, string? SuggestedLabel, IReadOnlyList<DecisionString> Strings, IReadOnlyList<PlaceEntity> Others, IReadOnlyList<PlaceEntity> Found, IReadOnlyList<IndexRecord> Records,
+    IReadOnlyList<IdentifierOnPlace> Identifiers, PlaceSwap? Swap);
+
+/// <summary>The import's Wikidata item: what it says it is, and where it is when known.</summary>
+public sealed record PlaceItem(string Uri, string? Says, double? Lat, double? Long);
+
+/// <summary>A place of the entity's name in the home place. <c>Holds</c>: the entity is this place by the gazetteer identifier it holds; <c>OnEntity</c>: this very identifier is on the entity; <c>Holder</c>: the project's other entity that has it.</summary>
+public sealed record PlaceAtHome(string Uri, string Name, string Chain, string? Kind, bool Holds, bool OnEntity, EntityRef? Holder, double? Lat, double? Long, double? KmFromItem);
+
+/// <summary>A better-known place of the same name elsewhere, which the bare label would be taken for.</summary>
+public sealed record PlaceRival(string Uri, string? Says, int WrittenAbout);
+
+/// <summary>A string on the entity being decided, in how many records, with some of them.</summary>
+public sealed record DecisionString(long Id, string Text, string Field, int Records, IReadOnlyList<RecordSeen> Shown);
+
+/// <summary>Another place entity of the project the strings might go to: where its identifiers come from, where it is in words, and how many strings stand on it.</summary>
+public sealed record PlaceEntity(string Id, string? Label, string Status, IReadOnlyList<string> Sources, string? Placement, int Strings);
+
+/// <summary>A record of an authority file found by name: where it is (<c>Chain</c>) or what it says of itself.</summary>
+public sealed record IndexRecord(string Uri, string Source, string? Label, string? Type, string? Chain, string? Says);
+
+/// <summary>An identifier on the entity being decided. <c>Imported</c>: an import or a link through another record gave it, so it probably describes the same wrong place.</summary>
+public sealed record IdentifierOnPlace(string Uri, string Source, string Method, bool Imported);
+
+/// <summary>Offered where the entity may be the right place with only its Wikidata item another record: Wikidata's places of the name, the most written-about first, and the gazetteer's.</summary>
+public sealed record PlaceSwap(string? ItemSays, IReadOnlyList<SwapItem> Items, IReadOnlyList<GazetteerRecord> Gazetteer);
+
+/// <summary>A Wikidata place of the name, with the gazetteer record it names, if any.</summary>
+public sealed record SwapItem(string Uri, string? Label, string? Says, int WrittenAbout, string? Gazetteer);
+
+/// <summary>A gazetteer's record: the places it is in, what kind of place it is and how much is written of it, where known.</summary>
+public sealed record GazetteerRecord(string Uri, string? Label, string? Chain, string? Kind, int? WrittenAbout);
+
+/// <summary>
+/// What a person decided of a place: the strings that go (the rest stay); where they go (<c>Place</c>: an identifier's address, or
+/// "entity:" and the id of an entity of the project; or <c>Records</c>, records of the authority files that are all the one place);
+/// the identifiers to take off the entity when every string goes (<c>Remove</c>); the entity's label for the strings that stay; and
+/// an identifier to give it (<c>Give</c>).
+/// </summary>
+public sealed record PlaceDecided(string Id, IReadOnlyList<long>? Go = null, string? Place = null, IReadOnlyList<string>? Records = null, IReadOnlyList<string>? Remove = null, string? Label = null, string? Give = null);
+
+/// <summary>What was done at a check, in a sentence for a person; the entity it was done to, where it is still there; and whether the row is still on its list.</summary>
+public sealed record CheckDone(string Said, EntityRef? Entity, bool StillListed);
+
+/// <summary>A place's Wikidata item replaced by the record chosen, with any gazetteer records ticked.</summary>
+public sealed record ItemSwap(string Id, string Item, IReadOnlyList<string>? Gazetteer = null);
+
+/// <summary>The third check's list: entities that are not names.</summary>
+public sealed record NotNameList(IReadOnlyList<NotName> Items);
+
+/// <summary>An entity every one of whose strings is no name. <c>Waiting</c>: how many of its strings wait at the desk. <c>Reason</c>: the one its strings suggest, "nothing-known" or "record-wants-fixing".</summary>
+public sealed record NotName(string Id, string? Label, string Class, IReadOnlyList<TextOfString> Strings, int Records, int Waiting, string Reason);
+
+/// <summary>A string, as written.</summary>
+public sealed record TextOfString(long Id, string Text);
+
+/// <summary>An entity's strings decided as not names, for the reason given: "nothing-known" or "record-wants-fixing".</summary>
+public sealed record NotANameDecision(string Id, string Reason);
+
+/// <summary>The fifth check's list: people aligned to a namesake. <c>YearsBefore</c>: the fewest years a person is born before the first record that names them.</summary>
+public sealed record NamesakeList(int YearsBefore, IReadOnlyList<Namesake> Items);
+
+/// <summary>A person with an identifier born too late for <c>FirstYear</c>, the year of the first record that names them.</summary>
+public sealed record Namesake(string Id, string? Label, int FirstYear, IReadOnlyList<TextOfString> Strings, IReadOnlyList<NamesakeId> Identifiers);
+
+/// <summary>An identifier on such a person: the year its source says they were born, whether that is too late, and whether the check would keep it.</summary>
+public sealed record NamesakeId(string Uri, string Source, string? Label, int? Born, bool TooLate, bool Kept);
+
+/// <summary>The identifiers to keep on a person; the rest are removed.</summary>
+public sealed record NamesakeMend(string Id, IReadOnlyList<string>? Keep = null);
+
+/// <summary>One string of an entity.</summary>
+public sealed record StringOfEntity(string Id, long String);
+
+/// <summary>The entity is right as it is, and why.</summary>
+public sealed record RightAsItIs(string Id, string? Why = null);
+
+/// <summary>The sixth check's list: strings whose book another record of the name cites. <c>Total</c> is how many strings there are in all.</summary>
+public sealed record CitedList(int Total, IReadOnlyList<CitedString> Items);
+
+/// <summary>
+/// A string decided as one record of a name (<c>Entity</c>), with the records of that name whose source cites a book the string is in.
+/// <c>EntityHasSource</c> false: the entity has no record of that source, and may be the person, lacking only the record.
+/// <c>Linked</c>: one of its identifiers and the citing record are linked in their sources, so they are the same person.
+/// </summary>
+public sealed record CitedString(long String, string Text, string Title, int Records, string Entity, string? EntityLabel, bool EntityHasSource, bool Linked, IReadOnlyList<CitingRecord> Cites);
+
+/// <summary>A record whose source cites the string's book, and the citation.</summary>
+public sealed record CitingRecord(string Uri, string? Label, string Citation);
+
+/// <summary>Strings to decide as the record that cites their book.</summary>
+public sealed record CitedMoves(IReadOnlyList<CitedMove> Moves);
+
+/// <summary>A string and the record it is to be decided as.</summary>
+public sealed record CitedMove(long String, string Uri);
+
+/// <summary>A string, by its id.</summary>
+public sealed record StringNamed(long String);
+
+/// <summary>The fourth check's list: places that say too little.</summary>
+public sealed record ThinPlaceList(string? HomePlace, IReadOnlyList<ThinPlaceFound> Items);
+
+/// <summary>
+/// A place with no gazetteer's or Wikidata's identifier, whose name the gazetteer has. <c>Part</c>: "one" (one record to give), "doubt" (one,
+/// in another place than the entity's label says), "held" (the record is on another entity, <c>Holder</c>) or "several" (<c>Choices</c>:
+/// the likeliest four of the <c>Named</c> records of the name, <c>AtHome</c> of them in the home place). <c>Name</c> is the entity's name
+/// without its qualifier, to search by.
+/// </summary>
+public sealed record ThinPlaceFound(string Part, string Id, string? Label, string Name, int Strings, IReadOnlyList<string> Sources, GazetteerRecord? Offer, EntityRef? Holder, int Named, int AtHome, IReadOnlyList<GazetteerRecord> Choices);
+
+/// <summary>Records to add to entities' identifiers.</summary>
+public sealed record RecordsToGive(IReadOnlyList<RecordForEntity> Give);
+
+/// <summary>An entity and a record to give it.</summary>
+public sealed record RecordForEntity(string Id, string Uri);

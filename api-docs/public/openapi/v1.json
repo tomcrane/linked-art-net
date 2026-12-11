@@ -3516,6 +3516,1651 @@
           }
         }
       }
+    },
+    "/v1/projects/{project}/checks": {
+      "get": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "How much each check holds",
+        "description": "Counted from the lists as kept: made at the first asking (some seconds for a large project), served as they stand afterwards and made again behind the answer once two minutes old; dropped when something is decided. A check\u0027s own list is made afresh.",
+        "operationId": "CountChecks",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChecksSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/duplicates": {
+      "get": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Entities that may be one thing",
+        "description": "Pairs of the project\u0027s entities, each with identifiers, whose authority records say they are one, or that bear one label. Each pair is compared (GET comparison), then merged or noted as two things.",
+        "operationId": "ListPossibleDuplicates",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicateList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/places": {
+      "get": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Places an import aligned to a namesake",
+        "description": "A place whose name has no qualifier, whose Wikidata identifier came from an import, where a place of exactly that name stands in the project\u0027s home place. Empty where the project\u0027s rules name no home place.",
+        "operationId": "ListPlacesAlignedAway",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AwayPlaceList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/places/decision": {
+      "get": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "What there is to decide of one place",
+        "description": "What the entity is aligned to, the places of its name in the home place, its strings with the records each is in, and where the strings that go may go. \u0022find\u0022 searches the project\u0027s places for one known by another name; \u0022ifind\u0022 searches the authority files. Where the entity\u0027s Wikidata item is not in the local index it is fetched from Wikidata and kept (not in maintenance): \u0022pulled\u0022 says so.",
+        "operationId": "GetPlaceDecision",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "find",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ifind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceDecision"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/places/decide": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Decide a place string by string",
+        "description": "Each string stays or goes. Every string stays: the entity is kept and confirmed under the label given. Every string goes: the identifiers named are removed and the entity is merged into the project\u0027s entity for the other place, or given that place\u0027s identifier. Some of each: those that go are decided onto the other place, and the entity is confirmed for the rest. Refused with 503 while the back end is in maintenance.",
+        "operationId": "DecidePlace",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceDecided"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/places/swap-item": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Replace a place\u0027s Wikidata item with another record",
+        "description": "For an entity that is the place its strings mean, with only its Wikidata item another record. The item is taken off and the one chosen put in its place, with the gazetteer\u0027s record where the project has that nowhere else. Refused with 503 while the back end is in maintenance.",
+        "operationId": "ReplacePlaceItem",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemSwap"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/places/note": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Leave a place on the list with a note",
+        "description": "Nothing is decided. The note is kept on the entity for whoever takes it up, and the row says it has one. Refused with 503 while the back end is in maintenance.",
+        "operationId": "LeavePlaceUndecided",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteToAdd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/notnames": {
+      "get": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Entities that are not names",
+        "description": "A person, a body or a place with no identifier, every one of whose strings is no name: a cataloguer\u0027s \u0022s.n.\u0022 or \u0022S.l.\u0022, or a stray letter or number.",
+        "operationId": "ListNotNames",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotNameList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/notnames/decide": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Decide an entity\u0027s strings as not names",
+        "description": "Every string of the entity is decided as not a name, for the reason given (\u0022nothing-known\u0022 or \u0022record-wants-fixing\u0022), and the entity is removed unless something else points at it. Refused with 503 while the back end is in maintenance.",
+        "operationId": "DecideNotAName",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotANameDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/namesakes": {
+      "get": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "People aligned to a namesake",
+        "description": "A person one of whose identifiers says they were born after the first record that names them, or too few years before it: the identifier is another person\u0027s of the same name.",
+        "operationId": "ListNamesakes",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NamesakeList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/namesakes/mend": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Remove a namesake\u0027s identifiers from a person",
+        "description": "The identifiers named in \u0022keep\u0022 stay and the rest are removed. With none kept, the entity\u0027s strings are decided again without it, and what the rules cannot settle goes to the desk. Refused with 503 while the back end is in maintenance.",
+        "operationId": "MendNamesake",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NamesakeMend"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/namesakes/string": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Take one string off a person as another of the name",
+        "description": "The entity and its identifiers are right, and one string on it is another person\u0027s. The string is taken off and decided again from the authority files alone. Refused with 503 while the back end is in maintenance.",
+        "operationId": "TakeNamesakeString",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StringOfEntity"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/namesakes/right": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Say a person is rightly aligned",
+        "description": "The source\u0027s date is the one that is wrong: the row leaves the list with a note saying so. Refused with 503 while the back end is in maintenance.",
+        "operationId": "KeepNamesake",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RightAsItIs"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/cited": {
+      "get": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Authors whose book another record cites",
+        "description": "A string decided as one record of a name, where the source of another record of that name cites a book the string is in. A list made by the find-cited command, as it stood when that last ran. \u0022skip\u0022 and \u0022limit\u0022 (50 unless said, 200 at most) page through it.",
+        "operationId": "ListCitedElsewhere",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CitedList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/cited/move": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Move strings to the record that cites their book",
+        "description": "Each string named is decided as the record given, as accepting it at the desk would decide it. The entity it leaves keeps its identifiers and its other strings. What could not be moved is said, and the rest still is. Refused with 503 while the back end is in maintenance.",
+        "operationId": "MoveCitedStrings",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CitedMoves"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/cited/give": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Give an entity the record that cites its string\u0027s book",
+        "description": "The entity is the person and lacks only the record: the record is added to its identifiers, and the string stays. Refused with 409 and \u0022holder\u0022 when another entity holds the record. Refused with 503 while the back end is in maintenance.",
+        "operationId": "GiveCitingRecord",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentifierToAdd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/cited/stays": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Say a string is right where it is",
+        "description": "Its rows leave the list and are not brought back. Refused with 503 while the back end is in maintenance.",
+        "operationId": "KeepCitedString",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StringNamed"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/thin": {
+      "get": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Places that say too little",
+        "description": "A place none of whose identifiers is a gazetteer\u0027s or Wikidata\u0027s, so nothing the project holds says where it is, and whose name the gazetteer has.",
+        "operationId": "ListThinPlaces",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThinPlaceList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/thin/give": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Give places the gazetteer\u0027s record of them",
+        "description": "Each pair is an entity and the record to add to its identifiers. One pair alone is refused as itself (409 with \u0022holder\u0022 when another entity holds the record); of several, what could not be given is said and the rest still is. Refused with 503 while the back end is in maintenance.",
+        "operationId": "GiveGazetteerRecords",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordsToGive"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/thin/none": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Say no gazetteer record is this place",
+        "description": "A note is put on the entity and it leaves the list. Refused with 503 while the back end is in maintenance.",
+        "operationId": "NoGazetteerRecord",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntityNamed"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3561,6 +5206,127 @@
           }
         },
         "description": "A record of an authority file, found by name."
+      },
+      "AwayPlace": {
+        "required": [
+          "part",
+          "id",
+          "label",
+          "name",
+          "status",
+          "strings",
+          "written",
+          "reason",
+          "item",
+          "itemSays",
+          "itemWrittenAbout",
+          "homeUri",
+          "homeChain",
+          "homeCounted",
+          "homeWrittenAbout",
+          "homeDoubt"
+        ],
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "strings": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "written": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "item": {
+            "type": "string"
+          },
+          "itemSays": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "itemWrittenAbout": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "homeUri": {
+            "type": "string"
+          },
+          "homeChain": {
+            "type": "string"
+          },
+          "homeCounted": {
+            "type": "boolean"
+          },
+          "homeWrittenAbout": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "homeDoubt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A place whose imported Wikidata item may be a namesake of the place meant. \u0060Part\u0060: \u0022likely\u0022 (wrong), \u0022look\u0022, \u0022unknown\u0022 (the item is\r\nnot in the local index), \u0022elsewhere\u0022 (a bare name on a place labelled as somewhere else) or \u0022same-record\u0022 (the same place under another\r\nrecord). \u0060Label\u0060 is the entity\u0027s, \u0060Name\u0060 the bare name the row is about; \u0060Written\u0060 the strings on it as the records write\r\nthem. The item and the place compared with it (\u0060HomeUri\u0060, \u0060HomeChain\u0060: the places it is in, narrowest first) each carry how many\r\nWikipedia editions write about them; \u0060HomeCounted\u0060 is false where that is not known for the place."
+      },
+      "AwayPlaceList": {
+        "required": [
+          "homePlace",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "homePlace": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AwayPlace"
+            }
+          }
+        },
+        "description": "The first check\u0027s list: places an import aligned to a namesake."
       },
       "BackendState": {
         "required": [
@@ -3646,6 +5412,240 @@
           }
         },
         "description": "Something a person changed in a project."
+      },
+      "CheckCount": {
+        "required": [
+          "check",
+          "title",
+          "waiting",
+          "parts"
+        ],
+        "type": "object",
+        "properties": {
+          "check": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "waiting": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "parts": {
+            "type": "object",
+            "additionalProperties": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        },
+        "description": "One check: its word (the last part of its list\u0027s address), its title, how many rows wait, and counts of some of its parts by name."
+      },
+      "CheckDone": {
+        "required": [
+          "said",
+          "entity",
+          "stillListed"
+        ],
+        "type": "object",
+        "properties": {
+          "said": {
+            "type": "string"
+          },
+          "entity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EntityRef"
+              }
+            ]
+          },
+          "stillListed": {
+            "type": "boolean"
+          }
+        },
+        "description": "What was done at a check, in a sentence for a person; the entity it was done to, where it is still there; and whether the row is still on its list."
+      },
+      "ChecksSummary": {
+        "required": [
+          "countedAt",
+          "homePlace",
+          "checks"
+        ],
+        "type": "object",
+        "properties": {
+          "countedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "homePlace": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckCount"
+            }
+          }
+        },
+        "description": "How much each check holds, as last counted (\u0060CountedAt\u0060), and the project\u0027s home place where its rules name one."
+      },
+      "CitedList": {
+        "required": [
+          "total",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CitedString"
+            }
+          }
+        },
+        "description": "The sixth check\u0027s list: strings whose book another record of the name cites. \u0060Total\u0060 is how many strings there are in all."
+      },
+      "CitedMove": {
+        "required": [
+          "string",
+          "uri"
+        ],
+        "type": "object",
+        "properties": {
+          "string": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "uri": {
+            "type": "string"
+          }
+        },
+        "description": "A string and the record it is to be decided as."
+      },
+      "CitedMoves": {
+        "required": [
+          "moves"
+        ],
+        "type": "object",
+        "properties": {
+          "moves": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CitedMove"
+            }
+          }
+        },
+        "description": "Strings to decide as the record that cites their book."
+      },
+      "CitedString": {
+        "required": [
+          "string",
+          "text",
+          "title",
+          "records",
+          "entity",
+          "entityLabel",
+          "entityHasSource",
+          "linked",
+          "cites"
+        ],
+        "type": "object",
+        "properties": {
+          "string": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "text": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "entity": {
+            "type": "string"
+          },
+          "entityLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "entityHasSource": {
+            "type": "boolean"
+          },
+          "linked": {
+            "type": "boolean"
+          },
+          "cites": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CitingRecord"
+            }
+          }
+        },
+        "description": "A string decided as one record of a name (\u0060Entity\u0060), with the records of that name whose source cites a book the string is in.\r\n\u0060EntityHasSource\u0060 false: the entity has no record of that source, and may be the person, lacking only the record.\r\n\u0060Linked\u0060: one of its identifiers and the citing record are linked in their sources, so they are the same person."
+      },
+      "CitingRecord": {
+        "required": [
+          "uri",
+          "label",
+          "citation"
+        ],
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "citation": {
+            "type": "string"
+          }
+        },
+        "description": "A record whose source cites the string\u0027s book, and the citation."
       },
       "ClassChange": {
         "required": [
@@ -3955,6 +5955,47 @@
         },
         "description": "A string and how many records it is in."
       },
+      "DecisionString": {
+        "required": [
+          "id",
+          "text",
+          "field",
+          "records",
+          "shown"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "text": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "shown": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordSeen"
+            }
+          }
+        },
+        "description": "A string on the entity being decided, in how many records, with some of them."
+      },
       "Done": {
         "required": [
           "id",
@@ -3972,6 +6013,88 @@
           }
         },
         "description": "What was done to an entity."
+      },
+      "DuplicateList": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DuplicatePair"
+            }
+          }
+        },
+        "description": "The second check\u0027s list: entities that may be one thing."
+      },
+      "DuplicatePair": {
+        "required": [
+          "part",
+          "a",
+          "b",
+          "linked",
+          "sameLabel"
+        ],
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string"
+          },
+          "a": {
+            "$ref": "#/components/schemas/DuplicateSide"
+          },
+          "b": {
+            "$ref": "#/components/schemas/DuplicateSide"
+          },
+          "linked": {
+            "type": "boolean"
+          },
+          "sameLabel": {
+            "type": "boolean"
+          }
+        },
+        "description": "Two entities that may be one. \u0060Part\u0060 sorts the pair by what the row itself shows: \u0022probably-one\u0022, \u0022to-look-at\u0022, \u0022different-kinds\u0022 or \u0022places-apart\u0022. \u0060Linked\u0060: their authority records say they are one; \u0060SameLabel\u0060: they bear one label."
+      },
+      "DuplicateSide": {
+        "required": [
+          "id",
+          "label",
+          "class",
+          "records",
+          "about"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "class": {
+            "type": "string"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "about": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "One of a pair: the entity, how many records stand on it, and a line that tells it from the other where there is one."
       },
       "EntityCount": {
         "required": [
@@ -4998,6 +7121,49 @@
         },
         "description": "A family, briefly."
       },
+      "GazetteerRecord": {
+        "required": [
+          "uri",
+          "label",
+          "chain",
+          "kind",
+          "writtenAbout"
+        ],
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "chain": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "writtenAbout": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "A gazetteer\u0027s record: the places it is in, what kind of place it is and how much is written of it, where known."
+      },
       "GivenBy": {
         "required": [
           "source",
@@ -5530,6 +7696,30 @@
         },
         "description": "Something a person did to an entity or one of its strings, or a note they left."
       },
+      "IdentifierOnPlace": {
+        "required": [
+          "uri",
+          "source",
+          "method",
+          "imported"
+        ],
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          },
+          "imported": {
+            "type": "boolean"
+          }
+        },
+        "description": "An identifier on the entity being decided. \u0060Imported\u0060: an import or a link through another record gave it, so it probably describes the same wrong place."
+      },
       "IdentifierSet": {
         "required": [
           "about",
@@ -5588,6 +7778,75 @@
           }
         },
         "description": "An identifier to add to an entity."
+      },
+      "IndexRecord": {
+        "required": [
+          "uri",
+          "source",
+          "label",
+          "type",
+          "chain",
+          "says"
+        ],
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "chain": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "says": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A record of an authority file found by name: where it is (\u0060Chain\u0060) or what it says of itself."
+      },
+      "ItemSwap": {
+        "required": [
+          "id",
+          "item"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "item": {
+            "type": "string"
+          },
+          "gazetteer": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "A place\u0027s Wikidata item replaced by the record chosen, with any gazetteer records ticked."
       },
       "Job": {
         "required": [
@@ -6326,6 +8585,134 @@
         },
         "description": "A name and the letter of the thing it is one of."
       },
+      "Namesake": {
+        "required": [
+          "id",
+          "label",
+          "firstYear",
+          "strings",
+          "identifiers"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "firstYear": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "strings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TextOfString"
+            }
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamesakeId"
+            }
+          }
+        },
+        "description": "A person with an identifier born too late for \u0060FirstYear\u0060, the year of the first record that names them."
+      },
+      "NamesakeId": {
+        "required": [
+          "uri",
+          "source",
+          "label",
+          "born",
+          "tooLate",
+          "kept"
+        ],
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "born": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "tooLate": {
+            "type": "boolean"
+          },
+          "kept": {
+            "type": "boolean"
+          }
+        },
+        "description": "An identifier on such a person: the year its source says they were born, whether that is too late, and whether the check would keep it."
+      },
+      "NamesakeList": {
+        "required": [
+          "yearsBefore",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "yearsBefore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Namesake"
+            }
+          }
+        },
+        "description": "The fifth check\u0027s list: people aligned to a namesake. \u0060YearsBefore\u0060: the fewest years a person is born before the first record that names them."
+      },
+      "NamesakeMend": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "keep": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "The identifiers to keep on a person; the rest are removed."
+      },
       "NewProject": {
         "required": [
           "project",
@@ -6415,6 +8802,22 @@
         },
         "description": "A relation a person tells of."
       },
+      "NotANameDecision": {
+        "required": [
+          "id",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "description": "An entity\u0027s strings decided as not names, for the reason given: \u0022nothing-known\u0022 or \u0022record-wants-fixing\u0022."
+      },
       "NoteToAdd": {
         "required": [
           "id",
@@ -6430,6 +8833,73 @@
           }
         },
         "description": "A note to leave on an entity."
+      },
+      "NotName": {
+        "required": [
+          "id",
+          "label",
+          "class",
+          "strings",
+          "records",
+          "waiting",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "class": {
+            "type": "string"
+          },
+          "strings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TextOfString"
+            }
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "waiting": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "description": "An entity every one of whose strings is no name. \u0060Waiting\u0060: how many of its strings wait at the desk. \u0060Reason\u0060: the one its strings suggest, \u0022nothing-known\u0022 or \u0022record-wants-fixing\u0022."
+      },
+      "NotNameList": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotName"
+            }
+          }
+        },
+        "description": "The third check\u0027s list: entities that are not names."
       },
       "OfferedRelation": {
         "required": [
@@ -6589,6 +9059,82 @@
         },
         "description": "The person a request is made for."
       },
+      "PlaceAtHome": {
+        "required": [
+          "uri",
+          "name",
+          "chain",
+          "kind",
+          "holds",
+          "onEntity",
+          "holder",
+          "lat",
+          "long",
+          "kmFromItem"
+        ],
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "chain": {
+            "type": "string"
+          },
+          "kind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "holds": {
+            "type": "boolean"
+          },
+          "onEntity": {
+            "type": "boolean"
+          },
+          "holder": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EntityRef"
+              }
+            ]
+          },
+          "lat": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "long": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "kmFromItem": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        },
+        "description": "A place of the entity\u0027s name in the home place. \u0060Holds\u0060: the entity is this place by the gazetteer identifier it holds; \u0060OnEntity\u0060: this very identifier is on the entity; \u0060Holder\u0060: the project\u0027s other entity that has it."
+      },
       "PlaceCount": {
         "required": [
           "place",
@@ -6611,6 +9157,346 @@
           }
         },
         "description": "A place of publication and how many records give it."
+      },
+      "PlaceDecided": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "go": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          },
+          "place": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "records": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "remove": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "give": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "What a person decided of a place: the strings that go (the rest stay); where they go (\u0060Place\u0060: an identifier\u0027s address, or\r\n\u0022entity:\u0022 and the id of an entity of the project; or \u0060Records\u0060, records of the authority files that are all the one place);\r\nthe identifiers to take off the entity when every string goes (\u0060Remove\u0060); the entity\u0027s label for the strings that stay; and\r\nan identifier to give it (\u0060Give\u0060)."
+      },
+      "PlaceDecision": {
+        "required": [
+          "id",
+          "label",
+          "homePlace",
+          "pulled",
+          "item",
+          "homes",
+          "agreeing",
+          "meant",
+          "preselect",
+          "odd",
+          "rival",
+          "suggestedLabel",
+          "strings",
+          "others",
+          "found",
+          "records",
+          "identifiers",
+          "swap"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "homePlace": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pulled": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "item": {
+            "$ref": "#/components/schemas/PlaceItem"
+          },
+          "homes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaceAtHome"
+            }
+          },
+          "agreeing": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "meant": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "preselect": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "odd": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rival": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlaceRival"
+              }
+            ]
+          },
+          "suggestedLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "strings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DecisionString"
+            }
+          },
+          "others": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaceEntity"
+            }
+          },
+          "found": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaceEntity"
+            }
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IndexRecord"
+            }
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentifierOnPlace"
+            }
+          },
+          "swap": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlaceSwap"
+              }
+            ]
+          }
+        },
+        "description": "What there is to decide of one place of the first check: see the reference page for each part."
+      },
+      "PlaceEntity": {
+        "required": [
+          "id",
+          "label",
+          "status",
+          "sources",
+          "placement",
+          "strings"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "placement": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "strings": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "Another place entity of the project the strings might go to: where its identifiers come from, where it is in words, and how many strings stand on it."
+      },
+      "PlaceItem": {
+        "required": [
+          "uri",
+          "says",
+          "lat",
+          "long"
+        ],
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "says": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lat": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "long": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        },
+        "description": "The import\u0027s Wikidata item: what it says it is, and where it is when known."
+      },
+      "PlaceRival": {
+        "required": [
+          "uri",
+          "says",
+          "writtenAbout"
+        ],
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "says": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "writtenAbout": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "A better-known place of the same name elsewhere, which the bare label would be taken for."
+      },
+      "PlaceSwap": {
+        "required": [
+          "itemSays",
+          "items",
+          "gazetteer"
+        ],
+        "type": "object",
+        "properties": {
+          "itemSays": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SwapItem"
+            }
+          },
+          "gazetteer": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GazetteerRecord"
+            }
+          }
+        },
+        "description": "Offered where the entity may be the right place with only its Wikidata item another record: Wikidata\u0027s places of the name, the most written-about first, and the gazetteer\u0027s."
       },
       "Position": {
         "required": [
@@ -7114,6 +10000,22 @@
         },
         "description": "A record decided onto an entity for itself."
       },
+      "RecordForEntity": {
+        "required": [
+          "id",
+          "uri"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          }
+        },
+        "description": "An entity and a record to give it."
+      },
       "RecordFound": {
         "required": [
           "system",
@@ -7206,6 +10108,21 @@
         },
         "description": "A record a string was seen in."
       },
+      "RecordsToGive": {
+        "required": [
+          "give"
+        ],
+        "type": "object",
+        "properties": {
+          "give": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordForEntity"
+            }
+          }
+        },
+        "description": "Records to add to entities\u0027 identifiers."
+      },
       "RecordString": {
         "required": [
           "id",
@@ -7284,6 +10201,24 @@
           }
         },
         "description": "A kind a relation may be."
+      },
+      "RightAsItIs": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "why": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "The entity is right as it is, and why."
       },
       "RulesChange": {
         "type": "object",
@@ -7543,6 +10478,44 @@
         },
         "description": "A string a search found."
       },
+      "StringNamed": {
+        "required": [
+          "string"
+        ],
+        "type": "object",
+        "properties": {
+          "string": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        },
+        "description": "A string, by its id."
+      },
+      "StringOfEntity": {
+        "required": [
+          "id",
+          "string"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "string": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        },
+        "description": "One string of an entity."
+      },
       "StringRecords": {
         "required": [
           "string",
@@ -7640,6 +10613,181 @@
           }
         },
         "description": "Strings of an entity: to take off it, or to decide as it."
+      },
+      "SwapItem": {
+        "required": [
+          "uri",
+          "label",
+          "says",
+          "writtenAbout",
+          "gazetteer"
+        ],
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "says": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "writtenAbout": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "gazetteer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A Wikidata place of the name, with the gazetteer record it names, if any."
+      },
+      "TextOfString": {
+        "required": [
+          "id",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "description": "A string, as written."
+      },
+      "ThinPlaceFound": {
+        "required": [
+          "part",
+          "id",
+          "label",
+          "name",
+          "strings",
+          "sources",
+          "offer",
+          "holder",
+          "named",
+          "atHome",
+          "choices"
+        ],
+        "type": "object",
+        "properties": {
+          "part": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "strings": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "offer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GazetteerRecord"
+              }
+            ]
+          },
+          "holder": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EntityRef"
+              }
+            ]
+          },
+          "named": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "atHome": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GazetteerRecord"
+            }
+          }
+        },
+        "description": "A place with no gazetteer\u0027s or Wikidata\u0027s identifier, whose name the gazetteer has. \u0060Part\u0060: \u0022one\u0022 (one record to give), \u0022doubt\u0022 (one,\r\nin another place than the entity\u0027s label says), \u0022held\u0022 (the record is on another entity, \u0060Holder\u0060) or \u0022several\u0022 (\u0060Choices\u0060:\r\nthe likeliest four of the \u0060Named\u0060 records of the name, \u0060AtHome\u0060 of them in the home place). \u0060Name\u0060 is the entity\u0027s name\r\nwithout its qualifier, to search by."
+      },
+      "ThinPlaceList": {
+        "required": [
+          "homePlace",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "homePlace": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ThinPlaceFound"
+            }
+          }
+        },
+        "description": "The fourth check\u0027s list: places that say too little."
       },
       "TwoThings": {
         "required": [
@@ -7802,6 +10950,9 @@
     },
     {
       "name": "Jobs"
+    },
+    {
+      "name": "Checks"
     }
   ]
 }

@@ -34,6 +34,14 @@ public interface IAlignmentApi
     Task<Page<EntitySummary>> EntitiesAsync(string actingFor, string project, string? q = null, string? status = null, string? @class = null, string? after = null, int? limit = null, bool clues = false, CancellationToken ct = default);
     Task<EntityDetail> EntityAsync(string actingFor, string project, string id, CancellationToken ct = default);
     Task<Comparison> CompareAsync(string actingFor, string project, IEnumerable<string> ids, CancellationToken ct = default);
+    /// <summary>How much each check holds, as last counted.</summary>
+    Task<ChecksSummary> ChecksAsync(string actingFor, string project, CancellationToken ct = default);
+    /// <summary>One check's list, made afresh: <paramref name="check"/> is its word ("duplicates", "places", "notnames", "namesakes", "cited", "thin") and <typeparamref name="T"/> its list (<see cref="DuplicateList"/>, <see cref="AwayPlaceList"/>, <see cref="NotNameList"/>, <see cref="NamesakeList"/>, <see cref="CitedList"/>, <see cref="ThinPlaceList"/>).</summary>
+    Task<T> CheckListAsync<T>(string actingFor, string project, string check, CancellationToken ct = default);
+    /// <summary>What there is to decide of one place of the first check; the two searches are optional.</summary>
+    Task<PlaceDecision> PlaceDecisionAsync(string actingFor, string project, string id, string? find = null, string? ifind = null, CancellationToken ct = default);
+    /// <summary>Does what a person decided of a check's row: <paramref name="act"/> is the address after "checks/" ("places/decide", "thin/give", ...), <paramref name="body"/> its record.</summary>
+    Task<CheckDone> CheckActAsync(string actingFor, string project, string act, object body, CancellationToken ct = default);
     Task<FamilyList> FamiliesAsync(string actingFor, string project, int skip = 0, int? limit = null, CancellationToken ct = default);
     Task<FamilyDetail> FamilyAsync(string actingFor, string project, string seed, string? also = null, CancellationToken ct = default);
     Task<FamilyKept> SayOfFamilyAsync(string actingFor, string project, FamilySaying saying, CancellationToken ct = default);
@@ -149,6 +157,18 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<HelperPrompt> HelperPromptAsync(string actingFor, string project, string seed, bool check = false, bool renamedIsOne = true, CancellationToken ct = default) =>
         SendAsync<HelperPrompt>(HttpMethod.Get, P(project) + "/family/prompt?seed=" + Uri.EscapeDataString(seed) + "&check=" + (check ? "true" : "false") + "&renamedIsOne=" + (renamedIsOne ? "true" : "false"), actingFor, null, ct);
+
+    public Task<ChecksSummary> ChecksAsync(string actingFor, string project, CancellationToken ct = default) =>
+        SendAsync<ChecksSummary>(HttpMethod.Get, P(project) + "/checks", actingFor, null, ct);
+
+    public Task<T> CheckListAsync<T>(string actingFor, string project, string check, CancellationToken ct = default) =>
+        SendAsync<T>(HttpMethod.Get, P(project) + "/checks/" + Uri.EscapeDataString(check), actingFor, null, ct);
+
+    public Task<PlaceDecision> PlaceDecisionAsync(string actingFor, string project, string id, string? find = null, string? ifind = null, CancellationToken ct = default) =>
+        SendAsync<PlaceDecision>(HttpMethod.Get, P(project) + "/checks/places/decision?id=" + Uri.EscapeDataString(id) + (string.IsNullOrWhiteSpace(find) ? "" : "&find=" + Uri.EscapeDataString(find)) + (string.IsNullOrWhiteSpace(ifind) ? "" : "&ifind=" + Uri.EscapeDataString(ifind)), actingFor, null, ct);
+
+    public Task<CheckDone> CheckActAsync(string actingFor, string project, string act, object body, CancellationToken ct = default) =>
+        SendAsync<CheckDone>(HttpMethod.Post, P(project) + "/checks/" + act, actingFor, body, ct);
 
     public Task<Comparison> CompareAsync(string actingFor, string project, IEnumerable<string> ids, CancellationToken ct = default) =>
         SendAsync<Comparison>(HttpMethod.Get, P(project) + "/comparison?ids=" + Uri.EscapeDataString(string.Join(",", ids)), actingFor, null, ct);

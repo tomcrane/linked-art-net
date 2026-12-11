@@ -1,12 +1,13 @@
 @page "/p/{dataset}/review"
 @model ReviewModel
+@using LinkedArtNet.Alignment.Client
 @functions {
     // a field named to the reviewer in the manifest's plain words ("place of publication" for place), its own name on hover (the owner, 2026-11-13)
-    string F(string? context) => Model.Project.Manifest.FieldName(context);
+    string F(string? context) => context is not null && Model.Fields.TryGetValue(context, out var fs) ? fs.Name : context ?? "";
     Microsoft.AspNetCore.Html.IHtmlContent Field(string? context)
     {
         var enc = System.Text.Encodings.Web.HtmlEncoder.Default;
-        var about = Model.Project.Manifest.FieldAbout(context);
+        var about = context is not null && Model.Fields.TryGetValue(context, out var fa) ? fa.About : null;
         return new Microsoft.AspNetCore.Html.HtmlString($"<span title=\"{enc.Encode("the field " + context + (about is null ? "" : ": " + about))}\">{enc.Encode(F(context))}</span>");
     }
     // a project entity named with its placement when known ("Birmingham (Ala.)"), so namesakes on one page can be told apart (the owner, 2026-11-07)
@@ -17,7 +18,7 @@
         var f = Model.Item?.Entities.Values.FirstOrDefault(x => x.Entity.Id == id);
         return (label ?? id) + (f?.Placement is { } p ? $" ({p})" : "");
     }
-    string Named(LinkedArtNet.Alignment.Entity e)
+    string Named(CardEntity e)
     {
         var f = Model.Item?.Entities.Values.FirstOrDefault(x => x.Entity.Id == e.Id);
         return (e.Label ?? e.Id) + (f?.Placement is { } p ? $" ({p})" : "");
@@ -25,14 +26,11 @@
 
     // an identifier as a link to its record, with what the record is when the store holds it: "wikidata's Q3403624 (Dagenham:
     // Parliamentary constituency in the United Kingdom, 1945-2010)" (the owner, 2026-11-13, at the two Dagenhams)
-    Microsoft.AspNetCore.Html.IHtmlContent Held(string uri, string? source = null)
+    Microsoft.AspNetCore.Html.IHtmlContent Held(string uri, string source)
     {
         var enc = System.Text.Encodings.Web.HtmlEncoder.Default;
-        source ??= LinkedArtNet.Alignment.AuthorityUris.SourceOf(uri);
-        var says = Model.Item is { } it && it.Records.TryGetValue(uri, out var r) ? LinkedArtNet.Alignment.Authorities.RecordSummary.Says(r) : null;
-        // no record of it here (a VIAF number): the record on the card that gives it says what it is
-        if (says is null && Model.Item is { } card && !card.Records.ContainsKey(uri) && LinkedArtNet.Alignment.Authorities.IdentifierSets.CitedBy(uri, card.Records.Values) is { } giver)
-            says = $"given by {giver.Source}'s {giver.Uri.TrimEnd('/').Split('/').Last()}";
+        // what the record says it is; or, where there is no record of it here (a VIAF number), the record on the card that gives it
+        var says = Model.Held.GetValueOrDefault(uri);
         return new Microsoft.AspNetCore.Html.HtmlString(
             $"<a href=\"{enc.Encode(uri)}\" target=\"_blank\" rel=\"noopener\">{enc.Encode(source + "'s " + uri.TrimEnd('/').Split('/').Last())}</a>"
             + (says is null ? "" : $" <span class=\"said\">({enc.Encode(says)})</span>"));
@@ -52,7 +50,7 @@
         return b;
     }
 
-    Microsoft.AspNetCore.Html.IHtmlContent HeldAll(IEnumerable<LinkedArtNet.Alignment.Equivalent> held, string separator = ", ")
+    Microsoft.AspNetCore.Html.IHtmlContent HeldAll(IEnumerable<EntityIdentifier> held, string separator = ", ")
     {
         var b = new Microsoft.AspNetCore.Html.HtmlContentBuilder();
         var first = true;
@@ -155,12 +153,12 @@ else
     {
         <p class="small muted" style="margin:.25rem 0">The candidates are as the rules read this string now. <a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id, stored = true })">The card as it was queued</a></p>
     }
-    @if (item.LookedAgain is null && item.Decision.Method is not (DecisionMethod.Queued or "minted") && Model.Plan is null)
+    @if (item.LookedAgain is null && item.Decision.Method is not ("queued" or "minted") && Model.Plan is null)
     {
         @* a card opened by its link after it was decided says so first (the owner, 2026-11-14, back at "Brockley" by an old queue link:
            "nothing tells me it has been settled... or is that Currently?"). Who or what decided it, onto what, and the way back and on *@
-        var byPerson = item.Decision.Method is DecisionMethod.Human or DecisionMethod.NotAName;
-        var notNameWhy = item.Decision.Method == DecisionMethod.NotAName && ev.Extra is { } nx && nx.TryGetProperty("reason", out var nr) ? nr.GetString() : null;
+        var byPerson = item.Decision.Method is "human" or "not-a-name";
+        var notNameWhy = item.Decision.NotANameReason;
         <div class="notice settled">
             <p><strong>This string is decided and is not in the queue.</strong>
                 @if (byPerson) { <text>@(item.Decision.Reviewer ?? "A reviewer") decided it on @item.Decision.DecidedAt.ToString("yyyy-MM-dd")</text> }
@@ -169,16 +167,16 @@ else
                     // the group the decision took: the one that holds the entity itself or a record the entity holds. It says where the
                     // thing is and why it was chosen, which the entity's bare label does not ("it is Sandy": the owner, 2026-11-15)
                     var took = item.Entity is null ? null : item.Evidence.Groups.FirstOrDefault(g => g.Members.Any(m => m.Uri == item.Entity.Id || item.Entity.Equivalents.Any(q => q.Uri == m.Uri)));
-                    var tookWhere = took?.Members.Select(m => item.Records.TryGetValue(m.Uri, out var tr) ? LinkedArtNet.Alignment.Authorities.Coordinates.Parents(tr) : null).FirstOrDefault(x => x is not null);
+                    var tookWhere = took?.Members.Select(m => item.Records.TryGetValue(m.Uri, out var tr) ? tr.Parents : null).FirstOrDefault(x => x is not null);
                     var tookWhy = took?.Members.Where(m => m.Veto != true).Select(m => m.Reason).FirstOrDefault(r => !string.IsNullOrWhiteSpace(r));
                 }
-                @if (item.Entity is not null) { <text>: it is </text><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(item.Entity.Id)" target="_blank" rel="noopener">@item.Entity.Label</a>@if (tookWhere is not null) { <text> (@string.Join(", ", tookWhere.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0 && x != "World").Take(3)))</text> } <span class="tag">@item.Entity.Class.ToString().ToLowerInvariant()</span> <span class="tag">@item.Entity.Status.ToString().ToLowerInvariant()</span>@(item.Entity.Equivalents.Count == 0 ? ", a local authority with no identifier elsewhere" : $", with {item.Entity.Equivalents.Count} identifier{(item.Entity.Equivalents.Count == 1 ? "" : "s")}")<text>.</text> }
-                else if (item.Decision.Method == DecisionMethod.NotAName) { <text>: <strong>it is not a name</strong>, @(notNameWhy == CurationService.RecordWantsFixing ? "and its record wants fixing" : "the cataloguer's way of saying that nothing is known"). No entity stands for it.</text> }
+                @if (item.Entity is not null) { <text>: it is </text><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(item.Entity.Id)" target="_blank" rel="noopener">@item.Entity.Label</a>@if (tookWhere is not null) { <text> (@string.Join(", ", tookWhere.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0 && x != "World").Take(3)))</text> } <span class="tag">@item.Entity.Class</span> <span class="tag">@item.Entity.Status</span>@(item.Entity.Equivalents.Count == 0 ? ", a local authority with no identifier elsewhere" : $", with {item.Entity.Equivalents.Count} identifier{(item.Entity.Equivalents.Count == 1 ? "" : "s")}")<text>.</text> }
+                else if (item.Decision.Method == "not-a-name") { <text>: <strong>it is not a name</strong>, @(notNameWhy == DeskWords.RecordWantsFixing ? "and its record wants fixing" : "the cataloguer's way of saying that nothing is known"). No entity stands for it.</text> }
                 else { <text>: left unresolved.</text> }
             </p>
             @if (tookWhy is not null) { <p class="small"><strong>Why:</strong> @tookWhy.</p> }
             <p class="small">Nothing more is needed. Below is the card as it was decided: the candidate that was chosen first, and the others it was chosen from folded away. You can <a href="#something-else">decide it differently</a> with any action here, take the decision back with <strong>Undo last decision</strong> at the foot, or go on:
-                <a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = DecisionMethod.Queued, context = Model.Context, after = item.String.Id })">the next string in the queue →</a></p>
+                <a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = "queued", context = Model.Context, after = item.String.Id })">the next string in the queue →</a></p>
         </div>
     }
     @* the entity the string stands on is on a check's list: said here, with the way there (the owner, 2026-11-22) *@
@@ -186,7 +184,7 @@ else
     {
         <p class="notice small"><strong>The entity this string stands on@(item.Entity is null ? "" : $", {item.Entity.Label},") is on a check's list.</strong> @hit.Title: @hit.Says. <a href="@hit.Href" target="_blank" rel="noopener">@hit.Action</a></p>
     }
-    <p class="string">@item.String.Raw</p>
+    <p class="string">@item.String.Text</p>
     @if (reading is not null)
     {
         <dl class="facts">
@@ -194,20 +192,20 @@ else
             @if (reading.Lifespan is not null) { <dt>Dates</dt><dd>@reading.Lifespan</dd> }
             @if (reading.Roles is { Count: > 0 }) { <dt>Roles</dt><dd>@string.Join(", ", reading.Roles)</dd> }
             @if (reading.Nationalities is { Count: > 0 }) { <dt>Nationality</dt><dd>@string.Join(", ", reading.Nationalities)</dd> }
-            @if (item.Entity is not null) { <dt>Currently</dt><dd><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(item.Entity.Id)" target="_blank" rel="noopener" title="The entity's page">@item.Entity.Label</a> <span class="tag">@item.Entity.Status.ToString().ToLowerInvariant()</span> <code class="small">@item.Entity.Id</code></dd> }
+            @if (item.Entity is not null) { <dt>Currently</dt><dd><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(item.Entity.Id)" target="_blank" rel="noopener" title="The entity's page">@item.Entity.Label</a> <span class="tag">@item.Entity.Status</span> <code class="small">@item.Entity.Id</code></dd> }
         </dl>
     }
     @* the entity this notice settles the string onto, if it shows: the card's other offers of that entity say so and carry no button
        (one button for one act; seen as a user on 2026-11-20 at "New Gallery", where "Settle it onto", the hint's "Same as" and the
        candidate's each offered it) *@
-    var settledId = item.Decision.Method == DecisionMethod.Queued && item.Entity is { Status: EntityStatus.Confirmed or EntityStatus.Aligned } && Model.Plan is null ? item.Entity.Id : null;
-    @if (item.Decision.Method == DecisionMethod.Queued && item.Entity is { Status: EntityStatus.Confirmed or EntityStatus.Aligned } settled && Model.Plan is null)
+    var settledId = item.Decision.Method == "queued" && item.Entity is { Status: "confirmed" or "aligned" } && Model.Plan is null ? item.Entity.Id : null;
+    @if (item.Decision.Method == "queued" && item.Entity is { Status: "confirmed" or "aligned" } settled && Model.Plan is null)
     {
         @* a queued string whose entity is no placeholder any more: something settled the entity and not the string (a keep refused
            half-way, before 2026-11-14; a hand change on the entity's page). The desk says so and offers the one step that is left *@
         <form method="post" asp-page-handler="SameAs" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="notice small">
             <input type="hidden" name="id" value="@item.String.Id" /><input type="hidden" name="entity" value="@settled.Id" />
-            <strong>This string is still queued, but the entity it points at is already @settled.Status.ToString().ToLowerInvariant():</strong>
+            <strong>This string is still queued, but the entity it points at is already @settled.Status:</strong>
             <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(settled.Id)" target="_blank" rel="noopener">@settled.Label</a>.
             If that is what the string means, <button type="submit" class="secondary">Settle it onto @settled.Label</button> and it leaves the queue.
         </form>
@@ -230,7 +228,7 @@ else
         // 2026-11-20: a catalogue of 1762 by the "Society for the Encouragement of Arts...", the head naming the Royal Society of Arts
         // through a longer form, and the Society's own heading the second candidate; counted: five of the ten such cards then left)
         Func<string?, string> lettersOf = x => new string(System.Text.RegularExpressions.Regex.Replace(x ?? "", @"\s*\([^()]*\)\s*$", "").Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
-        var asWritten = lettersOf(item.String.Raw);
+        var asWritten = lettersOf(item.String.Text);
         var borneBelow = liveGroups.Skip(1).Any(g => g.Members.Any(m => m.Veto != true && m.SetAside != true && lettersOf(m.Label) == asWritten));
         @if (agreeing.Count == 1 && Model.Method != "human" && settledId is null && !borneBelow)
         {
@@ -256,7 +254,7 @@ else
         }
         </div>
     }
-    @if (item.String.Raw.Contains('?') && item.Decision.Method == DecisionMethod.Queued)
+    @if (item.String.Text.Contains('?') && item.Decision.Method == "queued")
     {
         <p class="small notice">The record itself is unsure: the cataloguer wrote a question mark. Decide what it most probably is. The question mark stays in the record's text, so the doubt is not lost.</p>
     }
@@ -278,7 +276,7 @@ else
             <div style="display:flex; flex-wrap:wrap; gap:.15rem 1.2rem; margin:.2rem 0 .1rem">
             @foreach (var mate in Model.Mates)
             {
-                <label style="text-transform:none; letter-spacing:normal; font-size:inherit; font-weight:400; color:inherit; margin:0; white-space:nowrap"><input type="checkbox" data-also value="@mate.String.Id" /> "@mate.String.Raw" <span class="muted">(@F(mate.String.Context))</span></label>
+                <label style="text-transform:none; letter-spacing:normal; font-size:inherit; font-weight:400; color:inherit; margin:0; white-space:nowrap"><input type="checkbox" data-also value="@mate.Id" /> "@mate.Text" <span class="muted">(@mate.Field)</span></label>
             }
             </div>
         </div>
@@ -291,20 +289,20 @@ else
         {
             var sib = item.Siblings[i];
             if (i > 0) { <text> · </text> }
-            <a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = sib.String.Id })">"@sib.String.Raw" (@F(sib.String.Context))</a>
+            <a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = sib.Id })">"@sib.Text" (@sib.Field)</a>
         }
         <span class="muted">· after an action the desk goes to these first</span></p>
     }
     @* every record the string occurs in, grouped by what another field says (doc 12 section 14.6): the largest groups, the first few
        records of each, and the other fields to group by *@
-    var recs = await Model.Project.Desk.RecordsForAsync(item.String, Model.By, Model.Project.Manifest);
+    var recs = Model.Records!;
     @if (recs.Count > 0)
     {
         <p class="notice small" id="by-record-note" hidden><strong><span id="by-record-count">0</span> ticked: the next Accept or Same as you press decides only the ticked records</strong>, each for itself. The string's other records are left as they are. Untick to decide the whole string.</p>
         var shown = recs.Groups.Sum(g => g.Records);
-        var groupFields = recs.Groups.SelectMany(g => g.First).SelectMany(x => x.NamingFields().Select(f => f.Name)).Append("medium").Append("class").Distinct().Where(f => f != recs.By).ToList();
+        var groupFields = recs.GroupFields;
         <div class="card"><h3 style="margin-top:0">In the records</h3>
-        <p class="small muted">In <strong>@recs.Count.ToString("N0")</strong> record@(recs.Count == 1 ? "" : "s")@if (recs.Via is { } via) { <text>, those of "@via.Raw", which it is part of</text> }@if (recs.Groups.Count > 1 || shown < recs.Count)
+        <p class="small muted">In <strong>@recs.Count.ToString("N0")</strong> record@(recs.Count == 1 ? "" : "s")@if (recs.Via is { } via) { <text>, those of "@via.Text", which it is part of</text> }@if (recs.Groups.Count > 1 || shown < recs.Count)
             {
                 <text>, grouped by what <strong>@recs.By</strong> says@(shown < recs.Count ? $" (the {recs.Groups.Count} largest groups, {shown:N0} records)" : "")</text>
             }
@@ -319,9 +317,9 @@ else
         @foreach (var g in recs.Groups)
         {
             var several = recs.Groups.Count > 1;
-            @if (several) { @:<details class="rec-group" @(ReferenceEquals(g, recs.Groups[0]) ? "open" : "")><summary class="small"><span class="muted">@recs.By:</span> <strong>@(g.Value ?? "(none given)")</strong> <span class="muted">· @g.Records.ToString("N0") record@(g.Records == 1 ? "" : "s")</span>@if (g.Value is not null && recs.Hints.TryGetValue(g.Value, out var hs) && hs.FirstOrDefault(h => h.Place is not null) is { } lead) { <span class="hint" title="A hint, not a decision: where this publisher is, by @(lead.From == "table" ? "the shipped table of publishers" : "its other imprints in this project")"> · in @lead.Place</span> }@if (recs.Via is null && g.Value is not null) { <label style="text-transform:none; letter-spacing:normal; font-size:inherit; font-weight:400; color:inherit; margin:0 0 0 .8rem; display:inline" title="Decide only the records of this group: the next Accept or Same as you press decides the ticked records, each for itself, and not the string"><input type="checkbox" data-records value="by|@recs.By|@g.Value" /> decide only @(g.Records == 1 ? "this record" : $"these {g.Records:N0}")</label> }</summary>
+            @if (several) { @:<details class="rec-group" @(ReferenceEquals(g, recs.Groups[0]) ? "open" : "")><summary class="small"><span class="muted">@recs.By:</span> <strong>@(g.Value ?? "(none given)")</strong> <span class="muted">· @g.Records.ToString("N0") record@(g.Records == 1 ? "" : "s")</span>@if (g.Hints.FirstOrDefault(h => h.Place is not null) is { } lead) { <span class="hint" title="A hint, not a decision: where this publisher is, by @(lead.From == "table" ? "the shipped table of publishers" : "its other imprints in this project")"> · in @lead.Place</span> }@if (recs.Via is null && g.Value is not null) { <label style="text-transform:none; letter-spacing:normal; font-size:inherit; font-weight:400; color:inherit; margin:0 0 0 .8rem; display:inline" title="Decide only the records of this group: the next Accept or Same as you press decides the ticked records, each for itself, and not the string"><input type="checkbox" data-records value="by|@recs.By|@g.Value" /> decide only @(g.Records == 1 ? "this record" : $"these {g.Records:N0}")</label> }</summary>
             }
-            @if (g.Value is not null && recs.Hints.TryGetValue(g.Value, out var groupHints))
+            @if (g.Hints is { Count: > 0 } groupHints)
             {
                 @* what a record's other field says about the string (the owner, 2026-11-15, at "Cambridge"): hints, nothing decided *@
                 <p class="small hint-line"><span class="muted">Where this publisher is:</span>
@@ -334,8 +332,8 @@ else
             }
             @foreach (var x in g.First)
             {
-                var recordUrl = Model.Project.Manifest.RecordUrl(x.Source, x.RecordId);
-                Model.RecordDecisions.TryGetValue(x.Source + "|" + x.RecordId, out var recOwn);
+                var recordUrl = x.Url;
+                Model.RecordDecisions.TryGetValue(x.System + "|" + x.Record, out var recOwn);
                 @if (recOwn is not null)
                 {
                     <form method="post" asp-page-handler="RecordUndo" asp-route-method="@Model.Method" asp-route-context="@Model.Context" data-keep-place class="small notice" style="margin:.3rem 0">
@@ -344,16 +342,16 @@ else
                         <button type="submit" class="link small">take it back</button>
                     </form>
                 }
-                <p class="small">@if (recs.Via is null && recs.Count > 1 && recOwn is null) { <input type="checkbox" data-records value="rec|@x.Source|@x.RecordId" title="Decide this record alone: the next Accept or Same as you press decides the ticked records, not the string" /> }<strong>@(x.Title ?? "(no title)")</strong>@(x.Date is null ? "" : $" ({x.Date})") <span class="muted">· @if (recordUrl is not null) { <a href="@recordUrl" target="_blank" rel="noopener" title="This record in the @Model.Project.Manifest.SystemName(x.Source)">@x.RecordId</a> } else { <span title="@Model.Project.Manifest.SystemName(x.Source)">@x.RecordId</span> } · from &lt;@x.Field&gt;</span>
+                <p class="small">@if (recs.Via is null && recs.Count > 1 && recOwn is null) { <input type="checkbox" data-records value="rec|@x.System|@x.Record" title="Decide this record alone: the next Accept or Same as you press decides the ticked records, not the string" /> }<strong>@(x.Title ?? "(no title)")</strong>@(x.Date is null ? "" : $" ({x.Date})") <span class="muted">· @if (recordUrl is not null) { <a href="@recordUrl" target="_blank" rel="noopener" title="This record in the @x.SystemName">@x.Record</a> } else { <span title="@x.SystemName">@x.Record</span> } · from &lt;@x.Field&gt;</span>
                 @* the title looked up outside (the owner, 2026-11-19: "I'm often googling the book title to try to find publisher info"): a trial of two
                    places to look, a union catalogue of UK libraries and the web; the title up to its statement of responsibility, in quotes for the web *@
                 @if (!string.IsNullOrWhiteSpace(x.Title))
                 {
                     var lookFor = x.Title.Split(" / ")[0].Trim();
-                    <span class="muted">· look up the title: <a href="https://discover.libraryhub.jisc.ac.uk/search?q=@Uri.EscapeDataString(lookFor)" target="_blank" rel="noopener" title="Searches Jisc Library Hub Discover, the union catalogue of UK research libraries, for this title: its records give the publisher's full name and place">Library Hub</a> · <a href="https://id.loc.gov/search/?q=@Uri.EscapeDataString(lookFor)&q=@Uri.EscapeDataString("cs:http://id.loc.gov/resources/works")" target="_blank" rel="noopener" title="Searches the Library of Congress's records of works for this title: a work's record names its authors, each by the record the desk can accept (paste its address into the search below)">LoC works</a> · <a href="https://www.google.com/search?q=@Uri.EscapeDataString("\"" + lookFor + "\"")" target="_blank" rel="noopener" title="Searches the web for this title, in quotes">web</a> · <a href="https://www.google.com/search?q=@Uri.EscapeDataString("\"" + lookFor + "\" " + item.String.Raw)" target="_blank" rel="noopener" title="Searches the web for this title, in quotes, together with the card's string: for a title that is not the only one of its name (the owner, 2026-11-19: &quot;souvenir white rabbit&quot;)">web, with "@item.String.Raw"</a></span>
+                    <span class="muted">· look up the title: <a href="https://discover.libraryhub.jisc.ac.uk/search?q=@Uri.EscapeDataString(lookFor)" target="_blank" rel="noopener" title="Searches Jisc Library Hub Discover, the union catalogue of UK research libraries, for this title: its records give the publisher's full name and place">Library Hub</a> · <a href="https://id.loc.gov/search/?q=@Uri.EscapeDataString(lookFor)&q=@Uri.EscapeDataString("cs:http://id.loc.gov/resources/works")" target="_blank" rel="noopener" title="Searches the Library of Congress's records of works for this title: a work's record names its authors, each by the record the desk can accept (paste its address into the search below)">LoC works</a> · <a href="https://www.google.com/search?q=@Uri.EscapeDataString("\"" + lookFor + "\"")" target="_blank" rel="noopener" title="Searches the web for this title, in quotes">web</a> · <a href="https://www.google.com/search?q=@Uri.EscapeDataString("\"" + lookFor + "\" " + item.String.Text)" target="_blank" rel="noopener" title="Searches the web for this title, in quotes, together with the card's string: for a title that is not the only one of its name (the owner, 2026-11-19: &quot;souvenir white rabbit&quot;)">web, with "@item.String.Text"</a></span>
                 }
-                @foreach (var (name, values) in x.NamingFields()) { <br /><span class="muted">@name:</span> @string.Join(" · ", values) }
-                @if (Model.ReprintSign(x) is { } reprint) { <br /><span class="hint" title="A sign, not a decision. The store has no edition statement for a record: only its title and the catalogue's other records.">A reprint or a later edition, perhaps: @reprint. If so, its author may have been dead by @(x.Date ?? "its date"), and a namesake alive then is not the author for that alone.</span> }
+                @foreach (var (name, values) in x.Naming) { <br /><span class="muted">@name:</span> @string.Join(" · ", values) }
+                @if (x.Reprint is { } reprint) { <br /><span class="hint" title="A sign, not a decision. The store has no edition statement for a record: only its title and the catalogue's other records.">A reprint or a later edition, perhaps: @reprint. If so, its author may have been dead by @(x.Date ?? "its date"), and a namesake alive then is not the author for that alone.</span> }
                 </p>
             }
             @if (g.Records > g.First.Count) { <p class="small muted">and @((g.Records - g.First.Count).ToString("N0")) more@(recs.Groups.Count > 1 ? " in this group" : "")</p> }
@@ -382,14 +380,14 @@ else
                 <table class="small" style="width:100%">
                     @foreach (var r in Model.ShareRecords)
                     {
-                        var fits = r.Year is { } y ? Model.ShareChoices.Where(c => c.OfAge(y) == true).ToList() : [];
-                        var known = r.Year is { } y2 && Model.ShareChoices.Any(c => c.Born is not null);
+                        var fits = r.OfAge;
+                        var known = r.Year is not null && Model.ShareChoices.Any(c => c.Born is not null);
                         <tr>
                             <td style="width:4.5rem; vertical-align:top"><strong>@(r.Year?.ToString() ?? r.Date ?? "no date")</strong></td>
                             <td style="vertical-align:top">@(r.Title ?? "(no title)")
-                                @if (r.Title is not null && Model.ShareChoices.Where(c => c.Cites is not null && c.Cites.Contains(r.Title)).ToList() is { Count: > 0 } citers) { <br /><strong>its own source cites this record: @string.Join(" · ", citers.Select(c => c.Label))</strong> }
+                                @if (r.Citers is { Count: > 0 } citers) { <br /><strong>its own source cites this record: @string.Join(" · ", citers)</strong> }
                                 @if (r.Reprint is not null) { <br /><span class="hint">a reprint or a later edition, perhaps: @r.Reprint</span> }
-                                @if (r.Own is null && known) { <br /><span class="muted">@(fits.Count == 0 ? "none of the dated candidates was alive and of age then" : "alive and of age then: " + string.Join(" · ", fits.Select(c => c.Label)))</span> }
+                                @if (r.Own is null && known) { <br /><span class="muted">@(fits.Count == 0 ? "none of the dated candidates was alive and of age then" : "alive and of age then: " + string.Join(" · ", fits))</span> }
                             </td>
                             <td style="width:42%; vertical-align:top">
                                 @if (r.Own is not null) { <span>decided for itself: <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(r.Own.EntityId ?? "")" target="_blank" rel="noopener">@NamedById(r.Own.EntityId ?? "", r.Own.EntityLabel)</a></span> }
@@ -413,7 +411,7 @@ else
                 </table>
                 @if (undecided > 0)
                 {
-                    <p class="small" style="margin-top:.6rem"><label style="display:inline">Name for "none of these", where chosen: <input type="text" name="local" value="@(item.Evidence.Reading?.Text is { Length: > 0 } readAs ? readAs : item.String.Raw)" style="width:22rem; max-width:100%" /></label>
+                    <p class="small" style="margin-top:.6rem"><label style="display:inline">Name for "none of these", where chosen: <input type="text" name="local" value="@(item.Evidence.Reading?.Text is { Length: > 0 } readAs ? readAs : item.String.Text)" style="width:22rem; max-width:100%" /></label>
                         <span class="muted">a new authority of the project's own, for the records given that choice; add what tells it from its namesakes ("Quick, Richard, curator")</span></p>
                     <p><button type="submit">Decide each record as chosen</button></p>
                 }
@@ -430,7 +428,7 @@ else
                 <p class="small"><strong>Auction houses of this surname in ULAN, not among the candidates.</strong> Found by the surname alone; nothing was scored, and no rule chose them. Set each one's place and years against the records above before accepting it.</p>
                 @foreach (var r in Model.AuctionHouses)
                 {
-                    var says = LinkedArtNet.Alignment.Authorities.RecordSummary.Says(r);
+                    var says = r.Says;
                     <div class="row result"><div style="flex:1"><strong>@r.Label</strong> <span class="tag">@r.Source</span>
                         @if (says is not null && says != r.Label) { <div class="small muted">@says</div> } else { <br /> }
                         <a class="small" href="@r.Uri" target="_blank" rel="noopener" title="Open the record and read it before accepting">@r.Uri</a></div>
@@ -443,14 +441,14 @@ else
     {
         @* a publisher's fuller name in the indexes (the owner, 2026-11-19: yes, "though with enough caveats that the user doesn't lean on it too heavily -
            they still have to be sure"). Shown apart from the candidates, unscored, never chosen by a rule; the record's place is the one test offered *@
-        var recordPlaces = recs.Groups.SelectMany(g => g.First).SelectMany(x => x.NamingFields()).Where(f => f.Name == "place").SelectMany(f => f.Values)
+        var recordPlaces = recs.Groups.SelectMany(g => g.First).SelectMany(x => x.Naming).Where(f => f.Name == "place").SelectMany(f => f.Values)
             .SelectMany(v => v.Split(';', ',')).Select(v => v.Trim(' ', '[', ']', '.', '?')).Where(v => v.Length >= 4).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         <div class="card">
-            <h3 style="margin-top:0">Fuller names in the indexes <span class="muted small">· found by adding a publisher's word (Press, Books, Publishing, Gallery …) to "@item.String.Raw"</span></h3>
+            <h3 style="margin-top:0">Fuller names in the indexes <span class="muted small">· found by adding a publisher's word (Press, Books, Publishing, Gallery …) to "@item.String.Text"</span></h3>
             <p class="small"><strong>A guess by name only, to be checked.</strong> These were found because their names begin with this string; nothing was scored, and no rule chose them. A body of the fuller name can be another body altogether, in another country or another century. Before accepting one, open its record and set what it says (what kind of body, where, when) against the records above@(recordPlaces.Count > 0 ? ", published at " + string.Join(", ", recordPlaces.Take(4)) : ""). If none is plainly the publisher, none is the answer.</p>
             @foreach (var r in Model.FullerNames)
             {
-                var says = LinkedArtNet.Alignment.Authorities.RecordSummary.Says(r);
+                var says = r.Says;
                 var at = recordPlaces.FirstOrDefault(p => (r.Label + " " + says).Contains(p, StringComparison.OrdinalIgnoreCase));
                 <div class="row result"><div style="flex:1"><strong>@r.Label</strong> @if (!string.IsNullOrWhiteSpace(r.Type)) { <span class="tag">@r.Type.ToLowerInvariant()</span> } <span class="tag">@r.Source</span>
                     @* said only when it agrees: most records held here name no place, and "does not name the records' place" read as a mark against the right one ("Yale University Press", 2026-11-19) *@
@@ -472,23 +470,23 @@ else
 
     // a decided card shows what was chosen, not a list of things still to choose from (the owner, 2026-11-15, at "Sandy": the green
     // notice said decided, and the map and the candidates below "suggest there is still work to do")
-    var decidedCard = item.LookedAgain is null && item.Decision.Method is not (DecisionMethod.Queued or "minted") && Model.Plan is null;
+    var decidedCard = item.LookedAgain is null && item.Decision.Method is not ("queued" or "minted") && Model.Plan is null;
     var chosenGroup = decidedCard && item.Entity is not null ? ev.Groups.FirstOrDefault(g => g.Members.Any(m => m.Uri == item.Entity.Id || item.Entity.Equivalents.Any(q => q.Uri == m.Uri))) : null;
     // among candidates level in score, one in the project's home place comes first (seen as a user, 2026-11-23: Birmingham in Alabama
     // above Birmingham in England, for a library in the United Kingdom); the order is otherwise as the evidence has it
-    var homePlace = Model.Project.Manifest.HomePlace;
-    bool AtHome(LinkedArtNet.Alignment.Reconciliation.EvidenceGroup g) => !string.IsNullOrWhiteSpace(homePlace) && g.Members.Any(m => m.Veto != true && m.SetAside != true
-        && ((item.Records.TryGetValue(m.Uri, out var hr) && (LinkedArtNet.Alignment.Authorities.Coordinates.Parents(hr) ?? "").Contains(homePlace, StringComparison.OrdinalIgnoreCase))
+    var homePlace = Model.HomePlace;
+    bool AtHome(CardGroup g) => !string.IsNullOrWhiteSpace(homePlace) && g.Members.Any(m => m.Veto != true && m.SetAside != true
+        && ((item.Records.TryGetValue(m.Uri, out var hr) && (hr.Parents ?? "").Contains(homePlace, StringComparison.OrdinalIgnoreCase))
             || (item.Entities.TryGetValue(m.Uri, out var hf) && ((hf.Placement ?? "").Contains(homePlace, StringComparison.OrdinalIgnoreCase)
-                || hf.Entity.Equivalents.Any(q => item.Records.TryGetValue(q.Uri, out var er) && (LinkedArtNet.Alignment.Authorities.Coordinates.Parents(er) ?? "").Contains(homePlace, StringComparison.OrdinalIgnoreCase))))));
+                || hf.Entity.Equivalents.Any(q => item.Records.TryGetValue(q.Uri, out var er) && (er.Parents ?? "").Contains(homePlace, StringComparison.OrdinalIgnoreCase))))));
     // where the rules counted how much is written of each (their reasons say so) the order is theirs, and the place at home leads only
     // when none abroad outweighs it; elsewhere, among level candidates, the one at home leads (seen as a user, 2026-11-24: "New York",
     // in 1,194 records, led by New York in Lincolnshire, and the map opened on Lincolnshire)
     var rulesOrdered = ev.Groups.Any(g => g.Members.Any(m => (m.Reason ?? "").Contains("sitelinks", StringComparison.Ordinal)));
     // a record whose own source cites a record of this string leads, whatever its score: see ReviewModel.NamesRecord
-    bool Cited(LinkedArtNet.Alignment.Reconciliation.EvidenceGroup g) => g.Members.Any(m => m.Veto != true && m.SetAside != true && Model.NamesRecord.ContainsKey(m.Uri));
+    bool Cited(CardGroup g) => g.Members.Any(m => m.Veto != true && m.SetAside != true && Model.NamesRecord.ContainsKey(m.Uri));
     // on sale catalogues, an auction house among level candidates before the painters of its name (ReviewModel.AuctionHouses)
-    bool House(LinkedArtNet.Alignment.Reconciliation.EvidenceGroup g) => Model.SaleCatalogues && g.Members.Any(m => m.Veto != true && m.SetAside != true && item.Records.TryGetValue(m.Uri, out var hr2) && ReviewModel.IsAuctionHouse(hr2));
+    bool House(CardGroup g) => Model.SaleCatalogues && g.Members.Any(m => m.Veto != true && m.SetAside != true && item.Records.TryGetValue(m.Uri, out var hr2) && hr2.AuctionHouse);
     var inOrder = ev.Groups.Select((g, i) => (g, i)).OrderByDescending(x => Cited(x.g) ? 1 : 0).ThenByDescending(x => Math.Round(x.g.Score, 2)).ThenByDescending(x => House(x.g) ? 1 : 0).ThenByDescending(x => !rulesOrdered && AtHome(x.g) ? 1 : 0).ThenBy(x => x.i).Select(x => x.g).ToList();
     var shownGroups = chosenGroup is null ? inOrder : ev.Groups.Where(g => ReferenceEquals(g, chosenGroup)).Concat(ev.Groups.Where(g => !ReferenceEquals(g, chosenGroup))).ToList();
     var foldOpen = false;
@@ -500,7 +498,7 @@ else
     // the titles of the string's records, for seeing which heading was made from one of them
     var recordTitles = recs.Groups.SelectMany(g => g.First).Select(x => x.Title).OfType<string>().Select(t => t.Split(':')[0].Trim()).Where(t => t.Length >= 12).Distinct().ToList();
     // LoC's and ULAN's records among the candidates that have not been pulled: a pull brings what each heading was made from
-    var unpulled = ev.Groups.Where(g => g.Members.Any(m => m.Veto != true)).SelectMany(g => g.Members).Where(m => !m.IsStore && m.Source is "loc" or "ulan" && item.Records.TryGetValue(m.Uri, out var ur) && LinkedArtNet.Alignment.Authorities.SourcePull.Read(ur) is null).Select(m => m.Uri).Distinct().Take(12).ToList();
+    var unpulled = ev.Groups.Where(g => g.Members.Any(m => m.Veto != true)).SelectMany(g => g.Members).Where(m => !m.IsStore && m.Source is "loc" or "ulan" && item.Records.TryGetValue(m.Uri, out var ur) && ur.Pulled is null).Select(m => m.Uri).Distinct().Take(12).ToList();
     @if (Model.JustEntity is { } justNow)
     {
         <form method="post" asp-page-handler="SameAs" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="notice small">
@@ -522,24 +520,24 @@ else
             <strong>Logged for the cataloguers from this string:</strong>
             @foreach (var f in Model.Logged)
             {
-                <div>@f.Kind@(string.IsNullOrWhiteSpace(f.Suggestion) ? "" : $": should read \"{f.Suggestion}\"")@(string.IsNullOrWhiteSpace(f.Why) ? "" : $" ({f.Why})") <span class="muted">· @(f.RaisedBy ?? "a reviewer"), @f.RaisedAt.ToString("yyyy-MM-dd")@(f.Status == Finding.Sent ? ", sent" : "")</span>
+                <div>@f.Kind@(string.IsNullOrWhiteSpace(f.Suggestion) ? "" : $": should read \"{f.Suggestion}\"")@(string.IsNullOrWhiteSpace(f.Why) ? "" : $" ({f.Why})") <span class="muted">· @(f.RaisedBy ?? "a reviewer"), @f.RaisedAt.ToString("yyyy-MM-dd")@(f.Status == "sent" ? ", sent" : "")</span>
                     @if (!string.IsNullOrWhiteSpace(f.Suggestion)) { <a data-keep-place href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id, q = f.Suggestion })">search for "@f.Suggestion"</a> }</div>
             }
             <span class="muted">The log does not decide the string: it still waits here, to be decided as what it should have said.</span>
         </div>
     }
     <h2>@(chosenGroup is not null ? "What it was decided as" : "Candidates")</h2>
-    @if (chosenGroup is null && item.Decision.Method == DecisionMethod.Queued && item.LookedAgain is null)
+    @if (chosenGroup is null && item.Decision.Method == "queued" && item.LookedAgain is null)
     {
         // why the card waits for a person, read from its evidence (the owner, 2026-11-19: "say why card is queued"; the assistant had met
         // one exact candidate at 1.00 and nothing to say why it had not been accepted)
         var liveGroups = ev.Groups.Where(g => g.Members.Any(m => m.Veto != true && m.SetAside != true)).ToList();
         var topScore = liveGroups.Count == 0 ? 0 : liveGroups.Max(g => g.Score);
         var level = liveGroups.Count(g => g.Score >= topScore - 0.001);
-        var acceptAt = Model.Project.Manifest.AcceptScore;
+        var acceptAt = Model.AcceptScore;
         // one source carries a string only where the string's own date or place bears the record out; said by what this string has
         // (the desk run of 2026-11-25: "Gillespie, Michael, 1929-" was told it carried no date, and "Stafford House (London)" no place)
-        Func<LinkedArtNet.Alignment.Reconciliation.EvidenceGroup, string> oneSource = g =>
+        Func<CardGroup, string> oneSource = g =>
         {
             var said = string.Join("; ", g.Members.Where(m => m.Veto != true && m.SetAside != true).Select(m => m.Reason ?? ""));
             var rule = "A rule accepts on one source only where the string's own date or place bears the record out";
@@ -597,10 +595,10 @@ else
             @foreach (var e in plan.Ours)
             {
                 item.Entities.TryGetValue(e.Id, out var ef);
-                <label class="small inline" style="display:block; margin:.3rem 0"><input type="radio" name="survivor" value="@e.Id" checked="@(e.Id == plan.Survivor.Id)" />
-                    <strong>@Named(e)</strong> <span class="tag">@e.Class.ToString().ToLowerInvariant()</span> <span class="tag">@e.Status.ToString().ToLowerInvariant()</span>
+                <label class="small inline" style="display:block; margin:.3rem 0"><input type="radio" name="survivor" value="@e.Id" checked="@(e.Id == plan.Survivor)" />
+                    <strong>@Named(e)</strong> <span class="tag">@e.Class</span> <span class="tag">@e.Status</span>
                     @if (e.Equivalents.Count > 0) { <text>holds @HeldAll(e.Equivalents);</text> } else { <text>no identifier;</text> }
-                    @if (ef is not null) { <text>stands for @ef.Strings.Count string@(ef.Strings.Count == 1 ? "" : "s")@(ef.Contexts.Count > 0 ? " (" + string.Join(", ", ef.Contexts.Select(F)) + ")" : "")</text> }
+                    @if (ef is not null) { <text>stands for @ef.Strings string@(ef.Strings == 1 ? "" : "s")@(ef.Contexts.Count > 0 ? " (" + string.Join(", ", ef.Contexts) + ")" : "")</text> }
                     · <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(e.Id)" target="_blank" rel="noopener">its page</a></label>
             }
             @{ var classes = plan.Ours.Select(e => e.Class).Distinct().ToList(); }
@@ -608,10 +606,10 @@ else
             {
                 @* a Person and a Group do not merge silently: the merged entity's class is chosen here (the owner, 2026-11-07, at "Ackermann and Son") *@
                 <p class="small">They differ in class. The merged entity is a
-                    <select name="cls">@foreach (var c in classes) { <option value="@c" selected="@(c == plan.Survivor.Class)">@c.ToString().ToLowerInvariant()</option> }</select>
+                    <select name="cls">@foreach (var c in classes) { <option value="@c" selected="@(c == plan.SurvivorClass)">@c</option> }</select>
                     (the survivor's unless you choose; the change is noted on it).</p>
             }
-            <p class="small">Then @if (plan.Identifiers.Count == 0) { <text>no new identifier is added</text> } else { <text>@plan.Identifiers.Count identifier@(plan.Identifiers.Count == 1 ? "" : "s") added: </text>@for (var n = 0; n < plan.Identifiers.Count; n++) { <text>@(n == 0 ? "" : ", ")</text>@Held(plan.Identifiers[n]) } }, and "@item.String.Raw" is decided onto the survivor.</p>
+            <p class="small">Then @if (plan.Identifiers.Count == 0) { <text>no new identifier is added</text> } else { <text>@plan.Identifiers.Count identifier@(plan.Identifiers.Count == 1 ? "" : "s") added: </text>@for (var n = 0; n < plan.Identifiers.Count; n++) { <text>@(n == 0 ? "" : ", ")</text>@Held(plan.Identifiers[n].Uri, plan.Identifiers[n].Source) } }, and "@item.String.Text" is decided onto the survivor.</p>
             <div class="actions"><button type="submit">Merge and accept</button> <a class="button secondary" href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id })">Back</a></div>
         </form>
     }
@@ -653,8 +651,8 @@ else
         // each group that reaches the map has a letter, on its markers and at the head of its card, so that a card and its place can be
         // found from each other (the owner, 2026-11-14, at "Donnington": five namesakes, the labels over one another, and nothing to say
         // which card is which pin); hovering either lights the other, and a marker pressed goes to its card
-        var pins = new Dictionary<LinkedArtNet.Alignment.Reconciliation.EvidenceGroup, string>(ReferenceEqualityComparer.Instance);
-        string PinOf(LinkedArtNet.Alignment.Reconciliation.EvidenceGroup g)
+        var pins = new Dictionary<CardGroup, string>(ReferenceEqualityComparer.Instance);
+        string PinOf(CardGroup g)
         {
             if (!pins.TryGetValue(g, out var pin)) pins[g] = pin = pins.Count < 26 ? ((char)('A' + pins.Count)).ToString() : (pins.Count + 1).ToString();
             return pin;
@@ -664,9 +662,9 @@ else
             {
                 item.Records.TryGetValue(m.Uri, out var rec);
                 item.Entities.TryGetValue(m.Uri, out var ef);
-                var isPlace = ef?.Entity.Class == EntityClass.Place || rec?.Type == "Place";
+                var isPlace = ef?.Entity.Class == "place" || rec?.Type == "Place";
                 var label = ef is not null ? Named(ef.Entity) : (m.Label ?? rec?.Label ?? m.Uri);
-                if (ef is null && rec?.DataJson is { } dj && System.Text.Json.JsonDocument.Parse(dj).RootElement.TryGetProperty("parentString", out var ps) && ps.GetString() is { } parents)
+                if (ef is null && rec?.ParentString is { } parents)
                     label += " (" + string.Join(", ", parents.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).Take(2)) + ")";
                 // not on the map is said of a candidate none of whose records is on it: the project's New York (N.Y.) was named as missing
                 // while the gazetteer's record in its own group stood on the map (seen as a user, 2026-11-24)
@@ -706,7 +704,7 @@ else
         // a holder pair's box (the owner, 2026-11-13, at Dagenham: the notice did not say which rows it meant, and its button sat in the
         // flow of the text): the rows still to box, and the merge's own line under the last of them
         var pairLeft = -1;
-        Func<IEnumerable<LinkedArtNet.Alignment.Reconciliation.EvidenceMember>, Microsoft.AspNetCore.Html.IHtmlContent> pairFoot = targets => PairFoot(item.String.Id, targets.Select(t => t.Uri));
+        Func<IEnumerable<CardMember>, Microsoft.AspNetCore.Html.IHtmlContent> pairFoot = targets => PairFoot(item.String.Id, targets.Select(t => t.Uri));
         var pinOfGroup = pins.TryGetValue(group, out var letter) ? letter : null;
         <div class="card @(first && !allVeto && !live.All(m => (m.Reason ?? "").Contains("qualifier not placed", StringComparison.Ordinal)) ? "best" : "") @(allVeto ? "veto" : "")" data-pin="@pinOfGroup" id="@(pinOfGroup is null ? null : "pin-" + pinOfGroup)">
             <div class="row">
@@ -773,8 +771,8 @@ else
                                                 @foreach (var x in g.Where(x => x.Entity.Id == e.Id).DistinctBy(x => x.Uri))
                                                 {
                                                     item.Records.TryGetValue(x.Uri, out var rec);
-                                                    <div><a href="@x.Uri" target="_blank" rel="noopener"><strong>@(rec?.Label ?? x.Uri.TrimEnd('/').Split('/').Last())</strong></a>@if (rec?.Lifespan?.Display is { } dates) { <text> · @dates</text> }</div>
-                                                    @if (rec is not null && LinkedArtNet.Alignment.Authorities.RecordSummary.Says(rec) is { } says && says != rec.Label) { <div class="small muted">@says</div> }
+                                                    <div><a href="@x.Uri" target="_blank" rel="noopener"><strong>@(rec?.Label ?? x.Uri.TrimEnd('/').Split('/').Last())</strong></a>@if (rec?.Dates is { } dates) { <text> · @dates</text> }</div>
+                                                    @if (rec is not null && rec.Says is { } says && says != rec.Label) { <div class="small muted">@says</div> }
                                                     @if (rec is not null && rec.Labels.Where(l => l != rec.Label).Take(4).ToList() is { Count: > 0 } also) { <div class="small muted">also: @string.Join(" · ", also)</div> }
                                                 }
                                                 @if (!g.Any(x => x.Entity.Id == e.Id)) { <span class="muted small">no record of this source</span> }
@@ -812,20 +810,20 @@ else
                         @* a project entity's name is the link to its page, in another tab so the desk stays where it is; the URI below it is the
                            URI's own link, as every record's (the owner, 2026-11-05: "Mr Stanley" beside placeholders of the name, which might fold
                            onto it, and nothing to tell them apart but their records) *@
-                        @if (m.IsStore || m.Uri.StartsWith(Model.Project.Project.IdentifierBase, StringComparison.Ordinal)) { <strong><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(m.Uri)" target="_blank" rel="noopener" title="The entity's page: its identifiers, the strings that resolve to it and the records they were seen in">@(m.Label ?? m.Uri)</a></strong> <button type="button" class="tray-add small" data-tray="@(facts?.Entity.Id ?? m.Uri)" data-tray-label="@(facts?.Entity.Label ?? m.Label ?? m.Uri)" data-tray-text="Tray">Tray</button> }
+                        @if (m.IsStore || m.Uri.StartsWith(Model.IdentifierBase, StringComparison.Ordinal)) { <strong><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(m.Uri)" target="_blank" rel="noopener" title="The entity's page: its identifiers, the strings that resolve to it and the records they were seen in">@(m.Label ?? m.Uri)</a></strong> <button type="button" class="tray-add small" data-tray="@(facts?.Entity.Id ?? m.Uri)" data-tray-label="@(facts?.Entity.Label ?? m.Label ?? m.Uri)" data-tray-text="Tray">Tray</button> }
                         else { <strong>@(m.Label ?? record?.Label ?? m.Uri)</strong> }
                         @if (facts?.Placement is { } where) { <span class="muted">(@where)</span> }
                         @* a place record says where it is on its own row, whether or not the string carried a qualifier to compare it with *@
-                        else if (facts is null && record?.Type == "Place" && LinkedArtNet.Alignment.Authorities.Coordinates.Parents(record) is { } chain)
+                        else if (facts is null && record?.Type == "Place" && record.Parents is { } chain)
                         { <span class="muted">(@string.Join(", ", chain.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0 && x != "World").Take(3)))</span> }
-                        @if (record?.Lifespan?.Display is { } life) { <span class="muted">@life</span> }
+                        @if (record?.Dates is { } life) { <span class="muted">@life</span> }
                         @if (record?.Type is { } type) { <span class="tag">@type.ToLowerInvariant()</span> }
-                        @if (facts is not null) { <span class="tag">@facts.Entity.Class.ToString().ToLowerInvariant()</span> <span class="tag">@facts.Entity.Status.ToString().ToLowerInvariant()</span> }
+                        @if (facts is not null) { <span class="tag">@facts.Entity.Class</span> <span class="tag">@facts.Entity.Status</span> }
                         <span class="tag">@m.Source</span>
                         <a class="small" href="@m.Uri" target="_blank" rel="noopener">@m.Uri</a>
                         @if (record is not null && record.Labels.Count > 1) { <div class="small muted">also: @string.Join(" · ", record.Labels.Where(l => l != record.Label).Take(6))</div> }
-                        @if (record?.DataJson is { } data && System.Text.Json.JsonDocument.Parse(data).RootElement.TryGetProperty("description", out var desc)) { <div class="small">@desc.GetString()</div> }
-                        @if (Model.Pictures && LinkedArtNet.Alignment.Authorities.SourcePull.Read(record) is { } pulled)
+                        @if (record?.Description is { } desc) { <div class="small">@desc</div> }
+                        @if (Model.Pictures && record?.Pulled is { } pulled)
                         {
                             @if (pulled.Picture is { ThumbUrl: { } th } pic) { <figure class="picture small"><a href="@pic.FilePage" target="_blank" rel="noopener"><img src="@th" alt="@pic.FileName" loading="lazy" /></a><figcaption class="small muted">@pic.Attribution</figcaption></figure> }
                             @if (pulled.Description is not null) { <div class="small">@pulled.Description <span class="muted">(@pulled.Source, pulled @pulled.At.ToLocalTime().ToString("yyyy-MM-dd"))</span></div> }
@@ -837,20 +835,20 @@ else
                                is one a row above already stands for, the row says so first *@
                             var held = facts.Entity.Equivalents.Where(q => group.Members.Any(x => x.Uri == q.Uri)).ToList();
                             var others = facts.Entity.Equivalents.Where(q => !group.Members.Any(x => x.Uri == q.Uri)).ToList();
-                            var firstString = facts.Strings.OrderByDescending(s => s.String.Occurrences).FirstOrDefault();
+                            var firstString = facts.First;
                             <div class="small muted">
                                 @if (facts.Entity.Id != m.Uri) { <strong>now merged into <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(facts.Entity.Id)" target="_blank" rel="noopener">@(facts.Entity.Label ?? facts.Entity.Id)</a></strong><text> · </text> }
                                 @if (sameAsAbove) { <strong>the same entity as a row above</strong><text> · </text> }
                                 @if (held.Count > 0) { <text>the project's entity, holding @HeldAll(held, " and ")@if (others.Count > 0) { <text>; also @HeldAll(others)</text> }</text> }
                                 else if (facts.Entity.Equivalents.Count > 0) { <text>the project's entity, aligned to @HeldAll(facts.Entity.Equivalents)</text> }
-                                else if (facts.IsPlaceholder) { <text>a placeholder@(firstString is null ? "" : $" for \"{firstString.String.Raw}\" ({F(firstString.String.Context)})")</text> }
+                                else if (facts.IsPlaceholder) { <text>a placeholder@(firstString is null ? "" : $" for \"{firstString.Text}\" ({firstString.Field})")</text> }
                                 else { <text>the project's own local authority</text> }
-                                · stands for @facts.Strings.Count string@(facts.Strings.Count == 1 ? "" : "s")@(facts.Contexts.Count > 0 ? " (" + string.Join(", ", facts.Contexts.Select(F)) + ")" : "")
-                                @if (facts.Examples.Count > 0) { <text>· seen in: @string.Join(" · ", facts.Examples.Select(x => (x.Title ?? x.RecordId) + (x.Date is null ? "" : $" ({x.Date})")))</text> }
+                                · stands for @facts.Strings string@(facts.Strings == 1 ? "" : "s")@(facts.Contexts.Count > 0 ? " (" + string.Join(", ", facts.Contexts) + ")" : "")
+                                @if (facts.SeenIn.Count > 0) { <text>· seen in: @string.Join(" · ", facts.SeenIn)</text> }
                             </div>
                         }
                         <div class="reason">@lessReason(m.Reason)</div>
-                        @if (!m.IsStore && item.Records.TryGetValue(m.Uri, out var madeFromRec) && LinkedArtNet.Alignment.Authorities.SourcePull.Read(madeFromRec) is { } madeFrom && madeFrom.Facts.Where(f => f.Key is "Found in" or "Occupation").Select(f => f.Value).ToList() is { Count: > 0 } works)
+                        @if (!m.IsStore && item.Records.TryGetValue(m.Uri, out var madeFromRec) && madeFromRec.Pulled?.MadeFrom is { Count: > 0 } works)
                         {
                             var namesIt = Model.NamesRecord.TryGetValue(m.Uri, out var namedTitle);
                             <div class="small works"><span class="muted">made from:</span> @string.Join(" · ", works.Take(5))@(works.Count > 5 ? $" · and {works.Count - 5} more" : "")@if (namesIt) { <strong> · names a record of this string: "@namedTitle"</strong> }</div>
@@ -926,7 +924,7 @@ else
 
     @* what a source's record of the WORK says of who made it (the owner, 2026-12-01, at "Hill, J W (author)": the Library of Congress's
        record of the book names "Hill, B. J. W. (Barrington Julian Warren)", and nothing in the catalogue's own data says the B) *@
-    @if ((item.Evidence.Reading?.Text ?? item.String.Raw).Contains(',') && Model.WorksAsked.Records > 0)
+    @if ((item.Evidence.Reading?.Text ?? item.String.Text).Contains(',') && Model.WorksAsked.Records > 0)
     {
         var onCard = item.Evidence.Groups.SelectMany(g => g.Members).Select(m => m.Uri).ToHashSet(StringComparer.Ordinal);
         var held = item.Entities.Values.SelectMany(f => f.Entity.Equivalents.Select(q => q.Uri)).ToHashSet(StringComparer.Ordinal);
@@ -938,12 +936,12 @@ else
             {
                 foreach (var x in may)
                 {
-                    var isCandidate = onCard.Contains(x.Agent.AgentUri) || held.Contains(x.Agent.AgentUri);
-                    <div class="row result"><div style="flex:1"><strong>@(x.Agent.AgentLabel ?? x.Agent.AgentUri)</strong> <span class="tag src">loc</span>
-                        <div class="small muted">named as a contributor of <a href="@x.Agent.WorkUri" target="_blank" rel="noopener">@(x.Agent.WorkTitle ?? x.Agent.WorkUri)</a>, found by the title of this string's record "@x.Agent.RecordTitle"</div>
-                        <a class="small" href="@x.Agent.AgentUri" target="_blank" rel="noopener">@x.Agent.AgentUri</a>
+                    var isCandidate = onCard.Contains(x.AgentUri) || held.Contains(x.AgentUri);
+                    <div class="row result"><div style="flex:1"><strong>@(x.AgentLabel ?? x.AgentUri)</strong> <span class="tag src">loc</span>
+                        <div class="small muted">named as a contributor of <a href="@x.WorkUri" target="_blank" rel="noopener">@(x.WorkTitle ?? x.WorkUri)</a>, found by the title of this string's record "@x.RecordTitle"</div>
+                        <a class="small" href="@x.AgentUri" target="_blank" rel="noopener">@x.AgentUri</a>
                         @if (isCandidate) { <div class="small"><strong>This is a candidate above</strong>: the work's record is evidence for it among the others.</div> }</div>
-                        @if (!isCandidate) { <form method="post" asp-page-handler="Accept" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline"><input type="hidden" name="id" value="@item.String.Id" /><input type="hidden" name="target" value="@x.Agent.AgentUri" /><button type="submit" title="Accepts this string as the person the work's record names">Accept @(x.Agent.AgentLabel ?? "this")</button></form> }</div>
+                        @if (!isCandidate) { <form method="post" asp-page-handler="Accept" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline"><input type="hidden" name="id" value="@item.String.Id" /><input type="hidden" name="target" value="@x.AgentUri" /><button type="submit" title="Accepts this string as the person the work's record names">Accept @(x.AgentLabel ?? "this")</button></form> }</div>
                 }
             }
             else if (Model.WorksAsked.Asked > 0)
@@ -953,7 +951,7 @@ else
             @if (others.Count > 0)
             {
                 <details class="small"><summary>@others.Count other@(others.Count == 1 ? "" : "s") the work@(others.Count == 1 ? " names" : "s name"), not of this string's name</summary>
-                    @foreach (var x in others) { <div>@(x.Agent.AgentLabel ?? x.Agent.AgentUri) <span class="muted">· <a href="@x.Agent.AgentUri" target="_blank" rel="noopener">@x.Agent.AgentUri</a></span></div> }
+                    @foreach (var x in others) { <div>@(x.AgentLabel ?? x.AgentUri) <span class="muted">· <a href="@x.AgentUri" target="_blank" rel="noopener">@x.AgentUri</a></span></div> }
                 </details>
             }
             @if (Model.WorksAsked.Asked < Model.WorksAsked.Records)
@@ -973,7 +971,7 @@ else
             <form method="get" data-keep-place>
                 <input type="hidden" name="method" value="@Model.Method" /><input type="hidden" name="context" value="@Model.Context" /><input type="hidden" name="id" value="@item.String.Id" />
                 <label for="q">Search the store's entities and the local indexes</label>
-                <div class="row"><input type="search" id="q" name="q" value="@(Model.Q ?? reading?.Text ?? item.String.Raw)" style="flex:1" />
+                <div class="row"><input type="search" id="q" name="q" value="@(Model.Q ?? reading?.Text ?? item.String.Text)" style="flex:1" />
                     <select name="kind" aria-label="The kind of thing to look for" style="width:auto">
                         <option value="">any kind</option>
                         <option value="Person" selected="@(Model.Kind == "Person")">people</option>
@@ -997,7 +995,7 @@ else
                 @if (Model.NearName is not null) { <p class="small"><strong>Nothing matches all of "@Model.Q".</strong> The indexes were searched, and what follows is everything they have named "@Model.NearName": if the one you want is not among them, the indexes do not have it.</p> }
                 @foreach (var e in Model.EntityMatches)
                 {
-                    <div class="row result"><div style="flex:1"><strong><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(e.Id)" target="_blank" rel="noopener" title="The entity's page">@e.Label</a></strong> <span class="tag">@e.Class.ToString().ToLowerInvariant()</span> <span class="tag">@e.Status.ToString().ToLowerInvariant()</span>
+                    <div class="row result"><div style="flex:1"><strong><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(e.Id)" target="_blank" rel="noopener" title="The entity's page">@e.Label</a></strong> <span class="tag">@e.Class</span> <span class="tag">@e.Status</span>
                         @* which one it is (the owner, 2026-11-19: three places called "Winchester" and nothing to tell them apart; the merge search and the project's search say where a place is and what stands on it, and this had the entity's address in their stead) *@
                         @{ var mc = Model.MatchClues.GetValueOrDefault(e.Id); }
                         @if (mc.Placement is not null) { <span class="muted">(@mc.Placement)</span> }
@@ -1006,9 +1004,9 @@ else
                 }
                 @foreach (var r in Model.IndexMatches)
                 {
-                    <div class="row result">@if (Model.IndexMatches.Count > 1) { <input type="checkbox" form="found-together" name="targets" value="@r.Uri" title="Tick the records that are one thing, then Accept the ticked as one" style="margin-right:.5rem" /> }<div style="flex:1"><strong>@r.Label</strong> @if (r.Lifespan?.Display is { } l) { <span class="muted">@l</span> } @if (!string.IsNullOrWhiteSpace(r.Type)) { <span class="tag">@r.Type.ToLowerInvariant()</span> } <span class="tag">@r.Source</span>
+                    <div class="row result">@if (Model.IndexMatches.Count > 1) { <input type="checkbox" form="found-together" name="targets" value="@r.Uri" title="Tick the records that are one thing, then Accept the ticked as one" style="margin-right:.5rem" /> }<div style="flex:1"><strong>@r.Label</strong> @if (r.Dates is { } l) { <span class="muted">@l</span> } @if (!string.IsNullOrWhiteSpace(r.Type)) { <span class="tag">@r.Type.ToLowerInvariant()</span> } <span class="tag">@r.Source</span>
                         @* what the record is, so that two results of one name can be told apart (the owner, 2026-11-14: two Wikidata "Brockley"s, a village in Suffolk and the district of London, and an empty tag where one had no kind) *@
-                        @if (LinkedArtNet.Alignment.Authorities.RecordSummary.Says(r) is { } says && says != r.Label) { <div class="small muted">@says</div> } else { <br /> }
+                        @if (r.Says is { } says && says != r.Label) { <div class="small muted">@says</div> } else { <br /> }
                         <a class="small" href="@r.Uri" target="_blank" rel="noopener">@r.Uri</a></div>
                         <form method="post" asp-page-handler="Accept" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline"><input type="hidden" name="id" value="@item.String.Id" /><input type="hidden" name="target" value="@r.Uri" /><button type="submit">Accept</button></form></div>
                 }
@@ -1028,21 +1026,20 @@ else
             @* a string that stands on an entity aligned to an authority gets an authority of its own, named from the string: the label
                of the entity it is leaving was offered here, and read as if that entity were kept (the desk rounds of 2026-11-25 and
                2026-11-29: "Pilgrim Press" of Derby on LoC's "Pilgrim Press (Auckland, N.Z.)") *@
-            @{ var leaves = item.Entity is { Equivalents.Count: > 0, Status: EntityStatus.Aligned or EntityStatus.Confirmed } ? item.Entity : null; }
+            @{ var leaves = item.Entity is { Equivalents.Count: > 0, Status: "aligned" or "confirmed" } ? item.Entity : null; }
             @if (leaves is null) { <p class="small muted">Keeps the entity as a confirmed local authority, in no external source. The pipeline stops asking.</p> }
             else { <p class="small muted">Makes a new local authority for this string, in no external source, and takes the string off <strong>@(leaves.Label ?? leaves.Id)</strong>, which keeps its identifiers and its other strings.</p> }
             <label for="label">Label (as it should be published)</label>
-            <input type="text" id="label" name="label" value="@(leaves is null ? item.Entity?.Label ?? reading?.Text : string.IsNullOrWhiteSpace(reading?.Text) ? item.String.Raw : reading!.Text)" />
+            <input type="text" id="label" name="label" value="@(leaves is null ? item.Entity?.Label ?? reading?.Text : string.IsNullOrWhiteSpace(reading?.Text) ? item.String.Text : reading!.Text)" />
             @* what kind of thing it is: the field's kinds first, then the rest, since a publisher may be a house and a subject anything
                (the owner, 2026-11-14, keeping the publisher "Osterley Park": "should I be able to choose the class?") *@
             @{
-                var fieldKinds = Model.Project.Manifest.Contexts.TryGetValue(item.String.Context, out var rule) ? rule.Classes : new List<EntityClass>();
-                var isNow = item.Entity?.Class ?? (fieldKinds.Count > 0 ? fieldKinds[0] : EntityClass.Group);
-                var kindsOffered = fieldKinds.Concat(Enum.GetValues<EntityClass>()).Distinct().ToList();
+                var kindsOffered = Model.Card.LocalKinds;
+                var isNow = Model.Card.LocalIsNow;
             }
             <label for="lcls">It is a</label>
             <select id="lcls" name="cls" title="The kinds this field usually holds come first; choose another when the thing is not one of them">
-                @foreach (var k in kindsOffered) { <option value="@k" selected="@(k == isNow)">@k.ToString().ToLowerInvariant()@(fieldKinds.Contains(k) ? "" : " (not usual in this field)")</option> }
+                @foreach (var k in kindsOffered) { <option value="@k.Kind" selected="@(k.Kind == isNow)">@k.Kind@(k.Usual ? "" : " (not usual in this field)")</option> }
             </select>
             <label for="lnote">Note</label>
             <input type="text" id="lnote" name="note" placeholder="Edinburgh dealer, not the national gallery" />
@@ -1052,13 +1049,13 @@ else
         </form>
         @* the third answer (the owner, 2026-11-22, to "S" in a place of publication and "s.n." in 375 records' publisher): not a thing at
            all. One button, and the reason chosen beside it; the reason the string itself suggests is chosen to begin with *@
-        @{ var looksLike = System.Text.RegularExpressions.Regex.IsMatch(item.String.Raw, @"^\W*(s\W*[nl]|.*not identified|\p{L}\??|\P{L}+)\W*$", System.Text.RegularExpressions.RegexOptions.IgnoreCase) ? CurationService.SuggestedReason([item.String.Raw]) : null; }
+        @{ var looksLike = Model.Card.NotANameLooksLike; }
         <form method="post" asp-page-handler="NotAName" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="card">
             <input type="hidden" name="id" value="@item.String.Id" />
             <h3 style="margin-top:0">It is not a name</h3>
             <p class="small muted">No entity is made for it and the string leaves the queue. Say which it is:</p>
-            <p class="small"><label style="text-transform:none; letter-spacing:normal; font-size:inherit; font-weight:400; color:inherit; margin:0"><input type="radio" name="reason" value="@CurationService.NothingKnown" required @(looksLike == CurationService.NothingKnown ? "checked" : "") /> <strong>Nothing is known.</strong> The cataloguer wrote that the book does not say: "s.n." (no publisher named), "S.l." (no place), "[publisher not identified]". The record is as it should be.</label></p>
-            <p class="small"><label style="text-transform:none; letter-spacing:normal; font-size:inherit; font-weight:400; color:inherit; margin:0"><input type="radio" name="reason" value="@CurationService.RecordWantsFixing" required @(looksLike == CurationService.RecordWantsFixing ? "checked" : "") /> <strong>The record wants fixing.</strong> A stray letter or number where a name should be ("S", "21"), for a cataloguer to look at.</label></p>
+            <p class="small"><label style="text-transform:none; letter-spacing:normal; font-size:inherit; font-weight:400; color:inherit; margin:0"><input type="radio" name="reason" value="@DeskWords.NothingKnown" required @(looksLike == DeskWords.NothingKnown ? "checked" : "") /> <strong>Nothing is known.</strong> The cataloguer wrote that the book does not say: "s.n." (no publisher named), "S.l." (no place), "[publisher not identified]". The record is as it should be.</label></p>
+            <p class="small"><label style="text-transform:none; letter-spacing:normal; font-size:inherit; font-weight:400; color:inherit; margin:0"><input type="radio" name="reason" value="@DeskWords.RecordWantsFixing" required @(looksLike == DeskWords.RecordWantsFixing ? "checked" : "") /> <strong>The record wants fixing.</strong> A stray letter or number where a name should be ("S", "21"), for a cataloguer to look at.</label></p>
             <label for="nnote">Note</label>
             <input type="text" id="nnote" name="note" placeholder="what is left of “S.l.”, by the look of it" />
             <div class="actions"><button type="submit">Not a name</button></div>
@@ -1067,8 +1064,8 @@ else
 
     @* the ways out (the owner, 2026-11-23): a card that cannot be decided as it stands has a named way out for each reason, and each
        leaves a record that a list shows. Not a decision: the string stays to be decided, or is set aside saying why *@
-    var cardEntities = item.Entities.Values.Where(f => !f.IsPlaceholder).Select(f => f.Entity).Concat(item.Entity is { Status: not EntityStatus.Provisional } own ? [own] : Array.Empty<LinkedArtNet.Alignment.Entity>())
-            .Concat(Model.EntityMatches.Where(e => e.Status != EntityStatus.Provisional).Take(8)).DistinctBy(e => e.Id).ToList();
+    var cardEntities = item.Entities.Values.Where(f => !f.IsPlaceholder).Select(f => f.Entity).Concat(item.Entity is { Status: not "provisional" } own ? [own] : Array.Empty<CardEntity>())
+            .Concat(Model.EntityMatches.Where(e => e.Status != "provisional").Take(8)).DistinctBy(e => e.Id).ToList();
     @if (Model.HyphenJoins.Count > 0)
         {
             <div class="card" id="hyphen" style="margin-top:1.5rem">
@@ -1092,7 +1089,7 @@ else
             <h3 style="margin-top:0">The record is wrong</h3>
             <p class="small muted">A misspelling, two things in one field, the wrong field. It goes on the list for the cataloguers, on each record that has this text; then the card looks for what it should have been.</p>
             <label for="wkind">What is wrong</label>
-            <select id="wkind" name="kind">@foreach (var k in Finding.DeskKinds) { <option value="@k">@k</option> }</select>
+            <select id="wkind" name="kind">@foreach (var k in Model.DeskKinds) { <option value="@k">@k</option> }</select>
             <label for="wshould">It should read</label>
             <input type="text" id="wshould" name="shouldRead" placeholder="the text as it ought to be" />
             <label for="wnote">Note for the cataloguer (optional)</label>
@@ -1121,7 +1118,7 @@ else
                 <h3 style="margin-top:0">An entity of the project is wrong</h3>
                 <p class="small muted">One of the project's own entities on this card is aligned to the wrong thing, is two things, or says too little to tell. A note goes on the entity, and it is listed to be put right.</p>
                 <label for="rentity">Which</label>
-                <select id="rentity" name="entity">@foreach (var ce in cardEntities) { <option value="@ce.Id">@NamedById(ce.Id, ce.Label) · @ce.Class.ToString().ToLowerInvariant()</option> }</select>
+                <select id="rentity" name="entity">@foreach (var ce in cardEntities) { <option value="@ce.Id">@NamedById(ce.Id, ce.Label) · @ce.Class</option> }</select>
                 <label for="rtext">What is wrong with it</label>
                 <input type="text" id="rtext" name="text" required />
                 <div class="actions"><button type="submit" class="secondary">Report the entity</button></div>

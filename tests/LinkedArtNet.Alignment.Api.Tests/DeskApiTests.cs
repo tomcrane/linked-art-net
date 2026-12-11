@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace LinkedArtNet.Alignment.Api.Tests;
 
-/// <summary>The desk's acts through the API (the split, piece 3, 2026-12-11): each says what it did and where the desk goes next.</summary>
+/// <summary>The desk through the API (the split, piece 3, 2026-12-11): the card, and the acts, each of which says what it did and where the desk goes next.</summary>
 [Collection("api")]
 public class DeskApiTests(ApiFixture fixture)
 {
@@ -23,6 +23,25 @@ public class DeskApiTests(ApiFixture fixture)
         await api.SetMemberAsync("owner", key, "rita", "reviewer");
         var reynolds = Assert.Single((await api.VariantsAsync("rita", key, "Reynolds")).Groups.SelectMany(g => g.Strings)).Id;
         var gainsborough = Assert.Single((await api.VariantsAsync("rita", key, "Gainsborough")).Groups.SelectMany(g => g.Strings)).Id;
+
+        // the card: one string by its id, with what the desk needs to draw it; and the list it is in, which begins again past its end
+        var card = await api.DeskCardAsync("rita", key, id: reynolds, q: "Gainsborough");
+        Assert.Equal("Reynolds, Joshua", card.Item!.String.Text);
+        Assert.Equal("Gainsborough", card.Q);
+        Assert.NotEmpty(card.DeskKinds);
+        Assert.Contains(card.LocalKinds, k => k.Kind == "person");
+        Assert.Equal("names", card.Item.String.Field);   // a field the project says nothing of goes by its own name
+        var list = card.Item.Decision.Method;
+        Assert.Contains(list, new[] { "queued", "minted" });
+        var first = await api.DeskCardAsync("rita", key, method: list);
+        Assert.NotNull(first.Item);
+        Assert.Null(first.Said);
+        Assert.Equal(2, first.Queue.Sum(q => q.Count));
+        var again = await api.DeskCardAsync("rita", key, method: list, after: long.MaxValue);
+        Assert.Equal(first.Item!.String.Id, again.Item!.String.Id);
+        Assert.StartsWith("That was the end of this list", again.Said);
+        Assert.Null((await api.DeskCardAsync("rita", key, method: "human")).Item);
+        Assert.Equal(HttpStatusCode.NotFound, await RefusedAsync(() => api.DeskCardAsync("mallory", key)));
 
         // kept as a local authority: said, the entity given, and the list goes on after the string
         var kept = await api.DeskActAsync("rita", key, reynolds, "local", new DeskAct(Label: "Reynolds, Joshua, 1723-1792"));

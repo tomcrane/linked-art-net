@@ -291,9 +291,10 @@ do, another application will be able to do through the same API. The API has its
 - `BUILT` The other lists through the API: what the desk set aside, the spellings of one thing and the act that
   says several strings are one, what people decided by hand beside what the rules alone would do now, the findings
   for the cataloguers (marked, taken to send, a joined name taken back), and the overrides as a file.
-- `PART` The review desk through the API: every act on a string (accept, same as, together, local authority, each
-  record its own, not a name, the ways out, skip, undo) is done by the back end, which says what was done and where
-  the desk goes next. `GAP`: the card itself is still read from the database by the workbench.
+- `BUILT` The review desk through the API: the card (one string with its records, its candidates and everything the
+  desk knows that bears on deciding it) is made by the back end, and every act on a string (accept, same as,
+  together, local authority, each record its own, not a name, the ways out, skip, undo) is done by it, which says
+  what was done and where the desk goes next.
 - `BUILT` Comparing and merging through the API: several entities side by side with what tells them apart (where a
   place lies, what stands on each, what each identifier is), one suggested to keep, and the two answers: merged
   into one, with identifiers left out where they describe something else, or noted as two things.
@@ -311,13 +312,13 @@ do, another application will be able to do through the same API. The API has its
   pages to read on one's own machine. Not yet published anywhere.
 - `PART` "In maintenance" while an authority file loads: the back end says so, with what is loading and since when,
   and everything asked for meanwhile waits. Every workbench page shows it. A change to an entity by hand is
-  refused meanwhile, in words. A merge is refused likewise. What is said of a family, and what is decided at a check, likewise. The one page not yet moved behind the back end
-  (the review desk) does not yet withhold what it decides, and a terminal command run directly beside a load is not seen by the
-  back end: there the rule is still kept by hand.
-- `PART` The workbench calling the back end. Moved: the list of projects and making one, a project's overview
+  refused meanwhile, in words. A merge is refused likewise. What is said of a family, and what is decided at a check, likewise, and every act at the review desk.
+  A terminal command run directly beside a load is not seen by the back end: there the rule is still kept by hand.
+- `BUILT` The workbench calling the back end for everything it shows and does. Moved: the list of projects and making one, a project's overview
   (figures, queue, rules, recent changes, runs), its members, its entities, its search, an entity's own
-  page with everything it does, comparing and merging, the families, the checks, and the other lists (set aside, variants, by hand, for the cataloguers). The back end must be running for these; when it is not, every page says so. Still
-  reading the database itself: the review desk alone.
+  page with everything it does, comparing and merging, the families, the checks, the other lists (set aside, variants, by hand, for the cataloguers), and the review desk. The back end must be
+  running; when it is not, every page says so. `GAP`: the workbench program still carries the alignment library and
+  a connection to the database that no page uses (sign-in apart): taking them out is the next piece.
 - `GAP` Fetching the written output through the API. It is read from the back end's disk.
 
 ## Where it stands

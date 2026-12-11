@@ -1036,3 +1036,161 @@ public sealed record NameLeft(string Name, IReadOnlyList<WaitingOfName> Waiting,
 
 /// <summary>A string still waiting: under the name itself (the desk goes there next), or carrying the name within it.</summary>
 public sealed record WaitingOfName(long Id, string Text, string Field, bool Under);
+
+// THE DESK'S CARD: one string as the review desk shows it.
+
+/// <summary>Words the desk's acts use.</summary>
+public static class DeskWords
+{
+    /// <summary>Not a name: the cataloguer's way of saying nothing is known.</summary>
+    public const string NothingKnown = "nothing-known";
+    /// <summary>Not a name: the record wants fixing.</summary>
+    public const string RecordWantsFixing = "record-wants-fixing";
+    /// <summary>In <see cref="RecordPick"/>: none of the choices, kept as a new local authority.</summary>
+    public const string LocalChoice = "@local";
+}
+
+/// <summary>
+/// A card of the review desk. <c>Item</c> is the string with its evidence, or null when nothing waits in the list asked for; the
+/// rest is what the desk knows that bears on deciding it, each named for what it is (the reference says what each is for).
+/// </summary>
+public sealed record DeskCard
+{
+    /// <summary>The list the card is of: "queued", "minted" or "human".</summary>
+    public string Method { get; init; } = "queued";
+    /// <summary>How many strings of the list each field has.</summary>
+    public IReadOnlyList<QueueCount> Queue { get; init; } = [];
+    /// <summary>Something to say with the card: the list has begun again.</summary>
+    public string? Said { get; init; }
+    public CardItem? Item { get; init; }
+    /// <summary>The source records the string is in, grouped by what another field says.</summary>
+    public CardRecords? Records { get; init; }
+    /// <summary>The project's fields, by their own names: the plain name of each and what it is.</summary>
+    public IReadOnlyDictionary<string, FieldSaid> Fields { get; init; } = new Dictionary<string, FieldSaid>();
+    public string? HomePlace { get; init; }
+    /// <summary>The score at which a rule may accept.</summary>
+    public double AcceptScore { get; init; }
+    /// <summary>The address the project's own entities begin with.</summary>
+    public string IdentifierBase { get; init; } = "";
+    /// <summary>The kinds of fault a record may be logged for.</summary>
+    public IReadOnlyList<string> DeskKinds { get; init; } = [];
+    /// <summary>What an AI helper said of the string's name when its family was asked about.</summary>
+    public IReadOnlyList<CardHelperSaid> HelperSaid { get; init; } = [];
+    /// <summary>The checks whose lists the string's entity is on.</summary>
+    public IReadOnlyList<OnCheck> OnChecks { get; init; } = [];
+    /// <summary>Longer forms of the string, in its field, that the project has already decided.</summary>
+    public IReadOnlyList<CardLongerForm> LongerForms { get; init; } = [];
+    /// <summary>For a publisher: bodies the indexes hold under a fuller name, not among the candidates. A guess by name.</summary>
+    public IReadOnlyList<CardRecord> FullerNames { get; init; } = [];
+    /// <summary>Most of the string's records are sale catalogues.</summary>
+    public bool SaleCatalogues { get; init; }
+    /// <summary>ULAN's auction houses of the surname, not among the candidates.</summary>
+    public IReadOnlyList<CardRecord> AuctionHouses { get; init; } = [];
+    /// <summary>By a record's address: what of the project already stands on it.</summary>
+    public IReadOnlyDictionary<string, CardStanding> StandingOn { get; init; } = new Dictionary<string, CardStanding>();
+    /// <summary>By a candidate's address: the project entity that candidate is, or that holds its record now.</summary>
+    public IReadOnlyDictionary<string, EntityNameRef> CandidateEntity { get; init; } = new Dictionary<string, EntityNameRef>();
+    /// <summary>Names the project uses that are one letter from the string's.</summary>
+    public IReadOnlyList<CardNear> NearSpellings { get; init; } = [];
+    /// <summary>Waiting strings that may be this one written another way.</summary>
+    public IReadOnlyList<StringRef> Mates { get; init; } = [];
+    /// <summary>For a part of a compound heading: the names it would make were the mark a hyphen.</summary>
+    public IReadOnlyList<CardJoin> HyphenJoins { get; init; } = [];
+    /// <summary>What has been logged for the cataloguers from this string.</summary>
+    public IReadOnlyList<CardLogged> Logged { get; init; } = [];
+    /// <summary>The decisions single records of the string have.</summary>
+    public IReadOnlyList<CardRecordDecision> RecordDecisions { get; init; } = [];
+    /// <summary>The entity asked about with <c>just</c>, when the card may be offered it.</summary>
+    public EntityNameRef? Just { get; init; }
+    /// <summary>What was searched for: as asked, or the string's name when the card had no candidate (<c>Searched</c>).</summary>
+    public string? Q { get; init; }
+    public bool Searched { get; init; }
+    public string? Kind { get; init; }
+    /// <summary>Set when the search was a record's address: the address as the store keeps it, and whether the store has the record.</summary>
+    public string? PastedUri { get; init; }
+    public bool PastedKnown { get; init; }
+    public IReadOnlyList<CardMatch> EntityMatches { get; init; } = [];
+    public IReadOnlyList<CardRecord> IndexMatches { get; init; } = [];
+    /// <summary>Set when nothing matched all the words and the results are those of the name alone.</summary>
+    public string? NearName { get; init; }
+    /// <summary>What accepting the <c>targets</c> asked about together would do; or why it cannot be done (<c>PlanRefused</c>).</summary>
+    public CardPlan? Plan { get; init; }
+    public string? PlanRefused { get; init; }
+    /// <summary>For giving each record its own: what a record may be given to, and the records.</summary>
+    public IReadOnlyList<CardShareChoice> ShareChoices { get; init; } = [];
+    public IReadOnlyList<CardShareRecord> ShareRecords { get; init; } = [];
+    /// <summary>Set when the dates or the sources say the string may name two people.</summary>
+    public string? TwoPeople { get; init; }
+    /// <summary>By a candidate record's address: the title of a record of this string that the record's own source cites.</summary>
+    public IReadOnlyDictionary<string, string> NamesRecord { get; init; } = new Dictionary<string, string>();
+    /// <summary>How many candidate records were fetched from their sources on opening the card.</summary>
+    public int AutoFetched { get; init; }
+    /// <summary>What a source's record of the work says of who made the string's records; and how many of its records have been asked about, of how many.</summary>
+    public IReadOnlyList<CardWorkSays> WorksSay { get; init; } = [];
+    public int WorksAsked { get; init; }
+    public int WorksRecords { get; init; }
+    /// <summary>By an identifier's address: what its record says it is, or which record on the card gives it.</summary>
+    public IReadOnlyDictionary<string, string> Held { get; init; } = new Dictionary<string, string>();
+    /// <summary>The kinds a local authority may be, the field's usual kinds first; and the kind the string's entity is now.</summary>
+    public IReadOnlyList<CardKind> LocalKinds { get; init; } = [];
+    public string? LocalIsNow { get; init; }
+    /// <summary>The reason the string itself suggests for its not being a name, if it looks like none.</summary>
+    public string? NotANameLooksLike { get; init; }
+}
+
+public sealed record FieldSaid(string Name, string? About);
+public sealed record EntityNameRef(string Id, string? Label);
+
+/// <summary>The string, its decision as it stands, the evidence, the entity it stands on, and what the candidates are: the records behind them (by address), the project's own entities among them (by address), where each is on a map.</summary>
+public sealed record CardItem(StringRef String, CardDecision Decision, CardEvidence Evidence, CardEntity? Entity, IReadOnlyList<CardNote> Notes, IReadOnlyDictionary<string, CardRecord> Records,
+    IReadOnlyDictionary<string, CardEntityFacts> Entities, IReadOnlyList<StringRef> Siblings, string? LookedAgain, DateTimeOffset? SkippedAt, IReadOnlyDictionary<string, CardPlaced> Placed);
+
+public sealed record CardDecision(string Method, string? Reviewer, DateTimeOffset DecidedAt, string? NotANameReason);
+
+/// <summary>How the string was read, and the candidates in groups (records that say they are one thing), best first. <c>Hidden</c>: groups level with the first that the card does not carry.</summary>
+public sealed record CardEvidence(CardReading? Reading, IReadOnlyList<CardGroup> Groups, int Hidden);
+public sealed record CardReading(string? Text, IReadOnlyList<string>? Classes, string? Lifespan, IReadOnlyList<string>? Nationalities, IReadOnlyList<string>? Roles, string? Qualifier);
+public sealed record CardGroup(double Score, IReadOnlyList<string> Sources, IReadOnlyList<CardMember> Members);
+
+/// <summary>A candidate: a record of an authority file, or (<c>IsStore</c>) an entity of the project. <c>Veto</c>: ruled out, for the <c>Reason</c> given.</summary>
+public sealed record CardMember(string Uri, string Source, string? Label, double Score, bool? Veto, string? Reason, bool? SetAside, bool IsStore);
+
+public sealed record CardEntity(string Id, string? Label, string Class, string Status, IReadOnlyList<EntityIdentifier> Equivalents);
+public sealed record CardNote(string? Author, DateTimeOffset CreatedAt, string Text);
+
+/// <summary>A record of an authority file as the card needs it: what it says it is (<c>Says</c>), where (<c>Parents</c>), and what a pull from its source has added.</summary>
+public sealed record CardRecord(string Uri, string Source, string? Label, IReadOnlyList<string> Labels, string? Type, string? Dates, string? Says, string? Parents, string? Description, string? ParentString, bool AuctionHouse, CardPulled? Pulled);
+public sealed record CardPulled(string Source, DateTimeOffset At, string? Description, IReadOnlyList<string> MadeFrom, CardPicture? Picture);
+public sealed record CardPicture(string? ThumbUrl, string? FilePage, string? FileName, string? Attribution);
+
+/// <summary>An entity of the project among the candidates: how many strings stand on it, the commonest, their fields, records it was seen in, and where it is.</summary>
+public sealed record CardEntityFacts(CardEntity Entity, int Strings, StringRef? First, IReadOnlyList<string> Contexts, IReadOnlyList<string> SeenIn, string? Placement, bool IsPlaceholder);
+public sealed record CardPlaced(double Lat, double Long, string? Near, string? Via, bool Approximate);
+
+public sealed record CardRecords(int Count, string By, IReadOnlyList<string> GroupFields, IReadOnlyList<CardRecordGroup> Groups, StringRef? Via);
+public sealed record CardRecordGroup(string? Value, int Records, IReadOnlyList<CardHint> Hints, IReadOnlyList<CardSourceRecord> First);
+public sealed record CardHint(string From, string? Place, string Text, string? Uri, string? EntityId);
+
+/// <summary>A source record the string is in. <c>Reprint</c>: why it may be a reprint or a later edition, if anything says so.</summary>
+public sealed record CardSourceRecord(string System, string SystemName, string Record, string? Url, string? Title, string? Date, string Field, IReadOnlyList<NamedValues> Naming, string? Reprint);
+
+public sealed record CardHelperSaid(string Family, string Model, DateTimeOffset At, string Kind, string Reason, IReadOnlyList<CardAdvised> Records);
+public sealed record CardAdvised(string Place, string Probably, string Reason);
+public sealed record CardLongerForm(long StringId, string Raw, int Records, string EntityId, string? EntityLabel);
+public sealed record CardStanding(string EntityId, string? EntityLabel, int Strings, int Records);
+public sealed record CardNear(string Id, string Label, int Records);
+public sealed record CardJoin(string Name, IReadOnlyList<string> Headings);
+public sealed record CardLogged(string Kind, string? Suggestion, string? Why, string? RaisedBy, DateTimeOffset RaisedAt, string Status);
+
+/// <summary>One record's own decision: <c>Key</c> is "system|record".</summary>
+public sealed record CardRecordDecision(long Id, string Key, string? EntityId, string? EntityLabel, string? Reviewer, DateTimeOffset DecidedAt);
+public sealed record CardMatch(CardEntity Entity, string? Placement, int? Strings, string? Says);
+
+/// <summary>What accepting together would do: the entities of the project among the targets (<c>Ours</c>) become one, <c>Survivor</c> unless another is chosen; <c>Identifiers</c> are added to it; <c>Merging</c> how many merge.</summary>
+public sealed record CardPlan(string Survivor, string SurvivorClass, IReadOnlyList<CardEntity> Ours, IReadOnlyList<EntityIdentifier> Identifiers, int Merging);
+public sealed record CardShareChoice(string Target, string Label, int? Born, bool Found);
+
+/// <summary>A record to be given its own: <c>OfAge</c>, the dated choices alive and of age in its year; <c>Citers</c>, the choices whose own source cites it.</summary>
+public sealed record CardShareRecord(string Selector, string? Title, string? Date, int? Year, CardRecordDecision? Own, string? Reprint, IReadOnlyList<string> OfAge, IReadOnlyList<string> Citers);
+public sealed record CardWorkSays(string AgentUri, string? AgentLabel, string WorkUri, string? WorkTitle, string? RecordTitle, bool MayBe);
+public sealed record CardKind(string Kind, bool Usual);

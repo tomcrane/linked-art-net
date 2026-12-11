@@ -1,17 +1,119 @@
 ---
-title: The desk's acts
-description: What a person does with one string at the review desk, and what each act answers.
+title: The review desk
+description: One string as the desk shows it, what a person does with it, and what each act answers.
 sidebar:
   order: 10
 ---
 
-The review desk shows one string at a time and a person says what it names. Each thing they can do is an act:
+The review desk shows one string at a time, with what bears on deciding it, and a person says what it names. The
+string as the desk shows it is a **card**; each thing a person can do with it is an **act**. Both need a `reviewer`.
+
+## The card
+
+### `GET /v1/projects/{project}/desk`
+
+| Query | |
+| --- | --- |
+| `method` | the list: `queued` (unless said: waiting for a person), `minted` (nothing found) or `human` (decided by a person) |
+| `context` | only strings of this field |
+| `after` | the next string of the list after this one's id. Past the end the list begins again, and `said` says so |
+| `id` | this string's card, wherever it stands |
+| `q`, `kind` | search for something else: a name, a name and a word of where it is, or a record's address. `kind`: `Person`, `Group`, `Place` or `Type` |
+| `just` | the id of an entity just decided, answered as `just` where the card may be offered it |
+| `look` | `true`: as today's rules read the string, deciding nothing |
+| `stored` | `true`: a waiting card as it was queued. Without it a waiting card is shown as the rules read it now |
+| `targets`, `survivor` | repeat `targets` to ask what [accepting those together](#when-an-act-would-merge) would do: answered as `plan` |
+| `by` | the field the string's records are grouped by |
+
+On opening a waiting card with several candidates the back end may ask the Library of Congress or ULAN for up to six
+of their records (four seconds at most, once: the store keeps them), since what a heading was made from is what tells
+namesakes apart. It does not while [in maintenance](../state/#maintenance).
+
+The answer is large. `item` is null when nothing waits in the list asked for.
+
+```json
+{
+  "method": "queued",
+  "queue": [{ "context": "publisher", "count": 1362 }, { "context": "place", "count": 197 }],
+  "said": null,
+  "item": {
+    "string": { "id": 2705246, "text": "Farnham", "context": "place", "field": "place of publication" },
+    "decision": { "method": "queued", "reviewer": null, "decidedAt": "2026-11-30T10:00:00Z", "notANameReason": null },
+    "evidence": {
+      "reading": { "text": "Farnham", "classes": ["Place"], "lifespan": null, "nationalities": null, "roles": null, "qualifier": null },
+      "groups": [
+        { "score": 1.0, "sources": ["tgn"], "members": [
+          { "uri": "http://vocab.getty.edu/tgn/7011351", "source": "tgn", "label": "Farnham", "score": 1.0, "veto": null, "reason": "name 1.00", "setAside": null, "isStore": false } ] }
+      ],
+      "hidden": 0
+    },
+    "entity": { "id": "https://data.example.org/p/place/t2ehvwty", "label": "Farnham", "class": "place", "status": "provisional", "equivalents": [] },
+    "notes": [],
+    "records": { "http://vocab.getty.edu/tgn/7011351": { "uri": "http://vocab.getty.edu/tgn/7011351", "source": "tgn", "label": "Farnham", "labels": ["Farnham"], "type": "Place", "dates": null, "says": "inhabited place", "parents": "Surrey, England, United Kingdom, Europe, World", "description": null, "parentString": "Surrey, England, United Kingdom, Europe, World", "auctionHouse": false, "pulled": null } },
+    "entities": {},
+    "siblings": [],
+    "lookedAgain": "queued", "skippedAt": null,
+    "placed": { "http://vocab.getty.edu/tgn/7011351": { "lat": 51.2, "long": -0.8, "near": null, "via": null, "approximate": false } }
+  },
+  "records": { "count": 179, "by": "publisher", "groupFields": ["place", "class"], "groups": [], "via": null }
+}
+```
+
+### The string and its candidates: `item`
+
+| Field | |
+| --- | --- |
+| `string`, `decision` | the string, and its decision as it stands (`queued` and `minted` are the rules' way of saying a person is wanted) |
+| `evidence.reading` | how the string was read: the name, the kinds its field allows, dates and roles it carries |
+| `evidence.groups` | the candidates, best first. A group is one record, or several that say they are one thing. A member is a record of an authority file or, with `isStore`, an entity of the project. `veto`: ruled out, for the `reason` given |
+| `evidence.hidden` | candidates level with the first that the card does not carry (it keeps twelve) |
+| `entity` | what the string stands on now: for a waiting string usually a placeholder (`provisional`, no identifier) |
+| `records` | by address, each authority record on the card: what it `says` it is, where (`parents`), and what a pull from its source added (`pulled.madeFrom`: the works its heading was made from) |
+| `entities` | by address, each entity of the project among the candidates: how many strings stand on it, the commonest, where it is, whether it is a placeholder. The entity under a key may have another id: it has merged since the evidence was written |
+| `siblings` | the other waiting strings under this name; the desk goes to these next |
+| `lookedAgain` | set when the evidence is today's reading and not the decision's own: what the string would be decided as now |
+| `placed` | by address, where a candidate is on a map; `approximate` when the coordinates are a parent's or a namesake's |
+
+### The source records: `records`
+
+`count` records in all, grouped by what the field `by` says, the largest groups, the first few records of each
+(`system`, `record`, `url` where the project's rules give one, `title`, `date`, and `naming`, the record's other
+fields). `reprint` says why a record may be a reprint or a later edition, whose author may be long dead. `hints` say
+where a group's publisher is. `via` is the whole heading whose records these are, when the string is a part of one.
+
+### What else the desk knows
+
+Each is empty when it does not apply.
+
+| Field | |
+| --- | --- |
+| `fields`, `homePlace`, `acceptScore`, `identifierBase`, `deskKinds` | the project's fields in plain words, its home place, the score at which a rule may accept, the address its own entities begin with, the kinds of fault a record may be logged for |
+| `candidateEntity` | by a candidate's address, the entity of the project that candidate is, or that holds its record now: accepting the record is saying "the same as" that entity |
+| `standingOn` | by a record's address, how much of the project already stands on it. Used, which is not to say rightly |
+| `longerForms` | longer forms of the string, in its field, already decided: a hint, they may be another thing of the name |
+| `fullerNames`, `auctionHouses`, `saleCatalogues` | bodies found by name alone, unscored: a publisher's fuller name; for a name on sale catalogues, ULAN's auction houses of the surname |
+| `nearSpellings` | names the project uses one letter away: a misspelling, perhaps |
+| `mates` | waiting strings that may be this one written another way, to send as `also` |
+| `hyphenJoins` | for a part of a heading: the names it would make were the mark a hyphen |
+| `namesRecord` | by a candidate's address, the title of a record of this string that the candidate's own source cites: the strongest thing a card can show for a namesake |
+| `worksSay`, `worksAsked`, `worksRecords` | what a source's record of the work says of who made the string's records, and how many records have been asked about |
+| `shareChoices`, `shareRecords`, `twoPeople` | for [giving each record its own](#what-is-sent): what a record may be given to, the records with their years and who was of age then, and a sentence where the dates or the sources say the string names two people |
+| `recordDecisions` | the decisions single records already have |
+| `logged` | what has been logged for the cataloguers from this string |
+| `helperSaid` | what an AI helper said of the name when its [family](../families/) was asked about: from general knowledge, not checked |
+| `onChecks` | the [checks](../checks/) whose lists the string's entity is on |
+| `q`, `searched`, `kind`, `entityMatches`, `indexMatches`, `nearName`, `pastedUri`, `pastedKnown` | the search: as asked, or run unasked under the string's name when the card had no candidate (`searched`); `nearName` when nothing matched every word and the results are the name's alone |
+| `just` | the entity asked about with `just`, where the card may be offered it |
+| `plan`, `planRefused` | what accepting the `targets` together would do |
+| `held` | by an identifier's address, what its record says it is |
+| `localKinds`, `localIsNow`, `notANameLooksLike` | for keeping a local authority: the kinds, the field's usual ones first; and the reason the string itself suggests for not being a name |
+
+## The acts
 
 ### `POST /v1/projects/{project}/desk/{id}/{act}`
 
-`id` is the string's. All acts need a `reviewer`, are refused with `503` while the back end is
-[in maintenance](../state/#maintenance), and answer in one shape. The card itself (the string, its records and its
-candidates) is not yet read through the API.
+`id` is the string's. All acts are refused with `503` while the back end is
+[in maintenance](../state/#maintenance), and answer in one shape.
 
 ## What is sent
 
@@ -89,7 +191,9 @@ is not undone by `undo`. Unless `confirmed` is `true`, nothing is done and the a
 { "said": "", "open": 4411, "toConfirm": ["p7c2m1xa", "q8d3n2yb", "http://vocab.getty.edu/ulan/500447230"] }
 ```
 
-Show the person what will happen, let them choose the `survivor`, and send the act again with `confirmed`.
+Ask for the card with those `targets` to show the person what will happen (`plan`: the entities that become one,
+which survives unless they choose another, the identifiers added), then send the act again with `confirmed` and the
+`survivor`.
 
 ## Statuses
 

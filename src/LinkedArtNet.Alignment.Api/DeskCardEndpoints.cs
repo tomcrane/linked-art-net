@@ -1,0 +1,514 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using LinkedArtNet.Alignment.Authorities;
+using LinkedArtNet.Alignment.Jobs;
+using LinkedArtNet.Alignment.Reconciliation;
+using LinkedArtNet.Alignment.Store;
+using Wire = LinkedArtNet.Alignment.Client;
+
+namespace LinkedArtNet.Alignment.Api;
+
+/// <summary>What was asked of the desk: which card, and what is to be looked at with it.</summary>
+public sealed record CardAsked(string Method, string? Context, long After, long? Id, string? Q, string? Kind, string? Just, bool Look, bool Stored, string[]? Targets, string? Survivor, string? By);
+
+/// <summary>
+/// THE DESK'S CARD (the API split, piece 3, 2026-12-11): one string as the review desk shows it, with everything the desk
+/// knows that bears on deciding it. The whole of what the workbench's Review page read from the store, moved here; what
+/// needed the library to work out (what a record says, where it is, what its heading was made from, the signs of a reprint,
+/// who holds what) is worked out before the card is sent.
+/// </summary>
+public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, FamilyAdvisor advisor, CardAsked asked, bool mayFetch, CancellationToken ct)
+{
+    private const int ShareMost = 40, ShareFound = 6, AutoFetchMost = 6;
+    private static readonly TimeSpan AutoFetchBudget = TimeSpan.FromSeconds(4);
+    private static readonly string[] Kinds = [nameof(EntityClass.Person), nameof(EntityClass.Group), nameof(EntityClass.Place), nameof(EntityClass.Type)];
+    private static readonly HashSet<string> NotASurname = new(StringComparer.OrdinalIgnoreCase) { "mr", "mrs", "messrs", "mm", "and", "son", "sons", "co", "company", "the", "auctioneer", "auctioneers" };
+    private static readonly Regex ReprintWords = new(
+        @"\b(reprint(ed)?|facsimile|reissued?|new edition|revised edition|enlarged edition|(2nd|3rd|[4-9]th|second|third|fourth|fifth|sixth) ed(ition|n)?\b\.?)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+    private string Dataset => p.Project.Dataset;
+    private string? Q = asked.Q;
+    private string? Kind = asked.Kind;
+    private string? said;
+    private ReviewItem? Item;
+    private IReadOnlyList<SaidOfName> HelperSaid = [];
+    private IReadOnlyList<WorkSays> WorksSay = [];
+    private (int Asked, int Records) WorksAsked;
+    private Entity? JustEntity;
+    private (string Uri, bool Known)? Pasted;
+    private bool Searched;
+    private IReadOnlyList<Entity> EntityMatches = [];
+    private IReadOnlyList<AuthorityRecord> IndexMatches = [];
+    private readonly Dictionary<string, (string? Placement, int Strings)> MatchClues = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> MatchSays = new(StringComparer.Ordinal);
+    private IReadOnlyList<LongerForm> LongerForms = [];
+    private IReadOnlyList<AuthorityRecord> FullerNames = [];
+    private IReadOnlyDictionary<string, Standing> StandingOn = new Dictionary<string, Standing>();
+    private readonly Dictionary<string, (string Id, string? Label)> CandidateEntity = new(StringComparer.Ordinal);
+    private string? NearName;
+    private TogetherPlan? Plan;
+    private string? planRefused;
+    private IReadOnlyList<CheckHit> OnChecks = [];
+    private sealed record Choice(string Target, string Label, int? Born, int? Died, bool Found = false, IReadOnlySet<string>? Cites = null)
+    {
+        /// <summary>Whether a person of these dates was of an age to have made something in the year: fifteen at least, and alive (95 where no death is stated).</summary>
+        public bool? OfAge(int year) => Born is not { } b ? null : year >= b + NamesakePerson.YearsBefore && year <= (Died ?? b + Reconciler.MakerLifeYears);
+    }
+    private sealed record ShareRow(string Selector, string? Title, string? Date, int? Year, RecordDecision? Own, string? Reprint);
+    private IReadOnlyList<Choice> ShareChoices = [];
+    private IReadOnlyList<ShareRow> ShareRecords = [];
+    private string? TwoPeople;
+    private readonly Dictionary<string, string> NamesRecord = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, HashSet<string>> CitedTitles = new(StringComparer.Ordinal);
+    private int AutoFetched;
+    private IReadOnlyDictionary<string, int> EarlierCopies = new Dictionary<string, int>();
+    private bool SaleCatalogues;
+    private IReadOnlyList<AuthorityRecord> AuctionHouses = [];
+    private IReadOnlyList<Finding> Logged = [];
+    private readonly Dictionary<string, RecordDecision> RecordDecisions = new(StringComparer.Ordinal);
+    private readonly List<DecidedString> Mates = [];
+    private IReadOnlyList<(string Id, string Label, int Records)> NearSpellings = [];
+    private IReadOnlyList<(string Name, IReadOnlyList<string> Headings)> HyphenJoins = [];
+
+    private static int? YearOf(string? date) => date is not null && Regex.Match(date, @"(1[4-9][0-9]{2}|20[0-2][0-9])") is { Success: true } m ? int.Parse(m.Value, CultureInfo.InvariantCulture) : null;
+
+    /// <summary>Whether a record is one of ULAN's auction houses, by its own description.</summary>
+    private static bool IsAuctionHouse(AuthorityRecord? r) => r is { Source: "ulan", DataJson: { } data } && data.Contains("auction", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Why a record may be a reprint or a later edition, in words for the card, or null: its edition statement or its title says so, or
+    /// the catalogue has an earlier record of the same title. The author of a reprint may be long dead, and a living namesake fits its
+    /// date (the owner, 2026-11-27, after "Quick, Richard").
+    /// </summary>
+    private string? ReprintSign(StringExample x)
+    {
+        // the record's own edition statement first: anything but a first edition, or a binding ("Paperback edition", "Library edition")
+        if (x.NamingFields().FirstOrDefault(f => f.Name == "edition").Values?.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) is { } edition
+            && !Regex.IsMatch(edition, @"^\s*\[?(first|1st|paperback|hardback|library|limited|deluxe|special)", RegexOptions.IgnoreCase))
+            return $"its edition statement is \"{edition.Trim()}\"";
+        if (x.Title is { } title && ReprintWords.Match(title) is { Success: true } m) return $"the title says \"{m.Value.Trim()}\"";
+        return EarlierCopies.TryGetValue(x.Source + "|" + x.RecordId, out var year) ? $"the catalogue has a record of this title from {year}" : null;
+    }
+
+    /// <summary>
+    /// On opening a queued card with several candidates: what each LoC or ULAN heading was made from is fetched unasked, a few records
+    /// and a few seconds at most, once (the store keeps it). It is what tells namesakes apart (the desk run of 2026-11-25, line 6).
+    /// Not while the back end is in maintenance.
+    /// </summary>
+    private async Task FetchSourcesAsync()
+    {
+        if (!mayFetch || Item is null || asked.Look || Item.Decision.Method != DecisionMethod.Queued) return;
+        var live = Item.Evidence.Groups.Where(g => g.Members.Any(m => m.Veto != true)).ToList();
+        if (live.Count < 2) return;
+        var unpulled = live.SelectMany(g => g.Members).Where(m => !m.IsStore && m.Source is "loc" or "ulan" && SourcePull.CanPull(m.Uri)
+            && Item.Records.TryGetValue(m.Uri, out var r) && SourcePull.Read(r) is null).Select(m => m.Uri).Distinct().ToList();
+        if (unpulled.Count is 0 or > AutoFetchMost) return;
+        using var budget = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        budget.CancelAfter(AutoFetchBudget);
+        foreach (var uri in unpulled)
+        {
+            try { if ((await p.Pull.PullAsync(uri, budget.Token)).Error is null) AutoFetched++; }
+            catch (Exception e) when (e is HttpRequestException or OperationCanceledException or InvalidOperationException) { break; }
+        }
+        ct.ThrowIfCancellationRequested();
+        if (AutoFetched > 0 && await p.Desk.GetAsync(Item.String.Id) is { } again) Item = again;
+    }
+
+    /// <summary>
+    /// By a candidate record: the title of a record of this string that the record's own source cites as what its heading was made from.
+    /// The strongest thing a card can show for a namesake (the owner, 2026-11-27, at "Smith, Lindsay"). Not in a subject field, where a
+    /// book about a person has the name in its title.
+    /// </summary>
+    private async Task FindNamedRecordsAsync()
+    {
+        if (Item is null || Item.String.Context.StartsWith("keywords", StringComparison.OrdinalIgnoreCase)) return;
+        var titles = (await store.ExamplesForAsync(Item.String.Id, ShareMost + 1, ct)).Select(x => x.Title).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (titles.Count == 0) return;
+        foreach (var m in Item.Evidence.Groups.SelectMany(g => g.Members).Where(m => !m.IsStore))
+        {
+            if (!Item.Records.TryGetValue(m.Uri, out var rec) || SourcePull.Read(rec) is not { } pulled) continue;
+            var cited = pulled.Facts.Where(f => f.Key == "Found in").Select(f => f.Value).ToList();
+            var all = titles.Where(t => cited.Any(w => TitleCitation.Cites(w, t, Item.String.Raw))).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (all.Count == 0) continue;
+            CitedTitles[m.Uri] = all;
+            NamesRecord[m.Uri] = all.First().Split(" / ")[0].Trim();
+        }
+    }
+
+    /// <summary>For a queued name on sale catalogues: ULAN's auction houses of the surname that are not among the card's candidates. A hint to read: nothing scores or chooses it.</summary>
+    private async Task LoadAuctionHousesAsync()
+    {
+        if (Item is null || Item.Decision.Method != DecisionMethod.Queued) return;
+        if (!(p.Reconciler.Options.Contexts.TryGetValue(Item.String.Context, out var rule) && rule.Classes.Contains(EntityClass.Group))) return;
+        var media = (await store.ExamplesForAsync(Item.String.Id, ShareMost + 1, ct)).Where(x => x.StringId == Item.String.Id)
+            .Select(x => string.Join(' ', x.NamingFields().Where(f => f.Name == "medium").SelectMany(f => f.Values))).ToList();
+        SaleCatalogues = media.Count > 0 && media.Count(m => m.Contains("auction", StringComparison.OrdinalIgnoreCase)) * 2 > media.Count;
+        if (!SaleCatalogues) return;
+        var name = Item.Evidence.Reading?.Text is { Length: > 0 } read ? read : Item.String.Raw;
+        var surname = name.Split([' ', ',', '&', '.'], StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(w => w.Length >= 3 && !NotASurname.Contains(w));
+        if (surname is null) return;
+        var onCard = Item.Evidence.Groups.SelectMany(g => g.Members).Select(m => m.Uri).ToHashSet(StringComparer.Ordinal);
+        // the Provenance Index files a house under the name its catalogues gave ("Mr. Sharpe" for Charles Sharpe of Dublin)
+        var keys = new[] { surname, "Mr " + surname, "Messrs " + surname, "Mr. " + surname, Item.String.Raw }.SelectMany(NameMatcher.Keys).Distinct(StringComparer.Ordinal).ToList();
+        AuctionHouses = (await store.FindAuthoritiesByLabelsAsync(keys, "ulan", nameof(EntityClass.Group), 80, ct)).Where(r => IsAuctionHouse(r) && !onCard.Contains(r.Uri)).Take(8).ToList();
+    }
+
+    /// <summary>
+    /// What "Give each record its own" offers (the owner, 2026-11-27, after "Adam, Robert (author)"): the candidate groups not ruled out,
+    /// each once, by the project's entity that holds it or its first record; the string's records with their years; and, where the
+    /// dates or the sources' citations say the string may name two people, a sentence that says so before anything is pressed.
+    /// </summary>
+    private async Task LoadSharesAsync()
+    {
+        if (Item is null || Item.Decision.Method is not (DecisionMethod.Queued or DecisionMethod.Minted or DecisionMethod.ByRecord)) return;
+        var examples = await store.ExamplesForAsync(Item.String.Id, ShareMost + 1, ct);
+        var records = examples.Where(x => x.StringId == Item.String.Id).DistinctBy(x => x.Source + "|" + x.RecordId).ToList();
+        if (records.Count is < 2 or > ShareMost) return;
+        var choices = new List<Choice>();
+        foreach (var g in Item.Evidence.Groups.Take(12))
+        {
+            var live = g.Members.Where(m => m.Veto != true && m.SetAside != true).ToList();
+            if (live.Count == 0) continue;
+            var held = live.Where(m => CandidateEntity.ContainsKey(m.Uri)).Select(m => CandidateEntity[m.Uri]).DistinctBy(x => x.Id).ToList();
+            // a placeholder of the string's own is no choice: it is what the string stands on until it is decided
+            if (held.Count == 0 && live.All(m => m.IsStore)) continue;
+            int? born = null, died = null;
+            string? dated = null;
+            foreach (var m in live)
+            {
+                Item.Records.TryGetValue(m.Uri, out var rec);
+                born ??= NamesakePerson.BirthInHeading(rec?.Label ?? m.Label) ?? Reconciler.StatedBirthYear(rec?.Lifespan);
+                if (died is null && rec?.Lifespan is { EndEarliest: { } e1, EndLatest: { } e2 } && (e2 - e1).TotalDays <= 800) died = e2.Year;
+                if (dated is null && (rec?.Label ?? m.Label) is { } l && l.Any(char.IsDigit)) dated = l;
+            }
+            var first = live.FirstOrDefault(m => !m.IsStore) ?? live[0];
+            Item.Records.TryGetValue(first.Uri, out var firstRec);
+            var label = held.Count == 1 ? held[0].Label ?? held[0].Id : dated ?? (first.Label ?? firstRec?.Label ?? first.Uri) + (firstRec?.Lifespan?.Display is { } life ? ", " + life : "");
+            var target = held.Count == 1 ? held[0].Id : first.Uri;
+            var cites = live.Where(m => CitedTitles.ContainsKey(m.Uri)).SelectMany(m => CitedTitles[m.Uri]).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (choices.All(c => c.Target != target)) choices.Add(new Choice(target, label + (held.Count == 1 ? "" : $" ({string.Join(" + ", live.Where(m => !m.IsStore).Select(m => m.Source).Distinct())})"), born, died, Cites: cites.Count > 0 ? cites : null));
+        }
+        // what the card's search found, the project's own entities first: the right answer is often not among the candidates (the owner,
+        // 2026-11-27: Richard Quick the curator, found by search, could not be given to a record from the panel)
+        if (!string.IsNullOrWhiteSpace(Q))
+        {
+            foreach (var e in EntityMatches.Where(e => e.Status != EntityStatus.Provisional && e.MergedInto is null).Take(ShareFound))
+                if (choices.All(c => c.Target != e.Id))
+                    choices.Add(new Choice(e.Id, e.Label ?? e.Id, NamesakePerson.BirthInHeading(e.Label) ?? Reconciler.StatedBirthYear(e.Lifespan), null, Found: true));
+            foreach (var r in IndexMatches.Take(ShareFound))
+            {
+                var target = CandidateEntity.TryGetValue(r.Uri, out var holder) ? holder.Id : StandingOn.TryGetValue(r.Uri, out var st) ? st.EntityId : r.Uri;
+                if (choices.Any(c => c.Target == target)) continue;
+                var label = (r.Label ?? r.Uri) + (r.Label is { } l && !l.Any(char.IsDigit) && r.Lifespan?.Display is { } life ? ", " + life : "") + $" ({r.Source})";
+                choices.Add(new Choice(target, label, NamesakePerson.BirthInHeading(r.Label) ?? Reconciler.StatedBirthYear(r.Lifespan),
+                    r.Lifespan is { EndEarliest: { } e1, EndLatest: { } e2 } && (e2 - e1).TotalDays <= 800 ? e2.Year : null, Found: true));
+            }
+        }
+        if (choices.Count == 0) return;
+        ShareChoices = choices;
+        ShareRecords = records.OrderBy(x => YearOf(x.Date) ?? int.MaxValue).ThenBy(x => x.Title, StringComparer.Ordinal)
+            .Select(x => new ShareRow($"rec|{x.Source}|{x.RecordId}", x.Title, x.Date, YearOf(x.Date), RecordDecisions.GetValueOrDefault(x.Source + "|" + x.RecordId), ReprintSign(x))).ToList();
+        var years = ShareRecords.Select(r => r.Year).OfType<int>().ToList();
+        // two candidates each citing a different record of the string say more than any date: two people, and which record is whose
+        var citing = choices.Where(c => c.Cites is { Count: > 0 }).ToList();
+        if (citing.Count >= 2 && citing.Select(c => string.Join("|", c.Cites!.Order(StringComparer.OrdinalIgnoreCase))).Distinct().Count() >= 2)
+            TwoPeople = $"This string may name {(citing.Count == 2 ? "two" : "several")} people: the sources of {string.Join(" and ", citing.Take(3).Select(c => c.Label))} each cite a different record of it. Under each record below is the one whose source cites it.";
+        foreach (var c in choices.Where(c => c.Born is not null && !c.Found))
+        {
+            if (TwoPeople is not null) break;
+            var could = years.Where(y => c.OfAge(y) == true).Distinct().Order().ToList();
+            var tooYoung = years.Where(y => y < c.Born + NamesakePerson.YearsBefore).Distinct().Order().ToList();
+            if (could.Count == 0 || tooYoung.Count == 0) continue;
+            TwoPeople = $"This string may name two people. {c.Label}, born {c.Born}, was of an age for the record{(could.Count == 1 ? "" : "s")} of {string.Join(", ", could)} and not for {(tooYoung.Count == 1 ? "that" : "those")} of {string.Join(", ", tooYoung)}.";
+            break;
+        }
+    }
+
+    private async Task SearchAsync()
+    {
+        if (Item is null) return;
+        // a card with no candidate at all is searched for the reviewer under the string's name (the owner, 2026-11-14): the rules look
+        // only among the kinds the field allows; the search looks at every entity of the project and every index
+        if (string.IsNullOrWhiteSpace(Q) && Item.Evidence.Groups.Count == 0)
+        {
+            Q = Item.Evidence.Reading?.Text is { Length: > 0 } name ? name : Item.String.Raw;
+            Searched = true;
+            // not for a letter or two: "S" in a place of publication brought forty things of no use (seen as a user, 2026-11-20)
+            if (Q.Trim().Length < 3) { Q = null; Searched = false; }
+        }
+        if (string.IsNullOrWhiteSpace(Q)) return;
+        // the string's own kind first: a search for a place named "Heaton" opened with five people of that name (seen as a user, 2026-11-19)
+        var kind = p.Reconciler.Read(Item.String).Classes is [var first, ..] ? first : (EntityClass?)null;
+        var only = Kinds.FirstOrDefault(k => string.Equals(k, Kind, StringComparison.OrdinalIgnoreCase));
+        Kind = only;
+        // an identifier's address pasted into the box is that record and nothing else (the desk run of 2026-11-25)
+        if (Q.Trim() is var pasted && (pasted.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || pasted.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) && !pasted.Contains(' '))
+        {
+            var uri = AuthorityUris.Canonical(pasted);
+            // the forms a browser's address bar gives that the store does not key by
+            if (uri.EndsWith(".html", StringComparison.OrdinalIgnoreCase)) uri = uri[..^5];
+            foreach (var host in new[] { "id.loc.gov/", "vocab.getty.edu/", "viaf.org/", "www.wikidata.org/" })
+                if (uri.StartsWith("https://" + host, StringComparison.OrdinalIgnoreCase)) uri = "http://" + uri[8..];
+            // the Library of Congress's page for the person or body itself ("real world object") is its name authority's record
+            uri = uri.Replace("http://id.loc.gov/rwo/agents/", "http://id.loc.gov/authorities/names/", StringComparison.OrdinalIgnoreCase);
+            uri = uri.Replace("http://www.wikidata.org/wiki/", AuthorityUris.Wikidata, StringComparison.OrdinalIgnoreCase).Replace("http://vocab.getty.edu/page/", "http://vocab.getty.edu/", StringComparison.OrdinalIgnoreCase).TrimEnd('/');
+            var record = await store.GetAuthorityAsync(uri, ct);
+            Pasted = (uri, record is not null);
+            EntityMatches = (await store.FindEntitiesByEquivalentAsync(uri, ct)).Where(e => e.Dataset == Dataset && e.MergedInto is null && e.Id != Item.Entity?.Id).ToList();
+            IndexMatches = record is null ? [] : [record];
+            foreach (var e in EntityMatches) MatchClues[e.Id] = await p.Desk.ClueAsync(e, ct);
+            return;
+        }
+        // the string's own placeholder is under "Currently" already, and "Same as" onto it would decide nothing: left out of the results
+        EntityMatches = (await p.Desk.SearchEntitiesAsync(Dataset, Q)).Where(e => e.Id != Item.Entity?.Id && (only is null || e.Class.ToString() == only)).OrderByDescending(e => e.Class == kind ? 1 : 0).ToList();
+        IndexMatches = (await p.Desk.SearchIndexesAsync(Q, null, only)).OrderByDescending(r => kind is not null && string.Equals(r.Type, kind.ToString(), StringComparison.OrdinalIgnoreCase) ? 1 : 0).ToList();
+        foreach (var e in EntityMatches.Take(15)) MatchClues[e.Id] = await p.Desk.ClueAsync(e, ct);
+        var words = Q.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        // a name and a word of where it is ("Newport Wales") finds the project's entity of the name that is there, as it finds an
+        // index's record (seen as a user, 2026-11-23: the project's Newport in Wales not found, and a second made beside it)
+        for (var k = words.Length - 1; k >= 1; k--)
+        {
+            var telling = words[k..].Select(w => w.Trim(',', '(', ')', '.').ToLowerInvariant()).Where(w => w.Length > 0).ToList();
+            var placed = new List<Entity>();
+            foreach (var e in (await p.Desk.SearchEntitiesAsync(Dataset, string.Join(' ', words[..k]), 40)).Where(e => e.Id != Item.Entity?.Id && e.Status != EntityStatus.Provisional && EntityMatches.All(x => x.Id != e.Id)))
+            {
+                var clue = await p.Desk.ClueAsync(e, ct);
+                var says = ((e.Label ?? "") + " " + (clue.Placement ?? "")).ToLowerInvariant();
+                if (telling.All(says.Contains)) { placed.Add(e); MatchClues[e.Id] = clue; }
+            }
+            if (placed.Count > 0) { EntityMatches = placed.Concat(EntityMatches).ToList(); break; }
+        }
+        // what is exactly the words searched leads, then the string's own kind, then what a person or a source has aligned before a
+        // placeholder; the rest as found (seen as a user, 2026-11-24: "Washington D.C.", "Cambridge England")
+        var askedFor = NameMatcher.Keys(Q).ToHashSet(StringComparer.Ordinal);
+        bool Exactly(Entity e) => e.Labels.Append(e.Label ?? "").Any(l => l.Length > 0 && NameMatcher.Keys(l).Any(askedFor.Contains));
+        EntityMatches = EntityMatches.OrderBy(e => Exactly(e) ? 0 : 1).ThenBy(e => e.Class == kind ? 0 : 1).ThenBy(e => e.Status == EntityStatus.Provisional ? 1 : 0).ToList();
+        foreach (var e in EntityMatches.Take(15)) if (!MatchClues.ContainsKey(e.Id)) MatchClues[e.Id] = await p.Desk.ClueAsync(e, ct);
+        foreach (var e in EntityMatches.Take(15)) if (await p.Desk.SaysAsync(e, ct) is { } says) MatchSays[e.Id] = says;
+        for (var k = words.Length - 1; k >= 1 && EntityMatches.Count == 0 && IndexMatches.Count == 0; k--)
+        {
+            var name = string.Join(' ', words[..k]);
+            IndexMatches = (await p.Desk.SearchIndexesAsync(name, null, 12)).OrderByDescending(r => kind is not null && string.Equals(r.Type, kind.ToString(), StringComparison.OrdinalIgnoreCase) ? 1 : 0).ToList();
+            if (IndexMatches.Count > 0) NearName = name;
+        }
+    }
+
+    public async Task<Wire.DeskCard> BuildAsync()
+    {
+        var method = string.IsNullOrWhiteSpace(asked.Method) ? DecisionMethod.Queued : asked.Method;
+        var context = string.IsNullOrWhiteSpace(asked.Context) ? null : asked.Context;
+        var queue = await p.Desk.QueueCountsAsync(Dataset, method);
+        Item = asked.Id is { } id ? (asked.Look ? await p.Desk.LookAgainAsync(Dataset, id) : await p.Desk.GetAsync(id)) : await p.Desk.NextAsync(Dataset, method, context, asked.After);
+        if (Item is not null)
+        {
+            try
+            {
+                var names = FamilyFields.Names(p.Manifest, [(Item.String.Id, Item.String.Context, Item.String.Raw, 0)]).Select(n => string.Join(' ', Families.Fold(n.Raw)));
+                HelperSaid = await advisor.SaidOfAsync(Dataset, names, ct);
+            }
+            catch (Exception e) when (e is not OperationCanceledException) { HelperSaid = []; }   // a note is never what stops a card
+        }
+        // past the last of the list while strings still wait in it (the last ones skipped, or the place lost by a jump to another
+        // field): the list begins again, and says so; "Nothing waiting" beside a count of 1,270 was false (the desk run of 2026-11-25)
+        if (Item is null && asked.Id is null && asked.After > 0 && (Item = await p.Desk.NextAsync(Dataset, method, context, 0)) is not null)
+            said = "That was the end of this list; it begins again here with what is still waiting.";
+        // a waiting card is shown as the rules read the string NOW, unless the card as it was queued is asked for (the owner, 2026-12-01)
+        if (Item is { Decision.Method: DecisionMethod.Queued, LookedAgain: null } waitingCard && !asked.Stored)
+        {
+            try { Item = await p.Desk.LookAgainAsync(Dataset, waitingCard.String.Id); }
+            catch (Exception e) when (e is not OperationCanceledException) { /* the card as it was queued is shown */ }
+        }
+        if (Item is not null && Item.String.Dataset != Dataset) Item = null;
+        await FetchSourcesAsync();
+        // what the sources' records of the work say, where they have been asked: a name's own records are the one evidence of who a
+        // short or wrong form of it is
+        if (Item is not null && (Item.Evidence.Reading?.Text ?? Item.String.Raw) is { } readAs && readAs.Contains(','))
+        {
+            var (says, askedOf, ofRecords) = await new WorkLookup(store).ForAsync(Item.String, readAs, ct);
+            WorksSay = says; WorksAsked = (askedOf, ofRecords);
+        }
+        await FindNamedRecordsAsync();
+        await LoadAuctionHousesAsync();
+        if (Item is { Decision.Method: DecisionMethod.Queued } && !string.IsNullOrWhiteSpace(asked.Just) && await store.ResolveEntityAsync(asked.Just, ct) is { } just && just.Dataset == Dataset && just.Id != Item.Entity?.Id)
+            JustEntity = just;
+        if (Item?.Entity is { } stands) OnChecks = await CheckLists.ForAsync(p, stands.Id, ct);
+        if (Item is not null && Item.Decision.Method == DecisionMethod.Queued) LongerForms = await store.LongerFormsAsync(Item.String.Id, 8, ct);
+        if (Item is not null && Item.Decision.Method == DecisionMethod.Queued && Item.String.Context == "publisher")
+        {
+            var onCard = Item.Evidence.Groups.SelectMany(g => g.Members).Select(m => m.Uri).ToHashSet(StringComparer.Ordinal);
+            FullerNames = (await p.Desk.FullerNamesAsync(Item.Evidence.Reading?.Text is { Length: > 0 } read ? read : Item.String.Raw, 12, ct)).Where(r => !onCard.Contains(r.Uri)).ToList();
+        }
+        if (Item is not null && Item.Decision.Method == DecisionMethod.Queued)
+            StandingOn = await store.StandingOnAsync(Dataset, Item.Evidence.Groups.SelectMany(g => g.Members).Where(m => !m.IsStore).Select(m => m.Uri).Concat(FullerNames.Select(r => r.Uri)).Distinct().ToList(), ct);
+        if (Item is not null)
+            foreach (var m in Item.Evidence.Groups.SelectMany(g => g.Members))
+            {
+                if (Item.Entities.TryGetValue(m.Uri, out var known)) { if (!known.IsPlaceholder) CandidateEntity[m.Uri] = (known.Entity.Id, known.Entity.Label); }
+                else if (Item.Holders is { } hs && hs.TryGetValue(m.Uri, out var holder)) CandidateEntity[m.Uri] = (holder.Entity.Id, holder.Entity.Label);
+                else if (StandingOn.TryGetValue(m.Uri, out var st)) CandidateEntity[m.Uri] = (st.EntityId, st.EntityLabel);
+            }
+        if (Item is not null)
+        {
+            foreach (var d in await store.RecordDecisionsForStringAsync(Item.String.Id, ct)) RecordDecisions[d.System + "|" + d.RecordId] = d;
+            Logged = await store.FindingsForStringAsync(Item.String.Id, ct);
+            if (Item.Decision.Method is DecisionMethod.Queued or DecisionMethod.Minted) EarlierCopies = await store.EarlierCopiesAsync(Item.String.Id, ct);
+            if (HeadingResplit.PartContexts(p.Reconciler.Options).Contains(Item.String.Context)) HyphenJoins = await new HeadingResplit(store).ProposedJoinsAsync(Item.String, ct);
+            if (Item.Decision.Method == DecisionMethod.Queued)
+            {
+                Mates.AddRange(Item.Siblings.Concat(Item.Evidence.Groups.SelectMany(g => g.Members).Where(m => m.IsStore && Item.Entities.TryGetValue(m.Uri, out var f) && f.IsPlaceholder)
+                    .SelectMany(m => Item.Entities[m.Uri].Strings)).Where(x => x.String.Id != Item.String.Id && x.Decision.Method == DecisionMethod.Queued).DistinctBy(x => x.String.Id).Take(12));
+                var held = CandidateEntity.Values.Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
+                var asRead = Item.Evidence.Reading?.Text is { Length: > 0 } read2 ? read2 : Item.String.Raw;
+                NearSpellings = (await p.Desk.NearSpellingsAsync(Dataset, asRead, p.Reconciler.Read(Item.String).Classes, ct)).Where(n => !held.Contains(n.Id)).ToList();
+                // a name the project itself uses is no misspelling of its neighbour: "Hertford (England)", the project's own entity, was told
+                // it might be Hereford, one letter away (the desk run of 2026-11-25)
+                if (NearSpellings.Count > 0 && (await p.Desk.SearchEntitiesAsync(Dataset, asRead, 20)).Any(e => e.Status != EntityStatus.Provisional && e.MergedInto is null
+                        && (string.Equals(e.Label, asRead, StringComparison.OrdinalIgnoreCase) || (e.Label ?? "").StartsWith(asRead + " (", StringComparison.OrdinalIgnoreCase) || (e.Label ?? "").StartsWith(asRead + ",", StringComparison.OrdinalIgnoreCase))))
+                    NearSpellings = [];
+            }
+        }
+        await SearchAsync();
+        // after the search, whose results are choices too
+        if (Item is not null) await LoadSharesAsync();
+        if (Item is not null && asked.Targets is { Length: > 0 })
+        {
+            try { Plan = await p.Desk.PlanTogetherAsync(Dataset, Item.String.Id, asked.Targets, asked.Survivor); }
+            catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { planRefused = e.Message; }
+        }
+        var records = Item is null ? null : await p.Desk.RecordsForAsync(Item.String, asked.By, p.Manifest, ct: ct);
+        return ToWire(queue, method, records);
+    }
+
+    // AS THE WIRE HAS IT
+
+    private Wire.StringRef Ref(SourceString s) => new(s.Id, s.Raw, s.Context, p.Manifest.FieldName(s.Context));
+    private static Wire.CardEntity Of(Entity e) => new(e.Id, e.Label, EntityEndpoints.Word(e.Class), EntityEndpoints.Word(e.Status), [.. e.Equivalents.Select(q => new Wire.EntityIdentifier(q.Source, q.Uri))]);
+
+    private static Wire.CardRecord Of(AuthorityRecord r)
+    {
+        string? description = null, parentString = null;
+        if (r.DataJson is { } data)
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(data);
+                if (doc.RootElement.ValueKind == JsonValueKind.Object)
+                {
+                    if (doc.RootElement.TryGetProperty("description", out var d) && d.ValueKind == JsonValueKind.String) description = d.GetString();
+                    if (doc.RootElement.TryGetProperty("parentString", out var ps) && ps.ValueKind == JsonValueKind.String) parentString = ps.GetString();
+                }
+            }
+            catch (JsonException) { }
+        }
+        var pulled = SourcePull.Read(r);
+        return new(r.Uri, r.Source, r.Label, r.Labels, r.Type, r.Lifespan?.Display, RecordSummary.Says(r), Coordinates.Parents(r), description, parentString, IsAuctionHouse(r),
+            pulled is null ? null : new(pulled.Source, pulled.At, pulled.Description, [.. pulled.Facts.Where(f => f.Key is "Found in" or "Occupation").Select(f => f.Value)],
+                pulled.Picture is { } pic ? new(pic.ThumbUrl, pic.FilePage, pic.FileName, pic.Attribution) : null));
+    }
+
+    private static Wire.CardRecordDecision Of(RecordDecision d) => new(d.Id, d.System + "|" + d.RecordId, d.EntityId, d.EntityLabel, d.Reviewer, d.DecidedAt);
+
+    private Wire.CardSourceRecord Of(StringExample x) =>
+        new(x.Source, p.Manifest.SystemName(x.Source), x.RecordId, p.Manifest.RecordUrl(x.Source, x.RecordId), x.Title, x.Date, x.Field, [.. x.NamingFields().Select(f => new Wire.NamedValues(f.Name, f.Values))], ReprintSign(x));
+
+    private Wire.DeskCard ToWire(IReadOnlyList<ContextMethodCount> queue, string method, StringRecords? recs)
+    {
+        var fields = p.Manifest.Contexts.Keys.ToDictionary(k => k, k => new Wire.FieldSaid(p.Manifest.FieldName(k), p.Manifest.FieldAbout(k)), StringComparer.Ordinal);
+        var card = new Wire.DeskCard
+        {
+            Method = method,
+            Queue = [.. queue.Select(q => new Wire.QueueCount(q.Context, q.Count))],
+            Said = said,
+            Fields = fields,
+            HomePlace = p.Manifest.HomePlace,
+            AcceptScore = p.Manifest.AcceptScore,
+            IdentifierBase = p.Project.IdentifierBase ?? "",
+            DeskKinds = Finding.DeskKinds,
+        };
+        if (Item is null) return card;
+        var item = Item;
+        string? notNameReason = item.Decision.Method == DecisionMethod.NotAName && item.Evidence.Extra is { } nx && nx.ValueKind == JsonValueKind.Object && nx.TryGetProperty("reason", out var nr) ? nr.GetString() : null;
+        // what each identifier held on the card is, in a phrase: its record's own words, or the record on the card that gives it
+        var heldSays = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var uri in item.Entities.Values.Select(f => f.Entity).Concat(item.Entity is null ? [] : [item.Entity]).Concat(Plan?.Ours ?? []).SelectMany(e => e.Equivalents.Select(q => q.Uri)).Concat(Plan?.Identifiers ?? []).Distinct(StringComparer.Ordinal))
+        {
+            var says = item.Records.TryGetValue(uri, out var r) ? RecordSummary.Says(r)
+                : IdentifierSets.CitedBy(uri, item.Records.Values) is { } giver ? $"given by {giver.Source}'s {giver.Uri.TrimEnd('/').Split('/').Last()}" : null;
+            if (says is not null) heldSays[uri] = says;
+        }
+        var fieldKinds = p.Manifest.Contexts.TryGetValue(item.String.Context, out var rule) ? rule.Classes : [];
+        var isNow = item.Entity?.Class ?? (fieldKinds.Count > 0 ? fieldKinds[0] : EntityClass.Group);
+        var groupFields = recs is null ? [] : recs.Groups.SelectMany(g => g.First).SelectMany(x => x.NamingFields().Select(f => f.Name)).Append("medium").Append("class").Distinct().Where(f => f != recs.By).ToList();
+        return card with
+        {
+            Item = new(Ref(item.String), new(item.Decision.Method, item.Decision.Reviewer, item.Decision.DecidedAt, notNameReason),
+                new(item.Evidence.Reading is { } rd ? new(rd.Text, rd.Classes, rd.Lifespan, rd.Nationalities, rd.Roles, rd.Qualifier) : null,
+                    [.. item.Evidence.Groups.Select(g => new Wire.CardGroup(g.Score, g.Sources, [.. g.Members.Select(m => new Wire.CardMember(m.Uri, m.Source, m.Label, m.Score, m.Veto, m.Reason, m.SetAside, m.IsStore))]))], item.Evidence.Hidden),
+                item.Entity is null ? null : Of(item.Entity),
+                [.. item.Notes.Select(n => new Wire.CardNote(n.Author, n.CreatedAt, n.Text))],
+                item.Records.ToDictionary(kv => kv.Key, kv => Of(kv.Value), StringComparer.Ordinal),
+                item.Entities.ToDictionary(kv => kv.Key, kv => new Wire.CardEntityFacts(Of(kv.Value.Entity), kv.Value.Strings.Count,
+                    kv.Value.Strings.OrderByDescending(s => s.String.Occurrences).FirstOrDefault() is { } fs ? Ref(fs.String) : null,
+                    [.. kv.Value.Contexts.Select(p.Manifest.FieldName)], [.. kv.Value.Examples.Select(x => (x.Title ?? x.RecordId) + (x.Date is null ? "" : $" ({x.Date})"))], kv.Value.Placement, kv.Value.IsPlaceholder), StringComparer.Ordinal),
+                [.. item.Siblings.Select(s => Ref(s.String))], item.LookedAgain, item.SkippedAt,
+                (item.Placed ?? new Dictionary<string, Placed>()).ToDictionary(kv => kv.Key, kv => new Wire.CardPlaced(kv.Value.Lat, kv.Value.Long, kv.Value.Near, kv.Value.Via, kv.Value.Approximate), StringComparer.Ordinal)),
+            Records = recs is null ? null : new(recs.Count, recs.By, groupFields,
+                [.. recs.Groups.Select(g => new Wire.CardRecordGroup(g.Value, g.Records,
+                    g.Value is not null && recs.Hints.TryGetValue(g.Value, out var hints) ? [.. hints.Select(h => new Wire.CardHint(h.From, h.Place, h.Text, h.Uri, h.EntityId))] : [], [.. g.First.Select(Of)]))],
+                recs.Via is null ? null : Ref(recs.Via)),
+            HelperSaid = [.. HelperSaid.Select(h => new Wire.CardHelperSaid(h.Family, h.Model, h.At, h.Kind, h.Reason, [.. h.Records.Select(r => new Wire.CardAdvised(r.Place, r.Probably, r.Reason))]))],
+            OnChecks = [.. OnChecks.Select(h => new Wire.OnCheck(h.Check, h.Title, h.Says, h.Entities))],
+            LongerForms = [.. LongerForms.Select(f => new Wire.CardLongerForm(f.StringId, f.Raw, f.Records, f.EntityId, f.EntityLabel))],
+            FullerNames = [.. FullerNames.Select(Of)],
+            SaleCatalogues = SaleCatalogues,
+            AuctionHouses = [.. AuctionHouses.Select(Of)],
+            StandingOn = StandingOn.ToDictionary(kv => kv.Key, kv => new Wire.CardStanding(kv.Value.EntityId, kv.Value.EntityLabel, kv.Value.Strings, kv.Value.Records), StringComparer.Ordinal),
+            CandidateEntity = CandidateEntity.ToDictionary(kv => kv.Key, kv => new Wire.EntityNameRef(kv.Value.Id, kv.Value.Label), StringComparer.Ordinal),
+            NearSpellings = [.. NearSpellings.Select(n => new Wire.CardNear(n.Id, n.Label, n.Records))],
+            Mates = [.. Mates.Select(m => Ref(m.String))],
+            HyphenJoins = [.. HyphenJoins.Select(j => new Wire.CardJoin(j.Name, j.Headings))],
+            Logged = [.. Logged.Select(f => new Wire.CardLogged(f.Kind, f.Suggestion, f.Why, f.RaisedBy, f.RaisedAt, f.Status))],
+            RecordDecisions = [.. RecordDecisions.Values.Select(Of)],
+            Just = JustEntity is null ? null : new(JustEntity.Id, JustEntity.Label),
+            Q = Q, Searched = Searched, Kind = Kind, PastedUri = Pasted?.Uri, PastedKnown = Pasted?.Known ?? false,
+            EntityMatches = [.. EntityMatches.Select(e => new Wire.CardMatch(Of(e), MatchClues.TryGetValue(e.Id, out var clue) ? clue.Placement : null, MatchClues.TryGetValue(e.Id, out var clue2) ? clue2.Strings : null, MatchSays.GetValueOrDefault(e.Id)))],
+            IndexMatches = [.. IndexMatches.Select(Of)],
+            NearName = NearName,
+            Plan = Plan is null ? null : new(Plan.Survivor.Id, EntityEndpoints.Word(Plan.Survivor.Class), [.. Plan.Ours.Select(Of)], [.. Plan.Identifiers.Select(u => new Wire.EntityIdentifier(AuthorityUris.SourceOf(u), u))], Plan.Merging.Count),
+            PlanRefused = planRefused,
+            ShareChoices = [.. ShareChoices.Select(c => new Wire.CardShareChoice(c.Target, c.Label, c.Born, c.Found))],
+            ShareRecords = [.. ShareRecords.Select(r => new Wire.CardShareRecord(r.Selector, r.Title, r.Date, r.Year, r.Own is null ? null : Of(r.Own), r.Reprint,
+                r.Year is { } y ? [.. ShareChoices.Where(c => c.OfAge(y) == true).Select(c => c.Label)] : [],
+                r.Title is null ? [] : [.. ShareChoices.Where(c => c.Cites is not null && c.Cites.Contains(r.Title)).Select(c => c.Label)]))],
+            TwoPeople = TwoPeople,
+            NamesRecord = NamesRecord,
+            AutoFetched = AutoFetched,
+            WorksSay = [.. WorksSay.Select(x => new Wire.CardWorkSays(x.Agent.AgentUri, x.Agent.AgentLabel, x.Agent.WorkUri, x.Agent.WorkTitle, x.Agent.RecordTitle, x.MayBe))],
+            WorksAsked = WorksAsked.Asked, WorksRecords = WorksAsked.Records,
+            Held = heldSays,
+            LocalKinds = [.. fieldKinds.Concat(Enum.GetValues<EntityClass>()).Distinct().Select(k => new Wire.CardKind(EntityEndpoints.Word(k), fieldKinds.Contains(k)))],
+            LocalIsNow = EntityEndpoints.Word(isNow),
+            NotANameLooksLike = Regex.IsMatch(item.String.Raw, @"^\W*(s\W*[nl]|.*not identified|\p{L}\??|\P{L}+)\W*$", RegexOptions.IgnoreCase) ? CurationService.SuggestedReason([item.String.Raw]) : null,
+        };
+    }
+}
+
+public static class DeskCardEndpoints
+{
+    public static void Map(RouteGroupBuilder v1)
+    {
+        v1.MapGet("/projects/{project}/desk", async (string project, string? method, string? context, long? after, long? id, string? q, string? kind, string? just, bool? look, bool? stored, string[]? targets, string? survivor, string? by,
+                HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, FamilyAdvisor advisor, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            {
+                var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+                if (refused is not null) return refused;
+                var context_ = (await projects.GetAsync(p!.Dataset, ct))!;
+                var mayFetch = await Maintaining.NowAsync(jobs, runner, ct) is null;
+                return Results.Ok(await new DeskCardBuilder(context_, store, advisor, new(method ?? "", context, after ?? 0, id, q, kind, just, look ?? false, stored ?? false, targets, survivor, by), mayFetch, ct).BuildAsync());
+            })
+            .WithName("desk-card").WithTags("Desk").WithSummary("A card of the review desk")
+            .WithDescription("One string as the desk shows it: the next of a list (`method`, `context`, `after`) or one by its `id`, with its records, its candidates and everything the desk knows that bears on deciding it. `q` and `kind` search for something else; `look` shows it as today's rules read it; `stored` a waiting card as it was queued; `targets` and `survivor` ask what accepting those together would do; `by` groups its records by another field. On opening a waiting card with several candidates a few records may be fetched from their sources (not in maintenance).")
+            .Produces<Wire.DeskCard>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
+    }
+}

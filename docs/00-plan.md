@@ -3679,6 +3679,33 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- STEP 5, PIECE 3: THE DESK, SECOND HALF: THE CARD BEHIND THE API, 2026-12-11. PIECE 3 IS DONE: no workbench page
+  reads the store. BUILT, in Api/DeskCardEndpoints.cs: `GET desk` answers a `DeskCard`, made by `DeskCardBuilder`,
+  which is the Review page's whole OnGet moved (the next string or one by id, looked at again under today's rules, the
+  unasked fetch of what headings were made from, the works' records, the cited titles, auction houses, longer forms,
+  fuller names, what stands on each record, near spellings, mates, the search with its orderings, the share panel,
+  the plan of a merge) and then written as the wire has it.
+  - HOW THE WIRE WAS SHAPED: the card mirrors what the markup read (item, evidence, groups, members, records and
+    entities by address), so that the 1,194 lines of markup changed in about sixty places and no more; whatever needed
+    the library to work out is worked out before it is sent (what a record says, its parents, what its heading was made
+    from, a reprint's sign, who was of age in a record's year, the names of fields and systems, record addresses).
+  - STILL WORKED OUT IN THE MARKUP, from the card: the order of the candidates (cited first, then score, an auction
+    house, the home place), the map's pins, "why it waits for a person", the pair boxes. Another application would
+    have to do these again. TO MOVE to the back end when the desk is next worked on (step 6): a card whose groups come
+    in the order to show, each with its pin and its buttons named.
+  - Looked at on the real store as claude, nothing pressed: /p/pmc-2026/review ("Penguin": longer forms, 203 records
+    in groups, a reprint's sign, fuller names, candidates with "made from"), ?context=place ("Farnham": the
+    publisher's hint, the map with 13 points and 12 pinned cards, a search for "Farnham Surrey" with the placed entity
+    first), ?method=human (a decided card). A card took 2 to 4 seconds from the back end on that store; not measured
+    against the page as it was.
+  - NOT LOOKED AT on the real store: the confirm step of a merge and the share panel with records part decided (the
+    workbench's own test goes through the first).
+  - LEFT IN THE WORKBENCH for piece 4 to take out: Pages/Projects/ProjectPageModel.cs (no page uses it now),
+    Services/ProjectServices.cs, the store and FamilyAdvisor registered in Program.cs, the CheckLists copy, the
+    library's namespaces in _ViewImports and GlobalUsings, the Anthropic package. Sign-in still reads the store.
+  - Checks: Api.Tests 44, Workbench.Tests 5, Alignment.Tests 278, docs.
+  - NEXT: PIECE 4, the alignment library out of the workbench (it is to reference only LinkedArtNet.Alignment.Client),
+    sign-in through the API, two processes and the deployment notes. Then step 6, the desk.
 - STEP 5, PIECE 3: THE DESK, FIRST HALF: ITS ACTS BEHIND THE API, 2026-12-11. The review desk is moved in two
   commits. BUILT, in Api/DeskEndpoints.cs: `POST desk/{id}/{act}` for eighteen acts (accept, same-as, accept-together,
   local, override, share, record-undo, not-a-name, record-wrong, join-hyphen, set-aside, report-entity, ask-works,

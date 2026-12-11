@@ -2708,6 +2708,165 @@
         }
       }
     },
+    "/v1/projects/{project}/desk": {
+      "get": {
+        "tags": [
+          "Desk"
+        ],
+        "summary": "A card of the review desk",
+        "description": "One string as the desk shows it: the next of a list (\u0060method\u0060, \u0060context\u0060, \u0060after\u0060) or one by its \u0060id\u0060, with its records, its candidates and everything the desk knows that bears on deciding it. \u0060q\u0060 and \u0060kind\u0060 search for something else; \u0060look\u0060 shows it as today\u0027s rules read it; \u0060stored\u0060 a waiting card as it was queued; \u0060targets\u0060 and \u0060survivor\u0060 ask what accepting those together would do; \u0060by\u0060 groups its records by another field. On opening a waiting card with several candidates a few records may be fetched from their sources (not in maintenance).",
+        "operationId": "desk-card",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "method",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "context",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "just",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "look",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "stored",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "targets",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "survivor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "by",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskCard"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/job-kinds": {
       "get": {
         "tags": [
@@ -8097,6 +8256,1279 @@
         },
         "description": "Decisions made at the desk, the earliest first, each beside what the rules alone would do now. \u0060By\u0060 is the reviewer they are of,\r\nor null for everyone\u0027s; \u0060Total\u0060 how many there are, \u0060Skip\u0060 how many come before these, \u0060Read\u0060 how many were read for\r\nthis answer and \u0060Agreeing\u0060 how many of those the rules agree with (left out of \u0060Items\u0060 when only the differing were asked for)."
       },
+      "CardAdvised": {
+        "required": [
+          "place",
+          "probably",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "place": {
+            "type": "string"
+          },
+          "probably": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "CardDecision": {
+        "required": [
+          "method",
+          "reviewer",
+          "decidedAt",
+          "notANameReason"
+        ],
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string"
+          },
+          "reviewer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "notANameReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "CardEntity": {
+        "required": [
+          "id",
+          "label",
+          "class",
+          "status",
+          "equivalents"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "class": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "equivalents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityIdentifier"
+            }
+          }
+        }
+      },
+      "CardEntityFacts": {
+        "required": [
+          "entity",
+          "strings",
+          "first",
+          "contexts",
+          "seenIn",
+          "placement",
+          "isPlaceholder"
+        ],
+        "type": "object",
+        "properties": {
+          "entity": {
+            "$ref": "#/components/schemas/CardEntity"
+          },
+          "strings": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "first": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StringRef"
+              }
+            ]
+          },
+          "contexts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "seenIn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "placement": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isPlaceholder": {
+            "type": "boolean"
+          }
+        },
+        "description": "An entity of the project among the candidates: how many strings stand on it, the commonest, their fields, records it was seen in, and where it is."
+      },
+      "CardEvidence": {
+        "required": [
+          "reading",
+          "groups",
+          "hidden"
+        ],
+        "type": "object",
+        "properties": {
+          "reading": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CardReading"
+              }
+            ]
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardGroup"
+            }
+          },
+          "hidden": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "How the string was read, and the candidates in groups (records that say they are one thing), best first. \u0060Hidden\u0060: groups level with the first that the card does not carry."
+      },
+      "CardGroup": {
+        "required": [
+          "score",
+          "sources",
+          "members"
+        ],
+        "type": "object",
+        "properties": {
+          "score": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardMember"
+            }
+          }
+        }
+      },
+      "CardHelperSaid": {
+        "required": [
+          "family",
+          "model",
+          "at",
+          "kind",
+          "reason",
+          "records"
+        ],
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardAdvised"
+            }
+          }
+        }
+      },
+      "CardHint": {
+        "required": [
+          "from",
+          "place",
+          "text",
+          "uri",
+          "entityId"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "place": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "uri": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "entityId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "CardItem": {
+        "required": [
+          "string",
+          "decision",
+          "evidence",
+          "entity",
+          "notes",
+          "records",
+          "entities",
+          "siblings",
+          "lookedAgain",
+          "skippedAt",
+          "placed"
+        ],
+        "type": "object",
+        "properties": {
+          "string": {
+            "$ref": "#/components/schemas/StringRef"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/CardDecision"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/CardEvidence"
+          },
+          "entity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CardEntity"
+              }
+            ]
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardNote"
+            }
+          },
+          "records": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CardRecord"
+            }
+          },
+          "entities": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CardEntityFacts"
+            }
+          },
+          "siblings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StringRef"
+            }
+          },
+          "lookedAgain": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "skippedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "placed": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CardPlaced"
+            }
+          }
+        },
+        "description": "The string, its decision as it stands, the evidence, the entity it stands on, and what the candidates are: the records behind them (by address), the project\u0027s own entities among them (by address), where each is on a map."
+      },
+      "CardJoin": {
+        "required": [
+          "name",
+          "headings"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "headings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CardKind": {
+        "required": [
+          "kind",
+          "usual"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "usual": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CardLogged": {
+        "required": [
+          "kind",
+          "suggestion",
+          "why",
+          "raisedBy",
+          "raisedAt",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "suggestion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "why": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "raisedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "raisedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "CardLongerForm": {
+        "required": [
+          "stringId",
+          "raw",
+          "records",
+          "entityId",
+          "entityLabel"
+        ],
+        "type": "object",
+        "properties": {
+          "stringId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "raw": {
+            "type": "string"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "entityLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "CardMatch": {
+        "required": [
+          "entity",
+          "placement",
+          "strings",
+          "says"
+        ],
+        "type": "object",
+        "properties": {
+          "entity": {
+            "$ref": "#/components/schemas/CardEntity"
+          },
+          "placement": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "strings": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "says": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "CardMember": {
+        "required": [
+          "uri",
+          "source",
+          "label",
+          "score",
+          "veto",
+          "reason",
+          "setAside",
+          "isStore"
+        ],
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "score": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "veto": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "setAside": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "isStore": {
+            "type": "boolean"
+          }
+        },
+        "description": "A candidate: a record of an authority file, or (\u0060IsStore\u0060) an entity of the project. \u0060Veto\u0060: ruled out, for the \u0060Reason\u0060 given."
+      },
+      "CardNear": {
+        "required": [
+          "id",
+          "label",
+          "records"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "CardNote": {
+        "required": [
+          "author",
+          "createdAt",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "author": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "CardPicture": {
+        "required": [
+          "thumbUrl",
+          "filePage",
+          "fileName",
+          "attribution"
+        ],
+        "type": "object",
+        "properties": {
+          "thumbUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "filePage": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fileName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "attribution": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "CardPlaced": {
+        "required": [
+          "lat",
+          "long",
+          "near",
+          "via",
+          "approximate"
+        ],
+        "type": "object",
+        "properties": {
+          "lat": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "long": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "near": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "via": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "approximate": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CardPlan": {
+        "required": [
+          "survivor",
+          "survivorClass",
+          "ours",
+          "identifiers",
+          "merging"
+        ],
+        "type": "object",
+        "properties": {
+          "survivor": {
+            "type": "string"
+          },
+          "survivorClass": {
+            "type": "string"
+          },
+          "ours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardEntity"
+            }
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityIdentifier"
+            }
+          },
+          "merging": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "What accepting together would do: the entities of the project among the targets (\u0060Ours\u0060) become one, \u0060Survivor\u0060 unless another is chosen; \u0060Identifiers\u0060 are added to it; \u0060Merging\u0060 how many merge."
+      },
+      "CardPulled": {
+        "required": [
+          "source",
+          "at",
+          "description",
+          "madeFrom",
+          "picture"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "madeFrom": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "picture": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CardPicture"
+              }
+            ]
+          }
+        }
+      },
+      "CardReading": {
+        "required": [
+          "text",
+          "classes",
+          "lifespan",
+          "nationalities",
+          "roles",
+          "qualifier"
+        ],
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "classes": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "lifespan": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nationalities": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "roles": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "qualifier": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "CardRecord": {
+        "required": [
+          "uri",
+          "source",
+          "label",
+          "labels",
+          "type",
+          "dates",
+          "says",
+          "parents",
+          "description",
+          "parentString",
+          "auctionHouse",
+          "pulled"
+        ],
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dates": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "says": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "parents": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "parentString": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "auctionHouse": {
+            "type": "boolean"
+          },
+          "pulled": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CardPulled"
+              }
+            ]
+          }
+        },
+        "description": "A record of an authority file as the card needs it: what it says it is (\u0060Says\u0060), where (\u0060Parents\u0060), and what a pull from its source has added."
+      },
+      "CardRecordDecision": {
+        "required": [
+          "id",
+          "key",
+          "entityId",
+          "entityLabel",
+          "reviewer",
+          "decidedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "key": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "entityLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reviewer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "decidedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "One record\u0027s own decision: \u0060Key\u0060 is \u0022system|record\u0022."
+      },
+      "CardRecordGroup": {
+        "required": [
+          "value",
+          "records",
+          "hints",
+          "first"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "hints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardHint"
+            }
+          },
+          "first": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardSourceRecord"
+            }
+          }
+        }
+      },
+      "CardRecords": {
+        "required": [
+          "count",
+          "by",
+          "groupFields",
+          "groups",
+          "via"
+        ],
+        "type": "object",
+        "properties": {
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "by": {
+            "type": "string"
+          },
+          "groupFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardRecordGroup"
+            }
+          },
+          "via": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StringRef"
+              }
+            ]
+          }
+        }
+      },
+      "CardShareChoice": {
+        "required": [
+          "target",
+          "label",
+          "born",
+          "found"
+        ],
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "born": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "found": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CardShareRecord": {
+        "required": [
+          "selector",
+          "title",
+          "date",
+          "year",
+          "own",
+          "reprint",
+          "ofAge",
+          "citers"
+        ],
+        "type": "object",
+        "properties": {
+          "selector": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "year": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "own": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CardRecordDecision"
+              }
+            ]
+          },
+          "reprint": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "ofAge": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "citers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "A record to be given its own: \u0060OfAge\u0060, the dated choices alive and of age in its year; \u0060Citers\u0060, the choices whose own source cites it."
+      },
+      "CardSourceRecord": {
+        "required": [
+          "system",
+          "systemName",
+          "record",
+          "url",
+          "title",
+          "date",
+          "field",
+          "naming",
+          "reprint"
+        ],
+        "type": "object",
+        "properties": {
+          "system": {
+            "type": "string"
+          },
+          "systemName": {
+            "type": "string"
+          },
+          "record": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "field": {
+            "type": "string"
+          },
+          "naming": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedValues"
+            }
+          },
+          "reprint": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A source record the string is in. \u0060Reprint\u0060: why it may be a reprint or a later edition, if anything says so."
+      },
+      "CardStanding": {
+        "required": [
+          "entityId",
+          "entityLabel",
+          "strings",
+          "records"
+        ],
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string"
+          },
+          "entityLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "strings": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "CardWorkSays": {
+        "required": [
+          "agentUri",
+          "agentLabel",
+          "workUri",
+          "workTitle",
+          "recordTitle",
+          "mayBe"
+        ],
+        "type": "object",
+        "properties": {
+          "agentUri": {
+            "type": "string"
+          },
+          "agentLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "workUri": {
+            "type": "string"
+          },
+          "workTitle": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "recordTitle": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "mayBe": {
+            "type": "boolean"
+          }
+        }
+      },
       "Change": {
         "required": [
           "at",
@@ -8931,6 +10363,331 @@
         },
         "description": "What is said with an act at the desk; each act reads the fields it needs and no others (the reference lists them by act).\r\n\u0060Target\u0060: a record\u0027s address or an entity\u0027s id. \u0060Entity\u0060: an entity\u0027s id. \u0060Targets\u0060: records and entities that are\r\none thing. \u0060Records\u0060: record selectors as the card gives them (\u0022rec|system|record\u0022, \u0022by|field|value\u0022), to decide only those\r\nrecords. \u0060Also\u0060: other waiting strings that are the same thing written another way. \u0060Decision\u0060: a record decision\u0027s id."
       },
+      "DeskCard": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string",
+            "description": "The list the card is of: \u0022queued\u0022, \u0022minted\u0022 or \u0022human\u0022."
+          },
+          "queue": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueueCount"
+            },
+            "description": "How many strings of the list each field has."
+          },
+          "said": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Something to say with the card: the list has begun again."
+          },
+          "item": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CardItem"
+              }
+            ]
+          },
+          "records": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The source records the string is in, grouped by what another field says.",
+                "$ref": "#/components/schemas/CardRecords"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FieldSaid"
+            },
+            "description": "The project\u0027s fields, by their own names: the plain name of each and what it is."
+          },
+          "homePlace": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "acceptScore": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "The score at which a rule may accept.",
+            "format": "double"
+          },
+          "identifierBase": {
+            "type": "string",
+            "description": "The address the project\u0027s own entities begin with."
+          },
+          "deskKinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The kinds of fault a record may be logged for."
+          },
+          "helperSaid": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardHelperSaid"
+            },
+            "description": "What an AI helper said of the string\u0027s name when its family was asked about."
+          },
+          "onChecks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OnCheck"
+            },
+            "description": "The checks whose lists the string\u0027s entity is on."
+          },
+          "longerForms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardLongerForm"
+            },
+            "description": "Longer forms of the string, in its field, that the project has already decided."
+          },
+          "fullerNames": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardRecord"
+            },
+            "description": "For a publisher: bodies the indexes hold under a fuller name, not among the candidates. A guess by name."
+          },
+          "saleCatalogues": {
+            "type": "boolean",
+            "description": "Most of the string\u0027s records are sale catalogues."
+          },
+          "auctionHouses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardRecord"
+            },
+            "description": "ULAN\u0027s auction houses of the surname, not among the candidates."
+          },
+          "standingOn": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CardStanding"
+            },
+            "description": "By a record\u0027s address: what of the project already stands on it."
+          },
+          "candidateEntity": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/EntityNameRef"
+            },
+            "description": "By a candidate\u0027s address: the project entity that candidate is, or that holds its record now."
+          },
+          "nearSpellings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardNear"
+            },
+            "description": "Names the project uses that are one letter from the string\u0027s."
+          },
+          "mates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StringRef"
+            },
+            "description": "Waiting strings that may be this one written another way."
+          },
+          "hyphenJoins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardJoin"
+            },
+            "description": "For a part of a compound heading: the names it would make were the mark a hyphen."
+          },
+          "logged": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardLogged"
+            },
+            "description": "What has been logged for the cataloguers from this string."
+          },
+          "recordDecisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardRecordDecision"
+            },
+            "description": "The decisions single records of the string have."
+          },
+          "just": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The entity asked about with \u0060just\u0060, when the card may be offered it.",
+                "$ref": "#/components/schemas/EntityNameRef"
+              }
+            ]
+          },
+          "q": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What was searched for: as asked, or the string\u0027s name when the card had no candidate (\u0060Searched\u0060)."
+          },
+          "searched": {
+            "type": "boolean"
+          },
+          "kind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pastedUri": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Set when the search was a record\u0027s address: the address as the store keeps it, and whether the store has the record."
+          },
+          "pastedKnown": {
+            "type": "boolean"
+          },
+          "entityMatches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardMatch"
+            }
+          },
+          "indexMatches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardRecord"
+            }
+          },
+          "nearName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Set when nothing matched all the words and the results are those of the name alone."
+          },
+          "plan": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "What accepting the \u0060targets\u0060 asked about together would do; or why it cannot be done (\u0060PlanRefused\u0060).",
+                "$ref": "#/components/schemas/CardPlan"
+              }
+            ]
+          },
+          "planRefused": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "shareChoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardShareChoice"
+            },
+            "description": "For giving each record its own: what a record may be given to, and the records."
+          },
+          "shareRecords": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardShareRecord"
+            }
+          },
+          "twoPeople": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Set when the dates or the sources say the string may name two people."
+          },
+          "namesRecord": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "By a candidate record\u0027s address: the title of a record of this string that the record\u0027s own source cites."
+          },
+          "autoFetched": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many candidate records were fetched from their sources on opening the card.",
+            "format": "int32"
+          },
+          "worksSay": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardWorkSays"
+            },
+            "description": "What a source\u0027s record of the work says of who made the string\u0027s records; and how many of its records have been asked about, of how many."
+          },
+          "worksAsked": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "worksRecords": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "held": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "By an identifier\u0027s address: what its record says it is, or which record on the card gives it."
+          },
+          "localKinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardKind"
+            },
+            "description": "The kinds a local authority may be, the field\u0027s usual kinds first; and the kind the string\u0027s entity is now."
+          },
+          "localIsNow": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "notANameLooksLike": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The reason the string itself suggests for its not being a name, if it looks like none."
+          }
+        },
+        "description": "A card of the review desk. \u0060Item\u0060 is the string with its evidence, or null when nothing waits in the list asked for; the\r\nrest is what the desk knows that bears on deciding it, each named for what it is (the reference says what each is for)."
+      },
       "DeskDone": {
         "required": [
           "said",
@@ -9419,6 +11176,24 @@
           }
         },
         "description": "An entity, named."
+      },
+      "EntityNameRef": {
+        "required": [
+          "id",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "EntityRef": {
         "required": [
@@ -10167,6 +11942,24 @@
           }
         },
         "description": "A family, briefly."
+      },
+      "FieldSaid": {
+        "required": [
+          "name",
+          "about"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "about": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "FindingRow": {
         "required": [
@@ -14627,13 +16420,13 @@
       "name": "Lists"
     },
     {
+      "name": "Desk"
+    },
+    {
       "name": "Jobs"
     },
     {
       "name": "Checks"
-    },
-    {
-      "name": "Desk"
     }
   ]
 }

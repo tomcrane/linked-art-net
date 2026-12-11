@@ -20,6 +20,7 @@
 | [13-workbench-guide.md](13-workbench-guide.md) | The workbench's user guide |
 | [16-workbench-scenarios.md](16-workbench-scenarios.md) | Common situations at the desk, each with a real example, pictures and what the reviewer does; grows as scenarios are met |
 | [17-end-to-end.md](17-end-to-end.md) | The whole process on one page, from catalogue exports to Linked Art, each step marked built, partly built or a gap; written for someone who has done this kind of work; kept current |
+| [18-desk-session.md](18-desk-session.md) | What to try in a session at the desk after steps 5 and 6: each thing, what should happen, what would be a fault |
 | [14-pmc-documents-sifted.md](14-pmc-documents-sifted.md) | The 2024 PMC documents sifted for what a project needs |
 | [15-log.md](15-log.md) | The record, by day: what was built and measured, the runs and the queue's path, the plan's struck items |
 | [upstream-issues.md](upstream-issues.md) | Findings to report to linked.art: id collisions, redirect loop, 38 examples the 1.0 schemas reject, schema file issues |

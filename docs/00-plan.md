@@ -3679,6 +3679,24 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- STEP 5, PIECE 3: COMPARE AND MERGE BEHIND THE API, 2026-12-11 (on the owner's "continue with step 5, piece 3").
+  BUILT: `GET /v1/projects/{p}/comparison?ids=` (Client `Comparison`: the entities side by side, the one suggested,
+  whether the classes differ), `POST .../merges` (`MergeMany`: into, entities, label, class, leave) and
+  `POST .../entity/two-things`; all in Api/ComparisonEndpoints.cs, the two writes through the same
+  `EntityDetailEndpoints.ActAsync` as an entity's acts, so both are refused in maintenance. The page
+  (Pages/Projects/Merge.cshtml and .cs) is on `BackendProjectPageModel`.
+  - THE COMPARISON IS A GET THAT MAY CALL OUT AND WRITE: as the page did, an identifier the store has no record of is
+    asked of its live source (six at most) and the answer kept. Said plainly in the docs. Not done while a file loads.
+    OPEN for the owner: whether a read should do this at all, or the page should ask for it with a button.
+  - A refusal now comes back by a redirect with the message, where the page used to redraw itself in place.
+  - `GET .../entities?clues=true` now gives clues for the first thirty (the page asks for thirty and shows twelve,
+    its own classes first).
+  - The workbench still drops its own copy of the check lists on a post here, for the unmoved Checks and Review pages.
+  - Also today: start-all.bat (builds the two programs in turn, then starts them and the docs preview); the store's
+    connection string may live in the git-ignored deploy/api/.env and deploy/workbench/.env (the terminal and the
+    tests still need LINKEDART_PG in the environment).
+  - Checks: Api.Tests 40, Workbench.Tests 5 (the tray's merge unchanged through the API), Alignment.Tests, docs build.
+  - NEXT in piece 3: Families, then Checks; Review last.
 - STEP 5, PIECE 3: THE ENTITY PAGE BEHIND THE API, 2026-12-11 (on the owner's "continue"). The first page that
   writes by hand. BUILT: `GET /v1/projects/{p}/entity?id=` (one answer with everything the page shows:
   Client `EntityDetail`), `GET .../authority-search?q=` (the review desk will want it too), and twelve acts as

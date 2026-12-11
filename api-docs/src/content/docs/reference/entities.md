@@ -43,7 +43,7 @@ Both are written in lower case. Given in a query they are read without regard to
 | `after` | optional: the `next` of the page before, for the page that follows |
 | `limit` | optional: how many, 200 at most. 50 unless said; 100 unless said when `q` is given |
 | `q` | optional: a name. See [by name](#by-name) |
-| `clues` | optional: `true` to have the first twenty also say `placement` and `strings`, as [search](#search-a-project) does. For telling namesakes apart |
+| `clues` | optional: `true` to have the first thirty also say `placement` and `strings`, as [search](#search-a-project) does. For telling namesakes apart |
 
 Without `q`, the entities come in the order of their identifiers, a page at a time. `next` is what to give as `after`
 for the following page, and `null` on the last.

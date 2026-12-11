@@ -16,7 +16,7 @@ public static class EntityEndpoints
     /// <summary>For how many of a search's entities the placement and the count of strings are worked out.</summary>
     public const int CluesFor = 12;
 
-    private const int ListCluesFor = 20;
+    private const int ListCluesFor = 30;
 
     internal static string Word<T>(T value) where T : struct, Enum => value.ToString().ToLowerInvariant();
 
@@ -60,13 +60,13 @@ public static class EntityEndpoints
             var items = new List<Wire.EntitySummary>();
             foreach (var (e, i) in found.Select((e, i) => (e, i)))
             {
-                (string? Placement, int Strings)? clue = clues == true && i < ListCluesFor ? await desk.ClueAsync(e, ct) : null; // twenty, not twelve: a front end may put its own kind first, and the clue must go with it
+                (string? Placement, int Strings)? clue = clues == true && i < ListCluesFor ? await desk.ClueAsync(e, ct) : null; // thirty, not twelve: a front end may put its own kind first, and the clue must go with it
                 items.Add(Of(e, compounds.Contains(e.Id), clue?.Placement, clue?.Strings));
             }
             return Results.Ok(new Wire.Page<Wire.EntitySummary>(items, next));
         })
         .WithName("ListEntities").WithTags("Entities").WithSummary("A project's entities")
-        .WithDescription("The project's entities, by identifier, a page at a time: give a page's \"next\" as \"after\" for the page that follows. \"status\" and \"class\" narrow the list. With \"q\", the entities whose names are nearest to it instead, nearest first, narrowed the same way and not paged. \"limit\" is 50 unless said (100 with \"q\"), 200 at most. With \"clues\", the first twenty also say where a place is and how many strings stand on each.")
+        .WithDescription("The project's entities, by identifier, a page at a time: give a page's \"next\" as \"after\" for the page that follows. \"status\" and \"class\" narrow the list. With \"q\", the entities whose names are nearest to it instead, nearest first, narrowed the same way and not paged. \"limit\" is 50 unless said (100 with \"q\"), 200 at most. With \"clues\", the first thirty also say where a place is and how many strings stand on each.")
         .Produces<Wire.Page<Wire.EntitySummary>>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
 
         v1.MapGet("/projects/{project}/entity-counts", async (string project, HttpContext http, Access access, IAlignmentStore store, CancellationToken ct) =>

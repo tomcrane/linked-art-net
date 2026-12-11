@@ -204,6 +204,9 @@ Every change is kept in the entity's `history` under the person's name.
 | <a id="pull"></a>`pull` | `uri` (optional) | ask its sources what they say now: every identifier with a live record, or the one named. **The back end calls out** to Wikidata (and through it Wikipedia and Commons), ULAN, the Library of Congress and LUX. `said` names which answered and which did not |
 | <a id="report-dealt"></a>`report-dealt` | | say a reviewer's report on it is dealt with |
 
+Merging several at once, and saying that two entities are two things, are on
+[Compare and merge](../comparison/).
+
 ### Held by another
 
 An identifier another entity of the project already holds is refused with `409`, and the problem names that entity

@@ -447,6 +447,58 @@ public sealed record PullFrom(string Id, string? Uri = null);
 /// <summary>An entity, named.</summary>
 public sealed record EntityNamed(string Id);
 
+/// <summary>Entities side by side, for a person to say whether they are one thing.</summary>
+/// <param name="Entities">The entities, in the order asked for.</param>
+/// <param name="Suggested">The one suggested to keep if they are one: one a person has confirmed, then the one in most records, then the one with more identifiers, then most strings.</param>
+/// <param name="ClassesDiffer">Whether they are of different classes, so that the merged entity's class has to be chosen.</param>
+public sealed record Comparison(IReadOnlyList<ComparedEntity> Entities, string? Suggested, bool ClassesDiffer);
+
+/// <summary>One entity in a comparison, with what tells it from the others.</summary>
+/// <param name="Id">Its identifier.</param>
+/// <param name="Label">Its name.</param>
+/// <param name="Class">What kind of thing it is.</param>
+/// <param name="Status">How it stands.</param>
+/// <param name="OtherLabels">The other names it is known by.</param>
+/// <param name="Dates">When it lived or was active.</param>
+/// <param name="Placement">For a place, where it lies, where an authority record says.</param>
+/// <param name="Strings">How many strings stand on it; 1,000 at most are counted.</param>
+/// <param name="Waiting">How many of those still wait for a person.</param>
+/// <param name="Records">How many records its strings are in (the first forty strings are counted).</param>
+/// <param name="ByRecord">How many records were decided onto it one by one.</param>
+/// <param name="Sample">Its strings in most records, six at most.</param>
+/// <param name="Identifiers">Its identifiers, sixteen at most, each with what it is.</param>
+/// <param name="IdentifierCount">How many identifiers it holds in all.</param>
+public sealed record ComparedEntity(string Id, string? Label, string Class, string Status, IReadOnlyList<string> OtherLabels, string? Dates, string? Placement, int Strings, int Waiting, int Records, int ByRecord,
+    IReadOnlyList<CountedString> Sample, IReadOnlyList<ComparedIdentifier> Identifiers, int IdentifierCount);
+
+/// <summary>A string and how many records it is in.</summary>
+/// <param name="Id">The string's number.</param>
+/// <param name="Text">The string, as the records write it.</param>
+/// <param name="Context">The kind of field it was found in, by its key.</param>
+/// <param name="Field">That field named for a person.</param>
+/// <param name="Records">How many records it is in.</param>
+public sealed record CountedString(long Id, string Text, string Context, string Field, int Records);
+
+/// <summary>An identifier in a comparison.</summary>
+/// <param name="Source">The file, by its short name.</param>
+/// <param name="Uri">The record's address.</param>
+/// <param name="Says">What it is, for a person deciding whether it should follow a merge: from the back end's record, from a Wikidata item that gives it, or from its live source asked just now. Null when nothing is known of it.</param>
+public sealed record ComparedIdentifier(string Source, string Uri, string? Says);
+
+/// <summary>Several entities merged into one. There is no way back.</summary>
+/// <param name="Into">The entity kept: it stands for all of them afterwards.</param>
+/// <param name="Entities">The entities to merge into it.</param>
+/// <param name="Label">The kept entity's label afterwards; its present one when left out.</param>
+/// <param name="Class">The merged entity's class, used where the entities differ.</param>
+/// <param name="Leave">Identifiers to leave out: each is taken off whichever of the entities holds it, and does not go to the one kept.</param>
+public sealed record MergeMany(string Into, IReadOnlyList<string> Entities, string? Label = null, string? Class = null, IReadOnlyList<string>? Leave = null);
+
+/// <summary>Two entities said to be two things and not one.</summary>
+/// <param name="Id">One of them.</param>
+/// <param name="Other">The other.</param>
+/// <param name="Why">The reason, where it will help the next person.</param>
+public sealed record TwoThings(string Id, string Other, string? Why = null);
+
 /// <summary>A kind of job the back end can do.</summary>
 /// <param name="Kind">Its name, given when asking for a job.</param>
 /// <param name="About">What it does.</param>

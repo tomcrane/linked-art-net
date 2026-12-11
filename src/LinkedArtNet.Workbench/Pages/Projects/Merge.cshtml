@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "Compare and merge";
     var pair = Model.Rows.Count == 2;
-    var suggested = Model.Rows.FirstOrDefault(r => r.Entity.Id == Model.Suggested)?.Entity;
+    var suggested = Model.Rows.FirstOrDefault(r => r.Id == Model.Suggested);
 }
 @* the page compares before it merges (the owner, 2026-11-20: "this looks a bit clunky", of a table headed "Merge from the tray" reached
    from the duplicates check; and "the 'why' could be provided here"): each entity in its own panel with what tells it apart, and the
@@ -23,21 +23,21 @@ else
         <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(19rem, 1fr)); gap:1rem; align-items:start">
         @foreach (var r in Model.Rows)
         {
-            var e = r.Entity;
+            var e = r;
             <div class="card" style="margin:0">
                 <h2 style="margin:0 0 .25rem"><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(e.Id)" target="_blank" rel="noopener" title="The entity's page, in a new tab">@(e.Label ?? e.Id)</a></h2>
-                <p style="margin:.1rem 0"><span class="tag">@e.Class.ToString().ToLowerInvariant()</span> <span class="tag">@e.Status.ToString().ToLowerInvariant()</span>@if (r.Placement is not null) { <span class="muted"> @r.Placement</span> }@if (e.Lifespan?.Display is { } life) { <span class="muted"> @life</span> }</p>
-                @if (e.Labels.Any(l => l != e.Label)) { <p class="small muted" style="margin:.1rem 0">also: @string.Join(" · ", e.Labels.Where(l => l != e.Label).Take(5))</p> }
-                <p class="small" style="margin:.6rem 0 .2rem"><strong>What stands on it:</strong> @r.Strings.ToString("N0") string@(r.Strings == 1 ? "" : "s"), @r.Records.ToString("N0") record@(r.Records == 1 ? "" : "s")@(r.Queued > 0 ? $"; {r.Queued} of the strings still queued" : "")@(r.ByRecord > 0 ? $"; and {r.ByRecord} record{(r.ByRecord == 1 ? "" : "s")} decided onto it one by one" : "")</p>
-                @if (r.Sample is { Count: > 0 })
+                <p style="margin:.1rem 0"><span class="tag">@e.Class</span> <span class="tag">@e.Status</span>@if (r.Placement is not null) { <span class="muted"> @r.Placement</span> }@if (e.Dates is { } life) { <span class="muted"> @life</span> }</p>
+                @if (e.OtherLabels.Count > 0) { <p class="small muted" style="margin:.1rem 0">also: @string.Join(" · ", e.OtherLabels.Take(5))</p> }
+                <p class="small" style="margin:.6rem 0 .2rem"><strong>What stands on it:</strong> @r.Strings.ToString("N0") string@(r.Strings == 1 ? "" : "s"), @r.Records.ToString("N0") record@(r.Records == 1 ? "" : "s")@(r.Waiting > 0 ? $"; {r.Waiting} of the strings still queued" : "")@(r.ByRecord > 0 ? $"; and {r.ByRecord} record{(r.ByRecord == 1 ? "" : "s")} decided onto it one by one" : "")</p>
+                @if (r.Sample.Count > 0)
                 {
                     <ul class="small" style="margin:.1rem 0 .1rem 1.1rem; padding:0">
-                    @foreach (var (str, n) in r.Sample) { <li><a href="/p/@Model.Dataset/review?id=@str.Id" target="_blank" rel="noopener" title="This string's card, with its records">@str.Raw</a> <span class="muted">· @Model.Project.Manifest.FieldName(str.Context) · @n.ToString("N0") record@(n == 1 ? "" : "s")</span></li> }
+                    @foreach (var str in r.Sample) { var n = str.Records; <li><a href="/p/@Model.Dataset/review?id=@str.Id" target="_blank" rel="noopener" title="This string's card, with its records">@str.Text</a> <span class="muted">· @str.Field · @n.ToString("N0") record@(n == 1 ? "" : "s")</span></li> }
                     </ul>
                     @if (r.Strings > r.Sample.Count) { <p class="small muted" style="margin:.1rem 0">and @((r.Strings - r.Sample.Count).ToString("N0")) more, on its page</p> }
                 }
-                <p class="small" style="margin:.6rem 0 .2rem"><strong>Its identifiers:</strong>@(e.Equivalents.Count == 0 ? " none" : "")</p>
-                @if (r.Identifiers is { Count: > 0 })
+                <p class="small" style="margin:.6rem 0 .2rem"><strong>Its identifiers:</strong>@(r.IdentifierCount == 0 ? " none" : "")</p>
+                @if (r.Identifiers.Count > 0)
                 {
                     <ul class="small" style="margin:.1rem 0 .1rem 1.1rem; padding:0">
                     @* an identifier that describes something else is left out here, before it travels (the owner, 2026-11-24: he had to go to
@@ -45,12 +45,12 @@ else
                        A tick is "it goes with the merge", every box ticked as the page opens; unticked, the line is struck through and says it is
                        left out (the owner, the same day, of the first form, where a tick left one out: "The checkboxes feel the wrong way
                        round, they should be checked if the entity is to be included in the merge. On unchecking, the text should be crossed out") *@
-                    @foreach (var (q, says) in r.Identifiers) { <li style="list-style:none; margin-left:-1.1rem"><label style="text-transform:none; letter-spacing:normal; font-size:inherit; font-weight:400; color:inherit; margin:0" title="Ticked, this identifier goes with the merge. Untick it to leave it out: it is taken off this entity and does not go to the one kept"><input type="hidden" name="shown" value="@q.Uri" /><input type="checkbox" name="bring" value="@q.Uri" data-leave checked /> <a class="tag src" href="@q.Uri" target="_blank" rel="noopener" title="@q.Uri">@q.Source</a> <span data-leave-what>@(says ?? q.Uri.TrimEnd('/').Split('/').Last() + " · the store has no record of it")</span> <span class="muted" data-leave-says></span></label></li> }
+                    @foreach (var q in r.Identifiers) { var says = q.Says; <li style="list-style:none; margin-left:-1.1rem"><label style="text-transform:none; letter-spacing:normal; font-size:inherit; font-weight:400; color:inherit; margin:0" title="Ticked, this identifier goes with the merge. Untick it to leave it out: it is taken off this entity and does not go to the one kept"><input type="hidden" name="shown" value="@q.Uri" /><input type="checkbox" name="bring" value="@q.Uri" data-leave checked /> <a class="tag src" href="@q.Uri" target="_blank" rel="noopener" title="@q.Uri">@q.Source</a> <span data-leave-what>@(says ?? q.Uri.TrimEnd('/').Split('/').Last() + " · the store has no record of it")</span> <span class="muted" data-leave-says></span></label></li> }
                     </ul>
-                    @if (e.Equivalents.Count > r.Identifiers.Count) { <p class="small muted" style="margin:.1rem 0">and @(e.Equivalents.Count - r.Identifiers.Count) more</p> }
+                    @if (r.IdentifierCount > r.Identifiers.Count) { <p class="small muted" style="margin:.1rem 0">and @(r.IdentifierCount - r.Identifiers.Count) more</p> }
                 }
                 <p style="margin:.75rem 0 0"><label style="text-transform:none; letter-spacing:normal; font-size:1rem; font-weight:400; color:inherit"><input type="radio" name="survivor" value="@e.Id" checked="@(e.Id == Model.Suggested)" data-keep-label="@e.Label" data-keep-class="@e.Class" /> If they are one thing, <strong>keep this one</strong></label></p>
-                @if (Model.Rows.Count > 2) { <p class="small" style="margin:.3rem 0 0"><a href="/p/@Model.Dataset/merge?ids=@Uri.EscapeDataString(string.Join(",", Model.Rows.Where(x => x.Entity.Id != e.Id).Select(x => x.Entity.Id)))@(Model.From is null ? "" : "&from=" + Model.From)">take it out of the comparison</a></p> }
+                @if (Model.Rows.Count > 2) { <p class="small" style="margin:.3rem 0 0"><a href="/p/@Model.Dataset/merge?ids=@Uri.EscapeDataString(string.Join(",", Model.Rows.Where(x => x.Id != e.Id).Select(x => x.Id)))@(Model.From is null ? "" : "&from=" + Model.From)">take it out of the comparison</a></p> }
             </div>
         }
         </div>
@@ -66,7 +66,7 @@ else
                 {
                     <label class="small" for="cls">as a</label>
                     <select name="cls" id="cls" title="The entities differ in kind: the merged entity's kind">
-                        @foreach (var c in Model.Rows.Select(r => r.Entity.Class).Distinct()) { <option value="@c" selected="@(c == suggested?.Class)">@c.ToString().ToLowerInvariant()</option> }
+                        @foreach (var c in Model.Rows.Select(r => r.Class).Distinct()) { <option value="@c" selected="@(c == suggested?.Class)">@c</option> }
                     </select>
                 }
                 <button type="submit" style="white-space:nowrap">Merge into the one kept</button>
@@ -84,9 +84,10 @@ else
             <button type="submit" class="secondary" style="white-space:nowrap">Search</button>
         </div>
         @if (!string.IsNullOrWhiteSpace(Model.Q) && Model.Found.Count == 0) { <p class="small muted">Nothing else of that name in the project.</p> }
-        @foreach (var (fe, where, n) in Model.Found)
+        @foreach (var fe in Model.Found)
         {
-            <p class="small" style="margin:.4rem 0 0"><a class="button secondary small" href="/p/@Model.Dataset/merge?ids=@Uri.EscapeDataString(Model.Ids + "," + fe.Id)@(Model.From is null ? "" : "&from=" + Model.From)">Add to the comparison</a> <strong>@(fe.Label ?? fe.Id)</strong> <span class="tag">@fe.Class.ToString().ToLowerInvariant()</span> <span class="tag">@fe.Status.ToString().ToLowerInvariant()</span> <span class="muted">@where · @string.Join(" ", fe.Equivalents.Select(q => q.Source).Distinct()) · stands for @n string@(n == 1 ? "" : "s")</span></p>
+            var where = fe.Placement; var n = fe.Strings ?? 0;
+            <p class="small" style="margin:.4rem 0 0"><a class="button secondary small" href="/p/@Model.Dataset/merge?ids=@Uri.EscapeDataString(Model.Ids + "," + fe.Id)@(Model.From is null ? "" : "&from=" + Model.From)">Add to the comparison</a> <strong>@(fe.Label ?? fe.Id)</strong> <span class="tag">@fe.Class</span> <span class="tag">@fe.Status</span> <span class="muted">@where · @string.Join(" ", fe.Identifiers.Select(q => q.Source).Distinct()) · stands for @n string@(n == 1 ? "" : "s")</span></p>
         }
     </form>
     <script>

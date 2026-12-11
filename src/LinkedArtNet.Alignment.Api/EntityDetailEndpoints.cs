@@ -129,7 +129,7 @@ public static class EntityDetailEndpoints
     }
 
     /// <summary>Does one thing to an entity for a person, and says what was done; what the library refuses is answered in its own words.</summary>
-    private static async Task<IResult> ActAsync(HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, string project, string? id,
+    internal static async Task<IResult> ActAsync(HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, string project, string? id,
         Func<ProjectContext, string, string, Task<Wire.Done>> act, CancellationToken ct)
     {
         var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
@@ -147,7 +147,7 @@ public static class EntityDetailEndpoints
         catch (Exception wrong) when (wrong is InvalidOperationException or ArgumentException) { return ProjectEndpoints.Refuse(StatusCodes.Status409Conflict, "Not done", wrong.Message); }
     }
 
-    private static RouteHandlerBuilder Described(this RouteHandlerBuilder route, string name, string summary, string description) =>
+    internal static RouteHandlerBuilder Described(this RouteHandlerBuilder route, string name, string summary, string description) =>
         route.WithName(name).WithTags("Entities").WithSummary(summary).WithDescription(description + " Refused with 503 while the back end is in maintenance.")
             .Produces<Wire.Done>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status503ServiceUnavailable);

@@ -113,4 +113,47 @@ public class EntityApiTests(ApiFixture fixture)
         Assert.All(found.Items, e => Assert.Equal(1, e.Strings));
         Assert.All((await api.EntitiesAsync("owner", key, q: "gainsborough")).Items, e => Assert.Null(e.Strings));
     }
+
+    [ApiFact]
+    public async Task Entities_are_compared_side_by_side_and_said_to_be_one_thing_or_two()
+    {
+        var (key, api) = await ProjectAsync();
+        var thomas = (await api.EntitiesAsync("owner", key, q: "Gainsborough, Thomas")).Items.First(e => e.Label == "Gainsborough, Thomas");
+        var dupont = (await api.EntitiesAsync("owner", key, q: "Gainsborough Dupont")).Items.First(e => e.Label == "Gainsborough Dupont");
+        var reynolds = (await api.EntitiesAsync("owner", key, q: "Reynolds")).Items.Single();
+
+        // side by side: each once, in the order asked, an id that is not the project's left out; a confirmed one is the one suggested
+        await api.EntityActAsync("owner", key, "identifiers", new IdentifierToAdd(dupont.Id, "http://vocab.getty.edu/ulan/500003456"));
+        await api.EntityActAsync("owner", key, "confirm", new Confirmation(dupont.Id));
+        var compared = await api.CompareAsync("owner", key, [thomas.Id, dupont.Id, thomas.Id, "https://data.example.org/elsewhere/x"]);
+        Assert.Equal([thomas.Id, dupont.Id], compared.Entities.Select(e => e.Id));
+        Assert.Equal(dupont.Id, compared.Suggested);
+        Assert.False(compared.ClassesDiffer);
+        Assert.All(compared.Entities, e => { Assert.Equal(1, e.Strings); Assert.Single(e.Sample); });
+        var held = Assert.Single(compared.Entities[1].Identifiers);
+        Assert.Equal("ulan", held.Source);
+        Assert.Equal(1, compared.Entities[1].IdentifierCount);
+        Assert.Empty((await api.CompareAsync("owner", key, [])).Entities);
+        Assert.Equal(HttpStatusCode.NotFound, await RefusedAsync(() => api.CompareAsync("mallory", key, [thomas.Id])));
+
+        // two things: a note on each naming the other
+        var two = await api.EntityActAsync("owner", key, "two-things", new TwoThings(thomas.Id, reynolds.Id, "a painter and another painter"));
+        Assert.Contains("noted as two things, with your reason", two.Said);
+        Assert.Contains((await api.EntityAsync("owner", key, thomas.Id)).History, h => h.Text.Contains(reynolds.Id) && h.Text.Contains("a painter and another painter"));
+        Assert.Contains((await api.EntityAsync("owner", key, reynolds.Id)).History, h => h.Text.Contains(thomas.Id));
+        Assert.Equal(HttpStatusCode.Conflict, await RefusedAsync(() => api.EntityActAsync("owner", key, "two-things", new TwoThings(thomas.Id, thomas.Id))));
+
+        // one thing: the others merged into the one kept, an identifier left out on the way, the label given
+        Assert.Equal(HttpStatusCode.Conflict, await RefusedAsync(() => api.MergeAsync("owner", key, new MergeMany(thomas.Id, []))));
+        var merged = await api.MergeAsync("owner", key, new MergeMany(thomas.Id, [dupont.Id, reynolds.Id], "The painters", null, ["http://vocab.getty.edu/ulan/500003456"]));
+        Assert.Equal(thomas.Id, merged.Id);
+        Assert.Contains("1 identifier left out", merged.Said);
+        var kept = await api.EntityAsync("owner", key, thomas.Id);
+        Assert.Equal("The painters", kept.Label);
+        Assert.Equal(3, kept.Strings.Count);
+        Assert.Empty(kept.IdentifierSets);
+        Assert.Equal(thomas.Id, (await api.EntityAsync("owner", key, dupont.Id)).MergedInto);
+        Assert.Equal(thomas.Id, (await api.EntityAsync("owner", key, reynolds.Id)).MergedInto);
+        Assert.Equal(HttpStatusCode.NotFound, await RefusedAsync(() => api.MergeAsync("mallory", key, new MergeMany(thomas.Id, [dupont.Id]))));
+    }
 }

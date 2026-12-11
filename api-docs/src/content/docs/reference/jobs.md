@@ -2,7 +2,7 @@
 title: Jobs
 description: Ask for a job, follow it, list jobs, stop one.
 sidebar:
-  order: 6
+  order: 7
 ---
 
 What a job is: [Jobs](../../concepts/jobs/). A walk through: [Follow a job](../../guides/follow-a-job/).

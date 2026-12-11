@@ -837,7 +837,7 @@
           "Entities"
         ],
         "summary": "A project\u0027s entities",
-        "description": "The project\u0027s entities, by identifier, a page at a time: give a page\u0027s \u0022next\u0022 as \u0022after\u0022 for the page that follows. \u0022status\u0022 and \u0022class\u0022 narrow the list. With \u0022q\u0022, the entities whose names are nearest to it instead, nearest first, narrowed the same way and not paged. \u0022limit\u0022 is 50 unless said (100 with \u0022q\u0022), 200 at most. With \u0022clues\u0022, the first twenty also say where a place is and how many strings stand on each.",
+        "description": "The project\u0027s entities, by identifier, a page at a time: give a page\u0027s \u0022next\u0022 as \u0022after\u0022 for the page that follows. \u0022status\u0022 and \u0022class\u0022 narrow the list. With \u0022q\u0022, the entities whose names are nearest to it instead, nearest first, narrowed the same way and not paged. \u0022limit\u0022 is 50 unless said (100 with \u0022q\u0022), 200 at most. With \u0022clues\u0022, the first thirty also say where a place is and how many strings stand on each.",
         "operationId": "ListEntities",
         "parameters": [
           {
@@ -1216,6 +1216,259 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/comparison": {
+      "get": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Entities side by side, to tell whether they are one thing",
+        "description": "The entities named in \u0022ids\u0022 (comma-separated, twenty at most), each with what tells it from the others: where a place lies, how much stands on it, the strings in most records, and what each of its identifiers is. An id that is not the project\u0027s is left out; one merged away is given as the entity that stands for it. THE BACK END MAY CALL OUT: an identifier it holds no record of is asked of its live source, six at most an answer and none while a file loads, and the answer is kept.",
+        "operationId": "CompareEntities",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comparison"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/merges": {
+      "post": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Merge several entities into one",
+        "description": "The entities named are merged into \u0022into\u0022, which stands for all of them afterwards: strings, names and identifiers follow, and the old identifiers keep resolving to it. There is no way back. An identifier named in \u0022leave\u0022 is first taken off whichever of them holds it, and does not go to the one kept. \u0022label\u0022 is the kept entity\u0027s label afterwards, where given; \u0022class\u0022 its class, used where the entities differ. If one merge is refused after others were made, the answer (409) says which were made. Refused with 503 while the back end is in maintenance.",
+        "operationId": "MergeEntities",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeMany"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/entity/two-things": {
+      "post": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Say two entities are two things",
+        "description": "A note is left on each naming the other, with the reason where one is given, and the pair leaves the list of entities that may be one thing. Refused with 503 while the back end is in maintenance.",
+        "operationId": "NoteTwoThings",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TwoThings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
             "content": {
               "application/problem\u002Bjson": {
                 "schema": {
@@ -2902,6 +3155,182 @@
         },
         "description": "A new class for an entity. Its identifier keeps its path."
       },
+      "ComparedEntity": {
+        "required": [
+          "id",
+          "label",
+          "class",
+          "status",
+          "otherLabels",
+          "dates",
+          "placement",
+          "strings",
+          "waiting",
+          "records",
+          "byRecord",
+          "sample",
+          "identifiers",
+          "identifierCount"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its identifier."
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Its name."
+          },
+          "class": {
+            "type": "string",
+            "description": "What kind of thing it is."
+          },
+          "status": {
+            "type": "string",
+            "description": "How it stands."
+          },
+          "otherLabels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The other names it is known by."
+          },
+          "dates": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When it lived or was active."
+          },
+          "placement": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a place, where it lies, where an authority record says."
+          },
+          "strings": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many strings stand on it; 1,000 at most are counted.",
+            "format": "int32"
+          },
+          "waiting": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many of those still wait for a person.",
+            "format": "int32"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many records its strings are in (the first forty strings are counted).",
+            "format": "int32"
+          },
+          "byRecord": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many records were decided onto it one by one.",
+            "format": "int32"
+          },
+          "sample": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CountedString"
+            },
+            "description": "Its strings in most records, six at most."
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComparedIdentifier"
+            },
+            "description": "Its identifiers, sixteen at most, each with what it is."
+          },
+          "identifierCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many identifiers it holds in all.",
+            "format": "int32"
+          }
+        },
+        "description": "One entity in a comparison, with what tells it from the others."
+      },
+      "ComparedIdentifier": {
+        "required": [
+          "source",
+          "uri",
+          "says"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "The file, by its short name."
+          },
+          "uri": {
+            "type": "string",
+            "description": "The record\u0027s address."
+          },
+          "says": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What it is, for a person deciding whether it should follow a merge: from the back end\u0027s record, from a Wikidata item that gives it, or from its live source asked just now. Null when nothing is known of it."
+          }
+        },
+        "description": "An identifier in a comparison."
+      },
+      "Comparison": {
+        "required": [
+          "entities",
+          "suggested",
+          "classesDiffer"
+        ],
+        "type": "object",
+        "properties": {
+          "entities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComparedEntity"
+            },
+            "description": "The entities, in the order asked for."
+          },
+          "suggested": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The one suggested to keep if they are one: one a person has confirmed, then the one in most records, then the one with more identifiers, then most strings."
+          },
+          "classesDiffer": {
+            "type": "boolean",
+            "description": "Whether they are of different classes, so that the merged entity\u0027s class has to be chosen."
+          }
+        },
+        "description": "Entities side by side, for a person to say whether they are one thing."
+      },
       "Confirmation": {
         "required": [
           "id"
@@ -2974,6 +3403,49 @@
           }
         },
         "description": "How a body stands to another, as kept among the project\u0027s families of names. Nothing is joined or decided by it."
+      },
+      "CountedString": {
+        "required": [
+          "id",
+          "text",
+          "context",
+          "field",
+          "records"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The string\u0027s number.",
+            "format": "int64"
+          },
+          "text": {
+            "type": "string",
+            "description": "The string, as the records write it."
+          },
+          "context": {
+            "type": "string",
+            "description": "The kind of field it was found in, by its key."
+          },
+          "field": {
+            "type": "string",
+            "description": "That field named for a person."
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many records it is in.",
+            "format": "int32"
+          }
+        },
+        "description": "A string and how many records it is in."
       },
       "Done": {
         "required": [
@@ -4313,6 +4785,51 @@
         },
         "description": "A merge: the entity \u0060id\u0060 into \u0060into\u0060, which stands for both afterwards. There is no way back."
       },
+      "MergeMany": {
+        "required": [
+          "into",
+          "entities"
+        ],
+        "type": "object",
+        "properties": {
+          "into": {
+            "type": "string",
+            "description": "The entity kept: it stands for all of them afterwards."
+          },
+          "entities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The entities to merge into it."
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The kept entity\u0027s label afterwards; its present one when left out."
+          },
+          "class": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The merged entity\u0027s class, used where the entities differ."
+          },
+          "leave": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Identifiers to leave out: each is taken off whichever of the entities holds it, and does not go to the one kept."
+          }
+        },
+        "description": "Several entities merged into one. There is no way back."
+      },
       "NameAside": {
         "required": [
           "id",
@@ -5489,6 +6006,31 @@
           }
         },
         "description": "Strings of an entity: to take off it, or to decide as it."
+      },
+      "TwoThings": {
+        "required": [
+          "id",
+          "other"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "One of them."
+          },
+          "other": {
+            "type": "string",
+            "description": "The other."
+          },
+          "why": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The reason, where it will help the next person."
+          }
+        },
+        "description": "Two entities said to be two things and not one."
       },
       "WaitingString": {
         "required": [

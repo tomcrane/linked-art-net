@@ -33,6 +33,8 @@ public interface IAlignmentApi
     Task<IReadOnlyList<Change>> ChangesAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default);
     Task<Page<EntitySummary>> EntitiesAsync(string actingFor, string project, string? q = null, string? status = null, string? @class = null, string? after = null, int? limit = null, bool clues = false, CancellationToken ct = default);
     Task<EntityDetail> EntityAsync(string actingFor, string project, string id, CancellationToken ct = default);
+    Task<Comparison> CompareAsync(string actingFor, string project, IEnumerable<string> ids, CancellationToken ct = default);
+    Task<Done> MergeAsync(string actingFor, string project, MergeMany merge, CancellationToken ct = default);
     Task<IReadOnlyList<AuthorityFound>> AuthoritySearchAsync(string actingFor, string project, string q, int? limit = null, CancellationToken ct = default);
     /// <summary>Does something to an entity: <paramref name="act"/> is the last part of the address ("label", "class", "name-aside", "identifiers", "identifiers/remove", "confirm", "notes", "reopen", "same-as", "merge", "pull", "report-dealt"), <paramref name="body"/> its request.</summary>
     Task<Done> EntityActAsync(string actingFor, string project, string act, object body, CancellationToken ct = default);
@@ -122,6 +124,12 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<IReadOnlyList<AuthorityFound>> AuthoritySearchAsync(string actingFor, string project, string q, int? limit = null, CancellationToken ct = default) =>
         SendAsync<IReadOnlyList<AuthorityFound>>(HttpMethod.Get, P(project) + "/authority-search?q=" + Uri.EscapeDataString(q) + (limit is null ? "" : "&limit=" + limit), actingFor, null, ct);
+
+    public Task<Comparison> CompareAsync(string actingFor, string project, IEnumerable<string> ids, CancellationToken ct = default) =>
+        SendAsync<Comparison>(HttpMethod.Get, P(project) + "/comparison?ids=" + Uri.EscapeDataString(string.Join(",", ids)), actingFor, null, ct);
+
+    public Task<Done> MergeAsync(string actingFor, string project, MergeMany merge, CancellationToken ct = default) =>
+        SendAsync<Done>(HttpMethod.Post, P(project) + "/merges", actingFor, merge, ct);
 
     public Task<Done> EntityActAsync(string actingFor, string project, string act, object body, CancellationToken ct = default) =>
         SendAsync<Done>(HttpMethod.Post, P(project) + "/entity/" + act, actingFor, body, ct);

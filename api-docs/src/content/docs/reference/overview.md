@@ -29,7 +29,10 @@ All addresses are below the back end's own address. Every request to `/v1` carri
 | `GET` | [`/v1/projects/{project}/search`](../entities/#search-a-project) | person | its strings, entities and records, asked one question |
 | `GET` | [`/v1/projects/{project}/entity`](../entity/#read-an-entity) | person | one entity, with everything known of it |
 | `GET` | [`/v1/projects/{project}/authority-search`](../entity/#search-the-authority-files) | person | records of the authority files, by name |
-| `POST` | [`/v1/projects/{project}/entity/…`](../entity/#change-an-entity) | person | change an entity by hand: twelve acts |
+| `POST` | [`/v1/projects/{project}/entity/…`](../entity/#change-an-entity) | person | change an entity by hand, one act a request |
+| `GET` | [`/v1/projects/{project}/comparison`](../comparison/#compare-entities) | person | entities side by side, to tell whether they are one thing |
+| `POST` | [`/v1/projects/{project}/merges`](../comparison/#merge-into-one) | person | several entities merged into one |
+| `POST` | [`/v1/projects/{project}/entity/two-things`](../comparison/#two-things) | person | two entities said to be two things |
 | `GET` | [`/v1/job-kinds`](../job-kinds/) | | the kinds of job the back end can do |
 | `POST` | [`/v1/jobs`](../jobs/#ask-for-a-job) | person | ask for a job |
 | `GET` | [`/v1/jobs`](../jobs/#list-jobs) | person | jobs, the latest asked first |

@@ -138,7 +138,7 @@ One JSON object; each act reads the fields it needs and no others. An act that n
 | `note` | leave a note for whoever meets the card next | `text` |
 | `skip` | to the back of the desk's order | |
 | `unskip` | back in its place | |
-| `undo` | the decision before the last stands again | |
+| `undo` | the decision before the last stands again. A string no one has decided is left as the last run left it, and `said` says there was nothing to undo | |
 
 | Field | |
 | --- | --- |

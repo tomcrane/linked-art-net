@@ -3679,6 +3679,23 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- STEP 6, THE DESK, BEGUN 2026-12-11 (the owner: "OK continue with step 6, the desk"). WHAT STEP 6 HOLDS, gathered from
+  this section (each said where it was deferred): FAULTS: (a) undo on a string only a run decided; (b) the flaky
+  test's possible fault, a card calling another field's placeholder its own ("Chris Beetles Ltd"); (c) the card's
+  order of candidates, map pins and "why it waits" still worked out in the page. LISTS AND FILTERS TO DESIGN WITH HIM,
+  counted before built: (d) filters on the queue ("two sources, the same years"; one candidate with the name exact;
+  same name, one aligned and one not: the Sewells), matching across the ways a name is written; (e) two lists: the
+  same name on two of the project's entities, one with an identifier and one without; entities no record names.
+  HELP: (f) the desk's help calls by two routes (on demand, paid; in bulk as a prompt file out and an answers file
+  in); AI on the subject headings LoC does not have whole. LEFT FROM EARLIER: (g) the 219 works findings; 28 family
+  things.
+  - (a) MENDED. CONFIRMED A REAL FAULT: `RevertDecisionAsync` invalidated the latest decision and then looked for one
+    behind it; with none behind (a run's first decision) the string was left with NO valid decision, so in no list of
+    the desk until the next run, while the desk said "Nothing to undo." "Undo last decision" is on every card, so one
+    press on a waiting card did it. NOW: with nothing behind, nothing is changed (nor the override or findings that
+    go with a decision), and the desk says so. COUNTED on pmc-2026 (read-only): 0 strings with no valid decision, so
+    no one had been caught by it there. Not counted on the other projects.
+  - NEXT: (b), then (c), then counts for (d) and (e) put to him before anything of them is built.
 - STEP 5, PIECE 4: THE WORKBENCH A FRONT END ONLY, 2026-12-11. The workbench references LinkedArtNet.Alignment.Client and
   nothing else of this repository: no alignment library, no Npgsql, no Anthropic package (a test keeps it so:
   The_workbench_carries_the_client_and_nothing_else_of_ours). Its build folder no longer holds them.

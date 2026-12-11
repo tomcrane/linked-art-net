@@ -2812,15 +2812,20 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
             if (await r.ReadAsync(ct)) { latest = r.GetInt64(0); supersedes = r.IsDBNull(1) ? null : r.GetInt64(1); }
         }
         if (latest is null) return null;
-        await using (var cmd = new NpgsqlCommand("update decisions set valid = false where id = @id", conn, tx)) { cmd.Parameters.AddWithValue("id", latest.Value); await cmd.ExecuteNonQueryAsync(ct); }
         // exactly the decision this one replaced comes back; a decision made before supersedes was recorded falls back to the one before it
+        long? behind;
         await using (var cmd = new NpgsqlCommand(supersedes is null
-            ? "update decisions set valid = true where id = (select id from decisions where source_string_id = @s and id < @latest and entity_id is not null order by id desc limit 1)"
-            : "update decisions set valid = true where id = @supersedes and source_string_id = @s", conn, tx))
+            ? "select id from decisions where source_string_id = @s and id < @latest and entity_id is not null order by id desc limit 1"
+            : "select id from decisions where id = @supersedes and source_string_id = @s", conn, tx))
         {
             cmd.Parameters.AddWithValue("s", stringId); cmd.Parameters.AddWithValue("latest", latest.Value); cmd.Parameters.AddWithValue("supersedes", (object?)supersedes ?? DBNull.Value);
-            await cmd.ExecuteNonQueryAsync(ct);
+            behind = await cmd.ExecuteScalarAsync(ct) as long?;
         }
+        // NOTHING STANDS BEHIND IT (the string's first decision, a run's): it is left as it is. It used to be taken back all the same,
+        // and the string, with no decision at all, was in no list of the desk until the next run (found 2026-12-11 by the desk's API test).
+        if (behind is null) return null;
+        await using (var cmd = new NpgsqlCommand("update decisions set valid = false where id = @id", conn, tx)) { cmd.Parameters.AddWithValue("id", latest.Value); await cmd.ExecuteNonQueryAsync(ct); }
+        await using (var cmd = new NpgsqlCommand("update decisions set valid = true where id = @id", conn, tx)) { cmd.Parameters.AddWithValue("id", behind.Value); await cmd.ExecuteNonQueryAsync(ct); }
         await tx.CommitAsync(ct);
         return await DecisionForAsync(stringId, ct);
     }

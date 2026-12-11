@@ -470,7 +470,7 @@ public interface IAlignmentStore
     /// <summary>Strings with a valid decision of one method, counted by context: the review queue's size.</summary>
     Task<IReadOnlyList<ContextMethodCount>> QueueCountsAsync(string dataset, string method, CancellationToken ct = default);
 
-    /// <summary>Takes back the latest valid decision for a string and makes the one it superseded valid again, so an undo restores exactly what stood before. Returns the decision now valid, or null when none is.</summary>
+    /// <summary>Takes back the latest valid decision for a string and makes the one it superseded valid again, so an undo restores exactly what stood before. Returns the decision now valid. When nothing stands behind the latest decision (it is the string's first) nothing is changed and null is returned: a string is never left with no decision.</summary>
     Task<Decision?> RevertDecisionAsync(long stringId, CancellationToken ct = default);
 
     // ---- overview

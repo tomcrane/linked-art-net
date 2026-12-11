@@ -55,6 +55,9 @@ public class DeskApiTests(ApiFixture fixture)
         var undone = await api.DeskActAsync("rita", key, reynolds, "undo");
         Assert.StartsWith("Undone;", undone.Said);
         Assert.Equal(reynolds, undone.Open);
+        // undone again: only the run's own decision is left and it stays, so the string is still on the desk (it used to vanish)
+        Assert.StartsWith("Nothing to undo", (await api.DeskActAsync("rita", key, reynolds, "undo")).Said);
+        Assert.Equal(list, (await api.DeskCardAsync("rita", key, id: reynolds)).Item!.Decision.Method);
 
         // a note stays on the card; a skip takes the list from its front; back in its place
         Assert.Equal(gainsborough, (await api.DeskActAsync("rita", key, gainsborough, "note", new DeskAct(Text: "the painter, surely"))).Open);

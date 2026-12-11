@@ -7883,7 +7883,7 @@
           "Desk"
         ],
         "summary": "Undo the string\u0027s last decision",
-        "description": "The decision before it stands again. A merge made with the decision is not undone. Answers what was done, and where the desk goes next. Refused with 503 while the back end is in maintenance.",
+        "description": "The decision before it stands again. A merge made with the decision is not undone. A string no one has decided is left as it is. Answers what was done, and where the desk goes next. Refused with 503 while the back end is in maintenance.",
         "operationId": "desk-undo",
         "parameters": [
           {

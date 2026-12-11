@@ -1301,6 +1301,7 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         Assert.Equal(DecisionMethod.Composite, (await pg.Store.DecisionForAsync(sculptures.Id))!.Method);
         Assert.Equal(DecisionMethod.Minted, (await pg.Store.DecisionForAsync(sculpture.Id))!.Method);
         Assert.Null(await pg.Store.RevertDecisionAsync(sculpture.Id)); // one decision only: nothing superseded stands behind it
+        Assert.Equal(DecisionMethod.Minted, (await pg.Store.DecisionForAsync(sculpture.Id))!.Method);   // and it is left standing: a string is never without a decision
         // another vocabulary's two exact terms, set aside by the home rule, are not namesakes: the one LCSH record is an exact-single
         await pg.Store.PutAuthorityAsync(Lcsh("sh00005674", "Evaluation", "Type"));
         await pg.Store.PutAuthorityAsync(new AuthorityRecord("http://vocab.getty.edu/aat/300027474", "aat", "appraisals (financial records)", ["appraisals (financial records)", "evaluation"], "Type", null, [], null, now, "test"));

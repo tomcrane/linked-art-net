@@ -908,10 +908,13 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
         return await store.AddNoteAsync(dataset, StringTarget(stringId), reviewer, text, ct);
     }
 
-    /// <summary>Takes back the latest decision; what stood before is valid again. Undoing an "always" also puts the previous override back, or removes the one it made.</summary>
+    /// <summary>Takes back the latest decision; what stood before is valid again. Undoing an "always" also puts the previous override back, or removes the one it made. Null, and nothing changed, when nothing stands behind the decision.</summary>
     public async Task<Decision?> UndoAsync(string dataset, long stringId, CancellationToken ct = default)
     {
         var decided = await OwnAsync(dataset, stringId, ct);
+        // the decision first: when nothing stands behind it (a run's own first decision) nothing is taken back, and nothing that goes with it
+        var restored = await store.RevertDecisionAsync(stringId, ct);
+        if (restored is null) return null;
         if (decided.Decision.Method == DecisionMethod.Override && ParseEvidence(decided.Decision.EvidenceJson).Extra is { } extra && extra.TryGetProperty("overrideKey", out var keyElement) && keyElement.GetString() is { } key)
         {
             var scope = extra.TryGetProperty("overrideContext", out var ctxElement) && ctxElement.ValueKind == JsonValueKind.String ? ctxElement.GetString() : null;
@@ -922,11 +925,10 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
         }
         // the findings the decision raised and nobody has acted on go with it
         if (decided.Decision.Method == DecisionMethod.NotAName) await store.RemoveOpenFindingsForStringAsync(stringId, Finding.NotAName, ct);
-        var restored = await store.RevertDecisionAsync(stringId, ct);
         // the decision taken back had folded the string's placeholder into the entity chosen: the placeholder is the string's own again,
         // or the string would wait at the desk inside the entity the reviewer has just said it is not (2026-11-25: "Pearson" after Undo
         // still read as Pearson/Prentice Hall, its spelling among that entity's names, and a rule later put it back there)
-        if (restored is not null && ParseEvidence(decided.Decision.EvidenceJson).Extra is { ValueKind: JsonValueKind.Object } made
+        if (ParseEvidence(decided.Decision.EvidenceJson).Extra is { ValueKind: JsonValueKind.Object } made
             && made.TryGetProperty("folded", out var f) && f.ValueKind == JsonValueKind.String && f.GetString() is { } placeholder
             && await store.UnfoldPlaceholderAsync(placeholder, ct) is not null)
             restored = await store.DecisionForAsync(stringId, ct);

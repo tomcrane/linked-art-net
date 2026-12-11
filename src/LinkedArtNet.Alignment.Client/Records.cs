@@ -1136,6 +1136,14 @@ public sealed record DeskCard
     public string? LocalIsNow { get; init; }
     /// <summary>The reason the string itself suggests for its not being a name, if it looks like none.</summary>
     public string? NotANameLooksLike { get; init; }
+    /// <summary>
+    /// Other lists of the desk than the three methods, each a value for <c>method</c>: the waiting strings whose name the project
+    /// already has on one entity with an identifier, in parts by how sure the name is. <c>Count</c> is how many strings the part
+    /// held when last worked out, null when that has not been done yet (opening one does it). <see cref="KnownDiffer"/>: strings left
+    /// out of all of them because their dates disagree with the entity's.
+    /// </summary>
+    public IReadOnlyList<DeskList> KnownLists { get; init; } = [];
+    public int? KnownDiffer { get; init; }
     /// <summary>For a waiting string: why the rules left it for a person, in a sentence that follows "Why it waits for a person:". Null for a string that does not wait, or that today's rules would decide.</summary>
     public string? WhyItWaits { get; init; }
     /// <summary>What the rules say of every live candidate alike, said once for the card so that each candidate need not repeat it. Empty when there are fewer than three, or nothing is common.</summary>
@@ -1198,3 +1206,6 @@ public sealed record CardShareChoice(string Target, string Label, int? Born, boo
 public sealed record CardShareRecord(string Selector, string? Title, string? Date, int? Year, CardRecordDecision? Own, string? Reprint, IReadOnlyList<string> OfAge, IReadOnlyList<string> Citers);
 public sealed record CardWorkSays(string AgentUri, string? AgentLabel, string WorkUri, string? WorkTitle, string? RecordTitle, bool MayBe);
 public sealed record CardKind(string Kind, bool Usual);
+
+/// <summary>A list of the desk a person may open: the value to send as <c>method</c>, what to call it, and how many strings it held when last worked out.</summary>
+public sealed record DeskList(string Method, string Title, int? Count);

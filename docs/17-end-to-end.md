@@ -291,6 +291,10 @@ do, another application will be able to do through the same API. The API has its
 - `BUILT` The other lists through the API: what the desk set aside, the spellings of one thing and the act that
   says several strings are one, what people decided by hand beside what the rules alone would do now, the findings
   for the cataloguers (marked, taken to send, a joined name taken back), and the overrides as a file.
+- `BUILT` Lists of the desk for names the project already has: the waiting strings whose name is also that of exactly
+  one entity with an identifier, in four parts by how sure the name is (dates agree; no other candidate; one or two
+  others; several). Those whose dates disagree are left out. `GAP`: a name written in the other order ("Brian
+  Sewell" for "Sewell, Brian") is not met.
 - `BUILT` The review desk through the API: the card (one string with its records, its candidates and everything the
   desk knows that bears on deciding it) is made by the back end, and every act on a string (accept, same as,
   together, local authority, each record its own, not a name, the ways out, skip, undo) is done by it, which says

@@ -337,6 +337,19 @@ public interface IAlignmentStore
     Task<IReadOnlyList<DecidedString>> DecidedStringsAsync(string dataset, string? method = null, string? context = null, long afterStringId = 0, int limit = 500, bool sample = false, CancellationToken ct = default, bool withoutEntity = false);
     /// <summary>The desk's next string: the unskipped in id order, then the skipped in the order they were skipped; <paramref name="afterStringId"/> is the string the desk is leaving, so the next is the one after it in that order.</summary>
     Task<DecidedString?> NextForDeskAsync(string dataset, string method, string? context = null, long afterStringId = 0, CancellationToken ct = default);
+
+    /// <summary>The desk's next string among the given strings that still wait (a list of the desk that is not one method: <see cref="Reconciliation.KnownNames"/>), in the desk's order.</summary>
+    Task<DecidedString?> NextForDeskAmongAsync(string dataset, IReadOnlyCollection<long> stringIds, string? context = null, long afterStringId = 0, CancellationToken ct = default);
+
+    /// <summary>How many of the given strings still wait, by field.</summary>
+    Task<IReadOnlyList<ContextMethodCount>> QueueCountsAmongAsync(string dataset, IReadOnlyCollection<long> stringIds, CancellationToken ct = default);
+
+    /// <summary>
+    /// The waiting strings whose placeholder shares a normalised name with exactly one of the dataset's live entities of its class
+    /// that carries an identifier, each with its part (<see cref="Reconciliation.KnownNames"/>): by the dates of the two, and by how
+    /// many other live candidates (not that entity's own records) the string's card had when it was queued.
+    /// </summary>
+    Task<IReadOnlyList<Reconciliation.KnownNameString>> KnownNameStringsAsync(string dataset, CancellationToken ct = default);
     /// <summary>A reviewer skipped the string: it goes to the back of the desk's order (schema version 9).</summary>
     Task SkipAsync(long stringId, CancellationToken ct = default);
     /// <summary>The skip taken back: the string is in its place by id again.</summary>

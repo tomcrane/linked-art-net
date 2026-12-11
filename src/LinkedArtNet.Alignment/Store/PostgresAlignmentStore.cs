@@ -809,6 +809,78 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return new DecidedString(ReadString(r), new Decision(r.GetInt64(9), r.GetInt64(10), Str(r, 11), r.GetString(12), Str(r, 13), Str(r, 14), r.GetFieldValue<DateTimeOffset>(15), Str(r, 16), Str(r, 17), r.GetBoolean(18), r.IsDBNull(19) ? null : r.GetInt64(19)));
     }
 
+    public async Task<DecidedString?> NextForDeskAmongAsync(string dataset, IReadOnlyCollection<long> stringIds, string? context = null, long afterStringId = 0, CancellationToken ct = default)
+    {
+        if (stringIds.Count == 0) return null;
+        // the order and "after" as NextForDeskAsync has them; only strings that still wait
+        await using var cmd = _db.CreateCommand(
+            $"with a as (select skipped_at from source_strings where id = @after) " +
+            $"select s.id, s.dataset, s.context, s.raw, s.normalised, s.parsed::text, s.first_seen, s.last_seen, s.occurrences, {DecisionColumns} " +
+            "from source_strings s join decisions d on d.source_string_id = s.id and d.valid and d.entity_id is not null " +
+            "where s.dataset = @dataset and d.method = 'queued' and s.id = any(@ids)" + (context is null ? "" : " and s.context = @context") +
+            " and (@after = 0" +
+            "   or ((select skipped_at from a) is null and ((s.skipped_at is null and s.id > @after) or s.skipped_at is not null))" +
+            "   or ((select skipped_at from a) is not null and s.skipped_at is not null and (s.skipped_at, s.id) > ((select skipped_at from a), @after)))" +
+            " order by (s.skipped_at is not null), s.skipped_at, s.id limit 1");
+        Add(cmd, "dataset", dataset); Add(cmd, "ids", stringIds.ToArray()); Add(cmd, "after", afterStringId); if (context is not null) Add(cmd, "context", context);
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        if (!await r.ReadAsync(ct)) return null;
+        return new DecidedString(ReadString(r), new Decision(r.GetInt64(9), r.GetInt64(10), Str(r, 11), r.GetString(12), Str(r, 13), Str(r, 14), r.GetFieldValue<DateTimeOffset>(15), Str(r, 16), Str(r, 17), r.GetBoolean(18), r.IsDBNull(19) ? null : r.GetInt64(19)));
+    }
+
+    public async Task<IReadOnlyList<ContextMethodCount>> QueueCountsAmongAsync(string dataset, IReadOnlyCollection<long> stringIds, CancellationToken ct = default)
+    {
+        var list = new List<ContextMethodCount>();
+        if (stringIds.Count == 0) return list;
+        await using var cmd = _db.CreateCommand("select s.context, d.method, count(*) from source_strings s join decisions d on d.source_string_id = s.id and d.valid where s.dataset = @dataset and d.method = 'queued' and s.id = any(@ids) group by s.context, d.method order by s.context");
+        Add(cmd, "dataset", dataset); Add(cmd, "ids", stringIds.ToArray());
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) list.Add(new ContextMethodCount(r.GetString(0), r.GetString(1), r.GetInt64(2)));
+        return list;
+    }
+
+    public async Task<IReadOnlyList<Reconciliation.KnownNameString>> KnownNameStringsAsync(string dataset, CancellationToken ct = default)
+    {
+        // counted before it was built (2026-12-11, plan section 0, "HE CHOSE"): 1,232 pairs on pmc-2026. A name is any of an entity's
+        // normalised labels; "exactly one" is of the class, so a person and a firm of one name do not hide each other
+        // a death is compared by its EARLIEST bound: a life still open has only a guessed latest one ("1952-" is kept to 2102), which
+        // would disagree with a death a source has since recorded
+        await using var cmd = _db.CreateCommand(
+            """
+            with live as materialized (
+                select en.id, en.class, en.status, extract(year from en.begin_earliest)::int as b, extract(year from en.end_earliest)::int as d, en.normalised_labels,
+                       exists (select 1 from entity_equivalents q where q.entity_id = en.id) as aligned
+                from entities en where en.dataset = @dataset and en.merged_into is null),
+            nm as materialized (select id, class, status, aligned, unnest(normalised_labels) as k from live),
+            one as materialized (select class, k, min(id) as aligned_id from nm where aligned group by class, k having count(distinct id) = 1),
+            pairs as materialized (select p.id as placeholder_id, min(o.aligned_id) as aligned_id from nm p join one o on o.class = p.class and o.k = p.k
+                                   where not p.aligned and p.status = 'provisional' group by p.id having count(distinct o.aligned_id) = 1),
+            s as materialized (select pr.placeholder_id, pr.aligned_id, d.source_string_id as sid, d.evidence
+                               from pairs pr join decisions d on d.entity_id = pr.placeholder_id and d.valid and d.method = 'queued'
+                               join source_strings ss on ss.id = d.source_string_id and ss.dataset = @dataset)
+            select s.sid, p.b, p.d, a.b, a.d,
+                   (select count(*) from jsonb_array_elements(case when jsonb_typeof(s.evidence->'groups') = 'array' then s.evidence->'groups' else '[]'::jsonb end) g
+                     where exists (select 1 from jsonb_array_elements(g->'members') m
+                                   where coalesce((m->>'veto')::boolean, false) = false and coalesce((m->>'setAside')::boolean, false) = false and coalesce(m->>'stage', '') <> 'store')
+                       and not exists (select 1 from jsonb_array_elements(g->'members') m join entity_equivalents q on q.uri = m->>'uri' and q.entity_id = s.aligned_id)) as rivals
+            from s join live p on p.id = s.placeholder_id join live a on a.id = s.aligned_id
+            """);
+        cmd.CommandTimeout = 120;
+        Add(cmd, "dataset", dataset);
+        var list = new List<Reconciliation.KnownNameString>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct))
+        {
+            int? pb = r.IsDBNull(1) ? null : r.GetInt32(1), pd = r.IsDBNull(2) ? null : r.GetInt32(2), ab = r.IsDBNull(3) ? null : r.GetInt32(3), ad = r.IsDBNull(4) ? null : r.GetInt32(4);
+            var rivals = r.GetInt64(5);
+            var differ = (pb is not null && ab is not null && pb != ab) || (pd is not null && ad is not null && pd != ad);
+            var agree = !differ && ((pb is not null && ab is not null) || (pd is not null && ad is not null));
+            list.Add(new(r.GetInt64(0), differ ? Reconciliation.KnownNames.Differ : agree ? Reconciliation.KnownNames.Dates
+                : rivals == 0 ? Reconciliation.KnownNames.Alone : rivals <= 2 ? Reconciliation.KnownNames.Few : Reconciliation.KnownNames.Many));
+        }
+        return list;
+    }
+
     public async Task SkipAsync(long stringId, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand("update source_strings set skipped_at = now() where id = @id");

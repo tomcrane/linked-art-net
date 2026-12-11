@@ -14,7 +14,7 @@ string as the desk shows it is a **card**; each thing a person can do with it is
 
 | Query | |
 | --- | --- |
-| `method` | the list: `queued` (unless said: waiting for a person), `minted` (nothing found) or `human` (decided by a person) |
+| `method` | the list: `queued` (unless said: waiting for a person), `minted` (nothing found), `human` (decided by a person), or one of the [lists of names the project already has](#names-the-project-already-has) |
 | `context` | only strings of this field |
 | `after` | the next string of the list after this one's id. Past the end the list begins again, and `said` says so |
 | `id` | this string's card, wherever it stands |
@@ -58,6 +58,27 @@ The answer is large. `item` is null when nothing waits in the list asked for.
   "records": { "count": 179, "by": "publisher", "groupFields": ["place", "class"], "groups": [], "via": null }
 }
 ```
+
+### Names the project already has
+
+Some waiting strings stand on a placeholder whose name is also the name of exactly one entity of the project that
+carries an identifier. Their cards already offer that entity; these lists bring them together, in parts by how sure
+the name is. Each is a value for `method`, and is walked like any list (`context`, `after`):
+
+| `method` | |
+| --- | --- |
+| `known-dates` | the string's own dates agree with the entity's |
+| `known-alone` | no dates to compare, and the card as queued had no other live candidate |
+| `known-few` | one or two other candidates |
+| `known-many` | more: a common name, to be told apart by its records |
+
+A string whose dates disagree with the entity's is someone else of the name and is in none of them. A name is any
+of the ways the store writes an entity's labels, and "exactly one" is among entities of the placeholder's class.
+
+Every card carries `knownLists` (`method`, `title`, `count`) and `knownDiffer`, the number left out. Which strings
+are in a part takes seconds to work out, so it is kept for two minutes: `count` and `knownDiffer` are null until a
+list has been opened once, and are as of the last working out. `queue` and the cards themselves are always of what
+still waits: a string decided leaves its list at once.
 
 ### The string and its candidates: `item`
 

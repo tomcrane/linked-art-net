@@ -80,6 +80,11 @@
             <option value="queued" selected="@(Model.Method == "queued")">queued for review</option>
             <option value="minted" selected="@(Model.Method == "minted")">minted (nothing found)</option>
             <option value="human" selected="@(Model.Method == "human")">decided by a person</option>
+            @* waiting strings whose name the project already has on one entity with an identifier, in parts by how sure the name is *@
+            @foreach (var l in Model.Card.KnownLists)
+            {
+                <option value="@l.Method" selected="@(Model.Method == l.Method)">@l.Title@(l.Count is { } n ? $" ({n})" : "")</option>
+            }
         </select>
     </form>
 </div>
@@ -121,6 +126,15 @@
     or leave a <strong>note</strong> for another reviewer. Every decision can be undone. <a href="/help#the-desk">The guide</a>
     has the rest.</p>
 </details>
+@if (Model.Card.KnownLists.FirstOrDefault(l => l.Method == Model.Method) is { } openList)
+{
+    @* a list of names the project already has: said what it is, since its cards look like any other (step 6, 2026-12-11) *@
+    <p class="notice small"><strong>This list: @openList.Title.</strong> Each string here waits on a placeholder whose name is also the name of exactly one
+        entity of the project that carries an identifier, and its card offers that entity. The name alone is why it is listed: read the
+        records before pressing, most of all where the card shows other candidates of the name.
+        @if (Model.Card.KnownDiffer is > 0) { <text>Left out of these lists: @Model.Card.KnownDiffer string@(Model.Card.KnownDiffer == 1 ? "" : "s") whose own dates disagree with that entity's, which are someone else of the name.</text> }
+        The list is worked out afresh every two minutes; a string decided leaves it at once.</p>
+}
 @if (item is null)
 {
     <p class="empty">Nothing @(Model.Method == "queued" ? "waiting for review" : "here")@(Model.Context is null ? "" : $" in {Model.Context}"). <a href="/p/@Model.Dataset">Back to the project</a>.</p>

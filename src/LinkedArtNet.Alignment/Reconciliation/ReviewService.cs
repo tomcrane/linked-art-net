@@ -76,12 +76,16 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
 
     // ---- reading the queue ---------------------------------------------------------------------------------------
 
-    public Task<IReadOnlyList<ContextMethodCount>> QueueCountsAsync(string dataset, string method = DecisionMethod.Queued, CancellationToken ct = default) => store.QueueCountsAsync(dataset, method, ct);
+    public async Task<IReadOnlyList<ContextMethodCount>> QueueCountsAsync(string dataset, string method = DecisionMethod.Queued, CancellationToken ct = default) =>
+        KnownNames.IsList(method) ? await store.QueueCountsAmongAsync(dataset, await KnownNames.IdsAsync(store, dataset, method, ct), ct) : await store.QueueCountsAsync(dataset, method, ct);
 
     /// <summary>The next item after a string id in the filtered queue, or null at the end.</summary>
     public async Task<ReviewItem?> NextAsync(string dataset, string method = DecisionMethod.Queued, string? context = null, long afterStringId = 0, CancellationToken ct = default)
     {
-        var next = await store.NextForDeskAsync(dataset, method, context, afterStringId, ct);
+        // a list of the desk that is not one method: the waiting strings whose name the project already has, in parts (KnownNames)
+        var next = KnownNames.IsList(method)
+            ? await store.NextForDeskAmongAsync(dataset, await KnownNames.IdsAsync(store, dataset, method, ct), context, afterStringId, ct)
+            : await store.NextForDeskAsync(dataset, method, context, afterStringId, ct);
         return next is null ? null : await LoadAsync(next, ct);
     }
 

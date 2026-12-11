@@ -10685,6 +10685,22 @@
             ],
             "description": "The reason the string itself suggests for its not being a name, if it looks like none."
           },
+          "knownLists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskList"
+            },
+            "description": "Other lists of the desk than the three methods, each a value for \u0060method\u0060: the waiting strings whose name the project\r\nalready has on one entity with an identifier, in parts by how sure the name is. \u0060Count\u0060 is how many strings the part\r\nheld when last worked out, null when that has not been done yet (opening one does it). int? DeskCard.KnownDiffer: strings left\r\nout of all of them because their dates disagree with the entity\u0027s."
+          },
+          "knownDiffer": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
           "whyItWaits": {
             "type": [
               "null",
@@ -10782,6 +10798,32 @@
           }
         },
         "description": "What an act at the desk did. \u0060Said\u0060: in words. \u0060Entity\u0060: the entity it made or chose. Where the desk goes next:\r\n\u0060Open\u0060, a string\u0027s card (this one again, or the next of its name); or \u0060After\u0060, on down the list after that string; or\r\nneither, the list from its front. \u0060Just\u0060: the entity just decided, when \u0060Open\u0060 is another string of the name, and\r\n\u0060Near\u0060 when that string was only a spelling among the candidates. \u0060Settled\u0060: strings of the name the rules then decided.\r\n\u0060OfTheName\u0060: what of the name still waits. \u0060ToConfirm\u0060: nothing was done; these targets would merge entities of the\r\nproject, and are to be sent again confirmed."
+      },
+      "DeskList": {
+        "required": [
+          "method",
+          "title",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "A list of the desk a person may open: the value to send as \u0060method\u0060, what to call it, and how many strings it held when last worked out."
       },
       "DeskReviewer": {
         "required": [

@@ -3777,7 +3777,24 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
       the 115 whose dates disagree left out and said so. Each is the ordinary card, where the entity is already
       offered with its button and the records are there to read. This is the form he asked for on the two-sources
       filter ("as his filter on the queue it is the better form"). NOT BUILT.
-  - NEXT: on his word, that list; then (f) the help calls, (g) the works findings and family things.
+  - BUILT ON HIS WORD ("Yes, build as a list within the desk", 2026-12-11): FOUR LISTS OF THE DESK, chosen where
+    "queued for review" is chosen: a name the project has, (1) the dates agree, (2) no other candidate, (3) one or two
+    others, (4) several others. `KnownNames` (library): each list is a value of `method` (known-dates, known-alone,
+    known-few, known-many), so every link, act and "next" of the desk works on it unchanged. Membership by one query
+    (`KnownNameStringsAsync`), kept two minutes; what still waits is asked afresh, so a string decided leaves at once.
+    The page says what the list is and how many were left out for disagreeing dates.
+    - CHANGED WHILE BUILDING: a death is compared by its EARLIEST bound, not its latest: a life still open is kept
+      with a guessed latest death ("1952-" to 2102), which would have "disagreed" with a death since recorded. My
+      counts above (54 agree, 115 disagree) used the latest and are a little off for that reason.
+    - SEEN ON THE REAL STORE as claude, nothing pressed (pmc-2026, 2026-12-11): the four lists in the chooser with
+      their counts: dates agree 8; no other candidate 54; one or two others 275; several others 634; left out for
+      disagreeing dates 125 (1,096 waiting strings in all). FEWER AGREE THAN I COUNTED (54): that count was of
+      placeholders, and most of the dated ones that agree do not hold a string that waits. The first opening took 3.6
+      seconds from the back end. "Boundary Gallery" in the second list offers "Same as Boundary Gallery (London,
+      England)". Not looked at: an act pressed from one of these lists (the test presses one).
+    - NOT DONE: the direct-order form of a name; an order by fewest rivals within a part (parts 3 and 4 are that,
+      coarsely); the minted strings (only those queued are listed); other classes' dates (only persons have any).
+  - NEXT: (f) the help calls, (g) the works findings and family things; his manual test of the bench.
 - STEP 5, PIECE 4: THE WORKBENCH A FRONT END ONLY, 2026-12-11. The workbench references LinkedArtNet.Alignment.Client and
   nothing else of this repository: no alignment library, no Npgsql, no Anthropic package (a test keeps it so:
   The_workbench_carries_the_client_and_nothing_else_of_ours). Its build folder no longer holds them.

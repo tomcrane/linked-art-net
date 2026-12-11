@@ -1,4 +1,5 @@
 using System.Net;
+using LinkedArtNet.Alignment;
 using LinkedArtNet.Alignment.Client;
 using LinkedArtNet.Alignment.Reconciliation;
 using Microsoft.Extensions.DependencyInjection;
@@ -77,5 +78,54 @@ public class DeskApiTests(ApiFixture fixture)
         Assert.Equal(HttpStatusCode.Conflict, await RefusedAsync(() => api.DeskActAsync("rita", key, reynolds, "accept")));
         Assert.Equal(HttpStatusCode.NotFound, await RefusedAsync(() => api.DeskActAsync("mallory", key, reynolds, "undo")));
         Assert.Equal(HttpStatusCode.NotFound, await RefusedAsync(() => api.DeskActAsync("rita", key, reynolds, "no-such-act")));
+    }
+
+    [ApiFact]
+    public async Task Names_the_project_already_has_are_lists_of_the_desk()
+    {
+        var api = fixture.Client();
+        var key = "kn-" + Guid.NewGuid().ToString("N")[..10];
+        await api.MakeProjectAsync("owner", new(key, "Known", $"https://data.example.org/{key}/"));
+        var project = (await fixture.Factory.Services.GetRequiredService<ProjectServices>().GetAsync(key))!;
+        var store = fixture.Store;
+        static DateTimeOffset Day(int year, bool last = false) => new(year, last ? 12 : 1, last ? 31 : 1, 0, 0, 0, TimeSpan.Zero);
+        static Lifespan? Life(int? born, int? died) => born is null ? null : new Lifespan(Day(born.Value), Day(born.Value, true), died is { } d ? Day(d) : null, died is { } d2 ? Day(d2, true) : null);
+        async Task<long> Waiting(string field, string name, int? born = null, int? died = null)
+        {
+            var s = await store.CollectAsync(key, field, name);
+            var placeholder = await store.AddEntityAsync(key, new NewEntity(EntityClass.Person, name, [name], Life(born, died)), project.Scheme);
+            await store.DecideAsync(s.Id, placeholder.Id, DecisionMethod.Queued, "{}");
+            return s.Id;
+        }
+        async Task Aligned(string name, string uri, int? born = null, int? died = null)
+        {
+            var e = await store.AddEntityAsync(key, new NewEntity(EntityClass.Person, name, [name], Life(born, died), Status: EntityStatus.Aligned), project.Scheme);
+            await store.AddEquivalentAsync(e.Id, new Equivalent(uri, "ulan", DecisionMethod.Vote, 1, DateTimeOffset.UtcNow));
+        }
+        await Aligned("Cozens, John Robert", "http://vocab.getty.edu/ulan/500000438", 1752, 1797);
+        await Aligned("Turner, Joseph", "http://vocab.getty.edu/ulan/500026846");
+        await Aligned("Smith, John", "http://vocab.getty.edu/ulan/500000001", 1700, 1760);
+        var dated = await Waiting("author", "Cozens, John Robert", 1752, 1797);   // the dates agree
+        var alone = await Waiting("author", "Turner, Joseph");                    // no dates, no other candidate
+        await Waiting("editor", "Turner, Joseph");                                // the same name in another field: its own placeholder, its own place in the list
+        await Waiting("author", "Smith, John", 1801, 1870);                       // another John Smith: in none of the lists
+        await Waiting("author", "Nobody, Known");                                 // a name the project has not
+        KnownNames.Forget(key);
+
+        var first = await api.DeskCardAsync("owner", key, method: KnownNames.Dates);
+        Assert.Equal(dated, first.Item!.String.Id);
+        Assert.Equal(1, first.Queue.Sum(q => q.Count));
+        Assert.Equal(4, first.KnownLists.Count);
+        Assert.Equal(1, first.KnownLists.Single(l => l.Method == KnownNames.Dates).Count);
+        Assert.Equal(2, first.KnownLists.Single(l => l.Method == KnownNames.Alone).Count);
+        Assert.Equal(0, first.KnownLists.Single(l => l.Method == KnownNames.Many).Count);
+        Assert.Equal(1, first.KnownDiffer);
+        // the list is walked as any list of the desk: by field, and on from a string
+        var byField = await api.DeskCardAsync("owner", key, method: KnownNames.Alone, context: "author");
+        Assert.Equal(alone, byField.Item!.String.Id);
+        Assert.Equal("editor", (await api.DeskCardAsync("owner", key, method: KnownNames.Alone, after: alone)).Item!.String.Context);
+        // a string decided leaves its list at once, though the list itself is two minutes old
+        await api.DeskActAsync("owner", key, dated, "local", new DeskAct(Class: "person"));
+        Assert.Null((await api.DeskCardAsync("owner", key, method: KnownNames.Dates)).Item);
     }
 }

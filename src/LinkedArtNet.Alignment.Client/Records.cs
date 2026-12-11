@@ -942,3 +942,66 @@ public sealed record RecordsToGive(IReadOnlyList<RecordForEntity> Give);
 
 /// <summary>An entity and a record to give it.</summary>
 public sealed record RecordForEntity(string Id, string Uri);
+
+// THE OTHER LISTS: what the desk set aside, variants, what was decided by hand, the findings for the cataloguers.
+
+/// <summary>What the desk could not decide as it stood, by the way out a reviewer took. <c>Skipped</c> is the latest hundred of <c>SkippedTotal</c>.</summary>
+public sealed record SetAside(IReadOnlyList<SetAsideString> Mixed, IReadOnlyList<SetAsideString> Questions, IReadOnlyList<SetAsideString> Skipped, int SkippedTotal, IReadOnlyList<ReportedEntity> Reported);
+
+/// <summary>A string set aside: still undecided. <c>Said</c> is what the reviewer said of it, <c>By</c> who, <c>At</c> when it was set aside.</summary>
+public sealed record SetAsideString(long Id, string Text, string Context, string Field, int Records, string? Said, string? By, DateTimeOffset At);
+
+/// <summary>An entity a reviewer, at a card, saw to be wrong, and what they said.</summary>
+public sealed record ReportedEntity(EntityRef Entity, string Report);
+
+/// <summary>The strings that contain a word (<c>Word</c>, the most distinctive of what was asked), by the entity each stands on now; <c>Limit</c> is the most strings given.</summary>
+public sealed record Variants(string Word, int Limit, IReadOnlyList<VariantsOfEntity> Groups);
+
+/// <summary>The strings on one entity, with its identifiers; no entity for the undecided.</summary>
+public sealed record VariantsOfEntity(EntityRef? Entity, IReadOnlyList<EntityIdentifier> Identifiers, IReadOnlyList<VariantString> Strings);
+
+/// <summary>A string: how often it was collected, and how it was decided, where it was.</summary>
+public sealed record VariantString(long Id, string Text, string Context, string Field, int Occurrences, string? Method);
+
+/// <summary>
+/// Strings said to be one thing: decided onto an existing entity (<c>Entity</c>) or a new local authority called <c>NewLabel</c>, with
+/// the identifiers named attached. <c>AnyField</c>: the spellings always mean this in any field of the project, not only in the fields
+/// these strings came from.
+/// </summary>
+public sealed record Cluster(IReadOnlyList<long> Strings, string? Entity = null, string? NewLabel = null, IReadOnlyList<string>? Identifiers = null, string? Note = null, bool AnyField = false);
+
+/// <summary>
+/// Decisions made at the desk, the earliest first, each beside what the rules alone would do now. <c>By</c> is the reviewer they are of,
+/// or null for everyone's; <c>Total</c> how many there are, <c>Skip</c> how many come before these, <c>Read</c> how many were read for
+/// this answer and <c>Agreeing</c> how many of those the rules agree with (left out of <c>Items</c> when only the differing were asked for).
+/// </summary>
+public sealed record ByHand(IReadOnlyList<DeskReviewer> Reviewers, string? By, int Total, int Skip, int Read, int Agreeing, IReadOnlyList<HandDecided> Items);
+
+/// <summary>Someone who has decided strings at the desk: how many, and between when.</summary>
+public sealed record DeskReviewer(string Login, int Count, DateTimeOffset First, DateTimeOffset Last);
+
+/// <summary>
+/// A decision by hand. <c>Chosen</c>: "entity" (with <c>Entity</c> and its <c>Identifiers</c>), "not-a-name" or "by-record".
+/// <c>Agrees</c>: the rules alone choose the same. <c>Mark</c> and <c>Says</c> put what the rules would do in a sign (= ≠ ? · !) and a
+/// sentence; <c>RulesUri</c> is the record they would choose, where the sentence names one of an authority file.
+/// </summary>
+public sealed record HandDecided(StringRef String, int Records, DateTimeOffset At, string? Who, string Chosen, EntityRef? Entity, IReadOnlyList<EntityIdentifier> Identifiers, bool Agrees, string Mark, string Says, string? RulesUri, string? RulesSource);
+
+/// <summary>The cataloguers' list: the rows of the status shown, how many there are of each status, and the names whose hyphen the export lost.</summary>
+public sealed record Findings(string Showing, IReadOnlyDictionary<string, int> Counts, IReadOnlyList<FindingRow> Items, IReadOnlyList<JoinedName> JoinedNames);
+
+/// <summary>One thing one source record could say better: the record (with its system's name and its address, where the project's rules give one), the field and its value, what is wrong, who raised it, and its status ("open", "sent", "mended", "declined").</summary>
+public sealed record FindingRow(long Id, string System, string SystemName, string Record, string? RecordUrl, string? Title, string? Date, string? Field, string FieldName, string? Value, string Kind, string? Suggestion, string? Why, long? String,
+    string? RaisedBy, DateTimeOffset RaisedAt, string Status, string? StatusBy, DateTimeOffset? StatusAt, string? Note);
+
+/// <summary>A name said at the desk to be one name, its hyphen lost in the export.</summary>
+public sealed record JoinedName(string Written, string? Reviewer, DateTimeOffset AddedAt);
+
+/// <summary>A finding marked: "mended", "declined" or "open".</summary>
+public sealed record FindingStatus(long Id, string Status, string? Note = null);
+
+/// <summary>The findings that were open, now marked sent.</summary>
+public sealed record FindingsSent(IReadOnlyList<FindingRow> Items);
+
+/// <summary>A joined name to take back.</summary>
+public sealed record NameToUnjoin(string Name);

@@ -43,6 +43,15 @@ All addresses are below the back end's own address. Every request to `/v1` carri
 | `GET` | [`/v1/projects/{project}/checks/{check}`](../checks/#the-lists) | person | one check's list |
 | `GET` | [`/v1/projects/{project}/checks/places/decision`](../checks/#what-there-is-to-decide-of-a-place) | person | what there is to decide of one place |
 | `POST` | [`/v1/projects/{project}/checks/{check}/{act}`](../checks/#what-a-person-decides) | person | decide a row of a check |
+| `GET` | [`/v1/projects/{project}/set-aside`](../lists/#set-aside) | person | what the desk could not decide as it stood |
+| `GET` | [`/v1/projects/{project}/variants`](../lists/#variants) | person | every spelling of one thing |
+| `POST` | [`/v1/projects/{project}/variants/cluster`](../lists/#say-that-several-strings-are-one-thing) | person | say that several strings are one thing |
+| `GET` | [`/v1/projects/{project}/by-hand`](../lists/#decided-by-hand) | person | what people decided, beside what the rules alone would do |
+| `GET` | [`/v1/projects/{project}/findings`](../lists/#for-the-cataloguers) | person | things a source record could say better |
+| `POST` | [`/v1/projects/{project}/findings/status`](../lists/#mark-a-finding) | person | mark a finding mended, declined or open |
+| `POST` | [`/v1/projects/{project}/findings/send`](../lists/#take-the-open-findings-to-send) | person | take the open findings, marking each sent |
+| `POST` | [`/v1/projects/{project}/findings/unjoin`](../lists/#take-back-a-joined-name) | person | take back a name joined at a hyphen |
+| `GET` | [`/v1/projects/{project}/overrides`](../lists/#the-overrides-as-a-file) | person | the project's overrides, as a file |
 | `GET` | [`/v1/job-kinds`](../job-kinds/) | | the kinds of job the back end can do |
 | `POST` | [`/v1/jobs`](../jobs/#ask-for-a-job) | person | ask for a job |
 | `GET` | [`/v1/jobs`](../jobs/#list-jobs) | person | jobs, the latest asked first |

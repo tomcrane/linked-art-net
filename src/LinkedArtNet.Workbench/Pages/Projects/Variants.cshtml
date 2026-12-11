@@ -11,7 +11,7 @@
 </form>
 @if (Model.Seed is not null)
 {
-    <p class="small muted">Word searched: <code>@Model.Word</code> · @Model.Shown strings in @Model.Groups.Count group(s)@(Model.Shown >= VariantsModel.Limit ? $"; the first {VariantsModel.Limit} alphabetically, so narrow the word to see the rest" : "")</p>
+    <p class="small muted">Word searched: <code>@Model.Word</code> · @Model.Shown strings in @Model.Groups.Count group(s)@(Model.Shown >= Model.Limit ? $"; the first {Model.Limit} alphabetically, so narrow the word to see the rest" : "")</p>
     <form method="post" asp-page-handler="Cluster">
         <input type="hidden" name="seed" value="@Model.Seed" />
         @foreach (var g in Model.Groups)
@@ -19,12 +19,12 @@
             <div class="card">
                 <div class="row">
                     @if (g.Entity is null) { <strong class="muted">undecided</strong> }
-                    else { <strong><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(g.Entity.Id)">@g.Entity.Label</a></strong> <span class="tag">@g.Entity.Status.ToString().ToLowerInvariant()</span> @foreach (var q in g.Entity.Equivalents.Take(4)) { <a class="tag src" href="@q.Uri" target="_blank" rel="noopener" title="@q.Uri">@q.Source</a> } <label class="inline small" style="margin:0"><input type="radio" name="entity" value="@g.Entity.Id" /> make this the target for the ticked strings</label> }
+                    else { <strong><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(g.Entity.Id)">@g.Entity.Label</a></strong> <span class="tag">@g.Entity.Status</span> @foreach (var q in g.Identifiers.Take(4)) { <a class="tag src" href="@q.Uri" target="_blank" rel="noopener" title="@q.Uri">@q.Source</a> } <label class="inline small" style="margin:0"><input type="radio" name="entity" value="@g.Entity.Id" /> make this the target for the ticked strings</label> }
                     <span class="small muted">@g.Strings.Count string(s)</span>
                 </div>
                 @foreach (var s in g.Strings)
                 {
-                    <div class="row small" style="margin-top:.25rem"><label style="margin:0; color:inherit; font-size:inherit"><input type="checkbox" name="strings" value="@s.String.Id" /> @s.String.Raw</label> <span class="muted">@s.String.Context ×@s.String.Occurrences@(s.Decision is null ? "" : $" · {s.Decision.Method}")</span></div>
+                    <div class="row small" style="margin-top:.25rem"><label style="margin:0; color:inherit; font-size:inherit"><input type="checkbox" name="strings" value="@s.Id" /> @s.Text</label> <span class="muted">@s.Context ×@s.Occurrences@(s.Method is null ? "" : $" · {s.Method}")</span></div>
                 }
             </div>
         }
@@ -44,7 +44,7 @@
                     <label>Identifiers to attach (from the index search, or typed)</label>
                     @foreach (var r in Model.IdCandidates)
                     {
-                        <div class="small"><label style="margin:0; color:inherit; font-size:inherit"><input type="checkbox" name="externalUris" value="@r.Uri" /> <a class="tag src" href="@r.Uri" target="_blank" rel="noopener" title="@r.Uri">@r.Source</a> @r.Label @r.Lifespan?.Display <a href="@r.Uri" target="_blank" rel="noopener">@r.Uri</a></label></div>
+                        <div class="small"><label style="margin:0; color:inherit; font-size:inherit"><input type="checkbox" name="externalUris" value="@r.Uri" /> <a class="tag src" href="@r.Uri" target="_blank" rel="noopener" title="@r.Uri">@r.Source</a> @r.Label @r.Dates <a href="@r.Uri" target="_blank" rel="noopener">@r.Uri</a></label></div>
                     }
                     <input type="text" name="externalUris" placeholder="http://vocab.getty.edu/ulan/… (typed)" />
                 </div>

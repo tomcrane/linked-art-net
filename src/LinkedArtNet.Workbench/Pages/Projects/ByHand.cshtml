@@ -1,37 +1,10 @@
 @page "/p/{dataset}/by-hand"
 @model ByHandModel
-@using LinkedArtNet.Alignment
-@using LinkedArtNet.Alignment.Reconciliation
+@using LinkedArtNet.Alignment.Client
 @{
     ViewData["Title"] = "Decided by hand";
     string Link(string? by, int skip, bool differing) => $"/p/{Model.Dataset}/by-hand?" + string.Join("&", new[] { by is null ? null : "by=" + Uri.EscapeDataString(by), skip > 0 ? "skip=" + skip : null, differing ? "differing=true" : null }.Where(x => x is not null));
     var shown = Math.Min(ByHandModel.PageSize, Model.Total - Model.Skip);
-    (string Mark, string Text) Says(ByHandModel.Row r)
-    {
-        var what = r.RulesLabel is null ? "" : $" \"{r.RulesLabel}\"";
-        if (r.Error is not null) return ("!", "The rules could not read it: " + r.Error);
-        if (r.Verdict is null) return ("·", r.Outcome switch
-        {
-            Outcome.Accepted or Outcome.Overridden => $"The rules alone would accept{what}.",
-            Outcome.Queued or Outcome.Deferred => $"The rules alone would leave it to the desk{(what.Length > 0 ? ", with" + what + " first" : "")}.",
-            Outcome.Decomposed => "The rules alone read it as a list of parts.",
-            Outcome.Skipped => "The rules alone do not read it as a name.",
-            _ => "The rules alone find nothing for it.",
-        });
-        return r.Verdict switch
-        {
-            Verdict.Agree => ("=", "The rules alone choose the same."),
-            Verdict.Disagree => ("≠", $"The rules alone would accept{what}: another record of a source this entity has an identifier from."),
-            Verdict.Unverifiable => ("?", $"The rules alone would accept{what}, in a source this entity has no identifier from: nothing to compare."),
-            Verdict.QueuedWithOld => ("·", "The rules alone would leave it to the desk; what was chosen is among their candidates."),
-            Verdict.QueuedConflict => ("≠", $"The rules alone would leave it to the desk, with{what} first: another record of a source this entity has an identifier from."),
-            Verdict.QueuedUnlinked => ("?", $"The rules alone would leave it to the desk{(what.Length > 0 ? ", with" + what + " first" : "")}; their candidates and this entity share no source to compare."),
-            Verdict.OldOnly => ("·", "The rules alone find nothing for it."),
-            Verdict.Decomposed => ("≠", "The rules alone read it as a list of parts, each decided for itself."),
-            Verdict.OldLocal => ("·", "What was chosen has no identifier to compare" + (r.Outcome is Outcome.Accepted ? $"; the rules alone would accept{what}." : r.Outcome is Outcome.Queued ? $"; the rules alone would leave it to the desk{(what.Length > 0 ? ", with" + what + " first" : "")}." : "; the rules alone find nothing for it.")),
-            _ => ("·", "The rules alone do not read it as a name."),
-        };
-    }
 }
 <h1>Decided by hand</h1>
 <p class="muted">What people have decided at the desk, the earliest first, each beside what the rules would do with the string now if no one had decided it. The rules are asked without the project's own entities, so that what a decision made does not answer for itself. Nothing is changed on this page: open a string's card to read its decision again or to change it.</p>
@@ -46,9 +19,9 @@ else
         @if (Model.By is null) { <strong>everyone (@Model.Reviewers.Sum(r => r.Count).ToString("N0"))</strong> } else { <a href="@Link(null, 0, Model.Differing)">everyone (@Model.Reviewers.Sum(r => r.Count).ToString("N0"))</a> }
         @foreach (var r in Model.Reviewers)
         {
-            var label = $"{r.Reviewer} ({r.Count:N0}, {r.First:yyyy-MM-dd} to {r.Last:yyyy-MM-dd})";
+            var label = $"{r.Login} ({r.Count:N0}, {r.First:yyyy-MM-dd} to {r.Last:yyyy-MM-dd})";
             <span> · </span>
-            if (Model.By == r.Reviewer) { <strong>@label</strong> } else { <a href="@Link(r.Reviewer, 0, Model.Differing)">@label</a> }
+            if (Model.By == r.Login) { <strong>@label</strong> } else { <a href="@Link(r.Login, 0, Model.Differing)">@label</a> }
         }
     </p>
     <p class="small">
@@ -61,23 +34,23 @@ else
         <tbody>
         @foreach (var r in Model.Rows)
         {
-            var (mark, text) = Says(r);
+            var (mark, text) = (r.Mark, r.Says);
             <tr>
-                <td class="small">@r.Decision.DecidedAt.ToString("yyyy-MM-dd")<br /><span class="muted">@r.Decision.Reviewer</span></td>
-                <td><a href="/p/@Model.Dataset/review?id=@r.String.Id" target="_blank" rel="noopener" title="Opens this string's card, where its decision can be read again and changed"><strong>@r.String.Raw</strong></a><br /><span class="small muted">@Model.Project.Manifest.FieldName(r.String.Context) · in @r.Records.ToString("N0") record@(r.Records == 1 ? "" : "s")</span></td>
+                <td class="small">@r.At.ToString("yyyy-MM-dd")<br /><span class="muted">@r.Who</span></td>
+                <td><a href="/p/@Model.Dataset/review?id=@r.String.Id" target="_blank" rel="noopener" title="Opens this string's card, where its decision can be read again and changed"><strong>@r.String.Text</strong></a><br /><span class="small muted">@r.String.Field · in @r.Records.ToString("N0") record@(r.Records == 1 ? "" : "s")</span></td>
                 <td class="small">
                     @if (r.Entity is { } e)
                     {
-                        <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(e.Id)" target="_blank" rel="noopener"><strong>@(e.Label ?? e.Id)</strong></a> <span class="tag">@e.Class.ToString().ToLowerInvariant()</span>
+                        <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(e.Id)" target="_blank" rel="noopener"><strong>@(e.Label ?? e.Id)</strong></a> <span class="tag">@e.Class</span>
                         <br />
-                        if (e.Equivalents.Count == 0) { <span class="muted">kept as the project's own, with no identifier</span> }
-                        foreach (var q in e.Equivalents) { <a class="tag src" href="@q.Uri" target="_blank" rel="noopener" title="@q.Uri">@AuthorityUris.SourceOf(q.Uri)</a> }
+                        if (r.Identifiers.Count == 0) { <span class="muted">kept as the project's own, with no identifier</span> }
+                        foreach (var q in r.Identifiers) { <a class="tag src" href="@q.Uri" target="_blank" rel="noopener" title="@q.Uri">@q.Source</a> }
                     }
-                    else if (r.Decision.Method == DecisionMethod.NotAName) { <span>Said not to be a name.</span> }
+                    else if (r.Chosen == "not-a-name") { <span>Said not to be a name.</span> }
                     else { <span>Decided record by record.</span> }
                 </td>
                 <td style="font-size:1.2rem; text-align:center" aria-hidden="true">@mark</td>
-                <td class="small @(r.Verdict == Verdict.Agree ? "muted" : "")">@text @if (r.RulesUri is { } u && r.Verdict is not (Verdict.Agree or Verdict.QueuedWithOld) && text.Contains('"') && u.StartsWith("http", StringComparison.Ordinal) && !u.StartsWith(Model.Project.Scheme.Base, StringComparison.Ordinal)) { <a class="tag src" href="@u" target="_blank" rel="noopener" title="@u">@AuthorityUris.SourceOf(u)</a> }</td>
+                <td class="small @(r.Agrees ? "muted" : "")">@text @if (r.RulesUri is { } u) { <a class="tag src" href="@u" target="_blank" rel="noopener" title="@u">@r.RulesSource</a> }</td>
             </tr>
         }
         </tbody>

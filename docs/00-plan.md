@@ -3679,6 +3679,19 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- STEP 5, PIECE 3: THE OTHER LISTS BEHIND THE API, 2026-12-11. BUILT, in Api/ListEndpoints.cs: `GET set-aside`,
+  `GET variants` and `POST variants/cluster`, `GET by-hand`, `GET findings` with `POST findings/status`,
+  `findings/send` and `findings/unjoin`, and `GET overrides`. The five pages (Set aside, Variants, By hand, For
+  cataloguers, the overrides export) are on `BackendProjectPageModel`. ONLY THE REVIEW DESK STILL READS THE STORE.
+  - Moved from the pages into the back end: the sentence that says what the rules alone would do with a string decided
+    by hand (and which record is linked), the sorting of what was set aside by the way out taken, the names of systems
+    and fields and the record addresses of the findings. The spreadsheet for the cataloguers is still made by the
+    workbench, from the rows `findings/send` answers (the back end marks them sent).
+  - Marking a report dealt with on the Set aside page uses the entity's own act (`entity/report-dealt`).
+  - The overrides file reaches the workbench as JSON and is written out indented; the key order is the back end's.
+  - Checks: Api.Tests 43, Workbench.Tests 5, docs.
+  - NEXT in piece 3: Review, the last and the largest (829 lines of page model). Then the workbench's own copy of the
+    kept check lists and its FamilyAdvisor go, and piece 4 takes the alignment library out of the workbench.
 - STEP 5, PIECE 3: THE CHECKS BEHIND THE API, 2026-12-11. BUILT, in Api/CheckEndpoints.cs: `GET /v1/projects/{p}/checks`
   (how much each holds, from the lists as kept), a list for each of the six (`checks/duplicates`, `places`, `notnames`,
   `namesakes`, `cited`, `thin`), `GET checks/places/decision` (the deciding screen, with its two searches), and twelve

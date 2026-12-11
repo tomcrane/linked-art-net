@@ -162,6 +162,7 @@ EntityDetailEndpoints.Map(v1);
 ComparisonEndpoints.Map(v1);
 FamilyEndpoints.Map(v1);
 CheckEndpoints.Map(v1);
+ListEndpoints.Map(v1);
 
 // ---- jobs ---------------------------------------------------------------------------------------------------------------
 v1.MapGet("/job-kinds", (JobRunner runner) =>

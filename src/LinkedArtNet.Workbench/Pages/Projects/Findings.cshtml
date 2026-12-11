@@ -10,7 +10,7 @@
 <p class="muted">Things a source record could say better, noticed while its strings were being decided. A row is one finding on one record; a record's findings stand together. Mark a row when the record has been mended in the catalogue, or when it is right as it is. The next collect of the source will show what changed.</p>
 @if (Model.Message is not null) { <p class="notice">@Model.Message</p> }
 <p class="small">
-    @foreach (var (key, name) in new[] { (Finding.Open, "Open"), (Finding.Sent, "Sent"), (Finding.Mended, "Mended"), (Finding.Declined, "Declined") })
+    @foreach (var (key, name) in new[] { ("open", "Open"), ("sent", "Sent"), ("mended", "Mended"), ("declined", "Declined") })
     {
         if (Model.Showing == key) { <strong>@name @Count(key)</strong> } else { <a href="/p/@Model.Dataset/findings?status=@key">@name @Count(key)</a> }
         <text> · </text>
@@ -29,32 +29,32 @@ else
         @{ string? last = null; }
         @foreach (var f in Model.Findings)
         {
-            var key = f.System + "|" + f.RecordId;
+            var key = f.System + "|" + f.Record;
             var first = key != last;
             last = key;
-            var url = Model.Project.Manifest.RecordUrl(f.System, f.RecordId);
+            var url = f.RecordUrl;
             <tr>
                 <td>@if (first)
                     {
                         <strong>@(f.Title ?? "(no title)")</strong>@(f.Date is null ? "" : $" ({f.Date})")<br />
-                        <span class="small muted">@Model.Project.Manifest.SystemName(f.System) · </span>@if (url is not null) { <a class="small" href="@url" target="_blank" rel="noopener"><code>@f.RecordId</code></a> } else { <code class="small">@f.RecordId</code> }
+                        <span class="small muted">@f.SystemName · </span>@if (url is not null) { <a class="small" href="@url" target="_blank" rel="noopener"><code>@f.Record</code></a> } else { <code class="small">@f.Record</code> }
                     }</td>
-                <td class="small"><span class="muted">@Model.Project.Manifest.FieldName(f.Field):</span> <strong>@f.Value</strong>@if (f.StringId is { } sid) { <br /><a href="/p/@Model.Dataset/review?id=@sid" target="_blank" rel="noopener">the string's card</a> }</td>
+                <td class="small"><span class="muted">@f.FieldName:</span> <strong>@f.Value</strong>@if (f.String is { } sid) { <br /><a href="/p/@Model.Dataset/review?id=@sid" target="_blank" rel="noopener">the string's card</a> }</td>
                 <td class="small">@f.Kind@if (f.Why is not null) { <br /><span class="muted">@f.Why</span> }@if (f.Suggestion is not null) { <br /><span>Suggested: @f.Suggestion</span> }</td>
                 <td class="small">@f.RaisedAt.ToString("yyyy-MM-dd")<br /><span class="muted">@f.RaisedBy</span></td>
                 <td class="small">
-                    <strong>@f.Status</strong>@if (f.StatusAt is { } at && f.Status != Finding.Open) { <span class="muted"> · @at.ToString("yyyy-MM-dd")@(f.StatusBy is null ? "" : " by " + f.StatusBy)</span> }
+                    <strong>@f.Status</strong>@if (f.StatusAt is { } at && f.Status != "open") { <span class="muted"> · @at.ToString("yyyy-MM-dd")@(f.StatusBy is null ? "" : " by " + f.StatusBy)</span> }
                     @if (f.Note is not null) { <br /><span class="muted">@f.Note</span> }
                     <form method="post" asp-page-handler="Status" asp-route-status="@Model.Status" class="inline" style="display:block; margin-top:.3rem">
                         <input type="hidden" name="id" value="@f.Id" />
-                        @if (f.Status is Finding.Open or Finding.Sent)
+                        @if (f.Status is "open" or "sent")
                         {
-                            <button type="submit" name="status" value="@Finding.Mended" class="secondary small" title="The record has been corrected in the catalogue">Mended</button>
-                            <button type="submit" name="status" value="@Finding.Declined" class="quiet small" title="The record is right as it is, or will not be changed">Declined</button>
+                            <button type="submit" name="status" value="mended" class="secondary small" title="The record has been corrected in the catalogue">Mended</button>
+                            <button type="submit" name="status" value="declined" class="quiet small" title="The record is right as it is, or will not be changed">Declined</button>
                         }
                         else
                         {
-                            <button type="submit" name="status" value="@Finding.Open" class="quiet small">Open it again</button>
+                            <button type="submit" name="status" value="open" class="quiet small">Open it again</button>
                         }
                     </form>
                 </td>
@@ -64,7 +64,7 @@ else
     </table>
 }
 <form method="post" asp-page-handler="Export" asp-route-status="@Model.Status" style="margin-top:1.2rem">
-    <button type="submit" class="secondary" @(Count(Finding.Open) == "0" ? "disabled" : "")>Export the open rows as a spreadsheet</button>
+    <button type="submit" class="secondary" @(Count("open") == "0" ? "disabled" : "")>Export the open rows as a spreadsheet</button>
     <span class="small muted">A CSV file, a row a finding, for a cataloguer who works from a file. The rows exported are marked sent.</span>
 </form>
 

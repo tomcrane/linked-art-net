@@ -1988,6 +1988,726 @@
         }
       }
     },
+    "/v1/projects/{project}/set-aside": {
+      "get": {
+        "tags": [
+          "Lists"
+        ],
+        "summary": "What the desk could not decide as it stood",
+        "description": "Strings whose records mean different things by them, strings set aside with a question, strings skipped with no reason (the latest hundred, with how many there are), and entities reported wrong from a card. A string here is still undecided. A report is marked dealt with by POST entity/report-dealt.",
+        "operationId": "ListSetAside",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetAside"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/variants": {
+      "get": {
+        "tags": [
+          "Lists"
+        ],
+        "summary": "Every spelling of one thing",
+        "description": "The strings that contain the most distinctive word of \u0022seed\u0022, grouped by the entity each stands on now; the group with no entity is the undecided. 200 strings at most, alphabetically: narrow the word to see the rest.",
+        "operationId": "ListVariants",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "seed",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Variants"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/variants/cluster": {
+      "post": {
+        "tags": [
+          "Lists"
+        ],
+        "summary": "Say that several strings are one thing",
+        "description": "The strings named are decided onto one entity: an existing one (\u0022entity\u0022), or a new local authority with the label given. Identifiers named are attached to it. The spellings are kept as a person\u0027s decision that no run changes: in the fields the strings came from, or in any field of the project (\u0022anyField\u0022). Refused with 503 while the back end is in maintenance.",
+        "operationId": "ClusterVariants",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Cluster"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/by-hand": {
+      "get": {
+        "tags": [
+          "Lists"
+        ],
+        "summary": "What people decided, beside what the rules alone would do",
+        "description": "The decisions made at the desk, the earliest first, a hundred at a time (\u0022skip\u0022), of one reviewer (\u0022by\u0022) or of all. Each is set beside what the rules would do with the string now if no one had decided it; the rules are asked without the project\u0027s own entities, so that what a decision made does not answer for itself. \u0022differing=true\u0022 leaves out those the rules agree with. Each asking evaluates every string it lists: it takes some seconds.",
+        "operationId": "ListDecidedByHand",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "by",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "differing",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ByHand"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/findings": {
+      "get": {
+        "tags": [
+          "Lists"
+        ],
+        "summary": "Things a source record could say better",
+        "description": "The cataloguers\u0027 list: a row is one finding on one record, a record\u0027s rows together. \u0022status\u0022 is open (unless said), sent, mended, declined or all; 500 rows at most. With them, the names whose hyphen the export lost, each said at the desk to be one name.",
+        "operationId": "ListFindings",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Findings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/findings/status": {
+      "post": {
+        "tags": [
+          "Lists"
+        ],
+        "summary": "Mark a finding",
+        "description": "Mended (the record has been corrected in the catalogue), declined (it is right as it is, or will not be changed), or open again. Refused with 503 while the back end is in maintenance.",
+        "operationId": "SetFindingStatus",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindingStatus"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/findings/send": {
+      "post": {
+        "tags": [
+          "Lists"
+        ],
+        "summary": "Take the open findings to send to a cataloguer",
+        "description": "Answers the open rows and marks each sent, with the date: for a cataloguer who works from a file. Nothing is sent anywhere by the back end. Refused with 503 while the back end is in maintenance.",
+        "operationId": "SendOpenFindings",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindingsSent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/findings/unjoin": {
+      "post": {
+        "tags": [
+          "Lists"
+        ],
+        "summary": "Take back a name joined at a hyphen",
+        "description": "The name is no longer kept as one, and its headings are read again, broken at the mark as the rules alone break them. Refused with 503 while the back end is in maintenance.",
+        "operationId": "UnjoinName",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NameToUnjoin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/overrides": {
+      "get": {
+        "tags": [
+          "Lists"
+        ],
+        "summary": "The project\u0027s overrides, as a file",
+        "description": "Every spelling a person said always means one thing, in the shape of the house rules file the overrides first came from: the curated file as an output of review.",
+        "operationId": "GetOverrides",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonElement"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/job-kinds": {
       "get": {
         "tags": [
@@ -5368,6 +6088,71 @@
         },
         "description": "What the back end is doing now."
       },
+      "ByHand": {
+        "required": [
+          "reviewers",
+          "by",
+          "total",
+          "skip",
+          "read",
+          "agreeing",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "reviewers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskReviewer"
+            }
+          },
+          "by": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "skip": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "read": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "agreeing": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HandDecided"
+            }
+          }
+        },
+        "description": "Decisions made at the desk, the earliest first, each beside what the rules alone would do now. \u0060By\u0060 is the reviewer they are of,\r\nor null for everyone\u0027s; \u0060Total\u0060 how many there are, \u0060Skip\u0060 how many come before these, \u0060Read\u0060 how many were read for\r\nthis answer and \u0060Agreeing\u0060 how many of those the rules agree with (left out of \u0060Items\u0060 when only the differing were asked for)."
+      },
       "Change": {
         "required": [
           "at",
@@ -5662,6 +6447,57 @@
           }
         },
         "description": "A new class for an entity. Its identifier keeps its path."
+      },
+      "Cluster": {
+        "required": [
+          "strings"
+        ],
+        "type": "object",
+        "properties": {
+          "strings": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          },
+          "entity": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "newLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "identifiers": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "anyField": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "description": "Strings said to be one thing: decided onto an existing entity (\u0060Entity\u0060) or a new local authority called \u0060NewLabel\u0060, with\r\nthe identifiers named attached. \u0060AnyField\u0060: the spellings always mean this in any field of the project, not only in the fields\r\nthese strings came from."
       },
       "ComparedEntity": {
         "required": [
@@ -5995,6 +6831,37 @@
           }
         },
         "description": "A string on the entity being decided, in how many records, with some of them."
+      },
+      "DeskReviewer": {
+        "required": [
+          "login",
+          "count",
+          "first",
+          "last"
+        ],
+        "type": "object",
+        "properties": {
+          "login": {
+            "type": "string"
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "first": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "Someone who has decided strings at the desk: how many, and between when."
       },
       "Done": {
         "required": [
@@ -7121,6 +7988,220 @@
         },
         "description": "A family, briefly."
       },
+      "FindingRow": {
+        "required": [
+          "id",
+          "system",
+          "systemName",
+          "record",
+          "recordUrl",
+          "title",
+          "date",
+          "field",
+          "fieldName",
+          "value",
+          "kind",
+          "suggestion",
+          "why",
+          "string",
+          "raisedBy",
+          "raisedAt",
+          "status",
+          "statusBy",
+          "statusAt",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "system": {
+            "type": "string"
+          },
+          "systemName": {
+            "type": "string"
+          },
+          "record": {
+            "type": "string"
+          },
+          "recordUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "field": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "fieldName": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "suggestion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "why": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "string": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "raisedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "raisedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string"
+          },
+          "statusBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "statusAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "One thing one source record could say better: the record (with its system\u0027s name and its address, where the project\u0027s rules give one), the field and its value, what is wrong, who raised it, and its status (\u0022open\u0022, \u0022sent\u0022, \u0022mended\u0022, \u0022declined\u0022)."
+      },
+      "Findings": {
+        "required": [
+          "showing",
+          "counts",
+          "items",
+          "joinedNames"
+        ],
+        "type": "object",
+        "properties": {
+          "showing": {
+            "type": "string"
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FindingRow"
+            }
+          },
+          "joinedNames": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JoinedName"
+            }
+          }
+        },
+        "description": "The cataloguers\u0027 list: the rows of the status shown, how many there are of each status, and the names whose hyphen the export lost."
+      },
+      "FindingsSent": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FindingRow"
+            }
+          }
+        },
+        "description": "The findings that were open, now marked sent."
+      },
+      "FindingStatus": {
+        "required": [
+          "id",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "status": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A finding marked: \u0022mended\u0022, \u0022declined\u0022 or \u0022open\u0022."
+      },
       "GazetteerRecord": {
         "required": [
           "uri",
@@ -7189,6 +8270,87 @@
           }
         },
         "description": "The held record that gives another identifier as its own."
+      },
+      "HandDecided": {
+        "required": [
+          "string",
+          "records",
+          "at",
+          "who",
+          "chosen",
+          "entity",
+          "identifiers",
+          "agrees",
+          "mark",
+          "says",
+          "rulesUri",
+          "rulesSource"
+        ],
+        "type": "object",
+        "properties": {
+          "string": {
+            "$ref": "#/components/schemas/StringRef"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "who": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "chosen": {
+            "type": "string"
+          },
+          "entity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EntityRef"
+              }
+            ]
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityIdentifier"
+            }
+          },
+          "agrees": {
+            "type": "boolean"
+          },
+          "mark": {
+            "type": "string"
+          },
+          "says": {
+            "type": "string"
+          },
+          "rulesUri": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "rulesSource": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A decision by hand. \u0060Chosen\u0060: \u0022entity\u0022 (with \u0060Entity\u0060 and its \u0060Identifiers\u0060), \u0022not-a-name\u0022 or \u0022by-record\u0022.\r\n\u0060Agrees\u0060: the rules alone choose the same. \u0060Mark\u0060 and \u0060Says\u0060 put what the rules would do in a sign (= \u2260 ? \u00B7 !) and a\r\nsentence; \u0060RulesUri\u0060 is the record they would choose, where the sentence names one of an authority file."
       },
       "HeadingPart": {
         "required": [
@@ -8352,6 +9514,30 @@
         },
         "description": "One step of a job as it went."
       },
+      "JoinedName": {
+        "required": [
+          "written",
+          "reviewer",
+          "addedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "written": {
+            "type": "string"
+          },
+          "reviewer": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "addedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "A name said at the desk to be one name, its hyphen lost in the export."
+      },
       "JsonElement": {},
       "LabelChange": {
         "required": [
@@ -8712,6 +9898,18 @@
           }
         },
         "description": "The identifiers to keep on a person; the rest are removed."
+      },
+      "NameToUnjoin": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "description": "A joined name to take back."
       },
       "NewProject": {
         "required": [
@@ -10202,6 +11400,22 @@
         },
         "description": "A kind a relation may be."
       },
+      "ReportedEntity": {
+        "required": [
+          "entity",
+          "report"
+        ],
+        "type": "object",
+        "properties": {
+          "entity": {
+            "$ref": "#/components/schemas/EntityRef"
+          },
+          "report": {
+            "type": "string"
+          }
+        },
+        "description": "An entity a reviewer, at a card, saw to be wrong, and what they said."
+      },
       "RightAsItIs": {
         "required": [
           "id"
@@ -10313,6 +11527,108 @@
           }
         },
         "description": "What a search of a project found."
+      },
+      "SetAside": {
+        "required": [
+          "mixed",
+          "questions",
+          "skipped",
+          "skippedTotal",
+          "reported"
+        ],
+        "type": "object",
+        "properties": {
+          "mixed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SetAsideString"
+            }
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SetAsideString"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SetAsideString"
+            }
+          },
+          "skippedTotal": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "reported": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportedEntity"
+            }
+          }
+        },
+        "description": "What the desk could not decide as it stood, by the way out a reviewer took. \u0060Skipped\u0060 is the latest hundred of \u0060SkippedTotal\u0060."
+      },
+      "SetAsideString": {
+        "required": [
+          "id",
+          "text",
+          "context",
+          "field",
+          "records",
+          "said",
+          "by",
+          "at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "text": {
+            "type": "string"
+          },
+          "context": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "said": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "by": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "description": "A string set aside: still undecided. \u0060Said\u0060 is what the reviewer said of it, \u0060By\u0060 who, \u0060At\u0060 when it was set aside."
       },
       "SourceFact": {
         "required": [
@@ -10814,6 +12130,112 @@
         },
         "description": "Two entities said to be two things and not one."
       },
+      "Variants": {
+        "required": [
+          "word",
+          "limit",
+          "groups"
+        ],
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string"
+          },
+          "limit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VariantsOfEntity"
+            }
+          }
+        },
+        "description": "The strings that contain a word (\u0060Word\u0060, the most distinctive of what was asked), by the entity each stands on now; \u0060Limit\u0060 is the most strings given."
+      },
+      "VariantsOfEntity": {
+        "required": [
+          "entity",
+          "identifiers",
+          "strings"
+        ],
+        "type": "object",
+        "properties": {
+          "entity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EntityRef"
+              }
+            ]
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityIdentifier"
+            }
+          },
+          "strings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VariantString"
+            }
+          }
+        },
+        "description": "The strings on one entity, with its identifiers; no entity for the undecided."
+      },
+      "VariantString": {
+        "required": [
+          "id",
+          "text",
+          "context",
+          "field",
+          "occurrences",
+          "method"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "text": {
+            "type": "string"
+          },
+          "context": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "occurrences": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "method": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A string: how often it was collected, and how it was decided, where it was."
+      },
       "WaitingString": {
         "required": [
           "id",
@@ -10947,6 +12369,9 @@
     },
     {
       "name": "Families"
+    },
+    {
+      "name": "Lists"
     },
     {
       "name": "Jobs"

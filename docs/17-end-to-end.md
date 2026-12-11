@@ -288,6 +288,9 @@ do, another application will be able to do through the same API. The API has its
   back end's own.
 - `BUILT` The checks through the API: how much each of the six holds, each check's list, the screen that decides
   one place string by string, and everything a person does to a row (twelve acts).
+- `BUILT` The other lists through the API: what the desk set aside, the spellings of one thing and the act that
+  says several strings are one, what people decided by hand beside what the rules alone would do now, the findings
+  for the cataloguers (marked, taken to send, a joined name taken back), and the overrides as a file.
 - `BUILT` Comparing and merging through the API: several entities side by side with what tells them apart (where a
   place lies, what stands on each, what each identifier is), one suggested to keep, and the two answers: merged
   into one, with identifiers left out where they describe something else, or noted as two things.
@@ -305,13 +308,13 @@ do, another application will be able to do through the same API. The API has its
   pages to read on one's own machine. Not yet published anywhere.
 - `PART` "In maintenance" while an authority file loads: the back end says so, with what is loading and since when,
   and everything asked for meanwhile waits. Every workbench page shows it. A change to an entity by hand is
-  refused meanwhile, in words. A merge is refused likewise. What is said of a family, and what is decided at a check, likewise. The pages not yet moved behind the back end
-  (the review desk, the other lists) do not yet withhold what they decide, and a terminal command run directly beside a load is not seen by the
+  refused meanwhile, in words. A merge is refused likewise. What is said of a family, and what is decided at a check, likewise. The one page not yet moved behind the back end
+  (the review desk) does not yet withhold what it decides, and a terminal command run directly beside a load is not seen by the
   back end: there the rule is still kept by hand.
 - `PART` The workbench calling the back end. Moved: the list of projects and making one, a project's overview
   (figures, queue, rules, recent changes, runs), its members, its entities, its search, an entity's own
-  page with everything it does, comparing and merging, the families, and the checks. The back end must be running for these; when it is not, every page says so. Still
-  reading the database themselves: the other lists, and the review desk.
+  page with everything it does, comparing and merging, the families, the checks, and the other lists (set aside, variants, by hand, for the cataloguers). The back end must be running for these; when it is not, every page says so. Still
+  reading the database itself: the review desk alone.
 - `GAP` Fetching the written output through the API. It is read from the back end's disk.
 
 ## Where it stands

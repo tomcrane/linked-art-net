@@ -34,6 +34,24 @@ public interface IAlignmentApi
     Task<Page<EntitySummary>> EntitiesAsync(string actingFor, string project, string? q = null, string? status = null, string? @class = null, string? after = null, int? limit = null, bool clues = false, CancellationToken ct = default);
     Task<EntityDetail> EntityAsync(string actingFor, string project, string id, CancellationToken ct = default);
     Task<Comparison> CompareAsync(string actingFor, string project, IEnumerable<string> ids, CancellationToken ct = default);
+    /// <summary>What the desk could not decide as it stood.</summary>
+    Task<SetAside> SetAsideAsync(string actingFor, string project, CancellationToken ct = default);
+    /// <summary>The strings that contain the most distinctive word of <paramref name="seed"/>, by the entity each stands on.</summary>
+    Task<Variants> VariantsAsync(string actingFor, string project, string seed, CancellationToken ct = default);
+    /// <summary>Says that several strings are one thing.</summary>
+    Task<Done> ClusterAsync(string actingFor, string project, Cluster cluster, CancellationToken ct = default);
+    /// <summary>What people decided at the desk, beside what the rules alone would do now.</summary>
+    Task<ByHand> ByHandAsync(string actingFor, string project, string? by = null, int skip = 0, bool differing = false, CancellationToken ct = default);
+    /// <summary>The cataloguers' list: <paramref name="status"/> is "open" (unless said), "sent", "mended", "declined" or "all".</summary>
+    Task<Findings> FindingsAsync(string actingFor, string project, string? status = null, CancellationToken ct = default);
+    /// <summary>Marks a finding mended, declined or open again.</summary>
+    Task<Done> SetFindingStatusAsync(string actingFor, string project, FindingStatus status, CancellationToken ct = default);
+    /// <summary>Takes the open findings and marks each sent.</summary>
+    Task<FindingsSent> SendOpenFindingsAsync(string actingFor, string project, CancellationToken ct = default);
+    /// <summary>Takes back a name joined at a hyphen.</summary>
+    Task<Done> UnjoinNameAsync(string actingFor, string project, string name, CancellationToken ct = default);
+    /// <summary>The project's overrides, as the JSON of the file.</summary>
+    Task<JsonElement> OverridesAsync(string actingFor, string project, CancellationToken ct = default);
     /// <summary>How much each check holds, as last counted.</summary>
     Task<ChecksSummary> ChecksAsync(string actingFor, string project, CancellationToken ct = default);
     /// <summary>One check's list, made afresh: <paramref name="check"/> is its word ("duplicates", "places", "notnames", "namesakes", "cited", "thin") and <typeparamref name="T"/> its list (<see cref="DuplicateList"/>, <see cref="AwayPlaceList"/>, <see cref="NotNameList"/>, <see cref="NamesakeList"/>, <see cref="CitedList"/>, <see cref="ThinPlaceList"/>).</summary>
@@ -169,6 +187,33 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<CheckDone> CheckActAsync(string actingFor, string project, string act, object body, CancellationToken ct = default) =>
         SendAsync<CheckDone>(HttpMethod.Post, P(project) + "/checks/" + act, actingFor, body, ct);
+
+    public Task<SetAside> SetAsideAsync(string actingFor, string project, CancellationToken ct = default) =>
+        SendAsync<SetAside>(HttpMethod.Get, P(project) + "/set-aside", actingFor, null, ct);
+
+    public Task<Variants> VariantsAsync(string actingFor, string project, string seed, CancellationToken ct = default) =>
+        SendAsync<Variants>(HttpMethod.Get, P(project) + "/variants?seed=" + Uri.EscapeDataString(seed), actingFor, null, ct);
+
+    public Task<Done> ClusterAsync(string actingFor, string project, Cluster cluster, CancellationToken ct = default) =>
+        SendAsync<Done>(HttpMethod.Post, P(project) + "/variants/cluster", actingFor, cluster, ct);
+
+    public Task<ByHand> ByHandAsync(string actingFor, string project, string? by = null, int skip = 0, bool differing = false, CancellationToken ct = default) =>
+        SendAsync<ByHand>(HttpMethod.Get, P(project) + "/by-hand?skip=" + skip + (by is null ? "" : "&by=" + Uri.EscapeDataString(by)) + (differing ? "&differing=true" : ""), actingFor, null, ct);
+
+    public Task<Findings> FindingsAsync(string actingFor, string project, string? status = null, CancellationToken ct = default) =>
+        SendAsync<Findings>(HttpMethod.Get, P(project) + "/findings" + (string.IsNullOrWhiteSpace(status) ? "" : "?status=" + Uri.EscapeDataString(status)), actingFor, null, ct);
+
+    public Task<Done> SetFindingStatusAsync(string actingFor, string project, FindingStatus status, CancellationToken ct = default) =>
+        SendAsync<Done>(HttpMethod.Post, P(project) + "/findings/status", actingFor, status, ct);
+
+    public Task<FindingsSent> SendOpenFindingsAsync(string actingFor, string project, CancellationToken ct = default) =>
+        SendAsync<FindingsSent>(HttpMethod.Post, P(project) + "/findings/send", actingFor, null, ct);
+
+    public Task<Done> UnjoinNameAsync(string actingFor, string project, string name, CancellationToken ct = default) =>
+        SendAsync<Done>(HttpMethod.Post, P(project) + "/findings/unjoin", actingFor, new NameToUnjoin(name), ct);
+
+    public Task<JsonElement> OverridesAsync(string actingFor, string project, CancellationToken ct = default) =>
+        SendAsync<JsonElement>(HttpMethod.Get, P(project) + "/overrides", actingFor, null, ct);
 
     public Task<Comparison> CompareAsync(string actingFor, string project, IEnumerable<string> ids, CancellationToken ct = default) =>
         SendAsync<Comparison>(HttpMethod.Get, P(project) + "/comparison?ids=" + Uri.EscapeDataString(string.Join(",", ids)), actingFor, null, ct);

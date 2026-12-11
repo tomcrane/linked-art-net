@@ -1,11 +1,11 @@
 using System.Collections.Concurrent;
-using LinkedArtNet.Alignment;
-using LinkedArtNet.Alignment.Reconciliation;
 
-namespace LinkedArtNet.Workbench.Services;
+namespace LinkedArtNet.Alignment.Reconciliation;
 
-/// <summary>One check's word on an entity: the check, what it says of the entity, and where it is decided.</summary>
-public sealed record CheckHit(string Title, string Says, string Href, string Action);
+// Moved here from the workbench (the API split, piece 3, 2026-12-11): the back end says which checks an entity is on.
+
+/// <summary>One check's word on an entity: which check (its key), its title, what it says of the entity, and where the workbench decides it. <see cref="Entities"/> is the pair, for a check of pairs.</summary>
+public sealed record CheckHit(string Check, string Title, string Says, string Href, string Action, IReadOnlyList<string>? Entities = null);
 
 /// <summary>
 /// Which of a project's entities are on a check's list, so that an entity's page and a string's card can say so (the owner,
@@ -87,22 +87,22 @@ public static class CheckLists
         var cited = await project.Curation.CitedElsewhereAsync(dataset, ct);
         void Add(string id, CheckHit hit) { if (!map.TryGetValue(id, out var list)) map[id] = list = []; list.Add(hit); }
         foreach (var f in away)
-            Add(f.Row.EntityId, new CheckHit("Places the import aligned to a namesake", (f.Likely ? "it is likely aligned to the wrong place of its name" : "it may be aligned to another place of its name") + (f.Reason is null ? "" : ": " + f.Reason),
+            Add(f.Row.EntityId, new CheckHit("away", "Places the import aligned to a namesake", (f.Likely ? "it is likely aligned to the wrong place of its name" : "it may be aligned to another place of its name") + (f.Reason is null ? "" : ": " + f.Reason),
                 $"/p/{dataset}/checks?mend={Uri.EscapeDataString(f.Row.EntityId)}", "Decide\u2026"));
         foreach (var d in duplicates)
         {
             var href = $"/p/{dataset}/merge?from=duplicates&ids={Uri.EscapeDataString(d.AId + "," + d.BId)}";
-            Add(d.AId, new CheckHit("Entities that may be one thing", $"it may be the same thing as \u201c{d.BLabel ?? d.BId}\u201d ({d.BClass.ToLowerInvariant()})", href, "Compare\u2026"));
-            Add(d.BId, new CheckHit("Entities that may be one thing", $"it may be the same thing as \u201c{d.ALabel ?? d.AId}\u201d ({d.AClass.ToLowerInvariant()})", href, "Compare\u2026"));
+            Add(d.AId, new CheckHit("duplicates", "Entities that may be one thing", $"it may be the same thing as \u201c{d.BLabel ?? d.BId}\u201d ({d.BClass.ToLowerInvariant()})", href, "Compare\u2026", [d.AId, d.BId]));
+            Add(d.BId, new CheckHit("duplicates", "Entities that may be one thing", $"it may be the same thing as \u201c{d.ALabel ?? d.AId}\u201d ({d.AClass.ToLowerInvariant()})", href, "Compare\u2026", [d.AId, d.BId]));
         }
         foreach (var n in notNames)
-            Add(n.EntityId, new CheckHit("Entities that are not names", "every string on it looks like no name at all", $"/p/{dataset}/checks?check=notnames", "Open the check"));
+            Add(n.EntityId, new CheckHit("notnames", "Entities that are not names", "every string on it looks like no name at all", $"/p/{dataset}/checks?check=notnames", "Open the check"));
         foreach (var n in namesakes)
-            Add(n.EntityId, new CheckHit("People aligned to a namesake", $"an identifier on it was born too late for its first record, of {n.FirstYear}", $"/p/{dataset}/checks?check=namesakes", "Open the check"));
+            Add(n.EntityId, new CheckHit("namesakes", "People aligned to a namesake", $"an identifier on it was born too late for its first record, of {n.FirstYear}", $"/p/{dataset}/checks?check=namesakes", "Open the check"));
         foreach (var p in thin)
-            Add(p.Row.EntityId, new CheckHit("Places that say too little", "none of its identifiers says where it is, and the gazetteer has " + (p.Named.Count == 1 ? "a record" : $"{p.Named.Count} records") + " of its name", $"/p/{dataset}/checks?check=thin", "Open the check"));
+            Add(p.Row.EntityId, new CheckHit("thin", "Places that say too little", "none of its identifiers says where it is, and the gazetteer has " + (p.Named.Count == 1 ? "a record" : $"{p.Named.Count} records") + " of its name", $"/p/{dataset}/checks?check=thin", "Open the check"));
         foreach (var c in cited.DistinctBy(c => (c.EntityId, c.StringId)))
-            Add(c.EntityId, new CheckHit("Authors whose book another record cites", $"\u201c{c.Raw}\u201d is on it, and the source of \u201c{c.CitedLabel ?? c.CitedUri}\u201d cites that string's \u201c{c.Title}\u201d", $"/p/{dataset}/checks?check=cited", "Open the check"));
+            Add(c.EntityId, new CheckHit("cited", "Authors whose book another record cites", $"\u201c{c.Raw}\u201d is on it, and the source of \u201c{c.CitedLabel ?? c.CitedUri}\u201d cites that string's \u201c{c.Title}\u201d", $"/p/{dataset}/checks?check=cited", "Open the check"));
         var now = DateTimeOffset.UtcNow;
         return new Kept(now, map, new Lists(now, duplicates, away, notNames, namesakes, thin, cited));
     }

@@ -54,7 +54,7 @@
     }
     else if (backendState?.Maintenance is { } maintenance)
     {
-        <p class="notice" id="backend-maintenance"><strong>Maintenance:</strong> @maintenance.What, since @maintenance.Since.ToString("yyyy-MM-dd HH:mm") UTC. Names are not matched or built until it ends; what is here can be read meanwhile.</p>
+        <p class="notice" id="backend-maintenance"><strong>Maintenance:</strong> @maintenance.What, since @maintenance.Since.ToString("yyyy-MM-dd HH:mm") UTC. Names are not matched or built until it ends, and an entity is not changed by hand; what is here can be read meanwhile.</p>
     }
     @RenderBody()
 </main>

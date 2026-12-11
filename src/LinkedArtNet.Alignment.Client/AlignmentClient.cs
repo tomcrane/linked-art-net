@@ -11,6 +11,8 @@ public sealed class AlignmentApiException(HttpStatusCode status, string message,
     public HttpStatusCode Status { get; } = status;
     /// <summary>The back end did not answer: it is off, or the way to it is.</summary>
     public bool Unreachable => (int)Status == 0;
+    /// <summary>For an identifier refused because another entity of the project holds it: that entity.</summary>
+    public string? Holder { get; init; }
 }
 
 /// <summary>The API as a caller uses it. An interface, so a front end's tests can be given a back end in process or a made-up one.</summary>
@@ -29,7 +31,11 @@ public interface IAlignmentApi
     Task RemoveMemberAsync(string actingFor, string project, string login, CancellationToken ct = default);
     Task<IReadOnlyList<Run>> RunsAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default);
     Task<IReadOnlyList<Change>> ChangesAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default);
-    Task<Page<EntitySummary>> EntitiesAsync(string actingFor, string project, string? q = null, string? status = null, string? @class = null, string? after = null, int? limit = null, CancellationToken ct = default);
+    Task<Page<EntitySummary>> EntitiesAsync(string actingFor, string project, string? q = null, string? status = null, string? @class = null, string? after = null, int? limit = null, bool clues = false, CancellationToken ct = default);
+    Task<EntityDetail> EntityAsync(string actingFor, string project, string id, CancellationToken ct = default);
+    Task<IReadOnlyList<AuthorityFound>> AuthoritySearchAsync(string actingFor, string project, string q, int? limit = null, CancellationToken ct = default);
+    /// <summary>Does something to an entity: <paramref name="act"/> is the last part of the address ("label", "class", "name-aside", "identifiers", "identifiers/remove", "confirm", "notes", "reopen", "same-as", "merge", "pull", "report-dealt"), <paramref name="body"/> its request.</summary>
+    Task<Done> EntityActAsync(string actingFor, string project, string act, object body, CancellationToken ct = default);
     Task<IReadOnlyList<EntityCount>> EntityCountsAsync(string actingFor, string project, CancellationToken ct = default);
     Task<SearchResults> SearchAsync(string actingFor, string project, string q, CancellationToken ct = default);
     Task<IReadOnlyList<JobKind>> JobKindsAsync(CancellationToken ct = default);
@@ -73,7 +79,7 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
             if (response.IsSuccessStatusCode) return (await response.Content.ReadFromJsonAsync<T>(Json, ct))!;
             Problem? problem = null;
             try { problem = await response.Content.ReadFromJsonAsync<Problem>(Json, ct); } catch (JsonException) { } catch (NotSupportedException) { }
-            throw new AlignmentApiException(response.StatusCode, problem?.Detail ?? problem?.Title ?? $"The back end answered {(int)response.StatusCode}.");
+            throw new AlignmentApiException(response.StatusCode, problem?.Detail ?? problem?.Title ?? $"The back end answered {(int)response.StatusCode}.") { Holder = problem?.Holder };
         }
     }
 
@@ -111,7 +117,16 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
     public Task<IReadOnlyList<Change>> ChangesAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default) =>
         SendAsync<IReadOnlyList<Change>>(HttpMethod.Get, P(project) + "/changes" + (limit is null ? "" : "?limit=" + limit), actingFor, null, ct);
 
-    public Task<Page<EntitySummary>> EntitiesAsync(string actingFor, string project, string? q = null, string? status = null, string? @class = null, string? after = null, int? limit = null, CancellationToken ct = default)
+    public Task<EntityDetail> EntityAsync(string actingFor, string project, string id, CancellationToken ct = default) =>
+        SendAsync<EntityDetail>(HttpMethod.Get, P(project) + "/entity?id=" + Uri.EscapeDataString(id), actingFor, null, ct);
+
+    public Task<IReadOnlyList<AuthorityFound>> AuthoritySearchAsync(string actingFor, string project, string q, int? limit = null, CancellationToken ct = default) =>
+        SendAsync<IReadOnlyList<AuthorityFound>>(HttpMethod.Get, P(project) + "/authority-search?q=" + Uri.EscapeDataString(q) + (limit is null ? "" : "&limit=" + limit), actingFor, null, ct);
+
+    public Task<Done> EntityActAsync(string actingFor, string project, string act, object body, CancellationToken ct = default) =>
+        SendAsync<Done>(HttpMethod.Post, P(project) + "/entity/" + act, actingFor, body, ct);
+
+    public Task<Page<EntitySummary>> EntitiesAsync(string actingFor, string project, string? q = null, string? status = null, string? @class = null, string? after = null, int? limit = null, bool clues = false, CancellationToken ct = default)
     {
         var query = new List<string>();
         if (!string.IsNullOrWhiteSpace(q)) query.Add("q=" + Uri.EscapeDataString(q));
@@ -119,6 +134,7 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
         if (@class is not null) query.Add("class=" + Uri.EscapeDataString(@class));
         if (after is not null) query.Add("after=" + Uri.EscapeDataString(after));
         if (limit is not null) query.Add("limit=" + limit);
+        if (clues) query.Add("clues=true");
         return SendAsync<Page<EntitySummary>>(HttpMethod.Get, P(project) + "/entities" + (query.Count > 0 ? "?" + string.Join("&", query) : ""), actingFor, null, ct);
     }
 

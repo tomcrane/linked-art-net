@@ -837,7 +837,7 @@
           "Entities"
         ],
         "summary": "A project\u0027s entities",
-        "description": "The project\u0027s entities, by identifier, a page at a time: give a page\u0027s \u0022next\u0022 as \u0022after\u0022 for the page that follows. \u0022status\u0022 and \u0022class\u0022 narrow the list. With \u0022q\u0022, the entities whose names are nearest to it instead, nearest first, narrowed the same way and not paged. \u0022limit\u0022 is 50 unless said (100 with \u0022q\u0022), 200 at most.",
+        "description": "The project\u0027s entities, by identifier, a page at a time: give a page\u0027s \u0022next\u0022 as \u0022after\u0022 for the page that follows. \u0022status\u0022 and \u0022class\u0022 narrow the list. With \u0022q\u0022, the entities whose names are nearest to it instead, nearest first, narrowed the same way and not paged. \u0022limit\u0022 is 50 unless said (100 with \u0022q\u0022), 200 at most. With \u0022clues\u0022, the first twenty also say where a place is and how many strings stand on each.",
         "operationId": "ListEntities",
         "parameters": [
           {
@@ -886,6 +886,13 @@
                 "string"
               ],
               "format": "int32"
+            }
+          },
+          {
+            "name": "clues",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -1030,6 +1037,159 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SearchResults"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/entity": {
+      "get": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "An entity, with everything known of it",
+        "description": "The entity named by \u0022id\u0022: what it stands for (its strings and the records they were seen in), what it is aligned to (its identifiers, in sets), what waits at the desk under its name, the checks it is on, what its sources said when last pulled, and what people have done to it. Nothing is fetched from outside to answer.",
+        "operationId": "GetEntity",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/authority-search": {
+      "get": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Search the authority files by name",
+        "description": "Records of the authority files loaded in the back end whose names match \u0022q\u0022, as the matcher itself looks a name up: for finding a record to add to an entity as an identifier. \u0022limit\u0022 is 12 unless said, 50 at most.",
+        "operationId": "SearchAuthorities",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuthorityFound"
+                  }
                 }
               }
             }
@@ -1491,10 +1651,1156 @@
           }
         }
       }
+    },
+    "/v1/projects/{project}/entity/label": {
+      "post": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Give an entity a new label",
+        "description": "The present label is kept as another name. Refused with 503 while the back end is in maintenance.",
+        "operationId": "SetEntityLabel",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LabelChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/entity/class": {
+      "post": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Say what kind of thing an entity is",
+        "description": "The change is noted on the entity. Its identifier keeps its path. Refused with 503 while the back end is in maintenance.",
+        "operationId": "SetEntityClass",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/entity/name-aside": {
+      "post": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Set one of an entity\u0027s names aside, or restore it",
+        "description": "A name set aside is kept and shown, no string is matched to the entity on it, and a pull from the source does not bring it back. Strings a rule had matched by it are reopened. Refused with 503 while the back end is in maintenance.",
+        "operationId": "SetEntityNameAside",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NameAside"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/entity/identifiers": {
+      "post": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Add an identifier to an entity",
+        "description": "The address of a record of an authority file the entity is the same as. Refused with 409 when another entity of the project already holds it: the answer names that entity in \u0022holder\u0022, to merge into rather than make a twin. Refused with 503 while the back end is in maintenance.",
+        "operationId": "AddEntityIdentifier",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentifierToAdd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/entity/identifiers/remove": {
+      "post": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Remove identifiers from an entity",
+        "description": "One or several as one act (a wrong record goes with the identifiers it gave). Each removal is noted. Refused with 503 while the back end is in maintenance.",
+        "operationId": "RemoveEntityIdentifiers",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentifiersToRemove"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/entity/confirm": {
+      "post": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Confirm an entity",
+        "description": "A person vouches for the entity as it stands: as a local authority if it has no identifiers, or with the identifiers it has. Refused with 503 while the back end is in maintenance.",
+        "operationId": "ConfirmEntity",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Confirmation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/entity/notes": {
+      "post": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Leave a note on an entity",
+        "description": "Kept in its history with the person\u0027s name. Refused with 503 while the back end is in maintenance.",
+        "operationId": "AddEntityNote",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteToAdd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/entity/reopen": {
+      "post": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Take strings off an entity",
+        "description": "The strings named are taken off the entity and decided again by the rules without it; what the rules cannot settle waits for a person. Refused with 503 while the back end is in maintenance.",
+        "operationId": "ReopenEntityStrings",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StringsOfEntity"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/entity/same-as": {
+      "post": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Decide waiting strings as an entity",
+        "description": "Each string named is decided to be this entity, as a person\u0027s decision. A string that cannot be is left, and the answer says why. Refused with 503 while the back end is in maintenance.",
+        "operationId": "DecideStringsAsEntity",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StringsOfEntity"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/entity/merge": {
+      "post": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Merge an entity into another",
+        "description": "The entity \u0022id\u0022 is merged into \u0022into\u0022, which stands for both afterwards: its strings, names and identifiers follow. There is no way back. The answer\u0027s \u0022id\u0022 is the entity that stands. Refused with 503 while the back end is in maintenance.",
+        "operationId": "MergeEntity",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeInto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/entity/pull": {
+      "post": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Ask an entity\u0027s sources what they say now",
+        "description": "THE BACK END CALLS OUT for this: Wikidata (and through it Wikipedia and Commons), ULAN, the Library of Congress and LUX are asked what they say of the entity\u0027s identifiers, or of the one named, and the answers are kept on the records. The answer says which answered and which did not. Refused with 503 while the back end is in maintenance.",
+        "operationId": "PullEntitySources",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PullFrom"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/entity/report-dealt": {
+      "post": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Say a report on an entity is dealt with",
+        "description": "What a reviewer reported wrong with the entity is no longer shown on it. Refused with 503 while the back end is in maintenance.",
+        "operationId": "MarkEntityReportDealt",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntityNamed"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "AuthorityFound": {
+        "required": [
+          "uri",
+          "source",
+          "label",
+          "type",
+          "dates"
+        ],
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string",
+            "description": "The record\u0027s address."
+          },
+          "source": {
+            "type": "string",
+            "description": "The file, by its short name."
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The record\u0027s heading."
+          },
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What kind of thing it is, as the file says (\u0022Person\u0022, \u0022Group\u0022, \u0022Place\u0022, \u0022Type\u0022)."
+          },
+          "dates": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Its dates, where it has them."
+          }
+        },
+        "description": "A record of an authority file, found by name."
+      },
       "BackendState": {
         "required": [
           "version",
@@ -1580,6 +2886,113 @@
         },
         "description": "Something a person changed in a project."
       },
+      "ClassChange": {
+        "required": [
+          "id",
+          "class"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "class": {
+            "type": "string"
+          }
+        },
+        "description": "A new class for an entity. Its identifier keeps its path."
+      },
+      "Confirmation": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A person\u0027s confirmation of an entity as it stands."
+      },
+      "Connection": {
+        "required": [
+          "says",
+          "other",
+          "otherLabel",
+          "when",
+          "note",
+          "checked",
+          "source",
+          "family"
+        ],
+        "type": "object",
+        "properties": {
+          "says": {
+            "type": "string",
+            "description": "The relation in words, to follow \u0022This body\u0022."
+          },
+          "other": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The other body\u0027s entity, where the project has one.",
+                "$ref": "#/components/schemas/EntityRef"
+              }
+            ]
+          },
+          "otherLabel": {
+            "type": "string",
+            "description": "The other body\u0027s name."
+          },
+          "when": {
+            "type": "string",
+            "description": "When, as it was kept."
+          },
+          "note": {
+            "type": "string",
+            "description": "What was noted of it."
+          },
+          "checked": {
+            "type": "boolean",
+            "description": "Whether a person has checked it."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where it came from."
+          },
+          "family": {
+            "type": "string",
+            "description": "The family it is kept in."
+          }
+        },
+        "description": "How a body stands to another, as kept among the project\u0027s families of names. Nothing is joined or decided by it."
+      },
+      "Done": {
+        "required": [
+          "id",
+          "said"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The entity as it is now: after a merge, the one that stands for both."
+          },
+          "said": {
+            "type": "string",
+            "description": "What was done, in a sentence for a person."
+          }
+        },
+        "description": "What was done to an entity."
+      },
       "EntityCount": {
         "required": [
           "status",
@@ -1608,6 +3021,225 @@
         },
         "description": "How many entities a project has of one status and class."
       },
+      "EntityDetail": {
+        "required": [
+          "id",
+          "label",
+          "class",
+          "status",
+          "otherLabels",
+          "setAsideLabels",
+          "dates",
+          "nationalities",
+          "roles",
+          "createdAt",
+          "run",
+          "mergedInto",
+          "compound",
+          "placeholder",
+          "identifierSets",
+          "strings",
+          "parts",
+          "byRecord",
+          "inRecords",
+          "waitingUnderName",
+          "ownWaiting",
+          "waitingToDecide",
+          "connected",
+          "checks",
+          "report",
+          "position",
+          "sources",
+          "history"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The entity\u0027s address: its identifier."
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Its name; null where it has none yet."
+          },
+          "class": {
+            "type": "string",
+            "description": "What kind of thing it is."
+          },
+          "status": {
+            "type": "string",
+            "description": "\u0022provisional\u0022, \u0022aligned\u0022, \u0022confirmed\u0022 or \u0022merged\u0022."
+          },
+          "otherLabels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The other names it is known by, on which strings may be matched to it."
+          },
+          "setAsideLabels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names a source gives it that a person has set aside: kept, and no string is matched on them."
+          },
+          "dates": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When it lived or was active, as a person should read it."
+          },
+          "nationalities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Its nationalities, where a source gives them."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Its roles or occupations, where a source gives them."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When it was made.",
+            "format": "date-time"
+          },
+          "run": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The run that made it, where a run did."
+          },
+          "mergedInto": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The entity that stands for it now, when it has been merged."
+          },
+          "compound": {
+            "type": "boolean",
+            "description": "Whether it is a compound heading\u0027s own concept; its parts are then in \u0060parts\u0060."
+          },
+          "placeholder": {
+            "type": "boolean",
+            "description": "Whether it is only a placeholder: provisional, with no identifier. What is changed on a placeholder by hand is lost when the rules are next run; decide its strings instead."
+          },
+          "identifierSets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentifierSet"
+            },
+            "description": "Its identifiers, gathered into sets of those that cite one another. Sets that describe different things are a sign it is aligned to two things."
+          },
+          "strings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityString"
+            },
+            "description": "The strings that stand on it: what it means."
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeadingPart"
+            },
+            "description": "For a compound heading, its parts."
+          },
+          "byRecord": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordDecided"
+            },
+            "description": "Records decided onto it one by one, where one spelling means different things in different records."
+          },
+          "inRecords": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StringRecords"
+            },
+            "description": "Some of the records its strings were seen in: eight records at most, the most frequent strings first."
+          },
+          "waitingUnderName": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StringRef"
+            },
+            "description": "Strings that bear its name and wait for a person, on other entities than this."
+          },
+          "ownWaiting": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StringRef"
+            },
+            "description": "Its own strings that wait for a person."
+          },
+          "waitingToDecide": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WaitingString"
+            },
+            "description": "Strings that bear its name and wait, each with what tells whether it is this entity; empty for a placeholder and for a merged entity."
+          },
+          "connected": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Connection"
+            },
+            "description": "The bodies it is connected to, as kept among the project\u0027s families of names."
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OnCheck"
+            },
+            "description": "The checks whose lists it is on. Empty until the lists have been made, which is begun by the first asking."
+          },
+          "report": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What a reviewer reported wrong with it, until someone says it is dealt with."
+          },
+          "position": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Where it is, for a map, where one of its records says.",
+                "$ref": "#/components/schemas/Position"
+              }
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceRecord"
+            },
+            "description": "Its identifiers that have a live record to ask, each with what that record said when last pulled."
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryEntry"
+            },
+            "description": "What people have done to it and to its strings, and their notes, newest first."
+          }
+        },
+        "description": "An entity of a project with everything known of it: what it stands for, what it is aligned to, what waits under its name, and what people have done to it."
+      },
       "EntityIdentifier": {
         "required": [
           "source",
@@ -1625,6 +3257,119 @@
           }
         },
         "description": "A record of an authority file an entity is the same as."
+      },
+      "EntityNamed": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "description": "An entity, named."
+      },
+      "EntityRef": {
+        "required": [
+          "id",
+          "label",
+          "class",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its identifier."
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Its name."
+          },
+          "class": {
+            "type": "string",
+            "description": "What kind of thing it is."
+          },
+          "status": {
+            "type": "string",
+            "description": "How it stands."
+          }
+        },
+        "description": "An entity, briefly."
+      },
+      "EntityString": {
+        "required": [
+          "id",
+          "text",
+          "context",
+          "field",
+          "fieldAbout",
+          "occurrences",
+          "method",
+          "reviewer",
+          "decidedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The string\u0027s number.",
+            "format": "int64"
+          },
+          "text": {
+            "type": "string",
+            "description": "The string, as the records write it."
+          },
+          "context": {
+            "type": "string",
+            "description": "The kind of field it was found in, by its key."
+          },
+          "field": {
+            "type": "string",
+            "description": "That field named for a person."
+          },
+          "fieldAbout": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the field holds, in a sentence, where the project\u0027s rules say."
+          },
+          "occurrences": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many times it was seen.",
+            "format": "int32"
+          },
+          "method": {
+            "type": "string",
+            "description": "How it was decided: see \u0060StringFound.method\u0060."
+          },
+          "reviewer": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Who decided, when a person did."
+          },
+          "decidedAt": {
+            "type": "string",
+            "description": "When.",
+            "format": "date-time"
+          }
+        },
+        "description": "A string that stands on an entity."
       },
       "EntitySummary": {
         "required": [
@@ -1710,6 +3455,253 @@
           }
         },
         "description": "An entity of a project, as a list shows it."
+      },
+      "GivenBy": {
+        "required": [
+          "source",
+          "uri",
+          "says"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "The file that record is of."
+          },
+          "uri": {
+            "type": "string",
+            "description": "That record\u0027s address."
+          },
+          "says": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What that record is, in a few words."
+          }
+        },
+        "description": "The held record that gives another identifier as its own."
+      },
+      "HeadingPart": {
+        "required": [
+          "id",
+          "text",
+          "context",
+          "method",
+          "entity"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The part\u0027s own number, as a string.",
+            "format": "int64"
+          },
+          "text": {
+            "type": "string",
+            "description": "The part, as written."
+          },
+          "context": {
+            "type": "string",
+            "description": "The kind of field the part is read as."
+          },
+          "method": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "How the part was decided; null when it is not."
+          },
+          "entity": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The entity the part stands on.",
+                "$ref": "#/components/schemas/EntityRef"
+              }
+            ]
+          }
+        },
+        "description": "A part of a compound heading: a string of its own, with its own decision."
+      },
+      "HeldIdentifier": {
+        "required": [
+          "source",
+          "uri",
+          "method",
+          "confidence",
+          "inStore",
+          "label",
+          "says",
+          "dates",
+          "givenBy",
+          "canPull"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "The file, by its short name."
+          },
+          "uri": {
+            "type": "string",
+            "description": "The record\u0027s address."
+          },
+          "method": {
+            "type": "string",
+            "description": "How it came to be held: the rule\u0027s name, or \u0022human\u0022."
+          },
+          "confidence": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "How sure the rule was, 0 to 1.",
+            "format": "double"
+          },
+          "inStore": {
+            "type": "boolean",
+            "description": "Whether the back end holds the record itself."
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The record\u0027s own heading, where the back end holds it."
+          },
+          "says": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the record is, in a few words."
+          },
+          "dates": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The record\u0027s dates, where they add to \u0060says\u0060."
+          },
+          "givenBy": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Where the back end does not hold the record: the held record that gives this identifier as its own.",
+                "$ref": "#/components/schemas/GivenBy"
+              }
+            ]
+          },
+          "canPull": {
+            "type": "boolean",
+            "description": "Whether the live source can be asked what it is."
+          }
+        },
+        "description": "An identifier an entity holds: a record of an authority file it is the same as."
+      },
+      "HistoryEntry": {
+        "required": [
+          "at",
+          "who",
+          "text",
+          "string"
+        ],
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "description": "When.",
+            "format": "date-time"
+          },
+          "who": {
+            "type": "string",
+            "description": "Who (a login)."
+          },
+          "text": {
+            "type": "string",
+            "description": "What was done, or the note, in words."
+          },
+          "string": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The string it was done to, when it was a string\u0027s decision.",
+            "format": "int64"
+          }
+        },
+        "description": "Something a person did to an entity or one of its strings, or a note they left."
+      },
+      "IdentifierSet": {
+        "required": [
+          "about",
+          "identifiers"
+        ],
+        "type": "object",
+        "properties": {
+          "about": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the set describes, in a few words, where one of its records says."
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeldIdentifier"
+            },
+            "description": "The identifiers."
+          }
+        },
+        "description": "Identifiers of an entity that cite one another."
+      },
+      "IdentifiersToRemove": {
+        "required": [
+          "id",
+          "uris"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "uris": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "Identifiers to remove from an entity, as one act."
+      },
+      "IdentifierToAdd": {
+        "required": [
+          "id",
+          "uri"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          }
+        },
+        "description": "An identifier to add to an entity."
       },
       "Job": {
         "required": [
@@ -2216,6 +4208,22 @@
         "description": "One step of a job as it went."
       },
       "JsonElement": {},
+      "LabelChange": {
+        "required": [
+          "id",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "description": "A new label for an entity. The present label is kept as another name."
+      },
       "Maintenance": {
         "required": [
           "what",
@@ -2280,6 +4288,72 @@
         },
         "description": "The role to give a member."
       },
+      "MergeInto": {
+        "required": [
+          "id",
+          "into"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The entity to merge away."
+          },
+          "into": {
+            "type": "string",
+            "description": "The entity that stands afterwards."
+          },
+          "class": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The merged entity\u0027s class, where the two differ."
+          }
+        },
+        "description": "A merge: the entity \u0060id\u0060 into \u0060into\u0060, which stands for both afterwards. There is no way back."
+      },
+      "NameAside": {
+        "required": [
+          "id",
+          "name",
+          "aside"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "aside": {
+            "type": "boolean"
+          }
+        },
+        "description": "A name of an entity set aside (no string is matched on it), or restored."
+      },
+      "NamedValues": {
+        "required": [
+          "name",
+          "values"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The field."
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What the record has in it."
+          }
+        },
+        "description": "A field of a record and its values."
+      },
       "NewProject": {
         "required": [
           "project",
@@ -2316,6 +4390,56 @@
           }
         },
         "description": "A project to make."
+      },
+      "NoteToAdd": {
+        "required": [
+          "id",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "description": "A note to leave on an entity."
+      },
+      "OnCheck": {
+        "required": [
+          "check",
+          "title",
+          "says",
+          "entities"
+        ],
+        "type": "object",
+        "properties": {
+          "check": {
+            "type": "string",
+            "description": "The check, by its key: \u0022away\u0022, \u0022duplicates\u0022, \u0022notnames\u0022, \u0022namesakes\u0022, \u0022thin\u0022 or \u0022cited\u0022."
+          },
+          "title": {
+            "type": "string",
+            "description": "The check\u0027s name."
+          },
+          "says": {
+            "type": "string",
+            "description": "What it says of the entity."
+          },
+          "entities": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "For \u0022duplicates\u0022, the two entities that may be one."
+          }
+        },
+        "description": "A check whose list an entity is on."
       },
       "PageOfEntitySummary": {
         "required": [
@@ -2382,6 +4506,47 @@
           }
         },
         "description": "The person a request is made for."
+      },
+      "Position": {
+        "required": [
+          "lat",
+          "long",
+          "near",
+          "approximate"
+        ],
+        "type": "object",
+        "properties": {
+          "lat": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Latitude, in degrees.",
+            "format": "double"
+          },
+          "long": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "Longitude, in degrees.",
+            "format": "double"
+          },
+          "near": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the place\u0027s own record carries no coordinates: the place these are of."
+          },
+          "approximate": {
+            "type": "boolean",
+            "description": "Whether these are another record\u0027s coordinates than the entity\u0027s own."
+          }
+        },
+        "description": "Where something is."
       },
       "ProblemDetails": {
         "type": "object",
@@ -2644,6 +4809,146 @@
         },
         "description": "A project the person acted for may see, with their role in it."
       },
+      "PulledRecord": {
+        "required": [
+          "at",
+          "label",
+          "description",
+          "aliases",
+          "facts",
+          "extract",
+          "extractFrom",
+          "extractUrl",
+          "picture",
+          "lat",
+          "long",
+          "selfEcho",
+          "note",
+          "hasAnything"
+        ],
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "description": "When it was pulled.",
+            "format": "date-time"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The source\u0027s name for it."
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The source\u0027s description of it."
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Other names the source gives it."
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceFact"
+            },
+            "description": "What the source states of it, fact by fact."
+          },
+          "extract": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The opening of an article about it."
+          },
+          "extractFrom": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Where that article is, by name (\u0022Wikipedia\u0022)."
+          },
+          "extractUrl": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The article\u0027s address."
+          },
+          "picture": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "A picture of it.",
+                "$ref": "#/components/schemas/SourcePicture"
+              }
+            ]
+          },
+          "lat": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "description": "Latitude, where the source places it.",
+            "format": "double"
+          },
+          "long": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "description": "Longitude, where the source places it.",
+            "format": "double"
+          },
+          "selfEcho": {
+            "type": "boolean",
+            "description": "Whether the source only repeats what this project gave it; \u0060note\u0060 then says so."
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Something to be said of the answer."
+          },
+          "hasAnything": {
+            "type": "boolean",
+            "description": "False when the source answered with nothing to show."
+          }
+        },
+        "description": "What a source said of a record when it was pulled. Every fact is the source\u0027s own."
+      },
+      "PullFrom": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "uri": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "Sources to ask what they say of an entity: the one identifier, or every identifier with a live record."
+      },
       "QueueCount": {
         "required": [
           "context",
@@ -2666,6 +4971,43 @@
           }
         },
         "description": "How many names of one context wait at the desk."
+      },
+      "RecordDecided": {
+        "required": [
+          "string",
+          "text",
+          "field",
+          "record"
+        ],
+        "type": "object",
+        "properties": {
+          "string": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The string it was decided for; null where the string is no longer collected.",
+            "format": "int64"
+          },
+          "text": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "That string\u0027s text."
+          },
+          "field": {
+            "type": "string",
+            "description": "The field."
+          },
+          "record": {
+            "type": "string",
+            "description": "The record\u0027s identifier."
+          }
+        },
+        "description": "A record decided onto an entity for itself."
       },
       "RecordFound": {
         "required": [
@@ -2716,6 +5058,48 @@
           }
         },
         "description": "A record a search found."
+      },
+      "RecordSeen": {
+        "required": [
+          "id",
+          "title",
+          "date",
+          "element",
+          "fields"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The record\u0027s identifier."
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Its title."
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Its date."
+          },
+          "element": {
+            "type": "string",
+            "description": "The element of the record the string came from."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedValues"
+            },
+            "description": "The record\u0027s fields that name things, the string\u0027s own first."
+          }
+        },
+        "description": "A record a string was seen in."
       },
       "RecordString": {
         "required": [
@@ -2844,6 +5228,93 @@
         },
         "description": "What a search of a project found."
       },
+      "SourceFact": {
+        "required": [
+          "key",
+          "value",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "What the fact is of (\u0022born\u0022, \u0022occupation\u0022)."
+          },
+          "value": {
+            "type": "string",
+            "description": "The fact."
+          },
+          "url": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A page for it, where there is one."
+          }
+        },
+        "description": "One fact a source states, with a link when the fact is a page."
+      },
+      "SourcePicture": {
+        "required": [
+          "fileName",
+          "filePage",
+          "thumbUrl",
+          "attribution"
+        ],
+        "type": "object",
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "description": "The file\u0027s name."
+          },
+          "filePage": {
+            "type": "string",
+            "description": "The file\u0027s own page, to link the picture to."
+          },
+          "thumbUrl": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A small version of it, to show."
+          },
+          "attribution": {
+            "type": "string",
+            "description": "Its author and licence, in a line."
+          }
+        },
+        "description": "A picture a source gave. Show \u0060attribution\u0060 wherever the picture is shown: its licence requires it."
+      },
+      "SourceRecord": {
+        "required": [
+          "source",
+          "uri",
+          "pulled"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "The source, by its short name."
+          },
+          "uri": {
+            "type": "string",
+            "description": "The identifier."
+          },
+          "pulled": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "What it said; null when it has not been asked.",
+                "$ref": "#/components/schemas/PulledRecord"
+              }
+            ]
+          }
+        },
+        "description": "An identifier with a live record to ask, and what it said when last asked."
+      },
       "StartingRules": {
         "required": [
           "name",
@@ -2920,6 +5391,208 @@
           }
         },
         "description": "A string a search found."
+      },
+      "StringRecords": {
+        "required": [
+          "string",
+          "text",
+          "context",
+          "field",
+          "records"
+        ],
+        "type": "object",
+        "properties": {
+          "string": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The string\u0027s number.",
+            "format": "int64"
+          },
+          "text": {
+            "type": "string",
+            "description": "The string, as the records write it."
+          },
+          "context": {
+            "type": "string",
+            "description": "The kind of field it was found in, by its key."
+          },
+          "field": {
+            "type": "string",
+            "description": "That field named for a person."
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordSeen"
+            },
+            "description": "The records."
+          }
+        },
+        "description": "Records a string was seen in."
+      },
+      "StringRef": {
+        "required": [
+          "id",
+          "text",
+          "context",
+          "field"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The string\u0027s number.",
+            "format": "int64"
+          },
+          "text": {
+            "type": "string",
+            "description": "The string, as the records write it."
+          },
+          "context": {
+            "type": "string",
+            "description": "The kind of field it was found in, by its key."
+          },
+          "field": {
+            "type": "string",
+            "description": "That field named for a person."
+          }
+        },
+        "description": "A string, briefly."
+      },
+      "StringsOfEntity": {
+        "required": [
+          "id",
+          "strings"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "strings": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          }
+        },
+        "description": "Strings of an entity: to take off it, or to decide as it."
+      },
+      "WaitingString": {
+        "required": [
+          "id",
+          "text",
+          "context",
+          "field",
+          "records",
+          "exampleTitle",
+          "exampleDate",
+          "exampleAlso",
+          "qualifier",
+          "rank",
+          "candidates",
+          "first"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The string\u0027s number.",
+            "format": "int64"
+          },
+          "text": {
+            "type": "string",
+            "description": "The string, as the records write it."
+          },
+          "context": {
+            "type": "string",
+            "description": "The kind of field it was found in, by its key."
+          },
+          "field": {
+            "type": "string",
+            "description": "That field named for a person."
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many records it stands in.",
+            "format": "int32"
+          },
+          "exampleTitle": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "One record it stands in: the title."
+          },
+          "exampleDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "That record\u0027s date."
+          },
+          "exampleAlso": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Something else that record says (\u0022publisher: ...\u0022), to tell by."
+          },
+          "qualifier": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the string says of itself beyond the name (\u0022Mass.\u0022)."
+          },
+          "rank": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Where the entity stands among the rules\u0027 candidates for the string, 1 the first; null when it is not among them.",
+            "format": "int32"
+          },
+          "candidates": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many candidates the rules have for it.",
+            "format": "int32"
+          },
+          "first": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The first candidate\u0027s name, when it is not this entity."
+          }
+        },
+        "description": "A string that bears an entity\u0027s name and waits for a person, with what tells whether it is that entity."
       }
     },
     "securitySchemes": {

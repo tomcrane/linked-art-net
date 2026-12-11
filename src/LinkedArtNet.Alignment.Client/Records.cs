@@ -203,6 +203,250 @@ public sealed record RecordFound(string System, string Id, string? Title, string
 /// <param name="Text">The string, as the record writes it.</param>
 public sealed record RecordString(long Id, string Context, string Field, string Text);
 
+/// <summary>An entity of a project with everything known of it: what it stands for, what it is aligned to, what waits under its name, and what people have done to it.</summary>
+/// <param name="Id">The entity's address: its identifier.</param>
+/// <param name="Label">Its name; null where it has none yet.</param>
+/// <param name="Class">What kind of thing it is.</param>
+/// <param name="Status">"provisional", "aligned", "confirmed" or "merged".</param>
+/// <param name="OtherLabels">The other names it is known by, on which strings may be matched to it.</param>
+/// <param name="SetAsideLabels">Names a source gives it that a person has set aside: kept, and no string is matched on them.</param>
+/// <param name="Dates">When it lived or was active, as a person should read it.</param>
+/// <param name="Nationalities">Its nationalities, where a source gives them.</param>
+/// <param name="Roles">Its roles or occupations, where a source gives them.</param>
+/// <param name="CreatedAt">When it was made.</param>
+/// <param name="Run">The run that made it, where a run did.</param>
+/// <param name="MergedInto">The entity that stands for it now, when it has been merged.</param>
+/// <param name="Compound">Whether it is a compound heading's own concept; its parts are then in <c>parts</c>.</param>
+/// <param name="Placeholder">Whether it is only a placeholder: provisional, with no identifier. What is changed on a placeholder by hand is lost when the rules are next run; decide its strings instead.</param>
+/// <param name="IdentifierSets">Its identifiers, gathered into sets of those that cite one another. Sets that describe different things are a sign it is aligned to two things.</param>
+/// <param name="Strings">The strings that stand on it: what it means.</param>
+/// <param name="Parts">For a compound heading, its parts.</param>
+/// <param name="ByRecord">Records decided onto it one by one, where one spelling means different things in different records.</param>
+/// <param name="InRecords">Some of the records its strings were seen in: eight records at most, the most frequent strings first.</param>
+/// <param name="WaitingUnderName">Strings that bear its name and wait for a person, on other entities than this.</param>
+/// <param name="OwnWaiting">Its own strings that wait for a person.</param>
+/// <param name="WaitingToDecide">Strings that bear its name and wait, each with what tells whether it is this entity; empty for a placeholder and for a merged entity.</param>
+/// <param name="Connected">The bodies it is connected to, as kept among the project's families of names.</param>
+/// <param name="Checks">The checks whose lists it is on. Empty until the lists have been made, which is begun by the first asking.</param>
+/// <param name="Report">What a reviewer reported wrong with it, until someone says it is dealt with.</param>
+/// <param name="Position">Where it is, for a map, where one of its records says.</param>
+/// <param name="Sources">Its identifiers that have a live record to ask, each with what that record said when last pulled.</param>
+/// <param name="History">What people have done to it and to its strings, and their notes, newest first.</param>
+public sealed record EntityDetail(string Id, string? Label, string Class, string Status, IReadOnlyList<string> OtherLabels, IReadOnlyList<string> SetAsideLabels, string? Dates,
+    IReadOnlyList<string> Nationalities, IReadOnlyList<string> Roles, DateTimeOffset CreatedAt, string? Run, string? MergedInto, bool Compound, bool Placeholder,
+    IReadOnlyList<IdentifierSet> IdentifierSets, IReadOnlyList<EntityString> Strings, IReadOnlyList<HeadingPart> Parts, IReadOnlyList<RecordDecided> ByRecord,
+    IReadOnlyList<StringRecords> InRecords, IReadOnlyList<StringRef> WaitingUnderName, IReadOnlyList<StringRef> OwnWaiting, IReadOnlyList<WaitingString> WaitingToDecide,
+    IReadOnlyList<Connection> Connected, IReadOnlyList<OnCheck> Checks, string? Report, Position? Position, IReadOnlyList<SourceRecord> Sources, IReadOnlyList<HistoryEntry> History);
+
+/// <summary>Identifiers of an entity that cite one another.</summary>
+/// <param name="About">What the set describes, in a few words, where one of its records says.</param>
+/// <param name="Identifiers">The identifiers.</param>
+public sealed record IdentifierSet(string? About, IReadOnlyList<HeldIdentifier> Identifiers);
+
+/// <summary>An identifier an entity holds: a record of an authority file it is the same as.</summary>
+/// <param name="Source">The file, by its short name.</param>
+/// <param name="Uri">The record's address.</param>
+/// <param name="Method">How it came to be held: the rule's name, or "human".</param>
+/// <param name="Confidence">How sure the rule was, 0 to 1.</param>
+/// <param name="InStore">Whether the back end holds the record itself.</param>
+/// <param name="Label">The record's own heading, where the back end holds it.</param>
+/// <param name="Says">What the record is, in a few words.</param>
+/// <param name="Dates">The record's dates, where they add to <c>says</c>.</param>
+/// <param name="GivenBy">Where the back end does not hold the record: the held record that gives this identifier as its own.</param>
+/// <param name="CanPull">Whether the live source can be asked what it is.</param>
+public sealed record HeldIdentifier(string Source, string Uri, string Method, double Confidence, bool InStore, string? Label, string? Says, string? Dates, GivenBy? GivenBy, bool CanPull);
+
+/// <summary>The held record that gives another identifier as its own.</summary>
+/// <param name="Source">The file that record is of.</param>
+/// <param name="Uri">That record's address.</param>
+/// <param name="Says">What that record is, in a few words.</param>
+public sealed record GivenBy(string Source, string Uri, string? Says);
+
+/// <summary>A string that stands on an entity.</summary>
+/// <param name="Id">The string's number.</param>
+/// <param name="Text">The string, as the records write it.</param>
+/// <param name="Context">The kind of field it was found in, by its key.</param>
+/// <param name="Field">That field named for a person.</param>
+/// <param name="FieldAbout">What the field holds, in a sentence, where the project's rules say.</param>
+/// <param name="Occurrences">How many times it was seen.</param>
+/// <param name="Method">How it was decided: see <c>StringFound.method</c>.</param>
+/// <param name="Reviewer">Who decided, when a person did.</param>
+/// <param name="DecidedAt">When.</param>
+public sealed record EntityString(long Id, string Text, string Context, string Field, string? FieldAbout, int Occurrences, string Method, string? Reviewer, DateTimeOffset DecidedAt);
+
+/// <summary>A string, briefly.</summary>
+/// <param name="Id">The string's number.</param>
+/// <param name="Text">The string, as the records write it.</param>
+/// <param name="Context">The kind of field it was found in, by its key.</param>
+/// <param name="Field">That field named for a person.</param>
+public sealed record StringRef(long Id, string Text, string Context, string Field);
+
+/// <summary>An entity, briefly.</summary>
+/// <param name="Id">Its identifier.</param>
+/// <param name="Label">Its name.</param>
+/// <param name="Class">What kind of thing it is.</param>
+/// <param name="Status">How it stands.</param>
+public sealed record EntityRef(string Id, string? Label, string Class, string Status);
+
+/// <summary>A part of a compound heading: a string of its own, with its own decision.</summary>
+/// <param name="Id">The part's own number, as a string.</param>
+/// <param name="Text">The part, as written.</param>
+/// <param name="Context">The kind of field the part is read as.</param>
+/// <param name="Method">How the part was decided; null when it is not.</param>
+/// <param name="Entity">The entity the part stands on.</param>
+public sealed record HeadingPart(long Id, string Text, string Context, string? Method, EntityRef? Entity);
+
+/// <summary>A record decided onto an entity for itself.</summary>
+/// <param name="String">The string it was decided for; null where the string is no longer collected.</param>
+/// <param name="Text">That string's text.</param>
+/// <param name="Field">The field.</param>
+/// <param name="Record">The record's identifier.</param>
+public sealed record RecordDecided(long? String, string? Text, string Field, string Record);
+
+/// <summary>Records a string was seen in.</summary>
+/// <param name="String">The string's number.</param>
+/// <param name="Text">The string, as the records write it.</param>
+/// <param name="Context">The kind of field it was found in, by its key.</param>
+/// <param name="Field">That field named for a person.</param>
+/// <param name="Records">The records.</param>
+public sealed record StringRecords(long String, string Text, string Context, string Field, IReadOnlyList<RecordSeen> Records);
+
+/// <summary>A record a string was seen in.</summary>
+/// <param name="Id">The record's identifier.</param>
+/// <param name="Title">Its title.</param>
+/// <param name="Date">Its date.</param>
+/// <param name="Element">The element of the record the string came from.</param>
+/// <param name="Fields">The record's fields that name things, the string's own first.</param>
+public sealed record RecordSeen(string Id, string? Title, string? Date, string Element, IReadOnlyList<NamedValues> Fields);
+
+/// <summary>A field of a record and its values.</summary>
+/// <param name="Name">The field.</param>
+/// <param name="Values">What the record has in it.</param>
+public sealed record NamedValues(string Name, IReadOnlyList<string> Values);
+
+/// <summary>A string that bears an entity's name and waits for a person, with what tells whether it is that entity.</summary>
+/// <param name="Id">The string's number.</param>
+/// <param name="Text">The string, as the records write it.</param>
+/// <param name="Context">The kind of field it was found in, by its key.</param>
+/// <param name="Field">That field named for a person.</param>
+/// <param name="Records">How many records it stands in.</param>
+/// <param name="ExampleTitle">One record it stands in: the title.</param>
+/// <param name="ExampleDate">That record's date.</param>
+/// <param name="ExampleAlso">Something else that record says ("publisher: ..."), to tell by.</param>
+/// <param name="Qualifier">What the string says of itself beyond the name ("Mass.").</param>
+/// <param name="Rank">Where the entity stands among the rules' candidates for the string, 1 the first; null when it is not among them.</param>
+/// <param name="Candidates">How many candidates the rules have for it.</param>
+/// <param name="First">The first candidate's name, when it is not this entity.</param>
+public sealed record WaitingString(long Id, string Text, string Context, string Field, int Records, string? ExampleTitle, string? ExampleDate, string? ExampleAlso, string? Qualifier, int? Rank, int Candidates, string? First);
+
+/// <summary>How a body stands to another, as kept among the project's families of names. Nothing is joined or decided by it.</summary>
+/// <param name="Says">The relation in words, to follow "This body".</param>
+/// <param name="Other">The other body's entity, where the project has one.</param>
+/// <param name="OtherLabel">The other body's name.</param>
+/// <param name="When">When, as it was kept.</param>
+/// <param name="Note">What was noted of it.</param>
+/// <param name="Checked">Whether a person has checked it.</param>
+/// <param name="Source">Where it came from.</param>
+/// <param name="Family">The family it is kept in.</param>
+public sealed record Connection(string Says, EntityRef? Other, string OtherLabel, string When, string Note, bool Checked, string Source, string Family);
+
+/// <summary>A check whose list an entity is on.</summary>
+/// <param name="Check">The check, by its key: "away", "duplicates", "notnames", "namesakes", "thin" or "cited".</param>
+/// <param name="Title">The check's name.</param>
+/// <param name="Says">What it says of the entity.</param>
+/// <param name="Entities">For "duplicates", the two entities that may be one.</param>
+public sealed record OnCheck(string Check, string Title, string Says, IReadOnlyList<string>? Entities);
+
+/// <summary>Where something is.</summary>
+/// <param name="Lat">Latitude, in degrees.</param>
+/// <param name="Long">Longitude, in degrees.</param>
+/// <param name="Near">When the place's own record carries no coordinates: the place these are of.</param>
+/// <param name="Approximate">Whether these are another record's coordinates than the entity's own.</param>
+public sealed record Position(double Lat, double Long, string? Near, bool Approximate);
+
+/// <summary>An identifier with a live record to ask, and what it said when last asked.</summary>
+/// <param name="Source">The source, by its short name.</param>
+/// <param name="Uri">The identifier.</param>
+/// <param name="Pulled">What it said; null when it has not been asked.</param>
+public sealed record SourceRecord(string Source, string Uri, PulledRecord? Pulled);
+
+/// <summary>What a source said of a record when it was pulled. Every fact is the source's own.</summary>
+/// <param name="At">When it was pulled.</param>
+/// <param name="Label">The source's name for it.</param>
+/// <param name="Description">The source's description of it.</param>
+/// <param name="Aliases">Other names the source gives it.</param>
+/// <param name="Facts">What the source states of it, fact by fact.</param>
+/// <param name="Extract">The opening of an article about it.</param>
+/// <param name="ExtractFrom">Where that article is, by name ("Wikipedia").</param>
+/// <param name="ExtractUrl">The article's address.</param>
+/// <param name="Picture">A picture of it.</param>
+/// <param name="Lat">Latitude, where the source places it.</param>
+/// <param name="Long">Longitude, where the source places it.</param>
+/// <param name="SelfEcho">Whether the source only repeats what this project gave it; <c>note</c> then says so.</param>
+/// <param name="Note">Something to be said of the answer.</param>
+/// <param name="HasAnything">False when the source answered with nothing to show.</param>
+public sealed record PulledRecord(DateTimeOffset At, string? Label, string? Description, IReadOnlyList<string> Aliases, IReadOnlyList<SourceFact> Facts, string? Extract, string? ExtractFrom, string? ExtractUrl,
+    SourcePicture? Picture, double? Lat, double? Long, bool SelfEcho, string? Note, bool HasAnything);
+
+/// <summary>One fact a source states, with a link when the fact is a page.</summary>
+/// <param name="Key">What the fact is of ("born", "occupation").</param>
+/// <param name="Value">The fact.</param>
+/// <param name="Url">A page for it, where there is one.</param>
+public sealed record SourceFact(string Key, string Value, string? Url);
+
+/// <summary>A picture a source gave. Show <c>attribution</c> wherever the picture is shown: its licence requires it.</summary>
+/// <param name="FileName">The file's name.</param>
+/// <param name="FilePage">The file's own page, to link the picture to.</param>
+/// <param name="ThumbUrl">A small version of it, to show.</param>
+/// <param name="Attribution">Its author and licence, in a line.</param>
+public sealed record SourcePicture(string FileName, string FilePage, string? ThumbUrl, string Attribution);
+
+/// <summary>Something a person did to an entity or one of its strings, or a note they left.</summary>
+/// <param name="At">When.</param>
+/// <param name="Who">Who (a login).</param>
+/// <param name="Text">What was done, or the note, in words.</param>
+/// <param name="String">The string it was done to, when it was a string's decision.</param>
+public sealed record HistoryEntry(DateTimeOffset At, string Who, string Text, long? String);
+
+/// <summary>A record of an authority file, found by name.</summary>
+/// <param name="Uri">The record's address.</param>
+/// <param name="Source">The file, by its short name.</param>
+/// <param name="Label">The record's heading.</param>
+/// <param name="Type">What kind of thing it is, as the file says ("Person", "Group", "Place", "Type").</param>
+/// <param name="Dates">Its dates, where it has them.</param>
+public sealed record AuthorityFound(string Uri, string Source, string? Label, string? Type, string? Dates);
+
+/// <summary>What was done to an entity.</summary>
+/// <param name="Id">The entity as it is now: after a merge, the one that stands for both.</param>
+/// <param name="Said">What was done, in a sentence for a person.</param>
+public sealed record Done(string Id, string Said);
+
+/// <summary>A new label for an entity. The present label is kept as another name.</summary>
+public sealed record LabelChange(string Id, string Label);
+/// <summary>A new class for an entity. Its identifier keeps its path.</summary>
+public sealed record ClassChange(string Id, string Class);
+/// <summary>A name of an entity set aside (no string is matched on it), or restored.</summary>
+public sealed record NameAside(string Id, string Name, bool Aside);
+/// <summary>An identifier to add to an entity.</summary>
+public sealed record IdentifierToAdd(string Id, string Uri);
+/// <summary>Identifiers to remove from an entity, as one act.</summary>
+public sealed record IdentifiersToRemove(string Id, IReadOnlyList<string> Uris);
+/// <summary>A person's confirmation of an entity as it stands.</summary>
+public sealed record Confirmation(string Id, string? Note = null);
+/// <summary>A note to leave on an entity.</summary>
+public sealed record NoteToAdd(string Id, string Text);
+/// <summary>Strings of an entity: to take off it, or to decide as it.</summary>
+public sealed record StringsOfEntity(string Id, IReadOnlyList<long> Strings);
+/// <summary>A merge: the entity <c>id</c> into <c>into</c>, which stands for both afterwards. There is no way back.</summary>
+/// <param name="Id">The entity to merge away.</param>
+/// <param name="Into">The entity that stands afterwards.</param>
+/// <param name="Class">The merged entity's class, where the two differ.</param>
+public sealed record MergeInto(string Id, string Into, string? Class = null);
+/// <summary>Sources to ask what they say of an entity: the one identifier, or every identifier with a live record.</summary>
+public sealed record PullFrom(string Id, string? Uri = null);
+/// <summary>An entity, named.</summary>
+public sealed record EntityNamed(string Id);
+
 /// <summary>A kind of job the back end can do.</summary>
 /// <param name="Kind">Its name, given when asking for a job.</param>
 /// <param name="About">What it does.</param>
@@ -292,4 +536,5 @@ public sealed record JobLine(int Number, DateTimeOffset At, string? Step, string
 /// <param name="Title">The problem in a few words.</param>
 /// <param name="Status">The HTTP status, repeated.</param>
 /// <param name="Detail">What is wrong, in words for a person, and what would put it right.</param>
-public sealed record Problem(string? Type, string? Title, int? Status, string? Detail);
+/// <param name="Holder">Only when an identifier was refused because another entity of the project holds it: that entity.</param>
+public sealed record Problem(string? Type, string? Title, int? Status, string? Detail, string? Holder = null);

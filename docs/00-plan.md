@@ -3679,6 +3679,29 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- STEP 5, PIECE 3: THE ENTITY PAGE BEHIND THE API, 2026-12-11 (on the owner's "continue"). The first page that
+  writes by hand. BUILT: `GET /v1/projects/{p}/entity?id=` (one answer with everything the page shows:
+  Client `EntityDetail`), `GET .../authority-search?q=` (the review desk will want it too), and twelve acts as
+  `POST .../entity/{act}` (label, class, name-aside, identifiers, identifiers/remove, confirm, notes, reopen,
+  same-as, merge, pull, report-dealt), each answered `{id, said}`; `GET .../entities` takes `clues=true` (placement
+  and string counts for the first twenty: the merge candidates, which the page sorts its own class first). All in Api/EntityDetailEndpoints.cs. The page
+  (Pages/Projects/Entity.cshtml and .cs) is on `BackendProjectPageModel` and reads nothing itself.
+  - MAINTENANCE NOW WITHHOLDS SOMETHING: `Maintaining.RefusalAsync` answers a hand change with 503 "In maintenance"
+    while a load runs; the page shows the back end's words. To be called by every hand-write endpoint as Merge,
+    Families, Checks and Review move. The unmoved pages still write straight to the store during a load.
+  - An identifier held by another entity: 409 with `holder` in the problem (Client `AlignmentApiException.Holder`).
+  - `CheckLists` moved to the library (Alignment/Reconciliation/CheckLists.cs); a `CheckHit` now carries the check's
+    key and, for a pair, the two entities, so a front end makes its own links (`EntityModel.Where`). CONSEQUENCE
+    UNTIL CHECKS AND MERGE MOVE: the back end and the workbench each keep their own two-minute cache of the lists.
+    The back end forgets its own after a merge it makes; a merge or a check's decision made on an unmoved workbench
+    page reaches the entity page's "On a check's list" within two minutes, not at once. Ends when those pages move.
+  - The class select and the merge's class now post the lower-case word; the back end reads either case.
+  - Open, for the owner when he looks: `pull` is done inside the request (the back end calls out; some seconds).
+    It could be a job, but a person waits for it on the page, so it is left as a request. Mine to revisit if a
+    cheap front end's time-out bites.
+  - Checks: Api.Tests 39 (two new tests, and the maintenance refusal added to the load test), Workbench.Tests 5
+    (the entity page's existing checks pass unchanged through the API), Alignment.Tests, docs build.
+  - NEXT in piece 3: Merge, then Families, Checks; Review last.
 - STEP 5, PIECE 3: SEARCH AND ENTITIES BEHIND THE API, 2026-12-11 (resumed on the owner's word: "continue with
   step 5, piece 3: Search and Entities behind the API"). BUILT.
   (1) THE API (Api/EntityEndpoints.cs; reference/entities in api-docs; the OpenAPI copy): GET

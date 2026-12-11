@@ -126,6 +126,12 @@ public class RunningBesideTests(ApiFixture fixture)
         Assert.Equal(load.Id, state.Maintenance.Job);
         Assert.True(state.Maintenance.Since <= DateTimeOffset.UtcNow);
 
+        // nothing is changed by hand meanwhile, and the refusal says why; reading goes on
+        var byHand = await Assert.ThrowsAsync<AlignmentApiException>(() => client.EntityActAsync("owner", project, "notes", new NoteToAdd("https://data.example.org/none", "x")));
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, byHand.Status);
+        Assert.Contains("in maintenance", byHand.Message);
+        Assert.Empty((await client.EntitiesAsync("owner", project)).Items);
+
         // what is asked for meanwhile is taken, and waits
         var asked = await client.AskAsync("olga", new JobRequest("test-wait", project, null));
         await Task.Delay(1500);

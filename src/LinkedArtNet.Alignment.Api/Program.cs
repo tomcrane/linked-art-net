@@ -135,14 +135,7 @@ static async Task<string?> RoleInAsync(Access access, Job job, string login, Can
 v1.MapGet("/state", async (IJobStore jobs, JobRunner runner, CancellationToken ct) =>
 {
     var counts = await jobs.CountsByStateAsync(ct);
-    // in maintenance while an authority file loads: the load runs alone, and what is asked for meanwhile waits for it
-    Wire.Maintenance? maintenance = null;
-    if (counts.GetValueOrDefault(JobState.Running) > 0 &&
-        (await jobs.ListAsync(null, true, JobState.Running, null, 50, ct)).FirstOrDefault(j => runner.NatureOf(j.Kind) == JobNature.Loads) is { } load)
-    {
-        using var arguments = JsonDocument.Parse(load.ArgumentsJson);
-        maintenance = new(runner.Operation(load.Kind)!.Doing(arguments.RootElement), load.StartedAt ?? load.AskedAt, load.Id);
-    }
+    var maintenance = counts.GetValueOrDefault(JobState.Running) > 0 ? await Maintaining.NowAsync(jobs, runner, ct) : null;
     return Results.Ok(new Wire.BackendState("v1", PostgresAlignmentStore.SchemaVersion, maintenance, new(counts.GetValueOrDefault(JobState.Waiting), counts.GetValueOrDefault(JobState.Running))));
 })
 .WithName("GetState").WithTags("State").WithSummary("What the back end is doing now")
@@ -162,6 +155,7 @@ v1.MapGet("/projects", async (HttpContext http, Access access, CancellationToken
 
 ProjectEndpoints.Map(v1);
 EntityEndpoints.Map(v1);
+EntityDetailEndpoints.Map(v1);
 
 // ---- jobs ---------------------------------------------------------------------------------------------------------------
 v1.MapGet("/job-kinds", (JobRunner runner) =>

@@ -16,10 +16,12 @@ public static class EntityEndpoints
     /// <summary>For how many of a search's entities the placement and the count of strings are worked out.</summary>
     public const int CluesFor = 12;
 
-    private static string Word<T>(T value) where T : struct, Enum => value.ToString().ToLowerInvariant();
+    private const int ListCluesFor = 20;
+
+    internal static string Word<T>(T value) where T : struct, Enum => value.ToString().ToLowerInvariant();
 
     /// <summary>A status or class as the API writes it, read back; false when it is not one.</summary>
-    private static bool Read<T>(string? word, out T? value) where T : struct, Enum
+    internal static bool Read<T>(string? word, out T? value) where T : struct, Enum
     {
         value = null;
         if (string.IsNullOrWhiteSpace(word)) return true;
@@ -34,7 +36,7 @@ public static class EntityEndpoints
 
     public static void Map(RouteGroupBuilder v1)
     {
-        v1.MapGet("/projects/{project}/entities", async (string project, string? q, string? status, string? @class, string? after, int? limit,
+        v1.MapGet("/projects/{project}/entities", async (string project, string? q, string? status, string? @class, string? after, int? limit, bool? clues,
             HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
         {
             var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
@@ -42,10 +44,10 @@ public static class EntityEndpoints
             if (!Read<EntityStatus>(status, out var wantedStatus)) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "No such status", $"A status is one of: {string.Join(", ", Wire.EntityStatuses.All)}.");
             if (!Read<EntityClass>(@class, out var wantedClass)) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "No such class", $"A class is one of: {string.Join(", ", Wire.EntityClasses.All)}.");
             IReadOnlyList<Entity> found; string? next = null;
+            var desk = (await projects.GetAsync(p!.Dataset, ct))!.Desk;
             if (!string.IsNullOrWhiteSpace(q))
             {
                 // by name: the nearest first, then the filters; not paged
-                var desk = (await projects.GetAsync(p!.Dataset, ct))!.Desk;
                 found = [.. (await desk.SearchEntitiesAsync(p.Dataset, q.Trim(), Math.Clamp(limit ?? 100, 1, 200), ct)).Where(e => (wantedStatus is null || e.Status == wantedStatus) && (wantedClass is null || e.Class == wantedClass))];
             }
             else
@@ -55,10 +57,16 @@ public static class EntityEndpoints
                 if (found.Count == most) next = found[^1].Id;
             }
             var compounds = await store.CompositeEntityIdsAsync([.. found.Select(e => e.Id)], ct);
-            return Results.Ok(new Wire.Page<Wire.EntitySummary>([.. found.Select(e => Of(e, compounds.Contains(e.Id)))], next));
+            var items = new List<Wire.EntitySummary>();
+            foreach (var (e, i) in found.Select((e, i) => (e, i)))
+            {
+                (string? Placement, int Strings)? clue = clues == true && i < ListCluesFor ? await desk.ClueAsync(e, ct) : null; // twenty, not twelve: a front end may put its own kind first, and the clue must go with it
+                items.Add(Of(e, compounds.Contains(e.Id), clue?.Placement, clue?.Strings));
+            }
+            return Results.Ok(new Wire.Page<Wire.EntitySummary>(items, next));
         })
         .WithName("ListEntities").WithTags("Entities").WithSummary("A project's entities")
-        .WithDescription("The project's entities, by identifier, a page at a time: give a page's \"next\" as \"after\" for the page that follows. \"status\" and \"class\" narrow the list. With \"q\", the entities whose names are nearest to it instead, nearest first, narrowed the same way and not paged. \"limit\" is 50 unless said (100 with \"q\"), 200 at most.")
+        .WithDescription("The project's entities, by identifier, a page at a time: give a page's \"next\" as \"after\" for the page that follows. \"status\" and \"class\" narrow the list. With \"q\", the entities whose names are nearest to it instead, nearest first, narrowed the same way and not paged. \"limit\" is 50 unless said (100 with \"q\"), 200 at most. With \"clues\", the first twenty also say where a place is and how many strings stand on each.")
         .Produces<Wire.Page<Wire.EntitySummary>>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
 
         v1.MapGet("/projects/{project}/entity-counts", async (string project, HttpContext http, Access access, IAlignmentStore store, CancellationToken ct) =>

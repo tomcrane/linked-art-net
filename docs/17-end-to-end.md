@@ -277,6 +277,11 @@ do, another application will be able to do through the same API. The API has its
   people have lately changed. To a person with no part in a project it is not there at all.
 - `BUILT` A project's entities through the API: listed a page at a time, narrowed by status and class, counted,
   and found by name; and one search of its strings, entities and records together.
+- `BUILT` One entity through the API: everything known of it in one answer (its strings and the records they were
+  seen in, its identifiers in their sets, what waits under its name, the checks it is on, what its sources said,
+  its history), a search of the authority files by name, and each thing a person may do to it by hand (label,
+  class, a name set aside, identifiers added and removed, confirm, note, strings taken off or decided as it,
+  merge, pull from the sources, a report dealt with).
 - `BUILT` What runs beside what, kept by the back end: an authority load runs alone; the jobs of one project run
   one at a time unless they only read; jobs of different projects run together, up to a set number. A job is never
   refused for this: it waits.
@@ -290,13 +295,14 @@ do, another application will be able to do through the same API. The API has its
 - `PART` The documentation site: concepts, guides and reference written for everything above, and built into
   pages to read on one's own machine. Not yet published anywhere.
 - `PART` "In maintenance" while an authority file loads: the back end says so, with what is loading and since when,
-  and everything asked for meanwhile waits. Every workbench page shows it. The pages do not yet withhold what
-  decides or matches by hand meanwhile, and a terminal command run directly beside a load is not seen by the back
-  end: there the rule is still kept by hand.
+  and everything asked for meanwhile waits. Every workbench page shows it. A change to an entity by hand is
+  refused meanwhile, in words. The pages not yet moved behind the back end (merging, families, checks, the review
+  desk) do not yet withhold what they decide, and a terminal command run directly beside a load is not seen by the
+  back end: there the rule is still kept by hand.
 - `PART` The workbench calling the back end. Moved: the list of projects and making one, a project's overview
-  (figures, queue, rules, recent changes, runs), its members, its entities, and its search. The back end must be
-  running for these; when it is not, every page says so. Still reading the database themselves: an entity,
-  merging, families, checks, the other lists, and the review desk.
+  (figures, queue, rules, recent changes, runs), its members, its entities, its search, and an entity's own
+  page with everything it does. The back end must be running for these; when it is not, every page says so. Still
+  reading the database themselves: merging, families, checks, the other lists, and the review desk.
 - `GAP` Fetching the written output through the API. It is read from the back end's disk.
 
 ## Where it stands

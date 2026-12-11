@@ -17,6 +17,8 @@ Every request here names a person (`X-Acting-For`) who is at least a `reviewer` 
 | `GET` | [`/v1/projects/{project}/entity-counts`](#count-entities) | how many, by status and class |
 | `GET` | [`/v1/projects/{project}/search`](#search-a-project) | its strings, entities and records, asked one question |
 
+One entity, read whole and changed by hand, has [a page of its own](../entity/).
+
 ## Status and class
 
 | `status` | |
@@ -41,6 +43,7 @@ Both are written in lower case. Given in a query they are read without regard to
 | `after` | optional: the `next` of the page before, for the page that follows |
 | `limit` | optional: how many, 200 at most. 50 unless said; 100 unless said when `q` is given |
 | `q` | optional: a name. See [by name](#by-name) |
+| `clues` | optional: `true` to have the first twenty also say `placement` and `strings`, as [search](#search-a-project) does. For telling namesakes apart |
 
 Without `q`, the entities come in the order of their identifiers, a page at a time. `next` is what to give as `after`
 for the following page, and `null` on the last.
@@ -82,7 +85,7 @@ The identifiers in the examples on this page are made up.
 | `identifiers[]` | array | the authority records it has been found to be the same as: `source` (the file's short name) and `uri` |
 | `compound` | boolean | whether it is a compound heading's own concept, put together from the heading's parts |
 | `mergedInto` | string or `null` | the entity that stands for it now, when it has been merged |
-| `placement`, `strings` | | given only by [search](#search-a-project); `null` here |
+| `placement`, `strings` | | `null` unless `clues` was asked for; see [search](#search-a-project) for what they say |
 
 ### By name
 

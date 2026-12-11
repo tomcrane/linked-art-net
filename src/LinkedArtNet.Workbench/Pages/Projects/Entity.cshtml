@@ -2,7 +2,7 @@
 @model EntityModel
 @{
     var v = Model.View;
-    var e = v.Entity;
+    var e = v; // the entity is the answer itself
     ViewData["Title"] = e.Label ?? "Entity";
     // every search and action of this page comes back to this page: the reader's place is kept (the layout's script)
     ViewData["KeepPlace"] = true;
@@ -10,32 +10,33 @@
 }
 @if (Model.Message is not null) { <p class="notice">@Model.Message</p> }
 <p class="small muted"><a href="/p/@Model.Dataset/entities">Entities</a> › <code>@e.Id</code></p>
-<h1 style="margin-top:0">@e.Label <span class="tag">@e.Class.ToString().ToLowerInvariant()</span> <span class="tag">@e.Status.ToString().ToLowerInvariant()</span>
-    @if (v.IsCompound) { <a class="tag" href="#parts" title="A compound heading's own concept, coordinated from its parts, listed below">compound</a> }
-    @if (e.Status != EntityStatus.Merged) { <button type="button" class="tray-add small" data-tray="@e.Id" data-tray-label="@e.Label">Add to tray</button> }
+<h1 style="margin-top:0">@e.Label <span class="tag">@e.Class</span> <span class="tag">@e.Status</span>
+    @if (v.Compound) { <a class="tag" href="#parts" title="A compound heading's own concept, coordinated from its parts, listed below">compound</a> }
+    @if (e.Status != "merged") { <button type="button" class="tray-add small" data-tray="@e.Id" data-tray-label="@e.Label">Add to tray</button> }
     @* desk work under this name is signalled at the top, where the eye lands, with the list further down (the owner, 2026-11-06) *@
     @* and it goes to the desk, at the first of them (the owner, 2026-11-19, by way of another session: he kept pressing it to get to the
        desk and was taken down this page, a second step for nothing; the desk lists the rest under "Also waiting under this name") *@
-    @if (Model.Waiting.Count + Model.OwnQueued.Count > 0)
+    @if (v.WaitingUnderName.Count + v.OwnWaiting.Count > 0)
     {
-        var atDesk = Model.Waiting.Count + Model.OwnQueued.Count;
-        var firstAtDesk = (Model.Waiting.Count > 0 ? Model.Waiting[0] : Model.OwnQueued[0]).String;
-        <a class="tag src" href="/p/@Model.Dataset/review?id=@firstAtDesk.Id" title="Opens the desk at &quot;@firstAtDesk.Raw&quot;@(atDesk == 1 ? "" : $", the first of {atDesk} strings waiting under this name; the desk goes on to the others, and they are listed further down this page")">@atDesk waiting at the desk</a>
+        var atDesk = v.WaitingUnderName.Count + v.OwnWaiting.Count;
+        var firstAtDesk = v.WaitingUnderName.Count > 0 ? v.WaitingUnderName[0] : v.OwnWaiting[0];
+        <a class="tag src" href="/p/@Model.Dataset/review?id=@firstAtDesk.Id" title="Opens the desk at &quot;@firstAtDesk.Text&quot;@(atDesk == 1 ? "" : $", the first of {atDesk} strings waiting under this name; the desk goes on to the others, and they are listed further down this page")">@atDesk waiting at the desk</a>
     }</h1>
-@if (Model.Report is not null)
+@if (v.Report is not null)
 {
     <form method="post" asp-page-handler="ReportDealt" class="notice small">
         <input type="hidden" name="id" value="@e.Id" />
-        <strong>Reported from the desk as wrong:</strong> @Model.Report
+        <strong>Reported from the desk as wrong:</strong> @v.Report
         <button type="submit" class="secondary small">It is put right: dealt with</button>
     </form>
 }
 @* on a check's list: said at the top, with the way to where it is decided (the owner, 2026-11-22) *@
-@foreach (var hit in Model.OnChecks)
+@foreach (var hit in v.Checks)
 {
-    <p class="notice small"><strong>On a check's list.</strong> @hit.Title: @hit.Says. <a href="@hit.Href">@hit.Action</a></p>
+    var decidedAt = Model.Where(hit);
+    <p class="notice small"><strong>On a check's list.</strong> @hit.Title: @hit.Says. <a href="@decidedAt.Href">@decidedAt.Action</a></p>
 }
-@if (e.Status == EntityStatus.Provisional && e.Equivalents.Count == 0)
+@if (v.Placeholder)
 {
     @* a placeholder is a run's, and what is changed on it by hand goes when the run is taken back (the owner, 2026-11-14, having
        changed the class of the publisher placeholder "Osterley Park" to join it to the place: "But I already edited the placeholder
@@ -46,32 +47,32 @@
         {
             <p><strong>To settle it, decide the string at the desk</strong>, where a decision is kept:
             @{ var n = 0; }
-            @foreach (var ds in v.Strings.OrderByDescending(x => x.String.Occurrences).Take(5))
+            @foreach (var ds in v.Strings.OrderByDescending(x => x.Occurrences).Take(5))
             {
-                <text>@(n++ == 0 ? "" : " · ")</text><a href="/p/@Model.Dataset/review?id=@ds.String.Id">"@ds.String.Raw" (@Model.Project.Manifest.FieldName(ds.String.Context))</a>
+                <text>@(n++ == 0 ? "" : " · ")</text><a href="/p/@Model.Dataset/review?id=@ds.Id">"@ds.Text" (@ds.Field)</a>
             }@(v.Strings.Count > 5 ? $" · and {v.Strings.Count - 5} more, listed below" : "")</p>
             <p class="small muted">There you can say it is the same as an entity the project already has, accept a record for it, or keep it as a local authority.</p>
         }
     </div>
 }
-@if (e.Status != EntityStatus.Merged)
+@if (e.Status != "merged")
 {
     @* what the entity is, said first and plainly (the owner, 2026-11-13, at the bare "Dagenham", about to relabel it after its wrong
        identifiers: "we need to somehow make this super-clear in the UI"): an entity is what its strings mean, so the strings, their
        fields and the records they were seen in stand at the head of the page, above the label's facts and the identifiers *@
-    var top = v.Strings.OrderByDescending(x => x.String.Occurrences).Take(3).ToList();
+    var top = v.Strings.OrderByDescending(x => x.Occurrences).Take(3).ToList();
     <div class="stands">
-        @if (Model.ByRecord.Count > 0)
+        @if (v.ByRecord.Count > 0)
         {
             @* the records decided each for itself: the entity stands for them too, though no string as a whole is on it for them *@
-            <p><strong>@Model.ByRecord.Count record@(Model.ByRecord.Count == 1 ? " was" : "s were") decided onto this entity one by one</strong>, where one spelling means different things in different records:
-            @foreach (var g in Model.ByRecord.GroupBy(x => (x.StringId, x.Raw, x.Field)))
+            <p><strong>@v.ByRecord.Count record@(v.ByRecord.Count == 1 ? " was" : "s were") decided onto this entity one by one</strong>, where one spelling means different things in different records:
+            @foreach (var g in v.ByRecord.GroupBy(x => (StringId: x.String, Raw: x.Text, x.Field)))
             {
-                <span>@if (g.Key.StringId is { } sid) { <a href="/p/@Model.Dataset/review?id=@sid" title="The string's card, where each record's decision shows and can be taken back">"@g.Key.Raw"</a> } else { <span>a string no longer collected</span> } in @string.Join(", ", g.Select(x => x.RecordId).Take(8))@(g.Count() > 8 ? " …" : ""). </span>
+                <span>@if (g.Key.StringId is { } sid) { <a href="/p/@Model.Dataset/review?id=@sid" title="The string's card, where each record's decision shows and can be taken back">"@g.Key.Raw"</a> } else { <span>a string no longer collected</span> } in @string.Join(", ", g.Select(x => x.Record).Take(8))@(g.Count() > 8 ? " …" : ""). </span>
             }
             </p>
         }
-        @if (v.Strings.Count == 0 && Model.ByRecord.Count > 0) { }
+        @if (v.Strings.Count == 0 && v.ByRecord.Count > 0) { }
         else if (v.Strings.Count == 0)
         {
             <p><strong>No string of the catalogue resolves to this entity.</strong> It stands for nothing at present: its label and identifiers describe it, and nothing in the records uses it.</p>
@@ -82,40 +83,36 @@
             <ul>
             @foreach (var ds in top)
             {
-                var seenIn = Model.Examples.Where(x => x.String.Id == ds.String.Id).SelectMany(x => x.Examples).Take(2).ToList();
-                <li><strong class="stands-string">"@ds.String.Raw"</strong> as <span class="tag" title="the field @ds.String.Context">@Model.Project.Manifest.FieldName(ds.String.Context)</span>@if (Model.Project.Manifest.FieldAbout(ds.String.Context) is { } about) { <span class="small muted"> (@about)</span> }, seen @ds.String.Occurrences time@(ds.String.Occurrences == 1 ? "" : "s")@if (seenIn.Count > 0) { <text>, in </text>@for (var n = 0; n < seenIn.Count; n++) { <text>@(n == 0 ? "" : "; ")<em>@(seenIn[n].Title ?? seenIn[n].RecordId)</em>@(seenIn[n].Date is null ? "" : $" ({seenIn[n].Date})")</text> } }</li>
+                var seenIn = v.InRecords.Where(x => x.String == ds.Id).SelectMany(x => x.Records).Take(2).ToList();
+                <li><strong class="stands-string">"@ds.Text"</strong> as <span class="tag" title="the field @ds.Context">@ds.Field</span>@if (ds.FieldAbout is { } about) { <span class="small muted"> (@about)</span> }, seen @ds.Occurrences time@(ds.Occurrences == 1 ? "" : "s")@if (seenIn.Count > 0) { <text>, in </text>@for (var n = 0; n < seenIn.Count; n++) { <text>@(n == 0 ? "" : "; ")<em>@(seenIn[n].Title ?? seenIn[n].Id)</em>@(seenIn[n].Date is null ? "" : $" ({seenIn[n].Date})")</text> } }</li>
             }
             </ul>
             @if (v.Strings.Count > top.Count) { <p class="small">and @(v.Strings.Count - top.Count) more: <a href="#strings">all the strings</a>.</p> }
             <p class="small muted">The label and the identifiers below should describe what @(v.Strings.Count == 1 ? "this string means" : "these strings mean") in @(v.Strings.Count == 1 ? "its record" : "their records"). An identifier that describes something else is wrong here, however well the name matches: remove it, and leave the label to say what the strings mean.</p>
         }
     </div>
-    @if (Model.WaitingHere.Count > 0)
+    @if (v.WaitingToDecide.Count > 0)
     {
         @* the strings of this name still waiting, decided here without a card each (the owner, 2026-11-24, after merging two entities for
            Sheffield: "three further 'same as' at the desk"; and the danger, that one of them is NOT this entity: so each line carries what
            tells, none comes ticked, and a line that names another place says so) *@
         <form method="post" asp-page-handler="TheseToo" class="card" style="margin:1rem 0">
             <input type="hidden" name="id" value="@e.Id" />
-            <p style="margin:0 0 .3rem"><strong>@Model.WaitingHere.Count string@(Model.WaitingHere.Count == 1 ? "" : "s") of this name @(Model.WaitingHere.Count == 1 ? "is" : "are") still waiting at the desk.</strong> <span class="small muted">Tick those that are this entity. A spelling is not proof: read where each is used.</span></p>
+            <p style="margin:0 0 .3rem"><strong>@v.WaitingToDecide.Count string@(v.WaitingToDecide.Count == 1 ? "" : "s") of this name @(v.WaitingToDecide.Count == 1 ? "is" : "are") still waiting at the desk.</strong> <span class="small muted">Tick those that are this entity. A spelling is not proof: read where each is used.</span></p>
             <table class="checks" style="margin:.2rem 0 .5rem">
             <tbody>
-            @foreach (var w in Model.WaitingHere)
+            @foreach (var w in v.WaitingToDecide)
             {
-                var publisher = (string?)null;
-                if (w.Example?.RecordJson is { } rj)
-                {
-                    try { using var doc = System.Text.Json.JsonDocument.Parse(rj); foreach (var field in new[] { "publisher", "place", "keywords" }) { if (publisher is null && field != w.String.Context.Split(':')[0] && doc.RootElement.TryGetProperty(field, out var pv)) { publisher = field + ": " + (pv.ValueKind == System.Text.Json.JsonValueKind.Array ? string.Join(" · ", pv.EnumerateArray().Select(x => x.ToString()).Take(2)) : pv.ToString()); } } } catch (System.Text.Json.JsonException) { }
-                }
+                var publisher = w.ExampleAlso;
                 <tr>
-                    <td style="white-space:nowrap"><label style="margin:0; text-transform:none; letter-spacing:normal; font-size:inherit; font-weight:400; color:inherit"><input type="checkbox" name="strings" value="@w.String.Id" /> <strong>"@w.String.Raw"</strong></label><br /><span class="small muted">@Model.Project.Manifest.FieldName(w.String.Context) · @w.Records.ToString("N0") record@(w.Records == 1 ? "" : "s")</span></td>
-                    <td class="small">@if (w.Example is { } ex) { <span>@ex.Title@(ex.Date is null ? "" : $" ({ex.Date})")</span>@if (publisher is not null) { <br /><span class="muted">@publisher</span> } }</td>
+                    <td style="white-space:nowrap"><label style="margin:0; text-transform:none; letter-spacing:normal; font-size:inherit; font-weight:400; color:inherit"><input type="checkbox" name="strings" value="@w.Id" /> <strong>"@w.Text"</strong></label><br /><span class="small muted">@w.Field · @w.Records.ToString("N0") record@(w.Records == 1 ? "" : "s")</span></td>
+                    <td class="small">@if (w.ExampleTitle is not null || w.ExampleDate is not null || publisher is not null) { <span>@w.ExampleTitle@(w.ExampleDate is null ? "" : $" ({w.ExampleDate})")</span>@if (publisher is not null) { <br /><span class="muted">@publisher</span> } }</td>
                     <td class="small">
                         @if (w.Qualifier is { Length: > 0 } wq) { <strong>says "@wq"</strong><br /> }
                         @if (w.Rank == 1) { <span>this entity is the rules' first candidate@(w.Candidates > 1 ? $" of {w.Candidates}" : "")</span> }
                         else if (w.Rank is { } rank) { <span>this entity is candidate @rank of @w.Candidates; the first is @(w.First ?? "another")</span> }
                         else { <strong>this entity is not among its @w.Candidates candidate@(w.Candidates == 1 ? "" : "s")@(w.First is null ? "" : $"; the first is {w.First}")</strong> }
-                        <br /><a href="/p/@Model.Dataset/review?id=@w.String.Id" target="_blank" rel="noopener">its card</a>
+                        <br /><a href="/p/@Model.Dataset/review?id=@w.Id" target="_blank" rel="noopener">its card</a>
                     </td>
                 </tr>
             }
@@ -132,7 +129,7 @@
             @* the first picture a pull brought, with the attribution Commons' licences require beside it, never without (plan section 7) *@
             <figure class="picture"><a href="@picture.FilePage" target="_blank" rel="noopener"><img src="@thumbUrl" alt="@picture.FileName" loading="lazy" /></a><figcaption class="small muted">@picture.Attribution · <a href="@picture.FilePage" target="_blank" rel="noopener">Commons</a></figcaption></figure>
         }
-        @if (Model.Coordinates is { } at)
+        @if (v.Position is { } at)
         {
             @* the map (the owner, 2026-11-08): where the entity is, from TGN's coordinates or a pull's; Leaflet over OpenStreetMap tiles, attribution kept *@
             <div id="map" class="map" data-points='@System.Text.Json.JsonSerializer.Serialize(new[] { new { lat = at.Lat, lng = at.Long, label = (e.Label ?? e.Id) + (at.Near is null ? "" : $", near {at.Near}"), chosen = true, approximate = at.Approximate } })' aria-label="Map"></div>
@@ -140,11 +137,11 @@
         }
         <dl class="facts">
             @* a name can be set aside (the owner, 2026-11-15, at Plymouth's "Sutton"): kept, shown, and no string matched on it *@
-            @if (e.Labels.Any(l => l != e.Label))
+            @if (e.OtherLabels.Count > 0)
             {
                 <dt>Also</dt>
                 <dd class="names">
-                    @foreach (var name in e.Labels.Where(l => l != e.Label))
+                    @foreach (var name in e.OtherLabels)
                     {
                         <form method="post" asp-page-handler="NameAside" class="inline name"><input type="hidden" name="id" value="@e.Id" /><input type="hidden" name="name" value="@name" /><input type="hidden" name="aside" value="true" /><span>@name</span> <button type="submit" class="quiet small" title="Not a name the project's strings should be matched to this entity on: it is kept and shown as set aside, a pull from the source does not bring it back, and strings a rule had matched here by it are reopened">set aside</button></form>
                     }
@@ -161,13 +158,13 @@
                     <span class="small muted">a source gives these names; no string is matched here on them</span>
                 </dd>
             }
-            @if (e.Lifespan?.Display is { } life) { <dt>Dates</dt><dd>@life</dd> }
+            @if (e.Dates is { } life) { <dt>Dates</dt><dd>@life</dd> }
             @if (e.Nationalities.Count > 0) { <dt>Nationality</dt><dd>@string.Join(", ", e.Nationalities)</dd> }
             @if (e.Roles.Count > 0) { <dt>Roles</dt><dd>@string.Join(", ", e.Roles)</dd> }
-            <dt>Created</dt><dd>@e.CreatedAt.ToString("yyyy-MM-dd")@(e.RunId is null ? "" : $" in run {e.RunId}")</dd>
+            <dt>Created</dt><dd>@e.CreatedAt.ToString("yyyy-MM-dd")@(e.Run is null ? "" : $" in run {e.Run}")</dd>
         </dl>
 
-        @if (v.IsCompound)
+        @if (v.Compound)
         {
             @* a compound heading's concept says what it is coordinated from (the owner, 2026-11-07, at "Ackermann & Son, Arthur (London)--History") *@
             <h2 id="parts">A compound heading</h2>
@@ -177,40 +174,39 @@
                 <tbody>
                 @foreach (var p in v.Parts)
                 {
-                    <tr><td>@p.Part.Raw</td><td class="small">@p.Part.Context</td>
+                    <tr><td>@p.Text</td><td class="small">@p.Context</td>
                         <td class="small">
-                            @if (p.Entity is not null) { <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(p.Entity.Id)">@p.Entity.Label</a> <span class="tag">@p.Entity.Class.ToString().ToLowerInvariant()</span> <span class="tag">@p.Entity.Status.ToString().ToLowerInvariant()</span> }
-                            @if (p.Decision is null) { <span class="muted">undecided</span> }
-                            else { <span class="muted">@p.Decision.Method</span> @if (p.Decision.Method == DecisionMethod.Queued) { <a href="/p/@Model.Dataset/review?id=@p.Part.Id">at the desk</a> } }
+                            @if (p.Entity is not null) { <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(p.Entity.Id)">@p.Entity.Label</a> <span class="tag">@p.Entity.Class</span> <span class="tag">@p.Entity.Status</span> }
+                            @if (p.Method is null) { <span class="muted">undecided</span> }
+                            else { <span class="muted">@p.Method</span> @if (p.Method == "queued") { <a href="/p/@Model.Dataset/review?id=@p.Id">at the desk</a> } }
                         </td></tr>
                 }
                 </tbody>
             </table>
         }
         <h2>Identifiers</h2>
-        @if (e.Equivalents.Count == 0) { <p class="muted">None@(v.IsCompound ? "" : ": a local authority").</p> }
+        @if (v.IdentifierSets.Count == 0) { <p class="muted">None@(v.Compound ? "" : ": a local authority").</p> }
         @* the identifiers in their sets (the owner, 2026-11-13, at the bare "Dagenham": Wikidata's parliamentary constituency, its VIAF
            number and nothing on the page to say so): those that cite one another are boxed together under what they are, each row says
            what its record is, a VIAF number through the record that gives it, and a set is removed as one *@
         @{
-            var sets = LinkedArtNet.Alignment.Authorities.IdentifierSets.Of(e.Equivalents.Select(q => q.Uri).ToList(), v.Records);
-            var grouped = sets.Any(s => s.Count > 1);
+            var sets = v.IdentifierSets;
+            var grouped = sets.Any(s => s.Identifiers.Count > 1);
         }
         @if (grouped && sets.Count > 1) { <p class="small muted">Identifiers that cite one another are boxed together. Sets that describe different things are a sign the entity is aligned to two things, or was merged from two.</p> }
         @foreach (var set in sets)
         {
-            var members = set.Select(u => e.Equivalents.First(q => q.Uri == u)).ToList();
-            var about = members.Select(q => v.Records.GetValueOrDefault(q.Uri)).Where(r => r is not null)
-                .OrderByDescending(r => r!.Source == "wikidata").Select(r => LinkedArtNet.Alignment.Authorities.RecordSummary.Says(r)).FirstOrDefault(x => x is not null);
+            var members = set.Identifiers;
+            var about = set.About;
             <div class="@(grouped ? "idset" : "")">
-            @if (set.Count > 1)
+            @if (members.Count > 1)
             {
                 <div class="row idset-head">
-                    <div style="flex:1"><strong>@(about ?? "A set")</strong> <span class="small muted">· @set.Count identifiers that cite one another</span></div>
+                    <div style="flex:1"><strong>@(about ?? "A set")</strong> <span class="small muted">· @members.Count identifiers that cite one another</span></div>
                     <form method="post" asp-page-handler="RemoveEquivalents" class="inline">
                         <input type="hidden" name="id" value="@e.Id" />
                         @foreach (var q in members) { <input type="hidden" name="uris" value="@q.Uri" /> }
-                        <button type="submit" class="quiet" title="Removes every identifier of this set from the entity; each removal is noted">Remove all @set.Count</button>
+                        <button type="submit" class="quiet" title="Removes every identifier of this set from the entity; each removal is noted">Remove all @members.Count</button>
                     </form>
                 </div>
             }
@@ -218,14 +214,12 @@
                 <tbody>
                 @foreach (var q in members)
                 {
-                    v.Records.TryGetValue(q.Uri, out var record);
-                    var giver = record is null ? LinkedArtNet.Alignment.Authorities.IdentifierSets.CitedBy(q.Uri, v.Records.Values) : null;
                     <tr>
                         <td><a class="tag src" href="@q.Uri" target="_blank" rel="noopener" title="@q.Uri">@q.Source</a></td>
                         <td><a href="@q.Uri" target="_blank" rel="noopener">@q.Uri</a>
-                            @if (record is not null) { <div class="small muted">@{ var said = LinkedArtNet.Alignment.Authorities.RecordSummary.Says(record); var recLife = record.Lifespan?.Display; }@said @(recLife is not null && said is not null && said.Contains(recLife) ? null : recLife)</div> }
-                            else if (giver is not null) { <div class="small muted">the @q.Source identifier that @giver.Source's @giver.Uri.TrimEnd('/').Split('/').Last() gives (@LinkedArtNet.Alignment.Authorities.RecordSummary.Says(giver))</div> }
-                            else { <div class="small muted">no record of it in the store@(LinkedArtNet.Alignment.Authorities.SourcePull.CanPull(q.Uri) ? "; \"Pull in from the sources\" below asks it what it is" : "")</div> }
+                            @if (q.InStore) { <div class="small muted">@q.Says @q.Dates</div> }
+                            else if (q.GivenBy is { } giver) { <div class="small muted">the @q.Source identifier that @giver.Source's @giver.Uri.TrimEnd('/').Split('/').Last() gives (@giver.Says)</div> }
+                            else { <div class="small muted">no record of it in the store@(q.CanPull ? "; \"Pull in from the sources\" below asks it what it is" : "")</div> }
                         </td>
                         <td class="small muted">@q.Method @q.Confidence.ToString("0.00")</td>
                         <td><form method="post" asp-page-handler="RemoveEquivalent" class="inline"><input type="hidden" name="id" value="@e.Id" /><input type="hidden" name="uri" value="@q.Uri" /><button type="submit" class="quiet">Remove</button></form></td>
@@ -253,27 +247,27 @@
             @if (Model.Found.Count == 0) { <p class="small muted">Nothing found for "@Model.Find" that is not already an identifier here.</p> }
             @foreach (var r in Model.Found)
             {
-                <div class="row result"><div style="flex:1"><strong>@r.Label</strong> @if (r.Lifespan?.Display is { } l) { <span class="muted">@l</span> } <span class="tag">@r.Type?.ToLowerInvariant()</span> <span class="tag">@r.Source</span><br /><a class="small" href="@r.Uri" target="_blank" rel="noopener">@r.Uri</a></div>
+                <div class="row result"><div style="flex:1"><strong>@r.Label</strong> @if (r.Dates is { } l) { <span class="muted">@l</span> } <span class="tag">@r.Type?.ToLowerInvariant()</span> <span class="tag">@r.Source</span><br /><a class="small" href="@r.Uri" target="_blank" rel="noopener">@r.Uri</a></div>
                     <form method="post" asp-page-handler="AddEquivalent" class="inline"><input type="hidden" name="id" value="@e.Id" /><input type="hidden" name="uri" value="@r.Uri" /><button type="submit" class="secondary">Add as identifier</button></form></div>
             }
         }
 
-        @if (!v.IsCompound)
+        @if (!v.Compound)
         {
             @* From the sources, on demand (the owner, 2026-11-08): what Wikidata (and through it Wikipedia and Commons), ULAN, the Library
                of Congress and LUX say about this entity, fetched when asked and kept on the records; nothing is fetched to show the page *@
             <h2 id="sources">From the sources</h2>
-            @if (Model.Pullable.Count == 0) { <p class="small muted">Nothing to pull: none of the identifiers is in Wikidata, ULAN, the Library of Congress or LUX.</p> }
+            @if (v.Sources.Count == 0) { <p class="small muted">Nothing to pull: none of the identifiers is in Wikidata, ULAN, the Library of Congress or LUX.</p> }
             else
             {
                 <form method="post" asp-page-handler="Pull" class="row" style="gap:.6rem; align-items:center">
                     <input type="hidden" name="id" value="@e.Id" />
-                    <button type="submit" class="secondary" title="Fetch what each source says now and keep it here; pressed again, it refreshes">@(Model.Pulled.Count == 0 ? "Pull in from the sources" : "Pull in again")</button>
-                    <span class="small muted">@Model.Pullable.Count identifier@(Model.Pullable.Count == 1 ? "" : "s") with a live record@(Model.Pulled.Count == 0 ? ", not yet pulled" : $"; last pulled {Model.Pulled.Values.Max(p => p.At).ToLocalTime():yyyy-MM-dd HH:mm}"). Each fact is the source's own, dated; nothing here is ours.</span>
+                    <button type="submit" class="secondary" title="Fetch what each source says now and keep it here; pressed again, it refreshes">@(v.Sources.All(x => x.Pulled is null) ? "Pull in from the sources" : "Pull in again")</button>
+                    <span class="small muted">@v.Sources.Count identifier@(v.Sources.Count == 1 ? "" : "s") with a live record@(v.Sources.All(x => x.Pulled is null) ? ", not yet pulled" : $"; last pulled {v.Sources.Where(x => x.Pulled is not null).Max(x => x.Pulled!.At).ToLocalTime():yyyy-MM-dd HH:mm}"). Each fact is the source's own, dated; nothing here is ours.</span>
                 </form>
-                @foreach (var q in Model.Pullable)
+                @foreach (var q in v.Sources)
                 {
-                    var p = Model.Pulled.GetValueOrDefault(q.Uri);
+                    var p = q.Pulled;
                     <div class="card source">
                         <div class="source-head">
                             <span class="tag src">@q.Source</span>
@@ -305,50 +299,50 @@
             }
         }
 
-        @if (Model.Examples.Count > 0)
+        @if (v.InRecords.Count > 0)
         {
             <h2>In the records</h2>
             <div class="card">
-            @foreach (var (s, examples) in Model.Examples)
+            @foreach (var s in v.InRecords)
             {
-                <p class="small muted" style="margin-bottom:.2rem">as "@s.Raw", @Model.Project.Manifest.FieldName(s.Context)</p>
-                @foreach (var x in examples)
+                <p class="small muted" style="margin-bottom:.2rem">as "@s.Text", @s.Field</p>
+                @foreach (var x in s.Records)
                 {
-                    <p class="small"><strong>@(x.Title ?? "(no title)")</strong>@(x.Date is null ? "" : $" ({x.Date})") <span class="muted">· @x.RecordId · from &lt;@x.Field&gt;</span>
-                    @foreach (var (name, values) in x.NamingFields()) { <br /><span class="muted">@name:</span> @string.Join(" · ", values) }
+                    <p class="small"><strong>@(x.Title ?? "(no title)")</strong>@(x.Date is null ? "" : $" ({x.Date})") <span class="muted">· @x.Id · from &lt;@x.Element&gt;</span>
+                    @foreach (var f in x.Fields) { <br /><span class="muted">@f.Name:</span> @string.Join(" · ", f.Values) }
                     </p>
                 }
             }
             </div>
         }
 
-        @if (Model.Connected.Count > 0)
+        @if (v.Connected.Count > 0)
         {
-            <h2 id="connected">Connected bodies (@Model.Connected.Count)</h2>
+            <h2 id="connected">Connected bodies (@v.Connected.Count)</h2>
             <p class="small muted">How this body stands to others, as kept on the Families page: a firm and the firm that followed it, a house and its branches, a name and the name it took later. Kept as the project's own knowledge, to be said in the published data; nothing is joined or decided by it. To change one, open its family.</p>
             <table class="list" data-connected>
                 <tbody>
-                @foreach (var c in Model.Connected)
+                @foreach (var c in v.Connected)
                 {
                     <tr>
                         <td class="muted">This body @c.Says</td>
                         <td>@if (c.Other is { } other) { <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(other.Id)"><strong>@(other.Label ?? c.OtherLabel)</strong></a> } else { <strong>@c.OtherLabel</strong> <span class="tag">no entity of the project yet</span> }</td>
-                        <td>@c.Relation.When</td>
-                        <td class="muted">@c.Relation.Note <span class="tag">@(c.Relation.Checked ? "checked" : "unchecked")</span> <span class="small">@c.Relation.Source · <a href="/p/@Model.Dataset/families?seed=@Uri.EscapeDataString(c.Family)#relations">its family</a></span></td>
+                        <td>@c.When</td>
+                        <td class="muted">@c.Note <span class="tag">@(c.Checked ? "checked" : "unchecked")</span> <span class="small">@c.Source · <a href="/p/@Model.Dataset/families?seed=@Uri.EscapeDataString(c.Family)#relations">its family</a></span></td>
                     </tr>
                 }
                 </tbody>
             </table>
         }
-        @if (Model.Waiting.Count > 0)
+        @if (v.WaitingUnderName.Count > 0)
         {
-            <h2 id="waiting">Waiting at the desk under this name (@Model.Waiting.Count)</h2>
+            <h2 id="waiting">Waiting at the desk under this name (@v.WaitingUnderName.Count)</h2>
             <p class="small">
-            @for (var i = 0; i < Model.Waiting.Count; i++)
+            @for (var i = 0; i < v.WaitingUnderName.Count; i++)
             {
-                var w = Model.Waiting[i];
+                var w = v.WaitingUnderName[i];
                 if (i > 0) { <text> · </text> }
-                <a href="/p/@Model.Dataset/review?id=@w.String.Id">"@w.String.Raw" (@Model.Project.Manifest.FieldName(w.String.Context))</a>
+                <a href="/p/@Model.Dataset/review?id=@w.Id">"@w.Text" (@w.Field)</a>
             }
             </p>
         }
@@ -360,7 +354,7 @@
                 <tbody>
                 @foreach (var s in v.Strings)
                 {
-                    <tr><td><input type="checkbox" name="strings" value="@s.String.Id" aria-label="select" /></td><td>@s.String.Raw</td><td class="small"><span title="the field @s.String.Context">@Model.Project.Manifest.FieldName(s.String.Context)</span> ×@s.String.Occurrences</td><td class="small muted">@if (s.Decision.Method == DecisionMethod.Queued) { <a href="/p/@Model.Dataset/review?id=@s.String.Id" title="Waiting at the desk: open it there">queued · at the desk</a> } else { @s.Decision.Method }@(s.Decision.Reviewer is null ? "" : $" · {s.Decision.Reviewer}")</td></tr>
+                    <tr><td><input type="checkbox" name="strings" value="@s.Id" aria-label="select" /></td><td>@s.Text</td><td class="small"><span title="the field @s.Context">@s.Field</span> ×@s.Occurrences</td><td class="small muted">@if (s.Method == "queued") { <a href="/p/@Model.Dataset/review?id=@s.Id" title="Waiting at the desk: open it there">queued · at the desk</a> } else { @s.Method }@(s.Reviewer is null ? "" : $" · {s.Reviewer}")</td></tr>
                 }
                 </tbody>
             </table>
@@ -376,7 +370,7 @@
         </form>
         @* LoC's heading as the label, in one press (the owner, 2026-11-15, at "Andover", holding "Andover (Mass.)"): the form most of
            the project's places have, and one that says which place it is. A form of its own for each heading that differs *@
-        @foreach (var heading in e.Equivalents.Where(q => q.Source == "loc").Select(q => v.Records.GetValueOrDefault(q.Uri)?.Label).Where(l => !string.IsNullOrWhiteSpace(l) && l != e.Label).Distinct())
+        @foreach (var heading in Model.Identifiers.Where(q => q.Source == "loc").Select(q => q.Label).Where(l => !string.IsNullOrWhiteSpace(l) && l != e.Label).Distinct())
         {
             <form method="post" asp-page-handler="Label" style="margin:-.6rem 0 1rem"><input type="hidden" name="id" value="@e.Id" /><input type="hidden" name="label" value="@heading" /><button type="submit" class="quiet" title="Sets the label to the Library of Congress heading this entity holds; the present label is kept as another name">Use LoC's form: <strong>@heading</strong></button></form>
         }
@@ -386,9 +380,9 @@
             <input type="hidden" name="id" value="@e.Id" />
             <h3 style="margin-top:0">Class</h3>
             <select name="cls">
-                @foreach (var c in Enum.GetValues<EntityClass>()) { <option value="@c" selected="@(c == e.Class)">@c.ToString().ToLowerInvariant()</option> }
+                @foreach (var c in Model.Classes) { <option value="@c" selected="@(c == e.Class)">@c</option> }
             </select>
-            @if (e.Status == EntityStatus.Provisional)
+            @if (e.Status == "provisional")
             {
                 @* a placeholder's class is the reading's guess; the thing it stands for often has an entity of the right class already
                    (the owner, 2026-11-07, at the "Ackermann" placeholder beside the firm's entity) *@
@@ -397,7 +391,7 @@
             <p class="small muted">A change is noted on the entity. The identifier keeps its path.</p>
             <div class="actions"><button type="submit" class="secondary">Save class</button></div>
         </form>
-        @if (e.Status != EntityStatus.Confirmed)
+        @if (e.Status != "confirmed")
         {
             <form method="post" asp-page-handler="Confirm" class="card">
                 <input type="hidden" name="id" value="@e.Id" />
@@ -416,15 +410,14 @@
             @foreach (var other in Model.MergeCandidates)
             {
                 @* which one it is (the owner, 2026-11-15, at "Cardiff": "some additional info (or just a link) would help"): the name opens its page, and where it is and how many strings stand on it are said *@
-                var clue = Model.MergeClues.GetValueOrDefault(other.Id);
-                <div class="row" style="margin-top:.4rem"><div style="flex:1"><strong><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(other.Id)" target="_blank" rel="noopener" title="Open this entity's page in a new tab">@other.Label</a></strong>@if (clue.Placement is not null) { <span class="muted"> (@clue.Placement)</span> } @if (other.Lifespan?.Display is { } lived) { <span class="muted"> @lived</span> } <span class="tag">@other.Class.ToString().ToLowerInvariant()</span> <span class="tag">@other.Status.ToString().ToLowerInvariant()</span> <span class="small muted">@string.Join(" ", other.Equivalents.Select(q => q.Source))@if (Model.MergeCandidates.Count(x => string.Equals(x.Label, other.Label, StringComparison.OrdinalIgnoreCase)) > 1) { <text> · </text><code title="Two results have this name: this is the end of this one's own identifier">@other.Id.Split('/').Last()</code> }@if (Model.MergeClues.ContainsKey(other.Id)) { <text> · stands for @clue.Strings string@(clue.Strings == 1 ? "" : "s")</text> }</span></div>
+                <div class="row" style="margin-top:.4rem"><div style="flex:1"><strong><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(other.Id)" target="_blank" rel="noopener" title="Open this entity's page in a new tab">@other.Label</a></strong>@if (other.Placement is not null) { <span class="muted"> (@other.Placement)</span> } @if (other.Dates is { } lived) { <span class="muted"> @lived</span> } <span class="tag">@other.Class</span> <span class="tag">@other.Status</span> <span class="small muted">@string.Join(" ", other.Identifiers.Select(q => q.Source))@if (Model.MergeCandidates.Count(x => string.Equals(x.Label, other.Label, StringComparison.OrdinalIgnoreCase)) > 1) { <text> · </text><code title="Two results have this name: this is the end of this one's own identifier">@other.Id.Split('/').Last()</code> }@if (other.Strings is { } stands) { <text> · stands for @stands string@(stands == 1 ? "" : "s")</text> }</span></div>
                     @* a merge has no way back, so it is made where the two are set side by side: the Compare page shows each one's strings,
                        records and identifiers and takes the merge (the desk run of 2026-11-25: one press here merged, with nothing to confirm
                        and nothing to undo). A placeholder with no identifier has nothing to compare and merges from here as before *@
-                    @if (e.Status == EntityStatus.Provisional && e.Equivalents.Count == 0)
+                    @if (v.Placeholder)
                     {
                         <form method="post" asp-page-handler="Merge" class="inline"><input type="hidden" name="id" value="@e.Id" /><input type="hidden" name="survivor" value="@other.Id" />
-                            @if (other.Class != e.Class) { <text>as a </text><select name="cls" title="The two differ in class: the merged entity's class"><option value="@other.Class" selected>@other.Class.ToString().ToLowerInvariant()</option><option value="@e.Class">@e.Class.ToString().ToLowerInvariant()</option></select> }
+                            @if (other.Class != e.Class) { <text>as a </text><select name="cls" title="The two differ in class: the merged entity's class"><option value="@other.Class" selected>@other.Class</option><option value="@e.Class">@e.Class</option></select> }
                             <button type="submit">Merge into this</button></form>
                     }
                     else
@@ -440,15 +433,13 @@
             @* the audit log (doc 12 section 13, item 1): every hand change is a note with before and after, and the decisions a person made
                on this entity's strings stand beside them, newest first *@
             @{
-                var history = v.Notes.Select(n => (When: n.CreatedAt, Who: n.Author ?? "", Text: n.Text, StringId: (long?)null))
-                    .Concat(v.Strings.Where(s => s.Decision.Reviewer is not null).Select(s => (When: s.Decision.DecidedAt, Who: s.Decision.Reviewer!, Text: $"\"{s.String.Raw}\" ({s.String.Context}) decided here, {s.Decision.Method}", StringId: (long?)s.String.Id)))
-                    .OrderByDescending(h => h.When).ToList();
+                var history = v.History;
             }
             @if (history.Count == 0) { <p class="small muted">No hand changes yet.</p> }
             @foreach (var h in history)
             {
-                <p class="small"><strong>@h.Who</strong> <span class="muted">@h.When.ToString("yyyy-MM-dd HH:mm")</span><br />@h.Text
-                    @if (h.StringId is { } sid) { <a class="small" href="/p/@Model.Dataset/review?id=@sid">the string</a> }</p>
+                <p class="small"><strong>@h.Who</strong> <span class="muted">@h.At.ToString("yyyy-MM-dd HH:mm")</span><br />@h.Text
+                    @if (h.String is { } sid) { <a class="small" href="/p/@Model.Dataset/review?id=@sid">the string</a> }</p>
             }
             <input type="text" name="text" placeholder="Add a note" />
             <div class="actions"><button type="submit" class="quiet">Add note</button></div>
@@ -456,5 +447,5 @@
     </div>
 </div>
 @section Scripts {
-    @if (Model.Coordinates is not null) { <partial name="_Map" /> }
+    @if (Model.View.Position is not null) { <partial name="_Map" /> }
 }

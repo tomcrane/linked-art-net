@@ -45,10 +45,30 @@ public class SourcePullTests(PostgresFixture pg)
          "extmetadata":{"LicenseShortName":{"value":"Public domain"},"Artist":{"value":"<a href=\"https://en.wikipedia.org/wiki/John_Robert_Cozens\">John Robert Cozens</a>"},
                         "Credit":{"value":"The Yorck Project"},"AttributionRequired":{"value":"false"}}}]}}}}
         """;
+    // Getty's record as it has been since 2026-12-07 (Linked Art), cut down from https://data.getty.edu/vocab/ulan/500000438 as read
+    // on 2026-12-11. Contains information from the Getty Vocabularies (ULAN), made available under CC0.
     private const string UlanJson = """
-        {"head":{"vars":["label","bio","start","end","nat","gender","note"]},"results":{"bindings":[{"label":{"value":"Cozens, John Robert"},
-         "bio":{"value":"English painter, draftsman, and watercolorist, 1752-1797"},"start":{"value":"1752"},"end":{"value":"1797"},
-         "nat":{"value":"British"},"gender":{"value":"male"},"note":{"value":"British artist. Comment on works: History; Landscapes"}}]}}
+        {"@context":["https://linked.art/ns/v1/linked-art.json",{"gvp":"http://vocab.getty.edu/ontology#"}],"_label":"Cozens, John Robert",
+         "id":"https://data.getty.edu/vocab/ulan/500000438","type":"Person",
+         "born":{"timespan":{"begin_of_the_begin":"1752-01-01T00:00:00","end_of_the_end":"1752-12-31T23:59:59","type":"TimeSpan"},"type":"Birth"},
+         "died":{"timespan":{"begin_of_the_begin":"1797-01-01T00:00:00","end_of_the_end":"1797-12-31T23:59:59","type":"TimeSpan"},"type":"Death"},
+         "classified_as":[
+           {"_label":"English (culture or style)","classified_as":[{"_label":"nationality","id":"http://vocab.getty.edu/aat/300379842","type":"Type"}],"id":"http://vocab.getty.edu/aat/300111178","type":"Type"},
+           {"_label":"British (modern)","attributed_by":[{"assigned":[{"_label":"preferred nationality","id":"http://vocab.getty.edu/aat/300460428","type":"Type"}],"assigned_property":"classified_as","type":"AttributeAssignment"}],
+            "classified_as":[{"_label":"nationality","id":"http://vocab.getty.edu/aat/300379842","type":"Type"}],"id":"http://vocab.getty.edu/aat/300111159","type":"Type"},
+           {"_label":"people (agents)","id":"http://vocab.getty.edu/aat/300024979","type":"Type"},
+           {"_label":"male","classified_as":[{"_label":"sex role","id":"http://vocab.getty.edu/aat/300055147","type":"Type"}],"id":"http://vocab.getty.edu/aat/300189559","type":"Type"},
+           {"_label":"painters (artists)","classified_as":[{"_label":"roles","id":"http://vocab.getty.edu/aat/300435108","type":"Type"}],"id":"http://vocab.getty.edu/aat/300025136","type":"Type"}],
+         "identified_by":[
+           {"type":"Identifier","content":500000438,"classified_as":[{"_label":"Getty Vocabularies Identifier","id":"http://vocab.getty.edu/aat/300404629","type":"Type"}]},
+           {"type":"Name","content":"Cozens the Younger"},
+           {"type":"Name","content":"Cozens, John Robert","classified_as":[{"_label":"preferred term","id":"http://vocab.getty.edu/aat/300404670","type":"Type"}]}],
+         "referred_to_by":[
+           {"type":"LinguisticObject","content":"British artist, 1752-1799","classified_as":[{"_label":"biographies (literary genre)","id":"http://vocab.getty.edu/aat/300080102","type":"Type"}]},
+           {"type":"LinguisticObject","content":"English painter, draftsman, and watercolorist, 1752-1797","classified_as":[{"_label":"biographies (literary genre)","id":"http://vocab.getty.edu/aat/300080102","type":"Type"},{"_label":"preferred biography","id":"http://vocab.getty.edu/aat/300460396","type":"Type"}]},
+           {"type":"LinguisticObject","content":"Witt Library authority files, Courtauld Institute of Art  [local database]. London, 19??-.","classified_as":[{"_label":"primary sources","id":"http://vocab.getty.edu/aat/300311936","type":"Type"}]},
+           {"type":"LinguisticObject","content":"Getty Vocabulary Program","classified_as":[{"_label":"contributors","id":"http://vocab.getty.edu/aat/300403974","type":"Type"}]}],
+         "subject_of":[{"classified_as":[{"_label":"descriptive note","id":"http://vocab.getty.edu/aat/300435416","type":"Type"}],"content":"British artist. Comment on works: History; Landscapes","type":"LinguisticObject"}]}
         """;
     private const string LocJson = """
         [{"@id":"http://id.loc.gov/authorities/names/n80153730","@type":["http://www.loc.gov/mads/rdf/v1#PersonalName","http://www.loc.gov/mads/rdf/v1#Authority"],
@@ -76,7 +96,7 @@ public class SourcePullTests(PostgresFixture pg)
     private static Canned Web() => new(new Dictionary<string, string>
     {
         ["Special:EntityData/Q613852.json"] = WikidataJson, ["rest_v1/page/summary"] = WikipediaJson, ["commons.wikimedia.org"] = CommonsJson,
-        ["vocab.getty.edu/sparql.json"] = UlanJson, ["id.loc.gov/authorities/names/n80153730.json"] = LocJson, ["lux.collections.yale.edu/data/group"] = LuxJson,
+        ["data.getty.edu/vocab/ulan/500000438"] = UlanJson, ["id.loc.gov/authorities/names/n80153730.json"] = LocJson, ["lux.collections.yale.edu/data/group"] = LuxJson,
     });
 
     [PostgresFact]
@@ -147,7 +167,13 @@ public class SourcePullTests(PostgresFixture pg)
         Assert.Equal("English painter, draftsman, and watercolorist, 1752-1797", ulan.Description);
         Assert.Contains(ulan.Facts, f => f.Key == "Nationality" && f.Value == "British");
         Assert.Contains(ulan.Facts, f => f.Key == "Dates" && f.Value == "1752 to 1797");
-        Assert.Contains(ulan.Facts, f => f.Key == "Full record" && f.Url!.Contains("subjectid=500000438"));
+        Assert.Contains(ulan.Facts, f => f.Key == "Full record" && f.Url!.EndsWith("/ulan/500000438"));
+        // Getty's record since 2026-12-07: the preferred nationality of two without the thesaurus's qualifier, the other names, what it was made from
+        Assert.Contains("Cozens the Younger", ulan.Aliases);
+        Assert.Contains(ulan.Facts, f => f.Key == "Gender" && f.Value == "male");
+        Assert.Contains(ulan.Facts, f => f.Key == "Roles" && f.Value == "painters");
+        Assert.Contains(ulan.Facts, f => f.Key == "Note" && f.Value.StartsWith("British artist."));
+        Assert.Single(ulan.Facts, f => f.Key == "Found in" && f.Value.StartsWith("Witt Library"));
 
         var loc = await pull.PullAsync("http://id.loc.gov/authorities/names/n80153730");
         Assert.Null(loc.Error);

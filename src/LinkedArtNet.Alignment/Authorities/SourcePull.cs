@@ -257,23 +257,67 @@ public sealed class SourcePull(IAlignmentStore store, IWebFetch web, IdentifierS
 
     // ---- ULAN ----
 
+    // GETTY REMADE THE VOCABULARIES ON 2026-12-07 (found 2026-12-11, the owner having heard of it): the records are Linked Art
+    // JSON-LD at https://data.getty.edu/vocab/<vocabulary>/<id>, and the GVP ontology this pull used to ask for by SPARQL
+    // (vocab.getty.edu/sparql.json, now 404) is no longer served at all. A record's address as an identifier is unchanged
+    // (http://vocab.getty.edu/ulan/<id>). The record is read as its documentation gives it (https://data.getty.edu/vocabularies/docs/),
+    // by the AAT terms that say what each part is. Contains information from the Getty Vocabularies (ULAN), made available under CC0.
+    private const string AatPreferredTerm = "http://vocab.getty.edu/aat/300404670", AatPreferredBiography = "http://vocab.getty.edu/aat/300460396",
+        AatBiography = "http://vocab.getty.edu/aat/300080102", AatNationality = "http://vocab.getty.edu/aat/300379842", AatSexRole = "http://vocab.getty.edu/aat/300055147",
+        AatRoles = "http://vocab.getty.edu/aat/300435108", AatDescriptiveNote = "http://vocab.getty.edu/aat/300435416", AatPrimarySources = "http://vocab.getty.edu/aat/300311936";
+
     private async Task<Pulled> UlanAsync(string uri, DateTimeOffset now, CancellationToken ct)
     {
-        var query = $"select ?label ?bio ?start ?end ?nat ?gender ?note where {{ <{uri}> gvp:prefLabelGVP/gvp:term ?label . optional {{ <{uri}> foaf:focus ?a . optional {{ ?a gvp:biographyPreferred ?b . ?b schema:description ?bio . optional {{ ?b gvp:estStart ?start }} optional {{ ?b gvp:estEnd ?end }} optional {{ ?b schema:gender/gvp:prefLabelGVP/gvp:term ?gender }} }} optional {{ ?a gvp:nationalityPreferred ?n . ?n gvp:prefLabelGVP/gvp:term ?nat }} }} optional {{ <{uri}> skos:scopeNote ?sn . ?sn rdf:value ?note }} }} limit 1";
-        var answer = await web.GetAsync("https://vocab.getty.edu/sparql.json?query=" + Uri.EscapeDataString(query), "application/sparql-results+json", ct);
-        if (answer.Body is not { } json) return Failed(uri, "ulan", now, "Getty's SPARQL endpoint", answer);
-        using var doc = JsonDocument.Parse(json);
-        if (!doc.RootElement.TryGetProperty("results", out var results) || !results.TryGetProperty("bindings", out var bindings) || bindings.GetArrayLength() == 0)
-            return new Pulled(uri, "ulan", now, null, null, [], [], Note: "ULAN has no record at this URI.");
-        var b = bindings[0];
-        string? Bound(string name) => b.TryGetProperty(name, out var v) ? Str(v, "value") : null;
-        var facts = new List<Fact>();
-        if (Bound("nat") is { } nat) facts.Add(new Fact("Nationality", nat));
-        if (Bound("start") is { } start) facts.Add(new Fact("Dates", start + (Bound("end") is { } end ? $" to {end}" : "")));
-        if (Bound("gender") is { } gender) facts.Add(new Fact("Gender", gender));
-        if (Bound("note") is { } note) facts.Add(new Fact("Note", note));
-        facts.Add(new Fact("Full record", "Getty's display", $"https://www.getty.edu/vow/ULANFullDisplay?find=&role=&nation=&subjectid={uri.Split('/').Last()}"));
-        return new Pulled(uri, "ulan", now, Bound("label"), Bound("bio"), [], facts);
+        var number = uri.TrimEnd('/').Split('/').Last();
+        var answer = await web.GetAsync("https://data.getty.edu/vocab/ulan/" + Uri.EscapeDataString(number), "application/json", ct);
+        if (answer.Status == 404) return new Pulled(uri, "ulan", now, null, null, [], [], Note: "ULAN has no record at this URI.");
+        if (answer.Body is not { } json) return Failed(uri, "ulan", now, "Getty's vocabularies", answer);
+        JsonDocument doc;
+        try { doc = JsonDocument.Parse(json); }
+        catch (JsonException) { return Failed(uri, "ulan", now, "Getty's vocabularies"); }
+        using (doc)
+        {
+            var root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object) return Failed(uri, "ulan", now, "Getty's vocabularies");
+            static IEnumerable<JsonElement> Each(JsonElement node, string name) =>
+                node.ValueKind == JsonValueKind.Object && node.TryGetProperty(name, out var v) ? v.ValueKind == JsonValueKind.Array ? v.EnumerateArray() : v.ValueKind == JsonValueKind.Object ? [v] : [] : [];
+            static string? Text(JsonElement node, string name) => node.ValueKind == JsonValueKind.Object && node.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+            static bool Is(JsonElement node, string aat) => Each(node, "classified_as").Any(c => Text(c, "id") == aat);
+            // "British (modern)", "English (culture or style)": the thesaurus's own qualifier is not part of what a person reads
+            static string Plain(string term) => Regex.Replace(term, @"\s*\([^)]*\)\s*$", "");
+            static string? Year(JsonElement root, params string[] events)
+            {
+                foreach (var e in events)
+                    foreach (var happened in Each(root, e))
+                        foreach (var span in Each(happened, "timespan"))
+                            if ((Text(span, "begin_of_the_begin") ?? Text(span, "end_of_the_end")) is { } at && Regex.Match(at, @"^(-?)0*(\d+)-") is { Success: true } m)
+                                return m.Groups[2].Value + (m.Groups[1].Value == "-" ? " BC" : "");
+                return null;
+            }
+
+            var names = Each(root, "identified_by").Where(n => Text(n, "type") == "Name" && Text(n, "content") is not null).ToList();
+            var label = names.Where(n => Is(n, AatPreferredTerm)).Select(n => Text(n, "content")).FirstOrDefault() ?? Text(root, "_label");
+            var aliases = names.Select(n => Text(n, "content")!).Where(n => n != label).Distinct(StringComparer.Ordinal).Take(20).ToList();
+            var said = Each(root, "referred_to_by").ToList();
+            var bio = said.Where(r => Is(r, AatPreferredBiography)).Concat(said.Where(r => Is(r, AatBiography))).Select(r => Text(r, "content")).FirstOrDefault(c => !string.IsNullOrWhiteSpace(c));
+            var kinds = Each(root, "classified_as").ToList();
+            // the preferred one of several first: Getty marks it by an assignment on the term
+            static bool Preferred(JsonElement term) => Each(term, "attributed_by").Any();
+            List<string> Of(string aat) => kinds.Where(k => Is(k, aat)).OrderBy(k => Preferred(k) ? 0 : 1).Select(k => Text(k, "_label")).OfType<string>().Select(Plain).Distinct(StringComparer.Ordinal).ToList();
+
+            var facts = new List<Fact>();
+            if (Of(AatNationality) is { Count: > 0 } nationalities) facts.Add(new Fact("Nationality", nationalities[0]));
+            if (Year(root, "born", "formed_by") is { } start) facts.Add(new Fact("Dates", start + (Year(root, "died", "dissolved_by") is { } end ? $" to {end}" : "")));
+            if (Of(AatSexRole) is { Count: > 0 } gender) facts.Add(new Fact("Gender", gender[0]));
+            if (Of(AatRoles) is { Count: > 0 } roles) facts.Add(new Fact("Roles", string.Join(", ", roles.Take(8))));
+            if (Each(root, "subject_of").Where(n => Is(n, AatDescriptiveNote)).Select(n => Text(n, "content")).FirstOrDefault(c => !string.IsNullOrWhiteSpace(c)) is { } note) facts.Add(new Fact("Note", note));
+            // what the record was made from: ULAN's sources, as the Library of Congress's are kept, so that a card can show a record of
+            // the string among them. (The record as it was before 2026-12-07 was not asked for these.)
+            foreach (var source in said.Where(r => Is(r, AatPrimarySources)).Select(r => Text(r, "content")).OfType<string>().Where(c => c.Length > 3).Distinct(StringComparer.Ordinal).Take(20))
+                facts.Add(new Fact("Found in", source));
+            facts.Add(new Fact("Full record", "Getty's display", $"https://www.getty.edu/research/vocabularies/ulan/{number}"));
+            return new Pulled(uri, "ulan", now, label, bio, aliases, facts);
+        }
     }
 
     // ---- Library of Congress ----

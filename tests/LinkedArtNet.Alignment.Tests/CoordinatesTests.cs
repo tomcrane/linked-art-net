@@ -65,6 +65,8 @@ public class CoordinatesTests
     [InlineData("https://www.wikidata.org/wiki/Q2216536#sitelinks-wikipedia", "http://www.wikidata.org/entity/Q2216536")]
     [InlineData("https://viaf.org/viaf/143073557/", "http://viaf.org/viaf/143073557")]
     [InlineData("https://vocab.getty.edu/page/tgn/7011012", "http://vocab.getty.edu/tgn/7011012")]
+    [InlineData("https://data.getty.edu/vocab/tgn/7011012", "http://vocab.getty.edu/tgn/7011012")]                 // Getty's addresses since 2026-12-07
+    [InlineData("https://www.getty.edu/research/vocabularies/ulan/500000438", "http://vocab.getty.edu/ulan/500000438")]
     [InlineData("https://id.loc.gov/authorities/names/n81071238.html", "http://id.loc.gov/authorities/names/n81071238")]
     [InlineData("http://d-nb.info/gnd/1056799-9", "https://d-nb.info/gnd/1056799-9")]
     [InlineData("https://lux.collections.yale.edu/view/place/a3469f90-69df-401a-922d-e0e4d919c18b", "https://lux.collections.yale.edu/data/place/a3469f90-69df-401a-922d-e0e4d919c18b")]

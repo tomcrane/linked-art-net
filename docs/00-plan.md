@@ -3679,6 +3679,31 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- GETTY REMADE ITS VOCABULARIES ON 2026-12-07: WHAT BROKE AND WHAT WAS MENDED, 2026-12-11 (the owner: "I have heard
+  reports that Getty's APIs have changed recently"). CONFIRMED at Getty's own addresses and its documentation
+  (https://data.getty.edu/vocabularies/docs/, "last updated 2026-12-03"; launch 2026-12-07): the vocabularies are now
+  Linked Art JSON-LD at https://data.getty.edu/vocab/<vocabulary>/<id> (vocab.getty.edu redirects there; .json works);
+  SPARQL is at https://data.getty.edu/vocab/sparql and holds the Linked Art data ONLY: the GVP ontology is not served
+  (asked: 0 statements of gvp:prefLabelGVP). The old https://vocab.getty.edu/sparql.json answers 404. Identifiers are
+  unchanged (http://vocab.getty.edu/ulan/<id>): nothing held in the store is wrong. The licence is now CC0 (it was
+  ODC-By), with an attribution Getty asks for.
+  - BROKEN SINCE 2026-12-07, MENDED: the ULAN PULL (SourcePull.UlanAsync: "Pull in" on an entity, the desk's "made
+    from" fetch, asked unasked on opening a card). It asked the old SPARQL address for GVP terms and failed every
+    time, quietly on the desk. NOW it reads the Linked Art record: preferred name, the other names (new), preferred
+    biography, preferred nationality, dates from birth and death (formation and dissolution for a body), gender, roles
+    (new), the descriptive note, and ULAN'S SOURCES AS "Found in" (new: what the record was made from, as LoC's are
+    kept, so a card can show a record of the string among them). The link to Getty's display is the new address.
+    Tested against a record cut down from the real one read today. NOT TRIED through the back end against Getty.
+    RECORDS PULLED BEFORE keep what they had; a pull again brings the new parts.
+  - MENDED: a pasted Getty address in either new form is recognised (data.getty.edu/vocab/..., getty.edu/research/
+    vocabularies/...).
+  - NOT MENDED, TO DO BEFORE THE NEXT GETTY LOAD: `load-getty` (GettyVocabLoader) reads the N-Triples downloads of
+    the old model. Getty's downloads are now Linked Art JSON-LD and CSV ("in progress", promised some weeks after the
+    launch). What is loaded stays good; a NEWER load needs a new reader, and the old files should be kept.
+  - NOT MENDED, outside the alignment tool: tools/Corpus/Importers.cs (the dates corpus) asks the old SPARQL address;
+    the examples site's About page says how that data was fetched and under which licence then (true of the data
+    held; left as it is).
+  - TO DECIDE WITH HIM: the attribution wording Getty now asks for, wherever we credit Getty.
 - STEP 6, THE DESK, BEGUN 2026-12-11 (the owner: "OK continue with step 6, the desk"). WHAT STEP 6 HOLDS, gathered from
   this section (each said where it was deferred): FAULTS: (a) undo on a string only a run decided; (b) the flaky
   test's possible fault, a card calling another field's placeholder its own ("Chris Beetles Ltd"); (c) the card's

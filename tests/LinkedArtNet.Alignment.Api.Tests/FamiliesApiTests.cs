@@ -1,0 +1,91 @@
+using System.Net;
+using LinkedArtNet.Alignment.Client;
+
+namespace LinkedArtNet.Alignment.Api.Tests;
+
+/// <summary>
+/// The families of names through the API (the split, piece 3, 2026-12-11): the families listed, one read whole, what a person
+/// says of it kept in the project's rules, and the AI helper refused in words where the back end has no key. The helper itself
+/// is never asked by a test: it costs money.
+/// </summary>
+[Collection("api")]
+public class FamiliesApiTests(ApiFixture fixture)
+{
+    private static async Task<HttpStatusCode> RefusedAsync(Func<Task> act) => (await Assert.ThrowsAsync<AlignmentApiException>(act)).Status;
+
+    [ApiFact]
+    public async Task A_family_is_read_whole_and_what_is_said_of_it_is_kept()
+    {
+        var api = fixture.Client();
+        var key = "fam-" + Guid.NewGuid().ToString("N")[..10];
+        await api.MakeProjectAsync("owner", new(key, "Families", $"https://data.example.org/{key}/", StartFrom: "pmc-library"));
+        foreach (var name in new[] { "Christie's", "Christie, Manson & Woods", "Christie's East", "Sotheby's" }) await fixture.Store.CollectAsync(key, "publisher", name);
+        await api.SetMemberAsync("owner", key, "rita", "reviewer");
+
+        // the list: a project of four names has too few for a family to be found from the strings alone
+        var all = await api.FamiliesAsync("owner", key);
+        Assert.Equal(all.Total, all.Items.Count);
+        Assert.NotEmpty(all.Fields);
+
+        // asked for by a word: every name that holds it, gathered because it was asked for
+        var family = await api.FamilyAsync("owner", key, "Christie");
+        Assert.Equal("christie", family.Key);
+        Assert.True(family.OnAsking || all.Items.Any(f => f.Seeds.Contains("christie")));
+        Assert.Equal(3, family.Names);
+        var names = family.Groups.SelectMany(g => g.Names).ToList();
+        Assert.Equal(["Christie's", "Christie's East", "Christie, Manson & Woods"], names.Select(n => n.Text).Order(StringComparer.Ordinal));
+        Assert.DoesNotContain(names, n => n.Text == "Sotheby's");
+        Assert.Null(family.Said);
+        Assert.Null(family.Helper.Answer);
+        Assert.Null(family.Helper.Asking);
+        Assert.NotEmpty(family.RelationKinds);
+        Assert.Contains("A", family.Letters);
+        Assert.Equal(HttpStatusCode.NotFound, await RefusedAsync(() => api.FamilyAsync("owner", key, "nothing of the kind")));
+        Assert.Equal(HttpStatusCode.NotFound, await RefusedAsync(() => api.FamilyAsync("mallory", key, "Christie")));
+
+        // said: two of the names are one thing, the third stands apart, and a relation is told between them
+        var house = names.First(n => n.Text == "Christie's");
+        var firm = names.First(n => n.Text == "Christie, Manson & Woods");
+        var east = names.First(n => n.Text == "Christie's East");
+        Assert.Equal(HttpStatusCode.Forbidden, await RefusedAsync(() => api.SayOfFamilyAsync("rita", key, new FamilySaying(family.Seed, Left: true)))); // a reviewer reads, an operator says
+        var kept = await api.SayOfFamilyAsync("owner", key, new FamilySaying(family.Seed, [new(house.Name, "A"), new(firm.Name, "A"), new(east.Name, "-")],
+            NewRelation: new NewRelation(east.Name, family.RelationKinds[0].Kind, house.Name, null, "1979", "told for the test")));
+        Assert.Contains("Kept: 1 thing of several names", kept.Said);
+        Assert.Contains("1 name standing apart", kept.Said);
+        Assert.Contains("1 relation between the bodies kept", kept.Said);
+
+        var again = await api.FamilyAsync("owner", key, kept.Seed);
+        Assert.NotNull(again.Said);
+        Assert.False(again.Said!.Left);
+        Assert.Equal(1, again.Said.Things);
+        Assert.Equal("owner", again.Said.By);
+        Assert.Equal(0, again.Said.NewNames);
+        var thing = again.Groups.Single(g => g.Letter == "A");
+        Assert.Equal(new[] { firm.Name, house.Name }.Order(StringComparer.Ordinal), thing.Names.Select(n => n.Name).Order(StringComparer.Ordinal));
+        Assert.Equal([east.Name], again.Groups.Single(g => g.Letter == "").Names.Select(n => n.Name));
+        var relation = Assert.Single(again.Relations);
+        Assert.True(relation.Kept);
+        Assert.Equal("Christie's East", relation.From);
+        Assert.Equal("Christie's", relation.To);
+        Assert.Equal("owner", relation.Source);
+        Assert.Contains("christie", (await api.RulesAsync("owner", key)).Rules.GetRawText());
+
+        // left: looked at, nothing said of it
+        Assert.Contains("is left", (await api.SayOfFamilyAsync("owner", key, new FamilySaying(family.Seed, Left: true))).Said);
+        Assert.True((await api.FamilyAsync("owner", key, family.Seed)).Said!.Left);
+        Assert.Equal(HttpStatusCode.NotFound, await RefusedAsync(() => api.SayOfFamilyAsync("owner", key, new FamilySaying("nothing of the kind"))));
+
+        // the helper: the message it would be sent can be read; with no key it is not asked, and says why
+        var prompt = await api.HelperPromptAsync("owner", key, family.Seed);
+        Assert.Equal("christie", prompt.Family);
+        Assert.Contains("Christie, Manson & Woods", prompt.User);
+        Assert.False((await api.HelperAskingAsync("owner", key, "christie")).Asking);
+        if (!family.Helper.HasKey)
+        {
+            var noKey = await Assert.ThrowsAsync<AlignmentApiException>(() => api.AskHelperAsync("owner", key, new HelperRequest(family.Seed)));
+            Assert.Equal(HttpStatusCode.Conflict, noKey.Status);
+            Assert.Contains("ANTHROPIC_API_KEY", noKey.Message);
+        }
+        Assert.Equal(HttpStatusCode.Forbidden, await RefusedAsync(() => api.AskHelperAsync("rita", key, new HelperRequest(family.Seed))));
+    }
+}

@@ -499,6 +499,210 @@ public sealed record MergeMany(string Into, IReadOnlyList<string> Entities, stri
 /// <param name="Why">The reason, where it will help the next person.</param>
 public sealed record TwoThings(string Id, string Other, string? Why = null);
 
+/// <summary>The families found among a project's names of bodies.</summary>
+/// <param name="Total">How many families there are.</param>
+/// <param name="Fields">The fields the names were read from, named for a person.</param>
+/// <param name="Items">The families asked for, those of most records first.</param>
+public sealed record FamilyList(int Total, IReadOnlyList<string> Fields, IReadOnlyList<FamilySummary> Items);
+
+/// <summary>A family, briefly.</summary>
+/// <param name="Key">Its key: the first of its words. What to ask for it by.</param>
+/// <param name="Seeds">The words or phrases its names share.</param>
+/// <param name="Names">How many names it has.</param>
+/// <param name="Records">How many records they are in.</param>
+/// <param name="TopNames">Its names of most records, four at most.</param>
+/// <param name="Said">"kept" when a person has said which of its names are one thing, "left" when it was looked at and nothing said, null when it has not been spoken of.</param>
+public sealed record FamilySummary(string Key, IReadOnlyList<string> Seeds, int Names, int Records, IReadOnlyList<NameCount> TopNames, string? Said);
+
+/// <summary>A name and how many records it is in.</summary>
+/// <param name="Name">The name, as written.</param>
+/// <param name="Records">The records.</param>
+public sealed record NameCount(string Name, int Records);
+
+/// <summary>One family, whole: its names gathered into things, what was said of it, its relations, and the AI helper's word.</summary>
+/// <param name="Key">Its key.</param>
+/// <param name="Seed">The family as to ask for it again: its key and any words brought in, joined with " + ".</param>
+/// <param name="Seeds">The words or phrases its names share.</param>
+/// <param name="Names">How many names it has.</param>
+/// <param name="Records">How many records they are in.</param>
+/// <param name="Families">How many families the project has in all.</param>
+/// <param name="Fields">The fields the names were read from, named for a person.</param>
+/// <param name="OnAsking">True when no family was found for the word from the strings alone: these are the names that hold it, gathered because it was asked for.</param>
+/// <param name="Joined">The other words whose names were brought in.</param>
+/// <param name="Notice">Something to tell the person: a word brought in that no name holds.</param>
+/// <param name="SubjectFields">Where the family also has names from fields that say what a record is about: those fields. Empty otherwise.</param>
+/// <param name="HasPlaces">Whether the project's rules say where a record was published, so that each name carries its places.</param>
+/// <param name="RenamedIsOne">The project's default for the helper: a body that changed its name is one thing under both names.</param>
+/// <param name="Said">What was said of it; null when it has not been spoken of.</param>
+/// <param name="FirstGuess">True when nothing has been said and the helper has not answered: the letters are a first guess from the phrases the names share.</param>
+/// <param name="Letters">The letters to offer for each name: those in use and two more.</param>
+/// <param name="Groups">The names, thing by thing, those standing apart last.</param>
+/// <param name="Relations">The relations to offer: those kept, and those the helper gives.</param>
+/// <param name="RelationKinds">The kinds a relation may be, with each in words.</param>
+/// <param name="Helper">The AI helper: whether it can be asked, whether it is being asked, and its standing answer.</param>
+public sealed record FamilyDetail(string Key, string Seed, IReadOnlyList<string> Seeds, int Names, int Records, int Families, IReadOnlyList<string> Fields, bool OnAsking, IReadOnlyList<string> Joined, string? Notice,
+    IReadOnlyList<string> SubjectFields, bool HasPlaces, bool RenamedIsOne, FamilySaid? Said, bool FirstGuess, IReadOnlyList<string> Letters, IReadOnlyList<FamilyGroup> Groups,
+    IReadOnlyList<OfferedRelation> Relations, IReadOnlyList<RelationKind> RelationKinds, FamilyHelper Helper);
+
+/// <summary>What was said of a family.</summary>
+/// <param name="Left">True when it was looked at and nothing said of it.</param>
+/// <param name="Things">How many things of several names were kept.</param>
+/// <param name="By">Who said it.</param>
+/// <param name="At">When.</param>
+/// <param name="NewNames">How many of its names are new since then.</param>
+public sealed record FamilySaid(bool Left, int Things, string? By, DateTimeOffset? At, int NewNames);
+
+/// <summary>Names of a family that are one thing written several ways; or, with no letter, the names that stand apart.</summary>
+/// <param name="Letter">The thing's letter; empty for the names that stand apart.</param>
+/// <param name="Label">What the thing is called: the helper's name for it, else its name of most records.</param>
+/// <param name="Reason">The helper's reason for the thing, where it gave one.</param>
+/// <param name="Records">How many records its names are in.</param>
+/// <param name="Names">Its names, those of most records first.</param>
+public sealed record FamilyGroup(string Letter, string? Label, string? Reason, int Records, IReadOnlyList<FamilyNameRow> Names);
+
+/// <summary>A name of a family.</summary>
+/// <param name="Name">The name as it is compared: folded. What to say a letter of.</param>
+/// <param name="Text">The name as written.</param>
+/// <param name="String">One of the strings it was read from, to open at the desk.</param>
+/// <param name="Fields">The fields it was found in, named for a person.</param>
+/// <param name="Records">How many records it is in.</param>
+/// <param name="Places">Where those records were published, the place of most records first, six at most. An empty place is "none given".</param>
+/// <param name="MorePlaces">How many more places there are.</param>
+/// <param name="Alone">True when it is the family's own word or phrase with nothing added.</param>
+/// <param name="New">True when it was not among the names when the family was last spoken of.</param>
+/// <param name="Disagreed">True when the two models put it in different things.</param>
+/// <param name="HelperKind">For a name standing apart, what the helper called it ("apart", "not of this family").</param>
+/// <param name="HelperReason">The helper's reason.</param>
+public sealed record FamilyNameRow(string Name, string Text, long String, IReadOnlyList<string> Fields, int Records, IReadOnlyList<PlaceCount> Places, int MorePlaces, bool Alone, bool New, bool Disagreed, string? HelperKind, string? HelperReason);
+
+/// <summary>A place of publication and how many records give it.</summary>
+/// <param name="Place">The place, as the records give it; empty where none is given.</param>
+/// <param name="Records">The records.</param>
+public sealed record PlaceCount(string Place, int Records);
+
+/// <summary>A relation between two bodies, offered to be kept with a family. It joins nothing and decides no string.</summary>
+/// <param name="Key">What to name it by when keeping.</param>
+/// <param name="From">The body it is told of.</param>
+/// <param name="Says">The relation, in words.</param>
+/// <param name="To">The other body.</param>
+/// <param name="ToAmongNames">Whether the other body is one of the family's names.</param>
+/// <param name="When">When, as it was told.</param>
+/// <param name="Note">What is known of it.</param>
+/// <param name="Checked">Whether a person has checked it.</param>
+/// <param name="Source">Who told it: a person, or a model.</param>
+/// <param name="Kept">Whether it is kept now; false for one the helper gives that has not been kept.</param>
+public sealed record OfferedRelation(string Key, string From, string Says, string To, bool ToAmongNames, string When, string Note, bool Checked, string Source, bool Kept);
+
+/// <summary>A kind a relation may be.</summary>
+/// <param name="Kind">Its key.</param>
+/// <param name="Says">It in words, to stand between the two bodies.</param>
+public sealed record RelationKind(string Kind, string Says);
+
+/// <summary>The AI helper, for a family.</summary>
+/// <param name="HasKey">Whether the back end has a key to ask with.</param>
+/// <param name="Model">The model asked first.</param>
+/// <param name="CheckModel">The second model, which checks the first's answer.</param>
+/// <param name="Asking">Set while it is being asked about the family.</param>
+/// <param name="Failed">Why its last try came to nothing, where it did.</param>
+/// <param name="Answer">Its standing answer; null when it has not answered.</param>
+public sealed record FamilyHelper(bool HasKey, string Model, string CheckModel, HelperAsking? Asking, string? Failed, HelperAnswer? Answer);
+
+/// <summary>The helper being asked.</summary>
+/// <param name="Since">Since when.</param>
+/// <param name="Model">Which model.</param>
+/// <param name="Checking">The model whose answer it is checking, where it is.</param>
+public sealed record HelperAsking(DateTimeOffset Since, string Model, string? Checking);
+
+/// <summary>The helper's answer for a family: from a model's general knowledge, not checked against any source. Its things are in the family's groups.</summary>
+/// <param name="Model">The model that gave it.</param>
+/// <param name="At">When.</param>
+/// <param name="CheckedModel">The model whose answer it was checking, where it was.</param>
+/// <param name="OtherModel">The model that would check this answer.</param>
+/// <param name="Summary">The answer in brief.</param>
+/// <param name="Changes">What it said against the answer it checked.</param>
+/// <param name="ByPlace">Where a name means different things by where a record was published, how; empty otherwise.</param>
+/// <param name="Records">Records to check: some of a name's records that probably mean something else.</param>
+/// <param name="InputTokens">Tokens sent in the call.</param>
+/// <param name="OutputTokens">Tokens returned, the model's thinking included.</param>
+/// <param name="Seconds">How long the call ran.</param>
+/// <param name="Dollars">About what the call cost at list prices, where the model's price is known.</param>
+/// <param name="CheckedDollars">About what the answer it checked cost.</param>
+/// <param name="RenamedIsOne">What it was told of a body that changed its name.</param>
+/// <param name="AlsoLookFor">Other ways the things may be written that are not among the names.</param>
+/// <param name="Verdict">Where it checked another's answer: whether the two agree.</param>
+public sealed record HelperAnswer(string Model, DateTimeOffset At, string? CheckedModel, string OtherModel, string Summary, IReadOnlyList<string> Changes, string ByPlace, IReadOnlyList<RecordToCheck> Records,
+    long InputTokens, long OutputTokens, double Seconds, double? Dollars, double? CheckedDollars, bool? RenamedIsOne, IReadOnlyList<string> AlsoLookFor, HelperVerdict? Verdict);
+
+/// <summary>Some records of a name that the helper thinks mean something else.</summary>
+/// <param name="Name">The name, as written.</param>
+/// <param name="Place">The place of publication that marks them.</param>
+/// <param name="Probably">What they probably mean.</param>
+/// <param name="Reason">Why.</param>
+public sealed record RecordToCheck(string Name, string Place, string Probably, string Reason);
+
+/// <summary>Whether two models agree on which names go together.</summary>
+/// <param name="Agree">True when no name moved.</param>
+/// <param name="Alike">How many of the latest answers sort the names alike.</param>
+/// <param name="Moved">The names the checking model moved into or out of a thing.</param>
+/// <param name="Relabelled">Names one calls "apart" and the other "not of the family": the same when kept.</param>
+/// <param name="Rounds">Each answer in turn, with how many names it moved.</param>
+public sealed record HelperVerdict(bool Agree, int Alike, IReadOnlyList<string> Moved, IReadOnlyList<string> Relabelled, IReadOnlyList<HelperRound> Rounds);
+
+/// <summary>One answer in a run of answers each checking the one before.</summary>
+/// <param name="Model">The model.</param>
+/// <param name="Moved">How many names it moved against the one before; 0 for the first.</param>
+public sealed record HelperRound(string Model, int Moved);
+
+/// <summary>What a person says of a family.</summary>
+/// <param name="Seed">The family, as its detail's <c>seed</c> names it.</param>
+/// <param name="Letters">Each name with the letter of its thing; a name left out, or with any other letter than those offered, stands apart.</param>
+/// <param name="Left">True to say only that the family was looked at.</param>
+/// <param name="Relations">The keys of the offered relations to keep.</param>
+/// <param name="NewRelation">One more relation, told by the person.</param>
+public sealed record FamilySaying(string Seed, IReadOnlyList<NameLetter>? Letters = null, bool Left = false, IReadOnlyList<string>? Relations = null, NewRelation? NewRelation = null);
+
+/// <summary>A name and the letter of the thing it is one of.</summary>
+/// <param name="Name">The name, folded, as the family gives it.</param>
+/// <param name="Letter">The letter.</param>
+public sealed record NameLetter(string Name, string Letter);
+
+/// <summary>A relation a person tells of.</summary>
+/// <param name="From">The name (folded) it is told of.</param>
+/// <param name="Kind">The kind, by its key.</param>
+/// <param name="To">The other body, where it is one of the family's names (folded).</param>
+/// <param name="ToLabel">Or its usual name, where it is not among them.</param>
+/// <param name="When">When.</param>
+/// <param name="Note">What is known, and from where.</param>
+public sealed record NewRelation(string? From, string? Kind, string? To = null, string? ToLabel = null, string? When = null, string? Note = null);
+
+/// <summary>What was kept of a family.</summary>
+/// <param name="Seed">The family, to read it again.</param>
+/// <param name="Said">What was kept, in a sentence for a person.</param>
+public sealed record FamilyKept(string Seed, string Said);
+
+/// <summary>A request that the helper be asked about a family. It spends money on the back end's key.</summary>
+/// <param name="Seed">The family.</param>
+/// <param name="With">The model to ask: one of the two the family's helper names. The first when left out.</param>
+/// <param name="Check">True to have the other model check the standing answer.</param>
+/// <param name="RenamedIsOne">What to tell it of a body that changed its name.</param>
+public sealed record HelperRequest(string Seed, string? With = null, bool Check = false, bool RenamedIsOne = true);
+
+/// <summary>Whether the helper is being asked about a family.</summary>
+/// <param name="Asking">True while it is.</param>
+/// <param name="Family">The family.</param>
+/// <param name="Started">For a request to ask: true when this request started it, false when it was already being asked.</param>
+public sealed record HelperState(bool Asking, string Family, bool Started);
+
+/// <summary>The message the helper would be sent about a family.</summary>
+/// <param name="Family">The family's key.</param>
+/// <param name="Names">How many names.</param>
+/// <param name="Records">In how many records.</param>
+/// <param name="System">The instructions.</param>
+/// <param name="User">The message.</param>
+/// <param name="Schema">The shape the answer is to have, as JSON Schema.</param>
+/// <param name="Checking">The model whose answer follows to be checked, where one does.</param>
+public sealed record HelperPrompt(string Family, int Names, int Records, string System, string User, string Schema, string? Checking);
+
 /// <summary>A kind of job the back end can do.</summary>
 /// <param name="Kind">Its name, given when asking for a job.</param>
 /// <param name="About">What it does.</param>

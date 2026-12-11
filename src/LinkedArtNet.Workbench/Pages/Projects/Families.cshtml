@@ -6,51 +6,53 @@
 }
 <h1 id="kept">Families of names</h1>
 @if (Model.Message is not null) { <p class="notice" data-flash>@Model.Message</p> }
-<p class="muted">Names in @string.Join(" and ", Model.Fields) that hold the same word or phrase, found from the strings alone: no authority was asked and no decision read. A word in very many names is passed over, and so is a word mostly met in the names of people and places; a string that lists several bodies, or joins two with a phrase such as “in association with”, is taken as each of them. What is left gathers a house under all the ways it was written, and beside it some gatherings of nothing, which a person passes over. Open a family to say which of its names are one thing written several ways and which stand apart. What is said is kept with the project's rules; it does not yet change what the reconcile does.</p>
+<p class="muted">Names in @string.Join(" and ", Model.One?.Fields ?? Model.All.Fields) that hold the same word or phrase, found from the strings alone: no authority was asked and no decision read. A word in very many names is passed over, and so is a word mostly met in the names of people and places; a string that lists several bodies, or joins two with a phrase such as “in association with”, is taken as each of them. What is left gathers a house under all the ways it was written, and beside it some gatherings of nothing, which a person passes over. Open a family to say which of its names are one thing written several ways and which stand apart. What is said is kept with the project's rules; it does not yet change what the reconcile does.</p>
 @if (Model.One is { } f)
 {
-    <p><a href="/p/@Model.Dataset/families">All @Model.All.Count.ToString("N0") families</a></p>
+    var ai = f.Helper;
+    var names = f.Groups.SelectMany(g => g.Names).ToList();
+    <p><a href="/p/@Model.Dataset/families">All @f.Families.ToString("N0") families</a></p>
     <h2>@string.Join(" + ", f.Seeds.Take(6))@(f.Seeds.Count > 6 ? " …" : "")</h2>
-    <p>@f.Names.Count.ToString("N0") names in @f.Records.ToString("N0") records.@if (f.Names.Any(n => n.Folded == f.Key)) { <text> The name marked <strong>the name alone</strong> is the family's own word or phrase with nothing added.</text> }</p>
-    var said = Model.Said.TryGetValue(f.Key, out var s0) ? s0 : f.Seeds.Select(x => Model.Said.TryGetValue(x, out var s1) ? s1 : null).FirstOrDefault(x => x is not null);
-    if (Model.OnAsking) { <p class="muted">No family was found for this word from the strings alone (too few names hold it, or it is too common a word): these are the names that hold it, gathered because it was asked for.</p> }
-    if (Model.Joined.Count > 0) { <p class="muted">Brought in: the names that hold @string.Join(" and ", Model.Joined.Select(j => "\u201c" + j + "\u201d")). Kept with the family, they stay with it.</p> }
-    if (Model.Notice is not null) { <p class="notice">@Model.Notice</p> }
-    if (Model.SubjectFields.Count > 0 && f.Names.Any(n => n.Fields.Any(x => Model.SubjectFields.Contains(Model.Project.Manifest.FieldName(x))))) { <p class="muted">With them, the same names where a record is <em>about</em> the body (@string.Join(", ", Model.SubjectFields)), and those names with a bracket added. A bracket may make it another body: such a name is offered with the name it holds, to correct.</p> }
+    <p>@f.Names.ToString("N0") names in @f.Records.ToString("N0") records.@if (names.Any(n => n.Alone)) { <text> The name marked <strong>the name alone</strong> is the family's own word or phrase with nothing added.</text> }</p>
+    var said = f.Said;
+    if (f.OnAsking) { <p class="muted">No family was found for this word from the strings alone (too few names hold it, or it is too common a word): these are the names that hold it, gathered because it was asked for.</p> }
+    if (f.Joined.Count > 0) { <p class="muted">Brought in: the names that hold @string.Join(" and ", f.Joined.Select(j => "\u201c" + j + "\u201d")). Kept with the family, they stay with it.</p> }
+    if (f.Notice is not null) { <p class="notice">@f.Notice</p> }
+    if (f.SubjectFields.Count > 0) { <p class="muted">With them, the same names where a record is <em>about</em> the body (@string.Join(", ", f.SubjectFields)), and those names with a bracket added. A bracket may make it another body: such a name is offered with the name it holds, to correct.</p> }
     <form method="get" action="/p/@Model.Dataset/families" class="bring-in">
-        <input type="hidden" name="seed" value="@Model.SeedWhole" />
+        <input type="hidden" name="seed" value="@f.Seed" />
         <label title="For names of the same body that share no word with these: an abbreviation, an older name. The names that hold the word join this family's table, to be sorted with the rest.">Bring in the names that hold another word or abbreviation <input type="search" name="also" /></label> <button type="submit" class="quiet">Bring in</button>
     </form>
     if (said is not null)
     {
-        <p class="flash">@(said.Left ? "Left" : $"Spoken of: {said.Things.Count} thing{(said.Things.Count == 1 ? "" : "s")} of several names") by @said.By@(said.At is { } at ? " on " + at.ToString("yyyy-MM-dd") : "").@if (f.Names.Any(n => !said.Names.Contains(n.Folded))) { <text> <strong>@f.Names.Count(n => !said.Names.Contains(n.Folded)) name(s) are new since then</strong>, marked below.</text> }</p>
+        <p class="flash">@(said.Left ? "Left" : $"Spoken of: {said.Things} thing{(said.Things == 1 ? "" : "s")} of several names") by @said.By@(said.At is { } at ? " on " + at.ToString("yyyy-MM-dd") : "").@if (said.NewNames > 0) { <text> <strong>@said.NewNames name(s) are new since then</strong>, marked below.</text> }</p>
     }
     if (Model.MaySay)
     {
-        <p>Each name is given to a <strong>thing</strong> (A, B, C…): names of one letter are one thing written several ways. A name marked <strong>apart</strong> is its own thing, not to be taken for another name of the family because the two look alike; a name that does not belong to the family at all is left apart too.@if (said is null && Model.Advice is null && Model.Suggested.Count > 0) { <text> <strong>The letters shown are a first guess</strong>, from the longer phrases some of the names share: correct them.</text> } Nothing is kept until you press.</p>
+        <p>Each name is given to a <strong>thing</strong> (A, B, C…): names of one letter are one thing written several ways. A name marked <strong>apart</strong> is its own thing, not to be taken for another name of the family because the two look alike; a name that does not belong to the family at all is left apart too.@if (f.FirstGuess) { <text> <strong>The letters shown are a first guess</strong>, from the longer phrases some of the names share: correct them.</text> } Nothing is kept until you press.</p>
         <form method="post" action="/p/@Model.Dataset/families?handler=Ask" class="ask-ai" data-ask>
             @Html.AntiForgeryToken()
-            <input type="hidden" name="seed" value="@Model.SeedWhole" />
-            <p><label title="Sent to the helper with the family. Ticked: a body that changed its name and stayed the same institution is one thing under both names. Unticked: each name is kept as its own thing. A successor that is a different body is apart either way."><input type="checkbox" name="renamedIsOne" value="true" checked="@(Model.Advice?.RenamedIsOne ?? Model.Project.Manifest.RenamedIsOne)" /> A body that changed its name is <strong>one thing</strong> under both names <span class="muted">(for this family; the project's default is @(Model.Project.Manifest.RenamedIsOne ? "ticked" : "unticked"))</span></label></p>
-            @if (!Model.Advisor.HasKey)
+            <input type="hidden" name="seed" value="@f.Seed" />
+            <p><label title="Sent to the helper with the family. Ticked: a body that changed its name and stayed the same institution is one thing under both names. Unticked: each name is kept as its own thing. A successor that is a different body is apart either way."><input type="checkbox" name="renamedIsOne" value="true" checked="@(ai.Answer?.RenamedIsOne ?? f.RenamedIsOne)" /> A body that changed its name is <strong>one thing</strong> under both names <span class="muted">(for this family; the project's default is @(f.RenamedIsOne ? "ticked" : "unticked"))</span></label></p>
+            @if (!ai.HasKey)
             {
-                <p class="muted">The AI helper has no key (ANTHROPIC_API_KEY in deploy/workbench/.env; see the .env.example beside it).</p>
+                <p class="muted">The AI helper has no key: the back end asks it, and its key is ANTHROPIC_API_KEY in the back end's deploy/api/.env (see the .env.example beside it).</p>
             }
-            else if (Model.Advice is { } standing)
+            else if (ai.Answer is { } standing)
             {
-                <p><button type="submit" name="check" value="true" class="secondary" disabled="@(Model.Asking is not null)">@(Model.Asking is not null ? "The helper is working…" : $"Have {Model.Advisor.Other(standing.Model)} check this answer")</button>
-                <button type="submit" name="with" value="@Model.Advisor.Model" class="quiet" disabled="@(Model.Asking is not null)">Ask afresh</button>
+                <p><button type="submit" name="check" value="true" class="secondary" disabled="@(ai.Asking is not null)">@(ai.Asking is not null ? "The helper is working…" : $"Have {standing.OtherModel} check this answer")</button>
+                <button type="submit" name="with" value="@ai.Model" class="quiet" disabled="@(ai.Asking is not null)">Ask afresh</button>
                 <span class="muted">The second model is given the first's answer to check, not to trust, and says where it differs and why. Its answer takes the first's place.</span></p>
             }
             else
             {
-                <p><button type="submit" name="with" value="@Model.Advisor.Model" class="secondary" disabled="@(Model.Asking is not null)">@(Model.Asking is not null ? "The helper is working…" : "Ask AI about this family")</button>
-                <button type="submit" name="with" value="@Model.Advisor.CheckModel" class="quiet" disabled="@(Model.Asking is not null)">Ask @Model.Advisor.CheckModel first</button>
-                <span class="muted">Sends these names, their fields, record counts and places to @Model.Advisor.Model, which answers from what it knows of the bodies (a minute or two). It proposes and keeps nothing; the other model can then check its answer.</span></p>
+                <p><button type="submit" name="with" value="@ai.Model" class="secondary" disabled="@(ai.Asking is not null)">@(ai.Asking is not null ? "The helper is working…" : "Ask AI about this family")</button>
+                <button type="submit" name="with" value="@ai.CheckModel" class="quiet" disabled="@(ai.Asking is not null)">Ask @ai.CheckModel first</button>
+                <span class="muted">Sends these names, their fields, record counts and places to @ai.Model, which answers from what it knows of the bodies (a minute or two). It proposes and keeps nothing; the other model can then check its answer.</span></p>
             }
         </form>
     }
-    if (Model.MaySay && Model.Asking is null)
+    if (Model.MaySay && ai.Asking is null)
     {
         @* the press answers at once: the buttons say the helper is starting before the page has come back *@
         <script>
@@ -67,7 +69,7 @@
             })();
         </script>
     }
-    if (Model.AskingNow is { } now)
+    if (ai.Asking is { } now)
     {
         <style>
             .asking { position: sticky; top: 0; z-index: 5; display: flex; gap: 0.9rem; align-items: center; background: var(--ink); color: var(--paper); padding: 0.8rem 1rem; margin: 1.25rem 0; }
@@ -79,7 +81,7 @@
         </style>
         <div class="asking" data-asking role="status" aria-live="polite">
             <span class="spin" aria-hidden="true"></span>
-            <span><strong>@now.Model is @(now.Checking is null ? "being asked about this family" : $"checking {now.Checking}'s answer").</strong> The answer appears here by itself when it is ready, usually within a minute or two; you may leave this page and come back. <a href="@Open(Model.SeedWhole)">Look now</a>.@if (now.Checking is not null) { <text> The answer below, greyed, is the one being checked.</text> }</span>
+            <span><strong>@now.Model is @(now.Checking is null ? "being asked about this family" : $"checking {now.Checking}'s answer").</strong> The answer appears here by itself when it is ready, usually within a minute or two; you may leave this page and come back. <a href="@Open(f.Seed)">Look now</a>.@if (now.Checking is not null) { <text> The answer below, greyed, is the one being checked.</text> }</span>
             <span class="elapsed" data-elapsed data-since="@now.Since.ToUnixTimeMilliseconds()">0:00</span>
         </div>
         <script>
@@ -110,16 +112,13 @@
             })();
         </script>
     }
-    if (Model.AdviceFailed is { } failed) { <p class="notice" data-advice-failed><strong>The last try came to nothing</strong> (@failed)@(Model.Advice is not null ? " The answer below is the one that stood before it, and still stands." : "")</p> }
-    if (Model.Advice is { Checked: not null } judged)
+    if (ai.Failed is { } failed) { <p class="notice" data-advice-failed><strong>The last try came to nothing</strong> (@failed)@(ai.Answer is not null ? " The answer below is the one that stood before it, and still stands." : "")</p> }
+    if (ai.Answer is { Verdict: { } verdict } judged)
     {
-        var rounds = judged.Before().Append(judged).ToList();
-        var moved = judged.SortedOtherwise(whatIsKept: true);
-        // called apart by one and not of the family by the other: in no thing either way
-        var relabelled = judged.NotOfFamily.Select(x => x.Name).Where(n => judged.Checked!.Apart.Any(x => x.Name == n))
-            .Concat(judged.Apart.Select(x => x.Name).Where(n => judged.Checked!.NotOfFamily.Any(x => x.Name == n))).ToList();
-        var alike = rounds.AsEnumerable().Reverse().TakeWhile(r => r.Sorting() == judged.Sorting()).Count();
-        string Raw(string folded) => f.Names.FirstOrDefault(n => n.Folded == folded)?.Raw ?? folded;
+        var rounds = verdict.Rounds;
+        var moved = verdict.Moved;
+        var relabelled = verdict.Relabelled;
+        var alike = verdict.Alike;
         <style>
             .verdict { margin: 1.25rem 0 0.5rem; padding: 1rem 1.25rem; border-left: 8px solid var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--paper)); }
             .verdict.differ { border-left-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--paper)); }
@@ -135,33 +134,33 @@
             @if (moved.Count == 0)
             {
                 <p class="word">@(alike > 2 ? $"The last {alike} answers agree" : "The two models agree") on which names go together</p>
-                <p>@judged.Model put the same names together as @judged.Checked!.Model.@(alike > 2 ? " Another check is unlikely to move a name." : "")@(judged.Changes.Count > 0 ? " What it said against the other answer is about facts in the reasons, or what to check: no name moves." : "")</p>
+                <p>@judged.Model put the same names together as @judged.CheckedModel.@(alike > 2 ? " Another check is unlikely to move a name." : "")@(judged.Changes.Count > 0 ? " What it said against the other answer is about facts in the reasons, or what to check: no name moves." : "")</p>
             }
             else
             {
                 <p class="word">The models disagree about @moved.Count name@(moved.Count == 1 ? "" : "s")</p>
-                <p>@judged.Model moved @(moved.Count == 1 ? "it" : "them") into or out of a thing, against @judged.Checked!.Model: <strong>@string.Join("; ", moved.Select(Raw))</strong>. @(moved.Count == 1 ? "It is" : "They are") marked in the table below; the letters shown are @judged.Model's.</p>
+                <p>@judged.Model moved @(moved.Count == 1 ? "it" : "them") into or out of a thing, against @judged.CheckedModel: <strong>@string.Join("; ", moved)</strong>. @(moved.Count == 1 ? "It is" : "They are") marked in the table below; the letters shown are @judged.Model's.</p>
             }
-            @if (relabelled.Count > 0) { <p class="muted">@judged.Model calls @string.Join("; ", relabelled.Select(Raw)) "apart" where @judged.Checked!.Model said "not of the family", or the other way: kept, the two are the same, a name in no thing.</p> }
+            @if (relabelled.Count > 0) { <p class="muted">@judged.Model calls @string.Join("; ", relabelled) "apart" where @judged.CheckedModel said "not of the family", or the other way: kept, the two are the same, a name in no thing.</p> }
             <div class="rounds">
                 @for (var k = 0; k < rounds.Count; k++)
                 {
                     var r = rounds[k];
-                    var n = r.SortedOtherwise(whatIsKept: true).Count;
+                    var n = r.Moved;
                     <span class="round @(k == 0 ? "" : n > 0 ? "moved" : "same")">@(k + 1). @r.Model@(k == 0 ? "" : n > 0 ? $" · moved {n} name{(n == 1 ? "" : "s")}" : " · moved none")</span>
                 }
             </div>
         </div>
     }
-    if (Model.Advice is { } advice)
+    if (ai.Answer is { } advice)
     {
-        <div class="notice @(Model.Asking is not null ? "being-checked" : "")" data-advice>
-            <p><strong>The helper's answer</strong> <span class="muted">(@advice.Model, @advice.At.ToLocalTime().ToString("d MMM HH:mm")@(advice.Checked is { } was ? $", checking {was.Model}'s answer" : ""); from general knowledge, not checked against any source)</span>: @advice.Summary</p>
-            @if (advice.Checked is { } first)
+        <div class="notice @(ai.Asking is not null ? "being-checked" : "")" data-advice>
+            <p><strong>The helper's answer</strong> <span class="muted">(@advice.Model, @advice.At.ToLocalTime().ToString("d MMM HH:mm")@(advice.CheckedModel is { } was ? $", checking {was}'s answer" : ""); from general knowledge, not checked against any source)</span>: @advice.Summary</p>
+            @if (advice.CheckedModel is { } first)
             {
                 if (advice.Changes.Count > 0)
                 {
-                    <p><strong>What it said against @first.Model's answer</strong> <span class="muted">(whether a name moved is said above this box)</span><strong>:</strong></p>
+                    <p><strong>What it said against @first's answer</strong> <span class="muted">(whether a name moved is said above this box)</span><strong>:</strong></p>
                     <ul>@foreach (var change in advice.Changes) { <li>@change</li> }</ul>
                 }
             }
@@ -169,9 +168,9 @@
             @if (advice.Records.Count > 0)
             {
                 <p><strong>Records to check</strong> <span class="muted">(shown again on each name's card at the desk)</span><strong>:</strong></p>
-                <ul>@foreach (var r in advice.Records) { <li><strong>@(f.Names.FirstOrDefault(n => n.Folded == r.Name)?.Raw ?? r.Name)</strong>, published at <strong>@r.Place</strong>: probably @r.Probably. @r.Reason</li> }</ul>
+                <ul>@foreach (var r in advice.Records) { <li><strong>@r.Name</strong>, published at <strong>@r.Place</strong>: probably @r.Probably. @r.Reason</li> }</ul>
             }
-            @if (advice.OutputTokens > 0) { <p class="muted">This call: @advice.InputTokens.ToString("N0") tokens sent, @advice.OutputTokens.ToString("N0") returned (its thinking included), @advice.Seconds.ToString("N0") seconds@(advice.Dollars is { } usd ? $", about ${usd:0.00} at list prices" : "").@if (advice.Checked is { OutputTokens: > 0, Dollars: { } before }) { <text> The answer it checked: about $@before.ToString("0.00").</text> }</p> }
+            @if (advice.OutputTokens > 0) { <p class="muted">This call: @advice.InputTokens.ToString("N0") tokens sent, @advice.OutputTokens.ToString("N0") returned (its thinking included), @advice.Seconds.ToString("N0") seconds@(advice.Dollars is { } usd ? $", about ${usd:0.00} at list prices" : "").@if (advice.CheckedDollars is { } before) { <text> The answer it checked: about $@before.ToString("0.00").</text> }</p> }
             @if (advice.RenamedIsOne is { } one) { <p class="muted">It was told: a body that changed its name is @(one ? "one thing under both names" : "kept as a separate thing for each name").</p> }
             @if (advice.AlsoLookFor.Count > 0) { <p><strong>Also written as, and not among these names:</strong> @string.Join("; ", advice.AlsoLookFor)</p> }
             <p class="muted">Its things are set out below in place of what was there, each with its reason. Nothing is kept until you press.</p>
@@ -190,47 +189,45 @@
     </style>
     <form method="post" action="/p/@Model.Dataset/families?handler=Say">
     @Html.AntiForgeryToken()
-    <input type="hidden" name="seed" value="@Model.SeedWhole" />
+    <input type="hidden" name="seed" value="@f.Seed" />
     @{
-        var offered = Model.LettersOffered(said);
-        var rows = f.Names.Select(n => (Name: n, Letter: Model.LetterOf(said, n.Folded))).OrderBy(x => x.Letter.Length > 0 ? x.Letter : "~").ThenByDescending(x => x.Name.Records).ToList();
-        var columns = 3 + (Model.MaySay ? 1 : 0) + (Model.PlaceField is not null ? 1 : 0);
+        var offered = f.Letters;
+        var columns = 3 + (Model.MaySay ? 1 : 0) + (f.HasPlaces ? 1 : 0);
         var row = 0;
     }
     <table class="list family" data-family>
-        <thead><tr>@if (Model.MaySay) { <th>Thing</th> }<th>Name</th><th>In</th><th class="num">Records</th>@if (Model.PlaceField is not null) { <th>Where its records were published</th> }</tr></thead>
+        <thead><tr>@if (Model.MaySay) { <th>Thing</th> }<th>Name</th><th>In</th><th class="num">Records</th>@if (f.HasPlaces) { <th>Where its records were published</th> }</tr></thead>
         <tbody>
-        @foreach (var group in rows.GroupBy(x => x.Letter))
+        @foreach (var group in f.Groups)
         {
-            var helperThing = group.Key.Length == 1 && Model.Advice is { } adv && FamiliesModel.Letters.IndexOf(group.Key[0]) is var at && at >= 0 && at < adv.Things.Count ? adv.Things[at] : null;
             <tr class="thing">
                 <td colspan="@columns">
-                    @if (group.Key.Length == 0) { <strong>Apart</strong> <span class="muted">· @group.Count() name@(group.Count() == 1 ? "" : "s"), each its own thing or no part of the family</span> }
-                    else { <strong>@group.Key · @(helperThing?.Label ?? group.First().Name.Raw)</strong> <span class="muted">· @group.Count() name@(group.Count() == 1 ? "" : "s") in @group.Sum(x => x.Name.Records).ToString("N0") records, one thing</span> }
-                    @if (helperThing is not null) { <br /><span class="muted"><em>Helper:</em> @helperThing.Reason</span> }
+                    @if (group.Letter.Length == 0) { <strong>Apart</strong> <span class="muted">· @group.Names.Count name@(group.Names.Count == 1 ? "" : "s"), each its own thing or no part of the family</span> }
+                    else { <strong>@group.Letter · @group.Label</strong> <span class="muted">· @group.Names.Count name@(group.Names.Count == 1 ? "" : "s") in @group.Records.ToString("N0") records, one thing</span> }
+                    @if (group.Reason is not null) { <br /><span class="muted"><em>Helper:</em> @group.Reason</span> }
                 </td>
             </tr>
-            @foreach (var (n, mine) in group)
+            @foreach (var n in group.Names)
             {
-                <tr class="@(Model.Advice is { Checked: not null } was && was.SortedOtherwise(whatIsKept: true).Contains(n.Folded) ? "moved-row" : "")">
+                var mine = group.Letter;
+                <tr class="@(n.Disagreed ? "moved-row" : "")">
                     @if (Model.MaySay)
                     {
                         <td class="pick">
-                            <input type="hidden" name="name[@row]" value="@n.Folded" />
+                            <input type="hidden" name="name[@row]" value="@n.Name" />
                             @foreach (var c in offered)
                             {
-                                <input type="radio" name="letter[@row]" id="l-@row-@c" value="@c" checked="@(mine == c.ToString())" /><label for="l-@row-@c" title="@n.Raw is one of thing @c">@c</label>
+                                <input type="radio" name="letter[@row]" id="l-@row-@c" value="@c" checked="@(mine == c)" /><label for="l-@row-@c" title="@n.Text is one of thing @c">@c</label>
                             }
-                            <input type="radio" name="letter[@row]" id="l-@row-apart" value="-" checked="@(mine.Length == 0)" /><label for="l-@row-apart" class="apart" title="@n.Raw stands apart">apart</label>
+                            <input type="radio" name="letter[@row]" id="l-@row-apart" value="-" checked="@(mine.Length == 0)" /><label for="l-@row-apart" class="apart" title="@n.Text stands apart">apart</label>
                         </td>
                     }
-                    <td><a href="/p/@Model.Dataset/review?id=@n.StringIds[0]"><strong>@n.Raw</strong></a>@if (n.Folded == f.Key) { <span class="tag">the name alone</span> }@if (said is not null && !said.Names.Contains(n.Folded)) { <span class="tag">new</span> }@if (Model.Advice is { Checked: not null } chk && chk.SortedOtherwise(whatIsKept: true).Contains(n.Folded)) { <span class="tag" style="color: var(--bad)">the models disagree</span> }@if (mine.Length == 0 && Model.Advised(n.Folded) is { } word) { <br /><span class="muted"><em>Helper: @word.Kind.</em> @word.Reason</span> }</td>
-                    <td class="muted">@string.Join(", ", n.Fields.Select(Model.Project.Manifest.FieldName))</td>
+                    <td><a href="/p/@Model.Dataset/review?id=@n.String"><strong>@n.Text</strong></a>@if (n.Alone) { <span class="tag">the name alone</span> }@if (n.New) { <span class="tag">new</span> }@if (n.Disagreed) { <span class="tag" style="color: var(--bad)">the models disagree</span> }@if (n.HelperKind is { } kind) { <br /><span class="muted"><em>Helper: @kind.</em> @n.HelperReason</span> }</td>
+                    <td class="muted">@string.Join(", ", n.Fields)</td>
                     <td class="num">@n.Records.ToString("N0")</td>
-                    @if (Model.PlaceField is not null)
+                    @if (f.HasPlaces)
                     {
-                        var places = Model.Places.TryGetValue(n.Folded, out var p) ? p : [];
-                        <td class="muted">@string.Join("; ", places.Take(6).Select(x => $"{(x.Place.Length == 0 ? "(none given)" : x.Place)} {x.Records:N0}"))@(places.Count > 6 ? $"; and {places.Count - 6} more places" : "")</td>
+                        <td class="muted">@string.Join("; ", n.Places.Select(x => $"{(x.Place.Length == 0 ? "(none given)" : x.Place)} {x.Records:N0}"))@(n.MorePlaces > 0 ? $"; and {n.MorePlaces} more places" : "")</td>
                     }
                 </tr>
                 row++;
@@ -239,8 +236,7 @@
         </tbody>
     </table>
     @{
-        var relationsOffered = Model.RelationsOffered(said);
-        string Called(string folded) => f.Names.FirstOrDefault(n => n.Folded == folded)?.Raw ?? folded;
+        var relationsOffered = f.Relations;
     }
     @if (relationsOffered.Count > 0 || Model.MaySay)
     {
@@ -249,13 +245,14 @@
         <table class="list" data-relations>
             <thead><tr><th>Keep</th><th>From</th><th></th><th>To</th><th>When</th><th>What is known</th></tr></thead>
             <tbody>
-            @foreach (var (key, r, kept) in relationsOffered)
+            @foreach (var r in relationsOffered)
             {
+                var key = r.Key; var kept = r.Kept;
                 <tr>
                     <td>@if (Model.MaySay) { <input type="checkbox" name="relation" value="@key" checked aria-label="Keep this relation" /> } else if (kept) { <text>kept</text> }</td>
-                    <td><strong>@(r.FromLabel.Length > 0 ? r.FromLabel : Called(r.From))</strong></td>
-                    <td class="muted">@LinkedArtNet.Alignment.Reconciliation.FamilyRelation.Says(r.Kind)</td>
-                    <td><strong>@(r.ToLabel.Length > 0 ? r.ToLabel : r.To is not null ? Called(r.To) : "")</strong>@if (r.To is null) { <span class="tag">not among these names</span> }</td>
+                    <td><strong>@r.From</strong></td>
+                    <td class="muted">@r.Says</td>
+                    <td><strong>@r.To</strong>@if (!r.ToAmongNames) { <span class="tag">not among these names</span> }</td>
                     <td>@r.When</td>
                     <td class="muted">@r.Note <span class="tag">@(r.Checked ? "checked" : "unchecked")</span> <span class="small">@r.Source@(kept ? " · kept before" : "")</span></td>
                 </tr>
@@ -276,9 +273,9 @@
             <div class="add-relation" data-new-relation>
                 <p><strong>Add a relation you know of</strong> <span class="muted">It is kept with the ticked ones when you press Keep, with your name as its source. Leave "this body" unset to add none.</span></p>
                 <div class="boxes">
-                    <div><label for="newFrom">This body</label><select id="newFrom" name="newFrom"><option value="">choose a name…</option>@foreach (var n in f.Names.OrderBy(n => n.Raw)) { <option value="@n.Folded">@n.Raw</option> }</select></div>
-                    <div><label for="newKind">…</label><select id="newKind" name="newKind">@foreach (var k in LinkedArtNet.Alignment.Reconciliation.FamilyRelation.Kinds) { <option value="@k.Kind">@k.Says</option> }</select></div>
-                    <div><label for="newTo">…this body, if it is one of these names</label><select id="newTo" name="newTo"><option value="">not one of these names</option>@foreach (var n in f.Names.OrderBy(n => n.Raw)) { <option value="@n.Folded">@n.Raw</option> }</select></div>
+                    <div><label for="newFrom">This body</label><select id="newFrom" name="newFrom"><option value="">choose a name…</option>@foreach (var n in names.OrderBy(n => n.Text)) { <option value="@n.Name">@n.Text</option> }</select></div>
+                    <div><label for="newKind">…</label><select id="newKind" name="newKind">@foreach (var k in f.RelationKinds) { <option value="@k.Kind">@k.Says</option> }</select></div>
+                    <div><label for="newTo">…this body, if it is one of these names</label><select id="newTo" name="newTo"><option value="">not one of these names</option>@foreach (var n in names.OrderBy(n => n.Text)) { <option value="@n.Name">@n.Text</option> }</select></div>
                     <div><label for="newToLabel">…or its usual name, if it is not among them</label><input type="text" id="newToLabel" name="newToLabel" /></div>
                     <div><label for="newWhen">When (a year or years; say "about" if unsure)</label><input type="text" id="newWhen" name="newWhen" /></div>
                     <div class="wide"><label for="newNote">What you know, and from where</label><input type="text" id="newNote" name="newNote" /></div>
@@ -299,20 +296,20 @@ else
     <table class="list" data-families>
         <thead><tr><th>Family</th><th class="num">Names</th><th class="num">Records</th><th>Its names of most records</th></tr></thead>
         <tbody>
-        @foreach (var fam in Model.All.Skip(Model.Skip).Take(FamiliesModel.PageSize))
+        @foreach (var fam in Model.All.Items)
         {
             <tr>
-                <td><a href="@Open(fam.Key)"><strong>@string.Join(" + ", fam.Seeds.Take(4))</strong></a>@(fam.Seeds.Count > 4 ? " …" : "")@if (fam.Seeds.Select(x => Model.Said.TryGetValue(x, out var sd) ? sd : null).FirstOrDefault(x => x is not null) is { } was) { <span class="tag">@(was.Left ? "left" : "spoken of")</span> }</td>
-                <td class="num">@fam.Names.Count.ToString("N0")</td>
+                <td><a href="@Open(fam.Key)"><strong>@string.Join(" + ", fam.Seeds.Take(4))</strong></a>@(fam.Seeds.Count > 4 ? " …" : "")@if (fam.Said is { } was) { <span class="tag">@(was == "left" ? "left" : "spoken of")</span> }</td>
+                <td class="num">@fam.Names.ToString("N0")</td>
                 <td class="num">@fam.Records.ToString("N0")</td>
-                <td class="muted">@string.Join("; ", fam.Names.Take(4).Select(n => $"{n.Raw} {n.Records:N0}"))</td>
+                <td class="muted">@string.Join("; ", fam.TopNames.Select(n => $"{n.Name} {n.Records:N0}"))</td>
             </tr>
         }
         </tbody>
     </table>
     <p>
         @if (Model.Skip > 0) { <a href="/p/@Model.Dataset/families?skip=@Math.Max(0, Model.Skip - FamiliesModel.PageSize)">Earlier</a> }
-        @if (Model.Skip + FamiliesModel.PageSize < Model.All.Count) { <a href="/p/@Model.Dataset/families?skip=@(Model.Skip + FamiliesModel.PageSize)">Later</a> }
-        <span class="muted">@Model.All.Count.ToString("N0") families, those of most records first.</span>
+        @if (Model.Skip + FamiliesModel.PageSize < Model.All.Total) { <a href="/p/@Model.Dataset/families?skip=@(Model.Skip + FamiliesModel.PageSize)">Later</a> }
+        <span class="muted">@Model.All.Total.ToString("N0") families, those of most records first.</span>
     </p>
 }

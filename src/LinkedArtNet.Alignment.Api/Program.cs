@@ -52,6 +52,9 @@ builder.Services.AddSingleton<Access>();
 // a project's own services, built from its rules (its desk searches by name as the reconciler matches); the live sources, one HttpClient for the process
 builder.Services.AddSingleton<LinkedArtNet.Alignment.Authorities.IWebFetch>(_ => new LinkedArtNet.Alignment.Authorities.HttpWebFetch(new HttpClient()));
 builder.Services.AddSingleton<LinkedArtNet.Alignment.Reconciliation.ProjectServices>();
+// the AI helper at the families: its key is ANTHROPIC_API_KEY in this program's environment (deploy/api/.env serves); the two
+// models may be named in Api:AdvisorModel and Api:AdvisorCheckModel
+builder.Services.AddSingleton(sp => new LinkedArtNet.Alignment.Reconciliation.FamilyAdvisor(builder.Configuration["Api:AdvisorModel"], builder.Configuration["Api:AdvisorCheckModel"], sp.GetRequiredService<IAlignmentStore>()));
 // the kinds of job this back end can do
 builder.Services.AddSingleton<IJobOperation, WriteOutputOperation>();
 builder.Services.AddSingleton<IJobOperation, LoadAuthorityOperation>();
@@ -157,6 +160,7 @@ ProjectEndpoints.Map(v1);
 EntityEndpoints.Map(v1);
 EntityDetailEndpoints.Map(v1);
 ComparisonEndpoints.Map(v1);
+FamilyEndpoints.Map(v1);
 
 // ---- jobs ---------------------------------------------------------------------------------------------------------------
 v1.MapGet("/job-kinds", (JobRunner runner) =>

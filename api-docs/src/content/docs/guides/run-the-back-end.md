@@ -19,6 +19,8 @@ This page is for whoever runs the back end, not for someone writing a client.
 | Versions | `Api__Folders__Versions` | the folder kept versions are written into |
 | Authority files | `Api__Folders__Authorities` | the folder the downloads of authority files are kept in, for [loads](../../reference/job-kinds/load-authority/) |
 | Jobs at once | `Api__JobsAtOnce` | how many jobs may run together; 2 unless said. A load always runs alone: see [what runs beside what](../../concepts/jobs/#what-runs-beside-what) |
+| The AI helper's key | `ANTHROPIC_API_KEY` | optional: the key the [helper at the families](../../reference/families/#ask-the-helper) is asked with. Without it the helper says it has no key; nothing else calls a model |
+| The helper's models | `Api__AdvisorModel`, `Api__AdvisorCheckModel` | optional: the model asked first and the one that checks it |
 | Address | `ASPNETCORE_URLS` | where it listens, for example `http://localhost:5300` |
 
 These may be set in the environment, or in a file `deploy/api/.env` (git-ignored; see `deploy/api/.env.example`),

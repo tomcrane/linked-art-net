@@ -33,6 +33,12 @@ All addresses are below the back end's own address. Every request to `/v1` carri
 | `GET` | [`/v1/projects/{project}/comparison`](../comparison/#compare-entities) | person | entities side by side, to tell whether they are one thing |
 | `POST` | [`/v1/projects/{project}/merges`](../comparison/#merge-into-one) | person | several entities merged into one |
 | `POST` | [`/v1/projects/{project}/entity/two-things`](../comparison/#two-things) | person | two entities said to be two things |
+| `GET` | [`/v1/projects/{project}/families`](../families/#list-families) | person | the families found among its names of bodies |
+| `GET` | [`/v1/projects/{project}/family`](../families/#a-family) | person | one family, whole |
+| `POST` | [`/v1/projects/{project}/family/say`](../families/#say-of-a-family) | person | say which of a family's names are one thing |
+| `POST` | [`/v1/projects/{project}/family/ask`](../families/#ask-the-helper) | person | ask the AI helper about a family (it spends money) |
+| `GET` | [`/v1/projects/{project}/family/asking`](../families/#is-it-still-asking) | person | whether the helper is still being asked |
+| `GET` | [`/v1/projects/{project}/family/prompt`](../families/#the-helpers-message) | person | the message the helper would be sent |
 | `GET` | [`/v1/job-kinds`](../job-kinds/) | | the kinds of job the back end can do |
 | `POST` | [`/v1/jobs`](../jobs/#ask-for-a-job) | person | ask for a job |
 | `GET` | [`/v1/jobs`](../jobs/#list-jobs) | person | jobs, the latest asked first |

@@ -3,9 +3,9 @@ using System.Text;
 using System.Text.Json;
 using Anthropic;
 using Anthropic.Models.Messages;
-using LinkedArtNet.Alignment.Reconciliation;
+namespace LinkedArtNet.Alignment.Reconciliation;
 
-namespace LinkedArtNet.Workbench.Services;
+// Moved here from the workbench (the API split, piece 3, 2026-12-11): the back end asks the helper; the workbench still reads what it said for the desk's cards.
 
 /// <summary>What the helper proposes for one family: nothing is kept by it; a person keeps or changes the letters.</summary>
 /// <param name="Things">Names that are one thing written several ways, each set with the helper's reason.</param>
@@ -97,16 +97,16 @@ public sealed record SaidOfName(string Family, string Model, DateTimeOffset At, 
 /// "Ask AI" at the families (the owner, 2026-12-01: "a crucial decision point"; "asking an agent to chase down all the Christie
 /// variants (and spot false positives) would be a great help"; "this particular step needs a model with a good general knowledge").
 /// One call: the family's names with their fields, records and places of publication go to the model, which answers from what it
-/// knows of the bodies named. It has no tools yet and saves nothing. The key is ANTHROPIC_API_KEY (deploy/workbench/.env serves).
+/// knows of the bodies named. It has no tools yet and saves nothing. The key is ANTHROPIC_API_KEY, in the environment of the program that asks: the back end (deploy/api/.env serves).
 /// </summary>
-public sealed class FamilyAdvisor(IConfiguration configuration, LinkedArtNet.Alignment.Store.IAlignmentStore? store = null)
+public sealed class FamilyAdvisor(string? firstModel = null, string? secondModel = null, LinkedArtNet.Alignment.Store.IAlignmentStore? store = null)
 {
     private readonly ConcurrentDictionary<string, FamilyAdvice> _latest = new(StringComparer.Ordinal);
     private readonly Lazy<AnthropicClient> _client = new(() => new AnthropicClient());
 
-    public string Model => configuration["Workbench:AdvisorModel"] is { Length: > 0 } m ? m : "claude-opus-5-5";
+    public string Model => firstModel is { Length: > 0 } m ? m : "claude-opus-5-5";
     /// <summary>The second model, which checks the first's answer or is asked first and checked by it.</summary>
-    public string CheckModel => configuration["Workbench:AdvisorCheckModel"] is { Length: > 0 } m ? m : "claude-fable-5-2";
+    public string CheckModel => secondModel is { Length: > 0 } m ? m : "claude-fable-5-2";
     /// <summary>The model that is not the one given: the one to check its answer.</summary>
     public string Other(string model) => model == Model ? CheckModel : Model;
     public bool HasKey => !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY"));

@@ -282,6 +282,10 @@ do, another application will be able to do through the same API. The API has its
   its history), a search of the authority files by name, and each thing a person may do to it by hand (label,
   class, a name set aside, identifiers added and removed, confirm, note, strings taken off or decided as it,
   merge, pull from the sources, a report dealt with).
+- `BUILT` The families of names through the API: the families listed, one read whole (its names thing by thing,
+  what was said, the relations, the AI helper's answer and whether two models agree), what a person says of it
+  kept in the project's rules, and the AI helper asked. The helper is now asked by the back end, with a key of the
+  back end's own.
 - `BUILT` Comparing and merging through the API: several entities side by side with what tells them apart (where a
   place lies, what stands on each, what each identifier is), one suggested to keep, and the two answers: merged
   into one, with identifiers left out where they describe something else, or noted as two things.
@@ -299,13 +303,13 @@ do, another application will be able to do through the same API. The API has its
   pages to read on one's own machine. Not yet published anywhere.
 - `PART` "In maintenance" while an authority file loads: the back end says so, with what is loading and since when,
   and everything asked for meanwhile waits. Every workbench page shows it. A change to an entity by hand is
-  refused meanwhile, in words. A merge is refused likewise. The pages not yet moved behind the back end (families,
-  checks, the review desk) do not yet withhold what they decide, and a terminal command run directly beside a load is not seen by the
+  refused meanwhile, in words. A merge is refused likewise. What is said of a family likewise. The pages not yet moved behind the back end
+  (checks, the review desk) do not yet withhold what they decide, and a terminal command run directly beside a load is not seen by the
   back end: there the rule is still kept by hand.
 - `PART` The workbench calling the back end. Moved: the list of projects and making one, a project's overview
   (figures, queue, rules, recent changes, runs), its members, its entities, its search, an entity's own
-  page with everything it does, and comparing and merging. The back end must be running for these; when it is not, every page says so. Still
-  reading the database themselves: families, checks, the other lists, and the review desk.
+  page with everything it does, comparing and merging, and the families. The back end must be running for these; when it is not, every page says so. Still
+  reading the database themselves: checks, the other lists, and the review desk.
 - `GAP` Fetching the written output through the API. It is read from the back end's disk.
 
 ## Where it stands

@@ -1480,6 +1480,514 @@
         }
       }
     },
+    "/v1/projects/{project}/families": {
+      "get": {
+        "tags": [
+          "Families"
+        ],
+        "summary": "The families found among a project\u0027s names of bodies",
+        "description": "Names that hold the same word or phrase, found from the strings alone: no authority is asked and no decision read. Those of most records first; \u0022skip\u0022 and \u0022limit\u0022 (50 unless said, 200 at most) page through them. The names are read once and held ten minutes, so the first asking of a large project takes some seconds.",
+        "operationId": "ListFamilies",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/family": {
+      "get": {
+        "tags": [
+          "Families"
+        ],
+        "summary": "One family, whole",
+        "description": "The family that holds \u0022seed\u0022 (a word or phrase; several joined with \u0022 \u002B \u0022), with the names that hold \u0022also\u0022 brought in: its names gathered into the things they were said to be, or a first guess where nothing has been said; what was said of it; the relations kept and offered; and the AI helper\u0027s standing answer. A family found from the strings is given; failing that, every name that holds the word. 404, with why in words, when no name holds it or too many do.",
+        "operationId": "GetFamily",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "seed",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "also",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/family/say": {
+      "post": {
+        "tags": [
+          "Families"
+        ],
+        "summary": "Say which of a family\u0027s names are one thing",
+        "description": "Kept in the project\u0027s rules, in place of what was said of the family before: the names given the same letter are one thing written several ways; a name with no letter stands apart; or, with \u0022left\u0022, the family is looked at and nothing said of it. The relations named by their keys are kept with it, and one more may be told. An override that said what one of the family\u0027s names is, is retired: the family says it now. Needs an operator. Refused with 503 while the back end is in maintenance.",
+        "operationId": "SayOfFamily",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilySaying"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyKept"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/family/ask": {
+      "post": {
+        "tags": [
+          "Families"
+        ],
+        "summary": "Ask the AI helper about a family",
+        "description": "THIS SPENDS MONEY on the back end\u0027s own key: the family\u0027s names, their fields, record counts and places of publication are sent to a model, which answers from its general knowledge in a minute or two. Answered 202 at once; ask \u0022family/asking\u0022 until it is no longer asking, then read the family again. With \u0022check\u0022, the model that did not give the standing answer is given that answer to check. The helper proposes and keeps nothing. A family already being asked about is not asked twice. Needs an operator.",
+        "operationId": "AskHelperAboutFamily",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HelperRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelperState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/family/asking": {
+      "get": {
+        "tags": [
+          "Families"
+        ],
+        "summary": "Whether the helper is still being asked about a family",
+        "description": "\u0022family\u0022 is the family\u0027s key. Cheap: nothing is read. For a page that waits for the answer.",
+        "operationId": "IsHelperAsking",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "family",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelperState"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/family/prompt": {
+      "get": {
+        "tags": [
+          "Families"
+        ],
+        "summary": "The message the helper would be sent about a family",
+        "description": "The very text, with the instructions and the shape of the answer: for an agent to be given in place of the paid call. With \u0022check\u0022, the standing answer follows, as the checking model is sent it. Reads only; nothing is sent anywhere. Needs an operator.",
+        "operationId": "GetHelperPrompt",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "seed",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "check",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "renamedIsOne",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelperPrompt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/job-kinds": {
       "get": {
         "tags": [
@@ -3928,6 +4436,568 @@
         },
         "description": "An entity of a project, as a list shows it."
       },
+      "FamilyDetail": {
+        "required": [
+          "key",
+          "seed",
+          "seeds",
+          "names",
+          "records",
+          "families",
+          "fields",
+          "onAsking",
+          "joined",
+          "notice",
+          "subjectFields",
+          "hasPlaces",
+          "renamedIsOne",
+          "said",
+          "firstGuess",
+          "letters",
+          "groups",
+          "relations",
+          "relationKinds",
+          "helper"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Its key."
+          },
+          "seed": {
+            "type": "string",
+            "description": "The family as to ask for it again: its key and any words brought in, joined with \u0022 \u002B \u0022."
+          },
+          "seeds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The words or phrases its names share."
+          },
+          "names": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many names it has.",
+            "format": "int32"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many records they are in.",
+            "format": "int32"
+          },
+          "families": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many families the project has in all.",
+            "format": "int32"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The fields the names were read from, named for a person."
+          },
+          "onAsking": {
+            "type": "boolean",
+            "description": "True when no family was found for the word from the strings alone: these are the names that hold it, gathered because it was asked for."
+          },
+          "joined": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The other words whose names were brought in."
+          },
+          "notice": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Something to tell the person: a word brought in that no name holds."
+          },
+          "subjectFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Where the family also has names from fields that say what a record is about: those fields. Empty otherwise."
+          },
+          "hasPlaces": {
+            "type": "boolean",
+            "description": "Whether the project\u0027s rules say where a record was published, so that each name carries its places."
+          },
+          "renamedIsOne": {
+            "type": "boolean",
+            "description": "The project\u0027s default for the helper: a body that changed its name is one thing under both names."
+          },
+          "said": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "What was said of it; null when it has not been spoken of.",
+                "$ref": "#/components/schemas/FamilySaid"
+              }
+            ]
+          },
+          "firstGuess": {
+            "type": "boolean",
+            "description": "True when nothing has been said and the helper has not answered: the letters are a first guess from the phrases the names share."
+          },
+          "letters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The letters to offer for each name: those in use and two more."
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilyGroup"
+            },
+            "description": "The names, thing by thing, those standing apart last."
+          },
+          "relations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfferedRelation"
+            },
+            "description": "The relations to offer: those kept, and those the helper gives."
+          },
+          "relationKinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RelationKind"
+            },
+            "description": "The kinds a relation may be, with each in words."
+          },
+          "helper": {
+            "description": "The AI helper: whether it can be asked, whether it is being asked, and its standing answer.",
+            "$ref": "#/components/schemas/FamilyHelper"
+          }
+        },
+        "description": "One family, whole: its names gathered into things, what was said of it, its relations, and the AI helper\u0027s word."
+      },
+      "FamilyGroup": {
+        "required": [
+          "letter",
+          "label",
+          "reason",
+          "records",
+          "names"
+        ],
+        "type": "object",
+        "properties": {
+          "letter": {
+            "type": "string",
+            "description": "The thing\u0027s letter; empty for the names that stand apart."
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the thing is called: the helper\u0027s name for it, else its name of most records."
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The helper\u0027s reason for the thing, where it gave one."
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many records its names are in.",
+            "format": "int32"
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilyNameRow"
+            },
+            "description": "Its names, those of most records first."
+          }
+        },
+        "description": "Names of a family that are one thing written several ways; or, with no letter, the names that stand apart."
+      },
+      "FamilyHelper": {
+        "required": [
+          "hasKey",
+          "model",
+          "checkModel",
+          "asking",
+          "failed",
+          "answer"
+        ],
+        "type": "object",
+        "properties": {
+          "hasKey": {
+            "type": "boolean",
+            "description": "Whether the back end has a key to ask with."
+          },
+          "model": {
+            "type": "string",
+            "description": "The model asked first."
+          },
+          "checkModel": {
+            "type": "string",
+            "description": "The second model, which checks the first\u0027s answer."
+          },
+          "asking": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Set while it is being asked about the family.",
+                "$ref": "#/components/schemas/HelperAsking"
+              }
+            ]
+          },
+          "failed": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why its last try came to nothing, where it did."
+          },
+          "answer": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Its standing answer; null when it has not answered.",
+                "$ref": "#/components/schemas/HelperAnswer"
+              }
+            ]
+          }
+        },
+        "description": "The AI helper, for a family."
+      },
+      "FamilyKept": {
+        "required": [
+          "seed",
+          "said"
+        ],
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "string",
+            "description": "The family, to read it again."
+          },
+          "said": {
+            "type": "string",
+            "description": "What was kept, in a sentence for a person."
+          }
+        },
+        "description": "What was kept of a family."
+      },
+      "FamilyList": {
+        "required": [
+          "total",
+          "fields",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many families there are.",
+            "format": "int32"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The fields the names were read from, named for a person."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilySummary"
+            },
+            "description": "The families asked for, those of most records first."
+          }
+        },
+        "description": "The families found among a project\u0027s names of bodies."
+      },
+      "FamilyNameRow": {
+        "required": [
+          "name",
+          "text",
+          "string",
+          "fields",
+          "records",
+          "places",
+          "morePlaces",
+          "alone",
+          "new",
+          "disagreed",
+          "helperKind",
+          "helperReason"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name as it is compared: folded. What to say a letter of."
+          },
+          "text": {
+            "type": "string",
+            "description": "The name as written."
+          },
+          "string": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "One of the strings it was read from, to open at the desk.",
+            "format": "int64"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The fields it was found in, named for a person."
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many records it is in.",
+            "format": "int32"
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlaceCount"
+            },
+            "description": "Where those records were published, the place of most records first, six at most. An empty place is \u0022none given\u0022."
+          },
+          "morePlaces": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many more places there are.",
+            "format": "int32"
+          },
+          "alone": {
+            "type": "boolean",
+            "description": "True when it is the family\u0027s own word or phrase with nothing added."
+          },
+          "new": {
+            "type": "boolean",
+            "description": "True when it was not among the names when the family was last spoken of."
+          },
+          "disagreed": {
+            "type": "boolean",
+            "description": "True when the two models put it in different things."
+          },
+          "helperKind": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a name standing apart, what the helper called it (\u0022apart\u0022, \u0022not of this family\u0022)."
+          },
+          "helperReason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The helper\u0027s reason."
+          }
+        },
+        "description": "A name of a family."
+      },
+      "FamilySaid": {
+        "required": [
+          "left",
+          "things",
+          "by",
+          "at",
+          "newNames"
+        ],
+        "type": "object",
+        "properties": {
+          "left": {
+            "type": "boolean",
+            "description": "True when it was looked at and nothing said of it."
+          },
+          "things": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many things of several names were kept.",
+            "format": "int32"
+          },
+          "by": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Who said it."
+          },
+          "at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When.",
+            "format": "date-time"
+          },
+          "newNames": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many of its names are new since then.",
+            "format": "int32"
+          }
+        },
+        "description": "What was said of a family."
+      },
+      "FamilySaying": {
+        "required": [
+          "seed"
+        ],
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "string",
+            "description": "The family, as its detail\u0027s \u0060seed\u0060 names it."
+          },
+          "letters": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/NameLetter"
+            },
+            "description": "Each name with the letter of its thing; a name left out, or with any other letter than those offered, stands apart."
+          },
+          "left": {
+            "type": "boolean",
+            "description": "True to say only that the family was looked at.",
+            "default": false
+          },
+          "relations": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The keys of the offered relations to keep."
+          },
+          "newRelation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "One more relation, told by the person.",
+                "$ref": "#/components/schemas/NewRelation"
+              }
+            ]
+          }
+        },
+        "description": "What a person says of a family."
+      },
+      "FamilySummary": {
+        "required": [
+          "key",
+          "seeds",
+          "names",
+          "records",
+          "topNames",
+          "said"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "Its key: the first of its words. What to ask for it by."
+          },
+          "seeds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The words or phrases its names share."
+          },
+          "names": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many names it has.",
+            "format": "int32"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many records they are in.",
+            "format": "int32"
+          },
+          "topNames": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NameCount"
+            },
+            "description": "Its names of most records, four at most."
+          },
+          "said": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "\u0022kept\u0022 when a person has said which of its names are one thing, \u0022left\u0022 when it was looked at and nothing said, null when it has not been spoken of."
+          }
+        },
+        "description": "A family, briefly."
+      },
       "GivenBy": {
         "required": [
           "source",
@@ -4080,6 +5150,350 @@
           }
         },
         "description": "An identifier an entity holds: a record of an authority file it is the same as."
+      },
+      "HelperAnswer": {
+        "required": [
+          "model",
+          "at",
+          "checkedModel",
+          "otherModel",
+          "summary",
+          "changes",
+          "byPlace",
+          "records",
+          "inputTokens",
+          "outputTokens",
+          "seconds",
+          "dollars",
+          "checkedDollars",
+          "renamedIsOne",
+          "alsoLookFor",
+          "verdict"
+        ],
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "The model that gave it."
+          },
+          "at": {
+            "type": "string",
+            "description": "When.",
+            "format": "date-time"
+          },
+          "checkedModel": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The model whose answer it was checking, where it was."
+          },
+          "otherModel": {
+            "type": "string",
+            "description": "The model that would check this answer."
+          },
+          "summary": {
+            "type": "string",
+            "description": "The answer in brief."
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What it said against the answer it checked."
+          },
+          "byPlace": {
+            "type": "string",
+            "description": "Where a name means different things by where a record was published, how; empty otherwise."
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordToCheck"
+            },
+            "description": "Records to check: some of a name\u0027s records that probably mean something else."
+          },
+          "inputTokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Tokens sent in the call.",
+            "format": "int64"
+          },
+          "outputTokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Tokens returned, the model\u0027s thinking included.",
+            "format": "int64"
+          },
+          "seconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "description": "How long the call ran.",
+            "format": "double"
+          },
+          "dollars": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "description": "About what the call cost at list prices, where the model\u0027s price is known.",
+            "format": "double"
+          },
+          "checkedDollars": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "description": "About what the answer it checked cost.",
+            "format": "double"
+          },
+          "renamedIsOne": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "What it was told of a body that changed its name."
+          },
+          "alsoLookFor": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Other ways the things may be written that are not among the names."
+          },
+          "verdict": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Where it checked another\u0027s answer: whether the two agree.",
+                "$ref": "#/components/schemas/HelperVerdict"
+              }
+            ]
+          }
+        },
+        "description": "The helper\u0027s answer for a family: from a model\u0027s general knowledge, not checked against any source. Its things are in the family\u0027s groups."
+      },
+      "HelperAsking": {
+        "required": [
+          "since",
+          "model",
+          "checking"
+        ],
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "description": "Since when.",
+            "format": "date-time"
+          },
+          "model": {
+            "type": "string",
+            "description": "Which model."
+          },
+          "checking": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The model whose answer it is checking, where it is."
+          }
+        },
+        "description": "The helper being asked."
+      },
+      "HelperPrompt": {
+        "required": [
+          "family",
+          "names",
+          "records",
+          "system",
+          "user",
+          "schema",
+          "checking"
+        ],
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string",
+            "description": "The family\u0027s key."
+          },
+          "names": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many names.",
+            "format": "int32"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "In how many records.",
+            "format": "int32"
+          },
+          "system": {
+            "type": "string",
+            "description": "The instructions."
+          },
+          "user": {
+            "type": "string",
+            "description": "The message."
+          },
+          "schema": {
+            "type": "string",
+            "description": "The shape the answer is to have, as JSON Schema."
+          },
+          "checking": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The model whose answer follows to be checked, where one does."
+          }
+        },
+        "description": "The message the helper would be sent about a family."
+      },
+      "HelperRequest": {
+        "required": [
+          "seed"
+        ],
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "string",
+            "description": "The family."
+          },
+          "with": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The model to ask: one of the two the family\u0027s helper names. The first when left out."
+          },
+          "check": {
+            "type": "boolean",
+            "description": "True to have the other model check the standing answer.",
+            "default": false
+          },
+          "renamedIsOne": {
+            "type": "boolean",
+            "description": "What to tell it of a body that changed its name.",
+            "default": true
+          }
+        },
+        "description": "A request that the helper be asked about a family. It spends money on the back end\u0027s key."
+      },
+      "HelperRound": {
+        "required": [
+          "model",
+          "moved"
+        ],
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "The model."
+          },
+          "moved": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many names it moved against the one before; 0 for the first.",
+            "format": "int32"
+          }
+        },
+        "description": "One answer in a run of answers each checking the one before."
+      },
+      "HelperState": {
+        "required": [
+          "asking",
+          "family",
+          "started"
+        ],
+        "type": "object",
+        "properties": {
+          "asking": {
+            "type": "boolean",
+            "description": "True while it is."
+          },
+          "family": {
+            "type": "string",
+            "description": "The family."
+          },
+          "started": {
+            "type": "boolean",
+            "description": "For a request to ask: true when this request started it, false when it was already being asked."
+          }
+        },
+        "description": "Whether the helper is being asked about a family."
+      },
+      "HelperVerdict": {
+        "required": [
+          "agree",
+          "alike",
+          "moved",
+          "relabelled",
+          "rounds"
+        ],
+        "type": "object",
+        "properties": {
+          "agree": {
+            "type": "boolean",
+            "description": "True when no name moved."
+          },
+          "alike": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many of the latest answers sort the names alike.",
+            "format": "int32"
+          },
+          "moved": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The names the checking model moved into or out of a thing."
+          },
+          "relabelled": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names one calls \u0022apart\u0022 and the other \u0022not of the family\u0022: the same when kept."
+          },
+          "rounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HelperRound"
+            },
+            "description": "Each answer in turn, with how many names it moved."
+          }
+        },
+        "description": "Whether two models agree on which names go together."
       },
       "HistoryEntry": {
         "required": [
@@ -4850,6 +6264,29 @@
         },
         "description": "A name of an entity set aside (no string is matched on it), or restored."
       },
+      "NameCount": {
+        "required": [
+          "name",
+          "records"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name, as written."
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The records.",
+            "format": "int32"
+          }
+        },
+        "description": "A name and how many records it is in."
+      },
       "NamedValues": {
         "required": [
           "name",
@@ -4870,6 +6307,24 @@
           }
         },
         "description": "A field of a record and its values."
+      },
+      "NameLetter": {
+        "required": [
+          "name",
+          "letter"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name, folded, as the family gives it."
+          },
+          "letter": {
+            "type": "string",
+            "description": "The letter."
+          }
+        },
+        "description": "A name and the letter of the thing it is one of."
       },
       "NewProject": {
         "required": [
@@ -4908,6 +6363,58 @@
         },
         "description": "A project to make."
       },
+      "NewRelation": {
+        "required": [
+          "from",
+          "kind"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name (folded) it is told of."
+          },
+          "kind": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The kind, by its key."
+          },
+          "to": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The other body, where it is one of the family\u0027s names (folded)."
+          },
+          "toLabel": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Or its usual name, where it is not among them."
+          },
+          "when": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When."
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What is known, and from where."
+          }
+        },
+        "description": "A relation a person tells of."
+      },
       "NoteToAdd": {
         "required": [
           "id",
@@ -4923,6 +6430,64 @@
           }
         },
         "description": "A note to leave on an entity."
+      },
+      "OfferedRelation": {
+        "required": [
+          "key",
+          "from",
+          "says",
+          "to",
+          "toAmongNames",
+          "when",
+          "note",
+          "checked",
+          "source",
+          "kept"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "What to name it by when keeping."
+          },
+          "from": {
+            "type": "string",
+            "description": "The body it is told of."
+          },
+          "says": {
+            "type": "string",
+            "description": "The relation, in words."
+          },
+          "to": {
+            "type": "string",
+            "description": "The other body."
+          },
+          "toAmongNames": {
+            "type": "boolean",
+            "description": "Whether the other body is one of the family\u0027s names."
+          },
+          "when": {
+            "type": "string",
+            "description": "When, as it was told."
+          },
+          "note": {
+            "type": "string",
+            "description": "What is known of it."
+          },
+          "checked": {
+            "type": "boolean",
+            "description": "Whether a person has checked it."
+          },
+          "source": {
+            "type": "string",
+            "description": "Who told it: a person, or a model."
+          },
+          "kept": {
+            "type": "boolean",
+            "description": "Whether it is kept now; false for one the helper gives that has not been kept."
+          }
+        },
+        "description": "A relation between two bodies, offered to be kept with a family. It joins nothing and decides no string."
       },
       "OnCheck": {
         "required": [
@@ -5023,6 +6588,29 @@
           }
         },
         "description": "The person a request is made for."
+      },
+      "PlaceCount": {
+        "required": [
+          "place",
+          "records"
+        ],
+        "type": "object",
+        "properties": {
+          "place": {
+            "type": "string",
+            "description": "The place, as the records give it; empty where none is given."
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The records.",
+            "format": "int32"
+          }
+        },
+        "description": "A place of publication and how many records give it."
       },
       "Position": {
         "required": [
@@ -5651,6 +7239,52 @@
         },
         "description": "A string in a record a search found."
       },
+      "RecordToCheck": {
+        "required": [
+          "name",
+          "place",
+          "probably",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name, as written."
+          },
+          "place": {
+            "type": "string",
+            "description": "The place of publication that marks them."
+          },
+          "probably": {
+            "type": "string",
+            "description": "What they probably mean."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why."
+          }
+        },
+        "description": "Some records of a name that the helper thinks mean something else."
+      },
+      "RelationKind": {
+        "required": [
+          "kind",
+          "says"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "Its key."
+          },
+          "says": {
+            "type": "string",
+            "description": "It in words, to stand between the two bodies."
+          }
+        },
+        "description": "A kind a relation may be."
+      },
       "RulesChange": {
         "type": "object",
         "properties": {
@@ -6162,6 +7796,9 @@
     },
     {
       "name": "Entities"
+    },
+    {
+      "name": "Families"
     },
     {
       "name": "Jobs"

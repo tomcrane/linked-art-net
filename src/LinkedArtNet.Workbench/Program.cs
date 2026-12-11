@@ -59,7 +59,8 @@ builder.Services.AddSingleton<LinkedArtNet.Alignment.Client.IAlignmentApi>(sp =>
 builder.Services.AddSingleton<BackendStatus>();
 builder.Services.AddSingleton<ProjectServices>();
 builder.Services.AddSingleton<ProjectAccess>();
-builder.Services.AddSingleton<FamilyAdvisor>();
+// only to read what the helper said, for the desk's cards: the asking is the back end's, with the back end's key
+builder.Services.AddSingleton(sp => new FamilyAdvisor(store: sp.GetRequiredService<LinkedArtNet.Alignment.Store.IAlignmentStore>()));
 builder.Services.AddRazorPages(o =>
 {
     o.Conventions.AuthorizeFolder("/Projects");

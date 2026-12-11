@@ -3679,6 +3679,30 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- STEP 5, PIECE 3: THE FAMILIES BEHIND THE API, 2026-12-11. BUILT: `GET /v1/projects/{p}/families`, `GET .../family`
+  (Client `FamilyDetail`, made ready to show: the names in their groups, the letters, the relations, the helper's
+  answer and verdict), `POST .../family/say`, `POST .../family/ask`, `GET .../family/asking`, `GET .../family/prompt`;
+  all in Api/FamilyEndpoints.cs. The finding and the keeping moved from the page into the library
+  (Alignment/Reconciliation/FamilyDesk.cs), and `FamilyAdvisor` with them (it now takes its two models as arguments;
+  the library references the Anthropic package, as the workbench and Align already did). The page
+  (Pages/Projects/Families.cshtml and .cs) is on `BackendProjectPageModel`.
+  - THE AI HELPER IS NOW ASKED BY THE BACK END, WITH THE BACK END'S KEY: ANTHROPIC_API_KEY in deploy/api/.env
+    (Api__AdvisorModel, Api__AdvisorCheckModel for the models). FOR THE OWNER TO DO: copy the key's line from
+    deploy/workbench/.env to deploy/api/.env; until then the Families page says the helper has no key. I have not
+    touched either file's key and have not asked the helper. The workbench now calls no model; it keeps a
+    `FamilyAdvisor` only to read what was said, for the desk's cards (goes when Review moves). Its Anthropic package
+    reference is then unused: to remove in piece 4.
+  - FOUND ON THE TRIAL: the shell I start programs from has an ANTHROPIC_API_KEY of its own in its environment, and a
+    variable already set wins over the .env file's. So a back end (and, before today, a workbench) started BY ME
+    shows the helper as having a key even with none in its .env, and a press would be billed to that other key,
+    whosever it is. From now on I start the back end with that variable removed (`env -u ANTHROPIC_API_KEY`), so
+    that only the key in deploy/api/.env can ever be used. For the owner to know; nothing was pressed.
+  - The helper's state while asking (who is asking, a failed try) is in the back end's memory, as it was in the
+    workbench's: a restart of the back end forgets an asking in flight. A kept answer is in the store as before.
+  - Saying of a family is refused in maintenance; asking the helper is not (it writes only its own answer).
+  - A failed try's time is now given in UTC (the back end does not know the reader's clock).
+  - Checks: Api.Tests 41 (the helper is never asked by a test), Workbench.Tests 5, Alignment.Tests, Align builds, docs.
+  - NEXT in piece 3: Checks; Review last.
 - STEP 5, PIECE 3: COMPARE AND MERGE BEHIND THE API, 2026-12-11 (on the owner's "continue with step 5, piece 3").
   BUILT: `GET /v1/projects/{p}/comparison?ids=` (Client `Comparison`: the entities side by side, the one suggested,
   whether the classes differ), `POST .../merges` (`MergeMany`: into, entities, label, class, leave) and

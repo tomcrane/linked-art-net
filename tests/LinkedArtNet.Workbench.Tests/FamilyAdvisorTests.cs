@@ -12,7 +12,7 @@ public class FamilyAdvisorTests
         FamilyName Name(string folded, string raw, int records) => new(folded, raw, [1], ["publisher"], records, false);
         var family = new Family(["national gallery"], [Name("national gallery", "National Gallery", 181), Name("national gallery great britain", "National Gallery (Great Britain)", 30),
             Name("national gallery of art", "National Gallery of Art", 67), Name("national gallery of art washington", "National Gallery of Art, Washington", 16), Name("gallery national of nowhere", "Gallery National", 1)]);
-        var advisor = new FamilyAdvisor(new ConfigurationBuilder().Build());
+        var advisor = new FamilyAdvisor();
         Assert.Equal("claude-opus-5-5", advisor.Model);
         var advice = advisor.Parse(family,
             """

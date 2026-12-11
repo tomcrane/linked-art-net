@@ -34,6 +34,13 @@ public interface IAlignmentApi
     Task<Page<EntitySummary>> EntitiesAsync(string actingFor, string project, string? q = null, string? status = null, string? @class = null, string? after = null, int? limit = null, bool clues = false, CancellationToken ct = default);
     Task<EntityDetail> EntityAsync(string actingFor, string project, string id, CancellationToken ct = default);
     Task<Comparison> CompareAsync(string actingFor, string project, IEnumerable<string> ids, CancellationToken ct = default);
+    Task<FamilyList> FamiliesAsync(string actingFor, string project, int skip = 0, int? limit = null, CancellationToken ct = default);
+    Task<FamilyDetail> FamilyAsync(string actingFor, string project, string seed, string? also = null, CancellationToken ct = default);
+    Task<FamilyKept> SayOfFamilyAsync(string actingFor, string project, FamilySaying saying, CancellationToken ct = default);
+    /// <summary>Asks the AI helper about a family. THIS SPENDS MONEY on the back end's key.</summary>
+    Task<HelperState> AskHelperAsync(string actingFor, string project, HelperRequest request, CancellationToken ct = default);
+    Task<HelperState> HelperAskingAsync(string actingFor, string project, string family, CancellationToken ct = default);
+    Task<HelperPrompt> HelperPromptAsync(string actingFor, string project, string seed, bool check = false, bool renamedIsOne = true, CancellationToken ct = default);
     Task<Done> MergeAsync(string actingFor, string project, MergeMany merge, CancellationToken ct = default);
     Task<IReadOnlyList<AuthorityFound>> AuthoritySearchAsync(string actingFor, string project, string q, int? limit = null, CancellationToken ct = default);
     /// <summary>Does something to an entity: <paramref name="act"/> is the last part of the address ("label", "class", "name-aside", "identifiers", "identifiers/remove", "confirm", "notes", "reopen", "same-as", "merge", "pull", "report-dealt"), <paramref name="body"/> its request.</summary>
@@ -124,6 +131,24 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<IReadOnlyList<AuthorityFound>> AuthoritySearchAsync(string actingFor, string project, string q, int? limit = null, CancellationToken ct = default) =>
         SendAsync<IReadOnlyList<AuthorityFound>>(HttpMethod.Get, P(project) + "/authority-search?q=" + Uri.EscapeDataString(q) + (limit is null ? "" : "&limit=" + limit), actingFor, null, ct);
+
+    public Task<FamilyList> FamiliesAsync(string actingFor, string project, int skip = 0, int? limit = null, CancellationToken ct = default) =>
+        SendAsync<FamilyList>(HttpMethod.Get, P(project) + "/families?skip=" + skip + (limit is null ? "" : "&limit=" + limit), actingFor, null, ct);
+
+    public Task<FamilyDetail> FamilyAsync(string actingFor, string project, string seed, string? also = null, CancellationToken ct = default) =>
+        SendAsync<FamilyDetail>(HttpMethod.Get, P(project) + "/family?seed=" + Uri.EscapeDataString(seed) + (string.IsNullOrWhiteSpace(also) ? "" : "&also=" + Uri.EscapeDataString(also)), actingFor, null, ct);
+
+    public Task<FamilyKept> SayOfFamilyAsync(string actingFor, string project, FamilySaying saying, CancellationToken ct = default) =>
+        SendAsync<FamilyKept>(HttpMethod.Post, P(project) + "/family/say", actingFor, saying, ct);
+
+    public Task<HelperState> AskHelperAsync(string actingFor, string project, HelperRequest request, CancellationToken ct = default) =>
+        SendAsync<HelperState>(HttpMethod.Post, P(project) + "/family/ask", actingFor, request, ct);
+
+    public Task<HelperState> HelperAskingAsync(string actingFor, string project, string family, CancellationToken ct = default) =>
+        SendAsync<HelperState>(HttpMethod.Get, P(project) + "/family/asking?family=" + Uri.EscapeDataString(family), actingFor, null, ct);
+
+    public Task<HelperPrompt> HelperPromptAsync(string actingFor, string project, string seed, bool check = false, bool renamedIsOne = true, CancellationToken ct = default) =>
+        SendAsync<HelperPrompt>(HttpMethod.Get, P(project) + "/family/prompt?seed=" + Uri.EscapeDataString(seed) + "&check=" + (check ? "true" : "false") + "&renamedIsOne=" + (renamedIsOne ? "true" : "false"), actingFor, null, ct);
 
     public Task<Comparison> CompareAsync(string actingFor, string project, IEnumerable<string> ids, CancellationToken ct = default) =>
         SendAsync<Comparison>(HttpMethod.Get, P(project) + "/comparison?ids=" + Uri.EscapeDataString(string.Join(",", ids)), actingFor, null, ct);

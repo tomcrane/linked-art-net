@@ -5,10 +5,10 @@
     string Stands(string? method) => method switch
     {
         null => "not decided",
-        DecisionMethod.Queued => "waiting at the desk",
+        "queued" => "waiting at the desk",
         "minted" => "nothing found for it, a placeholder",
-        DecisionMethod.Human => "decided by a person",
-        DecisionMethod.NotAName => "decided by a person: not a name",
+        "human" => "decided by a person",
+        "not-a-name" => "decided by a person: not a name",
         "imported" => "decided by the import",
         _ => "decided by a rule"
     };
@@ -25,17 +25,17 @@ else if (!string.IsNullOrEmpty(Model.Q))
     @if (Model.Strings.Count + Model.Entities.Count + Model.Records.Count == 0) { <p class="notice">Nothing in this project matches "@Model.Q": no string, no entity, no record's title.</p> }
     @if (Model.Strings.Count > 0)
     {
-        <h2>Strings <span class="muted small">@Model.Strings.Count@(Model.Strings.Count >= SearchModel.StringLimit ? " or more: the first shown, the shortest first" : "") · as the records write them · each opens its card</span></h2>
+        <h2>Strings <span class="muted small">@Model.Strings.Count@(Model.MoreStrings ? " or more: the first shown, the shortest first" : "") · as the records write them · each opens its card</span></h2>
         <table>
             <thead><tr><th>String</th><th>Field</th><th>Records</th><th>How it stands</th></tr></thead>
             <tbody>
             @foreach (var h in Model.Strings)
             {
                 <tr>
-                    <td><a href="/p/@Model.Dataset/review?id=@h.String.Id"><strong>@h.String.Raw</strong></a></td>
-                    <td class="small"><span title="the field @h.String.Context">@Model.Project.Manifest.FieldName(h.String.Context)</span></td>
+                    <td><a href="/p/@Model.Dataset/review?id=@h.Id"><strong>@h.Text</strong></a></td>
+                    <td class="small"><span title="the field @h.Context">@h.Field</span></td>
                     <td class="small">@h.Records.ToString("N0")</td>
-                    <td class="small">@* a string still to be decided is marked: it is the thing to do next (the owner, 2026-12-01, tidying one firm from a search) *@@if (h.Method == DecisionMethod.Queued) { <span class="tag src" title="Not decided yet: its card is waiting for a person. The string opens it.">@Stands(h.Method)</span> } else { @Stands(h.Method) }@if (h.EntityId is not null && h.Method is not ("minted" or DecisionMethod.Queued)) { <text> · <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(h.EntityId)">its entity</a></text> }</td>
+                    <td class="small">@* a string still to be decided is marked: it is the thing to do next (the owner, 2026-12-01, tidying one firm from a search) *@@if (h.Method == "queued") { <span class="tag src" title="Not decided yet: its card is waiting for a person. The string opens it.">@Stands(h.Method)</span> } else { @Stands(h.Method) }@if (h.Entity is not null && h.Method is not ("minted" or "queued")) { <text> · <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(h.Entity)">its entity</a></text> }</td>
                 </tr>
             }
             </tbody>
@@ -46,10 +46,9 @@ else if (!string.IsNullOrEmpty(Model.Q))
         <h2>Entities <span class="muted small">@Model.Entities.Count · what the strings are decided to be</span></h2>
         @foreach (var e in Model.Entities)
         {
-            var clue = Model.Clues.GetValueOrDefault(e.Id);
-            <p style="margin:.35rem 0"><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(e.Id)"><strong>@e.Label</strong></a>@if (clue.Placement is not null) { <span class="muted"> (@clue.Placement)</span> } <span class="tag">@e.Class.ToString().ToLowerInvariant()</span> <span class="tag">@e.Status.ToString().ToLowerInvariant()</span> <span class="small muted">@string.Join(" ", e.Equivalents.Select(q => q.Source).Distinct())@if (Model.Clues.ContainsKey(e.Id)) { <text> · stands for @clue.Strings string@(clue.Strings == 1 ? "" : "s")</text> }</span>
+            <p style="margin:.35rem 0"><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(e.Id)"><strong>@e.Label</strong></a>@if (e.Placement is not null) { <span class="muted"> (@e.Placement)</span> } <span class="tag">@e.Class</span> <span class="tag">@e.Status</span> <span class="small muted">@string.Join(" ", e.Identifiers.Select(q => q.Source).Distinct())@if (e.Strings is { } stands) { <text> · stands for @stands string@(stands == 1 ? "" : "s")</text> }</span>
                 @* the tray from a search's results (the owner, 2026-12-01, gathering three entities of one firm to merge) *@
-                @if (e.Status != EntityStatus.Merged) { <button type="button" class="tray-add small" data-tray="@e.Id" data-tray-label="@e.Label" data-tray-text="Tray" style="margin-left:.4rem">Tray</button> }</p>
+                @if (e.Status != "merged") { <button type="button" class="tray-add small" data-tray="@e.Id" data-tray-label="@e.Label" data-tray-text="Tray" style="margin-left:.4rem">Tray</button> }</p>
         }
     }
     @if (Model.Records.Count > 0)
@@ -57,9 +56,8 @@ else if (!string.IsNullOrEmpty(Model.Q))
         <h2>Records <span class="muted small">@Model.Records.Count · by title or number · with the strings in each</span></h2>
         @foreach (var r in Model.Records)
         {
-            var link = Model.Project.Manifest.RecordUrl(r.System, r.RecordId);
-            <p style="margin:.5rem 0"><strong>@(r.Title ?? "(no title)")</strong>@(r.Date is null ? "" : $" ({r.Date})") <span class="small muted">· @if (link is not null) { <a href="@link" target="_blank" rel="noopener">@r.RecordId</a> } else { @r.RecordId }</span><br />
-            <span class="small">@foreach (var (id, context, raw) in r.Strings) { <a href="/p/@Model.Dataset/review?id=@id" title="@Model.Project.Manifest.FieldName(context)">@raw</a><text> · </text> }</span></p>
+            <p style="margin:.5rem 0"><strong>@(r.Title ?? "(no title)")</strong>@(r.Date is null ? "" : $" ({r.Date})") <span class="small muted">· @if (r.Url is not null) { <a href="@r.Url" target="_blank" rel="noopener">@r.Id</a> } else { @r.Id }</span><br />
+            <span class="small">@foreach (var s in r.Strings) { <a href="/p/@Model.Dataset/review?id=@s.Id" title="@s.Field">@s.Text</a><text> · </text> }</span></p>
         }
     }
 }

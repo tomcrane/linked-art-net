@@ -831,6 +831,242 @@
         }
       }
     },
+    "/v1/projects/{project}/entities": {
+      "get": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "A project\u0027s entities",
+        "description": "The project\u0027s entities, by identifier, a page at a time: give a page\u0027s \u0022next\u0022 as \u0022after\u0022 for the page that follows. \u0022status\u0022 and \u0022class\u0022 narrow the list. With \u0022q\u0022, the entities whose names are nearest to it instead, nearest first, narrowed the same way and not paged. \u0022limit\u0022 is 50 unless said (100 with \u0022q\u0022), 200 at most.",
+        "operationId": "ListEntities",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "class",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOfEntitySummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/entity-counts": {
+      "get": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "How many entities a project has, by status and class",
+        "description": "One figure for each pair of status and class the project has entities of. Add them up for a status, a class, or the whole project. Entities merged into another are counted under the status \u0022merged\u0022.",
+        "operationId": "CountEntities",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EntityCount"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/search": {
+      "get": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Search a project",
+        "description": "One question asked of three things at once, each answered apart: the project\u0027s strings as its records write them, its entities by name, and its records by title or number. The authority files are not searched here.",
+        "operationId": "SearchProject",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResults"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/job-kinds": {
       "get": {
         "tags": [
@@ -1343,6 +1579,137 @@
           }
         },
         "description": "Something a person changed in a project."
+      },
+      "EntityCount": {
+        "required": [
+          "status",
+          "class",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "The status."
+          },
+          "class": {
+            "type": "string",
+            "description": "The class."
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many.",
+            "format": "int64"
+          }
+        },
+        "description": "How many entities a project has of one status and class."
+      },
+      "EntityIdentifier": {
+        "required": [
+          "source",
+          "uri"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "The file, by its short name (\u0022ulan\u0022, \u0022loc\u0022, \u0022wikidata\u0022)."
+          },
+          "uri": {
+            "type": "string",
+            "description": "The record\u0027s address."
+          }
+        },
+        "description": "A record of an authority file an entity is the same as."
+      },
+      "EntitySummary": {
+        "required": [
+          "id",
+          "label",
+          "class",
+          "status",
+          "otherLabels",
+          "dates",
+          "identifiers",
+          "compound",
+          "mergedInto"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The entity\u0027s address: its identifier."
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Its name; null where it has none yet."
+          },
+          "class": {
+            "type": "string",
+            "description": "What kind of thing it is: \u0022person\u0022, \u0022group\u0022, \u0022place\u0022, \u0022type\u0022, \u0022material\u0022, \u0022language\u0022, \u0022period\u0022 or \u0022event\u0022."
+          },
+          "status": {
+            "type": "string",
+            "description": "\u0022provisional\u0022, \u0022aligned\u0022, \u0022confirmed\u0022 or \u0022merged\u0022."
+          },
+          "otherLabels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The other names it is known by."
+          },
+          "dates": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When it lived or was active, as a person should read it (\u00221727-1788\u0022); null where not known."
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityIdentifier"
+            },
+            "description": "The records of authority files it has been found to be the same as."
+          },
+          "compound": {
+            "type": "boolean",
+            "description": "Whether it is a compound heading\u0027s own concept, put together from the heading\u0027s parts."
+          },
+          "mergedInto": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The entity that stands for it now, when it has been merged."
+          },
+          "placement": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a place found by a search, where it is (\u0022England, United Kingdom\u0022), where an authority record says; null elsewhere."
+          },
+          "strings": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "For an entity found by a search, how many of the project\u0027s strings stand on it (200 at most are counted); null elsewhere.",
+            "format": "int32"
+          }
+        },
+        "description": "An entity of a project, as a list shows it."
       },
       "Job": {
         "required": [
@@ -1950,6 +2317,30 @@
         },
         "description": "A project to make."
       },
+      "PageOfEntitySummary": {
+        "required": [
+          "items",
+          "next"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntitySummary"
+            },
+            "description": "This page\u0027s items."
+          },
+          "next": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What to give for the page after this one (as \u0060before\u0060 for jobs, as \u0060after\u0060 for entities); null when this is the last."
+          }
+        },
+        "description": "A list, a page at a time: the same shape for every list of the API that is paged."
+      },
       "PageOfJob": {
         "required": [
           "items",
@@ -1969,7 +2360,7 @@
               "null",
               "string"
             ],
-            "description": "What to give as \u0060before\u0060 for the page after this one; null when this is the last."
+            "description": "What to give for the page after this one (as \u0060before\u0060 for jobs, as \u0060after\u0060 for entities); null when this is the last."
           }
         },
         "description": "A list, a page at a time: the same shape for every list of the API that is paged."
@@ -2276,6 +2667,89 @@
         },
         "description": "How many names of one context wait at the desk."
       },
+      "RecordFound": {
+        "required": [
+          "system",
+          "id",
+          "title",
+          "date",
+          "url",
+          "strings"
+        ],
+        "type": "object",
+        "properties": {
+          "system": {
+            "type": "string",
+            "description": "The source system it came from, by its key."
+          },
+          "id": {
+            "type": "string",
+            "description": "The record\u0027s own identifier in that system."
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Its title."
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Its date, as the record gives it."
+          },
+          "url": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Its page in its own system, where the project\u0027s rules say how such an address is made."
+          },
+          "strings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordString"
+            },
+            "description": "Up to twelve of the strings in it."
+          }
+        },
+        "description": "A record a search found."
+      },
+      "RecordString": {
+        "required": [
+          "id",
+          "context",
+          "field",
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The string\u0027s number.",
+            "format": "int64"
+          },
+          "context": {
+            "type": "string",
+            "description": "The kind of field it is in, by its key."
+          },
+          "field": {
+            "type": "string",
+            "description": "That field named for a person."
+          },
+          "text": {
+            "type": "string",
+            "description": "The string, as the record writes it."
+          }
+        },
+        "description": "A string in a record a search found."
+      },
       "RulesChange": {
         "type": "object",
         "properties": {
@@ -2328,6 +2802,48 @@
         },
         "description": "One time a project\u0027s names were matched automatically."
       },
+      "SearchResults": {
+        "required": [
+          "query",
+          "strings",
+          "moreStrings",
+          "entities",
+          "records"
+        ],
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "What was searched for, trimmed."
+          },
+          "strings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StringFound"
+            },
+            "description": "Strings as the records write them, the shortest first; 40 at most."
+          },
+          "moreStrings": {
+            "type": "boolean",
+            "description": "Whether there may be more strings than are given."
+          },
+          "entities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntitySummary"
+            },
+            "description": "Entities by name, the nearest first; 20 at most. Not those merged into another, nor a waiting string\u0027s own empty placeholder when the string itself is among the strings."
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordFound"
+            },
+            "description": "Records by title or number; 15 at most."
+          }
+        },
+        "description": "What a search of a project found."
+      },
       "StartingRules": {
         "required": [
           "name",
@@ -2345,6 +2861,65 @@
           }
         },
         "description": "A set of rules a project may start from."
+      },
+      "StringFound": {
+        "required": [
+          "id",
+          "text",
+          "context",
+          "field",
+          "records",
+          "method",
+          "entity"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The string\u0027s number.",
+            "format": "int64"
+          },
+          "text": {
+            "type": "string",
+            "description": "The string, as the records write it."
+          },
+          "context": {
+            "type": "string",
+            "description": "The kind of field it was found in, by its key."
+          },
+          "field": {
+            "type": "string",
+            "description": "That field named for a person, where the project\u0027s rules name it; else the key."
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many records it stands in.",
+            "format": "int32"
+          },
+          "method": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "How it stands: null when not decided; \u0022queued\u0022 when it waits for a person; \u0022minted\u0022 when nothing was found for it; \u0022human\u0022 or \u0022not-a-name\u0022 when a person decided; \u0022imported\u0022; anything else is the rule that decided it."
+          },
+          "entity": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The entity it stands on, where it stands on one."
+          }
+        },
+        "description": "A string a search found."
       }
     },
     "securitySchemes": {
@@ -2369,6 +2944,9 @@
     },
     {
       "name": "People"
+    },
+    {
+      "name": "Entities"
     },
     {
       "name": "Jobs"

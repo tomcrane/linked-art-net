@@ -68,7 +68,7 @@ takes a lock, and the second finds the work done.
 ## The workbench beside it
 
 The workbench is a client like any other. Its pages that have moved behind the back end (the list of projects, a
-project's overview, its members) ask it for everything they show; the rest still read the database themselves, and
+project's overview, its members, its entities, its search) ask it for everything they show; the rest still read the database themselves, and
 move over one at a time.
 
 Give the workbench the back end's address and a key of its own, in the environment or in `deploy/workbench/.env`:

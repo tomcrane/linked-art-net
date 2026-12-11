@@ -24,6 +24,9 @@ All addresses are below the back end's own address. Every request to `/v1` carri
 | `PUT` `DELETE` | [`/v1/projects/{project}/members/{login}`](../projects/#give-a-role) | person | give a person a role, take it away |
 | `GET` | [`/v1/projects/{project}/runs`](../projects/#runs) | person | each time its names were matched |
 | `GET` | [`/v1/projects/{project}/changes`](../projects/#recent-changes) | person | what people have lately changed |
+| `GET` | [`/v1/projects/{project}/entities`](../entities/#list-entities) | person | its entities, a page at a time, or found by name |
+| `GET` | [`/v1/projects/{project}/entity-counts`](../entities/#count-entities) | person | how many entities, by status and class |
+| `GET` | [`/v1/projects/{project}/search`](../entities/#search-a-project) | person | its strings, entities and records, asked one question |
 | `GET` | [`/v1/job-kinds`](../job-kinds/) | | the kinds of job the back end can do |
 | `POST` | [`/v1/jobs`](../jobs/#ask-for-a-job) | person | ask for a job |
 | `GET` | [`/v1/jobs`](../jobs/#list-jobs) | person | jobs, the latest asked first |

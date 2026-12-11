@@ -23,13 +23,13 @@ public static partial class ProjectEndpoints
         ("pmc-library", "The Paul Mellon Centre library's own export: its fields and its conventions. One library's rules, kept as the worked example they were written for.", () => ProjectManifest.PmcDefault),
     ];
 
-    private static IResult Refuse(int status, string title, string detail) => Results.Problem(detail: detail, statusCode: status, title: title);
+    internal static IResult Refuse(int status, string title, string detail) => Results.Problem(detail: detail, statusCode: status, title: title);
     private static Caller CallerOf(HttpContext http) => (Caller)http.Items[typeof(Caller)]!;
     private static IResult NoPerson() => Refuse(StatusCodes.Status400BadRequest, "No person named", $"Say which person the request is made for: \"{Wire.AlignmentClient.ActingForHeader}: <login>\".");
     private static IResult NoProject(string project) => Refuse(StatusCodes.Status404NotFound, "No such project", $"There is no project \"{project}\".");
 
     /// <summary>The project and the person's role in it, when they have at least the role needed; else what to answer.</summary>
-    private static async Task<(Project? Project, string Role, IResult? Refused)> InAsync(HttpContext http, Access access, IAlignmentStore store, string project, string needed, CancellationToken ct)
+    internal static async Task<(Project? Project, string Role, IResult? Refused)> InAsync(HttpContext http, Access access, IAlignmentStore store, string project, string needed, CancellationToken ct)
     {
         if (CallerOf(http).Login is not { } login) return (null, "", NoPerson());
         if (await store.GetProjectAsync(project, ct) is not { } found || await access.RoleAsync(found.Dataset, login, ct) is not { } role) return (null, "", NoProject(project));

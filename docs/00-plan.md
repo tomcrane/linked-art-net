@@ -3679,6 +3679,27 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- STEP 5, PIECE 3: SEARCH AND ENTITIES BEHIND THE API, 2026-12-11 (resumed on the owner's word: "continue with
+  step 5, piece 3: Search and Entities behind the API"). BUILT.
+  (1) THE API (Api/EntityEndpoints.cs; reference/entities in api-docs; the OpenAPI copy): GET
+  /v1/projects/{project}/entities (by identifier, a page at a time with after and next; status, class; or q, by
+  name, nearest first, not paged); GET .../entity-counts (by status and class); GET .../search?q= (strings,
+  entities, records, each apart; the field named and the record's address made by the back end from the
+  project's rules; placement and count of strings for the first twelve entities). Status and class are lower-case
+  words on the wire (Client: EntityStatuses, EntityClasses). Api.Tests 37.
+  (2) ProjectServices AND ProjectContext MOVED from the workbench into the library
+  (Alignment/Reconciliation/ProjectServices.cs): the back end builds a project's desk as the workbench did. The
+  workbench keeps its own copy in memory for the pages not yet moved; each rebuilds when the project's row moves
+  on, so a rule saved through either is seen by both at the next request.
+  (3) THE WORKBENCH: Search and Entities on BackendProjectPageModel, holding nothing of the store; their markup
+  names no library type. An old link's "status=Aligned" is still read. Workbench.Tests 5 (a search added).
+  TRIED on the real store through both programs as claude (pmc-2026): the search for a painter's name (30
+  strings, with how each stands), the entities by name narrowed by status and class, the places a page at a time.
+  The first class-narrowed list after a start took some seconds; the next were quick (not measured).
+  MOVED SO FAR: Index, Home, Members, Search, Entities. NEXT: Entity, Merge, Families, Checks; Review last. The
+  entity page is the first that WRITES by hand (label, class, identifiers, merge, reopen): the first place where
+  maintenance must withhold something.
+
 - PARKED BY THE OWNER UNTIL FRIDAY 2026-12-11 (said 2026-12-08). RESUME HERE.
   WHERE IT STANDS: step 5, piece 3 begun (the entry below); everything committed (latest code commit 2d6d60b);
   nothing pushed since 45a126e (the owner pushes); the full loop over tests/* green at the park (Agents 101,

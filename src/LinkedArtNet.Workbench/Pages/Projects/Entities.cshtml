@@ -7,11 +7,11 @@
         <input type="search" name="q" value="@Model.Q" placeholder="Search by name" aria-label="Search" style="width:18rem" />
         <select name="status" onchange="this.form.submit()" aria-label="Status">
             <option value="">any status (@Model.Counts.Where(c => Model.Class is null || c.Class == Model.Class).Sum(c => c.Count).ToString("N0"))</option>
-            @foreach (var s in Enum.GetValues<EntityStatus>().Where(s => s != EntityStatus.Merged)) { <option value="@s" selected="@(Model.Status == s)">@s.ToString().ToLowerInvariant() (@Model.ByStatus(s).ToString("N0"))</option> }
+            @foreach (var s in Model.Statuses) { <option value="@s" selected="@(Model.Status == s)">@s (@Model.ByStatus(s).ToString("N0"))</option> }
         </select>
         <select name="cls" onchange="this.form.submit()" aria-label="Class">
             <option value="">any class (@Model.Counts.Where(c => Model.Status is null || c.Status == Model.Status).Sum(c => c.Count).ToString("N0"))</option>
-            @foreach (var c in Enum.GetValues<EntityClass>()) { <option value="@c" selected="@(Model.Class == c)">@c.ToString().ToLowerInvariant() (@Model.ByClass(c).ToString("N0"))</option> }
+            @foreach (var c in Model.Classes) { <option value="@c" selected="@(Model.Class == c)">@c (@Model.ByClass(c).ToString("N0"))</option> }
         </select>
         <button type="submit" class="secondary">Go</button>
     </form>
@@ -20,7 +20,7 @@
 else
 {
     <p class="small muted">
-        @if (Model.Q is not null) { <text>@Model.Entities.Count found for "@Model.Q"@(Model.Entities.Count >= 100 ? ", first 100 shown" : "")</text> }
+        @if (Model.Q is not null) { <text>@Model.Entities.Count found for "@Model.Q"@(Model.Entities.Count >= EntitiesModel.FoundAtMost ? ", first 100 shown" : "")</text> }
         else { <text>@Model.Matching.ToString("N0") match the filters; @(Model.After is null ? "" : "a later page of ")@Model.Entities.Count shown, by identifier</text> }
     </p>
     <table>
@@ -29,18 +29,18 @@ else
         @foreach (var e in Model.Entities)
         {
             <tr>
-                <td><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(e.Id)">@e.Label</a>@if (e.Labels.Count > 0) { <div class="small muted">@string.Join(" · ", e.Labels.Where(l => l != e.Label).Take(3))</div> }</td>
-                <td>@e.Class.ToString().ToLowerInvariant()@if (Model.Compounds.Contains(e.Id)) { <text> </text><span class="tag" title="A compound heading's own concept, coordinated from its parts">compound</span> }</td>
-                <td><span class="tag">@e.Status.ToString().ToLowerInvariant()</span></td>
-                <td class="small">@e.Lifespan?.Display</td>
-                <td class="small">@foreach (var q in e.Equivalents.Take(5)) { <a class="tag src" href="@q.Uri" target="_blank" rel="noopener" title="@q.Uri">@q.Source</a> }</td>
+                <td><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(e.Id)">@e.Label</a>@if (e.OtherLabels.Count > 0) { <div class="small muted">@string.Join(" · ", e.OtherLabels.Take(3))</div> }</td>
+                <td>@e.Class@if (e.Compound) { <text> </text><span class="tag" title="A compound heading's own concept, coordinated from its parts">compound</span> }</td>
+                <td><span class="tag">@e.Status</span></td>
+                <td class="small">@e.Dates</td>
+                <td class="small">@foreach (var q in e.Identifiers.Take(5)) { <a class="tag src" href="@q.Uri" target="_blank" rel="noopener" title="@q.Uri">@q.Source</a> }</td>
                 <td><button type="button" class="tray-add small" data-tray="@e.Id" data-tray-label="@e.Label" data-tray-text="Tray">Tray</button></td>
             </tr>
         }
         </tbody>
     </table>
-    @if (Model.Q is null && Model.Entities.Count == EntitiesModel.PageSize)
+    @if (Model.Next is not null)
     {
-        <p><a class="button secondary" href="@Url.Page("/Projects/Entities", new { dataset = Model.Dataset, status = Model.Status, cls = Model.Class, after = Model.Entities[^1].Id })">Next page →</a></p>
+        <p><a class="button secondary" href="@Url.Page("/Projects/Entities", new { dataset = Model.Dataset, status = Model.Status, cls = Model.Class, after = Model.Next })">Next page →</a></p>
     }
 }

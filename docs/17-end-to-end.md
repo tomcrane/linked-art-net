@@ -275,6 +275,8 @@ do, another application will be able to do through the same API. The API has its
 - `BUILT` Projects through the API: making one (from no rules, the MARC rules, or the first library's), its
   figures and what waits for a person, its rules read and saved, its members and their roles, its runs, and what
   people have lately changed. To a person with no part in a project it is not there at all.
+- `BUILT` A project's entities through the API: listed a page at a time, narrowed by status and class, counted,
+  and found by name; and one search of its strings, entities and records together.
 - `BUILT` What runs beside what, kept by the back end: an authority load runs alone; the jobs of one project run
   one at a time unless they only read; jobs of different projects run together, up to a set number. A job is never
   refused for this: it waits.
@@ -292,9 +294,9 @@ do, another application will be able to do through the same API. The API has its
   decides or matches by hand meanwhile, and a terminal command run directly beside a load is not seen by the back
   end: there the rule is still kept by hand.
 - `PART` The workbench calling the back end. Moved: the list of projects and making one, a project's overview
-  (figures, queue, rules, recent changes, runs), and its members. The back end must be running for these; when it
-  is not, every page says so. Still reading the database themselves: search, entities, an entity, merging,
-  families, checks, the other lists, and the review desk.
+  (figures, queue, rules, recent changes, runs), its members, its entities, and its search. The back end must be
+  running for these; when it is not, every page says so. Still reading the database themselves: an entity,
+  merging, families, checks, the other lists, and the review desk.
 - `GAP` Fetching the written output through the API. It is read from the back end's disk.
 
 ## Where it stands

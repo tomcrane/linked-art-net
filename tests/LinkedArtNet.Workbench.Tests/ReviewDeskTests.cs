@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
 using LinkedArtNet.Alignment;
 using LinkedArtNet.Alignment.Authorities;
+using LinkedArtNet.Alignment.Reconciliation;
 using LinkedArtNet.Alignment.Store;
 using LinkedArtNet.Workbench.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -181,6 +182,10 @@ public class ReviewDeskTests(WorkbenchFixture wb)
         // step 2 pages: entities, one entity, variants and the cluster action, the overrides export
         var entities = await owner.GetStringAsync($"/p/{ds}/entities?q=smith");
         Assert.Contains("Smith, John (the author)", entities);
+        // the project's search, behind the API as the entities are: the name is found (or, the one thing found, its card is opened)
+        var projectSearch = await owner.GetAsync($"/p/{ds}/search?q=smith");
+        Assert.True(projectSearch.StatusCode is HttpStatusCode.Redirect || (await projectSearch.Content.ReadAsStringAsync()).Contains("Smith, John"), "the search found no Smith");
+        Assert.Contains("Two letters or more", await owner.GetStringAsync($"/p/{ds}/search?q=s"));
         await store.PutExamplesAsync([new StringExample(smith.Id, "b1000001", "test-library", "A review of reviews", "1999", "persauthorfull", """{"persauthorfull":["Smith, John (author)"],"publisher":["Smith & Co"]}""")]);
         var entityPage = await owner.GetStringAsync($"/p/{ds}/entity?id={Uri.EscapeDataString(kept.Id)}");
         Assert.Contains("Smith, John (author)", entityPage);

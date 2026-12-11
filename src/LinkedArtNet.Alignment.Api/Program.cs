@@ -49,6 +49,9 @@ builder.Services.AddSingleton(sp =>
 builder.Services.AddSingleton<IAlignmentStore>(sp => sp.GetRequiredService<PostgresAlignmentStore>());
 builder.Services.AddSingleton<IJobStore>(sp => new PostgresJobStore(sp.GetRequiredService<PostgresAlignmentStore>().DataSource));
 builder.Services.AddSingleton<Access>();
+// a project's own services, built from its rules (its desk searches by name as the reconciler matches); the live sources, one HttpClient for the process
+builder.Services.AddSingleton<LinkedArtNet.Alignment.Authorities.IWebFetch>(_ => new LinkedArtNet.Alignment.Authorities.HttpWebFetch(new HttpClient()));
+builder.Services.AddSingleton<LinkedArtNet.Alignment.Reconciliation.ProjectServices>();
 // the kinds of job this back end can do
 builder.Services.AddSingleton<IJobOperation, WriteOutputOperation>();
 builder.Services.AddSingleton<IJobOperation, LoadAuthorityOperation>();
@@ -158,6 +161,7 @@ v1.MapGet("/projects", async (HttpContext http, Access access, CancellationToken
 .Produces<List<Wire.ProjectSummary>>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized);
 
 ProjectEndpoints.Map(v1);
+EntityEndpoints.Map(v1);
 
 // ---- jobs ---------------------------------------------------------------------------------------------------------------
 v1.MapGet("/job-kinds", (JobRunner runner) =>

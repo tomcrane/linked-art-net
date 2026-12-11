@@ -8,7 +8,7 @@ namespace LinkedArtNet.Alignment.Client;
 
 /// <summary>A list, a page at a time: the same shape for every list of the API that is paged.</summary>
 /// <param name="Items">This page's items.</param>
-/// <param name="Next">What to give as <c>before</c> for the page after this one; null when this is the last.</param>
+/// <param name="Next">What to give for the page after this one (as <c>before</c> for jobs, as <c>after</c> for entities); null when this is the last.</param>
 public sealed record Page<T>(IReadOnlyList<T> Items, string? Next);
 
 /// <summary>What the back end is doing now.</summary>
@@ -122,6 +122,86 @@ public sealed record Run(string Id, DateTimeOffset StartedAt, DateTimeOffset? Fi
 /// <param name="Id">That string's number, or that entity's address.</param>
 /// <param name="Label">Its text or label, where known.</param>
 public sealed record Change(DateTimeOffset At, string? Who, string What, string About, string Id, string? Label);
+
+/// <summary>The statuses an entity may have, as the API writes them.</summary>
+public static class EntityStatuses
+{
+    /// <summary>Made from a string, with nothing outside the project yet found to be the same thing.</summary>
+    public const string Provisional = "provisional";
+    /// <summary>Found to be the same as at least one record of an authority file.</summary>
+    public const string Aligned = "aligned";
+    /// <summary>Confirmed by a person.</summary>
+    public const string Confirmed = "confirmed";
+    /// <summary>Merged into another entity, which now stands for it.</summary>
+    public const string Merged = "merged";
+    public static readonly IReadOnlyList<string> All = [Provisional, Aligned, Confirmed, Merged];
+}
+
+/// <summary>The classes an entity may be of, as the API writes them.</summary>
+public static class EntityClasses
+{
+    public static readonly IReadOnlyList<string> All = ["person", "group", "place", "type", "material", "language", "period", "event"];
+}
+
+/// <summary>An entity of a project, as a list shows it.</summary>
+/// <param name="Id">The entity's address: its identifier.</param>
+/// <param name="Label">Its name; null where it has none yet.</param>
+/// <param name="Class">What kind of thing it is: "person", "group", "place", "type", "material", "language", "period" or "event".</param>
+/// <param name="Status">"provisional", "aligned", "confirmed" or "merged".</param>
+/// <param name="OtherLabels">The other names it is known by.</param>
+/// <param name="Dates">When it lived or was active, as a person should read it ("1727-1788"); null where not known.</param>
+/// <param name="Identifiers">The records of authority files it has been found to be the same as.</param>
+/// <param name="Compound">Whether it is a compound heading's own concept, put together from the heading's parts.</param>
+/// <param name="MergedInto">The entity that stands for it now, when it has been merged.</param>
+/// <param name="Placement">For a place found by a search, where it is ("England, United Kingdom"), where an authority record says; null elsewhere.</param>
+/// <param name="Strings">For an entity found by a search, how many of the project's strings stand on it (200 at most are counted); null elsewhere.</param>
+public sealed record EntitySummary(string Id, string? Label, string Class, string Status, IReadOnlyList<string> OtherLabels, string? Dates,
+    IReadOnlyList<EntityIdentifier> Identifiers, bool Compound, string? MergedInto, string? Placement = null, int? Strings = null);
+
+/// <summary>A record of an authority file an entity is the same as.</summary>
+/// <param name="Source">The file, by its short name ("ulan", "loc", "wikidata").</param>
+/// <param name="Uri">The record's address.</param>
+public sealed record EntityIdentifier(string Source, string Uri);
+
+/// <summary>How many entities a project has of one status and class.</summary>
+/// <param name="Status">The status.</param>
+/// <param name="Class">The class.</param>
+/// <param name="Count">How many.</param>
+public sealed record EntityCount(string Status, string Class, long Count);
+
+/// <summary>What a search of a project found.</summary>
+/// <param name="Query">What was searched for, trimmed.</param>
+/// <param name="Strings">Strings as the records write them, the shortest first; 40 at most.</param>
+/// <param name="MoreStrings">Whether there may be more strings than are given.</param>
+/// <param name="Entities">Entities by name, the nearest first; 20 at most. Not those merged into another, nor a waiting string's own empty placeholder when the string itself is among the strings.</param>
+/// <param name="Records">Records by title or number; 15 at most.</param>
+public sealed record SearchResults(string Query, IReadOnlyList<StringFound> Strings, bool MoreStrings, IReadOnlyList<EntitySummary> Entities, IReadOnlyList<RecordFound> Records);
+
+/// <summary>A string a search found.</summary>
+/// <param name="Id">The string's number.</param>
+/// <param name="Text">The string, as the records write it.</param>
+/// <param name="Context">The kind of field it was found in, by its key.</param>
+/// <param name="Field">That field named for a person, where the project's rules name it; else the key.</param>
+/// <param name="Records">How many records it stands in.</param>
+/// <param name="Method">How it stands: null when not decided; "queued" when it waits for a person; "minted" when nothing was found for it; "human" or "not-a-name" when a person decided; "imported"; anything else is the rule that decided it.</param>
+/// <param name="Entity">The entity it stands on, where it stands on one.</param>
+public sealed record StringFound(long Id, string Text, string Context, string Field, int Records, string? Method, string? Entity);
+
+/// <summary>A record a search found.</summary>
+/// <param name="System">The source system it came from, by its key.</param>
+/// <param name="Id">The record's own identifier in that system.</param>
+/// <param name="Title">Its title.</param>
+/// <param name="Date">Its date, as the record gives it.</param>
+/// <param name="Url">Its page in its own system, where the project's rules say how such an address is made.</param>
+/// <param name="Strings">Up to twelve of the strings in it.</param>
+public sealed record RecordFound(string System, string Id, string? Title, string? Date, string? Url, IReadOnlyList<RecordString> Strings);
+
+/// <summary>A string in a record a search found.</summary>
+/// <param name="Id">The string's number.</param>
+/// <param name="Context">The kind of field it is in, by its key.</param>
+/// <param name="Field">That field named for a person.</param>
+/// <param name="Text">The string, as the record writes it.</param>
+public sealed record RecordString(long Id, string Context, string Field, string Text);
 
 /// <summary>A kind of job the back end can do.</summary>
 /// <param name="Kind">Its name, given when asking for a job.</param>

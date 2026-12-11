@@ -29,6 +29,9 @@ public interface IAlignmentApi
     Task RemoveMemberAsync(string actingFor, string project, string login, CancellationToken ct = default);
     Task<IReadOnlyList<Run>> RunsAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default);
     Task<IReadOnlyList<Change>> ChangesAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default);
+    Task<Page<EntitySummary>> EntitiesAsync(string actingFor, string project, string? q = null, string? status = null, string? @class = null, string? after = null, int? limit = null, CancellationToken ct = default);
+    Task<IReadOnlyList<EntityCount>> EntityCountsAsync(string actingFor, string project, CancellationToken ct = default);
+    Task<SearchResults> SearchAsync(string actingFor, string project, string q, CancellationToken ct = default);
     Task<IReadOnlyList<JobKind>> JobKindsAsync(CancellationToken ct = default);
     Task<Job> AskAsync(string actingFor, JobRequest request, CancellationToken ct = default);
     Task<Job> JobAsync(string actingFor, string id, CancellationToken ct = default);
@@ -107,6 +110,23 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<IReadOnlyList<Change>> ChangesAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default) =>
         SendAsync<IReadOnlyList<Change>>(HttpMethod.Get, P(project) + "/changes" + (limit is null ? "" : "?limit=" + limit), actingFor, null, ct);
+
+    public Task<Page<EntitySummary>> EntitiesAsync(string actingFor, string project, string? q = null, string? status = null, string? @class = null, string? after = null, int? limit = null, CancellationToken ct = default)
+    {
+        var query = new List<string>();
+        if (!string.IsNullOrWhiteSpace(q)) query.Add("q=" + Uri.EscapeDataString(q));
+        if (status is not null) query.Add("status=" + Uri.EscapeDataString(status));
+        if (@class is not null) query.Add("class=" + Uri.EscapeDataString(@class));
+        if (after is not null) query.Add("after=" + Uri.EscapeDataString(after));
+        if (limit is not null) query.Add("limit=" + limit);
+        return SendAsync<Page<EntitySummary>>(HttpMethod.Get, P(project) + "/entities" + (query.Count > 0 ? "?" + string.Join("&", query) : ""), actingFor, null, ct);
+    }
+
+    public Task<IReadOnlyList<EntityCount>> EntityCountsAsync(string actingFor, string project, CancellationToken ct = default) =>
+        SendAsync<IReadOnlyList<EntityCount>>(HttpMethod.Get, P(project) + "/entity-counts", actingFor, null, ct);
+
+    public Task<SearchResults> SearchAsync(string actingFor, string project, string q, CancellationToken ct = default) =>
+        SendAsync<SearchResults>(HttpMethod.Get, P(project) + "/search?q=" + Uri.EscapeDataString(q), actingFor, null, ct);
 
     public Task<IReadOnlyList<JobKind>> JobKindsAsync(CancellationToken ct = default) => SendAsync<IReadOnlyList<JobKind>>(HttpMethod.Get, "v1/job-kinds", null, null, ct);
 

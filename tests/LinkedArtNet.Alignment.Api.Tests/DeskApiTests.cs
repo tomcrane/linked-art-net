@@ -115,10 +115,10 @@ public class DeskApiTests(ApiFixture fixture)
         var first = await api.DeskCardAsync("owner", key, method: KnownNames.Dates);
         Assert.Equal(dated, first.Item!.String.Id);
         Assert.Equal(1, first.Queue.Sum(q => q.Count));
-        Assert.Equal(4, first.KnownLists.Count);
-        Assert.Equal(1, first.KnownLists.Single(l => l.Method == KnownNames.Dates).Count);
-        Assert.Equal(2, first.KnownLists.Single(l => l.Method == KnownNames.Alone).Count);
-        Assert.Equal(0, first.KnownLists.Single(l => l.Method == KnownNames.Many).Count);
+        Assert.Equal(4, first.Lists.Count(l => l.Kind == DeskLists.Names));
+        Assert.Equal(1, first.Lists.Single(l => l.Method == KnownNames.Dates).Count);
+        Assert.Equal(2, first.Lists.Single(l => l.Method == KnownNames.Alone).Count);
+        Assert.Equal(0, first.Lists.Single(l => l.Method == KnownNames.Many).Count);
         Assert.Equal(1, first.KnownDiffer);
         // the list is walked as any list of the desk: by field, and on from a string
         var byField = await api.DeskCardAsync("owner", key, method: KnownNames.Alone, context: "author");

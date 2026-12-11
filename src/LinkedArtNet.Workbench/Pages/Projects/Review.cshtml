@@ -80,8 +80,8 @@
             <option value="queued" selected="@(Model.Method == "queued")">queued for review</option>
             <option value="minted" selected="@(Model.Method == "minted")">minted (nothing found)</option>
             <option value="human" selected="@(Model.Method == "human")">decided by a person</option>
-            @* waiting strings whose name the project already has on one entity with an identifier, in parts by how sure the name is *@
-            @foreach (var l in Model.Card.KnownLists)
+            @* other lists of waiting strings: a name the project already has; what the work's record names *@
+            @foreach (var l in Model.Card.Lists)
             {
                 <option value="@l.Method" selected="@(Model.Method == l.Method)">@l.Title@(l.Count is { } n ? $" ({n})" : "")</option>
             }
@@ -126,14 +126,25 @@
     or leave a <strong>note</strong> for another reviewer. Every decision can be undone. <a href="/help#the-desk">The guide</a>
     has the rest.</p>
 </details>
-@if (Model.Card.KnownLists.FirstOrDefault(l => l.Method == Model.Method) is { } openList)
+@if (Model.Card.Lists.FirstOrDefault(l => l.Method == Model.Method) is { } openList)
 {
-    @* a list of names the project already has: said what it is, since its cards look like any other (step 6, 2026-12-11) *@
-    <p class="notice small"><strong>This list: @openList.Title.</strong> Each string here waits on a placeholder whose name is also the name of exactly one
-        entity of the project that carries an identifier, and its card offers that entity. The name alone is why it is listed: read the
-        records before pressing, most of all where the card shows other candidates of the name.
-        @if (Model.Card.KnownDiffer is > 0) { <text>Left out of these lists: @Model.Card.KnownDiffer string@(Model.Card.KnownDiffer == 1 ? "" : "s") whose own dates disagree with that entity's, which are someone else of the name.</text> }
-        The list is worked out afresh every two minutes; a string decided leaves it at once.</p>
+    @* a list that is not one method: said what it is, since its cards look like any other (step 6, 2026-12-11) *@
+    @if (openList.Kind == "works")
+    {
+        <p class="notice small"><strong>This list: @openList.Title.</strong> For each string here, a library's record of one of the works it comes from names
+            someone whose heading may be this person: the surname, and the first forename or initial, agree. The card says so under
+            "what the record of the work says". It is evidence of who wrote that work, not a decision: two people of a name may each
+            have written a book of the same title, so read the dates and the other records before pressing.
+            The list is worked out afresh every ten minutes; a string decided leaves it at once.</p>
+    }
+    else
+    {
+        <p class="notice small"><strong>This list: @openList.Title.</strong> Each string here waits on a placeholder whose name is also the name of exactly one
+            entity of the project that carries an identifier, and its card offers that entity. The name alone is why it is listed: read the
+            records before pressing, most of all where the card shows other candidates of the name.
+            @if (Model.Card.KnownDiffer is > 0) { <text>Left out of these lists: @Model.Card.KnownDiffer string@(Model.Card.KnownDiffer == 1 ? "" : "s") whose own dates disagree with that entity's, which are someone else of the name.</text> }
+            The list is worked out afresh every two minutes; a string decided leaves it at once.</p>
+    }
 }
 @if (item is null)
 {

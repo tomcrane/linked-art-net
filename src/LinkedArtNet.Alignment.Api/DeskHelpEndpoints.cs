@@ -55,7 +55,7 @@ public static class DeskHelpEndpoints
             var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
             if (refused is not null) return refused;
             var list = string.IsNullOrWhiteSpace(method) ? DecisionMethod.Queued : method;
-            if (list != DecisionMethod.Queued && !KnownNames.IsList(list)) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "Not a list of waiting strings", "A helper is asked only about strings that wait: \"method\" is \"queued\" or one of the lists of names the project already has.");
+            if (list != DecisionMethod.Queued && !DeskLists.IsList(list)) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "Not a list of waiting strings", "A helper is asked only about strings that wait: \"method\" is \"queued\" or one of the desk's other lists of waiting strings.");
             var pc = (await projects.GetAsync(p!.Dataset, ct))!;
             var most = Math.Clamp(limit ?? 10, 1, 25);
             var field = string.IsNullOrWhiteSpace(context) ? null : context;

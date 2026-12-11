@@ -503,7 +503,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         {
             Method = method,
             Queue = [.. queue.Select(q => new Wire.QueueCount(q.Context, q.Count))],
-            KnownLists = [.. KnownNames.Lists.Select(l => new Wire.DeskList(l.Key, l.Title, KnownNames.IfKept(Dataset) is { } parts ? (parts.TryGetValue(l.Key, out var ids) ? ids.Length : 0) : null))],
+            Lists = [.. DeskLists.All.Select(l => new Wire.DeskList(l.Key, l.Title, DeskLists.Count(Dataset, l.Key), l.Kind))],
             KnownDiffer = KnownNames.IfKept(Dataset) is { } all ? (all.TryGetValue(KnownNames.Differ, out var differing) ? differing.Length : 0) : null,
             Said = said,
             Fields = fields,

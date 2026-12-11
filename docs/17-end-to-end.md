@@ -296,6 +296,11 @@ do, another application will be able to do through the same API. The API has its
   candidate it points to. Two routes: a paid call for one card (an operator's), or a list's questions taken away as
   a file and the answers brought back. `GAP`: not yet measured against cards a person has decided; no spending
   ceiling; no "do this for me"; no teaching manner.
+- `BUILT` Lists of the desk for what a library's record of the work names: the waiting strings for which a work of
+  theirs names someone who may be the person, in five parts by where that one stands on the card (the first
+  candidate; one of several level at the top; lower; not on the card; several). `Align works-report` counts them.
+  `GAP`: no rule accepts on this evidence (too few decided cases to judge by); only the Library of Congress is asked,
+  and only for the fields someone has run the lookup over.
 - `BUILT` Lists of the desk for names the project already has: the waiting strings whose name is also that of exactly
   one entity with an identifier, in four parts by how sure the name is (dates agree; no other candidate; one or two
   others; several). Those whose dates disagree are left out. `GAP`: a name written in the other order ("Brian

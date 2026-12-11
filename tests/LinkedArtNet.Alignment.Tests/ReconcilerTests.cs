@@ -2211,4 +2211,27 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         Assert.Empty(back.Differences(ProjectManifest.PmcDefault));   // the project's own knowledge, no drift from the rules
         Assert.Contains((ProjectManifest.PmcDefault with { Houses = [] }).Differences(ProjectManifest.PmcDefault), d => d.Contains("house rules"));
     }
+
+    [Fact]
+    public void What_the_works_name_is_placed_by_where_it_stands_on_the_card()
+    {
+        // the desk's works lists (step 6 (g)): one who may be the person, by the card as the run left it
+        static string Card(params (string Uri, double Score, bool Veto)[] members) => System.Text.Json.JsonSerializer.Serialize(new
+            { groups = members.Select(m => new { score = m.Score, members = new[] { new { uri = m.Uri, veto = m.Veto } } }) });
+        const string a = "http://id.loc.gov/authorities/names/n1", b = "http://id.loc.gov/authorities/names/n2";
+        Assert.Null(WorksNames.Part([], Card((a, 1.0, false))));
+        Assert.Equal(WorksNames.First, WorksNames.Part([a], Card((a, 1.0, false), (b, 0.9, false))));
+        Assert.Equal(WorksNames.Level, WorksNames.Part([a], Card((a, 1.0, false), (b, 1.0, false))));
+        Assert.Equal(WorksNames.Below, WorksNames.Part([a], Card((a, 0.9, false), (b, 1.0, false))));
+        Assert.Equal(WorksNames.First, WorksNames.Part([a], Card((a, 0.9, false), (b, 1.0, true))));     // a candidate ruled out is not on the card
+        Assert.Equal(WorksNames.Absent, WorksNames.Part([a], Card((b, 1.0, false))));
+        Assert.Equal(WorksNames.Absent, WorksNames.Part([a], null));
+        Assert.Equal(WorksNames.Absent, WorksNames.Part([a], "{}"));
+        Assert.Equal(WorksNames.Several, WorksNames.Part([a, b], Card((a, 1.0, false))));
+        // a name not written "surname, forename" is judged by no list, as on the card
+        var s = new SourceString(1, "d", "f", "Hill J W", "hill j w", null, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, 1);
+        Assert.Null(WorksNames.Part(new WaitingWithWorks(s, null, [(a, "Hill, J. W.")]), "Hill J W"));
+        Assert.Equal(WorksNames.Absent, WorksNames.Part(new WaitingWithWorks(s, null, [(a, "Hill, B. J. W. (Barrington Julian Warren)"), (b, "Shepard, Ernest H.")]), "Hill, J W"));
+        Assert.True(DeskLists.IsList(WorksNames.Level) && DeskLists.IsList(KnownNames.Dates) && !DeskLists.IsList("queued"));
+    }
 }

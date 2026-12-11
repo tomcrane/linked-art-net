@@ -11319,12 +11319,12 @@
             ],
             "description": "The reason the string itself suggests for its not being a name, if it looks like none."
           },
-          "knownLists": {
+          "lists": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DeskList"
             },
-            "description": "Other lists of the desk than the three methods, each a value for \u0060method\u0060: the waiting strings whose name the project\r\nalready has on one entity with an identifier, in parts by how sure the name is. \u0060Count\u0060 is how many strings the part\r\nheld when last worked out, null when that has not been done yet (opening one does it). int? DeskCard.KnownDiffer: strings left\r\nout of all of them because their dates disagree with the entity\u0027s."
+            "description": "Other lists of the desk than the three methods, each a value for \u0060method\u0060 and each of strings that wait. Of kind \u0022name\u0022:\r\nthe string\u0027s name is that of exactly one entity of the project with an identifier, in parts by how sure the name is. Of kind\r\n\u0022works\u0022: a source\u0027s record of one of the string\u0027s works names someone who may be its person, in parts by where that one\r\nstands on the card. \u0060Count\u0060 is how many strings the list held when last worked out, null when its kind has not been\r\nworked out yet (opening one does it). int? DeskCard.KnownDiffer: strings left out of the \u0022name\u0022 lists because their dates\r\ndisagree with the entity\u0027s."
           },
           "help": {
             "oneOf": [
@@ -11448,7 +11448,8 @@
         "required": [
           "method",
           "title",
-          "count"
+          "count",
+          "kind"
         ],
         "type": "object",
         "properties": {
@@ -11466,6 +11467,9 @@
               "string"
             ],
             "format": "int32"
+          },
+          "kind": {
+            "type": "string"
           }
         },
         "description": "A list of the desk a person may open: the value to send as \u0060method\u0060, what to call it, and how many strings it held when last worked out."

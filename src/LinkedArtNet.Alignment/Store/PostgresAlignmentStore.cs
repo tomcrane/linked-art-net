@@ -881,6 +881,27 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return list;
     }
 
+    public async Task<IReadOnlyList<Reconciliation.WaitingWithWorks>> WaitingWithWorkAgentsAsync(string dataset, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            """
+            with w as materialized (
+                select o.string_id, array_agg(distinct a.agent_uri || E'\t' || coalesce(a.agent_label, '')) as agents
+                from work_agents a join occurrences o on o.dataset = a.dataset and o.system = a.system and o.record_id = a.record_id
+                where a.dataset = @dataset group by o.string_id)
+            select s.id, s.dataset, s.context, s.raw, s.normalised, s.parsed::text, s.first_seen, s.last_seen, s.occurrences, d.evidence::text, w.agents
+            from w join source_strings s on s.id = w.string_id and s.dataset = @dataset
+            join decisions d on d.source_string_id = s.id and d.valid and d.method = 'queued'
+            """);
+        cmd.CommandTimeout = 120;
+        Add(cmd, "dataset", dataset);
+        var list = new List<Reconciliation.WaitingWithWorks>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct))
+            list.Add(new(ReadString(r), Str(r, 9), [.. r.GetFieldValue<string[]>(10).Select(x => x.Split('\t', 2)).Select(x => (x[0], x.Length > 1 && x[1].Length > 0 ? x[1] : null))]));
+        return list;
+    }
+
     public async Task SkipAsync(long stringId, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand("update source_strings set skipped_at = now() where id = @id");

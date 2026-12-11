@@ -350,6 +350,9 @@ public interface IAlignmentStore
     /// many other live candidates (not that entity's own records) the string's card had when it was queued.
     /// </summary>
     Task<IReadOnlyList<Reconciliation.KnownNameString>> KnownNameStringsAsync(string dataset, CancellationToken ct = default);
+
+    /// <summary>The dataset's waiting strings whose records' works name anyone, each with its card as the last run left it and those named (<see cref="Reconciliation.WorksNames"/>).</summary>
+    Task<IReadOnlyList<Reconciliation.WaitingWithWorks>> WaitingWithWorkAgentsAsync(string dataset, CancellationToken ct = default);
     /// <summary>A reviewer skipped the string: it goes to the back of the desk's order (schema version 9).</summary>
     Task SkipAsync(long stringId, CancellationToken ct = default);
     /// <summary>The skip taken back: the string is in its place by id again.</summary>

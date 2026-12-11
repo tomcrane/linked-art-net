@@ -1137,12 +1137,14 @@ public sealed record DeskCard
     /// <summary>The reason the string itself suggests for its not being a name, if it looks like none.</summary>
     public string? NotANameLooksLike { get; init; }
     /// <summary>
-    /// Other lists of the desk than the three methods, each a value for <c>method</c>: the waiting strings whose name the project
-    /// already has on one entity with an identifier, in parts by how sure the name is. <c>Count</c> is how many strings the part
-    /// held when last worked out, null when that has not been done yet (opening one does it). <see cref="KnownDiffer"/>: strings left
-    /// out of all of them because their dates disagree with the entity's.
+    /// Other lists of the desk than the three methods, each a value for <c>method</c> and each of strings that wait. Of kind "name":
+    /// the string's name is that of exactly one entity of the project with an identifier, in parts by how sure the name is. Of kind
+    /// "works": a source's record of one of the string's works names someone who may be its person, in parts by where that one
+    /// stands on the card. <c>Count</c> is how many strings the list held when last worked out, null when its kind has not been
+    /// worked out yet (opening one does it). <see cref="KnownDiffer"/>: strings left out of the "name" lists because their dates
+    /// disagree with the entity's.
     /// </summary>
-    public IReadOnlyList<DeskList> KnownLists { get; init; } = [];
+    public IReadOnlyList<DeskList> Lists { get; init; } = [];
     /// <summary>For a waiting card: whether an AI helper may be asked about it, and what one last said. Null on any other card.</summary>
     public CardHelp? Help { get; init; }
     public int? KnownDiffer { get; init; }
@@ -1210,7 +1212,7 @@ public sealed record CardWorkSays(string AgentUri, string? AgentLabel, string Wo
 public sealed record CardKind(string Kind, bool Usual);
 
 /// <summary>A list of the desk a person may open: the value to send as <c>method</c>, what to call it, and how many strings it held when last worked out.</summary>
-public sealed record DeskList(string Method, string Title, int? Count);
+public sealed record DeskList(string Method, string Title, int? Count, string Kind);
 
 /// <summary>
 /// Help with a waiting card. <c>HasKey</c>: the back end can make the paid call; <c>MayAsk</c>: the person asking is an operator, who

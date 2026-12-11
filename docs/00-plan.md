@@ -3816,7 +3816,31 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
       relies on it); the spend shown and capped; "do this for me"; a follow-up exchange; the teaching manner; speaking
       unasked before a merge; web search. A reviewer cannot ask the paid route (an operator can): HIS TO SAY whether
       reviewers may. The guide page (/help) does not yet describe it.
-  - NEXT: (g) the works findings and family things; the card's order and map pins to the back end; his manual test.
+  - (g) THE WORKS FINDINGS, READ AND MADE LISTS OF THE DESK, 2026-12-11. "The 219" was the last run's line (219 of
+    1,435 strings); the whole lookup of 2026-12-01 to 03 had asked far more. COUNTED on pmc-2026, personal authors,
+    by a new read-only `Align works-report --dataset X` (reports/works-report-2026.txt), beside the cards as the last
+    run left them. WAITING strings for which a work names exactly one who may be the person: the card's first
+    candidate alone at the top 199; ONE OF SEVERAL LEVEL AT THE TOP 1,171 (the work's record tells the namesakes
+    apart: the largest saving of a person's reading in the queue); a lower candidate 89; not on the card 167;
+    several who may be 44. Asked and nothing of use: the works name no one 2,054, only others 1,689. MINTED strings
+    with one who may be the person and no such candidate: 246 (in no list yet).
+    - THE TEST THE STORE HOLDS IS TOO SMALL FOR A RULE: of the strings a person has since decided where the works
+      named exactly one, the person chose that one 9 times of 9 (and 11 of 11 in the first trial). So NO RULE
+      ACCEPTS on it; it was made five LISTS OF THE DESK (`WorksNames`, beside `KnownNames` under `DeskLists`; methods
+      works-first, works-level, works-below, works-absent, works-several; kept ten minutes), where it can be judged
+      by the hundred. The card's field `knownLists` is now `lists`, each with its kind.
+    - SEEN ON THE REAL STORE as claude, nothing pressed: the five lists in the chooser with their counts over ALL
+      fields (203, 1,184, 89, 182, 45: a few subject strings share the authors' records); the first opening took 5
+      seconds; the first card of `works-level` ("Hone, Joseph") shows what the work's record says.
+    - FOR HIM, when hundreds have been decided from `works-level` and `works-first`: whether a rule may accept the
+      candidate the work names (a rule change: his word). And the 246 minted: a list of their own, or a rule.
+    - STILL TO DO from the entry "THE LOOKUP THROUGH THE WORK": the title's match made less crude; other sources of
+      works where LoC has none; the lookup over other fields than personal authors. What the works say is NOT yet
+      in the AI helper's question.
+  - THE 28 FAMILY THINGS: desk work, not a build. They are the things of `pmc-families` whose strings need ONE desk
+    decision each ("decide the first" on the Families page); left for the user testing.
+  - NEXT: the card's order of candidates and map pins to the back end (the last of step 6's faults, (c)); his
+    manual test and the Opus runs.
 - STEP 5, PIECE 4: THE WORKBENCH A FRONT END ONLY, 2026-12-11. The workbench references LinkedArtNet.Alignment.Client and
   nothing else of this repository: no alignment library, no Npgsql, no Anthropic package (a test keeps it so:
   The_workbench_carries_the_client_and_nothing_else_of_ours). Its build folder no longer holds them.

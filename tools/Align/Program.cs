@@ -1044,6 +1044,74 @@ switch (args[0])
     // calls: hours for a project, once, the answers kept (the owner, 2026-12-01: his 2024 run was rate-limited so, "at the expense
     // of a run taking hours or even days. This is not necessarily a bad thing if it reduces human work later"). It decides nothing:
     // what a work names is shown on the string's card. Safe to stop and to run again: a record asked is not asked twice.
+    // works-report --dataset X [--context persauthorfull]: what the lookup through the works found, counted as a list of the desk
+    // would hold it (step 6 (g), 2026-12-11). Reads only: asks no one, decides nothing.
+    case "works-report":
+    {
+        await store.InitialiseAsync();
+        var only = Option("--context") ?? "persauthorfull";
+        var reconciler = new Reconciler(store, scheme, [], (await ManifestAsync(store, dataset)).ToOptions());
+        var lookup = new WorkLookup(store);
+        var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var examples = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        void Count(string what, string example) { counts[what] = counts.GetValueOrDefault(what) + 1; if (!examples.TryGetValue(what, out var l)) examples[what] = l = []; if (l.Count < 6) l.Add(example); }
+        foreach (var method in new[] { DecisionMethod.Queued, DecisionMethod.Minted })
+        {
+            long after = 0;
+            while (true)
+            {
+                var page = await store.DecidedStringsAsync(dataset, method, only, after, 500);
+                if (page.Count == 0) break;
+                foreach (var item in page)
+                {
+                    after = item.String.Id;
+                    var readAs = reconciler.Read(item.String).Text;
+                    var (says, asked, records) = await lookup.ForAsync(item.String, readAs);
+                    if (!readAs.Contains(',')) says = [];   // as the card and the lists: only a name written "surname, forename" is judged
+                    if (asked == 0) { Count($"{method}: none of its records asked", item.String.Raw); continue; }
+                    var mayBe = says.Where(x => x.MayBe).ToList();
+                    if (mayBe.Count == 0) { Count($"{method}: asked, " + (says.Count == 0 ? "the works name no one" : "the works name only others"), item.String.Raw); continue; }
+                    // the part the desk's list would put it in (WorksNames.Part: the list's own condition)
+                    var part = WorksNames.Part(mayBe.Select(x => x.Agent.AgentUri).Distinct(StringComparer.Ordinal).ToList(), item.Decision.EvidenceJson)!;
+                    var what = method == DecisionMethod.Minted && part == WorksNames.Absent ? "one who may be the person, and the card has no such candidate (minted: in no list of the desk yet)" : WorksNames.Lists.First(l => l.Key == part).Title;
+                    Count($"{method}: {what}", $"{item.String.Raw}  ->  {mayBe[0].Agent.AgentLabel}  [{asked} of {records} records asked]");
+                }
+            }
+        }
+        // THE TEST THE STORE HOLDS: strings a person has since decided, where the works name exactly one who may be the person.
+        // Did the person choose that one? (An entity is followed through its merges.)
+        {
+            long after = 0;
+            while (true)
+            {
+                var page = await store.DecidedStringsAsync(dataset, DecisionMethod.Human, only, after, 500);
+                if (page.Count == 0) break;
+                foreach (var item in page)
+                {
+                    after = item.String.Id;
+                    var (says, asked, _) = await lookup.ForAsync(item.String, reconciler.Read(item.String).Text);
+                    var mayBe = says.Where(x => x.MayBe).ToList();
+                    if (asked == 0 || mayBe.Count != 1 || item.Decision.EntityId is null) continue;
+                    var entity = await store.GetEntityAsync(item.Decision.EntityId);
+                    for (var hops = 0; entity?.MergedInto is { } into && hops < 10; hops++) entity = await store.GetEntityAsync(into);
+                    var what = entity is null ? "decided by a person: the entity is gone"
+                        : entity.Equivalents.Any(q => q.Uri == mayBe[0].Agent.AgentUri) ? "decided by a person: AS THE ONE THE WORKS NAME"
+                        : entity.Equivalents.Any(q => q.Source == WorkLookup.Source) ? "decided by a person: as ANOTHER Library of Congress record than the one the works name"
+                        : entity.Equivalents.Count > 0 ? "decided by a person: as something with other identifiers and no Library of Congress one"
+                        : "decided by a person: kept as the project's own, with no identifier";
+                    Count(what, $"{item.String.Raw}  ->  works: {mayBe[0].Agent.AgentLabel}; the person chose: {entity?.Label}");
+                }
+            }
+        }
+        Console.WriteLine($"dataset {dataset}, {only}: the lookup through the works beside the cards as the last run left them. Nothing asked, nothing decided.");
+        foreach (var (what, n) in counts)
+        {
+            Console.WriteLine($"{n,7:N0}  {what}");
+            if (!what.Contains("the works name") && !what.Contains("none of its records") && !what.Contains("AS THE ONE")) foreach (var x in examples[what]) Console.WriteLine($"           {x}");
+        }
+        return 0;
+    }
+
     case "lookup-works":
     {
         await store.InitialiseAsync();

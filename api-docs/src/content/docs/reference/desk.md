@@ -14,7 +14,7 @@ string as the desk shows it is a **card**; each thing a person can do with it is
 
 | Query | |
 | --- | --- |
-| `method` | the list: `queued` (unless said: waiting for a person), `minted` (nothing found), `human` (decided by a person), or one of the [lists of names the project already has](#names-the-project-already-has) |
+| `method` | the list: `queued` (unless said: waiting for a person), `minted` (nothing found), `human` (decided by a person), or one of the desk's other lists of waiting strings: [names the project already has](#names-the-project-already-has), or [what the work's record names](#what-the-works-record-names) |
 | `context` | only strings of this field |
 | `after` | the next string of the list after this one's id. Past the end the list begins again, and `said` says so |
 | `id` | this string's card, wherever it stands |
@@ -75,10 +75,31 @@ the name is. Each is a value for `method`, and is walked like any list (`context
 A string whose dates disagree with the entity's is someone else of the name and is in none of them. A name is any
 of the ways the store writes an entity's labels, and "exactly one" is among entities of the placeholder's class.
 
-Every card carries `knownLists` (`method`, `title`, `count`) and `knownDiffer`, the number left out. Which strings
-are in a part takes seconds to work out, so it is kept for two minutes: `count` and `knownDiffer` are null until a
-list has been opened once, and are as of the last working out. `queue` and the cards themselves are always of what
-still waits: a string decided leaves its list at once.
+### What the work's record names
+
+Where the Library of Congress's works have been asked about a string's records (the `ask-works` act, or
+`Align lookup-works` over a whole field), a work may name someone whose heading may be the string's person: the
+surname, and the first forename or initial, agree. These lists bring those strings together, in parts by where that
+one stands among the candidates of the card as the last run left it:
+
+| `method` | |
+| --- | --- |
+| `works-first` | the one the work names is the card's first candidate, alone at the top |
+| `works-level` | it is one of several candidates level at the top: the work's record tells them apart |
+| `works-below` | it is a candidate, below the first |
+| `works-absent` | it is not among the card's candidates |
+| `works-several` | the works name several who may be the person |
+
+Only a name written "surname, forename" is judged. Nothing is decided by a list: a work's record is evidence of who
+wrote that work, and two people of a name may each have written a book of one title.
+
+### The lists on every card
+
+Every card carries `lists` (`method`, `title`, `count`, and `kind`: `name` or `works`) and `knownDiffer`, the number
+left out of the name lists. Which strings are in a list takes seconds to work out, so it is kept (two minutes for
+names, ten for works): `count` and `knownDiffer` are null until a list of the kind has been opened once, and are as
+of the last working out. `queue` and the cards themselves are always of what still waits: a string decided leaves
+its list at once.
 
 ### The string and its candidates: `item`
 

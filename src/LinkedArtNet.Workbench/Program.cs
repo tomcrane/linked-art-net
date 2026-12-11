@@ -1,18 +1,18 @@
 // The alignment workbench (design doc 12): the human side of the toolkit. Projects with members, a review desk for
-// the reconciler's queued strings with the evidence beside each question, and the actions that write a person's
-// judgement back to the store. Runs against the PostgreSQL store; the connection string comes from
-// ConnectionStrings:Store or LINKEDART_PG (the environment, or the git-ignored deploy/workbench/.env), never from a file the repository keeps.
+// the reconciler's queued strings with the evidence beside each question, and the actions that record a person's
+// judgement. A FRONT END ONLY (the API split, piece 4, 2026-12-11): it holds no database and none of the alignment
+// library. Everything it shows and does it asks of the back end (src/LinkedArtNet.Alignment.Api) through
+// LinkedArtNet.Alignment.Client, as any other application would. What it keeps for itself is who is signed in.
 
 using System.Security.Claims;
 using System.Text.Json;
-using LinkedArtNet.Alignment.Store;
 using LinkedArtNet.Workbench.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
-// deploy/workbench/.env, beside its .env.example and never committed (as deploy/linkedart/.env is for the dates site), may
-// hold what the process needs and a person would otherwise set by hand each time (the owner, 2026-12-01: the key the "ask AI"
-// helper calls with). Looked for from the folder the workbench is started in upwards. A variable already set is left as it is.
+// deploy/workbench/.env, beside its .env.example and never committed, may hold what the process needs and a person would
+// otherwise set by hand each time: where the back end is and the key to call it with, and GitHub's sign-in if used.
+// Looked for from the folder the workbench is started in upwards. A variable already set is left as it is.
 for (var dir = new DirectoryInfo(Directory.GetCurrentDirectory()); dir is not null; dir = dir.Parent)
 {
     var env = Path.Combine(dir.FullName, "deploy", "workbench", ".env");
@@ -36,31 +36,17 @@ for (var dir = new DirectoryInfo(Directory.GetCurrentDirectory()); dir is not nu
 var builder = WebApplication.CreateBuilder(args);
 var options = builder.Configuration.GetSection("Workbench").Get<WorkbenchOptions>() ?? new WorkbenchOptions();
 
-// options and the store read the configuration when first resolved, so a test host's settings are seen
+// the options read the configuration when first resolved, so a test host's settings are seen
 builder.Services.AddSingleton(sp => sp.GetRequiredService<IConfiguration>().GetSection("Workbench").Get<WorkbenchOptions>() ?? new WorkbenchOptions());
-builder.Services.AddSingleton<IAlignmentStore>(sp =>
-{
-    var configuration = sp.GetRequiredService<IConfiguration>();
-    var connection = configuration.GetConnectionString("Store") ?? Environment.GetEnvironmentVariable("LINKEDART_PG");
-    if (string.IsNullOrWhiteSpace(connection)) throw new InvalidOperationException("Set LINKEDART_PG (or ConnectionStrings:Store) to the alignment store's connection string.");
-    return new PostgresAlignmentStore(connection);
-});
-// the live sources (plan section 7, "From the sources, on demand"): one HttpClient for the process, as the runtime recommends
-builder.Services.AddSingleton<LinkedArtNet.Alignment.Authorities.IWebFetch>(_ => new LinkedArtNet.Alignment.Authorities.HttpWebFetch(new HttpClient()));
-// THE BACK END (the API split, piece 3): the pages moved behind it ask through this client. Its address and this workbench's
-// key come from Workbench:Api (Workbench__Api__Address, Workbench__Api__Key in the environment or deploy/workbench/.env); the
-// key is one of the back end's Api:Clients keys and is never in the repository. Without a key the back end answers 401 and
-// every page says so.
+// THE BACK END: every page asks through this client. Its address and this workbench's key come from Workbench:Api
+// (Workbench__Api__Address, Workbench__Api__Key in the environment or deploy/workbench/.env); the key is one of the back
+// end's Api:Clients keys and is never in the repository. Without a key the back end answers 401 and every page says so.
 builder.Services.AddSingleton<LinkedArtNet.Alignment.Client.IAlignmentApi>(sp =>
 {
     var backend = sp.GetRequiredService<IConfiguration>().GetSection("Workbench:Api").Get<BackendOptions>() ?? new BackendOptions();
     return LinkedArtNet.Alignment.Client.AlignmentClient.Create(string.IsNullOrWhiteSpace(backend.Address) ? "http://localhost:5300" : backend.Address, backend.Key ?? "");
 });
 builder.Services.AddSingleton<BackendStatus>();
-builder.Services.AddSingleton<ProjectServices>();
-builder.Services.AddSingleton<ProjectAccess>();
-// only to read what the helper said, for the desk's cards: the asking is the back end's, with the back end's key
-builder.Services.AddSingleton(sp => new FamilyAdvisor(store: sp.GetRequiredService<LinkedArtNet.Alignment.Store.IAlignmentStore>()));
 builder.Services.AddRazorPages(o =>
 {
     o.Conventions.AuthorizeFolder("/Projects");
@@ -127,15 +113,8 @@ app.UseAuthorization();
 app.MapRazorPages();
 // the scenarios' pictures, embedded with the document they illustrate (Help.cshtml.cs); open as the help is
 app.MapGet("/help/img/scenarios/{name}", (string name) => LinkedArtNet.Workbench.Pages.HelpModel.Picture(name) is { } picture ? Results.Stream(picture, "image/png") : Results.NotFound()).AllowAnonymous();
-app.MapGet("/healthz", async (IAlignmentStore store) => Results.Ok(new { projects = (await store.ListProjectsAsync()).Count }));
-
-// the schema is applied on start, and the configured owners exist as users
-using (var scope = app.Services.CreateScope())
-{
-    var store = scope.ServiceProvider.GetRequiredService<IAlignmentStore>();
-    await store.InitialiseAsync();
-    foreach (var owner in scope.ServiceProvider.GetRequiredService<WorkbenchOptions>().Owners) await store.UpsertUserAsync(owner, null);
-}
+// that this program is up; whether the back end answers is said on every page, and by the back end's own /healthz
+app.MapGet("/healthz", () => Results.Ok(new { up = true })).AllowAnonymous();
 
 app.Run();
 

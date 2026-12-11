@@ -12,10 +12,11 @@ using Testcontainers.PostgreSql;
 namespace LinkedArtNet.Workbench.Tests;
 
 /// <summary>
-/// The workbench against a disposable PostgreSQL: LINKEDART_TEST_PG when set, else a container through Testcontainers.
-/// The app applies the schema on start; tests use their own dataset keys so a shared scratch database stays usable.
-/// THE BACK END runs in the same process against the same database, and the workbench calls it through the real client
-/// over its in-memory server: the pages behind the API are tested through the API.
+/// The workbench and its back end in one process. THE BACK END runs against a disposable PostgreSQL (LINKEDART_TEST_PG
+/// when set, else a container through Testcontainers) and applies the schema on start; tests use their own dataset keys
+/// so a shared scratch database stays usable. The workbench has no database: it calls the back end through the real
+/// client over its in-memory server, so every page is tested through the API. A test that prepares data does so
+/// through the back end's own services (<c>Backend.Services</c>).
 /// </summary>
 public sealed class WorkbenchFixture : IAsyncLifetime
 {
@@ -75,14 +76,12 @@ public sealed class WorkbenchFixture : IAsyncLifetime
             b.UseEnvironment("Testing");
             b.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["ConnectionStrings:Store"] = connection,
                 ["Workbench:AllowLocalSignIn"] = "true",
-                ["Workbench:Owners:0"] = "owner",
             }));
             b.ConfigureTestServices(services => services.AddSingleton<LinkedArtNet.Alignment.Client.IAlignmentApi>(
                 LinkedArtNet.Alignment.Client.AlignmentClient.Create("http://backend", _key, Backend.Server.CreateHandler())));
         });
-        _ = Factory.Server; // start the host, which applies the schema
+        _ = Factory.Server; // start the host
     }
 
     public async Task DisposeAsync()

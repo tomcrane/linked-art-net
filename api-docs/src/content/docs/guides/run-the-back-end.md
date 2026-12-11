@@ -69,20 +69,45 @@ takes a lock, and the second finds the work done.
 
 ## The workbench beside it
 
-The workbench is a client like any other. Its pages that have moved behind the back end (the list of projects, a
-project's overview, its members, its entities, its search) ask it for everything they show; the rest still read the database themselves, and
-move over one at a time.
+The workbench is a client like any other, and nothing more: it has no database and none of the matching code. Every
+page asks the back end for what it shows and tells the back end what a person did. What it keeps for itself is who is
+signed in (a cookie).
 
-Give the workbench the back end's address and a key of its own, in the environment or in `deploy/workbench/.env`:
+It needs two settings, in the environment or in `deploy/workbench/.env`:
 
 ```sh
 Workbench__Api__Address=http://localhost:5300
 Workbench__Api__Key=‹the key of the client named "workbench" in the back end's settings›
 ```
 
-Start the back end first. While it is off, or the key is not one it knows, every workbench page says so and the
-pages behind it answer `503`. While it is [in maintenance](../../reference/state/), every workbench page says what
-is loading and since when.
+and, on a shared instance, GitHub's sign-in (`Workbench__GitHub__ClientId`, `Workbench__GitHub__ClientSecret`). The
+typed-name sign-in (`Workbench__AllowLocalSignIn`) is for a developer's own machine and answers only there.
 
-The back end's owners (`Api__Owners__0`, …) are who may make a project and who owns every project **on the pages
-behind it**. Until every page has moved, keep the workbench's own list of owners the same.
+Start the back end first. While it is off, or the key is not one it knows, every workbench page says so and answers
+`503`. While it is [in maintenance](../../reference/state/), every workbench page says what is loading and since when.
+
+Who may do what is the back end's to say. Its owners (`Api__Owners__0`, …) may make a project and own every project;
+everyone else has the role a project's members page gave them. The workbench has no list of its own. A person who
+signs in and has no role sees no project.
+
+## On two machines
+
+| | Front end (the workbench) | Back end |
+| --- | --- | --- |
+| Needs | the back end's address and a key | the store, the authority files, disk for output, the helper's key if used |
+| Holds | nothing: it can be thrown away and started again | everything |
+| Reached by | people, over HTTPS | its clients only, over a private network |
+| Size | small, always on | wherever the data is |
+
+1. On the back end's machine set `ASPNETCORE_URLS` to an address the front end can reach over the private network
+   (not `localhost`, not a public address), and give the workbench a client key.
+2. On the front end's machine set `Workbench__Api__Address` to that address and `Workbench__Api__Key` to that key.
+3. Put the front end behind a reverse proxy that serves HTTPS. If it signs people in with GitHub, the proxy must
+   pass on the address people used, and GitHub's callback is `‹that address›/signin-github`.
+4. Both answer `GET /healthz` without a key, for whatever watches them.
+
+What goes between the two is not encrypted by either program: use a private network that is (a VPN, a tunnel), or a
+proxy with TLS in front of the back end.
+
+When the back end's machine is off, the front end stays up and says on every page that the back end does not answer.
+Nothing a person did is lost: nothing is held in the front end to lose.

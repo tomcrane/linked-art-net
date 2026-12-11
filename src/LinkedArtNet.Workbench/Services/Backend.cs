@@ -5,9 +5,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace LinkedArtNet.Workbench.Services;
 
-// THE WORKBENCH AS A FRONT END (the API split, piece 3, 2026-12-08). A page moved behind the API asks the back end through
-// IAlignmentApi and holds nothing of the store. Until every page is moved the two kinds of page live side by side: those
-// below, and those still built on ProjectPageModel and the store.
+// THE WORKBENCH AS A FRONT END (the API split, 2026-12-08 to 2026-12-11). Every page asks the back end through
+// IAlignmentApi and holds nothing of the store.
 
 /// <summary>Where the back end is and the key this workbench calls it with. Configuration section "Workbench:Api"; the key comes from the environment or deploy/workbench/.env, never from a file in the repository.</summary>
 public sealed class BackendOptions

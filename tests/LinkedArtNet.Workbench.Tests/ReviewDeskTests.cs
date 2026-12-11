@@ -4,7 +4,6 @@ using LinkedArtNet.Alignment;
 using LinkedArtNet.Alignment.Authorities;
 using LinkedArtNet.Alignment.Reconciliation;
 using LinkedArtNet.Alignment.Store;
-using LinkedArtNet.Workbench.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace LinkedArtNet.Workbench.Tests;
@@ -51,13 +50,13 @@ public class ReviewDeskTests(WorkbenchFixture wb)
         Assert.Contains("not valid JSON", await owner.GetStringAsync(badJson.Headers.Location!.ToString()));
 
         // seed through the store: two ULAN Smiths and a string the reconciler can only queue, read under the rules just set
-        var store = wb.Factory.Services.GetRequiredService<IAlignmentStore>();
+        var store = wb.Backend.Services.GetRequiredService<IAlignmentStore>();
         await new GettyVocabLoader((PostgresAlignmentStore)store).LoadAsync(NTriples.ReadText(UlanSample), GettyVocabulary.Ulan, "test");
-        var project = (await wb.Factory.Services.GetRequiredService<ProjectServices>().GetAsync(ds))!;
+        var project = (await wb.Backend.Services.GetRequiredService<ProjectServices>().GetAsync(ds))!;
         Assert.Equal(LinkedArtNet.Alignment.Reconciliation.ProjectManifest.PmcDefault.Contexts.Count, project.Manifest.Contexts.Count); // the library rules as the toolkit currently defines them
         // a manifest saved behind the workbench's back (the command line's manifest --use-default, the owner on 2026-11-06) is in force
         // at the next request, on the page and in the desk's services, with no restart and no save from the page
-        var services = wb.Factory.Services.GetRequiredService<ProjectServices>();
+        var services = wb.Backend.Services.GetRequiredService<ProjectServices>();
         var saved = (await store.GetProjectAsync(ds))!;
         Assert.Contains("auction", await owner.GetStringAsync("/p/" + ds));
         await store.UpsertProjectAsync(saved with { ManifestJson = (LinkedArtNet.Alignment.Reconciliation.ProjectManifest.PmcDefault with { Trades = [] }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow });
@@ -125,7 +124,7 @@ public class ReviewDeskTests(WorkbenchFixture wb)
         Assert.Equal(HttpStatusCode.Redirect, (await WorkbenchFixture.PostFormAsync(owner, $"/p/{ds}/families?handler=Say", $"/p/{ds}/families", new() { ["seed"] = "nothing of the kind" })).StatusCode);
         var both = (await store.ResolveAsync(ds, "persauthorfull", "Smith, John (author)"))!;
         Assert.Contains(both.Equivalents, q => q.Uri == "http://vocab.getty.edu/ulan/500000001");
-        var service = wb.Factory.Services.GetRequiredService<ProjectServices>();
+        var service = wb.Backend.Services.GetRequiredService<ProjectServices>();
         var deskService = (await service.GetAsync(ds))!.Desk;
         var merged = await deskService.AcceptTogetherAsync(ds, smith.Id, ["http://vocab.getty.edu/ulan/500000001", "http://vocab.getty.edu/ulan/500000002"], "owner", "both");
         Assert.Contains(merged.Equivalents, q => q.Uri == "http://vocab.getty.edu/ulan/500000002");
@@ -333,8 +332,8 @@ public class ReviewDeskTests(WorkbenchFixture wb)
         var owner = await wb.SignedInAsync("owner");
         var created = await WorkbenchFixture.PostFormAsync(owner, "/", "/", new() { ["dataset"] = ds, ["name"] = "Merge test", ["identifierBase"] = "https://data.example.org/" + ds + "/", ["description"] = "a test project" });
         Assert.Equal(HttpStatusCode.Redirect, created.StatusCode);
-        var store = wb.Factory.Services.GetRequiredService<IAlignmentStore>();
-        var project = (await wb.Factory.Services.GetRequiredService<ProjectServices>().GetAsync(ds))!;
+        var store = wb.Backend.Services.GetRequiredService<IAlignmentStore>();
+        var project = (await wb.Backend.Services.GetRequiredService<ProjectServices>().GetAsync(ds))!;
         const string ulan = "http://vocab.getty.edu/ulan/500301722", loc = "http://id.loc.gov/authorities/names/n89672369";
         await store.PutAuthorityAsync(new AuthorityRecord(ulan, "ulan", "Chris Beetles", ["Chris Beetles"], "Group", null, [], null, DateTimeOffset.UtcNow, "test"));
         await store.PutAuthorityAsync(new AuthorityRecord(loc, "loc", "Chris Beetles Limited", ["Chris Beetles Limited"], "Group", null, [], null, DateTimeOffset.UtcNow, "test"));

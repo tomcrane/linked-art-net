@@ -1,6 +1,5 @@
 using System.Net;
 using LinkedArtNet.Alignment.Client;
-using LinkedArtNet.Alignment.Reconciliation;
 using LinkedArtNet.Workbench.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,7 +16,6 @@ public sealed class MergeModel(IAlignmentApi api) : BackendProjectPageModel(api)
     public override async Task OnPageHandlerExecutionAsync(Microsoft.AspNetCore.Mvc.Filters.PageHandlerExecutingContext context, Microsoft.AspNetCore.Mvc.Filters.PageHandlerExecutionDelegate next)
     {
         await base.OnPageHandlerExecutionAsync(context, next);
-        if (HttpMethods.IsPost(Request.Method)) CheckLists.Forget(Dataset);
     }
 
     /// <summary>The entities' ids, comma-separated, as the tray sends them.</summary>

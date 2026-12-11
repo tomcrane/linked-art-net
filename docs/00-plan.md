@@ -3679,6 +3679,29 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
   the next FAST load (33 minutes: batched with whatever else needs one), and LoC genre/form terms are a file
   we do not hold: to load? (small; id.loc.gov).
 
+- STEP 5, PIECE 4: THE WORKBENCH A FRONT END ONLY, 2026-12-11. The workbench references LinkedArtNet.Alignment.Client and
+  nothing else of this repository: no alignment library, no Npgsql, no Anthropic package (a test keeps it so:
+  The_workbench_carries_the_client_and_nothing_else_of_ours). Its build folder no longer holds them.
+  - TAKEN OUT: ProjectPageModel, ProjectAccess, the store and its start-up (schema, owners as users), the web fetch,
+    FamilyAdvisor, the two CheckLists.Forget calls (the back end forgets its own lists after each act), the library's
+    namespaces in the views, GlobalUsings, the workbench's own list of owners (Workbench:Owners).
+  - CHANGES A PERSON MAY NOTICE: (1) WHO IS AN OWNER is the back end's Api:Owners alone; a Workbench__Owners__0 left in
+    an environment does nothing. (2) SIGNING IN RECORDS NOTHING: the users table was written at each sign-in (a row,
+    and last_seen); now a person is recorded when a project takes them as a member, as before, and last_seen is no
+    longer kept up. Nothing read it. Say if a "last seen" is wanted: it would be the back end's to keep, from
+    X-Acting-For. (3) The workbench's /healthz says only that it is up; it used to count the projects.
+  - deploy/workbench/.env needs only Workbench__Api__Address and Workbench__Api__Key (and GitHub's two if used).
+    LINKEDART_PG and ANTHROPIC_API_KEY lines left there are unused: for the owner to delete, I do not read the file.
+  - The workbench's tests prepare their data through the back end's services (Backend.Services), one cache where there
+    were two. FamilyAdvisorTests moved to Alignment.Tests, where the class is.
+  - Deployment notes: api-docs guides/run-the-back-end, "The workbench beside it" and "On two machines".
+  - NOT DONE, and to say plainly: the two have not been run on two machines. No container or service file for the
+    back end exists (deploy/api holds only the .env files). The desk machine over Tailscale (reference: the m920t) is
+    where it was to go: a step for the owner to call, since it touches the server.
+  - STEP 5 IS THEN DONE but for that trial. Still waiting for his word from piece 3: a stranger's 404, "Replace with the
+    PMC library rules", GETs that fetch, pull as a job.
+  - NEXT: step 6, the desk. First there: the card's order of candidates, pins and "why it waits" to the back end
+    (entry below), and the undo finding (first-half entry).
 - STEP 5, PIECE 3: THE DESK, SECOND HALF: THE CARD BEHIND THE API, 2026-12-11. PIECE 3 IS DONE: no workbench page
   reads the store. BUILT, in Api/DeskCardEndpoints.cs: `GET desk` answers a `DeskCard`, made by `DeskCardBuilder`,
   which is the Review page's whole OnGet moved (the next string or one by id, looked at again under today's rules, the

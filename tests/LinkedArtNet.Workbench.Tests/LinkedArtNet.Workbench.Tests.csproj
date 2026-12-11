@@ -4,6 +4,8 @@
     <ProjectReference Include="..\..\src\LinkedArtNet.Workbench\LinkedArtNet.Workbench.csproj" />
     <!-- the back end, hosted in the tests' process for the pages that are behind it; under an alias, since both programs are "Program" -->
     <ProjectReference Include="..\..\src\LinkedArtNet.Alignment.Api\LinkedArtNet.Alignment.Api.csproj" Aliases="backend" />
+    <!-- the tests prepare their data with the library, through the back end's services; the workbench itself no longer carries it -->
+    <ProjectReference Include="..\..\src\LinkedArtNet.Alignment\LinkedArtNet.Alignment.csproj" />
   </ItemGroup>
 
   <ItemGroup>

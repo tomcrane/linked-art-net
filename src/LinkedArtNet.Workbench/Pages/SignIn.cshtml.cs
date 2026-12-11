@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using LinkedArtNet.Alignment.Store;
 using LinkedArtNet.Workbench.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -10,7 +9,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace LinkedArtNet.Workbench.Pages;
 
 [AllowAnonymous]
-public sealed class SignInModel(WorkbenchOptions options, IAlignmentStore store, IWebHostEnvironment environment) : PageModel
+public sealed class SignInModel(WorkbenchOptions options, IWebHostEnvironment environment) : PageModel
 {
     public WorkbenchOptions Options => options;
 
@@ -31,7 +30,7 @@ public sealed class SignInModel(WorkbenchOptions options, IAlignmentStore store,
         if (!LocalSignInAvailable) return NotFound();
         name = (name ?? "").Trim();
         if (name.Length is 0 or > 60) return Page();
-        await store.UpsertUserAsync(name, null);
+        // nothing is recorded here: the back end records a person when a project takes them as a member
         var identity = new ClaimsIdentity([new Claim(ClaimTypes.Name, name)], CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
         return LocalRedirect(Destination);

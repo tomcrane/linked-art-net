@@ -1,8 +1,6 @@
 using LinkedArtNet.Alignment.Reconciliation;
-using LinkedArtNet.Workbench.Services;
-using Microsoft.Extensions.Configuration;
 
-namespace LinkedArtNet.Workbench.Tests;
+namespace LinkedArtNet.Alignment.Tests;
 
 public class FamilyAdvisorTests
 {

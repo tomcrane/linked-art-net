@@ -17,7 +17,6 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
     public override async Task OnPageHandlerExecutionAsync(Microsoft.AspNetCore.Mvc.Filters.PageHandlerExecutingContext context, Microsoft.AspNetCore.Mvc.Filters.PageHandlerExecutionDelegate next)
     {
         await base.OnPageHandlerExecutionAsync(context, next);
-        if (HttpMethods.IsPost(Request.Method)) LinkedArtNet.Alignment.Reconciliation.CheckLists.Forget(Dataset);
     }
 
     [BindProperty(SupportsGet = true)] public string? Mend { get; set; }

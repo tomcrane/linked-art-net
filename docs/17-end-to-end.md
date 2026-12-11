@@ -317,8 +317,11 @@ do, another application will be able to do through the same API. The API has its
 - `BUILT` The workbench calling the back end for everything it shows and does. Moved: the list of projects and making one, a project's overview
   (figures, queue, rules, recent changes, runs), its members, its entities, its search, an entity's own
   page with everything it does, comparing and merging, the families, the checks, the other lists (set aside, variants, by hand, for the cataloguers), and the review desk. The back end must be
-  running; when it is not, every page says so. `GAP`: the workbench program still carries the alignment library and
-  a connection to the database that no page uses (sign-in apart): taking them out is the next piece.
+  running; when it is not, every page says so.
+- `BUILT` Two programs: the workbench is a front end only, with no database, none of the matching code and no key
+  to a model. It needs the back end's address and a key, and can run on a small server apart from the data. How to
+  set the two up is written in the API documentation ("Run the back end"). `GAP`: it has not yet been run on two
+  machines; both have only been run on one.
 - `GAP` Fetching the written output through the API. It is read from the back end's disk.
 
 ## Where it stands

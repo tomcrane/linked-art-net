@@ -8,11 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\LinkedArtNet.Alignment\LinkedArtNet.Alignment.csproj" />
-    <!-- the back end's API as a caller sees it: all the workbench is to reference when the split is done (plan, step 5) -->
+    <!-- the back end's API as a caller sees it: ALL the workbench references of this repository (the API split, piece 4).
+         No alignment library, no database driver, no model's SDK: keep it so. -->
     <ProjectReference Include="..\LinkedArtNet.Alignment.Client\LinkedArtNet.Alignment.Client.csproj" />
     <PackageReference Include="Markdig" Version="0.37.0" />
-    <PackageReference Include="Anthropic" Version="12.58.0" />
   </ItemGroup>
 
   <ItemGroup>

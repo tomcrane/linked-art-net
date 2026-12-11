@@ -22,4 +22,14 @@ public class PageHandlerTests
                 clashes.Add($"{page.Name}.{g.Key} ({g.Count()})");
         Assert.True(clashes.Count == 0, "Two handlers of one name: " + string.Join(", ", clashes));
     }
+
+    /// <summary>The workbench is a front end only (the API split, piece 4, 2026-12-11): of this repository it carries the client and nothing else, and no database driver or model's SDK.</summary>
+    [Fact]
+    public void The_workbench_carries_the_client_and_nothing_else_of_ours()
+    {
+        var carried = typeof(LinkedArtNet.Workbench.Pages.Projects.ReviewModel).Assembly.GetReferencedAssemblies().Select(a => a.Name!).ToList();
+        Assert.Contains("LinkedArtNet.Alignment.Client", carried);
+        Assert.DoesNotContain(carried, n => n.StartsWith("LinkedArtNet", StringComparison.Ordinal) && n != "LinkedArtNet.Alignment.Client");
+        Assert.DoesNotContain(carried, n => n.StartsWith("Npgsql", StringComparison.Ordinal) || n.StartsWith("Anthropic", StringComparison.Ordinal));
+    }
 }

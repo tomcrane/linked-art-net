@@ -373,6 +373,7 @@ public class ReviewDeskTests(WorkbenchFixture wb)
         Assert.Contains("a placeholder for &quot;Chris Beetles Ltd&quot; (publisher)", desk);
         Assert.DoesNotContain("a placeholder for &quot;Chris Beetles Ltd&quot; (corpauthor)", desk);
         Assert.Contains("The candidates are as the rules read this string now", desk);
+        Assert.Contains("Why it waits for a person:", desk); // said of a card read afresh too (it had gone unsaid since cards were read afresh by default)
         Assert.Contains("2 of the project's entities hold records of this group", desk);
         Assert.Contains("Merge them and accept this string onto the survivor", desk);
 

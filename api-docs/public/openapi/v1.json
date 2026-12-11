@@ -10684,6 +10684,20 @@
               "string"
             ],
             "description": "The reason the string itself suggests for its not being a name, if it looks like none."
+          },
+          "whyItWaits": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a waiting string: why the rules left it for a person, in a sentence that follows \u0022Why it waits for a person:\u0022. Null for a string that does not wait, or that today\u0027s rules would decide."
+          },
+          "saidOfAll": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What the rules say of every live candidate alike, said once for the card so that each candidate need not repeat it. Empty when there are fewer than three, or nothing is common."
           }
         },
         "description": "A card of the review desk. \u0060Item\u0060 is the string with its evidence, or null when nothing waits in the list asked for; the\r\nrest is what the desk knows that bears on deciding it, each named for what it is (the reference says what each is for)."

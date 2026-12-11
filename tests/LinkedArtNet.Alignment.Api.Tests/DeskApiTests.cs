@@ -29,6 +29,7 @@ public class DeskApiTests(ApiFixture fixture)
         Assert.Equal("Reynolds, Joshua", card.Item!.String.Text);
         Assert.Equal("Gainsborough", card.Q);
         Assert.NotEmpty(card.DeskKinds);
+        Assert.False(string.IsNullOrWhiteSpace(card.WhyItWaits) && card.Item!.Decision.Method == "queued"); // a waiting card says why it waits
         Assert.Contains(card.LocalKinds, k => k.Kind == "person");
         Assert.Equal("names", card.Item.String.Field);   // a field the project says nothing of goes by its own name
         var list = card.Item.Decision.Method;

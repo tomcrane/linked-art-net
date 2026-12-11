@@ -106,6 +106,7 @@ Each is empty when it does not apply.
 | `just` | the entity asked about with `just`, where the card may be offered it |
 | `plan`, `planRefused` | what accepting the `targets` together would do |
 | `held` | by an identifier's address, what its record says it is |
+| `whyItWaits`, `saidOfAll` | for a waiting string, why the rules left it for a person: a sentence to follow "Why it waits for a person:"; and what the rules say of every live candidate alike, to say once and not on each |
 | `localKinds`, `localIsNow`, `notANameLooksLike` | for keeping a local authority: the kinds, the field's usual ones first; and the reason the string itself suggests for not being a name |
 
 ## The acts

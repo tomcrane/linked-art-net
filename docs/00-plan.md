@@ -3720,7 +3720,15 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
     quickly, and it overlaps the queue (each placeholder is a waiting string). NOT CHECKED: whether a direct-order
     "Brian Sewell" meets "Sewell, Brian" under the store's normalising (his point of 2026-12-05); how many of the
     1,534 the dates bear out or contradict. PUT TO HIM, nothing built: which to build first.
-  - NEXT: (c); then what he chooses of (d) and (e).
+  - (c) IN PART, AND A THIRD FAULT WITH IT: "WHY IT WAITS FOR A PERSON" HAD NOT BEEN SHOWN ON AN ORDINARY WAITING CARD
+    SINCE 2026-12-01. The page showed it only for a card "not looked at again", a condition from when looking again
+    was a press; since a waiting card is read afresh by default, only "the card as it was queued" had the sentence.
+    NOW the back end works it out (`DeskCard.WhyItWaits`, with `SaidOfAll`, what the rules say of every candidate
+    alike) for the card as queued and as read now, and the page prints it. One wording is new, for a card read now
+    whose top candidate is an entity of the project with no identifier. SEEN on the real store as claude, nothing
+    pressed: "Farnham" (12 candidates level at 1.00), a person's name (3 level), none on a decided card.
+    STILL IN THE PAGE: the order of the candidates and the map's pins. To move when the card's order is next changed.
+  - NEXT: what he chooses of (d) and (e); then (f) the help calls, (g) the works findings and family things.
 - STEP 5, PIECE 4: THE WORKBENCH A FRONT END ONLY, 2026-12-11. The workbench references LinkedArtNet.Alignment.Client and
   nothing else of this repository: no alignment library, no Npgsql, no Anthropic package (a test keeps it so:
   The_workbench_carries_the_client_and_nothing_else_of_ours). Its build folder no longer holds them.

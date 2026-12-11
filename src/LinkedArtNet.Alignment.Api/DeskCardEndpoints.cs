@@ -422,6 +422,67 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
     private Wire.CardSourceRecord Of(StringExample x) =>
         new(x.Source, p.Manifest.SystemName(x.Source), x.RecordId, p.Manifest.RecordUrl(x.Source, x.RecordId), x.Title, x.Date, x.Field, [.. x.NamingFields().Select(f => new Wire.NamedValues(f.Name, f.Values))], ReprintSign(x));
 
+    private static bool Live(EvidenceMember m) => m.Veto != true && m.SetAside != true;
+
+    /// <summary>
+    /// A reason every live candidate shares, to be said once for the card and not on each (the assistant as a user, 2026-11-19: "Athens"
+    /// said one sentence thirty times; the owner: "show what they need to see and not more"). Never the name's score, which is each one's own.
+    /// </summary>
+    private static List<string> SaidOfAllOf(ReviewItem item)
+    {
+        var reasons = item.Evidence.Groups.SelectMany(g => g.Members).Where(m => Live(m) && !string.IsNullOrWhiteSpace(m.Reason) && !m.Reason!.Contains("a placeholder awaiting review", StringComparison.Ordinal)).Select(m => m.Reason!.Split("; ")).ToList();
+        return reasons.Count >= 3 ? reasons[0].Where(c => !c.StartsWith("name ", StringComparison.Ordinal) && reasons.All(r => r.Contains(c))).ToList() : [];
+    }
+
+    /// <summary>
+    /// Why the card waits for a person, read from its evidence (the owner, 2026-11-19: "say why card is queued"). Said of the card as
+    /// it was queued and of the card as the rules read it now, when they would still leave it to a person. (It was worked out in the
+    /// page until 2026-12-11, and there only for the card as queued: since a waiting card is read afresh by default, 2026-12-01, the
+    /// sentence had not been shown on an ordinary waiting card at all.)
+    /// </summary>
+    private string? WhyItWaits(ReviewItem item, List<string> saidOfAll)
+    {
+        if (item.Decision.Method != DecisionMethod.Queued || item.LookedAgain is not (null or "queued")) return null;
+        var ev = item.Evidence;
+        var live = ev.Groups.Where(g => g.Members.Any(Live)).ToList();
+        if (ev.Groups.Count == 0) return "the indexes and the project's entities offered nothing for it.";
+        if (live.Count == 0) return "every candidate found was ruled out, each for the reason it gives.";
+        var top = live.Max(g => g.Score);
+        var level = live.Count(g => g.Score >= top - 0.001);
+        var acceptAt = p.Manifest.AcceptScore;
+        var common = saidOfAll.Count > 0 ? ": " + string.Join("; ", saidOfAll) + "." : null;
+        if (level >= 2) return $"{level} candidates are level at {top:0.00}, and nothing in the string tells them apart" + (common ?? ". The records above may.");
+        if (top < acceptAt) return $"its best candidate scores {top:0.00}, under the {acceptAt:0.00} at which a rule may accept.";
+        var first = live.First(g => g.Score >= top - 0.001);
+        if (first.Sources.Count == 0 && first.Members.Any(m => CandidateEntity.ContainsKey(m.Uri)))
+            return item.LookedAgain is null
+                ? $"its top candidate at {top:0.00} was another string's placeholder when this card was written; that string has since been decided, and the entity it went to is offered below."
+                : $"its top candidate at {top:0.00} is an entity of this project that carries no identifier (a local authority, or one a person made): a person says whether this string is that.";
+        if (first.Sources.Count == 0) return $"its top candidate at {top:0.00} is another string's placeholder in this project, which carries no identifier: a person says whether the two strings are one thing, or which of the records below both are.";
+        if (first.Sources.Count < 2) return $"its one candidate at {top:0.00} comes from a single source ({string.Join(", ", first.Sources)}). " + OneSource(first, ev.Reading);
+        return "the rules did not accept its best candidate" + (common ?? ".");
+    }
+
+    /// <summary>
+    /// One source carries a string only where the string's own date or place bears the record out; said by what this string has (the
+    /// desk run of 2026-11-25: "Gillespie, Michael, 1929-" was told it carried no date, and "Stafford House (London)" no place).
+    /// </summary>
+    private static string OneSource(EvidenceGroup g, EvidenceReading? reading)
+    {
+        var said = string.Join("; ", g.Members.Where(Live).Select(m => m.Reason ?? ""));
+        const string rule = "A rule accepts on one source only where the string's own date or place bears the record out";
+        if (!string.IsNullOrWhiteSpace(reading?.Lifespan))
+            return said.Contains("dates near", StringComparison.Ordinal) ? $"{rule}. The string's dates ({reading.Lifespan}) are a year or two from the record's, which is no conflict and no agreement, so a person confirms it."
+                : said.Contains("dates not comparable", StringComparison.Ordinal) ? $"{rule}. The string has dates ({reading.Lifespan}) and so has the record, but of different kinds (a life against working years, or one side each), so neither bears the other out and a person confirms it."
+                : said.Contains("dates agree", StringComparison.Ordinal) ? "The dates agree; it waits for another reason, which its row gives."
+                : $"{rule}. The string has dates ({reading.Lifespan}) and the record gives none to compare them with, so a person confirms it.";
+        if (!string.IsNullOrWhiteSpace(reading?.Qualifier))
+            return said.Contains("qualifier places it", StringComparison.Ordinal) ? "The string's place bears it out; it waits for another reason, which its row gives."
+                : said.Contains("qualifier not placed", StringComparison.Ordinal) ? $"{rule}. The string says where it is ({reading.Qualifier}) and the record says somewhere the two cannot be told to agree on, so a person confirms it."
+                : $"{rule}. The string says where it is ({reading.Qualifier}) and the record does not say where it is, so a person confirms it.";
+        return $"{rule}; this string carries neither, so a person confirms it.";
+    }
+
     private Wire.DeskCard ToWire(IReadOnlyList<ContextMethodCount> queue, string method, StringRecords? recs)
     {
         var fields = p.Manifest.Contexts.Keys.ToDictionary(k => k, k => new Wire.FieldSaid(p.Manifest.FieldName(k), p.Manifest.FieldAbout(k)), StringComparer.Ordinal);
@@ -438,6 +499,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         };
         if (Item is null) return card;
         var item = Item;
+        var saidOfAll = SaidOfAllOf(item);
         string? notNameReason = item.Decision.Method == DecisionMethod.NotAName && item.Evidence.Extra is { } nx && nx.ValueKind == JsonValueKind.Object && nx.TryGetProperty("reason", out var nr) ? nr.GetString() : null;
         // what each identifier held on the card is, in a phrase: its record's own words, or the record on the card that gives it
         var heldSays = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -499,6 +561,8 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             Held = heldSays,
             LocalKinds = [.. fieldKinds.Concat(Enum.GetValues<EntityClass>()).Distinct().Select(k => new Wire.CardKind(EntityEndpoints.Word(k), fieldKinds.Contains(k)))],
             LocalIsNow = EntityEndpoints.Word(isNow),
+            WhyItWaits = WhyItWaits(item, saidOfAll),
+            SaidOfAll = saidOfAll,
             NotANameLooksLike = Regex.IsMatch(item.String.Raw, @"^\W*(s\W*[nl]|.*not identified|\p{L}\??|\P{L}+)\W*$", RegexOptions.IgnoreCase) ? CurationService.SuggestedReason([item.String.Raw]) : null,
         };
     }

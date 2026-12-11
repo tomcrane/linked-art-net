@@ -1136,6 +1136,10 @@ public sealed record DeskCard
     public string? LocalIsNow { get; init; }
     /// <summary>The reason the string itself suggests for its not being a name, if it looks like none.</summary>
     public string? NotANameLooksLike { get; init; }
+    /// <summary>For a waiting string: why the rules left it for a person, in a sentence that follows "Why it waits for a person:". Null for a string that does not wait, or that today's rules would decide.</summary>
+    public string? WhyItWaits { get; init; }
+    /// <summary>What the rules say of every live candidate alike, said once for the card so that each candidate need not repeat it. Empty when there are fewer than three, or nothing is common.</summary>
+    public IReadOnlyList<string> SaidOfAll { get; init; } = [];
 }
 
 public sealed record FieldSaid(string Name, string? About);

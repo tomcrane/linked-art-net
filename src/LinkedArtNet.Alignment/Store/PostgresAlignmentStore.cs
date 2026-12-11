@@ -78,7 +78,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
     /// <summary>Drops every table of the store. For disposable test databases only.</summary>
     internal async Task DropAllAsync(CancellationToken ct = default)
     {
-        await using var cmd = _db.CreateCommand("drop table if exists job_lines, jobs, family_advice, work_agents, work_lookups, cited_elsewhere, decisions, hyphenated_names, entity_equivalents, overrides, source_strings, authority_records, authority_sources, runs, entities, schema_version, getty_staging, triple_staging, memberships, notes, projects, users cascade; do $$ declare t text; begin for t in select tablename from pg_tables where schemaname = current_schema() and tablename like 'triple_staging_%' loop execute 'drop table if exists ' || quote_ident(t); end loop; end $$");
+        await using var cmd = _db.CreateCommand("drop table if exists job_lines, jobs, desk_advice, family_advice, work_agents, work_lookups, cited_elsewhere, decisions, hyphenated_names, entity_equivalents, overrides, source_strings, authority_records, authority_sources, runs, entities, schema_version, getty_staging, triple_staging, memberships, notes, projects, users cascade; do $$ declare t text; begin for t in select tablename from pg_tables where schemaname = current_schema() and tablename like 'triple_staging_%' loop execute 'drop table if exists ' || quote_ident(t); end loop; end $$");
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
@@ -2040,6 +2040,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         ("work_agents", "dataset = @d"),
         ("work_lookups", "dataset = @d"),
         ("family_advice", "dataset = @d"),
+        ("desk_advice", "dataset = @d"),
         ("published_as", "dataset = @d"),
         ("decisions", "source_string_id in (select id from source_strings where dataset = @d)"),
         ("string_examples", "string_id in (select id from source_strings where dataset = @d)"),
@@ -2084,6 +2085,21 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         }
         await tx.CommitAsync(ct);
         return new ProjectRemoval(dataset, holds, 0, true);
+    }
+
+    public async Task<string?> GetDeskAdviceAsync(string dataset, long stringId, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand("select advice::text from desk_advice where dataset = @d and string_id = @s");
+        Add(cmd, "d", dataset); Add(cmd, "s", stringId);
+        return await cmd.ExecuteScalarAsync(ct) as string;
+    }
+
+    public async Task PutDeskAdviceAsync(string dataset, long stringId, string adviceJson, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            "insert into desk_advice (dataset, string_id, advice, asked_at) values (@d, @s, @a::jsonb, now()) on conflict (dataset, string_id) do update set advice = excluded.advice, asked_at = excluded.asked_at");
+        Add(cmd, "d", dataset); Add(cmd, "s", stringId); Add(cmd, "a", adviceJson);
+        await cmd.ExecuteNonQueryAsync(ct);
     }
 
     public async Task<string?> GetFamilyAdviceAsync(string dataset, string family, CancellationToken ct = default)

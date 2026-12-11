@@ -45,6 +45,14 @@ public interface IAlignmentApi
         bool look = false, bool stored = false, IEnumerable<string>? targets = null, string? survivor = null, string? by = null, CancellationToken ct = default);
     /// <summary>An act at the desk on one string: <paramref name="act"/> is "accept", "same-as", "accept-together", "local", "override", "share", "record-undo", "not-a-name", "record-wrong", "join-hyphen", "set-aside", "report-entity", "ask-works", "fetch", "note", "skip", "unskip" or "undo".</summary>
     Task<DeskDone> DeskActAsync(string actingFor, string project, long id, string act, DeskAct? said = null, CancellationToken ct = default);
+    /// <summary>The question a helper would be asked about one card, as text. Reads only.</summary>
+    Task<DeskQuestions> DeskQuestionAsync(string actingFor, string project, long id, CancellationToken ct = default);
+    /// <summary>The questions of a list of waiting strings, for a helper elsewhere: up to <paramref name="limit"/> or what a minute allows.</summary>
+    Task<DeskQuestions> DeskQuestionsAsync(string actingFor, string project, string? method = null, string? context = null, long after = 0, int? limit = null, bool all = false, CancellationToken ct = default);
+    /// <summary>Takes a helper's answers made elsewhere. Nothing is decided by them.</summary>
+    Task<DeskAnswersTaken> TakeDeskAnswersAsync(string actingFor, string project, DeskAnswers answers, CancellationToken ct = default);
+    /// <summary>THE PAID CALL: asks the AI helper about one waiting card, and waits for its answer.</summary>
+    Task<DeskAdvice> AskDeskHelperAsync(string actingFor, string project, long id, CancellationToken ct = default);
     Task<SetAside> SetAsideAsync(string actingFor, string project, CancellationToken ct = default);
     /// <summary>The strings that contain the most distinctive word of <paramref name="seed"/>, by the entity each stands on.</summary>
     Task<Variants> VariantsAsync(string actingFor, string project, string seed, CancellationToken ct = default);
@@ -214,6 +222,26 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<DeskDone> DeskActAsync(string actingFor, string project, long id, string act, DeskAct? said = null, CancellationToken ct = default) =>
         SendAsync<DeskDone>(HttpMethod.Post, P(project) + "/desk/" + id + "/" + act, actingFor, said ?? new DeskAct(), ct);
+
+    public Task<DeskQuestions> DeskQuestionAsync(string actingFor, string project, long id, CancellationToken ct = default) =>
+        SendAsync<DeskQuestions>(HttpMethod.Get, P(project) + "/desk/" + id + "/question", actingFor, null, ct);
+
+    public Task<DeskQuestions> DeskQuestionsAsync(string actingFor, string project, string? method = null, string? context = null, long after = 0, int? limit = null, bool all = false, CancellationToken ct = default)
+    {
+        var query = new List<string>();
+        if (!string.IsNullOrWhiteSpace(method)) query.Add("method=" + Uri.EscapeDataString(method));
+        if (!string.IsNullOrWhiteSpace(context)) query.Add("context=" + Uri.EscapeDataString(context));
+        if (after > 0) query.Add("after=" + after);
+        if (limit is { } most) query.Add("limit=" + most);
+        if (all) query.Add("all=true");
+        return SendAsync<DeskQuestions>(HttpMethod.Get, P(project) + "/desk/questions" + (query.Count > 0 ? "?" + string.Join("&", query) : ""), actingFor, null, ct);
+    }
+
+    public Task<DeskAnswersTaken> TakeDeskAnswersAsync(string actingFor, string project, DeskAnswers answers, CancellationToken ct = default) =>
+        SendAsync<DeskAnswersTaken>(HttpMethod.Post, P(project) + "/desk/answers", actingFor, answers, ct);
+
+    public Task<DeskAdvice> AskDeskHelperAsync(string actingFor, string project, long id, CancellationToken ct = default) =>
+        SendAsync<DeskAdvice>(HttpMethod.Post, P(project) + "/desk/" + id + "/ask-helper", actingFor, new { }, ct);
 
     public Task<SetAside> SetAsideAsync(string actingFor, string project, CancellationToken ct = default) =>
         SendAsync<SetAside>(HttpMethod.Get, P(project) + "/set-aside", actingFor, null, ct);

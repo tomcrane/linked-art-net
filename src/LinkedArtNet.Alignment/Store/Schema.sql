@@ -498,3 +498,15 @@ alter table jobs add column if not exists progress_total bigint;
 alter table jobs add column if not exists progress_unit text;
 alter table jobs add column if not exists progress_at timestamptz;
 insert into schema_version (version) values (24) on conflict do nothing;
+
+-- Version 25: what a helper said of one string's card at the review desk (step 6, 2026-12-11), asked on demand or read from
+-- a file of answers. One row for a string: the latest answer, which carries the hash of the question it was given, so that an
+-- answer to a card that has changed since is known for one. Nothing is decided by a row here: a person presses the card's buttons.
+create table if not exists desk_advice (
+    dataset    text not null,
+    string_id  bigint not null,
+    advice     jsonb not null,
+    asked_at   timestamptz not null default now(),
+    primary key (dataset, string_id)
+);
+insert into schema_version (version) values (25) on conflict do nothing;

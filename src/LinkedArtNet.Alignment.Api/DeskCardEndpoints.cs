@@ -18,7 +18,7 @@ public sealed record CardAsked(string Method, string? Context, long After, long?
 /// needed the library to work out (what a record says, where it is, what its heading was made from, the signs of a reprint,
 /// who holds what) is worked out before the card is sent.
 /// </summary>
-public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, FamilyAdvisor advisor, CardAsked asked, bool mayFetch, CancellationToken ct)
+public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, FamilyAdvisor advisor, CardAsked asked, bool mayFetch, CancellationToken ct, DeskAdvisor? deskAdvisor = null, bool mayAsk = false)
 {
     private const int ShareMost = 40, ShareFound = 6, AutoFetchMost = 6;
     private static readonly TimeSpan AutoFetchBudget = TimeSpan.FromSeconds(4);
@@ -304,6 +304,19 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         }
     }
 
+    /// <summary>For a waiting card: the question's hash as the card stands, and what a helper last said of the string, if anything.</summary>
+    private async Task<Wire.CardHelp?> HelpAsync()
+    {
+        if (deskAdvisor is null || Item is not { IsQueued: true }) return null;
+        try
+        {
+            var question = DeskHelpEndpoints.Compose(p, Item);
+            var said = await deskAdvisor.LatestAsync(Dataset, Item.String.Id, ct);
+            return new Wire.CardHelp(deskAdvisor.HasKey, mayAsk, deskAdvisor.Model, question.Hash, said is null ? null : DeskHelpEndpoints.Of(said, question.Hash));
+        }
+        catch (Exception e) when (e is not OperationCanceledException) { return null; }   // help is never what stops a card
+    }
+
     public async Task<Wire.DeskCard> BuildAsync()
     {
         var method = string.IsNullOrWhiteSpace(asked.Method) ? DecisionMethod.Queued : asked.Method;
@@ -387,7 +400,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { planRefused = e.Message; }
         }
         var records = Item is null ? null : await p.Desk.RecordsForAsync(Item.String, asked.By, p.Manifest, ct: ct);
-        return ToWire(queue, method, records);
+        return ToWire(queue, method, records) with { Help = await HelpAsync() };
     }
 
     // AS THE WIRE HAS IT
@@ -575,13 +588,13 @@ public static class DeskCardEndpoints
     public static void Map(RouteGroupBuilder v1)
     {
         v1.MapGet("/projects/{project}/desk", async (string project, string? method, string? context, long? after, long? id, string? q, string? kind, string? just, bool? look, bool? stored, string[]? targets, string? survivor, string? by,
-                HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, FamilyAdvisor advisor, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+                HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, FamilyAdvisor advisor, DeskAdvisor deskAdvisor, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
             {
-                var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+                var (p, role, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
                 if (refused is not null) return refused;
                 var context_ = (await projects.GetAsync(p!.Dataset, ct))!;
                 var mayFetch = await Maintaining.NowAsync(jobs, runner, ct) is null;
-                return Results.Ok(await new DeskCardBuilder(context_, store, advisor, new(method ?? "", context, after ?? 0, id, q, kind, just, look ?? false, stored ?? false, targets, survivor, by), mayFetch, ct).BuildAsync());
+                return Results.Ok(await new DeskCardBuilder(context_, store, advisor, new(method ?? "", context, after ?? 0, id, q, kind, just, look ?? false, stored ?? false, targets, survivor, by), mayFetch, ct, deskAdvisor, ProjectRole.Covers(role, ProjectRole.Operator)).BuildAsync());
             })
             .WithName("desk-card").WithTags("Desk").WithSummary("A card of the review desk")
             .WithDescription("One string as the desk shows it: the next of a list (`method`, `context`, `after`) or one by its `id`, with its records, its candidates and everything the desk knows that bears on deciding it. `q` and `kind` search for something else; `look` shows it as today's rules read it; `stored` a waiting card as it was queued; `targets` and `survivor` ask what accepting those together would do; `by` groups its records by another field. On opening a waiting card with several candidates a few records may be fetched from their sources (not in maintenance).")

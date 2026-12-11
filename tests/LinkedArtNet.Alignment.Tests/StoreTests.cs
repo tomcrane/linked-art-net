@@ -15,9 +15,9 @@ public class StoreTests(PostgresFixture pg)
     {
         await pg.Store.InitialiseAsync();
         await pg.Store.InitialiseAsync();
-        Assert.Equal(24, LinkedArtNet.Alignment.Store.PostgresAlignmentStore.SchemaVersion); // 24: a job's progress; 23: jobs (2026-12-08) // 20: published_as (2026-11-29) // 13: findings (2026-11-22) // 9: skipped_at; 10: the decision indexes a string delete needs (2026-11-07); 11: records and occurrences (2026-11-15)
+        Assert.Equal(25, LinkedArtNet.Alignment.Store.PostgresAlignmentStore.SchemaVersion); // 25: desk_advice (2026-12-11) // 24: a job's progress; 23: jobs (2026-12-08) // 20: published_as (2026-11-29) // 13: findings (2026-11-22) // 9: skipped_at; 10: the decision indexes a string delete needs (2026-11-07); 11: records and occurrences (2026-11-15)
         await using var cmd = pg.DataSource.CreateCommand("select max(version) from schema_version");
-        Assert.Equal(24, (int)(await cmd.ExecuteScalarAsync())!);
+        Assert.Equal(25, (int)(await cmd.ExecuteScalarAsync())!);
         // the first day of year 1 is DateTime.MinValue, which Npgsql would otherwise write as -infinity
         await pg.Store.PutAuthorityAsync(new AuthorityRecord("http://id.loc.gov/authorities/names/n82239358", "loc", "Scribonius Largus, approximately 1-approximately 50", ["Scribonius Largus"], "Person",
             new Lifespan(new DateTimeOffset(1, 1, 1, 0, 0, 0, TimeSpan.Zero), new DateTimeOffset(1, 12, 31, 23, 59, 59, TimeSpan.Zero), new DateTimeOffset(50, 1, 1, 0, 0, 0, TimeSpan.Zero), new DateTimeOffset(50, 12, 31, 23, 59, 59, TimeSpan.Zero), "approximately 1-approximately 50"), [], null, DateTimeOffset.UtcNow, "test"));

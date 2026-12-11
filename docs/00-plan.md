@@ -3794,7 +3794,29 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
       England)". Not looked at: an act pressed from one of these lists (the test presses one).
     - NOT DONE: the direct-order form of a name; an order by fewest rivals within a part (parts 3 and 4 are that,
       coarsely); the minted strings (only those queued are listed); other classes' dates (only persons have any).
-  - NEXT: (f) the help calls, (g) the works findings and family things; his manual test of the bench.
+  - (f) BUILT, 2026-12-11: HELP WITH A WAITING CARD, BY TWO ROUTES (the design of 2026-11-14 in section 7, and the
+    owner's second route of 2026-12-05). `DeskAdvisor` (library): the card as text (the string, its field, the
+    records it comes from, the numbered live candidates with what each says it is and what its heading was made from),
+    one answer of a closed shape: choose N / local / not-a-name / unsure, a recommendation, reasons, what it recalled
+    APART from what the card shows, confidence, what to check. IT DECIDES NOTHING: the answer is kept (schema 25,
+    `desk_advice`, one row a string) and shown on the card, and marks the candidate it points to.
+    - ROUTE 1, PAID: `POST desk/{id}/ask-helper`, an operator's, on the back end's key (Opus 5.5, effort low, 80
+      seconds at most; `Api:DeskAdvisorModel`). The card's button "Ask AI about this card". NOT PRESSED BY ME: no paid
+      call has been made, so a real answer has not been seen. For the owner to press once.
+    - ROUTE 2, BY FILE: `GET desk/{id}/question`, `GET desk/questions` (a list's, 25 a call or what a minute allows,
+      passing over the answered), `POST desk/answers`. In the workbench: "the question as text" on the card, and the
+      page `/p/{project}/desk-help` (download a list's questions as one file; bring a file of answers back).
+    - AN ANSWER IS TIED TO ITS QUESTION by a hash of the string and its numbered candidates (not of the wording: a
+      source fetched since leaves an answer standing). Refused, not kept: an answer to a card whose candidates have
+      changed, a step not of the four, a candidate the question did not give, a string no longer waiting.
+    - SEEN ON THE REAL STORE as claude, nothing pressed: the question for "Penguin" (publisher): five candidates,
+      each LoC heading with what it was made from, the project's own "Penguin (Firm)" with two records on it. The card's
+      help line and the page render. Tests: API 46, Workbench 5 (the file route there and back, through the page).
+    - NOT DONE, from the design: measuring it against cards a person decided (the store holds the test: BEFORE anyone
+      relies on it); the spend shown and capped; "do this for me"; a follow-up exchange; the teaching manner; speaking
+      unasked before a merge; web search. A reviewer cannot ask the paid route (an operator can): HIS TO SAY whether
+      reviewers may. The guide page (/help) does not yet describe it.
+  - NEXT: (g) the works findings and family things; the card's order and map pins to the back end; his manual test.
 - STEP 5, PIECE 4: THE WORKBENCH A FRONT END ONLY, 2026-12-11. The workbench references LinkedArtNet.Alignment.Client and
   nothing else of this repository: no alignment library, no Npgsql, no Anthropic package (a test keeps it so:
   The_workbench_carries_the_client_and_nothing_else_of_ours). Its build folder no longer holds them.

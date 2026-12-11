@@ -2867,6 +2867,399 @@
         }
       }
     },
+    "/v1/projects/{project}/desk/{id}/question": {
+      "get": {
+        "tags": [
+          "Desk help"
+        ],
+        "summary": "The question a helper would be asked about one card",
+        "description": "The very text: the instructions, the card as text and the shape of the answer, for an agent or a person to be given in place of the paid call. A waiting string is read as today\u0027s rules read it, as the desk shows it. \u0060hash\u0060 names this question: send it back with the answer. Reads only; nothing is asked of anyone.",
+        "operationId": "GetDeskQuestion",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskQuestions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/desk/questions": {
+      "get": {
+        "tags": [
+          "Desk help"
+        ],
+        "summary": "The questions of a list of waiting strings, for a helper elsewhere",
+        "description": "The second route to help: the questions a helper would be asked about the strings of a list (\u0060method\u0060: \u0060queued\u0060 or a list of names the project already has; \u0060context\u0060: one field), up to \u0060limit\u0060 (10 unless said, 25 at most) or what a minute allows, in the desk\u0027s order from \u0060after\u0060. A string that already has an answer is passed over unless \u0060all\u0060; \u0060skipped\u0060 counts them. \u0060next\u0060 is the \u0060after\u0060 to go on with, null at the end of the list. Answer each as \u0060schema\u0060 says and send the answers to \u0060desk/answers\u0060 with each question\u0027s \u0060hash\u0060. Reads only.",
+        "operationId": "ListDeskQuestions",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "method",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "context",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int64"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskQuestions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/desk/answers": {
+      "post": {
+        "tags": [
+          "Desk help"
+        ],
+        "summary": "Take a helper\u0027s answers made elsewhere",
+        "description": "Each answer is the JSON object the question\u0027s \u0060schema\u0060 describes, with the string\u0027s id and the \u0060hash\u0060 of the question it answers. An answer is kept, in place of any before it, when its string still waits, its hash is that of the card as it stands now, its step is one a card offers and the candidate it chooses is one the question gave; otherwise it is refused, with why, and the others are still taken. A kept answer is shown on the card with \u0022file\u0022 before the model\u0027s name. NOTHING IS DECIDED by an answer.",
+        "operationId": "TakeDeskAnswers",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeskAnswers"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskAnswersTaken"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/desk/{id}/ask-helper": {
+      "post": {
+        "tags": [
+          "Desk help"
+        ],
+        "summary": "Ask the AI helper about one card",
+        "description": "THIS SPENDS MONEY on the back end\u0027s own key: the card as text (the string, the records it comes from, its candidates) is sent to a model, which answers within a minute or so; the call waits for it. The answer is kept and comes back, with the tokens it took; \u0060failed\u0060 says why when there is none, and an answer that stood before is then left standing. NOTHING IS DECIDED by it.",
+        "operationId": "AskHelperAboutCard",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskAdvice"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/job-kinds": {
       "get": {
         "tags": [
@@ -8460,6 +8853,41 @@
           }
         }
       },
+      "CardHelp": {
+        "required": [
+          "hasKey",
+          "mayAsk",
+          "model",
+          "questionHash",
+          "said"
+        ],
+        "type": "object",
+        "properties": {
+          "hasKey": {
+            "type": "boolean"
+          },
+          "mayAsk": {
+            "type": "boolean"
+          },
+          "model": {
+            "type": "string"
+          },
+          "questionHash": {
+            "type": "string"
+          },
+          "said": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DeskAdvice"
+              }
+            ]
+          }
+        },
+        "description": "Help with a waiting card. \u0060HasKey\u0060: the back end can make the paid call; \u0060MayAsk\u0060: the person asking is an operator, who\r\nmay. \u0060QuestionHash\u0060 names the question as the card stands now. \u0060Said\u0060: the last answer kept for the string."
+      },
       "CardHelperSaid": {
         "required": [
           "family",
@@ -10363,6 +10791,212 @@
         },
         "description": "What is said with an act at the desk; each act reads the fields it needs and no others (the reference lists them by act).\r\n\u0060Target\u0060: a record\u0027s address or an entity\u0027s id. \u0060Entity\u0060: an entity\u0027s id. \u0060Targets\u0060: records and entities that are\r\none thing. \u0060Records\u0060: record selectors as the card gives them (\u0022rec|system|record\u0022, \u0022by|field|value\u0022), to decide only those\r\nrecords. \u0060Also\u0060: other waiting strings that are the same thing written another way. \u0060Decision\u0060: a record decision\u0027s id."
       },
+      "DeskAdvice": {
+        "required": [
+          "step",
+          "candidate",
+          "candidateLabel",
+          "uris",
+          "recommendation",
+          "reasons",
+          "generalKnowledge",
+          "confidence",
+          "toCheck",
+          "model",
+          "at",
+          "by",
+          "current",
+          "failed"
+        ],
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string"
+          },
+          "candidate": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "candidateLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "uris": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommendation": {
+            "type": "string"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "generalKnowledge": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "string"
+          },
+          "toCheck": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "model": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "by": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "failed": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "inputTokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "outputTokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "seconds": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        },
+        "description": "What a helper said of a card. IT DECIDES NOTHING. \u0060Step\u0060: \u0022choose\u0022 (with \u0060Candidate\u0060, its label and what choosing it\r\nwould accept: record addresses, or one entity\u0027s id), \u0022local\u0022 (real, and none of the candidates), \u0022not-a-name\u0022 or \u0022unsure\u0022.\r\n\u0060GeneralKnowledge\u0060 is what the model recalled that the card does not show: not checked. \u0060Model\u0060 begins \u0022file \u0022 when the\r\nanswer was made elsewhere and sent in. \u0060Current\u0060: the card is still the one the answer was given; false when it has changed\r\nsince. \u0060Failed\u0060: why there is no answer (the other fields are then empty)."
+      },
+      "DeskAnswer": {
+        "required": [
+          "stringId",
+          "hash",
+          "answer"
+        ],
+        "type": "object",
+        "properties": {
+          "stringId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "hash": {
+            "type": "string"
+          },
+          "answer": {
+            "$ref": "#/components/schemas/JsonElement"
+          }
+        }
+      },
+      "DeskAnswers": {
+        "required": [
+          "model",
+          "answers"
+        ],
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskAnswer"
+            }
+          }
+        },
+        "description": "Answers made elsewhere: \u0060Model\u0060 is what answered; each answer is the object the schema describes, for the question named by \u0060Hash\u0060."
+      },
+      "DeskAnswersTaken": {
+        "required": [
+          "kept",
+          "answers"
+        ],
+        "type": "object",
+        "properties": {
+          "kept": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskAnswerTaken"
+            }
+          }
+        }
+      },
+      "DeskAnswerTaken": {
+        "required": [
+          "stringId",
+          "kept",
+          "why"
+        ],
+        "type": "object",
+        "properties": {
+          "stringId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "kept": {
+            "type": "boolean"
+          },
+          "why": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "DeskCard": {
         "type": "object",
         "properties": {
@@ -10692,6 +11326,17 @@
             },
             "description": "Other lists of the desk than the three methods, each a value for \u0060method\u0060: the waiting strings whose name the project\r\nalready has on one entity with an identifier, in parts by how sure the name is. \u0060Count\u0060 is how many strings the part\r\nheld when last worked out, null when that has not been done yet (opening one does it). int? DeskCard.KnownDiffer: strings left\r\nout of all of them because their dates disagree with the entity\u0027s."
           },
+          "help": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "For a waiting card: whether an AI helper may be asked about it, and what one last said. Null on any other card.",
+                "$ref": "#/components/schemas/CardHelp"
+              }
+            ]
+          },
           "knownDiffer": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -10824,6 +11469,112 @@
           }
         },
         "description": "A list of the desk a person may open: the value to send as \u0060method\u0060, what to call it, and how many strings it held when last worked out."
+      },
+      "DeskQuestion": {
+        "required": [
+          "stringId",
+          "text",
+          "field",
+          "hash",
+          "user",
+          "candidates"
+        ],
+        "type": "object",
+        "properties": {
+          "stringId": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "text": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "hash": {
+            "type": "string"
+          },
+          "user": {
+            "type": "string"
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskQuestionCandidate"
+            }
+          }
+        },
+        "description": "One card as a helper is asked about it: \u0060User\u0060 is the text, \u0060Hash\u0060 names it, \u0060Candidates\u0060 are the numbers the text gives."
+      },
+      "DeskQuestionCandidate": {
+        "required": [
+          "number",
+          "label",
+          "isEntity"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "label": {
+            "type": "string"
+          },
+          "isEntity": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DeskQuestions": {
+        "required": [
+          "system",
+          "schema",
+          "questions",
+          "next",
+          "skipped"
+        ],
+        "type": "object",
+        "properties": {
+          "system": {
+            "type": "string"
+          },
+          "schema": {
+            "type": "string"
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskQuestion"
+            }
+          },
+          "next": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "skipped": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        },
+        "description": "Questions for a helper: \u0060System\u0060 is the instructions (the same for all), \u0060Schema\u0060 the shape of an answer. \u0060Next\u0060: the \u0060after\u0060 to go on with, null at the end. \u0060Skipped\u0060: strings passed over because they have an answer."
       },
       "DeskReviewer": {
         "required": [
@@ -16477,6 +17228,9 @@
     },
     {
       "name": "Desk"
+    },
+    {
+      "name": "Desk help"
     },
     {
       "name": "Jobs"

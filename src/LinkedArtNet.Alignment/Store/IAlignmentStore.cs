@@ -446,6 +446,11 @@ public interface IAlignmentStore
     /// </summary>
     Task<ProjectRemoval> RemoveProjectAsync(string dataset, bool remove, CancellationToken ct = default);
 
+    /// <summary>The latest answer a helper gave about one string's card at the desk (<see cref="Reconciliation.DeskAdvice"/> as JSON), or null.</summary>
+    Task<string?> GetDeskAdviceAsync(string dataset, long stringId, CancellationToken ct = default);
+    /// <summary>Keeps a helper's answer about one string's card, in place of any before it.</summary>
+    Task PutDeskAdviceAsync(string dataset, long stringId, string adviceJson, CancellationToken ct = default);
+
     /// <summary>What a helper last answered about a family of a project's names, as the workbench wrote it (JSON); null when it was never asked.</summary>
     Task<string?> GetFamilyAdviceAsync(string dataset, string family, CancellationToken ct = default);
     /// <summary>The helpers' answers of a project whose text holds the given words (a name, folded): family and answer.</summary>

@@ -159,6 +159,36 @@ else
             }
         </div>
     }
+    @if (Model.Card.Help is { } help)
+    {
+        @* help with a waiting card (step 6, 2026-12-11): what an AI helper last said of it, and the two ways of asking. It decides nothing *@
+        <div class="@(help.Said is null ? "small muted" : "flash")" id="helper" data-desk-help>
+            @if (help.Said is { } hs)
+            {
+                <p><strong>An AI helper, asked about this card</strong> <span class="muted">(@hs.Model, @hs.At.ToLocalTime().ToString("d MMM yyyy")@(hs.By is null ? "" : hs.Model.StartsWith("file ", StringComparison.Ordinal) ? $", sent in by {hs.By}" : $", asked by {hs.By}")@(hs.InputTokens > 0 ? $"; {hs.InputTokens:N0} tokens in, {hs.OutputTokens:N0} out, {hs.Seconds:0} s" : ""))</span>.
+                    <strong>It decides nothing</strong>: the buttons below are still yours to press.</p>
+                @if (!hs.Current) { <p><strong>The candidates on this card have changed since it was asked</strong>, so what it points to may no longer be here.</p> }
+                <p>@hs.Recommendation
+                    <span class="tag" data-helper-step="@hs.Step">@(hs.Step switch { "choose" => $"it points to: {hs.CandidateLabel}", "local" => "it says: real, and none of these (keep as local authority)", "not-a-name" => "it says: not a name", _ => "it could not say" })</span>
+                    <span class="muted">confidence: @hs.Confidence</span></p>
+                @if (hs.Reasons.Count > 0) { <ul>@foreach (var reason in hs.Reasons) { <li>@reason</li> }</ul> }
+                @if (hs.GeneralKnowledge.Length > 0) { <p><strong>From its general knowledge, not checked:</strong> @hs.GeneralKnowledge</p> }
+                @if (hs.ToCheck.Count > 0) { <p>It would have you check:</p> <ul>@foreach (var c in hs.ToCheck) { <li>@c</li> }</ul> }
+            }
+            <form method="post" asp-page-handler="AskHelper" asp-route-method="@Model.Method" asp-route-context="@Model.Context" style="margin:0">
+                <input type="hidden" name="id" value="@item.String.Id" />
+                @if (help.MayAsk && help.HasKey)
+                {
+                    <button type="submit" class="secondary">Ask AI about this card@(help.Said is null ? "" : " again")</button>
+                    <span class="muted small">a paid call on the back end's key (@help.Model), a minute at most.</span>
+                }
+                else if (help.MayAsk) { <span class="muted small">The AI helper has no key on the back end, so it cannot be asked from here.</span> }
+                else { <span class="muted small">An operator of the project may ask an AI helper about this card.</span> }
+                <span class="small">Without paying: <a href="@Url.Page("/Projects/Review", "Question", new { dataset = Model.Dataset, id = item.String.Id })" target="_blank" rel="noopener">the question as text</a>, or
+                    <a href="@Url.Page("/Projects/DeskHelp", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context })">questions for this whole list, as a file</a>.</span>
+            </form>
+        </div>
+    }
     @if (item.LookedAgain is { } outcome && (Model.Look || outcome != "queued"))
     {
         <p class="flash">@if (Model.Look) { <text>Looked at again under today's rules</text> } else { <text>As the rules read it now</text> }: it would be <strong>@(outcome switch { "matchedstore" => "matched to an entity the project already has", "accepted" => "accepted", "queued" => "queued for review", "minted" => "minted, nothing found", "overridden" => "decided by a standing override", _ => outcome })</strong>. The stored decision is unchanged; the actions below act on what you see. <a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id, stored = true })">The card as it was queued</a></p>
@@ -667,6 +697,8 @@ else
         @if (points.Any(p => (bool)p.GetType().GetProperty("approximate")!.GetValue(p)!)) { <p class="small muted" style="margin-top:-.4rem">A hollow marker stands where the record itself carries no coordinates: at its TGN parent, or where TGN puts the same name in or near the same place.</p> }
     }
     var first = true;
+    // what an AI helper pointed to, when the card is still the one it was asked about: marked on its candidate, pressed by no one
+    var helperUris = Model.Card.Help?.Said is { Current: true, Step: "choose" } pointed ? pointed.Uris.ToHashSet(StringComparer.Ordinal) : [];
     foreach (var group in shownGroups)
     {
         if (chosenGroup is not null && !first && !foldOpen)
@@ -694,6 +726,7 @@ else
                 @if (first) { <a id="top-candidate"></a> }
                 @if (pinOfGroup is not null) { <span class="pin" title="This candidate's marker on the map above">@pinOfGroup</span> }
                 @if (chosenGroup is not null && ReferenceEquals(group, chosenGroup)) { <span class="tag chosen-tag">decided as this</span> }
+                @if (helperUris.Count > 0 && (live.Any(m => helperUris.Contains(m.Uri)) || (groupEntity is { } pointedAt && helperUris.Contains(pointedAt.Id)))) { <a class="tag" href="#helper" data-helper-choice title="What an AI helper pointed to: its reasons are above. It has decided nothing.">the AI helper points here</a> }
                 <span class="score">@group.Score.ToString("0.00")</span>
                 @foreach (var s in group.Sources) { if (group.Members.FirstOrDefault(m => m.Source == s)?.Uri is { } su) { <a class="tag src" href="@su" target="_blank" rel="noopener" title="@su">@s</a> } else { <span class="tag src">@s</span> } }
                 @if (group.Members.Count > 1) { <span class="muted small">@group.Members.Count records agree they are one thing</span> }

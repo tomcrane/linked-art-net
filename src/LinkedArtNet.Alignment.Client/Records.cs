@@ -1143,6 +1143,8 @@ public sealed record DeskCard
     /// out of all of them because their dates disagree with the entity's.
     /// </summary>
     public IReadOnlyList<DeskList> KnownLists { get; init; } = [];
+    /// <summary>For a waiting card: whether an AI helper may be asked about it, and what one last said. Null on any other card.</summary>
+    public CardHelp? Help { get; init; }
     public int? KnownDiffer { get; init; }
     /// <summary>For a waiting string: why the rules left it for a person, in a sentence that follows "Why it waits for a person:". Null for a string that does not wait, or that today's rules would decide.</summary>
     public string? WhyItWaits { get; init; }
@@ -1209,3 +1211,35 @@ public sealed record CardKind(string Kind, bool Usual);
 
 /// <summary>A list of the desk a person may open: the value to send as <c>method</c>, what to call it, and how many strings it held when last worked out.</summary>
 public sealed record DeskList(string Method, string Title, int? Count);
+
+/// <summary>
+/// Help with a waiting card. <c>HasKey</c>: the back end can make the paid call; <c>MayAsk</c>: the person asking is an operator, who
+/// may. <c>QuestionHash</c> names the question as the card stands now. <c>Said</c>: the last answer kept for the string.
+/// </summary>
+public sealed record CardHelp(bool HasKey, bool MayAsk, string Model, string QuestionHash, DeskAdvice? Said);
+
+/// <summary>
+/// What a helper said of a card. IT DECIDES NOTHING. <c>Step</c>: "choose" (with <c>Candidate</c>, its label and what choosing it
+/// would accept: record addresses, or one entity's id), "local" (real, and none of the candidates), "not-a-name" or "unsure".
+/// <c>GeneralKnowledge</c> is what the model recalled that the card does not show: not checked. <c>Model</c> begins "file " when the
+/// answer was made elsewhere and sent in. <c>Current</c>: the card is still the one the answer was given; false when it has changed
+/// since. <c>Failed</c>: why there is no answer (the other fields are then empty).
+/// </summary>
+public sealed record DeskAdvice(string Step, int? Candidate, string? CandidateLabel, IReadOnlyList<string> Uris, string Recommendation, IReadOnlyList<string> Reasons, string GeneralKnowledge,
+    string Confidence, IReadOnlyList<string> ToCheck, string Model, DateTimeOffset At, string? By, bool Current, string? Failed)
+{
+    public long InputTokens { get; init; }
+    public long OutputTokens { get; init; }
+    public double Seconds { get; init; }
+}
+
+/// <summary>One card as a helper is asked about it: <c>User</c> is the text, <c>Hash</c> names it, <c>Candidates</c> are the numbers the text gives.</summary>
+public sealed record DeskQuestion(long StringId, string Text, string Field, string Hash, string User, IReadOnlyList<DeskQuestionCandidate> Candidates);
+public sealed record DeskQuestionCandidate(int Number, string Label, bool IsEntity);
+/// <summary>Questions for a helper: <c>System</c> is the instructions (the same for all), <c>Schema</c> the shape of an answer. <c>Next</c>: the <c>after</c> to go on with, null at the end. <c>Skipped</c>: strings passed over because they have an answer.</summary>
+public sealed record DeskQuestions(string System, string Schema, IReadOnlyList<DeskQuestion> Questions, long? Next, long Skipped);
+/// <summary>Answers made elsewhere: <c>Model</c> is what answered; each answer is the object the schema describes, for the question named by <c>Hash</c>.</summary>
+public sealed record DeskAnswers(string Model, IReadOnlyList<DeskAnswer> Answers);
+public sealed record DeskAnswer(long StringId, string Hash, System.Text.Json.JsonElement Answer);
+public sealed record DeskAnswersTaken(int Kept, IReadOnlyList<DeskAnswerTaken> Answers);
+public sealed record DeskAnswerTaken(long StringId, bool Kept, string? Why);

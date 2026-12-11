@@ -78,6 +78,43 @@ public class ReviewDeskTests(WorkbenchFixture wb)
         Assert.Contains("500000002", desk);
         Assert.Contains("Accept", desk);
         Assert.Contains("Keep as local authority", desk);
+
+        // HELP WITH A WAITING CARD (step 6): the card offers the question as text; a list's questions come as a file, and answers go
+        // back in a file. An answer is shown on the card and marks the candidate it points to. Nothing is decided, no one is called
+        Assert.Contains("data-desk-help", desk);
+        Assert.DoesNotContain("data-helper-choice", desk);
+        var asText = await owner.GetStringAsync($"/p/{ds}/review?handler=Question&id={smith.Id}");
+        Assert.Contains("THE TEXT: \"Smith, John (author)\"", asText);
+        Assert.Contains("CANDIDATES:", asText);
+        Assert.Contains("\"not-a-name\"", asText);   // the shape of the answer is with it
+        Assert.Contains("Download the questions", await owner.GetStringAsync($"/p/{ds}/desk-help"));
+        using var questions = System.Text.Json.JsonDocument.Parse(await owner.GetStringAsync($"/p/{ds}/desk-help?handler=Questions&count=5"));
+        var asked = questions.RootElement.GetProperty("questions").EnumerateArray().Single(q => q.GetProperty("stringId").GetInt64() == smith.Id);
+        Assert.True(asked.GetProperty("candidates").GetArrayLength() >= 2);
+        async Task<string> SendAnswersAsync(string hash, int candidate)
+        {
+            var page = await owner.GetStringAsync($"/p/{ds}/desk-help");
+            var token = System.Text.RegularExpressions.Regex.Match(page, "__RequestVerificationToken\"[^>]*value=\"([^\"]+)\"").Groups[1].Value;
+            var answers = System.Text.Json.JsonSerializer.Serialize(new { model = "test-helper", answers = new[] { new { stringId = smith.Id, hash, answer = new { step = "choose", candidate, recommendation = "It is the first John Smith.", reasons = new[] { "The record's date fits his life." }, from_general_knowledge = "He painted.", confidence = "medium", to_check = Array.Empty<string>() } } } });
+            using var form = new MultipartFormDataContent { { new StringContent(token), "__RequestVerificationToken" }, { new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(answers)), "file", "answers.json" } };
+            var sent = await owner.PostAsync($"/p/{ds}/desk-help?handler=Answers", form);
+            Assert.Equal(HttpStatusCode.Redirect, sent.StatusCode);
+            return await owner.GetStringAsync(sent.Headers.Location!.ToString());
+        }
+        var refusedAnswers = await SendAnswersAsync("0000000000000000", 1);      // an answer to a card that is not this one
+        Assert.Contains("0 answers kept", refusedAnswers);
+        Assert.Contains("The card has changed since", refusedAnswers);
+        Assert.Contains("has no such candidate", await SendAnswersAsync(asked.GetProperty("hash").GetString()!, 99));   // nothing invented is kept
+        Assert.Contains("1 answer kept", await SendAnswersAsync(asked.GetProperty("hash").GetString()!, 1));
+        var helped = await owner.GetStringAsync($"/p/{ds}/review");
+        Assert.Contains("It is the first John Smith.", helped);
+        Assert.Contains("file test-helper", helped);
+        Assert.Contains("It decides nothing", helped);
+        Assert.Contains("From its general knowledge, not checked:", helped);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(helped, "data-helper-choice"));
+        Assert.Contains("Smith, John (author)", helped);   // and the string still waits
+        // answered, it is passed over by the next file of questions unless asked for
+        Assert.Contains("already have an answer", await owner.GetStringAsync((await owner.GetAsync($"/p/{ds}/desk-help?handler=Questions&count=5")).Headers.Location!.ToString()));
         Assert.Contains("What am I supposed to do here?", desk); // the fold at the top, with a link into the guide
         Assert.Contains("/help#the-desk", desk);
         var help = await anonymous.GetAsync("/help"); // the guide, rendered from the committed doc 13, open to anyone

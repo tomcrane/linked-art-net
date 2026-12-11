@@ -1,0 +1,52 @@
+@page "/p/{dataset}/desk-help"
+@model DeskHelpModel
+@{
+    ViewData["Title"] = "Help for a list";
+    var list = string.IsNullOrWhiteSpace(Model.Method) ? "queued" : Model.Method;
+}
+<h1>Help for a list, by file</h1>
+<p class="muted">An AI helper can be asked what a waiting string names: which of its card's candidates, or none of them, with its reasons.
+    From a card, an operator can ask about that one card, which is a paid call. Here the questions of a whole list are taken away as
+    one file, to be answered wherever someone has allowance (an agent, another tool), and the answers brought back. Nothing on
+    this page spends money, and <strong>an answer decides nothing</strong>: it is shown on its card, where a person still presses the button.</p>
+@if (Model.Message is not null) { <p class="notice" data-flash>@Model.Message</p> }
+@if (Model.Refused.Count > 0)
+{
+    <div class="card"><h3 style="margin-top:0">Answers refused</h3>
+        <table><thead><tr><th>String</th><th>Why</th></tr></thead><tbody>
+        @foreach (var line in Model.Refused)
+        {
+            var parts = line.Split('\t', 2);
+            <tr><td><a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, id = parts[0] })">@parts[0]</a></td><td>@(parts.Length > 1 ? parts[1] : "")</td></tr>
+        }
+        </tbody></table>
+    </div>
+}
+<p>The list: <strong>@list</strong>@(Model.Context is { Length: > 0 } field ? $", field {field}" : ""), as chosen at
+    <a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context })">the desk</a>. Choose another list there and come back by its link.</p>
+
+<form method="get" class="card" data-questions>
+    <h3 style="margin-top:0">1. Take the questions</h3>
+    <input type="hidden" name="handler" value="Questions" />
+    <input type="hidden" name="method" value="@Model.Method" />
+    <input type="hidden" name="context" value="@Model.Context" />
+    <p><label>How many <input type="number" name="count" value="25" min="1" max="200" style="width:6rem" /></label>
+        <label style="margin-left:1rem"><input type="checkbox" name="all" value="true" /> include those already answered</label></p>
+    <p class="muted small">In the desk's order, passing over strings that already have an answer unless the box is ticked. Each card is read
+        under today's rules first, which takes a few seconds a card: twenty-five take about a minute, and the file downloads when they
+        are done. The file says how it is to be answered, and where the next one would go on from.</p>
+    <p><button type="submit">Download the questions</button></p>
+</form>
+
+<form method="post" asp-page-handler="Answers" asp-route-method="@Model.Method" asp-route-context="@Model.Context" enctype="multipart/form-data" class="card" data-answers>
+    <h3 style="margin-top:0">2. Bring the answers back</h3>
+    @if (Model.Can("operator"))
+    {
+        <p><input type="file" name="file" accept="application/json,.json" /></p>
+        <p class="muted small">A file of the shape the questions file describes. An answer is kept when its string still waits, its card still
+            has the candidates the question gave, and what it chooses is one of them; any other is refused and listed here with why.
+            A later answer for a string takes the place of an earlier one.</p>
+        <p><button type="submit">Take in the answers</button></p>
+    }
+    else { <p class="muted">An operator of the project brings answers in.</p> }
+</form>

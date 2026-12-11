@@ -55,6 +55,8 @@ builder.Services.AddSingleton<LinkedArtNet.Alignment.Reconciliation.ProjectServi
 // the AI helper at the families: its key is ANTHROPIC_API_KEY in this program's environment (deploy/api/.env serves); the two
 // models may be named in Api:AdvisorModel and Api:AdvisorCheckModel
 builder.Services.AddSingleton(sp => new LinkedArtNet.Alignment.Reconciliation.FamilyAdvisor(builder.Configuration["Api:AdvisorModel"], builder.Configuration["Api:AdvisorCheckModel"], sp.GetRequiredService<IAlignmentStore>()));
+// the AI helper at the desk: the same key; its model may be named in Api:DeskAdvisorModel
+builder.Services.AddSingleton(sp => new LinkedArtNet.Alignment.Reconciliation.DeskAdvisor(builder.Configuration["Api:DeskAdvisorModel"], sp.GetRequiredService<IAlignmentStore>()));
 // the kinds of job this back end can do
 builder.Services.AddSingleton<IJobOperation, WriteOutputOperation>();
 builder.Services.AddSingleton<IJobOperation, LoadAuthorityOperation>();
@@ -165,6 +167,7 @@ CheckEndpoints.Map(v1);
 ListEndpoints.Map(v1);
 DeskEndpoints.Map(v1);
 DeskCardEndpoints.Map(v1);
+DeskHelpEndpoints.Map(v1);
 
 // ---- jobs ---------------------------------------------------------------------------------------------------------------
 v1.MapGet("/job-kinds", (JobRunner runner) =>

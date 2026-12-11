@@ -231,4 +231,27 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
     public Task<IActionResult> OnPostUnskipAsync(long id) => DoAsync(id, "unskip", new DeskAct());
 
     public Task<IActionResult> OnPostUndoAsync(long id) => DoAsync(id, "undo", new DeskAct());
+
+    /// <summary>THE PAID CALL: asks the AI helper about this card and comes back to it, where its answer is shown. Nothing is decided.</summary>
+    public async Task<IActionResult> OnPostAskHelperAsync(long id)
+    {
+        try
+        {
+            var said = await Api.AskDeskHelperAsync(Reviewer, Dataset, id, HttpContext.RequestAborted);
+            if (said.Failed is { } why) TempData["Flash"] = "The AI helper gave no answer. " + why;
+        }
+        catch (AlignmentApiException refused) when (refused.Status is HttpStatusCode.NotFound or HttpStatusCode.Conflict or HttpStatusCode.BadRequest or HttpStatusCode.Forbidden or HttpStatusCode.ServiceUnavailable)
+        {
+            TempData["Flash"] = refused.Message;
+        }
+        return RedirectToPage(pageName: null, pageHandler: null, routeValues: new { dataset = Dataset, method = Method, context = Context, id }, fragment: "helper");
+    }
+
+    /// <summary>The question a helper would be asked about one card, as plain text: to be given to an agent or a person in place of the paid call.</summary>
+    public async Task<IActionResult> OnGetQuestionAsync(long id)
+    {
+        var asked = await Api.DeskQuestionAsync(Reviewer, Dataset, id, HttpContext.RequestAborted);
+        var q = asked.Questions[0];
+        return Content($"{asked.System}\n\n----- THE CARD (string {q.StringId}, question {q.Hash}) -----\n\n{q.User}\n\n----- ANSWER WITH ONE JSON OBJECT OF THIS SHAPE -----\n\n{asked.Schema}\n", "text/plain; charset=utf-8");
+    }
 }

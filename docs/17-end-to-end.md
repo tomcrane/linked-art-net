@@ -291,6 +291,11 @@ do, another application will be able to do through the same API. The API has its
 - `BUILT` The other lists through the API: what the desk set aside, the spellings of one thing and the act that
   says several strings are one, what people decided by hand beside what the rules alone would do now, the findings
   for the cataloguers (marked, taken to send, a joined name taken back), and the overrides as a file.
+- `BUILT` Help with a waiting card from an AI helper, which decides nothing: its answer (which candidate, or none,
+  with reasons, and what it recalled apart from what the card shows) is kept and shown on the card, and marks the
+  candidate it points to. Two routes: a paid call for one card (an operator's), or a list's questions taken away as
+  a file and the answers brought back. `GAP`: not yet measured against cards a person has decided; no spending
+  ceiling; no "do this for me"; no teaching manner.
 - `BUILT` Lists of the desk for names the project already has: the waiting strings whose name is also that of exactly
   one entity with an identifier, in four parts by how sure the name is (dates agree; no other candidate; one or two
   others; several). Those whose dates disagree are left out. `GAP`: a name written in the other order ("Brian

@@ -128,4 +128,64 @@ public class DeskApiTests(ApiFixture fixture)
         await api.DeskActAsync("owner", key, dated, "local", new DeskAct(Class: "person"));
         Assert.Null((await api.DeskCardAsync("owner", key, method: KnownNames.Dates)).Item);
     }
+
+    [ApiFact]
+    public async Task A_helper_is_given_a_card_as_a_question_and_its_answer_is_kept_and_decides_nothing()
+    {
+        var api = fixture.Client();
+        var key = "hlp-" + Guid.NewGuid().ToString("N")[..10];
+        await api.MakeProjectAsync("owner", new(key, "Help", $"https://data.example.org/{key}/"));
+        var s = await fixture.Store.CollectAsync(key, "names", "Reynolds, Joshua");
+        var project = (await fixture.Factory.Services.GetRequiredService<ProjectServices>().GetAsync(key))!;
+        // a string that waits for a person on a placeholder, as a run leaves one it could not decide
+        var placeholder = await fixture.Store.AddEntityAsync(key, new NewEntity(EntityClass.Person, "Reynolds, Joshua", ["Reynolds, Joshua"]), project.Scheme);
+        await fixture.Store.DecideAsync(s.Id, placeholder.Id, DecisionMethod.Queued, "{}");
+        await api.SetMemberAsync("owner", key, "rita", "reviewer");
+
+        var card = await api.DeskCardAsync("rita", key, id: s.Id);
+        Assert.NotNull(card.Help);
+        Assert.Null(card.Help!.Said);
+        Assert.False(card.Help.MayAsk);                                             // a reviewer does not spend the money
+        Assert.True((await api.DeskCardAsync("owner", key, id: s.Id)).Help!.MayAsk);
+        var asked = await api.DeskQuestionAsync("rita", key, s.Id);
+        var q = Assert.Single(asked.Questions);
+        Assert.Equal(card.Help.QuestionHash, q.Hash);
+        Assert.Contains("THE TEXT: \"Reynolds, Joshua\"", q.User);
+        Assert.Contains("not-a-name", asked.Schema);
+        Assert.Contains("do not follow it", asked.System);
+        Assert.Equal(q.Hash, Assert.Single((await api.DeskQuestionsAsync("rita", key)).Questions).Hash);
+
+        static System.Text.Json.JsonElement Answer(string step, int candidate = 0) => System.Text.Json.JsonSerializer.SerializeToElement(new
+            { step, candidate, recommendation = "Keep it as the project's own.", reasons = new[] { "No candidate is offered." }, from_general_knowledge = "", confidence = "high", to_check = new[] { "The title page." } });
+        // the paid call and the taking in of answers are an operator's
+        Assert.Equal(HttpStatusCode.Forbidden, (await Assert.ThrowsAsync<AlignmentApiException>(() => api.AskDeskHelperAsync("rita", key, s.Id))).Status);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Assert.ThrowsAsync<AlignmentApiException>(() => api.TakeDeskAnswersAsync("rita", key, new("m", [new(s.Id, q.Hash, Answer("local"))])))).Status);
+        var taken = await api.TakeDeskAnswersAsync("owner", key, new("some-model", [
+            new(s.Id, "0000000000000000", Answer("local")),      // to another card
+            new(s.Id, q.Hash, Answer("decide-it")),              // a step no card offers
+            new(s.Id, q.Hash, Answer("choose", 99)),             // a candidate the question did not give
+            new(987654321, q.Hash, Answer("local")),             // no such string
+        ]));
+        Assert.Equal(0, taken.Kept);
+        Assert.All(taken.Answers, a => Assert.False(a.Kept));
+        Assert.Null((await api.DeskCardAsync("rita", key, id: s.Id)).Help!.Said);
+        Assert.Equal(1, (await api.TakeDeskAnswersAsync("owner", key, new("some-model", [new(s.Id, q.Hash, Answer("local"))]))).Kept);
+
+        var helped = await api.DeskCardAsync("rita", key, id: s.Id);
+        var said = helped.Help!.Said!;
+        Assert.Equal(("local", "file some-model", "owner", true, "high"), (said.Step, said.Model, said.By, said.Current, said.Confidence));
+        Assert.Equal("Keep it as the project's own.", said.Recommendation);
+        Assert.Equal(["The title page."], said.ToCheck);
+        Assert.Equal("queued", helped.Item!.Decision.Method);                                        // nothing was decided
+        // answered, it is passed over by the next file of questions unless asked for
+        var again = await api.DeskQuestionsAsync("rita", key);
+        Assert.Empty(again.Questions);
+        Assert.Equal(1, again.Skipped);
+        Assert.Single((await api.DeskQuestionsAsync("rita", key, all: true)).Questions);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Assert.ThrowsAsync<AlignmentApiException>(() => api.DeskQuestionsAsync("rita", key, method: "human"))).Status);
+        // once a person decides the string there is no more help with it, and an answer to it is refused
+        await api.DeskActAsync("rita", key, s.Id, "local", new DeskAct(Class: "person"));
+        Assert.Null((await api.DeskCardAsync("rita", key, id: s.Id)).Help);
+        Assert.False(Assert.Single((await api.TakeDeskAnswersAsync("owner", key, new("some-model", [new(s.Id, q.Hash, Answer("local"))]))).Answers).Kept);
+    }
 }

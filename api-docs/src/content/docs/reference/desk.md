@@ -109,6 +109,7 @@ Each is empty when it does not apply.
 | Field | |
 | --- | --- |
 | `fields`, `homePlace`, `acceptScore`, `identifierBase`, `deskKinds` | the project's fields in plain words, its home place, the score at which a rule may accept, the address its own entities begin with, the kinds of fault a record may be logged for |
+| `help` | on a waiting card: [help with it](#help-with-a-card), and what a helper last said |
 | `candidateEntity` | by a candidate's address, the entity of the project that candidate is, or that holds its record now: accepting the record is saying "the same as" that entity |
 | `standingOn` | by a record's address, how much of the project already stands on it. Used, which is not to say rightly |
 | `longerForms` | longer forms of the string, in its field, already decided: a hint, they may be another thing of the name |
@@ -216,6 +217,51 @@ is not undone by `undo`. Unless `confirmed` is `true`, nothing is done and the a
 Ask for the card with those `targets` to show the person what will happen (`plan`: the entities that become one,
 which survives unless they choose another, the identifiers added), then send the act again with `confirmed` and the
 `survivor`.
+
+## Help with a card
+
+An AI helper can be shown a waiting card as text and say which candidate the string names, or that it is none of
+them, with its reasons. **It decides nothing**: its answer is kept, comes back on the card as `help.said`, and a
+person still sends the act. There are two routes to an answer.
+
+| | |
+| --- | --- |
+| `POST …/desk/{id}/ask-helper` | **spends money** on the back end's own key: one call for one card, which waits for the answer (a minute at most) and returns it. An operator's. `409` when the back end has no key or the string no longer waits |
+| `GET …/desk/{id}/question` | the question as text, for one card. Reads only |
+| `GET …/desk/questions` | the questions of a list: `method` (`queued`, or a list of names the project already has), `context`, `after`, `limit` (10 unless said, 25 at most). Reads only |
+| `POST …/desk/answers` | answers made elsewhere, taken in. An operator's |
+
+The second route is for whoever has allowance elsewhere: an agent, another tool. A question is `system` (the
+instructions, the same for every card), `user` (the card: the string, its field, the catalogue records it comes
+from, the numbered candidates with what each says it is) and `schema` (the shape of an answer). Each card is read
+under today's rules as the desk shows it, which takes seconds, so `desk/questions` gives what it can in a minute:
+`next` is the `after` to go on with, null at the end of the list. A string that already has an answer is passed over
+unless `all=true`; `skipped` counts them.
+
+An answer is one object:
+
+| Field | |
+| --- | --- |
+| `step` | `choose` (the string names candidate `candidate`), `local` (something real that is none of them), `not-a-name`, or `unsure` |
+| `candidate` | for `choose`, the candidate's number in the question; otherwise 0 |
+| `recommendation`, `reasons` | a sentence, and a few reasons tied to what the card shows |
+| `from_general_knowledge` | what the model recalled that the card does not show. Not checked, and said apart on the card |
+| `confidence` | `high`, `medium` or `low` |
+| `to_check` | what a person should look at before acting |
+
+`POST …/desk/answers` takes `model` (what answered, as it is to be said on the cards) and up to 200 `answers`, each
+with its `stringId`, the question's `hash` and the `answer`. Each is answered `kept` or not, with `why`. An answer
+is refused when the string no longer waits, when its `hash` is not that of the card as it stands, when its step is
+not one of the four, or when it chooses a candidate the question did not give; the others are still taken. A later
+answer for a string takes the place of an earlier one.
+
+`hash` names a question by what may be chosen: the string and its numbered candidates. More being known of a
+candidate leaves an answer standing; a candidate come or gone does not.
+
+On the card, `help` carries `hasKey`, `mayAsk` (the person is an operator), `model`, `questionHash`, and `said`:
+the answer's fields, with `candidateLabel` and `uris` (what choosing the candidate would accept: record addresses,
+or one entity's id), `model` (beginning `file ` when it was sent in), `by`, `at`, and `current`, false when the
+card's candidates have changed since the answer was given.
 
 ## Statuses
 

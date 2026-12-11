@@ -3753,7 +3753,31 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
     whose top candidate is an entity of the project with no identifier. SEEN on the real store as claude, nothing
     pressed: "Farnham" (12 candidates level at 1.00), a person's name (3 level), none on a decided card.
     STILL IN THE PAGE: the order of the candidates and the map's pins. To move when the card's order is next changed.
-  - NEXT: what he chooses of (d) and (e); then (f) the help calls, (g) the works findings and family things.
+  - HE CHOSE (2026-12-11): the same name on two entities, one aligned and one waiting, first. COUNTED AGAIN BEFORE
+    BUILDING, AND MY FIRST FIGURE WAS WRONG: "some 1,776 names" counted a name once for each way the store writes it
+    ("sewell, brian" and "sewell brian" are two keys of one entity). BY PAIRS (a waiting placeholder and the ONE
+    aligned entity of its class that shares a key with it; pmc-2026, read-only): 1,232 pairs: persons 966, groups 219,
+    places 35, types 12. No placeholder meets two such entities.
+    - DATES (persons): 792 placeholders carry none; 54 agree with the entity's; 115 DISAGREE (another person of the
+      name: not to be joined); 4 have dates where the entity has none. Groups, places, types: no dates either side.
+    - THE CARD ALREADY OFFERS THE ENTITY for nearly all that wait (persons 881 of 887 queued strings; groups 149 of
+      173; places 31 of 32): they are not hidden, they are among namesakes. RIVALS (other live candidate groups on the
+      stored card, not the entity's own records): persons: none 75, one or two 220, MORE 592; groups 47, 78, 48;
+      places 1, 6, 25. So "mostly one press" holds for some 180 (dates agreeing, or no rival) and is arguable for some
+      300 more; for some 660 the name is common and the records must be read, which is what the card is for.
+    - DIRECT ORDER: the store's keys keep the order written ("sewell, brian", "sewell brian"); a "Brian Sewell" would
+      be "brian sewell" and NOT meet them. In pmc-2026 the Sewells are already one entity (its labels hold both the
+      catalogue's and the archive's form). No direct-order pair was looked for: to do with the list, by the name
+      parser's reading, as he asked on 2026-12-05.
+    - WHAT THE EXISTING CHECK SHOWS OF THESE: none. "Entities that may be one thing" pairs only entities that both
+      carry identifiers.
+    - SO THE FORM I NOW PROPOSE, for his word (it is not what he agreed to, which was a list of quick presses): A LIST
+      OF THE DESK, not a page of its own: "names the project already has", the waiting strings of these pairs, in
+      three parts a person can choose: dates agree (54); no other candidate (some 125); the rest by fewest rivals;
+      the 115 whose dates disagree left out and said so. Each is the ordinary card, where the entity is already
+      offered with its button and the records are there to read. This is the form he asked for on the two-sources
+      filter ("as his filter on the queue it is the better form"). NOT BUILT.
+  - NEXT: on his word, that list; then (f) the help calls, (g) the works findings and family things.
 - STEP 5, PIECE 4: THE WORKBENCH A FRONT END ONLY, 2026-12-11. The workbench references LinkedArtNet.Alignment.Client and
   nothing else of this repository: no alignment library, no Npgsql, no Anthropic package (a test keeps it so:
   The_workbench_carries_the_client_and_nothing_else_of_ours). Its build folder no longer holds them.

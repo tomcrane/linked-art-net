@@ -1,7 +1,7 @@
 // The alignment workbench (design doc 12): the human side of the toolkit. Projects with members, a review desk for
 // the reconciler's queued strings with the evidence beside each question, and the actions that write a person's
 // judgement back to the store. Runs against the PostgreSQL store; the connection string comes from
-// ConnectionStrings:Store or the LINKEDART_PG environment variable, never from a file in the repository.
+// ConnectionStrings:Store or LINKEDART_PG (the environment, or the git-ignored deploy/workbench/.env), never from a file the repository keeps.
 
 using System.Security.Claims;
 using System.Text.Json;

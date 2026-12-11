@@ -11,7 +11,7 @@ This page is for whoever runs the back end, not for someone writing a client.
 
 | Setting | Where | What |
 | --- | --- | --- |
-| The store | environment `LINKEDART_PG` (or `ConnectionStrings__Store`) | the PostgreSQL connection string. Never in a file in the repository. |
+| The store | environment `LINKEDART_PG` (or `ConnectionStrings__Store`) | the PostgreSQL connection string. In the environment, or in the git-ignored `deploy/api/.env`; never in a file the repository keeps. |
 | Clients | `Api__Clients__0__Name`, `Api__Clients__0__Key`, then `__1__`, … | each application that may call, with a key of its own |
 | Owners | `Api__Owners__0`, … | logins that own every project |
 | Exports | `Api__Folders__Exports` | the folder jobs may read exports from |

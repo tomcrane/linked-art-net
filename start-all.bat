@@ -3,14 +3,19 @@ rem Starts the back end, the workbench and the API documentation preview, each i
 rem Close a window (or Ctrl+C in it) to stop that one.
 rem
 rem Nothing is set here. Each program reads its own git-ignored file:
-rem   deploy\api\.env        the back end: client keys, Api__Owners__0, the folders
-rem   deploy\workbench\.env  the workbench: Workbench__Api__Address/Key, the AI helper's key
-rem The database connection (LINKEDART_PG) comes from your own environment, as before.
+rem   deploy\api\.env        the back end: LINKEDART_PG, client keys, Api__Owners__0, the folders
+rem   deploy\workbench\.env  the workbench: LINKEDART_PG, Workbench__Api__Address/Key, the AI helper's key
+rem A variable already set in your environment is used instead of the file's.
 
 cd /d "%~dp0"
 
-start "Back end (5300)" cmd /k dotnet run --project src\LinkedArtNet.Alignment.Api
-start "Workbench (5200)" cmd /k dotnet run --project src\LinkedArtNet.Workbench
+rem Built here first, one after the other: started together, the two would both compile the library they share, and one fails.
+echo Building the back end and the workbench...
+dotnet build src\LinkedArtNet.Alignment.Api -v q -nologo || goto :failed
+dotnet build src\LinkedArtNet.Workbench -v q -nologo || goto :failed
+
+start "Back end (5300)" cmd /k dotnet run --no-build --project src\LinkedArtNet.Alignment.Api
+start "Workbench (5200)" cmd /k dotnet run --no-build --project src\LinkedArtNet.Workbench
 start "API docs (4321)" /d "%~dp0api-docs" cmd /k npm run dev -- --port 4321
 
 echo.
@@ -20,3 +25,10 @@ echo   API docs    http://localhost:4321/linked-art-net/
 echo.
 echo The workbench says "the back end is not answering" until the back end is up (some seconds).
 timeout /t 8 >nul
+exit /b 0
+
+:failed
+echo.
+echo The build failed (is one of them already running?). Nothing was started.
+pause
+exit /b 1

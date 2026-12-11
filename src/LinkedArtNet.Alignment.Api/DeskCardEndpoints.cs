@@ -400,7 +400,8 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { planRefused = e.Message; }
         }
         var records = Item is null ? null : await p.Desk.RecordsForAsync(Item.String, asked.By, p.Manifest, ct: ct);
-        return ToWire(queue, method, records) with { Help = await HelpAsync() };
+        var card = ToWire(queue, method, records) with { Help = await HelpAsync() };
+        return card with { Layout = DeskCardLayout.Of(card) };
     }
 
     // AS THE WIRE HAS IT

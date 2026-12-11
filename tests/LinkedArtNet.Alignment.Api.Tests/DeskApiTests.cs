@@ -143,6 +143,10 @@ public class DeskApiTests(ApiFixture fixture)
         await api.SetMemberAsync("owner", key, "rita", "reviewer");
 
         var card = await api.DeskCardAsync("rita", key, id: s.Id);
+        // the card says how it is laid out: every candidate once, in the order to show them
+        Assert.Equal(Enumerable.Range(0, card.Item!.Evidence.Groups.Count), card.Layout!.Order.Order());
+        Assert.Equal(card.Item.Evidence.Groups.Count, card.Layout.Pins.Count);
+        Assert.Null(card.Layout.Chosen);
         Assert.NotNull(card.Help);
         Assert.Null(card.Help!.Said);
         Assert.False(card.Help.MayAsk);                                             // a reviewer does not spend the money

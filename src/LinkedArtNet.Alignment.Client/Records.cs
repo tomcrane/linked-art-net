@@ -1145,6 +1145,8 @@ public sealed record DeskCard
     /// disagree with the entity's.
     /// </summary>
     public IReadOnlyList<DeskList> Lists { get; init; } = [];
+    /// <summary>How the card is laid out: the order of its candidates, the one a decided card was decided as, and the map. Null when there is no string.</summary>
+    public CardLayout? Layout { get; init; }
     /// <summary>For a waiting card: whether an AI helper may be asked about it, and what one last said. Null on any other card.</summary>
     public CardHelp? Help { get; init; }
     public int? KnownDiffer { get; init; }
@@ -1245,3 +1247,15 @@ public sealed record DeskAnswers(string Model, IReadOnlyList<DeskAnswer> Answers
 public sealed record DeskAnswer(long StringId, string Hash, System.Text.Json.JsonElement Answer);
 public sealed record DeskAnswersTaken(int Kept, IReadOnlyList<DeskAnswerTaken> Answers);
 public sealed record DeskAnswerTaken(long StringId, bool Kept, string? Why);
+
+/// <summary>
+/// How a card is laid out. <c>Order</c>: the candidates (indexes into <c>item.evidence.groups</c>) in the order to show them: one a
+/// source cites for this string's own records first, then by score, an auction house first on sale catalogues, and among level
+/// candidates the one in the project's home place; on a decided card the one it was decided as leads, which is <c>Chosen</c>.
+/// <c>Pins</c>: by candidate (as <c>groups</c> is ordered), the letter of its markers on the map, null when it has none.
+/// <c>Points</c>: the map's markers. <c>Unplaced</c>: places among the candidates that have no coordinates anywhere.
+/// </summary>
+public sealed record CardLayout(IReadOnlyList<int> Order, int? Chosen, IReadOnlyList<string?> Pins, IReadOnlyList<MapPoint> Points, IReadOnlyList<string> Unplaced);
+
+/// <summary>A marker: <c>Chosen</c> when it is of the leading candidate; <c>Approximate</c> when the coordinates are borrowed (a parent's, or a namesake's nearby); <c>Focus</c> when the map should open on it (the home place).</summary>
+public sealed record MapPoint(double Lat, double Lng, string Label, bool Chosen, bool Approximate, string? Source, string Pin, bool Focus);

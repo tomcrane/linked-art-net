@@ -304,6 +304,12 @@ public interface IAlignmentStore
     /// <summary>The valid decision for a string, or null.</summary>
     Task<Decision?> DecisionForAsync(long sourceStringId, CancellationToken ct = default);
 
+    /// <summary>
+    /// The evidence of the nearest decision behind this one (through what each superseded) that holds candidates, or null. A person's
+    /// decision keeps what they did and not the card they did it on: the card is the decision it replaced.
+    /// </summary>
+    Task<string?> CandidatesBehindAsync(long decisionId, CancellationToken ct = default);
+
     /// <summary>The entity a string in a dataset and context currently resolves to, following merges; null when unknown or undecided.</summary>
     Task<Entity?> ResolveAsync(string dataset, string context, string raw, CancellationToken ct = default);
 

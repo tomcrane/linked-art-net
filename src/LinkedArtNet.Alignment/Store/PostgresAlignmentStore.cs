@@ -902,6 +902,20 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return list;
     }
 
+    public async Task<string?> CandidatesBehindAsync(long decisionId, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            """
+            with recursive back as (
+                select d.id, d.supersedes, d.evidence, 0 as depth from decisions d where d.id = @id
+                union all
+                select p.id, p.supersedes, p.evidence, b.depth + 1 from back b join decisions p on p.id = b.supersedes where b.depth < 12)
+            select evidence::text from back where depth > 0 and jsonb_typeof(evidence->'groups') = 'array' and jsonb_array_length(evidence->'groups') > 0 order by depth limit 1
+            """);
+        Add(cmd, "id", decisionId);
+        return await cmd.ExecuteScalarAsync(ct) as string;
+    }
+
     public async Task SkipAsync(long stringId, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand("update source_strings set skipped_at = now() where id = @id");

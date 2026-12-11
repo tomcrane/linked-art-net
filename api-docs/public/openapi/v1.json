@@ -9073,6 +9073,57 @@
           }
         }
       },
+      "CardLayout": {
+        "required": [
+          "order",
+          "chosen",
+          "pins",
+          "points",
+          "unplaced"
+        ],
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          "chosen": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pins": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MapPoint"
+            }
+          },
+          "unplaced": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "How a card is laid out. \u0060Order\u0060: the candidates (indexes into \u0060item.evidence.groups\u0060) in the order to show them: one a\r\nsource cites for this string\u0027s own records first, then by score, an auction house first on sale catalogues, and among level\r\ncandidates the one in the project\u0027s home place; on a decided card the one it was decided as leads, which is \u0060Chosen\u0060.\r\n\u0060Pins\u0060: by candidate (as \u0060groups\u0060 is ordered), the letter of its markers on the map, null when it has none.\r\n\u0060Points\u0060: the map\u0027s markers. \u0060Unplaced\u0060: places among the candidates that have no coordinates anywhere."
+      },
       "CardLogged": {
         "required": [
           "kind",
@@ -11325,6 +11376,17 @@
               "$ref": "#/components/schemas/DeskList"
             },
             "description": "Other lists of the desk than the three methods, each a value for \u0060method\u0060 and each of strings that wait. Of kind \u0022name\u0022:\r\nthe string\u0027s name is that of exactly one entity of the project with an identifier, in parts by how sure the name is. Of kind\r\n\u0022works\u0022: a source\u0027s record of one of the string\u0027s works names someone who may be its person, in parts by where that one\r\nstands on the card. \u0060Count\u0060 is how many strings the list held when last worked out, null when its kind has not been\r\nworked out yet (opening one does it). int? DeskCard.KnownDiffer: strings left out of the \u0022name\u0022 lists because their dates\r\ndisagree with the entity\u0027s."
+          },
+          "layout": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "How the card is laid out: the order of its candidates, the one a decided card was decided as, and the map. Null when there is no string.",
+                "$ref": "#/components/schemas/CardLayout"
+              }
+            ]
           },
           "help": {
             "oneOf": [
@@ -14365,6 +14427,59 @@
           }
         },
         "description": "Why the back end is in maintenance."
+      },
+      "MapPoint": {
+        "required": [
+          "lat",
+          "lng",
+          "label",
+          "chosen",
+          "approximate",
+          "source",
+          "pin",
+          "focus"
+        ],
+        "type": "object",
+        "properties": {
+          "lat": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "lng": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "label": {
+            "type": "string"
+          },
+          "chosen": {
+            "type": "boolean"
+          },
+          "approximate": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pin": {
+            "type": "string"
+          },
+          "focus": {
+            "type": "boolean"
+          }
+        },
+        "description": "A marker: \u0060Chosen\u0060 when it is of the leading candidate; \u0060Approximate\u0060 when the coordinates are borrowed (a parent\u0027s, or a namesake\u0027s nearby); \u0060Focus\u0060 when the map should open on it (the home place)."
       },
       "Member": {
         "required": [

@@ -3839,8 +3839,28 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
       in the AI helper's question.
   - THE 28 FAMILY THINGS: desk work, not a build. They are the things of `pmc-families` whose strings need ONE desk
     decision each ("decide the first" on the Families page); left for the user testing.
-  - NEXT: the card's order of candidates and map pins to the back end (the last of step 6's faults, (c)); his
-    manual test and the Opus runs.
+  - (c) DONE, 2026-12-11: the card's ORDER OF CANDIDATES, the one a decided card was decided as, and THE MAP with
+    its lettered markers are worked out by the back end (`Api/DeskCardLayout.cs`, the page's code moved unchanged,
+    each rule with its note) and carried on the card as `layout`. The page only draws. With "why it waits" (244f2c2)
+    nothing that decides what a card SAYS is left in the page.
+    SEEN ON THE REAL STORE as claude, nothing pressed: "Farnham" as before the move (13 points, 12 cards lettered A
+    to L, the Surrey one first).
+  - A FAULT FOUND WHILE CHECKING THAT, AND MENDED: A PERSON-DECIDED CARD SHOWED NO CANDIDATES AT ALL, under the
+    sentence "Below is the card as it was decided: the candidate that was chosen first, and the others folded away".
+    A person's decision stores what they did and never the candidates (`ReviewService.Evidence` passes none): on
+    pmc-2026 all 975 "human" decisions, and the 116 overrides, 720 list decisions and 27 not-a-names, hold none. NOW
+    the card reads them from the decision it replaced (`CandidatesBehindAsync`, back through what each superseded):
+    988 of those 1,838 have them. Where there were none the page says "It had no candidates when it was decided."
+    Seen: "Birmingham" (decided 2026-12-01) shows "decided as this", "The 11 other candidates it was chosen from"
+    and its map. I do not know how long this had been so; doc 16's pictures of decided cards may predate it.
+  - STEP 6 AS LISTED IS BUILT: (a) (b) (c) faults; (d) (e) the name lists; (f) help by two routes; (g) the works
+    lists. NOT BUILT, each said in its entry above: "entities no record names" as a list; names in the other order;
+    the helper measured against decided cards, its spend capped, "do this for me"; AI on the subject headings; the
+    246 minted strings the works name; the /help guide's text for all of this; doc 16's pictures (stale since the
+    card gained the help line and the lists: to retake).
+  - NEXT: HIS MANUAL TEST and the Opus runs (he said he would wait for this run of work to end). Before a push: the
+    full loop (run at day end, below). His to say: the paid button pressed once; whether reviewers may ask; a rule
+    on the works' evidence once hundreds are decided; the step-5 questions still open.
 - STEP 5, PIECE 4: THE WORKBENCH A FRONT END ONLY, 2026-12-11. The workbench references LinkedArtNet.Alignment.Client and
   nothing else of this repository: no alignment library, no Npgsql, no Anthropic package (a test keeps it so:
   The_workbench_carries_the_client_and_nothing_else_of_ours). Its build folder no longer holds them.

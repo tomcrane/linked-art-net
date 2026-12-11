@@ -259,6 +259,12 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
     private async Task<ReviewItem> LoadAsync(DecidedString decided, CancellationToken ct, EvidenceView? fresh = null, string? lookedAgain = null)
     {
         var evidence = fresh ?? ParseEvidence(decided.Decision.EvidenceJson);
+        // a person's decision keeps what they did, not the card they did it on: the candidates it was chosen from are those of the
+        // decision it replaced (found 2026-12-11: every one of pmc-2026's 975 person-decided cards said "below is the card as it was
+        // decided" above no candidates at all)
+        if (fresh is null && evidence.Groups.Count == 0 && decided.Decision.Supersedes is not null && decided.Decision.Method is not (DecisionMethod.Queued or DecisionMethod.Minted)
+            && await store.CandidatesBehindAsync(decided.Decision.Id, ct) is { } behindJson && ParseEvidence(behindJson) is { Groups.Count: > 0 } behind)
+            evidence = evidence with { Groups = behind.Groups, Hidden = behind.Hidden };
         var entity = decided.Decision.EntityId is null ? null : await store.ResolveEntityAsync(decided.Decision.EntityId, ct);
         var notes = await store.NotesAsync(decided.String.Dataset, StringTarget(decided.String.Id), ct);
         var records = new Dictionary<string, AuthorityRecord>(StringComparer.Ordinal);

@@ -1,0 +1,81 @@
+using Wire = LinkedArtNet.Alignment.Client;
+
+namespace LinkedArtNet.Alignment.Api;
+
+/// <summary>
+/// HOW A CARD IS LAID OUT (step 6 (c), 2026-12-11): the order its candidates are shown in, which of them a decided card was decided
+/// as, and the map with its lettered markers. Worked out in the workbench's page until now, so that another client of the API would
+/// have shown the same card in another order; moved here unchanged. Each rule keeps the note of where it was learned.
+/// </summary>
+public static class DeskCardLayout
+{
+    public static Wire.CardLayout? Of(Wire.DeskCard card)
+    {
+        if (card.Item is not { } item) return null;
+        var ev = item.Evidence;
+        static bool Live(Wire.CardMember m) => m.Veto != true && m.SetAside != true;
+        // a decided card shows what was chosen, not a list of things still to choose from (the owner, 2026-11-15, at "Sandy": the green
+        // notice said decided, and the map and the candidates below "suggest there is still work to do")
+        var decidedCard = item.LookedAgain is null && item.Decision.Method is not ("queued" or "minted") && card.Plan is null;
+        var chosenGroup = decidedCard && item.Entity is not null ? ev.Groups.FirstOrDefault(g => g.Members.Any(m => m.Uri == item.Entity.Id || item.Entity.Equivalents.Any(q => q.Uri == m.Uri))) : null;
+        // among candidates level in score, one in the project's home place comes first (seen as a user, 2026-11-23: Birmingham in Alabama
+        // above Birmingham in England, for a library in the United Kingdom); the order is otherwise as the evidence has it
+        var homePlace = card.HomePlace;
+        bool AtHome(Wire.CardGroup g) => !string.IsNullOrWhiteSpace(homePlace) && g.Members.Any(m => Live(m)
+            && ((item.Records.TryGetValue(m.Uri, out var hr) && (hr.Parents ?? "").Contains(homePlace, StringComparison.OrdinalIgnoreCase))
+                || (item.Entities.TryGetValue(m.Uri, out var hf) && ((hf.Placement ?? "").Contains(homePlace, StringComparison.OrdinalIgnoreCase)
+                    || hf.Entity.Equivalents.Any(q => item.Records.TryGetValue(q.Uri, out var er) && (er.Parents ?? "").Contains(homePlace, StringComparison.OrdinalIgnoreCase))))));
+        // where the rules counted how much is written of each (their reasons say so) the order is theirs, and the place at home leads only
+        // when none abroad outweighs it; elsewhere, among level candidates, the one at home leads (seen as a user, 2026-11-24: "New York",
+        // in 1,194 records, led by New York in Lincolnshire, and the map opened on Lincolnshire)
+        var rulesOrdered = ev.Groups.Any(g => g.Members.Any(m => (m.Reason ?? "").Contains("sitelinks", StringComparison.Ordinal)));
+        // a record whose own source cites a record of this string leads, whatever its score
+        bool Cited(Wire.CardGroup g) => g.Members.Any(m => Live(m) && card.NamesRecord.ContainsKey(m.Uri));
+        // on sale catalogues, an auction house among level candidates before the painters of its name
+        bool House(Wire.CardGroup g) => card.SaleCatalogues && g.Members.Any(m => Live(m) && item.Records.TryGetValue(m.Uri, out var hr2) && hr2.AuctionHouse);
+        var inOrder = ev.Groups.Select((g, i) => (g, i)).OrderByDescending(x => Cited(x.g) ? 1 : 0).ThenByDescending(x => Math.Round(x.g.Score, 2)).ThenByDescending(x => House(x.g) ? 1 : 0).ThenByDescending(x => !rulesOrdered && AtHome(x.g) ? 1 : 0).ThenBy(x => x.i).Select(x => x.g).ToList();
+        var shownGroups = chosenGroup is null ? inOrder : ev.Groups.Where(g => ReferenceEquals(g, chosenGroup)).Concat(ev.Groups.Where(g => !ReferenceEquals(g, chosenGroup))).ToList();
+
+        // the map (the owner, 2026-11-08): namesake places side by side on one map, since seeing the St Iveses apart is how a person picks
+        // the right one; a marker per placed candidate, labelled with the record's label and its placement, the best group's markers emphasised
+        var points = new List<Wire.MapPoint>();
+        var unplaced = new List<string>();
+        var bestGroup = chosenGroup ?? ev.Groups.FirstOrDefault(g => g.Members.Any(Live));
+        // each group that reaches the map has a letter, on its markers and at the head of its card, so that a card and its place can be
+        // found from each other (the owner, 2026-11-14, at "Donnington": five namesakes, the labels over one another, and nothing to say
+        // which card is which pin)
+        var pins = new Dictionary<Wire.CardGroup, string>(ReferenceEqualityComparer.Instance);
+        string PinOf(Wire.CardGroup g)
+        {
+            if (!pins.TryGetValue(g, out var pin)) pins[g] = pin = pins.Count < 26 ? ((char)('A' + pins.Count)).ToString() : (pins.Count + 1).ToString();
+            return pin;
+        }
+        string Named(Wire.CardEntity e)
+        {
+            var f = item.Entities.Values.FirstOrDefault(x => x.Entity.Id == e.Id);
+            return (e.Label ?? e.Id) + (f?.Placement is { } p ? $" ({p})" : "");
+        }
+        foreach (var g in shownGroups)
+            foreach (var m in g.Members)
+            {
+                item.Records.TryGetValue(m.Uri, out var rec);
+                item.Entities.TryGetValue(m.Uri, out var ef);
+                var isPlace = ef?.Entity.Class == "place" || rec?.Type == "Place";
+                var label = ef is not null ? Named(ef.Entity) : (m.Label ?? rec?.Label ?? m.Uri);
+                if (ef is null && rec?.ParentString is { } parents)
+                    label += " (" + string.Join(", ", parents.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).Take(2)) + ")";
+                // not on the map is said of a candidate none of whose records is on it: the project's New York (N.Y.) was named as missing
+                // while the gazetteer's record in its own group stood on the map (seen as a user, 2026-11-24)
+                if (item.Placed is null || !item.Placed.TryGetValue(m.Uri, out var at)) { if (isPlace && !g.Members.Any(o => item.Placed is not null && item.Placed.ContainsKey(o.Uri))) unplaced.Add(label); continue; }
+                if (at.Near is not null) label += $", near {at.Near}";
+                if (at.Via is not null) label += $" (the coordinates of {at.Via})";
+                // a borrowed marker is drawn only when the group has none of its own: LoC's "Madison (Wis.)" at the coordinates of TGN's
+                // Madison lay over that record's own marker and made it look approximate (the owner's card, 2026-11-15)
+                if (at.Approximate && g.Members.Any(o => !ReferenceEquals(o, m) && item.Placed is not null && item.Placed.TryGetValue(o.Uri, out var own) && !own.Approximate)) continue;
+                points.Add(new Wire.MapPoint(at.Lat, at.Long, label, ReferenceEquals(g, bestGroup) && Live(m), at.Approximate, m.Source, PinOf(g), shownGroups.Count > 0 && AtHome(shownGroups[0]) && AtHome(g)));
+            }
+        int IndexOf(Wire.CardGroup g) { for (var i = 0; i < ev.Groups.Count; i++) if (ReferenceEquals(ev.Groups[i], g)) return i; return -1; }
+        return new Wire.CardLayout([.. shownGroups.Select(IndexOf)], chosenGroup is null ? null : IndexOf(chosenGroup),
+            [.. ev.Groups.Select(g => pins.TryGetValue(g, out var letter) ? letter : null)], points, [.. unplaced.Distinct().Take(6)]);
+    }
+}

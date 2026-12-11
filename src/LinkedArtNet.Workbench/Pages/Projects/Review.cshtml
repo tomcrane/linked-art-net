@@ -230,7 +230,7 @@ else
                 else { <text>: left unresolved.</text> }
             </p>
             @if (tookWhy is not null) { <p class="small"><strong>Why:</strong> @tookWhy.</p> }
-            <p class="small">Nothing more is needed. Below is the card as it was decided: the candidate that was chosen first, and the others it was chosen from folded away. You can <a href="#something-else">decide it differently</a> with any action here, take the decision back with <strong>Undo last decision</strong> at the foot, or go on:
+            <p class="small">Nothing more is needed. @if (item.Evidence.Groups.Count > 0) { <text>Below is the card as it was decided: the candidate that was chosen first, and the others it was chosen from folded away.</text> } else { <text>It had no candidates when it was decided.</text> } You can <a href="#something-else">decide it differently</a> with any action here, take the decision back with <strong>Undo last decision</strong> at the foot, or go on:
                 <a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = "queued", context = Model.Context, after = item.String.Id })">the next string in the queue →</a></p>
         </div>
     }
@@ -526,24 +526,13 @@ else
     // a decided card shows what was chosen, not a list of things still to choose from (the owner, 2026-11-15, at "Sandy": the green
     // notice said decided, and the map and the candidates below "suggest there is still work to do")
     var decidedCard = item.LookedAgain is null && item.Decision.Method is not ("queued" or "minted") && Model.Plan is null;
-    var chosenGroup = decidedCard && item.Entity is not null ? ev.Groups.FirstOrDefault(g => g.Members.Any(m => m.Uri == item.Entity.Id || item.Entity.Equivalents.Any(q => q.Uri == m.Uri))) : null;
-    // among candidates level in score, one in the project's home place comes first (seen as a user, 2026-11-23: Birmingham in Alabama
-    // above Birmingham in England, for a library in the United Kingdom); the order is otherwise as the evidence has it
-    var homePlace = Model.HomePlace;
-    bool AtHome(CardGroup g) => !string.IsNullOrWhiteSpace(homePlace) && g.Members.Any(m => m.Veto != true && m.SetAside != true
-        && ((item.Records.TryGetValue(m.Uri, out var hr) && (hr.Parents ?? "").Contains(homePlace, StringComparison.OrdinalIgnoreCase))
-            || (item.Entities.TryGetValue(m.Uri, out var hf) && ((hf.Placement ?? "").Contains(homePlace, StringComparison.OrdinalIgnoreCase)
-                || hf.Entity.Equivalents.Any(q => item.Records.TryGetValue(q.Uri, out var er) && (er.Parents ?? "").Contains(homePlace, StringComparison.OrdinalIgnoreCase))))));
-    // where the rules counted how much is written of each (their reasons say so) the order is theirs, and the place at home leads only
-    // when none abroad outweighs it; elsewhere, among level candidates, the one at home leads (seen as a user, 2026-11-24: "New York",
-    // in 1,194 records, led by New York in Lincolnshire, and the map opened on Lincolnshire)
-    var rulesOrdered = ev.Groups.Any(g => g.Members.Any(m => (m.Reason ?? "").Contains("sitelinks", StringComparison.Ordinal)));
-    // a record whose own source cites a record of this string leads, whatever its score: see ReviewModel.NamesRecord
-    bool Cited(CardGroup g) => g.Members.Any(m => m.Veto != true && m.SetAside != true && Model.NamesRecord.ContainsKey(m.Uri));
-    // on sale catalogues, an auction house among level candidates before the painters of its name (ReviewModel.AuctionHouses)
+    // the order of the candidates, the one a decided card was decided as, and the map are worked out by the back end (step 6 (c),
+    // 2026-12-11: DeskCardLayout), so that every client of the API shows the same card
+    var layout = Model.Card.Layout ?? new CardLayout([.. Enumerable.Range(0, ev.Groups.Count)], null, [.. ev.Groups.Select(_ => (string?)null)], [], []);
+    var chosenGroup = layout.Chosen is { } chosenAt ? ev.Groups[chosenAt] : null;
+    // an auction house among the candidates, for the note above that says it is put first on sale catalogues
     bool House(CardGroup g) => Model.SaleCatalogues && g.Members.Any(m => m.Veto != true && m.SetAside != true && item.Records.TryGetValue(m.Uri, out var hr2) && hr2.AuctionHouse);
-    var inOrder = ev.Groups.Select((g, i) => (g, i)).OrderByDescending(x => Cited(x.g) ? 1 : 0).ThenByDescending(x => Math.Round(x.g.Score, 2)).ThenByDescending(x => House(x.g) ? 1 : 0).ThenByDescending(x => !rulesOrdered && AtHome(x.g) ? 1 : 0).ThenBy(x => x.i).Select(x => x.g).ToList();
-    var shownGroups = chosenGroup is null ? inOrder : ev.Groups.Where(g => ReferenceEquals(g, chosenGroup)).Concat(ev.Groups.Where(g => !ReferenceEquals(g, chosenGroup))).ToList();
+    var shownGroups = layout.Order.Select(i => ev.Groups[i]).ToList();
     var foldOpen = false;
     // a reason every candidate shares is said once for the card and not on each (the assistant as a user, 2026-11-19: "Athens" said one
     // sentence thirty times; the owner: "show what they need to see and not more")
@@ -667,45 +656,18 @@ else
             <span class="small muted">tick "together" on two or more groups that are the same thing</span>
         </form>
     }
-        // the map (the owner, 2026-11-08): namesake places side by side on one map, since seeing the St Iveses apart is how a person picks
-        // the right one; a marker per placed candidate, labelled with the record's label and its placement, the best group's markers emphasised
-        var points = new List<object>();
-        var unplaced = new List<string>();
-        var bestGroup = chosenGroup ?? ev.Groups.FirstOrDefault(g => g.Members.Any(m => m.Veto != true && m.SetAside != true));
-        // each group that reaches the map has a letter, on its markers and at the head of its card, so that a card and its place can be
-        // found from each other (the owner, 2026-11-14, at "Donnington": five namesakes, the labels over one another, and nothing to say
-        // which card is which pin); hovering either lights the other, and a marker pressed goes to its card
+        // the map (the owner, 2026-11-08): namesake places side by side on one map; each group that reaches it has a letter, on its
+        // markers and at the head of its card; hovering either lights the other, and a marker pressed goes to its card
+        var points = layout.Points;
+        var unplaced = layout.Unplaced;
         var pins = new Dictionary<CardGroup, string>(ReferenceEqualityComparer.Instance);
-        string PinOf(CardGroup g)
-        {
-            if (!pins.TryGetValue(g, out var pin)) pins[g] = pin = pins.Count < 26 ? ((char)('A' + pins.Count)).ToString() : (pins.Count + 1).ToString();
-            return pin;
-        }
-        foreach (var g in shownGroups)
-            foreach (var m in g.Members)
-            {
-                item.Records.TryGetValue(m.Uri, out var rec);
-                item.Entities.TryGetValue(m.Uri, out var ef);
-                var isPlace = ef?.Entity.Class == "place" || rec?.Type == "Place";
-                var label = ef is not null ? Named(ef.Entity) : (m.Label ?? rec?.Label ?? m.Uri);
-                if (ef is null && rec?.ParentString is { } parents)
-                    label += " (" + string.Join(", ", parents.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).Take(2)) + ")";
-                // not on the map is said of a candidate none of whose records is on it: the project's New York (N.Y.) was named as missing
-                // while the gazetteer's record in its own group stood on the map (seen as a user, 2026-11-24)
-                if (item.Placed is null || !item.Placed.TryGetValue(m.Uri, out var at)) { if (isPlace && !g.Members.Any(o => item.Placed is not null && item.Placed.ContainsKey(o.Uri))) unplaced.Add(label); continue; }
-                if (at.Near is not null) label += $", near {at.Near}";
-                if (at.Via is not null) label += $" (the coordinates of {at.Via})";
-                // a borrowed marker is drawn only when the group has none of its own: LoC's "Madison (Wis.)" at the coordinates of TGN's
-                // Madison lay over that record's own marker and made it look approximate (the owner's card, 2026-11-15)
-                if (at.Approximate && g.Members.Any(o => !ReferenceEquals(o, m) && item.Placed is not null && item.Placed.TryGetValue(o.Uri, out var own) && !own.Approximate)) continue;
-                points.Add(new { lat = at.Lat, lng = at.Long, label, chosen = ReferenceEquals(g, bestGroup) && m.Veto != true && m.SetAside != true, approximate = at.Approximate, source = m.Source, pin = PinOf(g), focus = shownGroups.Count > 0 && AtHome(shownGroups[0]) && AtHome(g) });
-            }
+        for (var gi = 0; gi < ev.Groups.Count && gi < layout.Pins.Count; gi++) { if (layout.Pins[gi] is { } pinLetter) { pins[ev.Groups[gi]] = pinLetter; } }
     if (points.Count > 0)
     {
-        <div id="map" class="map" data-focus-label="in @homePlace" data-points='@System.Text.Json.JsonSerializer.Serialize(points)' aria-label="The candidates on a map"></div>
+        <div id="map" class="map" data-focus-label="in @Model.HomePlace" data-points='@System.Text.Json.JsonSerializer.Serialize(points, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))' aria-label="The candidates on a map"></div>
         @* a place with no coordinates anywhere is named, so the map's silence about it is not read as absence (the owner, 2026-11-08, at Windsor Castle) *@
-        @if (unplaced.Count > 0) { <p class="small muted" style="margin-top:-.6rem">Not on the map, no coordinates in its record: @string.Join(" · ", unplaced.Distinct().Take(6)).</p> }
-        @if (points.Any(p => (bool)p.GetType().GetProperty("approximate")!.GetValue(p)!)) { <p class="small muted" style="margin-top:-.4rem">A hollow marker stands where the record itself carries no coordinates: at its TGN parent, or where TGN puts the same name in or near the same place.</p> }
+        @if (unplaced.Count > 0) { <p class="small muted" style="margin-top:-.6rem">Not on the map, no coordinates in its record: @string.Join(" · ", unplaced).</p> }
+        @if (points.Any(p => p.Approximate)) { <p class="small muted" style="margin-top:-.4rem">A hollow marker stands where the record itself carries no coordinates: at its TGN parent, or where TGN puts the same name in or near the same place.</p> }
     }
     var first = true;
     // what an AI helper pointed to, when the card is still the one it was asked about: marked on its candidate, pressed by no one

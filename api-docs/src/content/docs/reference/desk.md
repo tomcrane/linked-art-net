@@ -130,6 +130,7 @@ Each is empty when it does not apply.
 | Field | |
 | --- | --- |
 | `fields`, `homePlace`, `acceptScore`, `identifierBase`, `deskKinds` | the project's fields in plain words, its home place, the score at which a rule may accept, the address its own entities begin with, the kinds of fault a record may be logged for |
+| `layout` | how the card is laid out: `order` (the candidates, as indexes into `item.evidence.groups`, in the order to show them: one a source cites for this string's own records first, then by score, an auction house first on sale catalogues, and among level candidates the one in the project's home place), `chosen` (on a decided card, the candidate it was decided as, which leads), `pins` (by candidate, the letter of its markers), `points` (the map's markers: `lat`, `lng`, `label`, `pin`, `chosen`, `approximate` when the coordinates are borrowed, `focus` when the map should open there) and `unplaced` (places with no coordinates anywhere) |
 | `help` | on a waiting card: [help with it](#help-with-a-card), and what a helper last said |
 | `candidateEntity` | by a candidate's address, the entity of the project that candidate is, or that holds its record now: accepting the record is saying "the same as" that entity |
 | `standingOn` | by a record's address, how much of the project already stands on it. Used, which is not to say rightly |

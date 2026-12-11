@@ -181,6 +181,13 @@ public class ReviewDeskTests(WorkbenchFixture wb)
         Assert.Equal("owner", decision.Reviewer);
         var resolved = (await store.ResolveAsync(ds, "persauthorfull", "Smith, John (author)"))!;
         Assert.Contains(resolved.Equivalents, q => q.Uri == "http://vocab.getty.edu/ulan/500000001");
+        // the decided card shows the candidates it was chosen from, the chosen one marked and the other folded away: a person's
+        // decision does not keep them, so they are read from the decision it replaced (found missing on the real store, 2026-12-11)
+        var decidedCard = await owner.GetStringAsync($"/p/{ds}/review?id={smith.Id}");
+        Assert.Contains("Below is the card as it was decided", decidedCard);
+        Assert.Contains("decided as this", decidedCard);
+        Assert.Contains("The 1 other candidate it was chosen from", decidedCard);
+        Assert.Contains("500000002", decidedCard);
 
         // the queue is empty; the item is still visible under "decided by a person", with the note
         var empty = await owner.GetStringAsync($"/p/{ds}/review");

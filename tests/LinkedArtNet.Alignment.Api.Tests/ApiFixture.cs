@@ -4,6 +4,7 @@ using LinkedArtNet.Alignment.Jobs;
 using LinkedArtNet.Alignment.Store;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
@@ -84,6 +85,8 @@ public sealed class ApiFixture : IAsyncLifetime
                 services.AddSingleton<IJobOperation, CountOperation>();
                 services.AddSingleton<IJobOperation, StepsOperation>();
             });
+            // the tests call no one (a card of the desk would otherwise ask Getty or the Library of Congress what a heading was made from)
+            b.ConfigureTestServices(services => services.AddSingleton<LinkedArtNet.Alignment.Authorities.IWebFetch>(new NoWeb()));
         });
         _ = Factory.Server; // start the host, which applies the schema and starts the runner
     }
@@ -188,3 +191,9 @@ public sealed class ApiFactAttribute : FactAttribute
 
 [CollectionDefinition("api")]
 public sealed class ApiCollection : ICollectionFixture<ApiFixture>;
+
+/// <summary>The tests call no one: every fetch from a source is refused as a network would refuse it.</summary>
+public sealed class NoWeb : LinkedArtNet.Alignment.Authorities.IWebFetch
+{
+    public Task<LinkedArtNet.Alignment.Authorities.WebAnswer> GetAsync(string url, string accept, CancellationToken ct = default) => throw new HttpRequestException("The tests call no one: " + url);
+}

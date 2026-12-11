@@ -3695,7 +3695,19 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
     press on a waiting card did it. NOW: with nothing behind, nothing is changed (nor the override or findings that
     go with a decision), and the desk says so. COUNTED on pmc-2026 (read-only): 0 strings with no valid decision, so
     no one had been caught by it there. Not counted on the other projects.
-  - NEXT: (b), then (c), then counts for (d) and (e) put to him before anything of them is built.
+  - (b) FOUND AND MENDED: THE FLAKY TEST WAS THE NETWORK, AND BEHIND IT A REAL FAULT OF THE CARD. Not the random
+    identifiers (my inference of 2026-12-04 was wrong). (1) THE CARD: a waiting card is read under today's rules, then
+    its unasked fetch of what headings were made from ran, and when that fetched anything the card was read again AS
+    IT WAS QUEUED, with no notice saying so. So the first opening of a card and the second showed different
+    candidates. NOW it is read again the way it was being shown. (2) THE TESTS CALLED OUT: the back end under test had
+    the real web fetch, and this test's card asked Getty for ulan 500301722 for real; the test passed when Getty
+    answered within the four seconds (the card as queued, with the string's own placeholder, which the test expected)
+    and failed when it did not. NOW both test hosts have a fetch that refuses (NoWeb). (3) THE TEST'S EXPECTATION WAS
+    OF THE FAULT: under today's rules a string's own placeholder is never a candidate (finding 104); the card shows
+    the other string's and says whose ("(publisher)"): the test now expects that, and that the card says it is as the
+    rules read it now. Run three times, passed three; it should not be flaky any more: say so if it fails again.
+    NOT A FAULT after all: "a card calling another field's placeholder its own": the words say whose it is.
+  - NEXT: (c), then counts for (d) and (e) put to him before anything of them is built.
 - STEP 5, PIECE 4: THE WORKBENCH A FRONT END ONLY, 2026-12-11. The workbench references LinkedArtNet.Alignment.Client and
   nothing else of this repository: no alignment library, no Npgsql, no Anthropic package (a test keeps it so:
   The_workbench_carries_the_client_and_nothing_else_of_ours). Its build folder no longer holds them.

@@ -69,6 +69,7 @@ public sealed class WorkbenchFixture : IAsyncLifetime
                 ["Api:Folders:Exports"] = Path.Combine(_folders, "exports"), ["Api:Folders:Output"] = Path.Combine(_folders, "output"),
                 ["Api:Folders:Versions"] = Path.Combine(_folders, "versions"), ["Api:Folders:Authorities"] = Path.Combine(_folders, "authorities"),
             }));
+            b.ConfigureTestServices(services => services.AddSingleton<LinkedArtNet.Alignment.Authorities.IWebFetch>(new NoWeb()));
         });
         _ = Backend.Server; // the back end first: it applies the schema
         Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
@@ -122,3 +123,9 @@ public sealed class WorkbenchFactAttribute : FactAttribute
 
 [CollectionDefinition("workbench")]
 public sealed class WorkbenchCollection : ICollectionFixture<WorkbenchFixture>;
+
+/// <summary>The tests call no one: every fetch from a source is refused as a network would refuse it. (Until 2026-12-11 the back end under test asked Getty and the Library of Congress for real, and a test passed or failed by whether they answered in time.)</summary>
+public sealed class NoWeb : LinkedArtNet.Alignment.Authorities.IWebFetch
+{
+    public Task<LinkedArtNet.Alignment.Authorities.WebAnswer> GetAsync(string url, string accept, CancellationToken ct = default) => throw new HttpRequestException("The tests call no one: " + url);
+}

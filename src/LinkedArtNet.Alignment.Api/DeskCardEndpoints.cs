@@ -112,7 +112,17 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             catch (Exception e) when (e is HttpRequestException or OperationCanceledException or InvalidOperationException) { break; }
         }
         ct.ThrowIfCancellationRequested();
-        if (AutoFetched > 0 && await p.Desk.GetAsync(Item.String.Id) is { } again) Item = again;
+        // the card read again with what was fetched, AS IT WAS BEING SHOWN: a card read under today's rules stays so. It used to come
+        // back as it was queued, so the first opening of a card (which fetched) and the second (which had nothing to fetch) showed
+        // different candidates, and the first without saying which they were (found 2026-12-11 behind a test that failed by the network)
+        if (AutoFetched == 0) return;
+        ReviewItem? again = null;
+        if (Item.LookedAgain is not null)
+        {
+            try { again = await p.Desk.LookAgainAsync(Dataset, Item.String.Id); }
+            catch (Exception e) when (e is not OperationCanceledException) { /* as it was queued, below */ }
+        }
+        if ((again ?? await p.Desk.GetAsync(Item.String.Id)) is { } read) Item = read;
     }
 
     /// <summary>

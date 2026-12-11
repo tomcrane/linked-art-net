@@ -366,7 +366,13 @@ public class ReviewDeskTests(WorkbenchFixture wb)
         Assert.Contains("the project's entity, holding <a href=", desk); // each held identifier a link to its record, saying what it is when the store holds it (the owner, 2026-11-13)
         Assert.Contains(">ulan&#x27;s 500301722</a>", desk); // the encoder writes the apostrophe so
         Assert.Contains(">loc&#x27;s n89672369</a>", desk);
-        Assert.Contains("a placeholder for &quot;Chris Beetles Ltd&quot; (corpauthor)", desk); // the field by its own name: this project's manifest gives it no label (the owner, 2026-11-13)
+        // a waiting card is read under today's rules, where the string's own placeholder is never a candidate (finding 104): the
+        // placeholder shown is the OTHER string's, and said to be so. The field by its own name: this project's manifest gives it no
+        // label (the owner, 2026-11-13). (Until 2026-12-11 this expected the string's own, which the card showed only when its unasked
+        // fetch had just succeeded and thrown the reading away: the test passed or failed by the network.)
+        Assert.Contains("a placeholder for &quot;Chris Beetles Ltd&quot; (publisher)", desk);
+        Assert.DoesNotContain("a placeholder for &quot;Chris Beetles Ltd&quot; (corpauthor)", desk);
+        Assert.Contains("The candidates are as the rules read this string now", desk);
         Assert.Contains("2 of the project's entities hold records of this group", desk);
         Assert.Contains("Merge them and accept this string onto the survivor", desk);
 

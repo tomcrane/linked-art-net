@@ -3707,7 +3707,20 @@ ames.madsrdf.nt.gz"`  (every name record with its citations; three hours and mor
     the other string's and says whose ("(publisher)"): the test now expects that, and that the card says it is as the
     rules read it now. Run three times, passed three; it should not be flaky any more: say so if it fails again.
     NOT A FAULT after all: "a card calling another field's placeholder its own": the words say whose it is.
-  - NEXT: (c), then counts for (d) and (e) put to him before anything of them is built.
+  - (d) AND (e) COUNTED on pmc-2026, read-only, 2026-12-11, FROM THE EVIDENCE STORED WITH EACH WAITING DECISION (the desk
+    reads a waiting card afresh, so the live figures will differ somewhat; candidates ruled out or set aside not
+    counted). 9,062 strings wait. Of them: ONE CANDIDATE, A RECORD, 1,049 (its name exact: 426); ONE CANDIDATE, AN
+    ENTITY OF THE PROJECT, 60; TWO RECORDS OF TWO SOURCES IN TWO GROUPS WITH THE SAME BIRTH AND DEATH YEARS, 66; one
+    group of several records that say they are one, 20; NO LIVE CANDIDATE, 165. The rest (some 7,700) have several.
+    THE SAME NAME ON TWO OF THE PROJECT'S LIVE ENTITIES (any label in common, as the store normalises them, same
+    class): persons 3,249 names on 7,569 entities, of which 1,667 names have one aligned and one not (1,534 of those:
+    one aligned and a waiting placeholder; 11 a local authority); groups 827 names, 232 one aligned and one not (196
+    a placeholder); places 138, 62 (36); types 235, 12 (10). So "the Sewell kind" is some 1,776 names where a waiting
+    placeholder shares a name with exactly one aligned entity: the largest single thing a person could work through
+    quickly, and it overlaps the queue (each placeholder is a waiting string). NOT CHECKED: whether a direct-order
+    "Brian Sewell" meets "Sewell, Brian" under the store's normalising (his point of 2026-12-05); how many of the
+    1,534 the dates bear out or contradict. PUT TO HIM, nothing built: which to build first.
+  - NEXT: (c); then what he chooses of (d) and (e).
 - STEP 5, PIECE 4: THE WORKBENCH A FRONT END ONLY, 2026-12-11. The workbench references LinkedArtNet.Alignment.Client and
   nothing else of this repository: no alignment library, no Npgsql, no Anthropic package (a test keeps it so:
   The_workbench_carries_the_client_and_nothing_else_of_ours). Its build folder no longer holds them.

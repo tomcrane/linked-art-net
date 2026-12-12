@@ -41,6 +41,9 @@ and class that has identifiers (standing "same name, rules have identifiers"); "
 candidate of the very name has identifiers; and, his idea after settling "Koriyama?" from a web search, "ask the
 web" leads the title lookups: a question worded by what the string is read as, for the answer a search engine now
 gives before its list of pages.
+Timed: each card carries the back end's stages (`timings`), shown at its foot. Found by them and the back end's log:
+every workbench page asked for the project with its figures (two counts over the project, 0.66 s on pmc-2026) to
+learn its name and the person's role; now only the project's front page asks for them (`?figures=false`).
 
 ## 2026-11-24 to 2026-12-11: kept in the archived plan
 

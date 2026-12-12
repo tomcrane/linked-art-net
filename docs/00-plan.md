@@ -130,11 +130,10 @@ A selection: what is likely to matter after the desk sessions. Each line is NOT 
 
 ### The desk
 
-- WHERE A CARD'S TIME GOES (timed 2026-12-12; the stages show at the foot of each card): (1) some 0.85 s on EVERY
-  card is outside the back end's building of it (a decided card: built in 0.04 s, page in 0.87 s): find what the
-  workbench does around the call. (2) Reading a waiting string again under today's rules is 0.05 s on most cards and
-  5.0 s on "Nelson" (many namesakes): find what in it grows with the candidates. (3) Then 0.2 to 0.5 s for the
-  catalogue records and the hints. Measure before changing anything.
+- WHERE A CARD'S TIME GOES (timed 2026-12-12; the stages show at the foot of each card). The 0.66 s every page paid
+  was the project's figures, asked for by every workbench page and shown by one: mended (`?figures=false`). STILL
+  OPEN: reading a waiting string again under today's rules is 0.05 s on most cards and 5.0 s on "Nelson" (many
+  namesakes): find what in it grows with the candidates. Some 0.2 s a page is still outside the back end's work.
 - PERSON DECISIONS THAT LOST IDENTIFIERS (from "Peterborough", 2026-12-12; the replay guard and the desk warning are
   built): of the 12 standing in pmc-2026 that moved a string from an entity with identifiers to one with none, four
   have the same label on both sides and want the owner's eye: "Mr Colchester" 2713252, "Mr Richards" 2716962,

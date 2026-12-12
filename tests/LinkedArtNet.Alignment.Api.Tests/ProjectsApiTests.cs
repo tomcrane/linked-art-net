@@ -40,6 +40,9 @@ public class ProjectsApiTests(ApiFixture fixture)
         Assert.Equal((key, "owner", true), (detail.Project, detail.Role, detail.RulesSaved));
         Assert.Equal((0L, 0L, 0L, 0L), (detail.Figures.Entities, detail.Figures.Strings, detail.Figures.OnAnEntity, detail.Figures.OnNone));
         Assert.Empty(detail.Queue);
+        // asked without its figures (a page that wants only the name and the role): the same project, nothing counted
+        var lean = await api.ProjectAsync("owner", key, figures: false);
+        Assert.Equal((key, "owner", true, 0L), (lean.Project, lean.Role, lean.RulesSaved, lean.Figures.Strings));
         Assert.Empty((await api.RulesAsync("owner", key, "marc")).Differences!);
         Assert.NotEmpty((await api.RulesAsync("owner", key, "none")).Differences!);
         Assert.Contains(await api.ProjectsAsync("owner"), p => p.Project == key);

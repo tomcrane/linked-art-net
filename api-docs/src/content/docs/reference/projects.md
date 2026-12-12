@@ -123,6 +123,8 @@ Use the `name` in `startFrom` when making a project or [replacing its rules](#sa
 
 ### `GET /v1/projects/{project}`
 
+With `?figures=false` the counting is skipped: `figures` is then all 0 and `queue` empty, and the answer is quick. A client that wants only the project's name and the person's role should ask this way; on a large project the figures take most of a second.
+
 ```json
 {
   "project": "pmc",

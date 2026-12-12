@@ -88,18 +88,21 @@ public static partial class ProjectEndpoints
         .Produces<Wire.ProjectSummary>(StatusCodes.Status201Created).ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status409Conflict);
 
         // ---- one project ------------------------------------------------------------------------------------------------
-        v1.MapGet("/projects/{project}", async (string project, HttpContext http, Access access, IAlignmentStore store, CancellationToken ct) =>
+        v1.MapGet("/projects/{project}", async (string project, bool? figures, HttpContext http, Access access, IAlignmentStore store, CancellationToken ct) =>
         {
             var (p, role, refused) = await InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
             if (refused is not null) return refused;
-            var counts = await store.CountsAsync(p!.Dataset, ct);
-            var queue = await store.QueueCountsAsync(p.Dataset, DecisionMethod.Queued, ct);
-            return Results.Ok(new Wire.ProjectDetail(p.Dataset, p.Name, p.Description, p.IdentifierBase, role, p.ManifestJson is not null, p.CreatedAt, p.UpdatedAt,
+            // the figures are counted over the whole project and cost most of a second on a large one; a page that wants only the project's
+            // name and the person's role says so and is spared them (timed 2026-12-12: the workbench asked for them on every page, 0.66 s
+            // of each of pmc-2026's, where only the project's front page shows them)
+            var counts = figures == false ? new StoreCounts(0, 0, 0, 0, 0, 0, 0) : await store.CountsAsync(p!.Dataset, ct);
+            IReadOnlyList<ContextMethodCount> queue = figures == false ? [] : await store.QueueCountsAsync(p!.Dataset, DecisionMethod.Queued, ct);
+            return Results.Ok(new Wire.ProjectDetail(p!.Dataset, p.Name, p.Description, p.IdentifierBase, role, p.ManifestJson is not null, p.CreatedAt, p.UpdatedAt,
                 new(counts.Entities, counts.SourceStrings, counts.Decided, counts.Unresolved, counts.Overrides, counts.Runs, counts.AuthorityRecords),
                 [.. queue.Select(q => new Wire.QueueCount(q.Context, q.Count))]));
         })
         .WithName("GetProject").WithTags("Projects").WithSummary("A project, with its figures and what waits for a person")
-        .WithDescription("The project, the person's role in it, how much it holds, and how many names wait at the desk in each context.")
+        .WithDescription("The project, the person's role in it, how much it holds, and how many names wait at the desk in each context. With \"figures=false\" the counting is skipped: the figures are then all 0 and the queue empty, and the answer is quick.")
         .Produces<Wire.ProjectDetail>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
 
         v1.MapGet("/projects/{project}/rules", async (string project, string? compareWith, HttpContext http, Access access, IAlignmentStore store, CancellationToken ct) =>

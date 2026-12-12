@@ -12,6 +12,7 @@ public sealed class HomeModel(IAlignmentApi api) : BackendProjectPageModel(api)
     private const string LibraryRules = "pmc-library";
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
+    protected override bool NeedsFigures => true;
     public IReadOnlyList<QueueCount> Queue => Project.Queue;
     public ProjectFigures Counts => Project.Figures;
     public IReadOnlyList<Run> Runs { get; private set; } = [];

@@ -53,6 +53,9 @@ public abstract class BackendProjectPageModel(IAlignmentApi api) : PageModel
     public string Role => Project.Role;
     public string Reviewer => User.Identity?.Name ?? "anonymous";
 
+    /// <summary>Whether the page shows the project's figures and queue. Only the project's front page does; every other page asks for the project without them, which is quick.</summary>
+    protected virtual bool NeedsFigures => false;
+
     /// <summary>The least role the page needs.</summary>
     protected virtual string RequiredRole => Roles.Reviewer;
 
@@ -70,7 +73,7 @@ public abstract class BackendProjectPageModel(IAlignmentApi api) : PageModel
 
     public override async Task OnPageHandlerExecutionAsync(PageHandlerExecutingContext context, PageHandlerExecutionDelegate next)
     {
-        try { Project = await api.ProjectAsync(Reviewer, Dataset, HttpContext.RequestAborted); }
+        try { Project = await api.ProjectAsync(Reviewer, Dataset, NeedsFigures, HttpContext.RequestAborted); }
         catch (AlignmentApiException said) when (said.Status == System.Net.HttpStatusCode.NotFound) { context.Result = NotFound(); return; }
         if (!Roles.Covers(Project.Role, RequiredRole)) { context.Result = Forbid(); return; }
         Dataset = Project.Project; // the stored key, exactly, whatever the route's case

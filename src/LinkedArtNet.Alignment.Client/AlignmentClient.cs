@@ -24,6 +24,8 @@ public interface IAlignmentApi
     Task<IReadOnlyList<StartingRules>> StartingRulesAsync(CancellationToken ct = default);
     Task<ProjectSummary> MakeProjectAsync(string actingFor, NewProject project, CancellationToken ct = default);
     Task<ProjectDetail> ProjectAsync(string actingFor, string project, CancellationToken ct = default);
+    /// <summary>The project; with <paramref name="figures"/> false, without its figures and queue (all 0 and empty), which are slow to count on a large project.</summary>
+    Task<ProjectDetail> ProjectAsync(string actingFor, string project, bool figures, CancellationToken ct = default);
     Task<ProjectRules> RulesAsync(string actingFor, string project, string? compareWith = null, CancellationToken ct = default);
     Task<ProjectRules> SaveRulesAsync(string actingFor, string project, RulesChange change, CancellationToken ct = default);
     Task<IReadOnlyList<Member>> MembersAsync(string actingFor, string project, CancellationToken ct = default);
@@ -150,6 +152,7 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
     public Task<ProjectSummary> MakeProjectAsync(string actingFor, NewProject project, CancellationToken ct = default) => SendAsync<ProjectSummary>(HttpMethod.Post, "v1/projects", actingFor, project, ct);
 
     public Task<ProjectDetail> ProjectAsync(string actingFor, string project, CancellationToken ct = default) => SendAsync<ProjectDetail>(HttpMethod.Get, P(project), actingFor, null, ct);
+    public Task<ProjectDetail> ProjectAsync(string actingFor, string project, bool figures, CancellationToken ct = default) => SendAsync<ProjectDetail>(HttpMethod.Get, P(project) + (figures ? "" : "?figures=false"), actingFor, null, ct);
 
     public Task<ProjectRules> RulesAsync(string actingFor, string project, string? compareWith = null, CancellationToken ct = default) =>
         SendAsync<ProjectRules>(HttpMethod.Get, P(project) + "/rules" + (compareWith is null ? "" : "?compareWith=" + Uri.EscapeDataString(compareWith)), actingFor, null, ct);

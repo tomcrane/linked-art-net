@@ -236,7 +236,7 @@
           "Projects"
         ],
         "summary": "A project, with its figures and what waits for a person",
-        "description": "The project, the person\u0027s role in it, how much it holds, and how many names wait at the desk in each context.",
+        "description": "The project, the person\u0027s role in it, how much it holds, and how many names wait at the desk in each context. With \u0022figures=false\u0022 the counting is skipped: the figures are then all 0 and the queue empty, and the answer is quick.",
         "operationId": "GetProject",
         "parameters": [
           {
@@ -245,6 +245,13 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "figures",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],

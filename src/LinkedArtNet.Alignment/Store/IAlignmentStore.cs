@@ -309,6 +309,10 @@ public interface IAlignmentStore
     /// decision keeps what they did and not the card they did it on: the card is the decision it replaced.
     /// </summary>
     Task<string?> CandidatesBehindAsync(long decisionId, CancellationToken ct = default);
+    /// <summary>Writes on the decision a person has just made for a string which list of the desk it was made from, and whether the entity chosen is one a work's record of the string's records names. Only that person's decision of the last minute is touched.</summary>
+    Task MarkDecidedFromAsync(long stringId, string reviewer, string list, CancellationToken ct = default);
+    /// <summary>How many standing decisions were made from a list of the desk, and how many of them onto someone a work's record names.</summary>
+    Task<(int Decided, int OnNamed)> DecidedFromAsync(string dataset, string list, CancellationToken ct = default);
 
     /// <summary>The entity a string in a dataset and context currently resolves to, following merges; null when unknown or undecided.</summary>
     Task<Entity?> ResolveAsync(string dataset, string context, string raw, CancellationToken ct = default);

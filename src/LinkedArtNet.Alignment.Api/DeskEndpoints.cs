@@ -301,7 +301,16 @@ public static class DeskEndpoints
                     if (refused is not null) return refused;
                     if (await Maintaining.RefusalAsync(jobs, runner, ct) is { } maintenance) return maintenance;
                     var context = (await projects.GetAsync(p!.Dataset, ct))!;
-                    try { return Results.Ok(await act(context, store, ((Caller)http.Items[typeof(Caller)]!).Login!, id, body ?? new Wire.DeskAct(), ct)); }
+                    try
+                    {
+                        var login = ((Caller)http.Items[typeof(Caller)]!).Login!;
+                        var done = await act(context, store, login, id, body ?? new Wire.DeskAct(), ct);
+                        // the list the card was open in is kept on the decision just made, for the string and for those ticked to go with it:
+                        // a decided string leaves its list, and how often a list's offer was right could not be counted after
+                        if (body?.List is { Length: > 0 and <= 40 } list)
+                            foreach (var decided in (body.Also ?? []).Prepend(id).Distinct()) await store.MarkDecidedFromAsync(decided, login, list, ct);
+                        return Results.Ok(done);
+                    }
                     catch (IdentifierInUseException held)
                     {
                         return Results.Problem(detail: held.Message, statusCode: StatusCodes.Status409Conflict, title: "Held by another entity", extensions: new Dictionary<string, object?> { ["holder"] = held.Holder.Id });

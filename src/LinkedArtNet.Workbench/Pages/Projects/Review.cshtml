@@ -144,7 +144,8 @@
             someone whose heading may be this person: the surname, and the first forename or initial, agree. The card says so under
             "what the record of the work says". It is evidence of who wrote that work, not a decision: two people of a name may each
             have written a book of the same title, so read the dates and the other records before pressing.
-            The list is worked out afresh every ten minutes; a string decided leaves it at once.</p>
+            The list is worked out afresh every ten minutes; a string decided leaves it at once.
+            @if (Model.Card.Tally is { Decided: > 0 } worksTally) { <br /><strong>Decided from this list so far: @worksTally.Decided</strong><text>, of which @worksTally.OnNamed onto someone the work's record names. (Counted from 2026-12-12.)</text> }</p>
     }
     else
     {
@@ -162,7 +163,8 @@
             })
             The name alone is why a string is listed, so read the records before pressing.
             @if (Model.Card.KnownDiffer is > 0) { <text>Left out of these lists: @Model.Card.KnownDiffer string@(Model.Card.KnownDiffer == 1 ? "" : "s") whose own dates disagree with that entity's, which are someone else of the name.</text> }
-            The list is worked out afresh every two minutes; a string decided leaves it at once.</p>
+            The list is worked out afresh every two minutes; a string decided leaves it at once.
+            @if (Model.Card.Tally is { Decided: > 0 } namesTally) { <br /><strong>Decided from this list so far: @namesTally.Decided.</strong><text> (Counted from 2026-12-12.)</text> }</p>
     }
 }
 @if (item is null)

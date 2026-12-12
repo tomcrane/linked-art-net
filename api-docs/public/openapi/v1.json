@@ -10002,7 +10002,7 @@
             "format": "int32"
           }
         },
-        "description": "How a card is laid out. \u0060Order\u0060: the candidates (indexes into \u0060item.evidence.groups\u0060) in the order to show them: one a\r\nsource cites for this string\u0027s own records first, then by score, an auction house first on sale catalogues, and among level\r\ncandidates the one in the project\u0027s home place; on a decided card the one it was decided as leads, which is \u0060Chosen\u0060.\r\n\u0060Pins\u0060: by candidate (as \u0060groups\u0060 is ordered), the letter of its markers on the map, null when it has none.\r\n\u0060Points\u0060: the map\u0027s markers. \u0060Unplaced\u0060: places among the candidates that have no coordinates anywhere."
+        "description": "One stage of building a card and the milliseconds it took."
       },
       "CardWorkSays": {
         "required": [
@@ -10874,6 +10874,12 @@
               "string"
             ],
             "format": "int64"
+          },
+          "list": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "description": "What is said with an act at the desk; each act reads the fields it needs and no others (the reference lists them by act).\r\n\u0060Target\u0060: a record\u0027s address or an entity\u0027s id. \u0060Entity\u0060: an entity\u0027s id. \u0060Targets\u0060: records and entities that are\r\none thing. \u0060Records\u0060: record selectors as the card gives them (\u0022rec|system|record\u0022, \u0022by|field|value\u0022), to decide only those\r\nrecords. \u0060Also\u0060: other waiting strings that are the same thing written another way. \u0060Decision\u0060: a record decision\u0027s id."
@@ -11443,6 +11449,17 @@
               "string"
             ],
             "format": "int32"
+          },
+          "tally": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "For an open list: how many strings people have decided from it, and (for a list of what a work\u0027s record names) how many of those went to someone the work\u0027s record names. Counted since 2026-12-12, when the desk began to keep the list a decision was made from.",
+                "$ref": "#/components/schemas/ListTally"
+              }
+            ]
           },
           "whyItWaits": {
             "type": [
@@ -14446,6 +14463,33 @@
           }
         },
         "description": "A new label for an entity. The present label is kept as another name."
+      },
+      "ListTally": {
+        "required": [
+          "decided",
+          "onNamed"
+        ],
+        "type": "object",
+        "properties": {
+          "decided": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "onNamed": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "How a card is laid out. \u0060Order\u0060: the candidates (indexes into \u0060item.evidence.groups\u0060) in the order to show them: one a\r\nsource cites for this string\u0027s own records first, then by score, an auction house first on sale catalogues, and among level\r\ncandidates the one in the project\u0027s home place; on a decided card the one it was decided as leads, which is \u0060Chosen\u0060.\r\n\u0060Pins\u0060: by candidate (as \u0060groups\u0060 is ordered), the letter of its markers on the map, null when it has none.\r\n\u0060Points\u0060: the map\u0027s markers. \u0060Unplaced\u0060: places among the candidates that have no coordinates anywhere."
       },
       "Maintenance": {
         "required": [

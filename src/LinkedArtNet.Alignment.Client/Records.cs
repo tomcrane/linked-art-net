@@ -1016,7 +1016,7 @@ public sealed record NameToUnjoin(string Name);
 /// </summary>
 public sealed record DeskAct(string? Target = null, string? Entity = null, IReadOnlyList<string>? Targets = null, IReadOnlyList<string>? Records = null, IReadOnlyList<long>? Also = null, string? Note = null,
     string? Survivor = null, bool Confirmed = false, bool Always = false, string? Class = null, string? Label = null, string? Url = null, string? Reason = null, string? Kind = null, string? ShouldRead = null,
-    string? Name = null, bool Mixed = false, string? Text = null, IReadOnlyList<RecordPick>? Picks = null, string? Local = null, IReadOnlyList<string>? Uris = null, long? Decision = null);
+    string? Name = null, bool Mixed = false, string? Text = null, IReadOnlyList<RecordPick>? Picks = null, string? Local = null, IReadOnlyList<string>? Uris = null, long? Decision = null, string? List = null);
 
 /// <summary>One record given its own: the record's selector, and what it names (an entity's id, a record's address, or "@local").</summary>
 public sealed record RecordPick(string Record, string Target);
@@ -1150,6 +1150,8 @@ public sealed record DeskCard
     /// <summary>For a waiting card: whether an AI helper may be asked about it, and what one last said. Null on any other card.</summary>
     public CardHelp? Help { get; init; }
     public int? KnownDiffer { get; init; }
+    /// <summary>For an open list: how many strings people have decided from it, and (for a list of what a work's record names) how many of those went to someone the work's record names. Counted since 2026-12-12, when the desk began to keep the list a decision was made from.</summary>
+    public ListTally? Tally { get; init; }
     /// <summary>For a waiting string: why the rules left it for a person, in a sentence that follows "Why it waits for a person:". Null for a string that does not wait, or that today's rules would decide.</summary>
     public string? WhyItWaits { get; init; }
     /// <summary>How long each stage of building this card took in the back end, in order, in milliseconds: a measure to read, nothing to act on.</summary>
@@ -1258,6 +1260,9 @@ public sealed record DeskAnswerTaken(long StringId, bool Kept, string? Why);
 /// <c>Pins</c>: by candidate (as <c>groups</c> is ordered), the letter of its markers on the map, null when it has none.
 /// <c>Points</c>: the map's markers. <c>Unplaced</c>: places among the candidates that have no coordinates anywhere.
 /// </summary>
+/// <summary>What people have decided from one list of the desk: how many strings, and how many of them onto someone a work's record names (null where the list is not of works).</summary>
+public sealed record ListTally(int Decided, int? OnNamed);
+
 /// <summary>One stage of building a card and the milliseconds it took.</summary>
 public sealed record CardTiming(string Stage, int Ms);
 

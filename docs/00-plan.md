@@ -137,8 +137,10 @@ A selection: what is likely to matter after the desk sessions. Each line is NOT 
 - THE WORK LOOKUP ASKS FOR THE SHORT TITLE ONLY (the owner at "Forster, Richard (editor)", 2705486, 2026-12-12): record
   D18219 was asked of LoC as "Views of nature" (the title to its colon) and got four unrelated works; ask again with
   the subtitle when the short title finds nothing that names the string. Count how many asked records are like it.
-- NAMES THE PROJECT HAS, AFTER HIS SESSION (2026-12-12): all 47 of his decisions went to an entity the project already
-  had. To judge a rule or one press per list the store must keep which list a string was decided from: not kept now.
+- THE TALLY BY LIST (built 2026-12-12): each desk decision keeps the list it was made from and whether it went to
+  someone a work's record names (`extra.fromList`, `extra.onNamed`); the notice over a list shows the count. Use it
+  to judge a rule for `works-first` / `works-level` and one press for the "name the project has" lists. His 47
+  decisions of that afternoon, before it was kept, all went to an entity the project already had.
 - WHERE A CARD'S TIME GOES (timed 2026-12-12; the stages show at the foot of each card). The 0.66 s every page paid
   was the project's figures, asked for by every workbench page and shown by one: mended (`?figures=false`). STILL
   OPEN: reading a waiting string again under today's rules is 0.05 s on most cards and 5.0 s on "Nelson" (many

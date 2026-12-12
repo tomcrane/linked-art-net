@@ -46,8 +46,10 @@ public class DeskApiTests(ApiFixture fixture)
         Assert.Equal(HttpStatusCode.NotFound, await RefusedAsync(() => api.DeskCardAsync("mallory", key)));
 
         // kept as a local authority: said, the entity given, and the list goes on after the string
-        var kept = await api.DeskActAsync("rita", key, reynolds, "local", new DeskAct(Label: "Reynolds, Joshua, 1723-1792"));
+        var kept = await api.DeskActAsync("rita", key, reynolds, "local", new DeskAct(Label: "Reynolds, Joshua, 1723-1792", List: list));
         Assert.StartsWith("Kept as a local authority.", kept.Said);
+        // the list it was decided from is kept on the decision, and counted
+        Assert.Equal((1, 0), await fixture.Store.DecidedFromAsync(key, list));
         Assert.Equal("Reynolds, Joshua, 1723-1792", kept.Entity!.Label);
         Assert.Equal(reynolds, kept.After);
         Assert.Null(kept.Open);

@@ -902,6 +902,37 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return list;
     }
 
+    // WHICH LIST A DECISION WAS MADE FROM (the owner's desk session, 2026-12-12: "how often is the one entity the right answer in each
+    // part?" could not be counted by list, since a decided string leaves its list and nothing kept where it had been). Kept in the
+    // decision's own evidence, under "extra": the list, and whether the entity chosen holds an identifier that a library's record of
+    // one of the string's works names. A measure for judging a rule; nothing reads it to decide anything
+    public async Task MarkDecidedFromAsync(long stringId, string reviewer, string list, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            """
+            update decisions d set evidence = jsonb_set(coalesce(d.evidence, '{}'::jsonb), '{extra}', coalesce(d.evidence->'extra', '{}'::jsonb) || jsonb_build_object('fromList', @list, 'onNamed',
+                d.entity_id is not null and exists (select 1 from occurrences o join work_agents wa on wa.dataset = o.dataset and wa.system = o.system and wa.record_id = o.record_id
+                                                    join entity_equivalents q on q.uri = wa.agent_uri and q.entity_id = d.entity_id where o.string_id = d.source_string_id)))
+            where d.source_string_id = @id and d.valid and d.reviewer = @reviewer and d.decided_at > now() - interval '1 minute'
+            """);
+        Add(cmd, "id", stringId); Add(cmd, "reviewer", reviewer); Add(cmd, "list", list);
+        await cmd.ExecuteNonQueryAsync(ct);
+    }
+
+    public async Task<(int Decided, int OnNamed)> DecidedFromAsync(string dataset, string list, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            """
+            select count(*)::int, count(*) filter (where (d.evidence->'extra'->>'onNamed')::boolean)::int
+            from decisions d join source_strings s on s.id = d.source_string_id
+            where s.dataset = @dataset and d.valid and d.reviewer is not null and d.evidence->'extra'->>'fromList' = @list
+            """);
+        Add(cmd, "dataset", dataset); Add(cmd, "list", list);
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        await r.ReadAsync(ct);
+        return (r.GetInt32(0), r.GetInt32(1));
+    }
+
     public async Task<string?> CandidatesBehindAsync(long decisionId, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand(

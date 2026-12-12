@@ -414,6 +414,12 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         Lap("the search, shares, a merge's plan");
         var records = Item is null ? null : await p.Desk.RecordsForAsync(Item.String, asked.By, p.Manifest, ct: ct);
         var card = ToWire(queue, method, records) with { Help = await HelpAsync() };
+        // what people have decided from the open list so far, for the notice over it: the measure of whether its offer is right
+        if (DeskLists.All.Any(l => l.Key == method))
+        {
+            var (decidedFrom, onNamed) = await store.DecidedFromAsync(Dataset, method, ct);
+            card = card with { Tally = new(decidedFrom, WorksNames.IsList(method) ? onNamed : null) };
+        }
         Lap("the catalogue records, the card put together, the helper");
         var layout = DeskCardLayout.Of(card);
         // the sentence counts the candidates level at the top score, and in a body's field a body may be shown before them: said, so that

@@ -44,6 +44,9 @@ gives before its list of pages.
 Timed: each card carries the back end's stages (`timings`), shown at its foot. Found by them and the back end's log:
 every workbench page asked for the project with its figures (two counts over the project, 0.66 s on pmc-2026) to
 learn its name and the person's role; now only the project's front page asks for them (`?figures=false`).
+His section 2: 47 decisions, all onto an entity the project already had, but not countable by list; so each desk
+decision now keeps the list it was made from and whether it went to someone a work's record names, and the notice
+over a list shows the tally. Found at "Forster, Richard": the work lookup asks LoC for the title to its colon only.
 
 ## 2026-11-24 to 2026-12-11: kept in the archived plan
 

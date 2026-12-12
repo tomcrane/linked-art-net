@@ -147,7 +147,7 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
     private async Task<IActionResult> DoAsync(long id, string act, DeskAct said, string? fragment = null, string? q = null)
     {
         DeskDone done;
-        try { done = await Api.DeskActAsync(Reviewer, Dataset, id, act, said, HttpContext.RequestAborted); }
+        try { done = await Api.DeskActAsync(Reviewer, Dataset, id, act, said with { List = string.IsNullOrWhiteSpace(Method) ? "queued" : Method }, HttpContext.RequestAborted); }
         catch (AlignmentApiException refused) when (refused.Status is HttpStatusCode.NotFound or HttpStatusCode.Conflict or HttpStatusCode.BadRequest or HttpStatusCode.ServiceUnavailable)
         {
             TempData["Flash"] = refused.Message;

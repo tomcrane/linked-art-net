@@ -130,6 +130,10 @@ A selection: what is likely to matter after the desk sessions. Each line is NOT 
 
 ### The desk
 
+- THE "DATES AGREE" LIST AND A GROUP AT 0.00 (the owner at "Marshall, Lambert, 1810-1870", 2729367, 2026-12-12): the
+  entity's dates came from another string of the same wording while its ULAN record says 1809-1873, so "dates agree"
+  is the string agreeing with itself; and a group holding a live project entity at 1.00 beside a ruled-out record
+  shows 0.00, and "why it waits" says the best candidate scores 0.00. Count both before mending.
 - WHERE A CARD'S TIME GOES (timed 2026-12-12; the stages show at the foot of each card). The 0.66 s every page paid
   was the project's figures, asked for by every workbench page and shown by one: mended (`?figures=false`). STILL
   OPEN: reading a waiting string again under today's rules is 0.05 s on most cards and 5.0 s on "Nelson" (many

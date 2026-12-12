@@ -415,7 +415,10 @@ else
                     // a question, first: a search engine now answers a question in sentences before it lists pages, and a question that says what
                     // is wanted of the string gets a better answer than a title in quotes (the owner, 2026-12-12, after settling "Koriyama?" from
                     // a web search). Worded by what the string is read as; the answer is a lead to check, as any search result is
-                    var titled = "\"" + lookFor + "\"" + (x.Date is null ? "" : $" ({x.Date})");
+                    var titled = "\"" + lookFor + "\"" + (x.Date is null ? "" : $" ({x.Date})")
+                        // and who published it, where the record says and the string is not itself that (the owner, 2026-12-12, at "Farnham")
+                        + (x.Naming.FirstOrDefault(n => n.Name.Contains("publisher", StringComparison.OrdinalIgnoreCase))?.Values.FirstOrDefault() is { Length: > 0 } publishedBy
+                            && !string.Equals(publishedBy, item.String.Text, StringComparison.OrdinalIgnoreCase) ? $", published by {publishedBy}" : "");
                     var asked = (item.Evidence.Reading?.Classes?.FirstOrDefault()) switch
                     {
                         "Place" => $"Which place is \"{item.String.Text}\", named in the catalogue record of {titled}? Where exactly is it?",

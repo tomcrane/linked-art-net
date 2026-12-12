@@ -79,10 +79,16 @@ exactly ONE entity of the project that has an identifier. The cards are ordinary
 
 - [ ] <http://localhost:5200/p/pmc-2026/review?method=known-dates>: the dates agree (8 strings). These should be the
   surest. Is "Same as" right for every one?
+COMMENT - looks right but unsure about greyed out candiate - "C:\Users\TomCrane\Pictures\Screenshots\Screenshot 2026-12-12 154844.png"
+REPLY (Claude, 2026-12-12) - A greyed candidate is one a rule has ruled out, here for "dates conflict": the string says 1810-1870 and ULAN and LoC say 1809-1873 (LoC's own "made from" shows the sources disagree about him: born 1810 died 1870 in one, died 1873 in another). It is the same man. Two faults this card shows, both open in the plan: the card is in the "dates agree" list because the project's entity took its dates from another string of the same wording, not from its ULAN record; and the group scores 0.00, and "why it waits" says "its best candidate scores 0.00", though the project's entity in it is live at 1.00.
 - [ ] <http://localhost:5200/p/pmc-2026/review?method=known-alone>: no other candidate (54). E.g. "Boundary Gallery".
+Merged Boundary Gallery. Not sure if I should have merged Hunterian Art Gallery with Museum, but the authorities suggested it
 - [ ] <http://localhost:5200/p/pmc-2026/review?method=known-few>: one or two others (275).
+Merged a few, left one for Keith Vaughan
 - [ ] <http://localhost:5200/p/pmc-2026/review?method=known-many>: several others (634). Common names: expect many to
   be someone else.
+http://localhost:5200/p/pmc-2026/review?id=2705246 - I think the "ask the web" text should include the puablisher field. I left Farnham alone (though it's fairly sure to be the Surrey one)
+REPLY (Claude, 2026-12-12) - BUILT (needs a restart): the question adds ", published by X" where the record names a publisher and the string is not itself that.
 - [ ] The notice at the top of each says what the list is, and that 125 strings were left out because their dates
   disagree with the entity's. Is that wording clear?
 - [ ] Decide a string in a list: it should leave the list at once, and "next" should stay within the list. The

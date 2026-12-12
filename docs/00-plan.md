@@ -134,6 +134,11 @@ A selection: what is likely to matter after the desk sessions. Each line is NOT 
   entity's dates came from another string of the same wording while its ULAN record says 1809-1873, so "dates agree"
   is the string agreeing with itself; and a group holding a live project entity at 1.00 beside a ruled-out record
   shows 0.00, and "why it waits" says the best candidate scores 0.00. Count both before mending.
+- THE WORK LOOKUP ASKS FOR THE SHORT TITLE ONLY (the owner at "Forster, Richard (editor)", 2705486, 2026-12-12): record
+  D18219 was asked of LoC as "Views of nature" (the title to its colon) and got four unrelated works; ask again with
+  the subtitle when the short title finds nothing that names the string. Count how many asked records are like it.
+- NAMES THE PROJECT HAS, AFTER HIS SESSION (2026-12-12): all 47 of his decisions went to an entity the project already
+  had. To judge a rule or one press per list the store must keep which list a string was decided from: not kept now.
 - WHERE A CARD'S TIME GOES (timed 2026-12-12; the stages show at the foot of each card). The 0.66 s every page paid
   was the project's figures, asked for by every workbench page and shown by one: mended (`?figures=false`). STILL
   OPEN: reading a waiting string again under today's rules is 0.05 s on most cards and 5.0 s on "Nelson" (many

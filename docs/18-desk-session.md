@@ -96,6 +96,11 @@ REPLY (Claude, 2026-12-12) - BUILT (needs a restart): the question adds ", publi
 - [ ] TO JUDGE: how often is the one entity the right answer in each part? That decides whether any part could be
   offered as one press, or decided by a rule. Known gap: a name written in the other order ("Brian Sewell" for
   "Sewell, Brian") is not met.
+Fairly often judging by what I just did
+REPLY (Claude, 2026-12-12) - COUNTED (reports/q-known2.sql), roughly: of your 47 decisions from 15:40 on, all 47 went to an entity the project already had: none made a new entity, a local authority or "not a name". For 34 that entity was among the candidates stored with the card; for the other 13 (Farnham, Tucker, Vaughan, Sontag...) I cannot tell from the store whether the card offered it, since a waiting card is worked out afresh. I cannot split the count by list: a decided string leaves its list and the store does not keep which list it was in.
+http://localhost:5200/p/pmc-2026/review?id=2705486 - I think this is Richard Foster not Forster; but there are many Richard Fosters. I wonder if there's a reverse LoC work search that could reveal this.
+REPLY (Claude, 2026-12-12) - There is one, and it was asked for this record on 12-01: "What the Library of Congress's record of the work says" on the card. It failed here for a mendable reason: it asked LoC for the title up to the colon only, "Views of nature", and got four unrelated works (Humboldt and others); the subtitle "four centuries of watercolours from Winchester College" is what would find it, if LoC has the 2022 catalogue at all. In the plan to mend. From my own knowledge, unchecked: Richard Foster is Keeper of Collections at Winchester College, which supports your reading.
+
 
 ## 3. New: lists for what a library's record of the work names
 

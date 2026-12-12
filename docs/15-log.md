@@ -36,6 +36,11 @@ data worse so we have to be careful"). From it: the undo button names what it ta
 made the decision (`CardDecision.ByRun`; undo refuses any run's decision, not only a waiting one); the notice says
 what stands again. Counted: 12 person decisions in pmc-2026 moved a string from an entity with identifiers to one
 with none, most of them deliberate corrections (Photo London by year, a different St. Andrew's).
+Built on his word: the replay never applies a carried decision with no identifier over an entity of the same label
+and class that has identifiers (standing "same name, rules have identifiers"); "Keep as local authority" warns when a
+candidate of the very name has identifiers; and, his idea after settling "Koriyama?" from a web search, "ask the
+web" leads the title lookups: a question worded by what the string is read as, for the answer a search engine now
+gives before its list of pages.
 
 ## 2026-11-24 to 2026-12-11: kept in the archived plan
 

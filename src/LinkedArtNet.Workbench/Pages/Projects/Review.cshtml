@@ -148,9 +148,19 @@
     }
     else
     {
-        <p class="notice small"><strong>This list: @openList.Title.</strong> Each string here waits on a placeholder whose name is also the name of exactly one
-            entity of the project that carries an identifier, and its card offers that entity. The name alone is why it is listed: read the
-            records before pressing, most of all where the card shows other candidates of the name.
+        <p class="notice small"><strong>This list: @openList.Title.</strong> Each string here is undecided, and its name is also a name of one, and only one, of
+            the project's own entities that carries an identifier (which may be listed under a fuller form of the name). Its card offers that
+            entity among the candidates, marked as the project's.
+            @* "exactly one entity" stood beside "several others" and read as a contradiction (the owner, 2026-12-12): the one is the project's
+               own entity, the others are what the sources have of the name *@
+            @(Model.Method switch
+            {
+                "known-dates" => "In this list the string's own dates agree with that entity's.",
+                "known-alone" => "In this list the card had no other candidate when it was queued.",
+                "known-few" => "In this list the sources have one or two other things of the name, shown as candidates beside it.",
+                _ => "In this list the sources have three or more other things of the name, shown as candidates beside it: a common name, and it will often be one of the others.",
+            })
+            The name alone is why a string is listed, so read the records before pressing.
             @if (Model.Card.KnownDiffer is > 0) { <text>Left out of these lists: @Model.Card.KnownDiffer string@(Model.Card.KnownDiffer == 1 ? "" : "s") whose own dates disagree with that entity's, which are someone else of the name.</text> }
             The list is worked out afresh every two minutes; a string decided leaves it at once.</p>
     }

@@ -2,6 +2,7 @@
 //
 //   dotnet run --project tools/Align -- init                                   create or upgrade the schema
 //   dotnet run --project tools/Align -- stats [--dataset pmc]                  counts
+//   dotnet run --project tools/Align -- evaluate --string <id>                 what the rules make of one string today, every candidate and its reason; writes nothing
 //   dotnet run --project tools/Align -- import-legacy [--dataset pmc] [--base ...] [--reuse-by-equivalent] [--only-referenced] [--version legacy]
 //                                                                              the owner's earlier authorities and source_string_map tables; the two
 //                                                                              flags are for a second copy of them with its own identifiers
@@ -771,6 +772,19 @@ switch (args[0])
         return 0;
     }
 
+    case "evaluate":
+    {
+        // what the rules make of ONE string today, every candidate with its reason, written to the console and not to the store:
+        // for tracing why a candidate is or is not on a card (evaluate --string 2705467 [--dataset pmc-2026])
+        if (!long.TryParse(Option("--string"), out var one) || await store.GetSourceStringAsync(one) is not { } s) { Console.Error.WriteLine("evaluate --string <id>: no such string"); return 1; }
+        var reconciler = new Reconciler(store, scheme, await SourcesAsync(store, s.Dataset), (await ManifestAsync(store, s.Dataset)).ToOptions());
+        var e = await reconciler.EvaluateAsync(s.Dataset, s);
+        Console.WriteLine($"{s.Id} {s.Context} \"{s.Raw}\": {e.Outcome} {e.AcceptedMethod}{(e.Truncated ? " (the lookup was cut short)" : "")}; {e.Groups.Count} groups");
+        foreach (var g in e.Groups)
+            foreach (var m in g.Members)
+                Console.WriteLine($"  {g.Score:0.00} {(m.Veto ? "VETO " : "")}{m.Candidate.Label} <{m.Candidate.Uri}> {(m.CitesRecord is null ? "" : "CITES ")}{m.Reason}");
+        return 0;
+    }
     case "preview":
     {
         // what a reconcile would do with the strings no run has decided yet (a source just collected), written to a file and not to

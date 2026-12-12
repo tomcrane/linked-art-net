@@ -150,6 +150,11 @@ A selection: what is likely to matter after the desk sessions. Each line is NOT 
   of one label and the works section not saying which (2707994); "born 1985: too late" of a heading with no date
   (2718814); works-absent listing a card that has the person (2706591, 2713311); an existing entity that looks wrong
   (2708283, Christopher Wood the painter for a writer on Victorian art).
+- THE RIGHT ONE LEFT OFF A CARD OF TWELVE ("Jenkins, David (author)" 2705467, 2026-12-12): LoC no99012319, whose own
+  source cites the string's book, was among 15 level candidates not shown; the owner found him by a web search. Mended:
+  a citing candidate is never cut. NOT TRACED: why the rule "cited" had not taken him (his decision changed the state
+  before I could replay it; perhaps the citations were loaded after the run of 11-30). Trace the next such case with
+  `Align evaluate --string <id>` BEFORE it is decided, and count waiting strings with a citing candidate.
 - THE TALLY BY LIST (built 2026-12-12): each desk decision keeps the list it was made from and whether it went to
   someone a work's record names (`extra.fromList`, `extra.onNamed`); the notice over a list shows the count. Use it
   to judge a rule for `works-first` / `works-level` and one press for the "name the project has" lists. His 47

@@ -94,4 +94,26 @@ public class Finding107Tests(PostgresFixture pg)
         Assert.Contains("http://vocab.getty.edu/tgn/11", shown);
         Assert.DoesNotContain("http://vocab.getty.edu/tgn/12", shown); // the twelfth namesake gives way, not the entity
     }
+
+    [Fact]
+    public void The_evidence_never_cuts_a_candidate_whose_source_cites_a_record_of_the_string()
+    {
+        // "Jenkins, David (author)" (the owner, 2026-12-12): twenty-seven namesakes level at 1.00, and the one whose own source cites the
+        // string's book was among the fifteen the card left off
+        var now = DateTimeOffset.UtcNow;
+        var s = new SourceString(1, "t", "persauthorfull", "Jenkins, David (author)", "jenkins, david", null, now, now, 1);
+        var reading = new StringReading(s, "Jenkins, David", ["jenkins, david"], [EntityClass.Person], null, [], [], null);
+        static CandidateGroup Group(string uri, string? cites = null)
+        {
+            var c = new Candidate(uri, "loc", "Jenkins, David", EntityClass.Person, null, [], "local", 1.0);
+            return new CandidateGroup([new ScoredCandidate(c, 1.0, false, "name 1.00") { CitesRecord = cites }], 1.0, ["loc"], [uri]);
+        }
+        var groups = Enumerable.Range(1, 20).Select(i => Group($"http://id.loc.gov/authorities/names/n{i}")).ToList();
+        groups.Add(Group("http://id.loc.gov/authorities/names/cites", "Mound Stand, Lord's Cricket Ground, London 1987"));
+        using var doc = JsonDocument.Parse(Reconciler.Evidence("queued", reading, groups, null));
+        var shown = doc.RootElement.GetProperty("groups").EnumerateArray().Select(g => g.GetProperty("members")[0].GetProperty("uri").GetString()).ToList();
+        Assert.Equal(12, shown.Count);
+        Assert.Contains("http://id.loc.gov/authorities/names/cites", shown);
+        Assert.Equal(9, doc.RootElement.GetProperty("hidden").GetInt32());
+    }
 }

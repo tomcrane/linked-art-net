@@ -2493,12 +2493,15 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
     /// </summary>
     private static List<CandidateGroup> Shown(IReadOnlyList<CandidateGroup> groups)
     {
-        var kept = groups.Where((g, i) => i < 5 || (!g.Vetoed && g.Score >= groups[0].Score - 0.001) || HoldsEntity(g)).ToList();
+        var kept = groups.Where((g, i) => i < 5 || (!g.Vetoed && g.Score >= groups[0].Score - 0.001) || Stays(g)).ToList();
         if (kept.Count <= 12) return kept;
-        var room = Math.Max(0, 12 - kept.Count(HoldsEntity));
+        var room = Math.Max(0, 12 - kept.Count(Stays));
         var taken = 0;
-        return kept.Where(g => HoldsEntity(g) || taken++ < room).ToList();
-        static bool HoldsEntity(CandidateGroup g) => g.Members.Any(m => m.Candidate.EntityId is not null);
+        return kept.Where(g => Stays(g) || taken++ < room).ToList();
+        // nor is a candidate whose own source cites a record of the string: among twenty-seven "Jenkins, David" level at 1.00 the one
+        // whose source reads "Mound Stand, Lord's Cricket Ground, c1991: t.p." was one of the fifteen left off the card of the author
+        // of that book (the owner, 2026-12-12, who found him by a web search)
+        static bool Stays(CandidateGroup g) => g.Members.Any(m => m.Candidate.EntityId is not null || (!m.Veto && m.CitesRecord is not null));
     }
 
     public static string Evidence(string stage, StringReading reading, IReadOnlyList<CandidateGroup> groups, object? extra) =>

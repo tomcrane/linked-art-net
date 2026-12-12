@@ -53,6 +53,8 @@ of id.loc.gov (titles only) showed its work lines carry subtitles, so a kept wor
 it is the record's own book (`LocWorks.IsOfRecord`, applied where works are read; nothing asked is thrown away).
 At twelve "Jenkins, David" (2705467) the line "this is a candidate above" did not say which, and the record the work
 was found by was behind "and 1 more": the candidate is now marked, the line leads to it, and such a record is shown first.
+The right David Jenkins (1957-) was one of fifteen level candidates left off that card, though his source cites the
+book: a citing candidate is now never cut from the twelve. New read-only command `Align evaluate --string <id>`.
 
 ## 2026-11-24 to 2026-12-11: kept in the archived plan
 

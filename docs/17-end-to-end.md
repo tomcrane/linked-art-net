@@ -168,7 +168,8 @@ an auction house under five names over two centuries; "National Gallery" meaning
 
 ## 7. Keep what people decided
 
-- `BUILT` Human decisions can be exported from one project and replayed into another or into a rebuilt one.
+- `BUILT` Human decisions can be exported from one project and replayed into another or into a rebuilt one. A carried
+  decision with no identifier never replaces an entity of the same name that has identifiers: it is listed instead.
 - `BUILT` Entities keep the web addresses already published for them in an earlier output.
 - `BUILT` The sorting of organisations (step 4) carries to another project of the same library.
 

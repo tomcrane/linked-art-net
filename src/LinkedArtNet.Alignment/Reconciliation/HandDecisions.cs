@@ -23,7 +23,11 @@ public sealed record HandNote(string Context, string Raw, string? Author, string
 public sealed record HandFile(string Dataset, DateTimeOffset Exported, IReadOnlyList<HandDecision> Decisions, IReadOnlyList<HandOverride> Overrides, IReadOnlyList<string> HyphenatedNames, IReadOnlyList<HandNote> Notes);
 
 /// <summary>How one hand decision stands against what a project's rules made of the same string.</summary>
-public sealed record HandOutcome(string Context, string Raw, string Standing, string? RuleMethod, string? RuleLabel, string? HandLabel, string? Applied);
+public sealed record HandOutcome(string Context, string Raw, string Standing, string? RuleMethod, string? RuleLabel, string? HandLabel, string? Applied)
+{
+    /// <summary>The standing of a carried decision that names a local authority where the rules here reached an entity of the same label and class with identifiers: never applied, listed for a person.</summary>
+    public const string RulesHaveIdentifiers = "same name, rules have identifiers";
+}
 
 /// <summary>What a replay found and did.</summary>
 public sealed record HandReplayReport(IReadOnlyList<HandOutcome> Outcomes, int OverridesApplied, int OverridesMissing, int HyphensApplied, int NotesApplied, int NotesMissing, int RecordsApplied, int RecordsMissing)
@@ -38,7 +42,8 @@ public sealed record HandReplayReport(IReadOnlyList<HandOutcome> Outcomes, int O
 /// there is). The export says each decision by the string's field and text and by what the entity IS (its identifiers in the sources,
 /// or a local authority's label and class), so nothing in it depends on the ids of the project it came from. The replay first sets
 /// each beside what the other project's rules decided for the same string (<see cref="HandOutcome.Standing"/>: "agrees", "differs",
-/// "undecided", "local", "no such string"), and only when asked applies those that do not already agree, each through the desk's own
+/// "undecided", "local", "same name, rules have identifiers", "no such string"), and only when asked applies those that do not already agree
+/// (never the one whose target has no identifier where the rules reached an entity of the same name that has), each through the desk's own
 /// methods and under the reviewer who made it.
 /// </summary>
 public sealed class HandDecisions(IAlignmentStore store, IdentifierScheme scheme, Reconciler reconciler)
@@ -157,6 +162,15 @@ public sealed class HandDecisions(IAlignmentStore store, IdentifierScheme scheme
             else if (undecided) standing = "undecided";
             else if (d.Target.Uris.Count == 0) standing = entity is { Equivalents.Count: 0 } ? "local" : "differs";
             else standing = entity is not null && entity.Equivalents.Any(q => d.Target.Uris.Contains(q.Uri, StringComparer.Ordinal)) ? "agrees" : "differs";
+            // A CARRIED DECISION MUST NOT MAKE THE DATA WORSE. A target with no identifier is carried as "a local authority of this label";
+            // where the rules here have put the string on an entity of the same label and class that HAS identifiers, the carried one says
+            // nothing the rules' does not, and applying it would take the identifiers away. It is left as the rules have it and listed for
+            // a person (the owner, 2026-12-12, at "Peterborough": a "Same as" onto a bare placeholder in one project became, two projects
+            // on, a bare local authority over the entity holding TGN and LoC; "an example of inadvertently making the data worse")
+            if (standing == "differs" && d.Target is { Uris.Count: 0 } bare && entity is { Equivalents.Count: > 0 }
+                && string.Equals(bare.Class, entity.Class.ToString(), StringComparison.OrdinalIgnoreCase)
+                && string.Equals((bare.Label ?? "").Trim(), (entity.Label ?? "").Trim(), StringComparison.OrdinalIgnoreCase))
+                standing = HandOutcome.RulesHaveIdentifiers;
 
             string? applied = null;
             if (apply && standing is "undecided" or "differs" or "local" && d.Kind != "records")

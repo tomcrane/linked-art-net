@@ -368,6 +368,35 @@ public class ReviewServiceTests(PostgresFixture pg)
     }
 
     [PostgresFact]
+    public async Task A_carried_local_authority_does_not_replace_an_entity_of_the_same_name_that_has_identifiers()
+    {
+        var tag = Guid.NewGuid().ToString("N")[..6];
+        string a = "hc-" + tag, b = "hd-" + tag;
+        var uri = $"http://vocab.getty.edu/ulan/8{Math.Abs(tag.GetHashCode()) % 9_000_000 + 1_000_000}";
+        var name = $"Peter{tag}, Anna";
+        Reconciler For(string ds) => new(pg.Store, new IdentifierScheme($"https://data.example.org/{ds}/"), [new LocalIndexSource(pg.Store, "ulan")], ProjectManifest.PmcDefault.ToOptions());
+        // in the first project a person keeps the string as a bare local authority, before any source has a record of the name
+        var first = await pg.Store.CollectAsync(a, "persauthorfull", name);
+        await For(a).ReconcileOneAsync(a, first);
+        var deskA = new ReviewService(pg.Store, new IdentifierScheme($"https://data.example.org/{a}/"), For(a));
+        await deskA.KeepLocalAsync(a, first.Id, "ann", name, cls: EntityClass.Person);
+        var file = await new HandDecisions(pg.Store, new IdentifierScheme($"https://data.example.org/{a}/"), For(a)).ExportAsync(a);
+        Assert.Empty(Assert.Single(file.Decisions).Target!.Uris);
+        // in the second the rules reach a record of that very name
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(uri, "ulan", name, [name], "Person", null, [], null, DateTimeOffset.UtcNow, "test"));
+        var second = await pg.Store.CollectAsync(b, "persauthorfull", name);
+        await For(b).ReconcileOneAsync(b, second);
+        var byRules = (await pg.Store.DecidedStringAsync(second.Id))!.Decision;
+        Assert.Contains(uri, (await pg.Store.ResolveEntityAsync(byRules.EntityId!))!.Equivalents.Select(q => q.Uri));
+        // the replay leaves it there, says so, and writes nothing
+        var done = await new HandDecisions(pg.Store, new IdentifierScheme($"https://data.example.org/{b}/"), For(b)).ReplayAsync(b, file, apply: true);
+        var outcome = Assert.Single(done.Outcomes);
+        Assert.Equal(HandOutcome.RulesHaveIdentifiers, outcome.Standing);
+        Assert.Null(outcome.Applied);
+        Assert.Equal(byRules.Id, (await pg.Store.DecidedStringAsync(second.Id))!.Decision.Id);
+    }
+
+    [PostgresFact]
     public async Task A_fresh_projects_entities_take_the_addresses_another_published_the_same_things_under()
     {
         var tag = Guid.NewGuid().ToString("N")[..6];

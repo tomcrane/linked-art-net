@@ -1028,6 +1028,16 @@ else
         <form method="post" asp-page-handler="Local" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="card">
             <input type="hidden" name="id" value="@item.String.Id" />
             <h3 style="margin-top:0">None of these: it is real and local</h3>
+            @* a local authority carries no identifier: where a candidate of the very name has one, keeping the string local loses it, so it is
+               said before the button (the owner, 2026-12-12, at "Peterborough": "inadvertently making the data worse") *@
+            @{
+                var sameNamed = item.Evidence.Groups.Where(g => g.Score >= 0.995 && g.Members.Any(m => m.Veto != true && m.SetAside != true
+                    && (item.Entities.TryGetValue(m.Uri, out var held) ? held.Entity.Equivalents.Count > 0 : item.Records.ContainsKey(m.Uri)))).ToList();
+            }
+            @if (sameNamed.Count > 0)
+            {
+                <p class="small notice">@(sameNamed.Count == 1 ? "A candidate above has" : sameNamed.Count + " candidates above have") this very name and identifiers in the sources. A local authority has none: keep the string as one only if it is not @(sameNamed.Count == 1 ? "that candidate" : "any of them"), and say in the note what it is.</p>
+            }
             @* a string that stands on an entity aligned to an authority gets an authority of its own, named from the string: the label
                of the entity it is leaving was offered here, and read as if that entity were kept (the desk rounds of 2026-11-25 and
                2026-11-29: "Pilgrim Press" of Derby on LoC's "Pilgrim Press (Auckland, N.Z.)") *@

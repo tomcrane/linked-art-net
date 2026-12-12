@@ -2866,11 +2866,13 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
     {
         // the field's values joined as the export orders them; a record without the field is in the group of none
         await using var cmd = _db.CreateCommand(
-            "with o as (select " + ExampleColumns + ", (select string_agg(v, ' · ') from jsonb_array_elements_text(case when jsonb_typeof(r.fields->@by) = 'array' then r.fields->@by else '[]'::jsonb end) v) as val " +
+            "with o as (select " + ExampleColumns + ", (select string_agg(v, ' · ') from jsonb_array_elements_text(case when jsonb_typeof(r.fields->@by) = 'array' then r.fields->@by else '[]'::jsonb end) v) as val, " +
+            // a record a library's work was found by comes first: what the card says of the work names that record's title (the owner, 2026-12-12: the title was behind "and 1 more")
+            "           exists (select 1 from work_agents w where w.dataset = r.dataset and w.system = r.system and w.record_id = r.record_id) as hasw " +
             "           from occurrences o join records r using (dataset, system, record_id) where o.string_id = @id), " +
             "g as (select val, count(*) as n from o group by val order by count(*) desc, val nulls last limit @groups), " +
-            "ranked as (select o.*, g.n, row_number() over (partition by o.val order by o.record_id) as rn from o join g on g.val is not distinct from o.val) " +
-            "select string_id, record_id, system, title, date, field, fields, parent_string_id, position, val, n from ranked where rn <= @per order by n desc, val nulls last, record_id");
+            "ranked as (select o.*, g.n, row_number() over (partition by o.val order by o.hasw desc, o.record_id) as rn from o join g on g.val is not distinct from o.val) " +
+            "select string_id, record_id, system, title, date, field, fields, parent_string_id, position, val, n from ranked where rn <= @per order by n desc, val nulls last, rn");
         Add(cmd, "id", stringId); Add(cmd, "by", byField); Add(cmd, "groups", groups); Add(cmd, "per", perGroup);
         var list = new List<(string? Value, int N, List<StringExample> First)>();
         await using var r = await cmd.ExecuteReaderAsync(ct);

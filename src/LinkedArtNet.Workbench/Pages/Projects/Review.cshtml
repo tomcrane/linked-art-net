@@ -743,6 +743,8 @@ else
                 @if (chosenGroup is not null && ReferenceEquals(group, chosenGroup)) { <span class="tag chosen-tag">decided as this</span> }
                 @if (helperUris.Count > 0 && (live.Any(m => helperUris.Contains(m.Uri)) || (groupEntity is { } pointedAt && helperUris.Contains(pointedAt.Id)))) { <a class="tag" href="#helper" data-helper-choice title="What an AI helper pointed to: its reasons are above. It has decided nothing.">the AI helper points here</a> }
                 <span class="score">@group.Score.ToString("0.00")</span>
+                @* the candidate a library's record of the work names is marked, and the line below about the work leads here: several candidates may have the very same label (the owner, 2026-12-12, at twelve "Jenkins, David") *@
+                @if (group.Members.FirstOrDefault(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri)) is { } namedByWork) { <a class="tag" id="named-@namedByWork.Uri.Split('/')[^1]" href="#works-say" title="What a library's record of the work says is further down. It decides nothing.">a work's record names this one</a> }
                 @foreach (var s in group.Sources) { if (group.Members.FirstOrDefault(m => m.Source == s)?.Uri is { } su) { <a class="tag src" href="@su" target="_blank" rel="noopener" title="@su">@s</a> } else { <span class="tag src">@s</span> } }
                 @if (group.Members.Count > 1) { <span class="muted small">@group.Members.Count records agree they are one thing</span> }
                 @* the group is the card: its tick and its action are in its header, and the rows of a group of several go quiet (the owner,
@@ -971,7 +973,8 @@ else
                     <div class="row result"><div style="flex:1"><strong>@(x.AgentLabel ?? x.AgentUri)</strong> <span class="tag src">loc</span>
                         <div class="small muted">named as a contributor of <a href="@x.WorkUri" target="_blank" rel="noopener">@(x.WorkTitle ?? x.WorkUri)</a>, found by the title of this string's record "@x.RecordTitle"</div>
                         <a class="small" href="@x.AgentUri" target="_blank" rel="noopener">@x.AgentUri</a>
-                        @if (isCandidate) { <div class="small"><strong>This is a candidate above</strong>: the work's record is evidence for it among the others.</div> }</div>
+                        @if (onCard.Contains(x.AgentUri)) { <div class="small"><strong>This is <a href="#named-@x.AgentUri.Split('/')[^1]">a candidate above</a></strong>, marked there "a work's record names this one": the work's record is evidence for it among the others.</div> }
+                        else if (isCandidate) { <div class="small"><strong>The entity this string is decided as holds this record</strong>: the work's record is evidence for it.</div> }</div>
                         @if (!isCandidate) { <form method="post" asp-page-handler="Accept" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline"><input type="hidden" name="id" value="@item.String.Id" /><input type="hidden" name="target" value="@x.AgentUri" /><button type="submit" title="Accepts this string as the person the work's record names">Accept @(x.AgentLabel ?? "this")</button></form> }</div>
                 }
             }

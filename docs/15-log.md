@@ -51,6 +51,8 @@ An Opus read of 150 works cards, nothing pressed (reports/opus-works-read-202612
 of the 140 single-name cards; wrong ones nearly all an undated bare heading; 12 unrelated works. Five trial searches
 of id.loc.gov (titles only) showed its work lines carry subtitles, so a kept work is now shown and listed only when
 it is the record's own book (`LocWorks.IsOfRecord`, applied where works are read; nothing asked is thrown away).
+At twelve "Jenkins, David" (2705467) the line "this is a candidate above" did not say which, and the record the work
+was found by was behind "and 1 more": the candidate is now marked, the line leads to it, and such a record is shown first.
 
 ## 2026-11-24 to 2026-12-11: kept in the archived plan
 

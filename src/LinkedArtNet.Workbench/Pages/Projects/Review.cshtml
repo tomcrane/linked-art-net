@@ -979,7 +979,17 @@ else
             }
         </div>
     }
-    <h2 id="something-else">@(chosenGroup is not null ? "Decide it differently" : "Something else")</h2>
+    @* on a decided card the ways to decide it differently are folded away: open, straight after a decision, they read as if something were
+       still asked (the owner, 2026-12-12, at "Mr Shuttleworth": "should this page still offer the it is real and local option?"). They
+       stay, since they are how a wrong decision is put right; a search just run, or a link to them, opens the fold *@
+    @if (decidedCard)
+    {
+        @Html.Raw($"<details id=\"something-else\" class=\"differently\"{(Model.Searched ? " open" : "")}><summary><span class=\"h2\">Decide it differently</span> <span class=\"small muted\">search for something else, keep it as a local authority, or say it is not a name</span></summary>")
+    }
+    else
+    {
+        <h2 id="something-else">Something else</h2>
+    }
     <div class="grid">
         <div class="card">
             @* the search is a form of its own and the results follow it inside the card: a result's own form nested in the search form
@@ -1087,6 +1097,7 @@ else
             <div class="actions"><button type="submit">Not a name</button></div>
         </form>
     </div>
+    @if (decidedCard) { @Html.Raw("</details>") }
 
     @* the ways out (the owner, 2026-11-23): a card that cannot be decided as it stands has a named way out for each reason, and each
        leaves a record that a list shows. Not a decision: the string stays to be decided, or is set aside saying why *@

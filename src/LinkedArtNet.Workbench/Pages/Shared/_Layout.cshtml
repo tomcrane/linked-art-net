@@ -125,6 +125,9 @@ document.addEventListener("keydown", function (e) {
     var box = document.getElementById("project-search");
     if (box) { e.preventDefault(); box.focus(); box.select(); }
 });
+    // a link to something inside a folded part of the page opens the fold (the desk: "decide it differently" on a decided card)
+    function unfold() { var opened = false, t = location.hash && document.getElementById(location.hash.slice(1)); for (var d = t && t.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) if (!d.open) { d.open = true; opened = true; } if (opened) t.scrollIntoView(); }
+    window.addEventListener("hashchange", unfold); if (location.hash) unfold();
 </script>
 </body>
 </html>

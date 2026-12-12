@@ -923,6 +923,12 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
     public async Task<Decision?> UndoAsync(string dataset, long stringId, CancellationToken ct = default)
     {
         var decided = await OwnAsync(dataset, stringId, ct);
+        // ONLY WHAT SOMEONE DID AT THE DESK IS TAKEN BACK. A string that waits as a run left it has nothing to undo, though the run may have
+        // decided it twice (its second look at the queue, or a later pass, writes a second "queued" over the first): undo then took the run's
+        // later decision away and said "the earlier decision (queued) stands again" on a card no one had touched (the owner, 2026-12-12, at
+        // "Verona"; 8,165 of pmc-2026's 9,060 waiting strings had such a decision behind them, where the mend of 2026-12-11 covered only the
+        // 895 with none). What the rules settled after a desk act is not waiting, and can still be taken back from the notice that says so
+        if (decided.Decision.Reviewer is null && decided.Decision.Method is DecisionMethod.Queued or DecisionMethod.Minted) return null;
         // the decision first: when nothing stands behind it (a run's own first decision) nothing is taken back, and nothing that goes with it
         var restored = await store.RevertDecisionAsync(stringId, ct);
         if (restored is null) return null;

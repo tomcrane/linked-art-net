@@ -69,6 +69,12 @@ public class ReviewServiceTests(PostgresFixture pg)
         Assert.Equal(DecisionMethod.Queued, reverted.Method);
         // and its placeholder is its own again, not left inside the entity just refused (2026-11-25: "Pearson" after Undo)
         Assert.Equal(provisionalId, reverted.EntityId);
+        // a run that looks at the queue a second time writes a second "queued" over its first: the string still waits as a run left it, and
+        // there is nothing of a person's to undo (it used to take the run's later decision back: the owner at "Verona", 2026-12-12)
+        var twice = await pg.Store.DecideAsync(smith.Id, provisionalId, DecisionMethod.Queued, reverted.EvidenceJson);
+        Assert.Equal(reverted.Id, twice.Supersedes);
+        Assert.Null(await desk.UndoAsync(ds, smith.Id));
+        Assert.Equal(twice.Id, (await pg.Store.DecisionForAsync(smith.Id))!.Id);
         var placeholderAfter = (await pg.Store.GetEntityAsync(provisionalId))!;
         Assert.Null(placeholderAfter.MergedInto);
         Assert.Equal(EntityStatus.Provisional, placeholderAfter.Status);

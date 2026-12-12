@@ -10,6 +10,19 @@ paragraphs say what came. The owner's numbered decisions are in doc 10 section 1
 the queries that answered them.
 
 
+## 2026-12-12: the owner's first session at the desk after steps 5 and 6
+
+He worked sections 0 and 1 of [18-desk-session.md](18-desk-session.md) and wrote his comments in it; my replies are
+under each. Mended from them: UNDO on a waiting card (a run often writes a second "queued" over its first, 8,165 of
+pmc-2026's 9,060 waiting strings, and Undo took the later one back; the mend of 12-11 had covered only the 895 with
+nothing behind; now a string that waits as a run left it has nothing to undo; "Verona", "King Penguin" and "Palmer,
+Katrina" lost a run's later decision before the mend and still wait); the notice on the next card gained "back to
+that card" and "Undo it"; "Next" opened part-way down because the layout marked every page as keeping its place; the
+chooser sent `method` twice; a record decided by a house rule said "alone by a reviewer"; an unreadable link on the
+Families "being asked" notice. Counted for "Penguin" (reports/q-penguin.sql): a person stands first with a body
+below on 137 waiting publisher cards and 37 corporate-author cards; the body is right on about 22 of the first 30.
+Tests: alignment 282, API 46, workbench 5.
+
 ## 2026-11-24 to 2026-12-11: kept in the archived plan
 
 The day-by-day account of these weeks was written into section 0 of the plan, not here, until the plan was

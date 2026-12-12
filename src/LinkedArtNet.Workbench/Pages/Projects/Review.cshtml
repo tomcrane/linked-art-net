@@ -68,7 +68,6 @@
     <div><h1 style="margin:0">String review</h1>
     <p class="small muted" style="margin:.2rem 0 0; max-width:34rem">Each card is one piece of text from the catalogue records, such as a place, a name or a subject. Decide what it names.</p></div>
     <form method="get" class="row" style="gap:.5rem">
-        <input type="hidden" name="method" value="@Model.Method" />
         <select name="context" onchange="this.form.submit()" aria-label="Context">
             <option value="">all contexts (@Model.Queue.Sum(r => r.Count))</option>
             @foreach (var row in Model.Queue)
@@ -89,7 +88,17 @@
     </form>
 </div>
 @if (Model.Plan is { } waiting) { <p class="notice"><strong>Confirm first:</strong> @waiting.Ours.Count of the project's own entities are ticked and would become one. <a href="#confirm-together">What will happen, and the choice, is under the candidates</a>; nothing is done until you press Merge and accept there.</p> }
-@if (Model.Message is not null) { <p class="notice" data-flash>@Model.Message @if (Model.Decided is { } d) { <text>· </text><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(d.Id)"><strong>@d.Label</strong></a><text>, to add identifiers or notes before going on</text> }</p> }
+@if (Model.Message is not null) { <p class="notice" data-flash>@Model.Message @if (Model.Decided is { } d) { <text>· </text><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(d.Id)"><strong>@d.Label</strong></a><text>, to add identifiers or notes before going on</text> }
+    @* the word of an act is read on the NEXT card: the way back to the card it was done on, and to taking it back, is here beside it
+       (the owner, 2026-12-12: "there's no easy way back to the card you were just on. The confirmation message on the next card has no direct undo") *@
+    @if (Model.After > 0 && Model.Card.Item is { } nowOn && nowOn.String.Id != Model.After)
+    {
+        <text> · </text><a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = Model.After })">back to that card</a>
+        @if (Model.Decided is not null)
+        {
+            <form method="post" asp-page-handler="Undo" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline"><input type="hidden" name="id" value="@Model.After" /><button type="submit" class="quiet" title="Take that decision back, and open its card again">Undo it</button></form>
+        }
+    }</p> }
 @if (Model.OfTheName is { } ofName)
 {
     if (ofName.Waiting.Count == 0)
@@ -393,7 +402,7 @@ else
                 {
                     <form method="post" asp-page-handler="RecordUndo" asp-route-method="@Model.Method" asp-route-context="@Model.Context" data-keep-place class="small notice" style="margin:.3rem 0">
                         <input type="hidden" name="id" value="@item.String.Id" /><input type="hidden" name="decision" value="@recOwn.Id" />
-                        <strong>In this record it is <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(recOwn.EntityId ?? "")" target="_blank" rel="noopener">@NamedById(recOwn.EntityId ?? "", recOwn.EntityLabel)</a></strong>, decided for this record alone by @(recOwn.Reviewer ?? "a reviewer") on @recOwn.DecidedAt.ToString("yyyy-MM-dd").
+                        <strong>In this record it is <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(recOwn.EntityId ?? "")" target="_blank" rel="noopener">@NamedById(recOwn.EntityId ?? "", recOwn.EntityLabel)</a></strong>, @(recOwn.Reviewer is { } by ? $"decided for this record alone by {by}" : "decided for this record by a rule of the project, from what the record says (a house rule)") on @recOwn.DecidedAt.ToString("yyyy-MM-dd").
                         <button type="submit" class="link small">take it back</button>
                     </form>
                 }

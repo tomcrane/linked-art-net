@@ -74,6 +74,7 @@
         <style>
             .asking { position: sticky; top: 0; z-index: 5; display: flex; gap: 0.9rem; align-items: center; background: var(--ink); color: var(--paper); padding: 0.8rem 1rem; margin: 1.25rem 0; }
             .asking .spin { flex: none; width: 1.3rem; height: 1.3rem; border: 3px solid color-mix(in srgb, var(--paper) 35%, transparent); border-top-color: var(--accent); border-radius: 50%; animation: asking-spin 0.9s linear infinite; }
+            .asking a { color: inherit; }
             .asking .elapsed { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
             @@keyframes asking-spin { to { transform: rotate(360deg); } }
             @@media (prefers-reduced-motion: reduce) { .asking .spin { animation-duration: 4s; } }

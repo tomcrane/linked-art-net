@@ -54,6 +54,13 @@ Claude session starts the back end with `env -u ANTHROPIC_API_KEY` (its shell ha
 
 Things only he can say. Newest first; each is asked once here and not raised again as a next step.
 
+From his desk session (2026-12-12):
+
+- On a card of a field that names bodies, should a body stand before a person ("Penguin": LoC's runner nicknamed
+  Penguin is first, the firm second)? Counted: 174 waiting cards; the body right on about 22 of 30 read. Order
+  only, decides nothing. Proposed in [18-desk-session.md](18-desk-session.md), at its end.
+- A timing of each stage of a card in the back end's log, to say where its 2 to 4 seconds go?
+
 From step 6 and step 5 (2026-12-11):
 
 - Press the paid **"Ask AI about this card"** once (never pressed; A 3803). May a reviewer use the paid route, or

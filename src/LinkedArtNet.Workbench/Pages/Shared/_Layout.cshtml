@@ -46,7 +46,9 @@
         }
     </div>
 </header>
-<main data-keep-place="@(ViewData["KeepPlace"] is true ? "page" : null)">
+@* the mark is written only where a page asks for it: written empty on every page, it made every link keep the place, and "Next" at the
+   desk opened the next card as far down as the last had been left (the owner, 2026-12-12) *@
+<main @Html.Raw(ViewData["KeepPlace"] is true ? "data-keep-place=\"page\"" : "")>
     @* what the back end says of itself, on every page (the API split, piece 3): maintenance while an authority file loads, and when it does not answer *@
     @if (backendProblem is not null)
     {
@@ -75,7 +77,7 @@
 // same page about the same thing, opens there. An action that moves on to another card or entity is not marked and opens at the top.
 (function () {
     var KEY = "keep-place";
-    function about(url) { var q = new URL(url, location.href).searchParams; return q.get("id") || q.get("mend") || ""; }
+    function about(url) { var q = new URL(url, location.href).searchParams; return q.get("id") || q.get("mend") || (q.get("after") ? "after " + q.get("after") : ""); }
     function note() { try { sessionStorage.setItem(KEY, JSON.stringify({ path: location.pathname, about: about(location.href), y: window.scrollY })); } catch (e) { } }
     document.addEventListener("submit", function (e) {
         if (e.target.closest && e.target.closest("[data-keep-place]")) note();

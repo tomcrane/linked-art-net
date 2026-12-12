@@ -10,14 +10,15 @@ Addresses are for the project `pmc-2026` on this machine. Another project's are 
 
 ## 0. Starting
 
-- [ ] Run `start-all.bat` at the repository root. Three windows: the back end (port 5300), the workbench (5200), the
+- [x] Run `start-all.bat` at the repository root. Three windows: the back end (port 5300), the workbench (5200), the
   API documentation (4321). The workbench is now only a front end: it has no database of its own and shows nothing
   until the back end is up.
-- [ ] Open <http://localhost:5200/>. You should be asked to sign in, then see the projects.
-- [ ] Stop the back end's window and reload a workbench page. FAULT if the page hangs or shows a stack trace: it
+- [x] Open <http://localhost:5200/>. You should be asked to sign in, then see the projects.
+- [x] Stop the back end's window and reload a workbench page. FAULT if the page hangs or shows a stack trace: it
   should say plainly that the back end cannot be reached. Start it again.
-- [ ] A card takes two to four seconds from the back end (measured 2026-12-11). Say if that is too slow to work with:
-  it is the price of every waiting card being read under today's rules.
+- [x] A card takes two to four seconds from the back end (measured 2026-12-11). Say if that is too slow to work with:
+  it is the price of every waiting card being read under today's rules. *COMMENT* - what takes the time on this load? 
+REPLY (Claude, 2026-12-12) - Not measured by stage, so this is from the code, not a timing: a waiting card is not read from what the run stored, it is worked out again when asked (the string read under today's rules, its candidates looked up in the indexes of 19 million records and in the project's entities, scored and grouped), then its records and the hints (longer forms, fuller names, the works) are fetched. I can put a timing of each stage in the back end's log so we know which; say if you want it.
 
 ## 1. The desk as it was, after the move behind the API
 
@@ -28,28 +29,48 @@ strings, of different kinds, and watch for anything that differs from before.
   entity; Keep as local authority; Not a name; Skip for now; a note. After each, the green notice, the link to the
   entity, and where the desk goes next.
 - [ ] Undo last decision, on a card you have just decided: what stood before comes back.
+COMMENT - In the scenario where you just realise you have made a mistake, there's no easy way back to the card you were just on. The confirmation message on the next card has no direct "undo", you'd have to find the card and undo it. The undo itself does appear to work though.
+REPLY (Claude, 2026-12-12) - MENDED (not yet running: needs a restart). The notice on the next card now has "back to that card" and, where the act was a decision, an "Undo it" button that takes it back and opens its card again.
 - [ ] **Undo on a waiting card no one has decided** (mended 2026-12-11). It should say "Nothing to undo: no one has
   decided this string, and it is as the last run left it", and the card stays. FAULT if the string vanishes from the
   queue: before the mend one press took away its only decision.
-- [ ] **"Why it waits for a person"** on waiting cards (restored 2026-12-11; it had gone unsaid since 2026-12-01).
+COMMENT - I don't think this works. "Undone; the earlier decision (queued) stands again." on a new card I haven't seen before that I immediately press undo-last-decision on.
+  Unless I am misunderstanding and I really am undoing earlier human-or-machine decisions. But that makes it hard to find a genuinely undecided card.
+  I also managed to end up with a querystring that duplicates a parameter: http://localhost:5200/p/pmc-2026/review?method=queued&context=place&method=queued
+  (NB this seems wrong: http://localhost:5200/p/pmc-2026/review?method=queued&context=place&after=2705246)
+  NEXT -> should go to the top of the next page rather than maintain scroll position
+  I'll try "undo last decision on http://localhost:5200/p/pmc-2026/review?method=queued&context=place&after=2705556 ...
+  This is the card with permalink http://localhost:5200/p/pmc-2026/review?id=2705778 - Verona
+  Now says "Undone; the earlier decision (queued) stands again." - And then clicking undo again yields:
+  "Nothing to undo: no one has decided this string, and it is as the last run left it." - but wouldn't every undo do that? It's confusing.
+REPLY (Claude, 2026-12-12) - You were right and I was wrong: it did not work. MENDED (needs a restart). A run often decides a waiting string twice (its second look at the queue writes a second "queued" over the first); 8,165 of the 9,060 waiting strings are like that, and my mend of yesterday covered only the 895 that are not. On those 8,165, Undo took the run's later decision back and said "the earlier decision (queued) stands again"; the second press then found nothing behind and said "Nothing to undo". Now Undo does nothing on any card that waits as a run left it. Three strings lost a run's later decision this way today ("Verona", "King Penguin", "Palmer, Katrina"); they still wait and their cards read the same, since a waiting card is worked out afresh. The doubled `method=` in the address: the chooser sent the list twice (MENDED). "Next" opening part-way down: the page kept its place on every link by mistake (MENDED: it opens at the top). The address with `after=`: I do not know what looked wrong to you there; `after=N` means "the card that follows string N in this list", so it is not the card's own address (the card's own is `id=`, shown as "string N" under the chooser). Say if it was something else.
+- [x] **"Why it waits for a person"** on waiting cards (restored 2026-12-11; it had gone unsaid since 2026-12-01).
   <http://localhost:5200/p/pmc-2026/review?context=place>: e.g. "12 candidates are level at 1.00". Is the sentence
   true of the card, and useful?
-- [ ] A place card with a map, e.g. <http://localhost:5200/p/pmc-2026/review?id=2705246> ("Farnham"): 12 lettered
+COMMENT - I think it is useful and seems to be correct.
+- [x] A place card with a map, e.g. <http://localhost:5200/p/pmc-2026/review?id=2705246> ("Farnham"): 12 lettered
   cards, the Surrey one first, markers that light their card. The order and the map are now worked out by the back
   end: FAULT if the order of candidates looks different from what you remember on any card (home place first among
   level candidates; an auction house first on sale catalogues; a record a source cites for this string's own
   records first of all).
+COMMENT - I think this looks OK but I need to see a lot more to be sure
 - [ ] **A card a person decided** (mended 2026-12-11): <http://localhost:5200/p/pmc-2026/review?method=human&context=place>
   ("Birmingham"). It should show the candidate it was decided as, marked "decided as this", "The 11 other candidates
   it was chosen from" folded away, and the map. Before the mend every such card showed no candidates. Look at a few
   more under "decided by a person": where the string had no candidates the page should say so.
-- [ ] A card with ULAN candidates: the "made from" lines and the pull of a ULAN record. Getty remade its service on
+COMMENT - looks OK although I can't find one that no other candidates to check. 
+REPLY (Claude, 2026-12-12) - The Christie's lines: you are right, they were decided together, by the house rule (each record by its place). The page said "alone by a reviewer" of any record with a decision of its own. MENDED (needs a restart): such a record now says "decided for this record by a rule of the project, from what the record says (a house rule)"; only a record a person decided says "alone by <who>".
+"C:\Users\TomCrane\Pictures\Screenshots\Screenshot 2026-12-12 124645.png" - all of these say "decided for this record _alone_ ..." which doesn't seem right? Weren't they decided en masse?
+- [x] A card with ULAN candidates: the "made from" lines and the pull of a ULAN record. Getty remade its service on
   2026-12-07 and the pull was rewritten on 2026-12-11; **it has not been tried against Getty from the desk.** It
   should now show ULAN's other names, roles and sources. FAULT if ULAN cards say the record could not be fetched.
-- [ ] Merge with a confirm step: tick "together" on two groups that are each one of the project's entities; the page
+COMMENT - Seems OK  "C:\Users\TomCrane\Pictures\Screenshots\Screenshot 2026-12-12 125509.png"
+- [x] Merge with a confirm step: tick "together" on two groups that are each one of the project's entities; the page
   shows what will happen before it is done.
 - [ ] The other pages that moved behind the API, each opened once: project home, Members, Search, Entities, an
   Entity page, Merge, Families, Checks, Set aside, Variants, By hand, For cataloguers.
+COMMENT - Invisible link "C:\Users\TomCrane\Pictures\Screenshots\Screenshot 2026-12-12 130053.png"
+REPLY (Claude, 2026-12-12) - MENDED (needs a restart): the link in the dark "being asked" notice on Families took the page's dark link colour. (This means you pressed "Ask AI" on a family through the back end and it asked: good to know that route works.)
 
 ## 2. New: lists of names the project already has
 
@@ -142,3 +163,7 @@ with reasons, and its answer is shown on the card with the candidate marked "the
 3. Whether the helper's answer is worth its wait and its cost, and what the question lacks.
 4. Any card that reads differently from before the split.
 5. Whether two to four seconds a card is workable.
+
+## Asked in passing, 2026-12-12: "Penguin"
+
+The first candidate on <http://localhost:5200/p/pmc-2026/review?id=2705196> is a PERSON, LoC's "Bingham, John, 1948-", a runner whose nickname "Penguin" LoC lists as another form of his name; that form matches the string exactly (1.00), where "Penguin (Firm)" scores 0.97 for its bracket. Yes, a category mistake for a publisher. COUNTED (reports/q-penguin.sql): of the waiting cards with more than one candidate, a person stands first with a body below on 137 publisher cards and 37 corporate-author cards. Of the first 30 read, the body is plainly right on about 22 (Penguin, Methuen, Cassell, Constable, Longman, Gallimard, Robert Hale, George Bell, Spink, Sabin, Tooth, Boydell, Richard Bentley, Olympia), the person on 3 ("Mr George Jones", "Mr Dowell": auctioneers), and neither on the rest ("Home", "Spring", "Macdonald"). PROPOSED, for your word: in a field that names bodies, a body among the candidates stands before a person on the card, unless the string begins "Mr" or the like. It changes the order only and decides nothing.

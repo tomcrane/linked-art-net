@@ -131,6 +131,17 @@ A selection: what is likely to matter after the desk sessions. Each line is NOT 
 
 ### The desk
 
+- FROM THE OPUS RUN OF 2026-12-12 (reports/opus-desk-run-20261212.md; 223 cards, nothing decided), to mend:
+  (1) 15 of 60 cards a person decided show NONE of the candidates they were chosen from, and no sentence, though
+  they had 1 to 12 (2707206 "Tate", 2705194 "Peterborough", 2705422 "Sotheby & Co."): probably those decided onto
+  something that was not a candidate (a local authority, a family's thing, a search result). (2) "Why it waits":
+  says "level at 1.00" above a body now shown first at 0.97 (3 of 15 publisher cards); says "nothing in the string
+  tells them apart" of a church string that names its place (2705287, 2705289); no sentence at all on 2709749
+  "Koriyama?"; "(11, 0 sitelinks." with no closing bracket (2706715, 2707653); "its row gives" a reason the row does
+  not give (2753975). (3) First candidate doubtful on 8 of 20 place cards: the county before the town (Lincoln,
+  Northampton, Stafford), a place abroad before the UK one (Bangor, Woburn, Nelson), a minor place first (München,
+  Sherborne). Count before changing the order. (4) The project's own entities often have no letter or map marker;
+  some cards list one project entity twice; a candidate of the same name and dates at 0.00 (2772560).
 - The helper: measured against cards a person decided (before anyone relies on it); a spend ceiling; "do this for
   me"; a follow-up exchange; the teaching manner; speaking unasked before a merge; what the works say put in its
   question; read-only lookups as its tools (A 3815, A 7776 the design).

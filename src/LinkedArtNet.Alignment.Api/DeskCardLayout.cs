@@ -33,7 +33,20 @@ public static class DeskCardLayout
         bool Cited(Wire.CardGroup g) => g.Members.Any(m => Live(m) && card.NamesRecord.ContainsKey(m.Uri));
         // on sale catalogues, an auction house among level candidates before the painters of its name
         bool House(Wire.CardGroup g) => card.SaleCatalogues && g.Members.Any(m => Live(m) && item.Records.TryGetValue(m.Uri, out var hr2) && hr2.AuctionHouse);
-        var inOrder = ev.Groups.Select((g, i) => (g, i)).OrderByDescending(x => Cited(x.g) ? 1 : 0).ThenByDescending(x => Math.Round(x.g.Score, 2)).ThenByDescending(x => House(x.g) ? 1 : 0).ThenByDescending(x => !rulesOrdered && AtHome(x.g) ? 1 : 0).ThenBy(x => x.i).Select(x => x.g).ToList();
+        // IN A FIELD THAT NAMES BODIES, A BODY STANDS BEFORE A PERSON (the owner, 2026-12-12, at "Penguin" the publisher: the first candidate
+        // was LoC's runner nicknamed Penguin, whose other form matches the string exactly, 1.00, above "Penguin (Firm)" at 0.97 for its
+        // bracket: "a category mistake"). Counted on pmc-2026 that day (reports/q-penguin.sql): a person first with a body below on 137
+        // waiting publisher cards and 37 corporate-author cards; of 30 read the body was right on some 22, the person on 3, all three
+        // written "Mr ..." (auctioneers). So: where the string is read as a body's first, and is not written with a person's title, a
+        // candidate that is a body and scores 0.90 or more comes before the candidates that are persons alone. The order only: no score
+        // changes and nothing is decided by it
+        var bodysField = ev.Reading?.Classes is { Count: > 0 } readAs && readAs[0] == "Group"
+            && !System.Text.RegularExpressions.Regex.IsMatch(item.String.Text, @"^\s*(Mr|Mrs|Miss|Messrs|Sir|Dr|Lord|Lady)\b\.?\s", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        string? ClassOf(Wire.CardMember m) => item.Records.TryGetValue(m.Uri, out var cr) ? cr.Type : item.Entities.TryGetValue(m.Uri, out var ce) ? ce.Entity.Class : null;
+        bool Body(Wire.CardGroup g) => g.Score >= 0.90 && g.Members.Any(m => Live(m) && ClassOf(m) == "Group");
+        bool PersonsAlone(Wire.CardGroup g) => g.Members.Any(Live) && g.Members.Where(Live).All(m => ClassOf(m) == "Person");
+        var bodiesLead = bodysField && ev.Groups.Any(Body) && ev.Groups.Any(PersonsAlone);
+        var inOrder = ev.Groups.Select((g, i) => (g, i)).OrderByDescending(x => Cited(x.g) ? 1 : 0).ThenByDescending(x => bodiesLead && Body(x.g) ? 1 : 0).ThenByDescending(x => Math.Round(x.g.Score, 2)).ThenByDescending(x => House(x.g) ? 1 : 0).ThenByDescending(x => !rulesOrdered && AtHome(x.g) ? 1 : 0).ThenBy(x => x.i).Select(x => x.g).ToList();
         var shownGroups = chosenGroup is null ? inOrder : ev.Groups.Where(g => ReferenceEquals(g, chosenGroup)).Concat(ev.Groups.Where(g => !ReferenceEquals(g, chosenGroup))).ToList();
 
         // the map (the owner, 2026-11-08): namesake places side by side on one map, since seeing the St Iveses apart is how a person picks

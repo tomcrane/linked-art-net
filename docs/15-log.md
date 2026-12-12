@@ -22,6 +22,9 @@ chooser sent `method` twice; a record decided by a house rule said "alone by a r
 Families "being asked" notice. Counted for "Penguin" (reports/q-penguin.sql): a person stands first with a body
 below on 137 waiting publisher cards and 37 corporate-author cards; the body is right on about 22 of the first 30.
 Tests: alignment 282, API 46, workbench 5.
+On his word the same day: in a field that names bodies a body of 0.90 or more is shown before candidates that are
+persons alone (`DeskCardLayout`; the order only). Then an Opus run as a user over some 170 cards to check the mends
+(report: reports/opus-desk-run-20261212.md).
 
 ## 2026-11-24 to 2026-12-11: kept in the archived plan
 

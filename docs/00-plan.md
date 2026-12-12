@@ -134,9 +134,12 @@ A selection: what is likely to matter after the desk sessions. Each line is NOT 
   entity's dates came from another string of the same wording while its ULAN record says 1809-1873, so "dates agree"
   is the string agreeing with itself; and a group holding a live project entity at 1.00 beside a ruled-out record
   shows 0.00, and "why it waits" says the best candidate scores 0.00. Count both before mending.
-- THE WORK LOOKUP ASKS FOR THE SHORT TITLE ONLY (the owner at "Forster, Richard (editor)", 2705486, 2026-12-12): record
-  D18219 was asked of LoC as "Views of nature" (the title to its colon) and got four unrelated works; ask again with
-  the subtitle when the short title finds nothing that names the string. Count how many asked records are like it.
+- THE WORK LOOKUP, MENDED WHERE IT IS READ (2026-12-12; `LocWorks.IsOfRecord`): a kept work is shown and listed only
+  when its line ends at the record's main title or goes on with the record's subtitle or dates. The works lists went
+  203/1,182/86/182/45 to 194/1,138/85/172/28. STILL OPEN: the lookup still ASKS for the title to its colon and keeps
+  the first four works, so the right book can be crowded out (trial calls: a search with subtitle words found
+  nothing for three titles, so LoC often has no record of the catalogue at all); and a right person named by a
+  DIFFERENT book about them is no longer shown ("Glenn Brown, 1966-").
 - SHOULD A RULE ACCEPT THE CANDIDATE THE WORK NAMES? An Opus read of 150 cards, nothing pressed (2026-12-12,
   reports/opus-works-read-20261212.md; its verdicts, not the owner's): right 40 of 40 in works-first, 55 of 60 in
   works-level, 25 of 25 in works-below (where the score's own first was another person on 17), 15 of 15 in

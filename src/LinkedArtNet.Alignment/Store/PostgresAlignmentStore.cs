@@ -886,8 +886,9 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         await using var cmd = _db.CreateCommand(
             """
             with w as materialized (
-                select o.string_id, array_agg(distinct a.agent_uri || E'\t' || coalesce(a.agent_label, '')) as agents
+                select o.string_id, array_agg(distinct a.agent_uri || E'\t' || coalesce(a.agent_label, '') || E'\t' || coalesce(rc.title, '') || E'\t' || coalesce(a.work_title, '')) as agents
                 from work_agents a join occurrences o on o.dataset = a.dataset and o.system = a.system and o.record_id = a.record_id
+                join records rc on rc.dataset = a.dataset and rc.system = a.system and rc.record_id = a.record_id
                 where a.dataset = @dataset group by o.string_id)
             select s.id, s.dataset, s.context, s.raw, s.normalised, s.parsed::text, s.first_seen, s.last_seen, s.occurrences, d.evidence::text, w.agents
             from w join source_strings s on s.id = w.string_id and s.dataset = @dataset
@@ -898,7 +899,12 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         var list = new List<Reconciliation.WaitingWithWorks>();
         await using var r = await cmd.ExecuteReaderAsync(ct);
         while (await r.ReadAsync(ct))
-            list.Add(new(ReadString(r), Str(r, 9), [.. r.GetFieldValue<string[]>(10).Select(x => x.Split('\t', 2)).Select(x => (x[0], x.Length > 1 && x[1].Length > 0 ? x[1] : null))]));
+        {
+            // only the works that are the record's own book (LocWorks.IsOfRecord); a string none of whose works is, is in no list
+            var agents = r.GetFieldValue<string[]>(10).Select(x => x.Split('\t', 4)).Where(x => x.Length == 4 && Authorities.LocWorks.IsOfRecord(x[2], x[3]))
+                .Select(x => (x[0], x[1].Length > 0 ? x[1] : null)).Distinct().ToList();
+            if (agents.Count > 0) list.Add(new(ReadString(r), Str(r, 9), [.. agents]));
+        }
         return list;
     }
 
@@ -1035,7 +1041,9 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         {
             Add(cmd, "id", stringId);
             await using var r = await cmd.ExecuteReaderAsync(ct);
-            while (await r.ReadAsync(ct)) list.Add(new WorkAgent(r.GetString(0), r.GetString(1), Str(r, 2), r.GetString(3), r.GetString(4), Str(r, 5), r.GetString(6), Str(r, 7)));
+            // a work kept by the lookup that is not the record's own book is not shown (LocWorks.IsOfRecord)
+            while (await r.ReadAsync(ct))
+                if (Authorities.LocWorks.IsOfRecord(Str(r, 2), Str(r, 5))) list.Add(new WorkAgent(r.GetString(0), r.GetString(1), Str(r, 2), r.GetString(3), r.GetString(4), Str(r, 5), r.GetString(6), Str(r, 7)));
         }
         await using var count = _db.CreateCommand(
             "select count(distinct (o.system, o.record_id))::int, count(distinct (o.system, o.record_id)) filter (where exists (select 1 from work_lookups w where w.dataset = o.dataset and w.system = o.system and w.record_id = o.record_id))::int " +

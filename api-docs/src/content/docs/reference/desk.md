@@ -140,7 +140,7 @@ Each is empty when it does not apply.
 | `mates` | waiting strings that may be this one written another way, to send as `also` |
 | `hyphenJoins` | for a part of a heading: the names it would make were the mark a hyphen |
 | `namesRecord` | by a candidate's address, the title of a record of this string that the candidate's own source cites: the strongest thing a card can show for a namesake |
-| `worksSay`, `worksAsked`, `worksRecords` | what a source's record of the work says of who made the string's records, and how many records have been asked about |
+| `worksSay`, `worksAsked`, `worksRecords` | what a source's record of the work says of who made the string's records, and how many records have been asked about. Only works that are the record's own book are given: one whose line ends at the record's main title, or goes on with the record's own subtitle or with dates. A work that goes on with anything else is another book and is left out, here and in the lists |
 | `shareChoices`, `shareRecords`, `twoPeople` | for [giving each record its own](#what-is-sent): what a record may be given to, the records with their years and who was of age then, and a sentence where the dates or the sources say the string names two people |
 | `recordDecisions` | the decisions single records already have |
 | `logged` | what has been logged for the cataloguers from this string |

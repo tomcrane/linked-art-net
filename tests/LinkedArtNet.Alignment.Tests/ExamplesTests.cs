@@ -299,6 +299,16 @@ public class ExamplesTests(PostgresFixture pg)
         // the record's own title: the main title, whole, in the work's line; case and punctuation apart
         Assert.Equal("The history and treasures of Windsor Castle", LinkedArtNet.Alignment.Authorities.LocWorks.MainTitle("The history and treasures of Windsor Castle / by B.J.W. Hill"));
         Assert.Equal("Gordon Craig", LinkedArtNet.Alignment.Authorities.LocWorks.MainTitle("Gordon Craig : the story of his life"));
+        // a kept work is the record's own book when its line ends at the main title, or goes on with the record's subtitle or with dates
+        static bool Own(string record, string work) => LinkedArtNet.Alignment.Authorities.LocWorks.IsOfRecord(record, work);
+        Assert.True(Own("Ivon Hitchens : space through colour", "Khoroche, Peter. Ivon Hitchens"));
+        Assert.True(Own("The formation of English Gothic : architecture and identity / Peter Draper", "Draper, Peter. The formation of English Gothic : architecture and identity"));
+        Assert.True(Own("Joseph Wright", "Firth, C. H. (Charles Harding), 1857-1936. Joseph Wright, 1855-1930"));
+        Assert.False(Own("Tom Hunter : the way home", "Hunter, Tom. Tom Hunter, working in the coal mines"));
+        Assert.False(Own("Glenn Brown : etchings (portraits)", "Brown, Glenn, 1854-1932. Glenn Brown's History of the United States Capitol"));
+        Assert.False(Own("Views of nature : four centuries of watercolours from Winchester College", "Humboldt, Alexander von, 1769-1859. Views of nature, or, The sublime phenomena of creation"));
+        Assert.False(Own("Matthew Darbyshire : an exhibition for modern living", "Mann, Matthew D. (Matthew Darbyshire), 1845-1921. A system of gynecology"));
+        Assert.False(Own("Michael Cooper", "Michael Cooper's buyer's guide to New Zealand wines"));
         Assert.True(LinkedArtNet.Alignment.Authorities.LocWorks.IsOf("The history and treasures of Windsor Castle", "Hill, B. J. W. (Barrington Julian Warren). The history and treasures of Windsor Castle"));
         Assert.False(LinkedArtNet.Alignment.Authorities.LocWorks.IsOf("Gordon Craig : the story of his life", "Craig, Edward Gordon, 1872-1966. Edward Gordon Craig correspondence"));
         // the heading may be the string's person: the surname, and the string's first forename or initial among the heading's

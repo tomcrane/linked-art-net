@@ -47,6 +47,10 @@ learn its name and the person's role; now only the project's front page asks for
 His section 2: 47 decisions, all onto an entity the project already had, but not countable by list; so each desk
 decision now keeps the list it was made from and whether it went to someone a work's record names, and the notice
 over a list shows the tally. Found at "Forster, Richard": the work lookup asks LoC for the title to its colon only.
+An Opus read of 150 works cards, nothing pressed (reports/opus-works-read-20261212.md): the named person right on 135
+of the 140 single-name cards; wrong ones nearly all an undated bare heading; 12 unrelated works. Five trial searches
+of id.loc.gov (titles only) showed its work lines carry subtitles, so a kept work is now shown and listed only when
+it is the record's own book (`LocWorks.IsOfRecord`, applied where works are read; nothing asked is thrown away).
 
 ## 2026-11-24 to 2026-12-11: kept in the archived plan
 

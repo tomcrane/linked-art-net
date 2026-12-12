@@ -49,6 +49,34 @@ public sealed class LocWorks(HttpClient? http = null)
     public static bool IsOf(string mainTitle, string? workLine) => Plain(mainTitle) is { Length: > 0 } want && Plain(workLine).Contains(want, StringComparison.Ordinal);
 
     /// <summary>
+    /// Whether a work the lookup kept is the record's own book, by what its line says AFTER the main title. The lookup asks for the
+    /// title to its colon and keeps a work whose line holds it anywhere, so a short main title brought other books: "Tom Hunter : the
+    /// way home" was given "Hunter, Tom. Tom Hunter, working in the coal mines", "Glenn Brown : etchings (portraits)" a history of the
+    /// United States Capitol by another Glenn Brown, and "Matthew Darbyshire" a gynaecologist whose heading holds those two names (the
+    /// owner at "Views of nature", and the Opus read of 2026-12-12: 12 unrelated works in 150 cards). LoC's lines carry subtitles
+    /// (trial calls of 2026-12-12), so: the line may end at the main title, or go on with the record's own subtitle, or with dates
+    /// alone; a line that goes on with anything else is another book. Counted over pmc-2026's 9,914 pairs of record and work that day:
+    /// 3,433 go on with something else, and 1,107 go on where the record has no subtitle. Applied where the kept works are READ, so
+    /// nothing asked of the service is thrown away.
+    /// </summary>
+    public static bool IsOfRecord(string? recordTitle, string? workLine)
+    {
+        var main = Plain(MainTitle(recordTitle));
+        if (main.Length == 0) return false;
+        var line = " " + Plain(workLine) + " ";
+        var at = line.LastIndexOf(" " + main + " ", StringComparison.Ordinal);
+        if (at < 0) return false;
+        var rest = line[(at + main.Length + 1)..].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (rest.Length == 0 || rest.All(w => w.All(char.IsDigit))) return true;
+        var whole = Regex.Split(recordTitle ?? "", @"\s/\s")[0];
+        var parts = Regex.Split(whole, @"\s[:=]\s|\s-\s");
+        var sub = parts.Length > 1 ? Plain(string.Join(' ', parts[1..])).Split(' ', StringSplitOptions.RemoveEmptyEntries) : [];
+        if (sub.Length == 0) return false;
+        var lead = sub.Take(3).ToArray();
+        return rest.Take(lead.Length).SequenceEqual(lead);
+    }
+
+    /// <summary>
     /// Whether a contributor's heading may be the person a catalogue's string names: the same surname, and the string's first forename
     /// or initial among the heading's ("Hill, J W" and "Hill, B. J. W. (Barrington Julian Warren)"; "Newman, Lindsay" and "Newman, L. M.
     /// (Lindsay Mary)"; not "Shepard, Minette" and "Shepard, Ernest H.", whose war the book is: the second trial's one wrong answer).

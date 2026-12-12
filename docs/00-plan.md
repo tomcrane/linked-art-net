@@ -137,6 +137,16 @@ A selection: what is likely to matter after the desk sessions. Each line is NOT 
 - THE WORK LOOKUP ASKS FOR THE SHORT TITLE ONLY (the owner at "Forster, Richard (editor)", 2705486, 2026-12-12): record
   D18219 was asked of LoC as "Views of nature" (the title to its colon) and got four unrelated works; ask again with
   the subtitle when the short title finds nothing that names the string. Count how many asked records are like it.
+- SHOULD A RULE ACCEPT THE CANDIDATE THE WORK NAMES? An Opus read of 150 cards, nothing pressed (2026-12-12,
+  reports/opus-works-read-20261212.md; its verdicts, not the owner's): right 40 of 40 in works-first, 55 of 60 in
+  works-level, 25 of 25 in works-below (where the score's own first was another person on 17), 15 of 15 in
+  works-absent. What it says a rule needs: NOT an undated bare heading (nearly every wrong one: 2706662, 2708811,
+  2708851, 2708063, 2711487, 2708528); the WHOLE title matched, not the title to its colon (2707491 "Tom Hunter",
+  2708023 "Glenn Brown"; 12 unrelated works in 150); not a string that is several people (2712911, 2708977,
+  2711374). To set beside the owner's own decisions (the tally) before any rule. Page faults it met: two candidates
+  of one label and the works section not saying which (2707994); "born 1985: too late" of a heading with no date
+  (2718814); works-absent listing a card that has the person (2706591, 2713311); an existing entity that looks wrong
+  (2708283, Christopher Wood the painter for a writer on Victorian art).
 - THE TALLY BY LIST (built 2026-12-12): each desk decision keeps the list it was made from and whether it went to
   someone a work's record names (`extra.fromList`, `extra.onNamed`); the notice over a list shows the count. Use it
   to judge a rule for `works-first` / `works-level` and one press for the "name the project has" lists. His 47

@@ -131,6 +131,12 @@ A selection: what is likely to matter after the desk sessions. Each line is NOT 
 
 ### The desk
 
+- CARRIED HAND DECISIONS WITH NO IDENTIFIER (the owner at "Peterborough", 2705194, 2026-12-12): a "Same as" pressed in
+  project `pmc` on 11-15 onto a placeholder with no identifier was exported as "a local authority of that label" and
+  replayed (`HandDecisions`) into pmc-2024 and pmc-2026, where it made a bare local authority over the run's own vote
+  for the entity holding TGN 7010809 and LoC n85046803. 11 of the 37 carried on 11-30 stand on an entity with no
+  identifier; some are true local authorities, Peterborough and Brockley are not. To decide: what the replay does
+  when its target has no identifier and the run has found one of the same name with identifiers.
 - FROM THE OPUS RUN OF 2026-12-12 (reports/opus-desk-run-20261212.md; 223 cards, nothing decided), still open
   (its decided-card and "why it waits" findings were mended the same day): (1) first candidate doubtful on 8 of 20
   place cards: the county before the town (Lincoln, Northampton, Stafford), a place abroad before the UK one

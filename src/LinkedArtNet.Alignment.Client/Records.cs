@@ -1163,7 +1163,8 @@ public sealed record EntityNameRef(string Id, string? Label);
 public sealed record CardItem(StringRef String, CardDecision Decision, CardEvidence Evidence, CardEntity? Entity, IReadOnlyList<CardNote> Notes, IReadOnlyDictionary<string, CardRecord> Records,
     IReadOnlyDictionary<string, CardEntityFacts> Entities, IReadOnlyList<StringRef> Siblings, string? LookedAgain, DateTimeOffset? SkippedAt, IReadOnlyDictionary<string, CardPlaced> Placed);
 
-public sealed record CardDecision(string Method, string? Reviewer, DateTimeOffset DecidedAt, string? NotANameReason);
+/// <summary>The decision a string stands on. <c>ByRun</c> is true when a run made it: there is then nothing of a person's to undo.</summary>
+public sealed record CardDecision(string Method, string? Reviewer, DateTimeOffset DecidedAt, string? NotANameReason, bool ByRun = false);
 
 /// <summary>How the string was read, and the candidates in groups (records that say they are one thing), best first. <c>Hidden</c>: groups level with the first that the card does not carry.</summary>
 public sealed record CardEvidence(CardReading? Reading, IReadOnlyList<CardGroup> Groups, int Hidden);

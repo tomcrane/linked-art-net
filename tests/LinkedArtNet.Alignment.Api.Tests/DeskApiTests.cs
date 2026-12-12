@@ -55,7 +55,7 @@ public class DeskApiTests(ApiFixture fixture)
 
         // undone: the card comes back
         var undone = await api.DeskActAsync("rita", key, reynolds, "undo");
-        Assert.StartsWith("Undone;", undone.Said);
+        Assert.StartsWith("Undone.", undone.Said);
         Assert.Equal(reynolds, undone.Open);
         // undone again: only the run's own decision is left and it stays, so the string is still on the desk (it used to vanish)
         Assert.StartsWith("Nothing to undo", (await api.DeskActAsync("rita", key, reynolds, "undo")).Said);

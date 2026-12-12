@@ -920,6 +920,9 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
     }
 
     /// <summary>Takes back the latest decision; what stood before is valid again. Undoing an "always" also puts the previous override back, or removes the one it made. Null, and nothing changed, when nothing stands behind the decision.</summary>
+    /// <summary>A decision a run made and no one at the desk: a waiting or minted string, or what the rules decided in a run. What the rules settled after a desk act carries no run and is not one.</summary>
+    public static bool MadeByRun(Decision d) => d.Reviewer is null && (d.RunId is not null || d.Method is DecisionMethod.Queued or DecisionMethod.Minted);
+
     public async Task<Decision?> UndoAsync(string dataset, long stringId, CancellationToken ct = default)
     {
         var decided = await OwnAsync(dataset, stringId, ct);
@@ -928,7 +931,9 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
         // later decision away and said "the earlier decision (queued) stands again" on a card no one had touched (the owner, 2026-12-12, at
         // "Verona"; 8,165 of pmc-2026's 9,060 waiting strings had such a decision behind them, where the mend of 2026-12-11 covered only the
         // 895 with none). What the rules settled after a desk act is not waiting, and can still be taken back from the notice that says so
-        if (decided.Decision.Reviewer is null && decided.Decision.Method is DecisionMethod.Queued or DecisionMethod.Minted) return null;
+        // and so of any decision a run made: after a person's decision was undone at "Peterborough" the run's vote stood again, and the
+        // button would have taken that back next (the owner, 2026-12-12)
+        if (MadeByRun(decided.Decision)) return null;
         // the decision first: when nothing stands behind it (a run's own first decision) nothing is taken back, and nothing that goes with it
         var restored = await store.RevertDecisionAsync(stringId, ct);
         if (restored is null) return null;

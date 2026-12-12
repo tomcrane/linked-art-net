@@ -8695,8 +8695,13 @@
               "null",
               "string"
             ]
+          },
+          "byRun": {
+            "type": "boolean",
+            "default": false
           }
-        }
+        },
+        "description": "The decision a string stands on. \u0060ByRun\u0060 is true when a run made it: there is then nothing of a person\u0027s to undo."
       },
       "CardEntity": {
         "required": [

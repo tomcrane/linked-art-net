@@ -239,7 +239,7 @@ else
                 else { <text>: left unresolved.</text> }
             </p>
             @if (tookWhy is not null) { <p class="small"><strong>Why:</strong> @tookWhy.</p> }
-            <p class="small">Nothing more is needed. @if (item.Evidence.Groups.Count > 0 && Model.Card.Layout?.Chosen is not null) { <text>Below is the card as it was decided: the candidate that was chosen first, and the others it was chosen from folded away.</text> } else if (item.Evidence.Groups.Count > 0) { <text>It was decided as something that was not among its candidates (a thing made at the desk, found by searching, or kept on another page). The @(item.Evidence.Groups.Count == 1 ? "one candidate" : item.Evidence.Groups.Count + " candidates") it had @(item.Evidence.Groups.Count == 1 ? "is" : "are") folded away below.</text> } else { <text>It had no candidates when it was decided.</text> } You can <a href="#something-else">decide it differently</a> with any action here, take the decision back with <strong>Undo last decision</strong> at the foot, or go on:
+            <p class="small">Nothing more is needed. @if (item.Evidence.Groups.Count > 0 && Model.Card.Layout?.Chosen is not null) { <text>Below is the card as it was decided: the candidate that was chosen first, and the others it was chosen from folded away.</text> } else if (item.Evidence.Groups.Count > 0) { <text>It was decided as something that was not among its candidates (a thing made at the desk, found by searching, or kept on another page). The @(item.Evidence.Groups.Count == 1 ? "one candidate" : item.Evidence.Groups.Count + " candidates") it had @(item.Evidence.Groups.Count == 1 ? "is" : "are") folded away below.</text> } else { <text>It had no candidates when it was decided.</text> } You can <a href="#something-else">decide it differently</a> with any action here, @if (!item.Decision.ByRun) { <text>take the decision back with <strong>Undo</strong> at the foot, </text> }or go on:
                 <a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = "queued", context = Model.Context, after = item.String.Id })">the next string in the queue →</a></p>
         </div>
     }
@@ -1140,7 +1140,14 @@ else
         {
             <form method="post" asp-page-handler="Skip" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline"><input type="hidden" name="id" value="@item.String.Id" /><button type="submit" class="quiet" title="To the back of the desk: it comes round again after everything else, in this session or the next">Skip for now</button></form>
         }
-        <form method="post" asp-page-handler="Undo" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline"><input type="hidden" name="id" value="@item.String.Id" /><button type="submit" class="quiet" title="Take back the latest decision on this string">Undo last decision</button></form>
+        @* the button says what it would take back, and is not there when a run made the decision: there is then nothing of a person's to undo
+           (the owner, 2026-12-12: "that should describe what the last decision actually was") *@
+        @if (!item.Decision.ByRun)
+        {
+            var undoSays = (item.Decision.Reviewer is { } undoWho ? $"Undo {undoWho}'s decision of {item.Decision.DecidedAt:yyyy-MM-dd}" : $"Undo what the rules settled on {item.Decision.DecidedAt:yyyy-MM-dd}")
+                + (item.Decision.Method == "not-a-name" ? " (not a name)" : item.Entity is { } undoOn ? $" (it is {undoOn.Label ?? undoOn.Id})" : "");
+            <form method="post" asp-page-handler="Undo" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline"><input type="hidden" name="id" value="@item.String.Id" /><button type="submit" class="quiet" title="Take back the latest decision on this string; what stood before it stands again">@undoSays</button></form>
+        }
         <form method="post" asp-page-handler="Flag" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="row inline" style="gap:.4rem"><input type="hidden" name="id" value="@item.String.Id" /><input type="text" name="text" placeholder="Note for another reviewer" style="width:18rem" /><button type="submit" class="quiet">Add note</button></form>
         <a class="button secondary" href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, after = item.String.Id })">Next →</a>
     </div>

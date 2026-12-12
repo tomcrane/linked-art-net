@@ -288,7 +288,7 @@ public static class DeskEndpoints
             async (p, _, _, id, _, _) => { await p.Desk.UnskipAsync(p.Project.Dataset, id); return Stays(id, "Back in its place."); }),
 
         ["undo"] = ("Undo the string's last decision", "The decision before it stands again. A merge made with the decision is not undone. A string no one has decided is left as it is.",
-            async (p, _, _, id, _, _) => Stays(id, await p.Desk.UndoAsync(p.Project.Dataset, id) is { } restored ? $"Undone; the earlier decision ({restored.Method}) stands again." : "Nothing to undo: no one has decided this string, and it is as the last run left it.")),
+            async (p, _, _, id, _, _) => Stays(id, await p.Desk.UndoAsync(p.Project.Dataset, id) is { } restored ? $"Undone. What stood before stands again: {(restored.Reviewer is { } who ? $"{who}'s decision of {restored.DecidedAt:yyyy-MM-dd}" : restored.RunId is not null ? $"the decision of the run of {restored.DecidedAt:yyyy-MM-dd}" : $"what the rules settled on {restored.DecidedAt:yyyy-MM-dd}")} ({restored.Method}), shown below." : "Nothing to undo: no one has decided this string at the desk, and it is as the last run left it.")),
     };
 
     public static void Map(RouteGroupBuilder v1)

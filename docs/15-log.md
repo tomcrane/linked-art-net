@@ -30,6 +30,12 @@ none of its candidates listed them open under "the candidate that was chosen fir
 and "why it waits" now says when a body is shown first under higher scores, when the string says where it is and
 no level candidate is there, when today's rules would decide it, and no longer cuts a reason at a "; " in brackets.
 Left open in the plan: the order of place candidates (8 of 20 doubtful), to count first.
+"Peterborough" (2705194): a hand decision carried from project `pmc` had put it on a bare local authority over the
+run's vote for the entity with TGN and LoC identifiers; the owner undid it ("an example of inadvertently making the
+data worse so we have to be careful"). From it: the undo button names what it takes back and is absent where a run
+made the decision (`CardDecision.ByRun`; undo refuses any run's decision, not only a waiting one); the notice says
+what stands again. Counted: 12 person decisions in pmc-2026 moved a string from an entity with identifiers to one
+with none, most of them deliberate corrections (Photo London by year, a different St. Andrew's).
 
 ## 2026-11-24 to 2026-12-11: kept in the archived plan
 

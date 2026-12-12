@@ -546,7 +546,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         var groupFields = recs is null ? [] : recs.Groups.SelectMany(g => g.First).SelectMany(x => x.NamingFields().Select(f => f.Name)).Append("medium").Append("class").Distinct().Where(f => f != recs.By).ToList();
         return card with
         {
-            Item = new(Ref(item.String), new(item.Decision.Method, item.Decision.Reviewer, item.Decision.DecidedAt, notNameReason),
+            Item = new(Ref(item.String), new(item.Decision.Method, item.Decision.Reviewer, item.Decision.DecidedAt, notNameReason, ReviewService.MadeByRun(item.Decision)),
                 new(item.Evidence.Reading is { } rd ? new(rd.Text, rd.Classes, rd.Lifespan, rd.Nationalities, rd.Roles, rd.Qualifier) : null,
                     [.. item.Evidence.Groups.Select(g => new Wire.CardGroup(g.Score, g.Sources, [.. g.Members.Select(m => new Wire.CardMember(m.Uri, m.Source, m.Label, m.Score, m.Veto, m.Reason, m.SetAside, m.IsStore))]))], item.Evidence.Hidden),
                 item.Entity is null ? null : Of(item.Entity),

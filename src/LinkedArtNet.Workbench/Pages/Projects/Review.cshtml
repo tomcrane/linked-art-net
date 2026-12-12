@@ -239,7 +239,7 @@ else
                 else { <text>: left unresolved.</text> }
             </p>
             @if (tookWhy is not null) { <p class="small"><strong>Why:</strong> @tookWhy.</p> }
-            <p class="small">Nothing more is needed. @if (item.Evidence.Groups.Count > 0) { <text>Below is the card as it was decided: the candidate that was chosen first, and the others it was chosen from folded away.</text> } else { <text>It had no candidates when it was decided.</text> } You can <a href="#something-else">decide it differently</a> with any action here, take the decision back with <strong>Undo last decision</strong> at the foot, or go on:
+            <p class="small">Nothing more is needed. @if (item.Evidence.Groups.Count > 0 && Model.Card.Layout?.Chosen is not null) { <text>Below is the card as it was decided: the candidate that was chosen first, and the others it was chosen from folded away.</text> } else if (item.Evidence.Groups.Count > 0) { <text>It was decided as something that was not among its candidates (a thing made at the desk, found by searching, or kept on another page). The @(item.Evidence.Groups.Count == 1 ? "one candidate" : item.Evidence.Groups.Count + " candidates") it had @(item.Evidence.Groups.Count == 1 ? "is" : "are") folded away below.</text> } else { <text>It had no candidates when it was decided.</text> } You can <a href="#something-else">decide it differently</a> with any action here, take the decision back with <strong>Undo last decision</strong> at the foot, or go on:
                 <a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = "queued", context = Model.Context, after = item.String.Id })">the next string in the queue →</a></p>
         </div>
     }
@@ -683,6 +683,13 @@ else
     var helperUris = Model.Card.Help?.Said is { Current: true, Step: "choose" } pointed ? pointed.Uris.ToHashSet(StringComparer.Ordinal) : [];
     foreach (var group in shownGroups)
     {
+        // decided as none of its candidates: all of them folded, and said so. They were listed open and unmarked under "the candidate that
+        // was chosen first" (the Opus run of 2026-12-12: 15 of 60 cards a person decided, "Tate", "Peterborough", "Sotheby & Co.")
+        if (decidedCard && chosenGroup is null && first && !foldOpen)
+        {
+            foldOpen = true;
+            @Html.Raw($"<details class=\"others\"><summary>The {(shownGroups.Count == 1 ? "one candidate" : shownGroups.Count + " candidates")} it had, none of which it was decided as</summary>")
+        }
         if (chosenGroup is not null && !first && !foldOpen)
         {
             foldOpen = true;

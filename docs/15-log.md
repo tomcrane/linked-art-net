@@ -25,6 +25,11 @@ Tests: alignment 282, API 46, workbench 5.
 On his word the same day: in a field that names bodies a body of 0.90 or more is shown before candidates that are
 persons alone (`DeskCardLayout`; the order only). Then an Opus run as a user over some 170 cards to check the mends
 (report: reports/opus-desk-run-20261212.md).
+The run (223 cards) found the undo and "Next" mends held everywhere, and two things mended after it: a card decided as
+none of its candidates listed them open under "the candidate that was chosen first" (15 of 60; now folded and said);
+and "why it waits" now says when a body is shown first under higher scores, when the string says where it is and
+no level candidate is there, when today's rules would decide it, and no longer cuts a reason at a "; " in brackets.
+Left open in the plan: the order of place candidates (8 of 20 doubtful), to count first.
 
 ## 2026-11-24 to 2026-12-11: kept in the archived plan
 

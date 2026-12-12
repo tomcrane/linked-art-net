@@ -401,7 +401,16 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         }
         var records = Item is null ? null : await p.Desk.RecordsForAsync(Item.String, asked.By, p.Manifest, ct: ct);
         var card = ToWire(queue, method, records) with { Help = await HelpAsync() };
-        return card with { Layout = DeskCardLayout.Of(card) };
+        var layout = DeskCardLayout.Of(card);
+        // the sentence counts the candidates level at the top score, and in a body's field a body may be shown before them: said, so that
+        // "2 candidates are level at 1.00" does not stand over a first card at 0.97 (the Opus run, 2026-12-12: 3 of 15 publisher cards)
+        if (layout is not null && card.WhyItWaits is { } why && card.Item is { } shown && layout.Order.Count > 0 && layout.BodiesLead)
+        {
+            var firstShown = shown.Evidence.Groups[layout.Order[0]];
+            if (firstShown.Score < shown.Evidence.Groups.Where(g => g.Members.Any(m => m.Veto != true && m.SetAside != true)).Max(g => g.Score) - 0.001)
+                card = card with { WhyItWaits = why + $" The first shown here scores {firstShown.Score:0.00}: it is a body, and this field names bodies, where the candidates above it in score are persons." };
+        }
+        return card with { Layout = layout };
     }
 
     // AS THE WIRE HAS IT
@@ -444,7 +453,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
     /// </summary>
     private static List<string> SaidOfAllOf(ReviewItem item)
     {
-        var reasons = item.Evidence.Groups.SelectMany(g => g.Members).Where(m => Live(m) && !string.IsNullOrWhiteSpace(m.Reason) && !m.Reason!.Contains("a placeholder awaiting review", StringComparison.Ordinal)).Select(m => m.Reason!.Split("; ")).ToList();
+        var reasons = item.Evidence.Groups.SelectMany(g => g.Members).Where(m => Live(m) && !string.IsNullOrWhiteSpace(m.Reason) && !m.Reason!.Contains("a placeholder awaiting review", StringComparison.Ordinal)).Select(m => System.Text.RegularExpressions.Regex.Split(m.Reason!, @"; (?![^()]*\))")).ToList(); // a "; " inside brackets is within one reason: "(11, 0 sitelinks; this one 11)" was cut at it and said as "(11, 0 sitelinks." (the Opus run, 2026-12-12)
         return reasons.Count >= 3 ? reasons[0].Where(c => !c.StartsWith("name ", StringComparison.Ordinal) && reasons.All(r => r.Contains(c))).ToList() : [];
     }
 
@@ -456,7 +465,9 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
     /// </summary>
     private string? WhyItWaits(ReviewItem item, List<string> saidOfAll)
     {
-        if (item.Decision.Method != DecisionMethod.Queued || item.LookedAgain is not (null or "queued")) return null;
+        if (item.Decision.Method != DecisionMethod.Queued) return null;
+        // a string today's rules would decide waits only for the next run, and the card said nothing of why (the Opus run, 2026-12-12, at "Koriyama?")
+        if (item.LookedAgain is not (null or "queued")) return "the last run left it for a person, and the rules as they are now would decide it (as said above). It waits only until the next run, or until someone decides it here.";
         var ev = item.Evidence;
         var live = ev.Groups.Where(g => g.Members.Any(Live)).ToList();
         if (ev.Groups.Count == 0) return "the indexes and the project's entities offered nothing for it.";
@@ -465,6 +476,11 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         var level = live.Count(g => g.Score >= top - 0.001);
         var acceptAt = p.Manifest.AcceptScore;
         var common = saidOfAll.Count > 0 ? ": " + string.Join("; ", saidOfAll) + "." : null;
+        // a string that says where it is does tell them apart: it is the candidates that are not known to be there (the Opus run, 2026-12-12:
+        // "St. Andrew's Church (Weaverthorpe, Yorkshire, England)" was told that nothing in the string tells its candidates apart)
+        if (level >= 2 && !string.IsNullOrWhiteSpace(ev.Reading?.Qualifier)
+            && live.Where(g => g.Score >= top - 0.001).SelectMany(g => g.Members).Where(Live).All(m => !(m.Reason ?? "").Contains("qualifier places it", StringComparison.Ordinal)))
+            return $"{level} candidates are level at {top:0.00}. The string says where it is ({ev.Reading!.Qualifier}), and none of them is known to be there: it may be none of these.";
         if (level >= 2) return $"{level} candidates are level at {top:0.00}, and nothing in the string tells them apart" + (common ?? ". The records above may.");
         if (top < acceptAt) return $"its best candidate scores {top:0.00}, under the {acceptAt:0.00} at which a rule may accept.";
         var first = live.First(g => g.Score >= top - 0.001);
@@ -488,10 +504,10 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         if (!string.IsNullOrWhiteSpace(reading?.Lifespan))
             return said.Contains("dates near", StringComparison.Ordinal) ? $"{rule}. The string's dates ({reading.Lifespan}) are a year or two from the record's, which is no conflict and no agreement, so a person confirms it."
                 : said.Contains("dates not comparable", StringComparison.Ordinal) ? $"{rule}. The string has dates ({reading.Lifespan}) and so has the record, but of different kinds (a life against working years, or one side each), so neither bears the other out and a person confirms it."
-                : said.Contains("dates agree", StringComparison.Ordinal) ? "The dates agree; it waits for another reason, which its row gives."
+                : said.Contains("dates agree", StringComparison.Ordinal) ? "The dates agree, which should have borne it out; the reasons kept with the candidate do not say why the run left it."
                 : $"{rule}. The string has dates ({reading.Lifespan}) and the record gives none to compare them with, so a person confirms it.";
         if (!string.IsNullOrWhiteSpace(reading?.Qualifier))
-            return said.Contains("qualifier places it", StringComparison.Ordinal) ? "The string's place bears it out; it waits for another reason, which its row gives."
+            return said.Contains("qualifier places it", StringComparison.Ordinal) ? "The string's place bears it out; the reasons kept with the candidate do not say why the run left it."
                 : said.Contains("qualifier not placed", StringComparison.Ordinal) ? $"{rule}. The string says where it is ({reading.Qualifier}) and the record says somewhere the two cannot be told to agree on, so a person confirms it."
                 : $"{rule}. The string says where it is ({reading.Qualifier}) and the record does not say where it is, so a person confirms it.";
         return $"{rule}; this string carries neither, so a person confirms it.";

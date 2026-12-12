@@ -1255,7 +1255,7 @@ public sealed record DeskAnswerTaken(long StringId, bool Kept, string? Why);
 /// <c>Pins</c>: by candidate (as <c>groups</c> is ordered), the letter of its markers on the map, null when it has none.
 /// <c>Points</c>: the map's markers. <c>Unplaced</c>: places among the candidates that have no coordinates anywhere.
 /// </summary>
-public sealed record CardLayout(IReadOnlyList<int> Order, int? Chosen, IReadOnlyList<string?> Pins, IReadOnlyList<MapPoint> Points, IReadOnlyList<string> Unplaced);
+public sealed record CardLayout(IReadOnlyList<int> Order, int? Chosen, IReadOnlyList<string?> Pins, IReadOnlyList<MapPoint> Points, IReadOnlyList<string> Unplaced, bool BodiesLead = false);
 
 /// <summary>A marker: <c>Chosen</c> when it is of the leading candidate; <c>Approximate</c> when the coordinates are borrowed (a parent's, or a namesake's nearby); <c>Focus</c> when the map should open on it (the home place).</summary>
 public sealed record MapPoint(double Lat, double Lng, string Label, bool Chosen, bool Approximate, string? Source, string Pin, bool Focus);

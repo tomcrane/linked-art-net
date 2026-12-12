@@ -89,6 +89,6 @@ public static class DeskCardLayout
             }
         int IndexOf(Wire.CardGroup g) { for (var i = 0; i < ev.Groups.Count; i++) if (ReferenceEquals(ev.Groups[i], g)) return i; return -1; }
         return new Wire.CardLayout([.. shownGroups.Select(IndexOf)], chosenGroup is null ? null : IndexOf(chosenGroup),
-            [.. ev.Groups.Select(g => pins.TryGetValue(g, out var letter) ? letter : null)], points, [.. unplaced.Distinct().Take(6)]);
+            [.. ev.Groups.Select(g => pins.TryGetValue(g, out var letter) ? letter : null)], points, [.. unplaced.Distinct().Take(6)], bodiesLead && chosenGroup is null);
     }
 }

@@ -9120,6 +9120,10 @@
             "items": {
               "type": "string"
             }
+          },
+          "bodiesLead": {
+            "type": "boolean",
+            "default": false
           }
         },
         "description": "How a card is laid out. \u0060Order\u0060: the candidates (indexes into \u0060item.evidence.groups\u0060) in the order to show them: one a\r\nsource cites for this string\u0027s own records first, then by score, an auction house first on sale catalogues, and among level\r\ncandidates the one in the project\u0027s home place; on a decided card the one it was decided as leads, which is \u0060Chosen\u0060.\r\n\u0060Pins\u0060: by candidate (as \u0060groups\u0060 is ordered), the letter of its markers on the map, null when it has none.\r\n\u0060Points\u0060: the map\u0027s markers. \u0060Unplaced\u0060: places among the candidates that have no coordinates anywhere."

@@ -322,6 +322,12 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         var method = string.IsNullOrWhiteSpace(asked.Method) ? DecisionMethod.Queued : asked.Method;
         var context = string.IsNullOrWhiteSpace(asked.Context) ? null : asked.Context;
         var queue = await p.Desk.QueueCountsAsync(Dataset, method);
+        // WHERE A CARD'S TIME GOES (the owner, 2026-12-12: a card takes 2 to 4 seconds, "what takes the time on this load?"): the stages
+        // timed and sent with the card, for the page to show at its foot. A measure, read by a person; nothing depends on it
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var laps = new List<Wire.CardTiming>();
+        void Lap(string stage) { laps.Add(new(stage, (int)clock.ElapsedMilliseconds)); clock.Restart(); }
+        Lap("the lists' counts");
         Item = asked.Id is { } id ? (asked.Look ? await p.Desk.LookAgainAsync(Dataset, id) : await p.Desk.GetAsync(id)) : await p.Desk.NextAsync(Dataset, method, context, asked.After);
         if (Item is not null)
         {
@@ -332,6 +338,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             }
             catch (Exception e) when (e is not OperationCanceledException) { HelperSaid = []; }   // a note is never what stops a card
         }
+        Lap("the string, its decision and its stored candidates");
         // past the last of the list while strings still wait in it (the last ones skipped, or the place lost by a jump to another
         // field): the list begins again, and says so; "Nothing waiting" beside a count of 1,270 was false (the desk run of 2026-11-25)
         if (Item is null && asked.Id is null && asked.After > 0 && (Item = await p.Desk.NextAsync(Dataset, method, context, 0)) is not null)
@@ -342,8 +349,10 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             try { Item = await p.Desk.LookAgainAsync(Dataset, waitingCard.String.Id); }
             catch (Exception e) when (e is not OperationCanceledException) { /* the card as it was queued is shown */ }
         }
+        Lap("read again under today's rules");
         if (Item is not null && Item.String.Dataset != Dataset) Item = null;
         await FetchSourcesAsync();
+        Lap("records fetched from their sources");
         // what the sources' records of the work say, where they have been asked: a name's own records are the one evidence of who a
         // short or wrong form of it is
         if (Item is not null && (Item.Evidence.Reading?.Text ?? Item.String.Raw) is { } readAs && readAs.Contains(','))
@@ -353,6 +362,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         }
         await FindNamedRecordsAsync();
         await LoadAuctionHousesAsync();
+        Lap("what the works' records say, records naming this string, auction houses");
         if (Item is { Decision.Method: DecisionMethod.Queued } && !string.IsNullOrWhiteSpace(asked.Just) && await store.ResolveEntityAsync(asked.Just, ct) is { } just && just.Dataset == Dataset && just.Id != Item.Entity?.Id)
             JustEntity = just;
         if (Item?.Entity is { } stands) OnChecks = await CheckLists.ForAsync(p, stands.Id, ct);
@@ -364,6 +374,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         }
         if (Item is not null && Item.Decision.Method == DecisionMethod.Queued)
             StandingOn = await store.StandingOnAsync(Dataset, Item.Evidence.Groups.SelectMany(g => g.Members).Where(m => !m.IsStore).Select(m => m.Uri).Concat(FullerNames.Select(r => r.Uri)).Distinct().ToList(), ct);
+        Lap("checks, longer forms, fuller names, what the candidates stand on");
         if (Item is not null)
             foreach (var m in Item.Evidence.Groups.SelectMany(g => g.Members))
             {
@@ -391,6 +402,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
                     NearSpellings = [];
             }
         }
+        Lap("record decisions, findings, earlier copies, hyphens, near spellings");
         await SearchAsync();
         // after the search, whose results are choices too
         if (Item is not null) await LoadSharesAsync();
@@ -399,8 +411,10 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             try { Plan = await p.Desk.PlanTogetherAsync(Dataset, Item.String.Id, asked.Targets, asked.Survivor); }
             catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { planRefused = e.Message; }
         }
+        Lap("the search, shares, a merge's plan");
         var records = Item is null ? null : await p.Desk.RecordsForAsync(Item.String, asked.By, p.Manifest, ct: ct);
         var card = ToWire(queue, method, records) with { Help = await HelpAsync() };
+        Lap("the catalogue records, the card put together, the helper");
         var layout = DeskCardLayout.Of(card);
         // the sentence counts the candidates level at the top score, and in a body's field a body may be shown before them: said, so that
         // "2 candidates are level at 1.00" does not stand over a first card at 0.97 (the Opus run, 2026-12-12: 3 of 15 publisher cards)
@@ -410,7 +424,8 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             if (firstShown.Score < shown.Evidence.Groups.Where(g => g.Members.Any(m => m.Veto != true && m.SetAside != true)).Max(g => g.Score) - 0.001)
                 card = card with { WhyItWaits = why + $" The first shown here scores {firstShown.Score:0.00}: it is a body, and this field names bodies, where the candidates above it in score are persons." };
         }
-        return card with { Layout = layout };
+        Lap("the layout and the map");
+        return card with { Layout = layout, Timings = laps };
     }
 
     // AS THE WIRE HAS IT

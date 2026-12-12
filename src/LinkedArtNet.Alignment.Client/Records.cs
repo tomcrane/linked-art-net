@@ -1152,6 +1152,8 @@ public sealed record DeskCard
     public int? KnownDiffer { get; init; }
     /// <summary>For a waiting string: why the rules left it for a person, in a sentence that follows "Why it waits for a person:". Null for a string that does not wait, or that today's rules would decide.</summary>
     public string? WhyItWaits { get; init; }
+    /// <summary>How long each stage of building this card took in the back end, in order, in milliseconds: a measure to read, nothing to act on.</summary>
+    public IReadOnlyList<CardTiming>? Timings { get; init; }
     /// <summary>What the rules say of every live candidate alike, said once for the card so that each candidate need not repeat it. Empty when there are fewer than three, or nothing is common.</summary>
     public IReadOnlyList<string> SaidOfAll { get; init; } = [];
 }
@@ -1256,6 +1258,9 @@ public sealed record DeskAnswerTaken(long StringId, bool Kept, string? Why);
 /// <c>Pins</c>: by candidate (as <c>groups</c> is ordered), the letter of its markers on the map, null when it has none.
 /// <c>Points</c>: the map's markers. <c>Unplaced</c>: places among the candidates that have no coordinates anywhere.
 /// </summary>
+/// <summary>One stage of building a card and the milliseconds it took.</summary>
+public sealed record CardTiming(string Stage, int Ms);
+
 public sealed record CardLayout(IReadOnlyList<int> Order, int? Chosen, IReadOnlyList<string?> Pins, IReadOnlyList<MapPoint> Points, IReadOnlyList<string> Unplaced, bool BodiesLead = false);
 
 /// <summary>A marker: <c>Chosen</c> when it is of the leading candidate; <c>Approximate</c> when the coordinates are borrowed (a parent's, or a namesake's nearby); <c>Focus</c> when the map should open on it (the home place).</summary>

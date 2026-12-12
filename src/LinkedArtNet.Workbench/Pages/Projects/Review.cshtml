@@ -1185,6 +1185,13 @@ else
     </div>
 }
 @section Scripts {
+    @* where the card's time went in the back end, for the curious (the owner, 2026-12-12: "what takes the time on this load?") *@
+    @if (Model.Card.Timings is { Count: > 0 } laps)
+    {
+        <details class="others"><summary class="small">This card took the back end @((laps.Sum(l => l.Ms) / 1000.0).ToString("0.0")) s to put together</summary>
+            <p class="small muted">@foreach (var lap in laps.OrderByDescending(l => l.Ms)) { <span>@lap.Stage: <strong>@lap.Ms ms</strong></span><br /> }</p>
+        </details>
+    }
     <script>
     // what is ticked on the card travels with whichever deciding button is pressed: records, to be decided for themselves; other
     // strings, to be decided with this one. Without scripts the ticks do nothing and the buttons decide the string, as before.

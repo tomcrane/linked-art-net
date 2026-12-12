@@ -56,7 +56,6 @@ Things only he can say. Newest first; each is asked once here and not raised aga
 
 From his desk session (2026-12-12):
 
-- A timing of each stage of a card in the back end's log, to say where its 2 to 4 seconds go?
 
 From step 6 and step 5 (2026-12-11):
 
@@ -131,6 +130,11 @@ A selection: what is likely to matter after the desk sessions. Each line is NOT 
 
 ### The desk
 
+- WHERE A CARD'S TIME GOES (timed 2026-12-12; the stages show at the foot of each card): (1) some 0.85 s on EVERY
+  card is outside the back end's building of it (a decided card: built in 0.04 s, page in 0.87 s): find what the
+  workbench does around the call. (2) Reading a waiting string again under today's rules is 0.05 s on most cards and
+  5.0 s on "Nelson" (many namesakes): find what in it grows with the candidates. (3) Then 0.2 to 0.5 s for the
+  catalogue records and the hints. Measure before changing anything.
 - PERSON DECISIONS THAT LOST IDENTIFIERS (from "Peterborough", 2026-12-12; the replay guard and the desk warning are
   built): of the 12 standing in pmc-2026 that moved a string from an entity with identifiers to one with none, four
   have the same label on both sides and want the owner's eye: "Mr Colchester" 2713252, "Mr Richards" 2716962,

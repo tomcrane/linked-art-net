@@ -2232,6 +2232,9 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         var s = new SourceString(1, "d", "f", "Hill J W", "hill j w", null, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, 1);
         Assert.Null(WorksNames.Part(new WaitingWithWorks(s, null, [(a, "Hill, J. W.")]), "Hill J W"));
         Assert.Equal(WorksNames.Absent, WorksNames.Part(new WaitingWithWorks(s, null, [(a, "Hill, B. J. W. (Barrington Julian Warren)"), (b, "Shepard, Ernest H.")]), "Hill, J W"));
+        // a heading that stands for several people of one name is in a list of its own, whatever its place on the card
+        Assert.Equal(WorksNames.ManyOfOneName, WorksNames.Part(new WaitingWithWorks(s, Card((a, 1.0, false)), [(a, "Hill, B. J. W. (Barrington Julian Warren)")], new HashSet<string> { a }), "Hill, J W"));
+        Assert.Equal(WorksNames.First, WorksNames.Part(new WaitingWithWorks(s, Card((a, 1.0, false)), [(a, "Hill, B. J. W. (Barrington Julian Warren)")], new HashSet<string> { b }), "Hill, J W"));
         Assert.True(DeskLists.IsList(WorksNames.Level) && DeskLists.IsList(KnownNames.Dates) && !DeskLists.IsList("queued"));
     }
 }

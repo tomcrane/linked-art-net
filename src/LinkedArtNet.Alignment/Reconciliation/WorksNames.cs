@@ -6,7 +6,8 @@ using LinkedArtNet.Alignment.Store;
 namespace LinkedArtNet.Alignment.Reconciliation;
 
 /// <summary>A waiting string with what the sources' records of its works name: each agent's address and heading, once.</summary>
-public sealed record WaitingWithWorks(SourceString String, string? EvidenceJson, IReadOnlyList<(string Uri, string? Label)> Agents);
+/// <param name="CatchAll">Those of the agents whose heading stands for several people of one name (<see cref="TitleCitation.CatchAll"/>).</param>
+public sealed record WaitingWithWorks(SourceString String, string? EvidenceJson, IReadOnlyList<(string Uri, string? Label)> Agents, IReadOnlySet<string>? CatchAll = null);
 
 /// <summary>
 /// WHAT THE WORK'S RECORD NAMES, AS LISTS OF THE DESK (step 6 (g), 2026-12-11). The lookup through the works
@@ -18,7 +19,7 @@ public sealed record WaitingWithWorks(SourceString String, string? EvidenceJson,
 /// </summary>
 public static class WorksNames
 {
-    public const string First = "works-first", Level = "works-level", Below = "works-below", Absent = "works-absent", Several = "works-several";
+    public const string First = "works-first", Level = "works-level", Below = "works-below", Absent = "works-absent", Several = "works-several", ManyOfOneName = "works-catch-all";
     public static readonly IReadOnlyList<(string Key, string Title)> Lists =
     [
         (First, "the work's record names the first candidate"),
@@ -26,6 +27,11 @@ public static class WorksNames
         (Below, "the work's record names a lower candidate"),
         (Absent, "the work's record names someone not on the card"),
         (Several, "the works' records name several who may be the person"),
+        // the Library of Congress keeps one heading for namesakes it cannot tell apart, each one's work in square brackets ("[Author of
+        // The Ruralists]" beside "[Author of Louis XIV]" under "Martin, Christopher"). A work that names it says an author of that name
+        // wrote the book and not which: these are kept apart from the lists a rule may be judged by (the owner, 2026-12-12, at two
+        // such cards of the first list; 132 of the 11,674 the works name in pmc-2026 are such headings)
+        (ManyOfOneName, "the work's record names a heading that stands for several people of one name"),
     ];
 
     public static bool IsList(string? method) => method is not null && Lists.Any(l => l.Key == method);
@@ -65,7 +71,9 @@ public static class WorksNames
 
     /// <summary>The part of one waiting string, by the name it is read as (a name not written "surname, forename" is in none, as on the card).</summary>
     public static string? Part(WaitingWithWorks w, string nameAsRead) =>
-        !nameAsRead.Contains(',') ? null : Part(w.Agents.Where(a => LocWorks.MayBe(nameAsRead, a.Label)).Select(a => a.Uri).Distinct(StringComparer.Ordinal).ToList(), w.EvidenceJson);
+        !nameAsRead.Contains(',') ? null
+        : w.Agents.Where(a => LocWorks.MayBe(nameAsRead, a.Label)).Select(a => a.Uri).Distinct(StringComparer.Ordinal).ToList() is var mayBe && w.CatchAll is { Count: > 0 } many && mayBe.Any(many.Contains) ? ManyOfOneName
+        : Part(mayBe, w.EvidenceJson);
 
     private sealed record Kept(DateTimeOffset At, Dictionary<string, long[]> ByPart);
     private static readonly ConcurrentDictionary<string, Kept> Cache = new(StringComparer.Ordinal);

@@ -155,6 +155,9 @@ A selection: what is likely to matter after the desk sessions. Each line is NOT 
   a citing candidate is never cut. NOT TRACED: why the rule "cited" had not taken him (his decision changed the state
   before I could replay it; perhaps the citations were loaded after the run of 11-30). Trace the next such case with
   `Align evaluate --string <id>` BEFORE it is decided, and count waiting strings with a citing candidate.
+- CATCH-ALL HEADINGS THE WORKS NAME (2026-12-12): a sixth works list, `works-catch-all` (58 strings), and a warning on
+  the card; they are out of the five lists a rule is judged by. STILL OPEN: an undated bare heading WITHOUT bracketed
+  lines is not caught (the Opus read's wrong ones: 2706662, 2708811, 2708851, 2708063); count them before a rule.
 - THE TALLY BY LIST (built 2026-12-12): each desk decision keeps the list it was made from and whether it went to
   someone a work's record names (`extra.fromList`, `extra.onNamed`); the notice over a list shows the count. Use it
   to judge a rule for `works-first` / `works-level` and one press for the "name the project has" lists. His 47

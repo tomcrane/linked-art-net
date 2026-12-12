@@ -885,12 +885,19 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
     {
         await using var cmd = _db.CreateCommand(
             """
-            with w as materialized (
-                select o.string_id, array_agg(distinct a.agent_uri || E'\t' || coalesce(a.agent_label, '') || E'\t' || coalesce(rc.title, '') || E'\t' || coalesce(a.work_title, '')) as agents
+            with many as materialized (
+                -- headings that stand for several people of one name: a source line in square brackets (TitleCitation.CatchAll)
+                select ar.uri from authority_records ar
+                where ar.uri in (select agent_uri from work_agents where dataset = @dataset) and jsonb_typeof(ar.data->'sources') = 'array'
+                  and exists (select 1 from jsonb_array_elements_text(ar.data->'sources') src where src ~ '^\s*\[[A-Z][A-Za-z ]{2,30} (of|in) ')),
+            w as materialized (
+                select o.string_id, array_agg(distinct a.agent_uri || E'\t' || coalesce(a.agent_label, '') || E'\t' || coalesce(rc.title, '') || E'\t' || coalesce(a.work_title, '')) as agents,
+                       array_remove(array_agg(distinct m.uri), null) as many
                 from work_agents a join occurrences o on o.dataset = a.dataset and o.system = a.system and o.record_id = a.record_id
                 join records rc on rc.dataset = a.dataset and rc.system = a.system and rc.record_id = a.record_id
+                left join many m on m.uri = a.agent_uri
                 where a.dataset = @dataset group by o.string_id)
-            select s.id, s.dataset, s.context, s.raw, s.normalised, s.parsed::text, s.first_seen, s.last_seen, s.occurrences, d.evidence::text, w.agents
+            select s.id, s.dataset, s.context, s.raw, s.normalised, s.parsed::text, s.first_seen, s.last_seen, s.occurrences, d.evidence::text, w.agents, w.many
             from w join source_strings s on s.id = w.string_id and s.dataset = @dataset
             join decisions d on d.source_string_id = s.id and d.valid and d.method = 'queued'
             """);
@@ -903,7 +910,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
             // only the works that are the record's own book (LocWorks.IsOfRecord); a string none of whose works is, is in no list
             var agents = r.GetFieldValue<string[]>(10).Select(x => x.Split('\t', 4)).Where(x => x.Length == 4 && Authorities.LocWorks.IsOfRecord(x[2], x[3]))
                 .Select(x => (x[0], x[1].Length > 0 ? x[1] : null)).Distinct().ToList();
-            if (agents.Count > 0) list.Add(new(ReadString(r), Str(r, 9), [.. agents]));
+            if (agents.Count > 0) list.Add(new(ReadString(r), Str(r, 9), [.. agents], r.GetFieldValue<string[]>(11).ToHashSet(StringComparer.Ordinal)));
         }
         return list;
     }

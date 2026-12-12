@@ -1215,7 +1215,7 @@ public sealed record CardShareChoice(string Target, string Label, int? Born, boo
 
 /// <summary>A record to be given its own: <c>OfAge</c>, the dated choices alive and of age in its year; <c>Citers</c>, the choices whose own source cites it.</summary>
 public sealed record CardShareRecord(string Selector, string? Title, string? Date, int? Year, CardRecordDecision? Own, string? Reprint, IReadOnlyList<string> OfAge, IReadOnlyList<string> Citers);
-public sealed record CardWorkSays(string AgentUri, string? AgentLabel, string WorkUri, string? WorkTitle, string? RecordTitle, bool MayBe);
+public sealed record CardWorkSays(string AgentUri, string? AgentLabel, string WorkUri, string? WorkTitle, string? RecordTitle, bool MayBe, bool CatchAll = false);
 public sealed record CardKind(string Kind, bool Usual);
 
 /// <summary>A list of the desk a person may open: the value to send as <c>method</c>, what to call it, and how many strings it held when last worked out.</summary>

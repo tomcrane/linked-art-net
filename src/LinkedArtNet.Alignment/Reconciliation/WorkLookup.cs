@@ -4,7 +4,8 @@ using LinkedArtNet.Alignment.Store;
 namespace LinkedArtNet.Alignment.Reconciliation;
 
 /// <summary>What a source's record of a work names, set beside a string: the agent, the work and the record it was found by, and whether the agent's heading may be the person the string names.</summary>
-public sealed record WorkSays(WorkAgent Agent, bool MayBe);
+/// <param name="CatchAll">The agent's heading stands for several people of one name: the work says an author of that name, not which.</param>
+public sealed record WorkSays(WorkAgent Agent, bool MayBe, bool CatchAll = false);
 
 /// <summary>
 /// The lookup through a source's record of the WORK, built once for the card, for a batch and for an AI helper (the owner,
@@ -36,6 +37,16 @@ public sealed class WorkLookup(IAlignmentStore store, LocWorks? works = null)
         var (agents, asked, records) = await store.WorkAgentsForStringAsync(s.Id, ct);
         var says = agents.GroupBy(a => a.AgentUri, StringComparer.Ordinal).Select(g => new WorkSays(g.First(), LocWorks.MayBe(nameAsRead, g.First().AgentLabel)))
             .OrderByDescending(x => x.MayBe).ThenBy(x => x.Agent.AgentLabel, StringComparer.Ordinal).ToList();
+        for (var i = 0; i < says.Count; i++)
+            if (says[i].MayBe && (await store.GetAuthorityAsync(says[i].Agent.AgentUri, ct))?.DataJson is { Length: > 0 } json)
+                try
+                {
+                    using var doc = System.Text.Json.JsonDocument.Parse(json);
+                    if (doc.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object && doc.RootElement.TryGetProperty(SourcePull.SourcesKey, out var cs) && cs.ValueKind == System.Text.Json.JsonValueKind.Array
+                        && TitleCitation.CatchAll(cs.EnumerateArray().Select(e => e.ValueKind == System.Text.Json.JsonValueKind.String ? e.GetString() : null).OfType<string>()))
+                        says[i] = says[i] with { CatchAll = true };
+                }
+                catch (System.Text.Json.JsonException) { }
         return (says, asked, records);
     }
 }

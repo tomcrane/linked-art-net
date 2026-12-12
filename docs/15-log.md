@@ -55,6 +55,9 @@ At twelve "Jenkins, David" (2705467) the line "this is a candidate above" did no
 was found by was behind "and 1 more": the candidate is now marked, the line leads to it, and such a record is shown first.
 The right David Jenkins (1957-) was one of fifteen level candidates left off that card, though his source cites the
 book: a citing candidate is now never cut from the twelve. New read-only command `Align evaluate --string <id>`.
+"Martin, Christopher" (2763466): the work named a heading that stands for several people ("[Author of The Ruralists]"
+beside "[Author of Louis XIV]"). Such strings (58) are now in a list of their own, with a warning on the card;
+"ask the web" also asks how the authority files write the name.
 
 ## 2026-11-24 to 2026-12-11: kept in the archived plan
 

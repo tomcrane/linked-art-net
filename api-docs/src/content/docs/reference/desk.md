@@ -89,6 +89,7 @@ one stands among the candidates of the card as the last run left it:
 | `works-below` | it is a candidate, below the first |
 | `works-absent` | it is not among the card's candidates |
 | `works-several` | the works name several who may be the person |
+| `works-catch-all` | the work names a heading that stands for several people of one name (a source line in square brackets, "[Author of ...]"): it says someone of the name made the work, not which. Such a string is in this list and none of the others; on its card the line of `worksSay` has `catchAll` |
 
 Only a name written "surname, forename" is judged. Nothing is decided by a list: a work's record is evidence of who
 wrote that work, and two people of a name may each have written a book of one title.

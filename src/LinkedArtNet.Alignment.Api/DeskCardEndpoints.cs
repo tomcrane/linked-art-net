@@ -609,7 +609,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             TwoPeople = TwoPeople,
             NamesRecord = NamesRecord,
             AutoFetched = AutoFetched,
-            WorksSay = [.. WorksSay.Select(x => new Wire.CardWorkSays(x.Agent.AgentUri, x.Agent.AgentLabel, x.Agent.WorkUri, x.Agent.WorkTitle, x.Agent.RecordTitle, x.MayBe))],
+            WorksSay = [.. WorksSay.Select(x => new Wire.CardWorkSays(x.Agent.AgentUri, x.Agent.AgentLabel, x.Agent.WorkUri, x.Agent.WorkTitle, x.Agent.RecordTitle, x.MayBe, x.CatchAll))],
             WorksAsked = WorksAsked.Asked, WorksRecords = WorksAsked.Records,
             Held = heldSays,
             LocalKinds = [.. fieldKinds.Concat(Enum.GetValues<EntityClass>()).Distinct().Select(k => new Wire.CardKind(EntityEndpoints.Word(k), fieldKinds.Contains(k)))],

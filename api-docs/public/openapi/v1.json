@@ -10041,6 +10041,10 @@
           },
           "mayBe": {
             "type": "boolean"
+          },
+          "catchAll": {
+            "type": "boolean",
+            "default": false
           }
         }
       },

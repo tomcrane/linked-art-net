@@ -143,6 +143,11 @@ The owner, 2026-12-13, in his words: "At the moment it's overwhelming, all the t
 - a sense of the GOAL and of when the work can be considered done, leading to a VERSIONED Linked Art export;
 - RE-ENTRY: the picture is one you come back to (ongoing alignment, merging, cleaning, newer data dumps);
 - loading authority data is an ADMIN activity, not part of a project.
+- THE WORK IS SATISFYING AND THE SCREENS SHOULD LET IT BE (the same day): "Some people might love to use the tool to
+  fix and align data, especially librarians and cataloguers. The UX needs to work with that inherent desire and make it
+  real - actually making a difference." NOT gamified: no points or badges. What a person did should be SEEN to have
+  counted: what one decision settled (how many records, which other strings it resolved), what a session added up to,
+  what the project gained. A test for every screen of the usability runs: did the work feel like it made a difference?
 
 NOT DESIGNED YET. Material to hand: [17-end-to-end.md](17-end-to-end.md) is that picture in words, step by step;
 the project front page already has figures. Hold it against a vanilla project.

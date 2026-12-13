@@ -259,7 +259,7 @@ public static class DeskEndpoints
             {
                 if (await p.Desk.GetAsync(id) is not { } card || card.String.Dataset != p.Project.Dataset) throw new KeyNotFoundException("No such string in this project.");
                 var asked = await new WorkLookup(store).AskAsync(card.String, 3, ct);
-                return Stays(id, asked == 0 ? "Every record of this string has been asked about already." : $"Asked the Library of Congress's records of works about {asked} record{(asked == 1 ? "" : "s")} of this string; what they say is below.");
+                return Stays(id, asked == 0 ? "Every record of this string has been asked about already." : $"Asked the Library of Congress's records of works about {asked} more record{(asked == 1 ? "" : "s")} of this string. What they say is below; where nothing there has changed, it has no work of {(asked == 1 ? "that title" : "those titles")} that names anyone new.");
             }),
 
         ["fetch"] = ("Fetch what candidate headings were made from", "`uris`: records among the card's candidates, twelve at most, asked of their sources so that the card can show what each heading was made from. Decides nothing.",

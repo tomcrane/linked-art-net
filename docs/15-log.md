@@ -1334,3 +1334,11 @@ The plan's "First concrete steps" as they were struck off, items 1 to 33 (item 3
     run's. Workbench: generic projects with a manifest editor, scoped overrides, counts, linked lozenges, user guide
     (doc 13); the 2024 PMC documents sifted for what a project needs (doc 14); compound subjects designed (doc 10
     section 7.5).
+
+## 2026-12-13
+
+The owner did section 3 of the desk session (about 60 decisions) and left comments. Counted by list: works-level 25
+of 31 onto the one the work names, works-first 12 of 12, works-below 10 of 11. Mended from his comments: the entity
+page ignored decisions made record by record (the two Sarah Browns each showed the other's records); the address field
+of "keep as local authority" is checked by the browser; the notice after asking LoC about more records; a card the
+desk goes to by name says it may not be of the open list. A researched read of 80 works strings started.

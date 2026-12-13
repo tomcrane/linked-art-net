@@ -110,16 +110,44 @@ strings' records; what it found sat unread on the cards. These lists bring it ou
 - [ ] <http://localhost:5200/p/pmc-2026/review?method=works-level>: **the one to spend time on** (1,184 strings). The
   card has several candidates level at the top, and the work's record names one of them. Look for the section "What
   the Library of Congress's record of the work says". Does the one it names turn out right?
+COMMENT  - The "ask the web" feature is very useful. It also reveals lots of information about the looked-up authority that would be nice to harvest into our authority store. The problem with that is that we end up being wikidata.
+REPLY (Claude, 2026-12-13) - Agreed on both halves. Not built: what an answer says is not a source we can cite, and keeping it would make us a second Wikidata. What it gives that we CAN keep is the heading, which leads to a record we already hold. In the plan as an idea, not a step.
+An invalid URL pattern in "Known elsewhere (URL, optional)" loses what else you have done in that form and scrolls to the top - disorienting - led to http://localhost:5200/p/pmc-2026/entity?id=https%3A%2F%2Fdata.paul-mellon-centre.ac.uk%2Fpmc-2026%2Fgroup%2Frxr6c7t6
+REPLY (Claude, 2026-12-13) - Mended: the browser now checks the address before the form goes, so nothing is lost and the page does not move.
+It's not obvious that "Ask about 3 more of its records" does anything other than reload the page
+REPLY (Claude, 2026-12-13) - Mended: the notice after it now says how many more records were asked, and that where nothing below has changed LoC has no work of those titles naming anyone new.
+When there's a similar string to be done next, you don't realise that you have left the method=works-level list by viewing it. But then, we do want the user to consider the similar strings. Needs something to indicate that they have left the list.
+REPLY (Claude, 2026-12-13) - Mended: such a card now says at its head that it may not be of the list, why the desk brought you to it, and gives a link back to the list.
+After disambiguating the two Sarah Browns, their separate entity pages still list the same set of records.
+REPLY (Claude, 2026-12-13) - Your decisions were stored rightly (three stained-glass records to "Brown, Sarah, 1958-", the string's remaining record to the curator); the entity page ignored them. Mended: a page leaves out records decided onto another entity and shows those decided onto its own, in the box at its head and under "In the records". Both screenshots are this one fault.
+Also wrong - "C:\Users\TomCrane\Pictures\Screenshots\Screenshot 2026-12-13 133614.png"
+"C:\Users\TomCrane\Pictures\Screenshots\Screenshot 2026-12-13 133338.png"
 - [ ] <http://localhost:5200/p/pmc-2026/review?method=works-first>: it names the first candidate, alone at the top
   (203). Expect these to be nearly always right.
+COMMENT - All I tried looked right.
+REPLY (Claude, 2026-12-13) - Counted: 12 decided from this list, 12 onto the one the work names.
 - [ ] <http://localhost:5200/p/pmc-2026/review?method=works-below>: it names a lower candidate (89). Who is right,
   the score or the work?
+The work. For "Port, M H" I merged all 6 together.
+REPLY (Claude, 2026-12-13) - Counted: 11 decided, 10 onto the one the work names (the other, "Hartley, Christopher (compiler)", went to a qualified heading).
 - [ ] <http://localhost:5200/p/pmc-2026/review?method=works-absent>: it names someone not on the card (182). There
   should be an Accept beside the name in the works section.
+COMMENT - There is. But consider "C:\Users\TomCrane\Pictures\Screenshots\Screenshot 2026-12-13 140134.png" - here the top candidate is almost certainly correct, too.
+REPLY (Claude, 2026-12-13) - Yes: ULAN's Visscher at the top and LoC's "Visscher, Claes Jansz., 1586 or 1587-1652" are one man, and the card does not say so; accepting either leaves the entity without the other's identifier. In the plan: where the work names someone absent and a candidate at the top has the same name and dates, offer both together.
+This one was in the works-absent list but her name is on the card: "C:\Users\TomCrane\Pictures\Screenshots\Screenshot 2026-12-13 140433.png"
+REPLY (Claude, 2026-12-13) - The lists are worked out from the card as the last run left it; the card itself is read again under today's rules, and since that run the rule that reads a heading's sources has put her on it. So the list is behind the card until the next reconcile. In the plan.
+http://localhost:5200/p/pmc-2026/review?method=works-absent&id=2708977 seems (or seemed) out of date after accepting the string on only one work
+REPLY (Claude, 2026-12-13) - Not yet looked at closely: in the plan with the two above (a string decided for one record only stays in a list worked out for the whole string).
 - [ ] <http://localhost:5200/p/pmc-2026/review?method=works-several>: several may be the person (45).
+This looks like a mistake at LoC - "C:\Users\TomCrane\Pictures\Screenshots\Screenshot 2026-12-13 141035.png"
+REPLY (Claude, 2026-12-13) - It is: LoC has two records for Adam Bowett, n95113506 (bare) and nb2003049513 ("Furniture historian"). Ticking both "together" puts both identifiers on the one entity. Worth reporting to LoC; noted in the plan with the Opus read's other duplicate (Niven).
+See also the "split" of Peter Smith
+REPLY (Claude, 2026-12-13) - Seen: two records each given its own Peter Smith (1926-2013 for the Welsh houses, William Peter Jackson Smith for Mansart). With the entity page mend each page now shows only its own record.
 - [ ] TO JUDGE, and the reason to keep a tally: **should a rule accept the candidate the work names?** So far a person
   chose the one the works named 9 times of 9, and 11 of 11 in the first trial: too few. A few hundred decided from
   `works-level` and `works-first` would settle it. Note each case where the work's record was WRONG, with the string.
+COMMENT - I have done quite a few but it's fatiguing and I begin to miss things. You could do the same as Opus, with a keen tendency to research the answer (as mentioned the "ask the web" proved useful, but you can do similar things that the AI search does, simulating a human.)
+REPLY (Claude, 2026-12-13) - Counted, from the list each was decided from: works-level 31 decided, 25 onto the one the work names; works-first 12 of 12; works-below 10 of 11; works-absent 4 of 4; works-several 1 of 4. So in works-level the work's heading was NOT what you chose 6 times in 31 (Daniels, Taylor, Jones, Harrison twice, Sarah Brown): too many for a plain rule. A researched read is running as you suggest (80 strings, web searches by name and title only, nothing decided): reports/fable-works-research-20261213.md.
 
 ## 4. New: help with a card from an AI helper
 

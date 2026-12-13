@@ -158,6 +158,14 @@ A selection: what is likely to matter after the desk sessions. Each line is NOT 
 - CATCH-ALL HEADINGS THE WORKS NAME (2026-12-12): a sixth works list, `works-catch-all` (58 strings), and a warning on
   the card; they are out of the five lists a rule is judged by. STILL OPEN: an undated bare heading WITHOUT bracketed
   lines is not caught (the Opus read's wrong ones: 2706662, 2708811, 2708851, 2708063); count them before a rule.
+- HIS SECTION 3 (2026-12-13), counted by list: works-level 25 of 31 onto the one the work names, works-first 12 of 12,
+  works-below 10 of 11, works-absent 4 of 4, works-several 1 of 4. No plain rule for works-level. A researched read of
+  80 (web searches, nothing decided) is in reports/fable-works-research-20261213.md: read it before proposing a rule.
+  OPEN FROM HIS COMMENTS: the works lists are worked out from the card as the last run left it and fall behind the card
+  (2706591 Poole in works-absent though on the card; 2708977 after a decision for one record); where the work names
+  someone absent and a top candidate is the same person in another source, offer both together (Visscher: ULAN
+  500015243 and LoC n80024100); LoC duplicates to report (Bowett n95113506 / nb2003049513; Niven); IDEA, not a step:
+  keep what "ask the web" turns up (his own caution: "we end up being wikidata").
 - THE TALLY BY LIST (built 2026-12-12): each desk decision keeps the list it was made from and whether it went to
   someone a work's record names (`extra.fromList`, `extra.onNamed`); the notice over a list shows the count. Use it
   to judge a rule for `works-first` / `works-level` and one press for the "name the project has" lists. His 47

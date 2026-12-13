@@ -137,6 +137,12 @@
 </details>
 @if (Model.Card.Lists.FirstOrDefault(l => l.Method == Model.Method) is { } openList)
 {
+    @* the desk goes to the strings of the same name after a decision, and they are mostly not of the list: said, with the way back
+       (the owner, 2026-12-13: "you don't realise that you have left the list") *@
+    @if (Model.Just is not null && Model.Id is not null)
+    {
+        <p class="notice"><strong>This card may not be of the list "@openList.Title".</strong> The desk brought you to it because it has the same name as the string you have just decided, so that the two are thought of together. <a href="/p/@Model.Dataset/review?method=@Model.Method">Back to the list</a> (it opens at the first of its cards still waiting).</p>
+    }
     @* a list that is not one method: said what it is, since its cards look like any other (step 6, 2026-12-11) *@
     @if (openList.Kind == "works")
     {
@@ -1101,7 +1107,8 @@ else
             <label for="lnote">Note</label>
             <input type="text" id="lnote" name="note" placeholder="Edinburgh dealer, not the national gallery" />
             <label for="lurl">Known elsewhere (URL, optional)</label>
-            <input type="text" id="lurl" name="url" placeholder="https://manuscripts.nls.uk/agents/corporate_entities/1476" title="An archive's agent page, a VIAF cluster: kept as the entity's identifier" />
+            @* checked by the browser before the form goes: a refusal by the back end came back to the top of the page with the form emptied (the owner, 2026-12-13) *@
+            <input type="url" id="lurl" name="url" pattern="https?://\S+" placeholder="https://manuscripts.nls.uk/agents/corporate_entities/1476" title="A whole web address, beginning http:// or https://: an archive's agent page, a VIAF cluster. Kept as the entity's identifier" />
             <div class="actions"><button type="submit">Keep as local authority</button></div>
         </form>
         @* the third answer (the owner, 2026-11-22, to "S" in a place of publication and "s.n." in 375 records' publisher): not a thing at

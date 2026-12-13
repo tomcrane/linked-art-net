@@ -86,11 +86,26 @@ public static class EntityDetailEndpoints
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var s in view.Strings.OrderByDescending(x => x.String.Occurrences).Take(12))
         {
-            var own = (await project.Desk.ExamplesForAsync(s.String.Id, ct)).Where(x => seen.Add(x.RecordId)).ToList();
+            // not a record decided for itself onto another entity: one spelling may be two people, and each one's page showed the
+            // other's records (the owner, 2026-12-13, at the two Sarah Browns: the curator's page listed the journal of stained glass)
+            var elsewhere = (await store.RecordDecisionsForStringAsync(s.String.Id, ct)).Where(d => d.EntityId != e.Id).Select(d => d.RecordId).ToHashSet(StringComparer.Ordinal);
+            var examples = elsewhere.Count == 0 ? await project.Desk.ExamplesForAsync(s.String.Id, ct)
+                : [.. (await store.ExamplesForAsync(s.String.Id, 3 + elsewhere.Count, ct)).Where(x => !elsewhere.Contains(x.RecordId)).Take(3)];
+            var own = examples.Where(x => seen.Add(x.RecordId)).ToList();
             if (own.Count > 0)
                 inRecords.Add(new(s.String.Id, s.String.Raw, s.String.Context, manifest.FieldName(s.String.Context),
                     [.. own.Select(x => new Wire.RecordSeen(x.RecordId, x.Title, x.Date, x.Field, [.. x.NamingFields().Select(f => new Wire.NamedValues(f.Name, f.Values))]))]));
             if (seen.Count >= 8) break;
+        }
+
+        // and the records decided one by one onto this entity, under the string they are of
+        foreach (var g in (await store.RecordDecisionsForEntityAsync(e.Id, ct)).Where(r => r.StringId is not null).GroupBy(r => r.StringId!.Value).Take(4))
+        {
+            var ids = g.Select(r => r.RecordId).ToHashSet(StringComparer.Ordinal);
+            var theirs = (await store.ExamplesForAsync(g.Key, 40, ct)).Where(x => ids.Contains(x.RecordId) && seen.Add(x.RecordId)).Take(3).ToList();
+            if (theirs.Count > 0 && g.First() is { Raw: { } raw })
+                inRecords.Add(new(g.Key, raw, theirs[0].Field, manifest.FieldName(theirs[0].Field),
+                    [.. theirs.Select(x => new Wire.RecordSeen(x.RecordId, x.Title, x.Date, x.Field, [.. x.NamingFields().Select(f => new Wire.NamedValues(f.Name, f.Values))]))]));
         }
 
         var waiting = await project.Desk.WaitingForAsync(dataset, e, ct);

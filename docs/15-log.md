@@ -1346,3 +1346,5 @@ Two runs the same day: a researched read of 81 works strings (the heading the wo
 when dated) and the first usability run (Fable as a new cataloguer, 48 decisions as `claude`). Test rounds set out in
 docs/19-test-rounds.md. From the usability run, built: the desk's bar (string, jumps, Skip, Next, in view while the
 card scrolls), the rarer answers folded, every record of a string on request.
+Then, agreed with the owner: ruled-out candidates folded to a line each; the candidate a work names first when its
+heading is dated or qualified; the first boxed only with evidence beyond the name; the score in words; the foot tidied.

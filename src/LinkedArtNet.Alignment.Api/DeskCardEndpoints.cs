@@ -139,6 +139,10 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         {
             if (!Item.Records.TryGetValue(m.Uri, out var rec) || SourcePull.Read(rec) is not { } pulled) continue;
             var cited = pulled.Facts.Where(f => f.Key == "Found in").Select(f => f.Value).ToList();
+            // a heading that stands for several people of one name cites each one's work: that it cites this record says an author of
+            // the name wrote it, not that the heading is this person (seen at "Reynolds, Simon", 2026-12-13: such a heading led the card
+            // under "one candidate's own source cites a record of this string", above its own warning)
+            if (TitleCitation.CatchAll(cited)) continue;
             var all = titles.Where(t => cited.Any(w => TitleCitation.Cites(w, t, Item.String.Raw))).ToHashSet(StringComparer.OrdinalIgnoreCase);
             if (all.Count == 0) continue;
             CitedTitles[m.Uri] = all;

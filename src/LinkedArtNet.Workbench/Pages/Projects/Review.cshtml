@@ -585,6 +585,13 @@ else
     // an auction house among the candidates, for the note above that says it is put first on sale catalogues
     bool House(CardGroup g) => Model.SaleCatalogues && g.Members.Any(m => m.Veto != true && m.SetAside != true && item.Records.TryGetValue(m.Uri, out var hr2) && hr2.AuctionHouse);
     var shownGroups = layout.Order.Select(i => ev.Groups[i]).ToList();
+    // the candidates the rules have ruled out (their dates conflict, born too late, the wrong kind of thing), where the card is still to
+    // be decided: a line each and the full candidates folded, after the others. Never removed: an author may be long dead when an
+    // edition appears, and the right one has been among them (the first usability run, 2026-12-13: ten men of 1625 to 1856 stood at
+    // full length before the one useful candidate; "O'Neill, Terry" was right at 0.00 for 1936 against 1938). Not one that holds an
+    // entity of the project: where the string stands now is always shown.
+    var ruledOut = decidedCard || chosenGroup is not null ? [] : shownGroups.Where(g => g.Members.All(m => m.Veto == true || m.SetAside == true) && !g.Members.Any(m => m.IsStore)).ToList();
+    if (ruledOut.Count > 0 && ruledOut.Count < shownGroups.Count) { shownGroups = [.. shownGroups.Except(ruledOut), .. ruledOut]; } else { ruledOut = []; }
     var foldOpen = false;
     // a reason every candidate shares is said once for the card and not on each (the assistant as a user, 2026-11-19: "Athens" said one
     // sentence thirty times; the owner: "show what they need to see and not more")
@@ -738,6 +745,22 @@ else
             foldOpen = true;
             @Html.Raw($"<details class=\"others\"><summary>The {shownGroups.Count - 1} other candidate{(shownGroups.Count == 2 ? "" : "s")} it was chosen from</summary>")
         }
+        if (ruledOut.Count > 0 && ReferenceEquals(group, ruledOut[0]) && !foldOpen)
+        {
+            foldOpen = true;
+            <div class="card ruled-out" id="ruled-out">
+                <p class="small" style="margin-top:0"><strong>@(ruledOut.Count == 1 ? "One other of this name is ruled out" : ruledOut.Count + " others of this name are ruled out")</strong> <span class="muted">by what their records say. The reason is beside each; if one of them is right after all, open them below and accept it there.</span></p>
+                <ul class="small ruled-out-list">
+                @foreach (var ro in ruledOut)
+                {
+                    var roFirst = ro.Members[0];
+                    var roWhy = System.Text.RegularExpressions.Regex.Replace(roFirst.Reason ?? "", @"^name \d\.\d\d;?\s*", "");
+                    <li><strong>@(roFirst.Label ?? roFirst.Uri)</strong> <span class="tag src">@roFirst.Source</span> <span class="muted">@(roWhy.Length > 160 ? roWhy[..160] + " …" : roWhy)</span></li>
+                }
+                </ul>
+            </div>
+            @Html.Raw($"<details class=\"others\" id=\"ruled-out-full\"><summary>Show {(ruledOut.Count == 1 ? "it" : "these " + ruledOut.Count)} in full</summary>")
+        }
         var live = group.Members.Where(m => m.Veto != true && m.SetAside != true).ToList();
         var allVeto = live.Count == 0;
         // the project's own firm entities in the group, each followed through a merge and counted once
@@ -753,13 +776,16 @@ else
         var pairLeft = -1;
         Func<IEnumerable<CardMember>, Microsoft.AspNetCore.Html.IHtmlContent> pairFoot = targets => PairFoot(item.String.Id, targets.Select(t => t.Uri));
         var pinOfGroup = pins.TryGetValue(group, out var letter) ? letter : null;
-        <div class="card @(first && !allVeto && !live.All(m => (m.Reason ?? "").Contains("qualifier not placed", StringComparison.Ordinal)) ? "best" : "") @(allVeto ? "veto" : "")" data-pin="@pinOfGroup" id="@(pinOfGroup is null ? null : "pin-" + pinOfGroup)">
+        <div class="card @(first && layout.Highlight && !allVeto && !live.All(m => (m.Reason ?? "").Contains("qualifier not placed", StringComparison.Ordinal)) ? "best" : "") @(allVeto ? "veto" : "")" data-pin="@pinOfGroup" id="@(pinOfGroup is null ? null : "pin-" + pinOfGroup)">
             <div class="row">
                 @if (first) { <a id="top-candidate"></a> }
                 @if (pinOfGroup is not null) { <span class="pin" title="This candidate's marker on the map above">@pinOfGroup</span> }
                 @if (chosenGroup is not null && ReferenceEquals(group, chosenGroup)) { <span class="tag chosen-tag">decided as this</span> }
                 @if (helperUris.Count > 0 && (live.Any(m => helperUris.Contains(m.Uri)) || (groupEntity is { } pointedAt && helperUris.Contains(pointedAt.Id)))) { <a class="tag" href="#helper" data-helper-choice title="What an AI helper pointed to: its reasons are above. It has decided nothing.">the AI helper points here</a> }
-                <span class="score">@group.Score.ToString("0.00")</span>
+                @* the score is of the NAME: said in words, since "1.00" read as certainty (the first usability run, 2026-12-13) *@
+                <span class="score" title="How closely the name matches, from 0 to 1. It says nothing of whether this is the right one of that name.">@group.Score.ToString("0.00")</span>
+                @if (!allVeto) { <span class="small muted score-says">@(group.Score >= 0.995 ? "same name" : group.Score >= 0.90 ? "nearly the same name" : "a looser match of the name")</span> }
+                @if (first && layout.Leads == "work") { <span class="small"><strong>first because a library's record of the work names it</strong></span> }
                 @* the candidate a library's record of the work names is marked, and the line below about the work leads here: several candidates may have the very same label (the owner, 2026-12-12, at twelve "Jenkins, David") *@
                 @if (group.Members.FirstOrDefault(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri)) is { } namedByWork) { <a class="tag" id="named-@namedByWork.Uri.Split('/')[^1]" href="#works-say" title="What a library's record of the work says is further down. It decides nothing.">a work's record names this one@(Model.WorksSay.Any(x => x.CatchAll && x.AgentUri == namedByWork.Uri) ? ", a heading for several people" : "")</a> }
                 @foreach (var s in group.Sources) { if (group.Members.FirstOrDefault(m => m.Source == s)?.Uri is { } su) { <a class="tag src" href="@su" target="_blank" rel="noopener" title="@su">@s</a> } else { <span class="tag src">@s</span> } }
@@ -1206,14 +1232,11 @@ else
     </div>
     </details>
 
-    <div class="actions" style="margin-top:1.5rem">
+    @* Skip and Next are in the bar at the head, in view all the way down: here only what takes back or adds to the record (the owner, 2026-12-13: "rather messy") *@
+    <div class="actions desk-foot" style="margin-top:1.5rem">
         @if (item.SkippedAt is { } skipped)
         {
             <form method="post" asp-page-handler="Unskip" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline"><input type="hidden" name="id" value="@item.String.Id" /><button type="submit" class="quiet" title="Skipped @skipped.ToString("yyyy-MM-dd HH:mm"): back to its place in the desk's order">Unskip</button></form>
-        }
-        else
-        {
-            <form method="post" asp-page-handler="Skip" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline"><input type="hidden" name="id" value="@item.String.Id" /><button type="submit" class="quiet" title="To the back of the desk: it comes round again after everything else, in this session or the next">Skip for now</button></form>
         }
         @* the button says what it would take back, and is not there when a run made the decision: there is then nothing of a person's to undo
            (the owner, 2026-12-12: "that should describe what the last decision actually was") *@
@@ -1224,7 +1247,6 @@ else
             <form method="post" asp-page-handler="Undo" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline"><input type="hidden" name="id" value="@item.String.Id" /><button type="submit" class="quiet" title="Take back the latest decision on this string; what stood before it stands again">@undoSays</button></form>
         }
         <form method="post" asp-page-handler="Flag" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="row inline" style="gap:.4rem"><input type="hidden" name="id" value="@item.String.Id" /><input type="text" name="text" placeholder="Note for another reviewer" style="width:18rem" /><button type="submit" class="quiet">Add note</button></form>
-        <a class="button secondary" href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, after = item.String.Id })">Next →</a>
     </div>
 }
 @section Scripts {

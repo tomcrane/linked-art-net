@@ -9143,6 +9143,16 @@
           "bodiesLead": {
             "type": "boolean",
             "default": false
+          },
+          "leads": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "highlight": {
+            "type": "boolean",
+            "default": true
           }
         }
       },

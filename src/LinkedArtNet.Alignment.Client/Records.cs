@@ -1266,7 +1266,7 @@ public sealed record ListTally(int Decided, int? OnNamed);
 /// <summary>One stage of building a card and the milliseconds it took.</summary>
 public sealed record CardTiming(string Stage, int Ms);
 
-public sealed record CardLayout(IReadOnlyList<int> Order, int? Chosen, IReadOnlyList<string?> Pins, IReadOnlyList<MapPoint> Points, IReadOnlyList<string> Unplaced, bool BodiesLead = false);
+public sealed record CardLayout(IReadOnlyList<int> Order, int? Chosen, IReadOnlyList<string?> Pins, IReadOnlyList<MapPoint> Points, IReadOnlyList<string> Unplaced, bool BodiesLead = false, string? Leads = null, bool Highlight = true);
 
 /// <summary>A marker: <c>Chosen</c> when it is of the leading candidate; <c>Approximate</c> when the coordinates are borrowed (a parent's, or a namesake's nearby); <c>Focus</c> when the map should open on it (the home place).</summary>
 public sealed record MapPoint(double Lat, double Lng, string Label, bool Chosen, bool Approximate, string? Source, string Pin, bool Focus);

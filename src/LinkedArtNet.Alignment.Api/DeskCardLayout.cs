@@ -46,7 +46,14 @@ public static class DeskCardLayout
         bool Body(Wire.CardGroup g) => g.Score >= 0.90 && g.Members.Any(m => Live(m) && ClassOf(m) == "Group");
         bool PersonsAlone(Wire.CardGroup g) => g.Members.Any(Live) && g.Members.Where(Live).All(m => ClassOf(m) == "Person");
         var bodiesLead = bodysField && ev.Groups.Any(Body) && ev.Groups.Any(PersonsAlone);
-        var inOrder = ev.Groups.Select((g, i) => (g, i)).OrderByDescending(x => Cited(x.g) ? 1 : 0).ThenByDescending(x => bodiesLead && Body(x.g) ? 1 : 0).ThenByDescending(x => Math.Round(x.g.Score, 2)).ThenByDescending(x => House(x.g) ? 1 : 0).ThenByDescending(x => !rulesOrdered && AtHome(x.g) ? 1 : 0).ThenBy(x => x.i).Select(x => x.g).ToList();
+        // THE ONE A LIBRARY'S RECORD OF THE WORK NAMES COMES NEXT, where its heading is dated or qualified and does not stand for several
+        // people. Counted three ways in December 2026: the owner chose it 51 times of 62 from the works lists; a researched read found a
+        // dated heading right 43 times of 44, a bare one 23 of 34; and a new user met "the highlighted first candidate is usually wrong"
+        // on about 30 cards of 50, the candidate the work names never sorted first (a cabinetmaker dead in 1773 led the card of a book
+        // of 2013). A bare heading the work names keeps its place and its tag. The order only: no score changes, nothing is decided
+        var workNames = card.WorksSay.Where(w => w.MayBe && !w.CatchAll && System.Text.RegularExpressions.Regex.IsMatch(w.AgentLabel ?? "", @"\d{3,4}|\(")).Select(w => w.AgentUri).ToHashSet(StringComparer.Ordinal);
+        bool WorkNamed(Wire.CardGroup g) => workNames.Count == 1 && g.Members.Any(m => Live(m) && workNames.Contains(m.Uri));
+        var inOrder = ev.Groups.Select((g, i) => (g, i)).OrderByDescending(x => Cited(x.g) ? 1 : 0).ThenByDescending(x => WorkNamed(x.g) ? 1 : 0).ThenByDescending(x => bodiesLead && Body(x.g) ? 1 : 0).ThenByDescending(x => Math.Round(x.g.Score, 2)).ThenByDescending(x => House(x.g) ? 1 : 0).ThenByDescending(x => !rulesOrdered && AtHome(x.g) ? 1 : 0).ThenBy(x => x.i).Select(x => x.g).ToList();
         var shownGroups = chosenGroup is null ? inOrder : ev.Groups.Where(g => ReferenceEquals(g, chosenGroup)).Concat(ev.Groups.Where(g => !ReferenceEquals(g, chosenGroup))).ToList();
 
         // the map (the owner, 2026-11-08): namesake places side by side on one map, since seeing the St Iveses apart is how a person picks
@@ -88,7 +95,14 @@ public static class DeskCardLayout
                 points.Add(new Wire.MapPoint(at.Lat, at.Long, label, ReferenceEquals(g, bestGroup) && Live(m), at.Approximate, m.Source, PinOf(g), shownGroups.Count > 0 && AtHome(shownGroups[0]) && AtHome(g)));
             }
         int IndexOf(Wire.CardGroup g) { for (var i = 0; i < ev.Groups.Count; i++) if (ReferenceEquals(ev.Groups[i], g)) return i; return -1; }
+        // WHY THE FIRST LEADS, and whether it is marked out. A box round the first of several level on their spelling alone said "this
+        // one" of whichever sorted first, and a tired hand pressed it (the same usability run). So the first is marked out only where
+        // something beyond the name puts it there, or where no other live candidate is level with it
+        var firstLive = shownGroups.FirstOrDefault(g => g.Members.Any(Live));
+        var leads = chosenGroup is not null || firstLive is null ? null : Cited(firstLive) ? "cited" : WorkNamed(firstLive) ? "work" : bodiesLead && Body(firstLive) ? "body" : null;
+        var level = firstLive is null ? 0 : ev.Groups.Count(g => g.Members.Any(Live) && Math.Abs(g.Score - firstLive.Score) < 0.005);
+        var highlight = chosenGroup is not null || leads is "cited" or "work" || level <= 1;
         return new Wire.CardLayout([.. shownGroups.Select(IndexOf)], chosenGroup is null ? null : IndexOf(chosenGroup),
-            [.. ev.Groups.Select(g => pins.TryGetValue(g, out var letter) ? letter : null)], points, [.. unplaced.Distinct().Take(6)], bodiesLead && chosenGroup is null);
+            [.. ev.Groups.Select(g => pins.TryGetValue(g, out var letter) ? letter : null)], points, [.. unplaced.Distinct().Take(6)], bodiesLead && chosenGroup is null, leads, highlight);
     }
 }

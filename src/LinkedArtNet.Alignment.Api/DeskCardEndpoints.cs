@@ -10,7 +10,7 @@ using Wire = LinkedArtNet.Alignment.Client;
 namespace LinkedArtNet.Alignment.Api;
 
 /// <summary>What was asked of the desk: which card, and what is to be looked at with it.</summary>
-public sealed record CardAsked(string Method, string? Context, long After, long? Id, string? Q, string? Kind, string? Just, bool Look, bool Stored, string[]? Targets, string? Survivor, string? By);
+public sealed record CardAsked(string Method, string? Context, long After, long? Id, string? Q, string? Kind, string? Just, bool Look, bool Stored, string[]? Targets, string? Survivor, string? By, bool AllRecords = false);
 
 /// <summary>
 /// THE DESK'S CARD (the API split, piece 3, 2026-12-11): one string as the review desk shows it, with everything the desk
@@ -412,7 +412,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { planRefused = e.Message; }
         }
         Lap("the search, shares, a merge's plan");
-        var records = Item is null ? null : await p.Desk.RecordsForAsync(Item.String, asked.By, p.Manifest, ct: ct);
+        var records = Item is null ? null : await p.Desk.RecordsForAsync(Item.String, asked.By, p.Manifest, groups: asked.AllRecords ? 40 : 8, perGroup: asked.AllRecords ? 100 : 3, ct: ct);
         var card = ToWire(queue, method, records) with { Help = await HelpAsync() };
         // what people have decided from the open list so far, for the notice over it: the measure of whether its offer is right
         if (DeskLists.All.Any(l => l.Key == method))
@@ -625,14 +625,14 @@ public static class DeskCardEndpoints
 {
     public static void Map(RouteGroupBuilder v1)
     {
-        v1.MapGet("/projects/{project}/desk", async (string project, string? method, string? context, long? after, long? id, string? q, string? kind, string? just, bool? look, bool? stored, string[]? targets, string? survivor, string? by,
+        v1.MapGet("/projects/{project}/desk", async (string project, string? method, string? context, long? after, long? id, string? q, string? kind, string? just, bool? look, bool? stored, string[]? targets, string? survivor, string? by, bool? allRecords,
                 HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, FamilyAdvisor advisor, DeskAdvisor deskAdvisor, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
             {
                 var (p, role, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
                 if (refused is not null) return refused;
                 var context_ = (await projects.GetAsync(p!.Dataset, ct))!;
                 var mayFetch = await Maintaining.NowAsync(jobs, runner, ct) is null;
-                return Results.Ok(await new DeskCardBuilder(context_, store, advisor, new(method ?? "", context, after ?? 0, id, q, kind, just, look ?? false, stored ?? false, targets, survivor, by), mayFetch, ct, deskAdvisor, ProjectRole.Covers(role, ProjectRole.Operator)).BuildAsync());
+                return Results.Ok(await new DeskCardBuilder(context_, store, advisor, new(method ?? "", context, after ?? 0, id, q, kind, just, look ?? false, stored ?? false, targets, survivor, by, allRecords ?? false), mayFetch, ct, deskAdvisor, ProjectRole.Covers(role, ProjectRole.Operator)).BuildAsync());
             })
             .WithName("desk-card").WithTags("Desk").WithSummary("A card of the review desk")
             .WithDescription("One string as the desk shows it: the next of a list (`method`, `context`, `after`) or one by its `id`, with its records, its candidates and everything the desk knows that bears on deciding it. `q` and `kind` search for something else; `look` shows it as today's rules read it; `stored` a waiting card as it was queued; `targets` and `survivor` ask what accepting those together would do; `by` groups its records by another field. On opening a waiting card with several candidates a few records may be fetched from their sources (not in maintenance).")

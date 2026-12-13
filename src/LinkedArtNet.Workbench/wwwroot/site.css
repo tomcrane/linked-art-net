@@ -224,6 +224,14 @@ tbody th { font-size: inherit; letter-spacing: 0; text-transform: none; color: v
 details.others { margin: 0.75rem 0; }
 details.others > summary { cursor: pointer; padding: 0.4rem 0; color: var(--muted); }
 details.others[open] > summary { margin-bottom: 0.5rem; }
+/* the desk's bar: the string, jumps to the card's parts and the way on, in view while the card scrolls (2026-12-13) */
+.deskbar { position: sticky; top: 0; z-index: 15; background: var(--paper); border-bottom: 1px solid var(--rule); padding: 0.4rem 0; margin: 0.5rem 0 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.deskbar .deskbar-string { max-width: 22rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deskbar .deskbar-jumps { font-size: 0.875rem; display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.deskbar .deskbar-on { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; }
+.deskbar a.button, .deskbar button { padding: 0.25rem 0.8rem; }
+[id] { scroll-margin-top: 3.5rem; }
+details.differently > summary .h3 { font-size: 1.05rem; font-weight: 700; }
 details.differently { margin: 1.5rem 0; }
 details.differently > summary { cursor: pointer; padding: 0.4rem 0; }
 details.differently > summary .h2 { font-size: 1.25rem; font-weight: 700; }

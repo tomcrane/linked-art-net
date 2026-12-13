@@ -2828,6 +2828,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "allRecords",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {

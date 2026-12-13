@@ -181,6 +181,15 @@ else
 {
     var ev = item.Evidence;
     var reading = ev.Reading;
+    @* the way on, always in view (the first usability run, 2026-12-13: Skip and Next were six to twelve screens down, under three forms) *@
+    <nav class="deskbar" aria-label="This card">
+        <strong class="deskbar-string" title="@item.String.Text">@item.String.Text</strong>
+        <span class="deskbar-jumps"><a href="#records">Records</a> <a href="#candidates">Candidates</a> @if (Model.WorksAsked.Records > 0 && (reading?.Text ?? item.String.Text).Contains(',')) { <a href="#works-say">What the work says</a> } <a href="#something-else">Something else</a> <a href="#ways-out">Can't decide</a></span>
+        <span class="deskbar-on">
+            @if (item.SkippedAt is null) { <form method="post" asp-page-handler="Skip" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline"><input type="hidden" name="id" value="@item.String.Id" /><button type="submit" class="quiet" title="To the back of the desk: it comes round again after everything else, in this session or the next">Skip for now</button></form> }
+            <a class="button secondary" href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, after = item.String.Id })" title="The next card of this list; this one stays as it is">Next →</a>
+        </span>
+    </nav>
     <p class="small muted">@Model.Remaining in this list · string <a href="/p/@Model.Dataset/review?id=@item.String.Id" title="This card's own address, to keep or to send: it opens this string wherever it stands in the list">@item.String.Id</a> · as <strong>@Field(item.String.Context)</strong> · decided <em>@item.Decision.Method</em>@(item.Decision.Reviewer is null ? "" : $" by {item.Decision.Reviewer}") @item.Decision.DecidedAt.ToString("yyyy-MM-dd")
     <text>· </text><a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id, pictures = !Model.Pictures })" title="Thumbnails on the cards whose records have been pulled from the sources with a picture; off by default">@(Model.Pictures ? "hide pictures" : "show pictures")</a>
     @if (item.LookedAgain is null) { <text>· </text><a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id, look = true })" title="Show what today's rules would offer for this string, without deciding anything">Look again</a> }</p>
@@ -383,7 +392,7 @@ else
         <p class="notice small" id="by-record-note" hidden><strong><span id="by-record-count">0</span> ticked: the next Accept or Same as you press decides only the ticked records</strong>, each for itself. The string's other records are left as they are. Untick to decide the whole string.</p>
         var shown = recs.Groups.Sum(g => g.Records);
         var groupFields = recs.GroupFields;
-        <div class="card"><h3 style="margin-top:0">In the records</h3>
+        <div class="card" id="records"><h3 style="margin-top:0">In the records</h3>
         <p class="small muted">In <strong>@recs.Count.ToString("N0")</strong> record@(recs.Count == 1 ? "" : "s")@if (recs.Via is { } via) { <text>, those of "@via.Text", which it is part of</text> }@if (recs.Groups.Count > 1 || shown < recs.Count)
             {
                 <text>, grouped by what <strong>@recs.By</strong> says@(shown < recs.Count ? $" (the {recs.Groups.Count} largest groups, {shown:N0} records)" : "")</text>
@@ -452,7 +461,7 @@ else
                 @if (x.Reprint is { } reprint) { <br /><span class="hint" title="A sign, not a decision. The store has no edition statement for a record: only its title and the catalogue's other records.">A reprint or a later edition, perhaps: @reprint. If so, its author may have been dead by @(x.Date ?? "its date"), and a namesake alive then is not the author for that alone.</span> }
                 </p>
             }
-            @if (g.Records > g.First.Count) { <p class="small muted">and @((g.Records - g.First.Count).ToString("N0")) more@(recs.Groups.Count > 1 ? " in this group" : "")</p> }
+            @if (g.Records > g.First.Count) { <p class="small muted">and @((g.Records - g.First.Count).ToString("N0")) more@(recs.Groups.Count > 1 ? " in this group" : "")@if (!Model.AllRecords) { <text>: </text><a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id, by = Model.By, allRecords = true })#records" data-keep-place>show every record</a> }</p> }
             @if (several) { @:</details>
             }
         }
@@ -612,7 +621,7 @@ else
             <span class="muted">The log does not decide the string: it still waits here, to be decided as what it should have said.</span>
         </div>
     }
-    <h2>@(chosenGroup is not null ? "What it was decided as" : "Candidates")</h2>
+    <h2 id="candidates">@(chosenGroup is not null ? "What it was decided as" : "Candidates")</h2>
     @if (chosenGroup is null && Model.Card.WhyItWaits is { } why)
     {
         @* worked out by the back end from the card's evidence, for the card as queued and as the rules read it now *@
@@ -1073,6 +1082,10 @@ else
                 </form>
             }
         </div>
+    </div>
+    @* the rarer answers, folded on every card (the same run: three forms stood between the candidates and the way on) *@
+    <details class="differently" id="none-of-these"><summary><span class="h3">None of the candidates?</span> <span class="small muted">keep it as a local authority, or say it is not a name</span></summary>
+    <div class="grid">
         <form method="post" asp-page-handler="Local" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="card">
             <input type="hidden" name="id" value="@item.String.Id" />
             <h3 style="margin-top:0">None of these: it is real and local</h3>
@@ -1125,6 +1138,7 @@ else
             <div class="actions"><button type="submit">Not a name</button></div>
         </form>
     </div>
+    </details>
     @if (decidedCard) { @Html.Raw("</details>") }
 
     @* the ways out (the owner, 2026-11-23): a card that cannot be decided as it stands has a named way out for each reason, and each
@@ -1146,7 +1160,7 @@ else
                 }
             </div>
         }
-    <h2 id="ways-out">Can't decide it as it stands?</h2>
+    <details class="differently" id="ways-out"><summary><span class="h3">Can't decide it as it stands?</span> <span class="small muted">the record is wrong, it is different things in different records, it wants someone who knows, an entity is wrong</span></summary>
     <p class="small muted">Say why, and it is recorded where someone will see it. None of these decides the string.</p>
     <div class="grid">
         <form method="post" asp-page-handler="RecordWrong" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="card">
@@ -1190,6 +1204,7 @@ else
             </form>
         }
     </div>
+    </details>
 
     <div class="actions" style="margin-top:1.5rem">
         @if (item.SkippedAt is { } skipped)

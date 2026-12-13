@@ -166,6 +166,14 @@ the project front page already has figures. Hold it against a vanilla project.
   warning, the desk going on to the same name, "made from", undo. Entities it thinks wrong: "Thomas, Sarah, 1965-"
   (n96080422) and "Martin, Simon, 1965-" (nb2015001136). DESIGN WITH THE OWNER before building (1), (2) and (5).
 
+  BUILT 2026-12-13 of (5): a bar that stays in view (the string, jumps, Skip, Next); the rarer answers and the ways
+  out folded on every card; "and N more" opens ("show every record", `allRecords`). AGREED with the owner, NOT BUILT:
+  (1) order by evidence then spelling, the one a work names first when its heading is dated or qualified, a bare one
+  tagged only; highlight only where there is evidence beyond the name; the score said in words; (2) candidates ruled
+  out by dates folded to a line each, never removed; a near miss in dates stays in play (count first). OPEN DESIGN:
+  records against candidates above the fold; grouping records by place makes the first group look like THE evidence
+  (his words: "the better clues may be later"); the tray, which he uses little. SEEN WHILE CHECKING: 2759291 Reynolds:
+  the notice "one candidate's own source cites a record" stands on a CATCH-ALL heading, and highlights it.
 - THE "DATES AGREE" LIST AND A GROUP AT 0.00 (the owner at "Marshall, Lambert, 1810-1870", 2729367, 2026-12-12): the
   entity's dates came from another string of the same wording while its ULAN record says 1809-1873, so "dates agree"
   is the string agreeing with itself; and a group holding a live project entity at 1.00 beside a ruled-out record

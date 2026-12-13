@@ -41,6 +41,8 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
     [BindProperty(SupportsGet = true)] public bool Pictures { get; set; }
     /// <summary>The record field the string's records are grouped by under "In the records"; the project's choice when not given.</summary>
     [BindProperty(SupportsGet = true)] public string? By { get; set; }
+    /// <summary>Every record of the string, not the first three of each group ("and 9 more").</summary>
+    [BindProperty(SupportsGet = true)] public bool AllRecords { get; set; }
 
     /// <summary>The card as the back end made it.</summary>
     public DeskCard Card { get; private set; } = new();
@@ -109,7 +111,7 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
         if (TempData["FlashSettled"] is string settledText)
             Settled = settledText.Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.Split('\t')).Where(p => p.Length == 3 && long.TryParse(p[0], out _))
                 .Select(p => (long.Parse(p[0]), p[1], p[2])).ToList();
-        Card = await Api.DeskCardAsync(Reviewer, Dataset, Method, Context, After, Id, Q, Kind, Just, Look, Stored, Confirm ? Targets : null, Survivor, By, HttpContext.RequestAborted);
+        Card = await Api.DeskCardAsync(Reviewer, Dataset, Method, Context, After, Id, Q, Kind, Just, Look, Stored, Confirm ? Targets : null, Survivor, By, HttpContext.RequestAborted, AllRecords);
         if (Card.Said is not null) Message = (Message is null ? "" : Message + " ") + Card.Said;
         if (Card.PlanRefused is not null) Message = Card.PlanRefused;
         // the search as it was run: the words asked, or the string's own name where the card had no candidate

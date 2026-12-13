@@ -44,7 +44,7 @@ public interface IAlignmentApi
     /// <paramref name="targets"/> and <paramref name="survivor"/> ask what accepting those together would do; <paramref name="by"/> groups its records by another field.
     /// </summary>
     Task<DeskCard> DeskCardAsync(string actingFor, string project, string? method = null, string? context = null, long after = 0, long? id = null, string? q = null, string? kind = null, string? just = null,
-        bool look = false, bool stored = false, IEnumerable<string>? targets = null, string? survivor = null, string? by = null, CancellationToken ct = default);
+        bool look = false, bool stored = false, IEnumerable<string>? targets = null, string? survivor = null, string? by = null, CancellationToken ct = default, bool allRecords = false);
     /// <summary>An act at the desk on one string: <paramref name="act"/> is "accept", "same-as", "accept-together", "local", "override", "share", "record-undo", "not-a-name", "record-wrong", "join-hyphen", "set-aside", "report-entity", "ask-works", "fetch", "note", "skip", "unskip" or "undo".</summary>
     Task<DeskDone> DeskActAsync(string actingFor, string project, long id, string act, DeskAct? said = null, CancellationToken ct = default);
     /// <summary>The question a helper would be asked about one card, as text. Reads only.</summary>
@@ -210,9 +210,10 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
         SendAsync<CheckDone>(HttpMethod.Post, P(project) + "/checks/" + act, actingFor, body, ct);
 
     public Task<DeskCard> DeskCardAsync(string actingFor, string project, string? method = null, string? context = null, long after = 0, long? id = null, string? q = null, string? kind = null, string? just = null,
-        bool look = false, bool stored = false, IEnumerable<string>? targets = null, string? survivor = null, string? by = null, CancellationToken ct = default)
+        bool look = false, bool stored = false, IEnumerable<string>? targets = null, string? survivor = null, string? by = null, CancellationToken ct = default, bool allRecords = false)
     {
         var query = new List<string>();
+        if (allRecords) query.Add("allRecords=true");
         void Add(string name, string? value) { if (!string.IsNullOrWhiteSpace(value)) query.Add(name + "=" + Uri.EscapeDataString(value)); }
         Add("method", method); Add("context", context); Add("q", q); Add("kind", kind); Add("just", just); Add("survivor", survivor); Add("by", by);
         if (after > 0) query.Add("after=" + after);

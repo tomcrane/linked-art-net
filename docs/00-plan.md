@@ -190,6 +190,16 @@ the project front page already has figures. Hold it against a vanilla project.
   someone absent and a top candidate is the same person in another source, offer both together (Visscher: ULAN
   500015243 and LoC n80024100); LoC duplicates to report (Bowett n95113506 / nb2003049513; Niven); IDEA, not a step:
   keep what "ask the web" turns up (his own caution: "we end up being wikidata").
+- THE RESEARCHED READ (Fable, 2026-12-13; 81 strings, each researched; its verdicts, not the owner's;
+  reports/fable-works-research-20261213.md): the work's heading RIGHT 68, wrong 7, catch-all 4, cannot tell 2. A RULE
+  THAT HELD IN THE SAMPLE: accept when the heading's own sources cite a title of the string (no bracketed lines): 14
+  of 14; or the heading is DATED, the work is the record's own book, and the person is not born too late: 41 of 42
+  (the failure 2776115 Kemp). Either: 47 of 48 of the 81. A BARE heading that cites nothing: 18 of 29, leave to a
+  person. "First alone" is no safeguard; do not require "alive at the record's date" (5 right ones were dead); apply
+  PER RECORD (2711862, 2761018, 2708977 hold two people). COUNT FIRST over the store before proposing it to him.
+  FAULTS IT FOUND IN MATCHING (the right heading in the index, not offered): middle-initial headings (2745240 Beck,
+  James H.; 2777509; 2749273; 2720484); day-dated headings (2708977 White, Peter, 1949 August 12-); 2733561 Saunders,
+  Ann (all candidates surname-only); a parenthetical qualifier scored 0.85 under wrong 1.00s (2756183, 2755162).
 - THE TALLY BY LIST (built 2026-12-12): each desk decision keeps the list it was made from and whether it went to
   someone a work's record names (`extra.fromList`, `extra.onNamed`); the notice over a list shows the count. Use it
   to judge a rule for `works-first` / `works-level` and one press for the "name the project has" lists. His 47

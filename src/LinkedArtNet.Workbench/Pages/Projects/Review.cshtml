@@ -614,7 +614,19 @@ else
     // edition appears, and the right one has been among them (the first usability run, 2026-12-13: ten men of 1625 to 1856 stood at
     // full length before the one useful candidate; "O'Neill, Terry" was right at 0.00 for 1936 against 1938). Not one that holds an
     // entity of the project: where the string stands now is always shown.
-    var ruledOut = decidedCard || chosenGroup is not null ? [] : shownGroups.Where(g => g.Members.All(m => m.Veto == true || m.SetAside == true) && !g.Members.Any(m => m.IsStore)).ToList();
+    // A NEAR MISS IN DATES STAYS IN VIEW: ruled out for dates a year or two from the string's, it is very likely the same person with a
+    // date miscopied somewhere. Counted on one project, 2026-12-13: 21 waiting strings, and read, some 19 the same person ("Ridgers,
+    // Derek, 1952-" against "1950-", "Beale, Mary, 1632-1697" against "1633-1699"). Not a numbered event ("2nd : 2002" against "3rd : 2004")
+    bool NearMiss(CardGroup g) => g.Members.Any(m =>
+    {
+        if (System.Text.RegularExpressions.Regex.Match(m.Reason ?? "", @"dates conflict \(([^)]*) vs ([^)]*)\)") is not { Success: true } dm || dm.Value.Contains(" : ")) return false;
+        var mine = System.Text.RegularExpressions.Regex.Matches(dm.Groups[1].Value, @"(?<!\d)(1\d{3}|20\d{2})(?!\d)").Select(x => int.Parse(x.Value)).ToList();
+        var theirs = System.Text.RegularExpressions.Regex.Matches(dm.Groups[2].Value, @"(?<!\d)(1\d{3}|20\d{2})(?!\d)").Select(x => int.Parse(x.Value)).ToList();
+        if (mine.Count == 0 || theirs.Count == 0 || System.Text.RegularExpressions.Regex.IsMatch(dm.Groups[1].Value, @"\b(op|active|fl|century|c)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return false;
+        var n = Math.Min(Math.Min(mine.Count, theirs.Count), 2);
+        return Enumerable.Range(0, n).All(i => Math.Abs(mine[i] - theirs[i]) <= 2);
+    });
+    var ruledOut = decidedCard || chosenGroup is not null ? [] : shownGroups.Where(g => g.Members.All(m => m.Veto == true || m.SetAside == true) && !g.Members.Any(m => m.IsStore) && !NearMiss(g)).ToList();
     if (ruledOut.Count > 0 && ruledOut.Count < shownGroups.Count) { shownGroups = [.. shownGroups.Except(ruledOut), .. ruledOut]; } else { ruledOut = []; }
     var foldOpen = false;
     // a reason every candidate shares is said once for the card and not on each (the assistant as a user, 2026-11-19: "Athens" said one
@@ -809,6 +821,7 @@ else
                 @* the score is of the NAME: said in words, since "1.00" read as certainty (the first usability run, 2026-12-13) *@
                 <span class="score" title="How closely the name matches, from 0 to 1. It says nothing of whether this is the right one of that name.">@group.Score.ToString("0.00")</span>
                 @if (!allVeto) { <span class="small muted score-says">@(group.Score >= 0.995 ? "same name" : group.Score >= 0.90 ? "nearly the same name" : "a looser match of the name")</span> }
+                @if (allVeto && NearMiss(group)) { <span class="small"><strong>the dates are a year or two apart</strong> <span class="muted">which may be one person with a date miscopied: ruled out by the rules, shown for you to judge</span></span> }
                 @if (first && layout.Leads == "work") { <span class="small"><strong>first because a library's record of the work names it</strong></span> }
                 @* the candidate a library's record of the work names is marked, and the line below about the work leads here: several candidates may have the very same label (the owner, 2026-12-12, at twelve "Jenkins, David") *@
                 @if (group.Members.FirstOrDefault(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri)) is { } namedByWork) { <a class="tag" id="named-@namedByWork.Uri.Split('/')[^1]" href="#works-say" title="What a library's record of the work says is further down. It decides nothing.">a work's record names this one@(Model.WorksSay.Any(x => x.CatchAll && x.AgentUri == namedByWork.Uri) ? ", a heading for several people" : "")</a> }
@@ -916,6 +929,7 @@ else
                         @* a place record says where it is on its own row, whether or not the string carried a qualifier to compare it with *@
                         else if (facts is null && record?.Type == "Place" && record.Parents is { } chain)
                         { <span class="muted">(@string.Join(", ", chain.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0 && x != "World").Take(3)))</span> }
+                        @if (record?.PlaceKind is { } placeKind) { <span class="tag" title="What kind of place the gazetteer says this is">@placeKind</span> }
                         @if (record?.Dates is { } life) { <span class="muted">@life</span> }
                         @if (record?.Type is { } type) { <span class="tag">@type.ToLowerInvariant()</span> }
                         @if (facts is not null) { <span class="tag">@facts.Entity.Class</span> <span class="tag">@facts.Entity.Status</span> }

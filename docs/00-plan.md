@@ -185,6 +185,14 @@ the project front page already has figures. Hold it against a vanilla project.
   the groups below all start folded. In code, no AI. TRIED AND LEFT OUT: "shares nothing with any other record" (read
   on 50 strings: noise). OPEN: the records still stand above the candidates; a field's count does not yet open just
   those records (its name regroups by the field).
+  DATE NEAR MISS, counted 2026-12-13: 1,443 date conflicts on 509 waiting cards; 21 strings have a candidate ruled out
+  for dates within two years (read: some 19 the same person). BUILT on the page: such a candidate is not folded and
+  says so; the rule still rules it out (changing the veto is a rule change, not made). 93 strings are 3 to 5 years off.
+  PLACES (the owner at "Southampton", 2026-12-13): BUILT the gazetteer's kind of place on the candidate ("inhabited
+  place", "unitary authority") and in the per-record choices. OPEN: TGN's unitary authority Southampton is joined with
+  LoC's "Hampshire (England)" through its variant "County of Southampton" and offered as "Same as Hampshire": count
+  how many groups join a TGN place to a LoC heading of another name before changing the join. OPEN: "Different in
+  different records?" is overwhelming and he has never used it; the usability run to say whether it earns its place.
 - THE "DATES AGREE" LIST AND A GROUP AT 0.00 (the owner at "Marshall, Lambert, 1810-1870", 2729367, 2026-12-12): the
   entity's dates came from another string of the same wording while its ULAN record says 1809-1873, so "dates agree"
   is the string agreeing with itself; and a group holding a live project entity at 1.00 beside a ruled-out record

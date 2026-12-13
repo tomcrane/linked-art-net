@@ -1182,7 +1182,7 @@ public sealed record CardEntity(string Id, string? Label, string Class, string S
 public sealed record CardNote(string? Author, DateTimeOffset CreatedAt, string Text);
 
 /// <summary>A record of an authority file as the card needs it: what it says it is (<c>Says</c>), where (<c>Parents</c>), and what a pull from its source has added.</summary>
-public sealed record CardRecord(string Uri, string Source, string? Label, IReadOnlyList<string> Labels, string? Type, string? Dates, string? Says, string? Parents, string? Description, string? ParentString, bool AuctionHouse, CardPulled? Pulled);
+public sealed record CardRecord(string Uri, string Source, string? Label, IReadOnlyList<string> Labels, string? Type, string? Dates, string? Says, string? Parents, string? Description, string? ParentString, bool AuctionHouse, CardPulled? Pulled, string? PlaceKind = null);
 public sealed record CardPulled(string Source, DateTimeOffset At, string? Description, IReadOnlyList<string> MadeFrom, CardPicture? Picture);
 public sealed record CardPicture(string? ThumbUrl, string? FilePage, string? FileName, string? Attribution);
 

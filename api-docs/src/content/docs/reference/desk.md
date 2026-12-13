@@ -112,7 +112,7 @@ its list at once.
 | `evidence.groups` | the candidates, best first. A group is one record, or several that say they are one thing. A member is a record of an authority file or, with `isStore`, an entity of the project. `veto`: ruled out, for the `reason` given |
 | `evidence.hidden` | candidates level with the first that the card does not carry (it keeps twelve) |
 | `entity` | what the string stands on now: for a waiting string usually a placeholder (`provisional`, no identifier) |
-| `records` | by address, each authority record on the card: what it `says` it is, where (`parents`), and what a pull from its source added (`pulled.madeFrom`: the works its heading was made from) |
+| `records` | by address, each authority record on the card: what it `says` it is, where (`parents`), what kind of place the gazetteer calls it (`placeKind`: "inhabited place", "unitary authority"), and what a pull from its source added (`pulled.madeFrom`: the works its heading was made from) |
 | `entities` | by address, each entity of the project among the candidates: how many strings stand on it, the commonest, where it is, whether it is a placeholder. The entity under a key may have another id: it has merged since the evidence was written |
 | `siblings` | the other waiting strings under this name; the desk goes to these next |
 | `lookedAgain` | set when the evidence is today's reading and not the decision's own: what the string would be decided as now |

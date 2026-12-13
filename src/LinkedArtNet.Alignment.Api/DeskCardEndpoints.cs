@@ -173,6 +173,25 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
     /// each once, by the project's entity that holds it or its first record; the string's records with their years; and, where the
     /// dates or the sources' citations say the string may name two people, a sentence that says so before anything is pressed.
     /// </summary>
+    /// <summary>
+    /// What kind of place a gazetteer's record is, in its own word made singular ("inhabited place", "unitary authority", "county"):
+    /// two records of one name, one inside the other, were told apart by nothing a reader could see (the owner, 2026-12-13, at
+    /// "Southampton": the town and the unitary authority around it, both TGN, both 1.00).
+    /// </summary>
+    private readonly Dictionary<string, string?> placeKinds = new(StringComparer.Ordinal);
+    private async Task<string?> PlaceKindAsync(AuthorityRecord? r)
+    {
+        if (r?.DataJson is not { } data || !data.Contains("\"placeType\"", StringComparison.Ordinal)) return null;
+        string? uri = null;
+        try { using var doc = JsonDocument.Parse(data); if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("placeType", out var t) && t.ValueKind == JsonValueKind.String) uri = t.GetString(); }
+        catch (JsonException) { }
+        if (uri is null) return null;
+        if (placeKinds.TryGetValue(uri, out var known)) return known;
+        var label = uri.StartsWith("http", StringComparison.Ordinal) ? (await store.GetAuthorityAsync(uri, ct))?.Label : uri;
+        if (label is not null) label = label.EndsWith("ies", StringComparison.Ordinal) ? label[..^3] + "y" : label.EndsWith('s') && !label.EndsWith("ss", StringComparison.Ordinal) ? label[..^1] : label;
+        return placeKinds[uri] = label;
+    }
+
     private async Task LoadSharesAsync()
     {
         if (Item is null || Item.Decision.Method is not (DecisionMethod.Queued or DecisionMethod.Minted or DecisionMethod.ByRecord)) return;
@@ -199,6 +218,9 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             var first = live.FirstOrDefault(m => !m.IsStore) ?? live[0];
             Item.Records.TryGetValue(first.Uri, out var firstRec);
             var label = held.Count == 1 ? held[0].Label ?? held[0].Id : dated ?? (first.Label ?? firstRec?.Label ?? first.Uri) + (firstRec?.Lifespan?.Display is { } life ? ", " + life : "");
+            // namesake places are told apart by what kind of place each is and where: six choices read "Southampton (tgn)" (the owner, 2026-12-13)
+            if (held.Count != 1 && live.Select(m => Item.Records.GetValueOrDefault(m.Uri)).FirstOrDefault(r => r is not null && r.Type == "Place" && Coordinates.Parents(r) is not null) is { } placeRec)
+                label += ": " + string.Join(" in ", new[] { await PlaceKindAsync(placeRec), string.Join(", ", Coordinates.Parents(placeRec)!.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0 && x != "World").Take(2)) }.Where(x => !string.IsNullOrEmpty(x)));
             var target = held.Count == 1 ? held[0].Id : first.Uri;
             var cites = live.Where(m => CitedTitles.ContainsKey(m.Uri)).SelectMany(m => CitedTitles[m.Uri]).ToHashSet(StringComparer.OrdinalIgnoreCase);
             if (choices.All(c => c.Target != target)) choices.Add(new Choice(target, label + (held.Count == 1 ? "" : $" ({string.Join(" + ", live.Where(m => !m.IsStore).Select(m => m.Source).Distinct())})"), born, died, Cites: cites.Count > 0 ? cites : null));
@@ -417,6 +439,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         }
         Lap("the search, shares, a merge's plan");
         var records = Item is null ? null : await p.Desk.RecordsForAsync(Item.String, asked.By, p.Manifest, groups: asked.AllRecords ? 40 : 8, perGroup: asked.AllRecords ? 100 : 3, ct: ct);
+        if (Item is not null) foreach (var r in Item.Records.Values) await PlaceKindAsync(r);
         var card = ToWire(queue, method, records) with { Help = await HelpAsync() };
         // what people have decided from the open list so far, for the notice over it: the measure of whether its offer is right
         if (DeskLists.All.Any(l => l.Key == method))
@@ -576,7 +599,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
                     [.. item.Evidence.Groups.Select(g => new Wire.CardGroup(g.Score, g.Sources, [.. g.Members.Select(m => new Wire.CardMember(m.Uri, m.Source, m.Label, m.Score, m.Veto, m.Reason, m.SetAside, m.IsStore))]))], item.Evidence.Hidden),
                 item.Entity is null ? null : Of(item.Entity),
                 [.. item.Notes.Select(n => new Wire.CardNote(n.Author, n.CreatedAt, n.Text))],
-                item.Records.ToDictionary(kv => kv.Key, kv => Of(kv.Value), StringComparer.Ordinal),
+                item.Records.ToDictionary(kv => kv.Key, kv => Of(kv.Value) with { PlaceKind = PlaceKindAsync(kv.Value) is { IsCompletedSuccessfully: true } kind ? kind.Result : null }, StringComparer.Ordinal),
                 item.Entities.ToDictionary(kv => kv.Key, kv => new Wire.CardEntityFacts(Of(kv.Value.Entity), kv.Value.Strings.Count,
                     kv.Value.Strings.OrderByDescending(s => s.String.Occurrences).FirstOrDefault() is { } fs ? Ref(fs.String) : null,
                     [.. kv.Value.Contexts.Select(p.Manifest.FieldName)], [.. kv.Value.Examples.Select(x => (x.Title ?? x.RecordId) + (x.Date is null ? "" : $" ({x.Date})"))], kv.Value.Placement, kv.Value.IsPlaceholder), StringComparer.Ordinal),

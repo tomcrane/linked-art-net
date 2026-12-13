@@ -53,3 +53,4 @@ works lists, `reports/fable-works-research-20261213.md`.
 | 2026-12-12 | B (read with judgement) | 150 cards of the works lists | `reports/opus-works-read-20261212.md` |
 | 2026-12-13 | C | 80 strings of the works lists, researched | `reports/fable-works-research-20261213.md` |
 | 2026-12-13 | A | about 50 cards, works lists, real decisions as `claude` | `reports/fable-usability-20261213.md` |
+| 2026-12-13 | A (second, fresh agent) | 42 cards: authors, places, publishers; 36 decided as `claude` | `reports/fable-usability-20261213b.md` |

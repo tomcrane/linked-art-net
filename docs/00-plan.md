@@ -200,7 +200,20 @@ the project front page already has figures. Hold it against a vanilla project.
   two-place joins are gone (Hampshire, Hills River, Carmel, Gorham, Pine Grove, North Kingstown), the two-spelling ones
   stay. NOT YET RUN on the store: it takes effect on cards at the next back end start, and on stored decisions at the
   next reconcile, which would then settle by vote at least Southampton (two strings), Wickford, Santa Barbara and
-  Bethlehem: READ what each takes before that reconcile. OPEN: "Different in
+  Bethlehem: READ what each takes before that reconcile.
+- SECOND USABILITY RUN, 2026-12-13 (`reports/fable-usability-20261213b.md`; 42 cards, 36 decided; NOT YET READ BY ME OR
+  ACTED ON). Its ten, most serious first: (1) wrong candidate first or marked out (the work tag on the wrong Peter
+  Bower; Bangor, Maine before Gwynedd; a Manitoba airport for St Andrews; an empty placeholder tinted); (2) "N records
+  agree they are one thing" sometimes untrue (Flynn, Tom 2707226), no way to flag a bad entity from the card; (3) "nothing
+  tells them apart" when subject dates, the publisher's town or impossible dates do; (4) things decided that it did not
+  decide (variants left unticked; "Same as what you just decided" on another kind of thing); (5) no sign a decision made
+  a difference: Swindon, 153 records, then Decided DOWN one and Unresolved UP one on the front page, three totals
+  disagree; (6) record-by-record does not scale (H.M.S.O. 201 records: no grouping by year, no "all the rest as");
+  (7) same-name places (three identical Saint-Etienne lines; Munich absent for "Munchen"); (8) the card moves (search
+  reloads to the top, the deciding button changes side, Skip says nothing); (9) place and publisher actions 8 to 20 s;
+  (10) the words ("no silent answer", "prominence stands aside", Tray/PROVISIONAL/STORE; "may name two people" wrong
+  4 of 4). TO CHECK: entities it made (Munich (Germany), Gerard, Bangor for Gwynedd, Temple, Philip, 1957- which may
+  duplicate "Temple, Philip" nb2010031434); "Coombs, David (introduction by)" and "Verona" settled by the rules after. OPEN: "Different in
   different records?" is overwhelming and he has never used it; the usability run to say whether it earns its place.
 - THE "DATES AGREE" LIST AND A GROUP AT 0.00 (the owner at "Marshall, Lambert, 1810-1870", 2729367, 2026-12-12): the
   entity's dates came from another string of the same wording while its ULAN record says 1809-1873, so "dates agree"

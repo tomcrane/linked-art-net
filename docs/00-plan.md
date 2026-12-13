@@ -31,11 +31,15 @@ and proposed; (3) MARC built in, the Met sets taken through; (4) a thin Linked A
 (5) the API split; (6) the desk again (name lists, works lists, help from an AI helper by two routes, the card laid
 out by the back end). Schema 25. Last commit of step 6: `10aa8f1`. Full test loop green on 2026-12-11.
 
-**NEXT, in this order:**
+**NEXT, in this order** (2026-12-13; the owner has done his desk session, sections 0 to 3 of
+[18-desk-session.md](18-desk-session.md); section 4, the AI helper, is still his):
 
-1. **The owner's session at the desk**, 2026-12-12, from the list in [18-desk-session.md](18-desk-session.md).
-2. **Opus runs at the desk** (section 2 below), on the same list and the new lists.
-3. What those two find decides what is built next. Nothing more is built before them unless he says.
+1. **Test rounds**, as set out in [19-test-rounds.md](19-test-rounds.md): a USABILITY run by Fable first (real
+   decisions as `claude`, about 50 cards), its findings mended or discussed; then CHECKING runs by Opus. Repeated.
+2. **The workbench as a whole** (section 3, "The workbench as a whole"): the owner's thoughts of 2026-12-13 on a
+   front page that shows the scale of the work, where to come in, and when it is done. To be designed WITH him
+   after the first usability run, not built before.
+3. Whether a rule may accept what a work's record names: after the researched read (section 3, "The desk").
 
 **Nothing is pushed since `45a126e`.** A push is the owner's. `main` is what is deployed and is far behind.
 
@@ -127,6 +131,21 @@ open is in section 3 under "The desk".
 
 A selection: what is likely to matter after the desk sessions. Each line is NOT BUILT unless it says otherwise.
 "Count first" is the standing rule for anything that would change what the rules decide.
+
+### The workbench as a whole
+
+The owner, 2026-12-13, in his words: "At the moment it's overwhelming, all the things that can be done." He wants:
+
+- a sense of the SCALE of the task ahead, and of completion or working towards it (metrics, visualisations);
+- a picture of a project END TO END (source records loaded, then families, then strings ...) that shows a person
+  WHERE THEY CAN COME IN and do work;
+- a sense of ORDER: what can be done piecemeal and in any order, and what must be done in sequence;
+- a sense of the GOAL and of when the work can be considered done, leading to a VERSIONED Linked Art export;
+- RE-ENTRY: the picture is one you come back to (ongoing alignment, merging, cleaning, newer data dumps);
+- loading authority data is an ADMIN activity, not part of a project.
+
+NOT DESIGNED YET. Material to hand: [17-end-to-end.md](17-end-to-end.md) is that picture in words, step by step;
+the project front page already has figures. Hold it against a vanilla project.
 
 ### The desk
 

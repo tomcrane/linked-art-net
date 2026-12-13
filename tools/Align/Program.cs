@@ -785,6 +785,19 @@ switch (args[0])
                 Console.WriteLine($"  {g.Score:0.00} {(m.Veto ? "VETO " : "")}{m.Candidate.Label} <{m.Candidate.Uri}> {(m.CitesRecord is null ? "" : "CITES ")}{m.Reason}");
         return 0;
     }
+    case "profile":
+    {
+        // the profile of one string's records as the desk shows it, to the console: for reading what "stands apart" flags
+        // (profile --string 2709651)
+        if (!long.TryParse(Option("--string"), out var one) || await store.GetSourceStringAsync(one) is not { } s) { Console.Error.WriteLine("profile --string <id>: no such string"); return 1; }
+        var all = await store.RecordsToProfileAsync(one);
+        if (RecordProfile.Of(all, all.Count, s.Context) is not { } p) { Console.WriteLine($"{s.Id} \"{s.Raw}\": {all.Count} records, too few to profile"); return 0; }
+        Console.WriteLine($"{s.Id} {s.Context} \"{s.Raw}\": {p.Read} records, {p.From} to {p.To} ({p.Dated} dated)");
+        foreach (var f in p.Fields) Console.WriteLine($"  {f.Field} ({f.Distinct} values, {f.Without} without): {string.Join(" · ", f.Top.Select(t => $"{t.Value} ({t.Records})"))}");
+        foreach (var a in p.Apart) Console.WriteLine($"  APART {a.Title} ({a.Date}): {a.Why}");
+        if (p.ApartInAll > p.Apart.Count) Console.WriteLine($"  and {p.ApartInAll - p.Apart.Count} more apart");
+        return 0;
+    }
     case "preview":
     {
         // what a reconcile would do with the strings no run has decided yet (a source just collected), written to a file and not to

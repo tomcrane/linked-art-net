@@ -9493,6 +9493,166 @@
         },
         "description": "What accepting together would do: the entities of the project among the targets (\u0060Ours\u0060) become one, \u0060Survivor\u0060 unless another is chosen; \u0060Identifiers\u0060 are added to it; \u0060Merging\u0060 how many merge."
       },
+      "CardProfile": {
+        "required": [
+          "read",
+          "from",
+          "to",
+          "dated",
+          "fields",
+          "apart",
+          "apartInAll"
+        ],
+        "type": "object",
+        "properties": {
+          "read": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "from": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "to": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "dated": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardProfileField"
+            }
+          },
+          "apart": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardProfileApart"
+            }
+          },
+          "apartInAll": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "All a string\u0027s records at once (four or more): how many were read, over what years, what each other field most often says, and the records that stand apart from the rest. Counts only; nothing is decided by it."
+      },
+      "CardProfileApart": {
+        "required": [
+          "system",
+          "record",
+          "title",
+          "date",
+          "why"
+        ],
+        "type": "object",
+        "properties": {
+          "system": {
+            "type": "string"
+          },
+          "record": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "why": {
+            "type": "string"
+          }
+        },
+        "description": "A record that stands apart: dated far from the rest, or sharing nothing with any other."
+      },
+      "CardProfileField": {
+        "required": [
+          "field",
+          "distinct",
+          "without",
+          "top"
+        ],
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "distinct": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "without": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "top": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardProfileValue"
+            }
+          }
+        },
+        "description": "A field across the string\u0027s records: its commonest values with the records holding each, how many values it has in all, how many records lack it."
+      },
+      "CardProfileValue": {
+        "required": [
+          "value",
+          "records"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "CardPulled": {
         "required": [
           "source",
@@ -9803,6 +9963,16 @@
               },
               {
                 "$ref": "#/components/schemas/StringRef"
+              }
+            ]
+          },
+          "profile": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CardProfile"
               }
             ]
           }

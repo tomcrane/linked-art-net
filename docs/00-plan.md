@@ -179,9 +179,12 @@ the project front page already has figures. Hold it against a vanilla project.
   is dated or qualified and not a catch-all, the first is boxed only with evidence beyond the name or when nothing is
   level with it (`layout.leads`, `layout.highlight`), the score has words beside it; a catch-all heading no longer
   counts as citing a record; the foot keeps only Undo, Unskip and the note (Skip and Next are in the bar). NOT BUILT:
-  the date near miss (1936 against 1938: "O'Neill, Terry" 2760688), to count first. AGREED, NOT BUILT: a PROFILE of
-  all a string's records above the candidates (count, date span, commonest subjects, publishers and places, the
-  records that stand apart, each count a link), in code from the fields; grouping by place then one way to slice.
+  the date near miss (1936 against 1938: "O'Neill, Terry" 2760688), to count first. BUILT: a PROFILE of all a
+  string's records at the head of the records card (four records or more: 737 of 8,871 waiting strings; `RecordProfile`,
+  `Align profile --string`): count, years, each other field's commonest values, the records dated far from the rest;
+  the groups below all start folded. In code, no AI. TRIED AND LEFT OUT: "shares nothing with any other record" (read
+  on 50 strings: noise). OPEN: the records still stand above the candidates; a field's count does not yet open just
+  those records (its name regroups by the field).
 - THE "DATES AGREE" LIST AND A GROUP AT 0.00 (the owner at "Marshall, Lambert, 1810-1870", 2729367, 2026-12-12): the
   entity's dates came from another string of the same wording while its ULAN record says 1809-1873, so "dates agree"
   is the string agreeing with itself; and a group holding a live project entity at 1.00 beside a ruled-out record

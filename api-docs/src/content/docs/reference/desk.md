@@ -121,6 +121,8 @@ its list at once.
 ### The source records: `records`
 
 `count` records in all, grouped by what the field `by` says, the largest groups, the first few records of each
+
+`profile` (four records or more) is all of them at once: `read` records over the years `from` to `to` (`dated` of them carry a date), and for each other field that two records or more agree in, its commonest values (`top`: `value`, `records`), how many values it has (`distinct`) and how many records lack it (`without`). `apart` names the records dated far from the rest (outside the middle half of the dates by three times its width, and by 25 years at least), with `why`; `apartInAll` counts them. Counts only: nothing is decided by it.
 (`system`, `record`, `url` where the project's rules give one, `title`, `date`, and `naming`, the record's other
 fields). `reprint` says why a record may be a reprint or a later edition, whose author may be long dead. `hints` say
 where a group's publisher is. `via` is the whole heading whose records these are, when the string is a part of one.

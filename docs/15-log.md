@@ -1348,3 +1348,5 @@ docs/19-test-rounds.md. From the usability run, built: the desk's bar (string, j
 card scrolls), the rarer answers folded, every record of a string on request.
 Then, agreed with the owner: ruled-out candidates folded to a line each; the candidate a work names first when its
 heading is dated or qualified; the first boxed only with evidence beyond the name; the score in words; the foot tidied.
+A profile of all a string's records at the head of the records card (count, years, commonest values, records dated
+far from the rest), read on fifty strings first; the test "shares nothing with any other" was noise and left out.

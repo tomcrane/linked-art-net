@@ -393,6 +393,30 @@ else
         var shown = recs.Groups.Sum(g => g.Records);
         var groupFields = recs.GroupFields;
         <div class="card" id="records"><h3 style="margin-top:0">In the records</h3>
+        @* ALL the records at once, before any of them: what the field most often says, and the records dated far from the rest. The
+           groups below then all start folded, so that no one group reads as the evidence (the owner, 2026-12-13) *@
+        @if (recs.Profile is { } profile)
+        {
+            <div class="profile">
+                <p style="margin:0 0 .4rem"><strong>@profile.Read.ToString("N0") records@(profile.Read < recs.Count ? $" read of {recs.Count:N0}" : "")</strong>@if (profile.From is { } pFrom && profile.To is { } pTo) { <text>, @(pFrom == pTo ? pFrom.ToString() : $"{pFrom} to {pTo}")</text> }@if (profile.Dated < profile.Read) { <span class="muted"> (@(profile.Read - profile.Dated) undated)</span> }</p>
+                <table class="profile-fields small">
+                @foreach (var pfield in profile.Fields)
+                {
+                    <tr><th><a data-keep-place title="Group the records below by this" href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id, by = pfield.Field, allRecords = true })#records">@pfield.Field</a></th>
+                        <td>@foreach (var pv in pfield.Top) { <span class="profile-value">@pv.Value <span class="muted">(@pv.Records)</span></span> }@if (pfield.Distinct > pfield.Top.Count) { <span class="muted">and @(pfield.Distinct - pfield.Top.Count) other@(pfield.Distinct - pfield.Top.Count == 1 ? "" : "s")</span> }@if (pfield.Without > 0) { <span class="muted"> · @pfield.Without without</span> }</td></tr>
+                }
+                </table>
+                @if (profile.Apart.Count > 0)
+                {
+                    <p class="small" style="margin:.5rem 0 0"><strong>@(profile.ApartInAll == 1 ? "One record stands apart by its date" : profile.ApartInAll + " records stand apart by their date"):</strong></p>
+                    <ul class="small" style="margin:.2rem 0 0; padding-left:1.1rem">
+                    @foreach (var pa in profile.Apart) { <li>@(pa.Title ?? pa.Record) <span class="muted">@pa.Why</span></li> }
+                    @if (profile.ApartInAll > profile.Apart.Count) { <li class="muted">and @(profile.ApartInAll - profile.Apart.Count) more</li> }
+                    </ul>
+                }
+                <p class="small muted" style="margin:.5rem 0 0">Counted over every record of the string; a count in brackets is the records that say it. A field's name groups the records below by it.</p>
+            </div>
+        }
         <p class="small muted">In <strong>@recs.Count.ToString("N0")</strong> record@(recs.Count == 1 ? "" : "s")@if (recs.Via is { } via) { <text>, those of "@via.Text", which it is part of</text> }@if (recs.Groups.Count > 1 || shown < recs.Count)
             {
                 <text>, grouped by what <strong>@recs.By</strong> says@(shown < recs.Count ? $" (the {recs.Groups.Count} largest groups, {shown:N0} records)" : "")</text>
@@ -408,7 +432,7 @@ else
         @foreach (var g in recs.Groups)
         {
             var several = recs.Groups.Count > 1;
-            @if (several) { @:<details class="rec-group" @(ReferenceEquals(g, recs.Groups[0]) ? "open" : "")><summary class="small"><span class="muted">@recs.By:</span> <strong>@(g.Value ?? "(none given)")</strong> <span class="muted">· @g.Records.ToString("N0") record@(g.Records == 1 ? "" : "s")</span>@if (g.Hints.FirstOrDefault(h => h.Place is not null) is { } lead) { <span class="hint" title="A hint, not a decision: where this publisher is, by @(lead.From == "table" ? "the shipped table of publishers" : "its other imprints in this project")"> · in @lead.Place</span> }@if (recs.Via is null && g.Value is not null) { <label style="text-transform:none; letter-spacing:normal; font-size:inherit; font-weight:400; color:inherit; margin:0 0 0 .8rem; display:inline" title="Decide only the records of this group: the next Accept or Same as you press decides the ticked records, each for itself, and not the string"><input type="checkbox" data-records value="by|@recs.By|@g.Value" /> decide only @(g.Records == 1 ? "this record" : $"these {g.Records:N0}")</label> }</summary>
+            @if (several) { @:<details class="rec-group" @(ReferenceEquals(g, recs.Groups[0]) && recs.Profile is null ? "open" : "")><summary class="small"><span class="muted">@recs.By:</span> <strong>@(g.Value ?? "(none given)")</strong> <span class="muted">· @g.Records.ToString("N0") record@(g.Records == 1 ? "" : "s")</span>@if (g.Hints.FirstOrDefault(h => h.Place is not null) is { } lead) { <span class="hint" title="A hint, not a decision: where this publisher is, by @(lead.From == "table" ? "the shipped table of publishers" : "its other imprints in this project")"> · in @lead.Place</span> }@if (recs.Via is null && g.Value is not null) { <label style="text-transform:none; letter-spacing:normal; font-size:inherit; font-weight:400; color:inherit; margin:0 0 0 .8rem; display:inline" title="Decide only the records of this group: the next Accept or Same as you press decides the ticked records, each for itself, and not the string"><input type="checkbox" data-records value="by|@recs.By|@g.Value" /> decide only @(g.Records == 1 ? "this record" : $"these {g.Records:N0}")</label> }</summary>
             }
             @if (g.Hints is { Count: > 0 } groupHints)
             {

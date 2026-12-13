@@ -221,6 +221,12 @@ tbody th { font-size: inherit; letter-spacing: 0; text-transform: none; color: v
 
 /* a decided card: the chosen candidate marked, the others folded (the owner, 2026-11-15) */
 .chosen-tag { background: #2f7d4f; color: #fff; border-color: #2f7d4f; }
+/* the profile of all a string's records, at the head of the records card (2026-12-13) */
+.profile { border-bottom: 1px solid var(--rule); padding-bottom: 0.75rem; margin-bottom: 0.75rem; }
+table.profile-fields { border-collapse: collapse; }
+table.profile-fields th { text-align: left; font-weight: 400; padding: 0.1rem 1rem 0.1rem 0; vertical-align: top; white-space: nowrap; }
+table.profile-fields td { padding: 0.1rem 0; }
+.profile-value { margin-right: 0.9rem; }
 .card.ruled-out { background: var(--panel); }
 ul.ruled-out-list { margin: 0.25rem 0 0; padding-left: 1.1rem; }
 ul.ruled-out-list li { margin: 0.15rem 0; }

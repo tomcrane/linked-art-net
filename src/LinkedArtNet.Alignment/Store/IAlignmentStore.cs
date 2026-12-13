@@ -161,6 +161,8 @@ public interface IAlignmentStore
     Task<int> MarkRecordsGoneAsync(string dataset, string system, string collect, CancellationToken ct = default);
     /// <summary>How many records a string occurs in.</summary>
     Task<int> RecordCountAsync(long stringId, CancellationToken ct = default);
+    /// <summary>The records a string occurs in, each with its date and all its fields, for the profile of them (<see cref="Reconciliation.RecordProfile"/>); the first <paramref name="limit"/> by record.</summary>
+    Task<IReadOnlyList<Reconciliation.ProfiledRecord>> RecordsToProfileAsync(long stringId, int limit = 2000, CancellationToken ct = default);
     /// <summary>
     /// By "system|record", for the records a string stands in: the year of the earliest other record of the dataset with the same title,
     /// where that is two years or more before the record's own. A sign of a reprint or a later edition, and no more: the catalogue's

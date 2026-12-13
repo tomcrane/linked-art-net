@@ -1190,7 +1190,14 @@ public sealed record CardPicture(string? ThumbUrl, string? FilePage, string? Fil
 public sealed record CardEntityFacts(CardEntity Entity, int Strings, StringRef? First, IReadOnlyList<string> Contexts, IReadOnlyList<string> SeenIn, string? Placement, bool IsPlaceholder);
 public sealed record CardPlaced(double Lat, double Long, string? Near, string? Via, bool Approximate);
 
-public sealed record CardRecords(int Count, string By, IReadOnlyList<string> GroupFields, IReadOnlyList<CardRecordGroup> Groups, StringRef? Via);
+public sealed record CardRecords(int Count, string By, IReadOnlyList<string> GroupFields, IReadOnlyList<CardRecordGroup> Groups, StringRef? Via, CardProfile? Profile = null);
+/// <summary>All a string's records at once (four or more): how many were read, over what years, what each other field most often says, and the records that stand apart from the rest. Counts only; nothing is decided by it.</summary>
+public sealed record CardProfile(int Read, int? From, int? To, int Dated, IReadOnlyList<CardProfileField> Fields, IReadOnlyList<CardProfileApart> Apart, int ApartInAll);
+/// <summary>A field across the string's records: its commonest values with the records holding each, how many values it has in all, how many records lack it.</summary>
+public sealed record CardProfileField(string Field, int Distinct, int Without, IReadOnlyList<CardProfileValue> Top);
+public sealed record CardProfileValue(string Value, int Records);
+/// <summary>A record that stands apart: dated far from the rest, or sharing nothing with any other.</summary>
+public sealed record CardProfileApart(string System, string Record, string? Title, string? Date, string Why);
 public sealed record CardRecordGroup(string? Value, int Records, IReadOnlyList<CardHint> Hints, IReadOnlyList<CardSourceRecord> First);
 public sealed record CardHint(string From, string? Place, string Text, string? Uri, string? EntityId);
 

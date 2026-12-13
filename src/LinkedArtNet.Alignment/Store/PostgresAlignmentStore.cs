@@ -2006,6 +2006,30 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return Convert.ToInt32(await cmd.ExecuteScalarAsync(ct), CultureInfo.InvariantCulture);
     }
 
+    public async Task<IReadOnlyList<Reconciliation.ProfiledRecord>> RecordsToProfileAsync(long stringId, int limit = 2000, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            "select distinct on (r.system, r.record_id) r.system, r.record_id, r.title, r.date, r.fields::text from occurrences o join records r using (dataset, system, record_id) " +
+            "where o.string_id = @id order by r.system, r.record_id limit @limit");
+        Add(cmd, "id", stringId); Add(cmd, "limit", limit);
+        var list = new List<Reconciliation.ProfiledRecord>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct))
+        {
+            var fields = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+            if (Str(r, 4) is { } json)
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(json);
+                if (doc.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object)
+                    foreach (var p in doc.RootElement.EnumerateObject())
+                        if (p.Value.ValueKind == System.Text.Json.JsonValueKind.Array)
+                            fields[p.Name] = [.. p.Value.EnumerateArray().Where(v => v.ValueKind == System.Text.Json.JsonValueKind.String).Select(v => v.GetString()!)];
+            }
+            list.Add(new Reconciliation.ProfiledRecord(r.GetString(0), r.GetString(1), Str(r, 2), Str(r, 3), fields));
+        }
+        return list;
+    }
+
     public async Task<IReadOnlyList<AwayRow>> QualifiedPlacesOutweighedAsync(string dataset, CancellationToken ct = default)
     {
         // each name looked up on its own (lateral, offset 0), as in the check beside it; half a second over PMC

@@ -38,7 +38,7 @@ public sealed record EntityFacts(Entity Entity, IReadOnlyList<DecidedString> Str
 public sealed record TogetherPlan(Entity Survivor, IReadOnlyList<Entity> Merging, IReadOnlyList<Entity> Ours, IReadOnlyList<string> Identifiers);
 
 /// <summary>A string's records for the desk: how many there are, the field they are grouped by, the largest groups, and the whole value whose records these are when the string has none of its own.</summary>
-public sealed record StringRecords(int Count, string By, IReadOnlyList<RecordGroup> Groups, SourceString? Via)
+public sealed record StringRecords(int Count, string By, IReadOnlyList<RecordGroup> Groups, SourceString? Via, RecordProfile? Profile = null)
 {
     /// <summary>What is known of where each group's publisher is, by the group's value; empty unless a place is grouped by its publisher.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<FieldHint>> Hints { get; init; } = new Dictionary<string, IReadOnlyList<FieldHint>>();
@@ -498,7 +498,9 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
         if (by == "publisher" && reconciler.Read(s).Classes is [EntityClass.Place, ..])
             foreach (var g in found)
                 if (g.Value is { } publisher && !publisher.Contains(" · ", StringComparison.Ordinal) && await PublisherHintsAsync(s, publisher, ct) is { Count: > 0 } h) hints[publisher] = h;
-        return new StringRecords(count, by, found, via) { Hints = hints };
+        // every record at once, where there are enough of them to have a shape (RecordProfile); the field the string itself is in is left out
+        var profile = count < RecordProfile.Least ? null : RecordProfile.Of(await store.RecordsToProfileAsync(id, ct: ct), count, found.SelectMany(g => g.First).Select(x => x.Field).FirstOrDefault() ?? s.Context);
+        return new StringRecords(count, by, found, via, profile) { Hints = hints };
     }
 
     /// <summary>

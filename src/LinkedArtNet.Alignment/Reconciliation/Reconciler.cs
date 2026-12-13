@@ -2063,6 +2063,14 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             // "Balmoral Castle (Scotland)", a body there, is TGN's Balmoral Castle; "Peterborough Abbey" is not Peterborough, nor
             // "Herne (England : Parish)" the village
             through = through.Where(a => SameClass(a.Candidate, b.Candidate) || NamesTheString(reading, b.Candidate)).ToList();
+            // A HEADING THAT ANSWERED BY A VARIANT ALONE IS NOT ITS HOLDER (the owner's desk, 2026-12-13, at "Southampton": LoC's
+            // "Hampshire (England)", which carries the old "County of Southampton", was placed through TGN's Southampton the unitary
+            // authority, both being in England, and the card offered "Same as Hampshire"). Counted that day on one project: 140
+            // waiting cards join a TGN and a LoC record this way, the two names differ on 29, and of 30 such pairs read some 20 are
+            // one place in two spellings (Antwerpen and Antwerp, Chennai and Madras) and some 10 are two places (Berwick and
+            // Berwickshire, Brooklyn and Hills River, Northampton and Fish Pond). So the heading joins only when its OWN name, the
+            // qualifier set aside, is the string's name or one of the holder's names
+            through = through.Where(a => OwnNameIs(reading, b.Candidate, a.Candidate)).ToList();
             // a holder this loop has already joined to another holder is that holder (the project's "Cornwall (England : County)"
             // placed through TGN's Cornwall is not a second Cornwall for LoC's heading to be "inside"): read the joins made so far
             through = through.Select(a => list.First(m => m.Candidate.Uri == a.Candidate.Uri)).ToList();
@@ -2257,6 +2265,18 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
     {
         if (c.Label is null || TypeWord.IsMatch(c.Label)) return false;
         return NameMatcher.Score(reading.Text, [Qualified.Split(c.Label).Name]) >= 0.97;
+    }
+
+    /// <summary>The record's own name, its qualifier set aside, is the string's name or a name of the record it would be placed through; a record with no label is not judged.</summary>
+    private static bool OwnNameIs(StringReading reading, Candidate c, Candidate holder)
+    {
+        if (c.Label is null) return true;
+        var own = Qualified.Split(c.Label).Name;
+        if (NameMatcher.Score(reading.Text, [own]) >= 0.93) return true;
+        var names = new List<string>();
+        if (holder.Label is { } l) names.Add(Qualified.Split(l).Name);
+        if (holder.Labels is { } more) names.AddRange(more.Select(x => Qualified.Split(x).Name));
+        return names.Count > 0 && NameMatcher.Score(own, names) >= 0.93;
     }
 
     private static readonly System.Text.RegularExpressions.Regex TypeWord = new(@"\([^()]* : [^()]*\)", System.Text.RegularExpressions.RegexOptions.Compiled);

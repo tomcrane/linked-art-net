@@ -1352,3 +1352,5 @@ A profile of all a string's records at the head of the records card (count, year
 far from the rest), read on fifty strings first; the test "shares nothing with any other" was noise and left out.
 Date near misses counted (21 waiting strings within two years) and kept in view on the card; the gazetteer's kind of
 place shown on a candidate and in the per-record choices (the owner at "Southampton").
+The place join changed with the owner's word: a heading that answers by a variant alone is not joined to a place of
+the string's name (Hampshire is not Southampton). Compared on 140 cards before and after.

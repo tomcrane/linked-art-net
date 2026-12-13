@@ -195,7 +195,12 @@ the project front page already has figures. Hold it against a vanilla project.
   140 waiting cards join a TGN and a LoC record "placed through tgn"; on 29 the two names differ. Of 30 pairs read, some
   20 are one place in two spellings (Antwerpen/Antwerp, Chennai/Madras) and some 10 are two places (Southampton/Hampshire,
   Berwick/Berwickshire, Brooklyn/Hills River (P.E.I.), Bethlehem/Carmel (Ind.), Northampton/Fish Pond). The join to read:
-  the LoC heading's VARIANT name carried it, not its own. Rule change, not made. OPEN: "Different in
+  the LoC heading's VARIANT name carried it, not its own. RULE CHANGED 2026-12-13 (the owner's word): a heading is placed
+  through a holder only when its own name is the string's or one of the holder's (`OwnNameIs`). On the 140 cards: the
+  two-place joins are gone (Hampshire, Hills River, Carmel, Gorham, Pine Grove, North Kingstown), the two-spelling ones
+  stay. NOT YET RUN on the store: it takes effect on cards at the next back end start, and on stored decisions at the
+  next reconcile, which would then settle by vote at least Southampton (two strings), Wickford, Santa Barbara and
+  Bethlehem: READ what each takes before that reconcile. OPEN: "Different in
   different records?" is overwhelming and he has never used it; the usability run to say whether it earns its place.
 - THE "DATES AGREE" LIST AND A GROUP AT 0.00 (the owner at "Marshall, Lambert, 1810-1870", 2729367, 2026-12-12): the
   entity's dates came from another string of the same wording while its ULAN record says 1809-1873, so "dates agree"

@@ -646,10 +646,32 @@ public class GroupingTests
         var locDownton = new Candidate("l3", "loc", "Downton (Wiltshire, England)", EntityClass.Place, null, [], "local", 0.85, Placement: "Wiltshire, England");
         var onTheRock = new Candidate("l4", "loc", "Downton on the Rock (England)", EntityClass.Place, null, [], "local", 0.85, Placement: "England");
         var two = Reconciler.Score(downton, [tgnDownton, locDownton, onTheRock], 120);
-        Assert.Equal("t2", two[1].JoinedTo); Assert.Null(two[2].JoinedTo); Assert.True(two[2].SetAside);
+        // since 2026-12-13 a heading whose own name is neither the string's nor the holder's is not placed through it at all, so it is
+        // not joined and has nothing to be set aside from (it was joined and then set aside)
+        Assert.Equal("t2", two[1].JoinedTo); Assert.Null(two[2].JoinedTo); Assert.False(two[2].SetAside);
         // a typed heading alone is the place at its level, as before
         var alone = Reconciler.Score(reading, [tgn, town], 120);
         Assert.False(alone[1].SetAside);
+    }
+
+    [Fact]
+    public void A_heading_that_answers_by_a_variant_alone_is_not_placed_through_a_place_of_the_strings_name()
+    {
+        // the owner's desk, 2026-12-13, at "Southampton": LoC's Hampshire carries the old "County of Southampton" and was joined to
+        // TGN's Southampton the unitary authority, the card offering "Same as Hampshire"
+        var reading = Reading("Southampton", EntityClass.Place);
+        var town = new Candidate("t1", "tgn", "Southampton", EntityClass.Place, null, [], "local", 1.0, Placement: "Southampton, England, United Kingdom, Europe, World", PlaceType: "inhabited places");
+        var authority = new Candidate("t2", "tgn", "Southampton", EntityClass.Place, null, [], "local", 1.0, Placement: "England, United Kingdom, Europe, World", PlaceType: "unitary authorities", Labels: ["City of Southampton"]);
+        var loc = new Candidate("l1", "loc", "Southampton (England)", EntityClass.Place, null, [], "local", 0.85, Placement: "England");
+        var hampshire = new Candidate("l2", "loc", "Hampshire (England)", EntityClass.Place, null, [], "local", 0.85, Placement: "England", ByVariant: true);
+        var scored = Reconciler.Score(reading, [town, authority, loc, hampshire], 120);
+        Assert.Null(scored[3].JoinedTo);
+        Assert.DoesNotContain("placed through", scored[3].Reason);
+        // one place in two spellings still joins: the holder's other name is the heading's own
+        var antwerp = Reading("Antwerpen", EntityClass.Place);
+        var tgnAntwerp = new Candidate("t3", "tgn", "Antwerpen", EntityClass.Place, null, [], "local", 1.0, Placement: "Antwerpen, Flanders, Belgium, Europe, World", Labels: ["Antwerp", "Anvers"]);
+        var locAntwerp = new Candidate("l3", "loc", "Antwerp (Belgium)", EntityClass.Place, null, [], "local", 0.85, Placement: "Belgium", ByVariant: true);
+        Assert.Equal("t3", Reconciler.Score(antwerp, [tgnAntwerp, locAntwerp], 120)[1].JoinedTo);
     }
 
     [Fact]

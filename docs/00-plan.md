@@ -154,6 +154,18 @@ the project front page already has figures. Hold it against a vanilla project.
 
 ### The desk
 
+- THE FIRST USABILITY RUN (Fable as a new cataloguer, 2026-12-13; 50 cards, 48 decided as `claude`, for the owner to
+  check; reports/fable-usability-20261213.md, read its ten findings). Most serious: (1) the HIGHLIGHTED FIRST CANDIDATE
+  IS USUALLY WRONG on the works lists and "1.00" is only the spelling; the one the work names is never sorted first
+  (2707430, 2770753); (2) impossible candidates shown at full length (2710478: ten men of 1625-1856 for a 1920 book);
+  (3) dates misused (2758856 a dated string "nothing tells them apart"; 2760688 the right man at 0.00 for 1936 against
+  1938); (4) one man offered twice with no way to join (ULAN candidate and the LoC heading the work names: 2711073,
+  2711524); (5) the page too long, Skip/Next 6 to 12 screens down, "and 1 more" cannot be opened. Also: no label on
+  the two drop-downs; the paid AI button is the first control; "decided queued" reads as a contradiction; "Next" did
+  nothing on 2759291; "ask the web" is a paragraph only an AI answer box takes. GOOD, keep: the works section and its
+  warning, the desk going on to the same name, "made from", undo. Entities it thinks wrong: "Thomas, Sarah, 1965-"
+  (n96080422) and "Martin, Simon, 1965-" (nb2015001136). DESIGN WITH THE OWNER before building (1), (2) and (5).
+
 - THE "DATES AGREE" LIST AND A GROUP AT 0.00 (the owner at "Marshall, Lambert, 1810-1870", 2729367, 2026-12-12): the
   entity's dates came from another string of the same wording while its ULAN record says 1809-1873, so "dates agree"
   is the string agreeing with itself; and a group holding a live project entity at 1.00 beside a ruled-out record

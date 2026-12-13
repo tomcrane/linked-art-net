@@ -191,7 +191,11 @@ the project front page already has figures. Hold it against a vanilla project.
   PLACES (the owner at "Southampton", 2026-12-13): BUILT the gazetteer's kind of place on the candidate ("inhabited
   place", "unitary authority") and in the per-record choices. OPEN: TGN's unitary authority Southampton is joined with
   LoC's "Hampshire (England)" through its variant "County of Southampton" and offered as "Same as Hampshire": count
-  how many groups join a TGN place to a LoC heading of another name before changing the join. OPEN: "Different in
+  how many groups join a TGN place to a LoC heading of another name before changing the join. COUNTED 2026-12-13:
+  140 waiting cards join a TGN and a LoC record "placed through tgn"; on 29 the two names differ. Of 30 pairs read, some
+  20 are one place in two spellings (Antwerpen/Antwerp, Chennai/Madras) and some 10 are two places (Southampton/Hampshire,
+  Berwick/Berwickshire, Brooklyn/Hills River (P.E.I.), Bethlehem/Carmel (Ind.), Northampton/Fish Pond). The join to read:
+  the LoC heading's VARIANT name carried it, not its own. Rule change, not made. OPEN: "Different in
   different records?" is overwhelming and he has never used it; the usability run to say whether it earns its place.
 - THE "DATES AGREE" LIST AND A GROUP AT 0.00 (the owner at "Marshall, Lambert, 1810-1870", 2729367, 2026-12-12): the
   entity's dates came from another string of the same wording while its ULAN record says 1809-1873, so "dates agree"

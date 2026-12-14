@@ -655,6 +655,22 @@ public class GroupingTests
     }
 
     [Fact]
+    public void A_place_labelled_with_its_own_name_again_in_brackets_is_the_bare_name()
+    {
+        // "München" (the second usability run, 2026-12-13): the gazetteer's city is "München (Kreisfreie Stadt München)", with no bare form
+        Assert.Equal("München", LocalIndexSource.NameAgainInBrackets("München (Kreisfreie Stadt München)"));
+        Assert.Equal("Los Angeles", LocalIndexSource.NameAgainInBrackets("Los Angeles (Los Angeles county)"));
+        // brackets that tell places apart are left to: a kind, a period, somewhere else, a longer word that only begins with the name
+        Assert.Null(LocalIndexSource.NameAgainInBrackets("China (historical)")); Assert.Null(LocalIndexSource.NameAgainInBrackets("Florence (near)"));
+        Assert.Null(LocalIndexSource.NameAgainInBrackets("Göttingen (Niedersachsen)")); Assert.Null(LocalIndexSource.NameAgainInBrackets("Munich (Germany)"));
+        Assert.Null(LocalIndexSource.NameAgainInBrackets("Bath (Bathurst)")); Assert.Null(LocalIndexSource.NameAgainInBrackets("München"));
+        static AuthorityRecord Tgn(string uri, string label) => new(uri, "tgn", label, [], "Place", null, [], null, DateTimeOffset.UtcNow, null);
+        var reading = Reading("München", EntityClass.Place);
+        Assert.Equal(1.0, LocalIndexSource.ToCandidate(Tgn("t1", "München (Kreisfreie Stadt München)"), reading, "local").NameScore);
+        Assert.Equal(0.85, LocalIndexSource.ToCandidate(Tgn("t2", "München (historical)"), reading, "local").NameScore);
+    }
+
+    [Fact]
     public void A_sources_one_record_of_a_name_is_not_joined_to_anothers_dated_one_where_its_own_account_is_at_odds()
     {
         // the second usability run (2026-12-13) at "Flynn, Tom": the project's entity held LoC's writer on art, born 1956, with ULAN's

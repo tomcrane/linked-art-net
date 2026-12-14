@@ -430,6 +430,13 @@ public sealed class LocalIndexSource(IAlignmentStore store, string source, int l
         // capitals (finding 28, 2026-10-21)
         var (nameScore, matched) = NameMatcher.Best(reading.Text, labels);
         if (nameScore >= 0.97 && matched is not null && IsAcronym(matched) && !AllCapitals(reading.String.Raw)) nameScore = 0.85;
+        // a place's label whose brackets only say its own name again ("München (Kreisfreie Stadt München)", "Los Angeles (Los Angeles
+        // county)") is the bare name: at 0.85, "equal once the brackets go", the city stood below three hamlets called München and was
+        // not among the candidates a reader saw (the second usability run, 2026-12-13). Counted 2026-12-14: 784 of 2.99 million TGN
+        // records are labelled in brackets with no bare form, and 20 strings of one project are the bare name of one; for most the
+        // brackets DO tell apart ("China (historical)", "Egypt (ancient)", "Florence (near)") and those stay at 0.85
+        if (nameScore < 0.97 && cls == EntityClass.Place && labels.Select(NameAgainInBrackets).OfType<string>().ToList() is { Count: > 0 } bare
+            && NameMatcher.Score(reading.Text, bare) is var asBare && asBare > nameScore) nameScore = asBare;
         // a body's name is exact without its legal suffix or a courtesy prefix ("Rowman and Littlefield" is "Rowman and Littlefield,
         // Inc."; "Messrs E & H Lumley" is "E & H Lumley"), and without LoC's type qualifier ("E. & H. Lumley (Firm)", "Remondini
         // (Firm)"), which tells the firm from a person of the name, not from another firm; a person's record ("Clark, Art") stays
@@ -472,6 +479,16 @@ public sealed class LocalIndexSource(IAlignmentStore store, string source, int l
         return new Candidate(r.Uri, r.Source, r.Label, cls, lifespan, sameAs, stage, nameScore, null, nationalities, Disambiguated: disambiguated,
             Placement: placement, Collections: collections, PlaceType: placeType, ByVariant: byVariant, ByPossessive: byPossessive, Labels: r.Labels, Citations: citations, DatesFrom: datesFrom,
             BornAbout: lifespan is null or { IsDated: false, IsWorking: false } ? Lifespan.BornIn(description) : null);
+    }
+
+    /// <summary>The name before a label's brackets, where the brackets hold that whole name again ("München (Kreisfreie Stadt München)"); null otherwise.</summary>
+    internal static string? NameAgainInBrackets(string label)
+    {
+        var open = label.IndexOf(" (", StringComparison.Ordinal);
+        if (open <= 0 || !label.EndsWith(')')) return null;
+        var name = label[..open].Trim(); var inside = label[(open + 2)..^1];
+        if (name.Length < 3) return null;
+        return System.Text.RegularExpressions.Regex.IsMatch(inside, $@"(?<![\p{{L}}\p{{N}}]){System.Text.RegularExpressions.Regex.Escape(name)}(?![\p{{L}}\p{{N}}])", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant) ? name : null;
     }
 
     /// <summary>Letters only, two to eight, all capitals but for a plural's trailing "s": "SCOTS", "RIBA", and LoC's "SCOTs" (2026-10-22, the owner's query).</summary>

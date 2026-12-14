@@ -1364,3 +1364,5 @@ place leads where the rules say prominence does not separate the candidates.
 The join of one source's only record of a name to another's dated one traced from the "Flynn, Tom" entity, counted
 (139 strings one way, 3,446 the other), changed for the first, and a seventh check added that lists the 33 identifiers
 the rule would no longer join. Align evaluate gained --no-store. Backups to Dropbox raised by the owner.
+A refused lone record is set aside (the 27 accepted on the dated record alone). "München" traced to a gazetteer label
+in brackets and mended for labels that repeat their own name. tools/backup.sh written and the first dump made.

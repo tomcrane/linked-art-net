@@ -258,13 +258,14 @@ the project front page already has figures. Hold it against a vanilla project.
   MUNICH TRACED 2026-12-14 ("München", 2707131): TGN labels the city "München (Kreisfreie Stadt München)" with no bare
   form, and a label with brackets scores 0.85 against the bare name, below three hamlets at 1.00. 784 of 2.99 million
   TGN records are so labelled; 20 strings here are the bare name of one, and for most the brackets DO tell apart
-  ("China (historical)", "Egypt (ancient)", "Florence (near)"). PROPOSED, NOT MADE: where the brackets only repeat the
+  ("China (historical)", "Egypt (ancient)", "Florence (near)"). MADE 2026-12-14 (his word): where the brackets only repeat the
   record's own name (München, "Los Angeles (Los Angeles county)") score it as the bare name: 2 strings here.
+  From the authority files alone "München" is now accepted by vote on the city (TGN 7004333 + LoC n79059670).
   "Göttingen (Niedersachsen)" and "Brooklyn (borough)" (both waiting) would not be reached by it.
-- DATABASE BACKUPS (the owner, 2026-12-14): to C:\Users\TomCrane\Dropbox\linkedart\db-backups. Proposed, awaiting his
-  word: pg_dump of everything but authority_records (32 of 36 GB, reloadable; its "pulled" facts are not in the bulk
-  files), at day end and before any reconcile, seven dailies and four weeklies kept; a restore tried once.
-  MEASURED: 338 MB a dump (custom format, compressed), 143 s; eleven kept is about 3.7 GB; C: has 142 GB free.
+- DATABASE BACKUPS (the owner, 2026-12-14): BUILT, tools/backup.sh <folder>: pg_dump of everything but
+  authority_records' rows (reloadable; its "pulled" facts are not in the bulk files), seven dailies and four weeklies
+  kept. First dump made to his Dropbox folder (linkedart\db-backups): 323 MB, 28 tables, 3 minutes. OWED: run it at
+  day end and before any reconcile (no schedule is set up); a restore into a scratch database, never yet tried.
   different records?" is overwhelming and he has never used it; the usability run to say whether it earns its place.
 - THE "DATES AGREE" LIST AND A GROUP AT 0.00 (the owner at "Marshall, Lambert, 1810-1870", 2729367, 2026-12-12): the
   entity's dates came from another string of the same wording while its ULAN record says 1809-1873, so "dates agree"

@@ -39,6 +39,11 @@ out by the back end). Schema 25. Last commit of step 6: `10aa8f1`. Full test loo
 2. **The workbench as a whole** (section 3, "The workbench as a whole"): the owner's thoughts of 2026-12-13 on a
    front page that shows the scale of the work, where to come in, and when it is done. To be designed WITH him
    after the first usability run, not built before.
+   AGREED SO FAR (2026-12-14): a cataloguer's front page and a separate admin page (manifest, runs, exports); the
+   bar of strings in shades, "nothing found" shown as half done; "records fully identified" as the measure of a
+   person's effect, counted on demand if dear, with strings decided beside it; a form for the manifest LATER. He
+   wants the other ways in (families, checks) shown, something visual. Three sketches: reports/mock-frontpage.html
+   (stepper, horizontal flow, rail and cards). Not built; awaiting his choice.
 3. Whether a rule may accept what a work's record names: after the researched read (section 3, "The desk").
 
 **Nothing is pushed since `45a126e`.** A push is the owner's. `main` is what is deployed and is far behind.

@@ -88,7 +88,7 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
         // a list of the desk that is not one method (DeskLists): the waiting strings whose name the project already has, or whose
         // works' records name someone who may be the person
         var next = DeskLists.IsList(method)
-            ? await store.NextForDeskAmongAsync(dataset, await DeskLists.IdsAsync(store, dataset, method, s => reconciler.Read(s).Text, ct), context, afterStringId, ct)
+            ? await store.NextForDeskAmongAsync(dataset, await DeskLists.IdsAsync(store, dataset, method, s => reconciler.Read(s).Text, ct), context, afterStringId, ct, DeskLists.InGivenOrder(method))
             : await store.NextForDeskAsync(dataset, method, context, afterStringId, ct);
         return next is null ? null : await LoadAsync(next, ct);
     }

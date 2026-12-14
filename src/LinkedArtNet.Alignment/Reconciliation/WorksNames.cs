@@ -101,20 +101,48 @@ public static class WorksNames
     }
 }
 
+/// <summary>
+/// THE DESK IN ORDER OF RECORDS (the owner's word, 2026-12-14, after a count: of 8,831 waiting cards 6,431 were in one record, and the
+/// 181 in more than ten held 4,585 of the 16,400 waiting records; the fifty largest were nearly all one body for every record). A list
+/// of the desk: the waiting strings in two records or more, those of most records first, so that a person's time goes where one
+/// decision settles the most. Membership and order are kept ten minutes; whether a string still waits is asked afresh each time.
+/// </summary>
+public static class MostRecords
+{
+    public const string Key = "most-records", Title = "in the most records, largest first", Kind = "size";
+    public const int AtLeast = 2;
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTimeOffset At, long[] Ids)> Cache = new(StringComparer.Ordinal);
+
+    public static bool IsList(string? method) => method == Key;
+    public static long[]? IfKept(string dataset) => Cache.TryGetValue(dataset, out var kept) ? kept.Ids : null;
+    public static void Forget(string dataset) => Cache.TryRemove(dataset, out _);
+
+    public static async Task<long[]> IdsAsync(IAlignmentStore store, string dataset, CancellationToken ct = default)
+    {
+        if (Cache.TryGetValue(dataset, out var kept) && DateTimeOffset.UtcNow - kept.At < TimeSpan.FromMinutes(10)) return kept.Ids;
+        var ids = await store.WaitingByRecordsAsync(dataset, AtLeast, ct);
+        Cache[dataset] = (DateTimeOffset.UtcNow, ids);
+        return ids;
+    }
+}
+
 /// <summary>The lists of the desk that are not one method: each a value for the desk's <c>method</c>, of strings that wait.</summary>
 public static class DeskLists
 {
     public const string Names = "name", Works = "works";
     /// <summary>Every list, in the order to offer them: its key, what to call it, and its kind.</summary>
     public static readonly IReadOnlyList<(string Key, string Title, string Kind)> All =
-        [.. KnownNames.Lists.Select(l => (l.Key, l.Title, Names)), .. WorksNames.Lists.Select(l => (l.Key, l.Title, Works))];
+        [(MostRecords.Key, MostRecords.Title, MostRecords.Kind), .. KnownNames.Lists.Select(l => (l.Key, l.Title, Names)), .. WorksNames.Lists.Select(l => (l.Key, l.Title, Works))];
 
-    public static bool IsList(string? method) => KnownNames.IsList(method) || WorksNames.IsList(method);
+    public static bool IsList(string? method) => MostRecords.IsList(method) || KnownNames.IsList(method) || WorksNames.IsList(method);
+
+    /// <summary>Whether a list is walked in the order its ids are given in, and not by the strings' numbers.</summary>
+    public static bool InGivenOrder(string? method) => MostRecords.IsList(method);
 
     public static Task<long[]> IdsAsync(IAlignmentStore store, string dataset, string method, Func<SourceString, string> read, CancellationToken ct = default) =>
-        WorksNames.IsList(method) ? WorksNames.IdsAsync(store, dataset, method, read, ct) : KnownNames.IdsAsync(store, dataset, method, ct);
+        MostRecords.IsList(method) ? MostRecords.IdsAsync(store, dataset, ct) : WorksNames.IsList(method) ? WorksNames.IdsAsync(store, dataset, method, read, ct) : KnownNames.IdsAsync(store, dataset, method, ct);
 
     /// <summary>How many strings a list held when last worked out, or null when its kind has not been worked out yet.</summary>
-    public static int? Count(string dataset, string method) =>
+    public static int? Count(string dataset, string method) => MostRecords.IsList(method) ? MostRecords.IfKept(dataset)?.Length :
         (WorksNames.IsList(method) ? WorksNames.IfKept(dataset) : KnownNames.IfKept(dataset)) is { } parts ? (parts.TryGetValue(method, out var ids) ? ids.Length : 0) : null;
 }

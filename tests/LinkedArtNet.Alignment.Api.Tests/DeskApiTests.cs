@@ -113,6 +113,17 @@ public class DeskApiTests(ApiFixture fixture)
         await Waiting("author", "Smith, John", 1801, 1870);                       // another John Smith: in none of the lists
         await Waiting("author", "Nobody, Known");                                 // a name the project has not
         KnownNames.Forget(key);
+        // the desk in order of records: the waiting names in two records or more, the one in most first, then on from it
+        var smithWaits = await Waiting("publisher", "Smith & Co");
+        var jonesWaits = await Waiting("publisher", "Jones & Co");
+        await store.PutExamplesAsync([.. Enumerable.Range(1, 3).Select(n => new StringExample(jonesWaits, "r" + n, "lib", "A book", "1900", "publisher", "{}")),
+            .. Enumerable.Range(1, 2).Select(n => new StringExample(smithWaits, "r" + n, "lib", "A book", "1900", "publisher", "{}")), new StringExample(alone, "r9", "lib", "A book", "1900", "author", "{}")]);
+        MostRecords.Forget(key);
+        var largest = await api.DeskCardAsync("owner", key, method: MostRecords.Key);
+        Assert.Equal(jonesWaits, largest.Item!.String.Id);
+        Assert.Equal(2, largest.Lists.Single(l => l.Method == MostRecords.Key).Count);
+        Assert.Equal(smithWaits, (await api.DeskCardAsync("owner", key, method: MostRecords.Key, after: jonesWaits)).Item!.String.Id);
+        Assert.Equal(jonesWaits, (await api.DeskCardAsync("owner", key, method: MostRecords.Key, after: smithWaits)).Item!.String.Id); // past the last, the desk begins again
 
         var first = await api.DeskCardAsync("owner", key, method: KnownNames.Dates);
         Assert.Equal(dated, first.Item!.String.Id);

@@ -169,6 +169,8 @@ Each is empty when it does not apply.
 `id` is the string's. All acts are refused with `503` while the back end is
 [in maintenance](../state/#maintenance), and answer in one shape.
 
+
+The list `most-records` (kind `size`) is the waiting names in two records or more, those of most records first: it is walked in that order, not by the strings' numbers.
 ## What is sent
 
 One JSON object; each act reads the fields it needs and no others. An act that needs nothing takes no body.

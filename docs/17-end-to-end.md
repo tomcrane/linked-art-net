@@ -163,7 +163,8 @@ an auction house under five names over two centuries; "National Gallery" meaning
   checks that list likely mistakes (duplicates, places, authors whose cited works the library holds, identifiers
   joined to a person by a name alone).
 - `BUILT` Several people can work on one project with different roles; every decision records who made it.
-- `PART` The queue is ordered by field, not by which decision would settle the most records.
+- `BUILT` The desk can be walked in order of records: the waiting names in two records or more, those of most
+  records first, so that a decision settles the most.
 - `GAP` The AI helper for a single piece of text (it exists for groups of organisations only).
 - `PART` A view of progress on the project's front page: every name as matched by the rules, decided by people, nothing
   found, or waiting; records fully identified; the ways in to the open work (families, the desk, the checks) with what

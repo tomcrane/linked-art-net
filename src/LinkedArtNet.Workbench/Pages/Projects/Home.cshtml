@@ -94,7 +94,7 @@
                     <div class="small">names the rules could not settle, a card each:
                     @foreach (var f in s.WaitingByField) { <a href="/p/@Model.Dataset/review?context=@Uri.EscapeDataString(f.Context)" title="@N(f.Strings) names in @N(f.Records) records" style="white-space:nowrap">@f.Field @N(f.Strings)</a>@(ReferenceEquals(f, s.WaitingByField[^1]) ? "" : " · ") }
                     </div>
-                    <p style="margin:.5rem 0 0"><a class="button" href="/p/@Model.Dataset/review">Start</a></p>
+                    <p style="margin:.5rem 0 0"><a class="button" href="/p/@Model.Dataset/review">Start</a> <a class="small" style="margin-left:.6rem" href="/p/@Model.Dataset/review?method=most-records" title="The names waiting that are in two records or more, those of most records first: one decision settles the most">or those in the most records first</a></p>
                 }
             </div>
             <div class="card">

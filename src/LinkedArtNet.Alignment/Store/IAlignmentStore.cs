@@ -354,7 +354,10 @@ public interface IAlignmentStore
     Task<DecidedString?> NextForDeskAsync(string dataset, string method, string? context = null, long afterStringId = 0, CancellationToken ct = default);
 
     /// <summary>The desk's next string among the given strings that still wait (a list of the desk that is not one method: <see cref="Reconciliation.KnownNames"/>), in the desk's order.</summary>
-    Task<DecidedString?> NextForDeskAmongAsync(string dataset, IReadOnlyCollection<long> stringIds, string? context = null, long afterStringId = 0, CancellationToken ct = default);
+    Task<DecidedString?> NextForDeskAmongAsync(string dataset, IReadOnlyCollection<long> stringIds, string? context = null, long afterStringId = 0, CancellationToken ct = default, bool inGivenOrder = false);
+
+    /// <summary>The strings waiting at the desk that are in at least so many records, those of most records first.</summary>
+    Task<long[]> WaitingByRecordsAsync(string dataset, int atLeast, CancellationToken ct = default);
 
     /// <summary>How many of the given strings still wait, by field.</summary>
     Task<IReadOnlyList<ContextMethodCount>> QueueCountsAmongAsync(string dataset, IReadOnlyCollection<long> stringIds, CancellationToken ct = default);

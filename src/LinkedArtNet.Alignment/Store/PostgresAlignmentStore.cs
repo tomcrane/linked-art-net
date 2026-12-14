@@ -809,19 +809,37 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return new DecidedString(ReadString(r), new Decision(r.GetInt64(9), r.GetInt64(10), Str(r, 11), r.GetString(12), Str(r, 13), Str(r, 14), r.GetFieldValue<DateTimeOffset>(15), Str(r, 16), Str(r, 17), r.GetBoolean(18), r.IsDBNull(19) ? null : r.GetInt64(19)));
     }
 
-    public async Task<DecidedString?> NextForDeskAmongAsync(string dataset, IReadOnlyCollection<long> stringIds, string? context = null, long afterStringId = 0, CancellationToken ct = default)
+    public async Task<long[]> WaitingByRecordsAsync(string dataset, int atLeast, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            """
+            select s.id from source_strings s join decisions d on d.source_string_id = s.id and d.valid and d.method = 'queued' and d.entity_id is not null
+                 join occurrences o on o.string_id = s.id
+            where s.dataset = @dataset group by s.id having count(distinct (o.system, o.record_id)) >= @least
+            order by count(distinct (o.system, o.record_id)) desc, s.id
+            """);
+        Add(cmd, "dataset", dataset); Add(cmd, "least", atLeast);
+        var ids = new List<long>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) ids.Add(r.GetInt64(0));
+        return [.. ids];
+    }
+
+    public async Task<DecidedString?> NextForDeskAmongAsync(string dataset, IReadOnlyCollection<long> stringIds, string? context = null, long afterStringId = 0, CancellationToken ct = default, bool inGivenOrder = false)
     {
         if (stringIds.Count == 0) return null;
-        // the order and "after" as NextForDeskAsync has them; only strings that still wait
+        // the order and "after" as NextForDeskAsync has them; only strings that still wait. A list that has an order of its own
+        // (those in the most records first) is walked in it: a string's place among the ids stands where its id did
+        var (place, afterPlace) = inGivenOrder ? ("array_position(@ids, s.id)", "coalesce(array_position(@ids, @after), 0)") : ("s.id", "@after");
         await using var cmd = _db.CreateCommand(
             $"with a as (select skipped_at from source_strings where id = @after) " +
             $"select s.id, s.dataset, s.context, s.raw, s.normalised, s.parsed::text, s.first_seen, s.last_seen, s.occurrences, {DecisionColumns} " +
             "from source_strings s join decisions d on d.source_string_id = s.id and d.valid and d.entity_id is not null " +
             "where s.dataset = @dataset and d.method = 'queued' and s.id = any(@ids)" + (context is null ? "" : " and s.context = @context") +
             " and (@after = 0" +
-            "   or ((select skipped_at from a) is null and ((s.skipped_at is null and s.id > @after) or s.skipped_at is not null))" +
-            "   or ((select skipped_at from a) is not null and s.skipped_at is not null and (s.skipped_at, s.id) > ((select skipped_at from a), @after)))" +
-            " order by (s.skipped_at is not null), s.skipped_at, s.id limit 1");
+            $"   or ((select skipped_at from a) is null and ((s.skipped_at is null and {place} > {afterPlace}) or s.skipped_at is not null))" +
+            $"   or ((select skipped_at from a) is not null and s.skipped_at is not null and (s.skipped_at, {place}) > ((select skipped_at from a), {afterPlace})))" +
+            $" order by (s.skipped_at is not null), s.skipped_at, {place} limit 1");
         Add(cmd, "dataset", dataset); Add(cmd, "ids", stringIds.ToArray()); Add(cmd, "after", afterStringId); if (context is not null) Add(cmd, "context", context);
         await using var r = await cmd.ExecuteReaderAsync(ct);
         if (!await r.ReadAsync(ct)) return null;

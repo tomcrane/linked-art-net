@@ -311,7 +311,11 @@ the project front page already has figures. Hold it against a vanilla project.
   body for every record, waiting because a person of the name is level (Methuen, Cassell, Collins, Longman, Spink);
   only "H.M.S.O." (201) and "HMSO" (86) divide by record, and by DATE (His Majesty's to 1952, Her Majesty's after).
   So no general tool is called for: what is, is a split of a card's records at a year, and the desk in order of
-  records (181 cards of more than ten records hold 4,585 of the 16,400 waiting records). Put to the owner; not built.
+  records (181 cards of more than ten records hold 4,585 of the 16,400 waiting records). BUILT 2026-12-14 (his word):
+  the desk's list "in the most records, largest first" (method=most-records), linked from the front page. NEXT, his word
+  given: the split of a card's records at a year. FOR THE OUTPUT (the owner, the same day): H.M.S.O. shows the Linked
+  Art should say MORE than the records do, the succession of His Majesty's by Her Majesty's Stationery Office asserted,
+  so that a query for "HMSO" need not know to ask for both; see the families' relations and upstream-issues section 7.
   MUNICH TRACED 2026-12-14 ("München", 2707131): TGN labels the city "München (Kreisfreie Stadt München)" with no bare
   form, and a label with brackets scores 0.85 against the bare name, below three hamlets at 1.00. 784 of 2.99 million
   TGN records are so labelled; 20 strings here are the bare name of one, and for most the brackets DO tell apart

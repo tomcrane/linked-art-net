@@ -227,7 +227,13 @@ the project front page already has figures. Hold it against a vanilla project.
   by-record string moves to "Unresolved", three totals and no figure for what is left; the manifest editor on the front
   page; field names in the system's words; place and publisher acts 8 to 20 s; the words (finding 10); Undo leaves the
   entity it made; no Undo on some banners; "the desk goes to those under the name next" and did not; profile leads
-  with the shelfmark and omits the string's own field on a subject card. OPEN: "Different in
+  with the shelfmark and omits the string's own field on a subject card.
+  PLACE ORDER, counted and built 2026-12-14: of 181 waiting place cards 24 had a place abroad first with a British one
+  below; read against their publishers some 21 are British. Now the home place leads among level candidates unless the
+  rules found one "the prominent one" or the string carries a qualifier (order only). KNOWN LIMITS: it is wrong where
+  the place is abroad (Launceston, Tasmania: now second); in four of the 24 the first British place is not the right
+  one (Hatfield, Whitby, Nelson, Compton). BETTER, NOT BUILT: order by what the records say (the publisher's place:
+  "Falmouth Art Gallery", "Queen Victoria Museum"), which the card already works out as hints for a group of records. OPEN: "Different in
   different records?" is overwhelming and he has never used it; the usability run to say whether it earns its place.
 - THE "DATES AGREE" LIST AND A GROUP AT 0.00 (the owner at "Marshall, Lambert, 1810-1870", 2729367, 2026-12-12): the
   entity's dates came from another string of the same wording while its ULAN record says 1809-1873, so "dates agree"

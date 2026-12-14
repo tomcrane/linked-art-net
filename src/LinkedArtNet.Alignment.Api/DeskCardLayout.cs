@@ -28,7 +28,14 @@ public static class DeskCardLayout
         // where the rules counted how much is written of each (their reasons say so) the order is theirs, and the place at home leads only
         // when none abroad outweighs it; elsewhere, among level candidates, the one at home leads (seen as a user, 2026-11-24: "New York",
         // in 1,194 records, led by New York in Lincolnshire, and the map opened on Lincolnshire)
-        var rulesOrdered = ev.Groups.Any(g => g.Members.Any(m => (m.Reason ?? "").Contains("sitelinks", StringComparison.Ordinal)));
+        // WHERE THE RULES THEMSELVES SAY PROMINENCE DOES NOT SEPARATE THE CANDIDATES, it does not order them either, and the place at
+        // home leads (the second usability run, 2026-12-13: Bangor in Maine first and Gwynedd eleventh, Gloucestershire before Dorset
+        // for Sherborne). Counted 2026-12-14 on one project whose home is the United Kingdom: of 181 waiting place cards 24 had a place
+        // abroad first with a British one below; read against their publishers, some 21 are British (Falmouth Art Gallery under
+        // Falmouth, Kentucky), two or three abroad (Launceston, Tasmania), and in four the FIRST British place is not the right one
+        // (Hatfield, Whitby): the order brings the country up, the reader still chooses. The rules' order stands only where they
+        // found one place the prominent one, or the string says where it is ("Christchurch, N.Z.")
+        var rulesOrdered = ev.Reading?.Qualifier is not null || ev.Groups.Any(g => g.Members.Any(m => (m.Reason ?? "").Contains("the prominent one", StringComparison.Ordinal)));
         // a record whose own source cites a record of this string leads, whatever its score
         bool Cited(Wire.CardGroup g) => g.Members.Any(m => Live(m) && card.NamesRecord.ContainsKey(m.Uri));
         // on sale catalogues, an auction house among level candidates before the painters of its name

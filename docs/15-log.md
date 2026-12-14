@@ -1359,3 +1359,5 @@ the string's name (Hampshire is not Southampton). Compared on 140 cards before a
 
 The second usability run read in full; eight plain faults from it mended, and a looked-again card now names which
 candidate the rules would take (the owner at Southampton). The place join of 12-13 went live with the restart.
+Place order counted (24 of 181 waiting place cards led by a place abroad over a British one) and changed: the home
+place leads where the rules say prominence does not separate the candidates.

@@ -278,8 +278,12 @@ the project front page already has figures. Hold it against a vanilla project.
   by the rules (single 5, vote 4, exact-single 3, exact-name 2), 9 waiting, 3 asserted. READ (my own judgement): where
   the birth is a LoC heading's year the match is wrong ("Browne, Joseph, op 1765-1783" on 1758-1835; Lee, Millar,
   Paul, Ritchie, Kennedy: all 6 rule-decided ones); where it is ULAN's it is ULAN's dates that are loose and the
-  match looks right (Bridges, Judkins, Le Capelain, Norie). PROPOSED, NOT MADE: a conflict where a birth its source
-  states to the year puts the person under twelve when the string's work began. List: reports/q-mirror2.sql.
+  match looks right (Bridges, Judkins, Le Capelain, Norie). MADE 2026-12-14 (his word): a conflict where a birth its
+  source states to the year puts the person under twelve when the string's work began; not where the work begins in
+  the birth year, nor where the "life" is under 25 years (working years written as a life). Run over the 26: 13
+  candidates ruled out; the LoC namesakes go and ULAN's artist is taken (Lee, Millar, Kennedy, Paul, Browne). ONE
+  DOUBTFUL: "Webb, William James, fl 1853-1878" loses LoC's "Webb, W. J. (William James), 1844-1890" (at nine) and
+  would be MINTED at a reconcile, where it waited at the desk: a full-name match with a loose date, perhaps.
   MUNICH TRACED 2026-12-14 ("München", 2707131): TGN labels the city "München (Kreisfreie Stadt München)" with no bare
   form, and a label with brackets scores 0.85 against the bare name, below three hamlets at 1.00. 784 of 2.99 million
   TGN records are so labelled; 20 strings here are the bare name of one, and for most the brackets DO tell apart

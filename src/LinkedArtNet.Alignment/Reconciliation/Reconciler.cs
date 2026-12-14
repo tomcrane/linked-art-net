@@ -1815,6 +1815,14 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
                     // no lift (finding 115, 2026-11-08: "Hall, Harry, 1815-1882" and the painter of 1813-1882, 65 such strings in the queue)
                     case DateAgreement.Conflict when rl.NearMiss(cl): datesAgree = true; datesNear = true; reasons.Add($"dates near ({rl.Text} vs {cl.Text}): a year or two out on one side, the other the same"); break;
                     case DateAgreement.Conflict: veto = true; datesConflict = true; reasons.Add($"dates conflict ({rl.Text} vs {cl.Text})"); break;
+                    // working dates that begin before the candidate was twelve are another person's: "Browne, Joseph, op 1765-1783" is
+                    // not LoC's Joseph Browne of 1758-1835. Counted 2026-12-14 (the owner's word after it): of 250 live candidates
+                    // with a string's working dates against a birth year, 26 were under twelve when the work began, 14 of them
+                    // decided by the rules; the six read wrong all had a heading's year. NOT where the work begins in the very
+                    // year of the "birth": that is a list of artists recording the working years as a life ("Bridges, John, op
+                    // 1818-1854" and ULAN's "1818-1854"), and the four such read were the same person
+                    case DateAgreement.Incomparable when person && WorkBeforeTwelve(rl, cl) is { } young:
+                        veto = true; datesConflict = true; reasons.Add($"dates conflict ({rl.Text} vs {cl.Text}): {young}"); break;
                     default: reasons.Add($"dates not comparable ({rl.Text} vs {cl.Text})"); break;
                 }
             }
@@ -2296,6 +2304,17 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         if (holder.Label is { } l) names.Add(Qualified.Split(l).Name);
         if (holder.Labels is { } more) names.AddRange(more.Select(x => Qualified.Split(x).Name));
         return names.Count > 0 && NameMatcher.Score(own, names) >= 0.93;
+    }
+
+    /// <summary>Why working dates are not this life's, or null: the work began before the person, born in a year their source states, was twelve (and not in that very year).</summary>
+    internal static string? WorkBeforeTwelve(Lifespan working, Lifespan life)
+    {
+        if (!working.IsWorking || life is not { BeginEarliest: { } be, BeginLatest: { } bl } || be.Year != bl.Year) return null;
+        var from = working.BeginLatest!.Value.Year; var born = be.Year;
+        // a "life" of under twenty-five years is no life but working years written as one ("Judkins, Elizabeth, fl.1775" and a list
+        // of artists' "1772-1775"), as one that begins in the very year the work does is
+        if (life.EndLatest is { } end && end.Year - born < 25) return null;
+        return from < born + 12 && from != born ? (from < born ? $"at work in {from}, before the birth" : $"at work in {from}, at {from - born}") : null;
     }
 
     /// <summary>The words a decision's evidence carries where one source's only record of a name was joined to another's dated one; the check that lists such joins looks for them.</summary>

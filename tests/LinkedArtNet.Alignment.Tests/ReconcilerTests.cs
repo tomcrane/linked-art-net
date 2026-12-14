@@ -655,6 +655,26 @@ public class GroupingTests
     }
 
     [Fact]
+    public void Working_dates_that_begin_before_the_candidate_was_twelve_are_a_conflict()
+    {
+        static DateTimeOffset Jan(int y) => new(y, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        static DateTimeOffset Dec(int y) => new(y, 12, 31, 0, 0, 0, TimeSpan.Zero);
+        static Lifespan Life(int b, int e) => new(Jan(b), Dec(b), Jan(e), Dec(e), $"{b}-{e}");
+        static Lifespan Op(int b, int e) => new(null, Dec(b), Jan(e), null, $"op {b}-{e}");
+        // "Browne, Joseph, op 1765-1783" and LoC's Joseph Browne, 1758-1835: at work at seven (counted 2026-12-14)
+        Assert.Equal("at work in 1765, at 7", Reconciler.WorkBeforeTwelve(Op(1765, 1783), Life(1758, 1835)));
+        Assert.Equal("at work in 1855, at 2", Reconciler.WorkBeforeTwelve(Op(1855, 1875), Life(1853, 1930)));
+        Assert.Null(Reconciler.WorkBeforeTwelve(Op(1798, 1827), Life(1768, 1842)));
+        // a list of artists recording the working years as a life is the same person; and a birth given only about is not held to
+        Assert.Null(Reconciler.WorkBeforeTwelve(Op(1818, 1854), Life(1818, 1854))); Assert.Null(Reconciler.WorkBeforeTwelve(Op(1775, 1775), Life(1772, 1775)));
+        Assert.Null(Reconciler.WorkBeforeTwelve(Op(1765, 1783), new Lifespan(Jan(1753), Dec(1763), Jan(1835), Dec(1835), "ca. 1758-1835")));
+        var reading = Reading("Browne, Joseph", EntityClass.Person) with { Lifespan = Op(1765, 1783) };
+        var scored = Reconciler.Score(reading, [new Candidate("l1", "loc", "Browne, Joseph, 1758-1835", EntityClass.Person, Life(1758, 1835), [], "local", 1.0)], 120)[0];
+        Assert.True(scored.Veto); Assert.Contains("dates conflict (op 1765-1783 vs 1758-1835): at work in 1765, at 7", scored.Reason);
+        Assert.False(Reconciler.Score(reading with { Lifespan = Op(1790, 1820) }, [new Candidate("l1", "loc", "Browne, Joseph, 1758-1835", EntityClass.Person, Life(1758, 1835), [], "local", 1.0)], 120)[0].Veto);
+    }
+
+    [Fact]
     public void A_place_labelled_with_its_own_name_again_in_brackets_is_the_bare_name()
     {
         // "München" (the second usability run, 2026-12-13): the gazetteer's city is "München (Kreisfreie Stadt München)", with no bare form

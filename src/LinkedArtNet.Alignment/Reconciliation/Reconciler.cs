@@ -1969,8 +1969,11 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
                 // 40 read some 30 right and 8 to 10 wrong or doubtful, of two kinds: an author, bookseller or publisher joined to an
                 // artist of the name whom ULAN does not date ("Evans, Mark [1954-] (author)" with an American muralist), and ULAN's
                 // own dates at odds though "not comparable" ("Wilson, Edward, 1872-1912" with "active 1874"; "Blathwayt, William,
-                // 1688-1742" with "born ca. 1649"). Such a record is shown beside the dated one and the desk judges
-                if (LoneAtOdds(reading, lone.Candidate) is { } atOdds) { list[at] = lone with { Reason = lone.Reason + $"; {source}'s one record of the name, not joined to {dated.Candidate.Source}'s dated one: {atOdds}" }; continue; }
+                // 1688-1742" with "born ca. 1649"). Such a record is SET ASIDE, shown and not the answer, so that the dated record
+                // is taken as it would be alone (the owner, 2026-12-14: 23 of the 27 refused would else have gone to the desk, each a
+                // card whose first candidate, agreeing on name and birth, is the answer; a right record left off is given back at
+                // the check that lists these)
+                if (LoneAtOdds(reading, lone.Candidate) is { } atOdds) { list[at] = lone with { SetAside = true, Reason = lone.Reason + $"; {source}'s one record of the name, not joined to {dated.Candidate.Source}'s dated one: {atOdds}" }; continue; }
                 list[at] = lone with { JoinedTo = dated.Candidate.Uri, Reason = lone.Reason + $"; {source}'s {LoneJoinPhrase}{dated.Candidate.Source} dates" };
             }
         // a dated string that no record dates tightly, with two sources each holding exactly one live exact record of the name, neither

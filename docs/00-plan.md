@@ -249,16 +249,22 @@ the project front page already has figures. Hold it against a vanilla project.
   RULE CHANGED 2026-12-14 (his word): the lone record is not joined where it was at work before the string's person
   was twelve, where its description gives a birth over five years off, or where its source gives it only a span of
   years (or a quarter-century "flourished") and the string is written with a role not a maker's. Run over the 139:
-  27 refused (4 then accepted on the dated record alone, 23 to the desk at a reconcile). The other direction (LoC's
+  27 refused, the refused record SET ASIDE (his word) so all 27 are accepted on the dated record alone, none to the desk. The other direction (LoC's
   one record joined to ULAN's dated one: 3,446 strings, 267 with a role) is NOT changed by the role test and none is
   refused by the dates test. NEW CHECK "Identifiers joined by a name alone" (checks?check=joined): 33 listed; take the
-  identifier off, or say they are one person. OPEN: (a) should the 23 be accepted on the dated record alone, the lone
-  one set aside, and not go to the desk? (b) the mirror is unguarded: a string with working dates joined to a record
+  identifier off, or say they are one person. OPEN: (b) the mirror is unguarded: a string with working dates joined to a record
   born too late for them ("Kennedy, Joseph, op 1861-1888" with LoC's 1858-1937), not counted; (c) ULAN "active 1794"
   beside a bookseller is still joined (Bell, John).
+  MUNICH TRACED 2026-12-14 ("München", 2707131): TGN labels the city "München (Kreisfreie Stadt München)" with no bare
+  form, and a label with brackets scores 0.85 against the bare name, below three hamlets at 1.00. 784 of 2.99 million
+  TGN records are so labelled; 20 strings here are the bare name of one, and for most the brackets DO tell apart
+  ("China (historical)", "Egypt (ancient)", "Florence (near)"). PROPOSED, NOT MADE: where the brackets only repeat the
+  record's own name (München, "Los Angeles (Los Angeles county)") score it as the bare name: 2 strings here.
+  "Göttingen (Niedersachsen)" and "Brooklyn (borough)" (both waiting) would not be reached by it.
 - DATABASE BACKUPS (the owner, 2026-12-14): to C:\Users\TomCrane\Dropbox\linkedart\db-backups. Proposed, awaiting his
   word: pg_dump of everything but authority_records (32 of 36 GB, reloadable; its "pulled" facts are not in the bulk
   files), at day end and before any reconcile, seven dailies and four weeklies kept; a restore tried once.
+  MEASURED: 338 MB a dump (custom format, compressed), 143 s; eleven kept is about 3.7 GB; C: has 142 GB free.
   different records?" is overwhelming and he has never used it; the usability run to say whether it earns its place.
 - THE "DATES AGREE" LIST AND A GROUP AT 0.00 (the owner at "Marshall, Lambert, 1810-1870", 2729367, 2026-12-12): the
   entity's dates came from another string of the same wording while its ULAN record says 1809-1873, so "dates agree"

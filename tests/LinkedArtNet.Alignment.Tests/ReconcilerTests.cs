@@ -674,7 +674,7 @@ public class GroupingTests
         var flynn = Loc("Flynn, Tom, 1956-", Life(1956, null));
         var designer = Ulan("Flynn, Tom", Window(1850, 2080));
         var author = Lone(Written("Flynn, Tom [1956-] (author)", "Flynn, Tom", Life(1956, null)), flynn, designer);
-        Assert.Null(author.JoinedTo); Assert.False(author.Veto);
+        Assert.Null(author.JoinedTo); Assert.False(author.Veto); Assert.True(author.SetAside); // shown, and not a rival of the dated record
         Assert.Contains("ulan's one record of the name, not joined to loc's dated one: its source gives it only a span of years it may have lived in, no date to check, and the string names an \"author\"", author.Reason);
         Assert.Null(Lone(Written("Bell, John [1755-1816] (bookseller)", "Bell, John", Life(1755, 1816)), Loc("Bell, John, 1755-1816", Life(1755, 1816)), Ulan("Bell, John", Window(1700, 1900))).JoinedTo);
         // the same record under a subject heading, or beside a maker's role, is joined as before

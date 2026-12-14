@@ -1367,3 +1367,8 @@ the rule would no longer join. Align evaluate gained --no-store. Backups to Drop
 A refused lone record is set aside (the 27 accepted on the dated record alone). "München" traced to a gazetteer label
 in brackets and mended for labels that repeat their own name. tools/backup.sh written and the first dump made.
 The card can take one wrong identifier off a project entity (a fold under the entity).
+A candidate whose life ended long before the record says so in its reason. Over a group, the work tag names which
+record the work's record names; an entity a check lists says "Look before taking this one" on its row and its group
+is not marked out (the owner at the two Tom Flynns: the instinct is to just accept). The mirror of the join rule
+counted and made: working dates that begin before the candidate was twelve are a conflict. Two more counts, nothing
+changed: a long-dead candidate first on 393 waiting author cards; half the works found by title are other books.

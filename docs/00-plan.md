@@ -263,6 +263,11 @@ the project front page already has figures. Hold it against a vanilla project.
   than 25 years before the first record now says so ("died 1728, 294 years before the record this string is in
   (2022): the author of a reprint, or a namesake"). Words only: no score, order or decision changes. NOT COUNTED how
   many waiting cards carry it. OPEN: should such a candidate stand below an undated one of the name?
+  THE WORK TAG OVER A GROUP (the owner, 2026-12-14, at "Flynn, Tom"): "a work's record names this one" stood over a
+  group of LoC's writer and ULAN's designer and read as if both were supported; one work of four records names only
+  LoC n97085673. MENDED: over a group the tag says which record. SEEN, OPEN: the works lookup by title alone brings
+  wrong works ("Sean Henry" found "Henry VIII : royal beheader" by Sean Price; "Ben Johnson" a book of 1638); they
+  name no candidate here, so did no harm, but nothing checks the work found is the record's book. Not counted.
   MUNICH TRACED 2026-12-14 ("München", 2707131): TGN labels the city "München (Kreisfreie Stadt München)" with no bare
   form, and a label with brackets scores 0.85 against the bare name, below three hamlets at 1.00. 784 of 2.99 million
   TGN records are so labelled; 20 strings here are the bare name of one, and for most the brackets DO tell apart

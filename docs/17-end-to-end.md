@@ -165,6 +165,8 @@ an auction house under five names over two centuries; "National Gallery" meaning
 - `BUILT` Several people can work on one project with different roles; every decision records who made it.
 - `BUILT` The desk can be walked in order of records: the waiting names in two records or more, those of most
   records first, so that a decision settles the most.
+- `BUILT` Where a name's records divide by date (a publisher's initials that mean one body to a year and its successor
+  after), the records before or from a year are ticked together and decided as one.
 - `GAP` The AI helper for a single piece of text (it exists for groups of organisations only).
 - `PART` A view of progress on the project's front page: every name as matched by the rules, decided by people, nothing
   found, or waiting; records fully identified; the ways in to the open work (families, the desk, the checks) with what

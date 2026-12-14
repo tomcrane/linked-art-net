@@ -459,7 +459,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { planRefused = e.Message; }
         }
         Lap("the search, shares, a merge's plan");
-        var records = Item is null ? null : await p.Desk.RecordsForAsync(Item.String, asked.By, p.Manifest, groups: asked.AllRecords ? 40 : 8, perGroup: asked.AllRecords ? 100 : 3, ct: ct);
+        var records = Item is null ? null : await p.Desk.RecordsForAsync(Item.String, asked.By, p.Manifest, groups: asked.AllRecords ? 40 : 8, perGroup: asked.AllRecords ? 500 : 3, ct: ct);
         if (Item is not null) foreach (var r in Item.Records.Values) await PlaceKindAsync(r);
         var card = ToWire(queue, method, records) with { Help = await HelpAsync() };
         // what people have decided from the open list so far, for the notice over it: the measure of whether its offer is right

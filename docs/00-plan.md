@@ -312,8 +312,10 @@ the project front page already has figures. Hold it against a vanilla project.
   only "H.M.S.O." (201) and "HMSO" (86) divide by record, and by DATE (His Majesty's to 1952, Her Majesty's after).
   So no general tool is called for: what is, is a split of a card's records at a year, and the desk in order of
   records (181 cards of more than ten records hold 4,585 of the 16,400 waiting records). BUILT 2026-12-14 (his word):
-  the desk's list "in the most records, largest first" (method=most-records), linked from the front page. NEXT, his word
-  given: the split of a card's records at a year. FOR THE OUTPUT (the owner, the same day): H.M.S.O. shows the Linked
+  the desk's list "in the most records, largest first" (method=most-records), linked from the front page; and the
+  split at a year: over a card's records, "tick those dated before/from <year>", then Same as decides the ticked ones
+  (seen on H.M.S.O.: 26 before 1952, 8 undated left; not pressed). It ticks what is on the page, so every record is
+  asked for first (now 500 a group). OPEN: the undated are decided by hand; no split by a field's value other than date. FOR THE OUTPUT (the owner, the same day): H.M.S.O. shows the Linked
   Art should say MORE than the records do, the succession of His Majesty's by Her Majesty's Stationery Office asserted,
   so that a query for "HMSO" need not know to ask for both; see the families' relations and upstream-issues section 7.
   MUNICH TRACED 2026-12-14 ("München", 2707131): TGN labels the city "München (Kreisfreie Stadt München)" with no bare

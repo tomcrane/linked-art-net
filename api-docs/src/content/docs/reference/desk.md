@@ -24,7 +24,7 @@ string as the desk shows it is a **card**; each thing a person can do with it is
 | `stored` | `true`: a waiting card as it was queued. Without it a waiting card is shown as the rules read it now |
 | `targets`, `survivor` | repeat `targets` to ask what [accepting those together](#when-an-act-would-merge) would do: answered as `plan` |
 | `by` | the field the string's records are grouped by |
-| `allRecords` | `true`: every record of the string (a hundred a group at most), where a card gives the first three of each group |
+| `allRecords` | `true`: every record of the string (five hundred a group at most), where a card gives the first three of each group |
 
 On opening a waiting card with several candidates the back end may ask the Library of Congress or ULAN for up to six
 of their records (four seconds at most, once: the store keeps them), since what a heading was made from is what tells

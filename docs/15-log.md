@@ -1375,3 +1375,5 @@ changed: a long-dead candidate first on 393 waiting author cards; half the works
 The front page designed with the owner from three sketches and built as he chose: a bar of every name in four shades,
 the journey as a rail, the ways in as cards, people's work by day; the manifest, runs and store figures moved to a
 settings page. Among level candidates one alive at the records' dates now leads and one long dead stands last.
+Record by record at scale counted (two cards in fifty need it, both by date); built instead: the desk in order of
+records and a split of a card's records at a year. The front page's journey says when matching is worth running again.

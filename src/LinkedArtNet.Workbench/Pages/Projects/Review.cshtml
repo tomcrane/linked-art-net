@@ -206,7 +206,8 @@ else
             }
         </div>
     }
-    @if (Model.Card.Help is { } help)
+    @* asked already: what it said stays at the head; not yet asked: the paid button is at the foot, out of the way of the deciding buttons (both usability runs, 2026-12-13: the first control on the card, and under the pointer after a decision) *@
+    @if (Model.Card.Help is { Said: not null } help)
     {
         @* help with a waiting card (step 6, 2026-12-11): what an AI helper last said of it, and the two ways of asking. It decides nothing *@
         <div class="@(help.Said is null ? "small muted" : "flash")" id="helper" data-desk-help>
@@ -238,7 +239,7 @@ else
     }
     @if (item.LookedAgain is { } outcome && (Model.Look || outcome != "queued"))
     {
-        <p class="flash">@if (Model.Look) { <text>Looked at again under today's rules</text> } else { <text>As the rules read it now</text> }: it would be <strong>@(outcome switch { "matchedstore" => "matched to an entity the project already has", "accepted" => "accepted", "queued" => "queued for review", "minted" => "minted, nothing found", "overridden" => "decided by a standing override", _ => outcome })</strong>. The stored decision is unchanged; the actions below act on what you see. <a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id, stored = true })">The card as it was queued</a></p>
+        <p class="flash">@if (Model.Look) { <text>Looked at again under today's rules</text> } else { <text>As the rules read it now</text> }: it would be <strong>@(outcome switch { "matchedstore" => "matched to an entity the project already has", "accepted" => "accepted", "queued" => "queued for review", "minted" => "minted, nothing found", "overridden" => "decided by a standing override", _ => outcome })</strong>@if (item.WouldTake.Count > 0 && item.Evidence.Groups.SelectMany(g => g.Members).FirstOrDefault(m => item.WouldTake.Contains(m.Uri) && m.Veto != true) is { } wouldMember) { <text>, as <strong>@(wouldMember.Label ?? wouldMember.Uri)@(item.Records.TryGetValue(wouldMember.Uri, out var wouldRec) && wouldRec.Parents is { } wouldWhere ? $" ({string.Join(", ", wouldWhere.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0 && x != "World").Take(3))})" : "")</strong>@(item.WouldBy is { } wouldBy ? $" by the rule \"{wouldBy}\"" : ""): <a href="#candidates">the first candidate below</a>, marked "what the rules would take"</text> }. The stored decision is unchanged; the actions below act on what you see. <a href="@Url.Page("/Projects/Review", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context, id = item.String.Id, stored = true })">The card as it was queued</a></p>
     }
     @if (item.LookedAgain is "queued" && !Model.Look)
     {
@@ -822,6 +823,7 @@ else
                 <span class="score" title="How closely the name matches, from 0 to 1. It says nothing of whether this is the right one of that name.">@group.Score.ToString("0.00")</span>
                 @if (!allVeto) { <span class="small muted score-says">@(group.Score >= 0.995 ? "same name" : group.Score >= 0.90 ? "nearly the same name" : "a looser match of the name")</span> }
                 @if (allVeto && NearMiss(group)) { <span class="small"><strong>the dates are a year or two apart</strong> <span class="muted">which may be one person with a date miscopied: ruled out by the rules, shown for you to judge</span></span> }
+                @if (first && layout.Leads == "rules") { <span class="small"><strong>what the rules would take now</strong> <span class="muted">not yet decided: accept it if it is right</span></span> }
                 @if (first && layout.Leads == "work") { <span class="small"><strong>first because a library's record of the work names it</strong></span> }
                 @* the candidate a library's record of the work names is marked, and the line below about the work leads here: several candidates may have the very same label (the owner, 2026-12-12, at twelve "Jenkins, David") *@
                 @if (group.Members.FirstOrDefault(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri)) is { } namedByWork) { <a class="tag" id="named-@namedByWork.Uri.Split('/')[^1]" href="#works-say" title="What a library's record of the work says is further down. It decides nothing.">a work's record names this one@(Model.WorksSay.Any(x => x.CatchAll && x.AgentUri == namedByWork.Uri) ? ", a heading for several people" : "")</a> }
@@ -1094,7 +1096,7 @@ else
         <div class="card">
             @* the search is a form of its own and the results follow it inside the card: a result's own form nested in the search form
                would end it, and the rest of the results would fall out of the card into the grid (the desk, 2026-10-26) *@
-            <form method="get" data-keep-place>
+            <form method="get" action="#something-else" data-keep-place>
                 <input type="hidden" name="method" value="@Model.Method" /><input type="hidden" name="context" value="@Model.Context" /><input type="hidden" name="id" value="@item.String.Id" />
                 <label for="q">Search the store's entities and the local indexes</label>
                 <div class="row"><input type="search" id="q" name="q" value="@(Model.Q ?? reading?.Text ?? item.String.Text)" style="flex:1" />
@@ -1270,6 +1272,36 @@ else
     </div>
     </details>
 
+    @if (Model.Card.Help is { Said: null } helpFoot)
+    {
+        @* help with a waiting card (step 6, 2026-12-11): what an AI helper last said of it, and the two ways of asking. It decides nothing *@
+        <div class="@(helpFoot.Said is null ? "small muted" : "flash")" id="helper" data-desk-help>
+            @if (helpFoot.Said is { } hsFoot)
+            {
+                <p><strong>An AI helper, asked about this card</strong> <span class="muted">(@hsFoot.Model, @hsFoot.At.ToLocalTime().ToString("d MMM yyyy")@(hsFoot.By is null ? "" : hsFoot.Model.StartsWith("file ", StringComparison.Ordinal) ? $", sent in by {hsFoot.By}" : $", asked by {hsFoot.By}")@(hsFoot.InputTokens > 0 ? $"; {hsFoot.InputTokens:N0} tokens in, {hsFoot.OutputTokens:N0} out, {hsFoot.Seconds:0} s" : ""))</span>.
+                    <strong>It decides nothing</strong>: the buttons below are still yours to press.</p>
+                @if (!hsFoot.Current) { <p><strong>The candidates on this card have changed since it was asked</strong>, so what it points to may no longer be here.</p> }
+                <p>@hsFoot.Recommendation
+                    <span class="tag" data-helper-step="@hsFoot.Step">@(hsFoot.Step switch { "choose" => $"it points to: {hsFoot.CandidateLabel}", "local" => "it says: real, and none of these (keep as local authority)", "not-a-name" => "it says: not a name", _ => "it could not say" })</span>
+                    <span class="muted">confidence: @hsFoot.Confidence</span></p>
+                @if (hsFoot.Reasons.Count > 0) { <ul>@foreach (var reason in hsFoot.Reasons) { <li>@reason</li> }</ul> }
+                @if (hsFoot.GeneralKnowledge.Length > 0) { <p><strong>From its general knowledge, not checked:</strong> @hsFoot.GeneralKnowledge</p> }
+                @if (hsFoot.ToCheck.Count > 0) { <p>It would have you check:</p> <ul>@foreach (var c in hsFoot.ToCheck) { <li>@c</li> }</ul> }
+            }
+            <form method="post" asp-page-handler="AskHelper" asp-route-method="@Model.Method" asp-route-context="@Model.Context" style="margin:0">
+                <input type="hidden" name="id" value="@item.String.Id" />
+                @if (helpFoot.MayAsk && helpFoot.HasKey)
+                {
+                    <button type="submit" class="secondary">Ask AI about this card@(helpFoot.Said is null ? "" : " again")</button>
+                    <span class="muted small">a paid call on the back end's key (@helpFoot.Model), a minute at most.</span>
+                }
+                else if (helpFoot.MayAsk) { <span class="muted small">The AI helper has no key on the back end, so it cannot be asked from here.</span> }
+                else { <span class="muted small">An operator of the project may ask an AI helper about this card.</span> }
+                <span class="small">Without paying: <a href="@Url.Page("/Projects/Review", "Question", new { dataset = Model.Dataset, id = item.String.Id })" target="_blank" rel="noopener">the question as text</a>, or
+                    <a href="@Url.Page("/Projects/DeskHelp", new { dataset = Model.Dataset, method = Model.Method, context = Model.Context })">questions for this whole list, as a file</a>.</span>
+            </form>
+        </div>
+    }
     @* Skip and Next are in the bar at the head, in view all the way down: here only what takes back or adds to the record (the owner, 2026-12-13: "rather messy") *@
     <div class="actions desk-foot" style="margin-top:1.5rem">
         @if (item.SkippedAt is { } skipped)

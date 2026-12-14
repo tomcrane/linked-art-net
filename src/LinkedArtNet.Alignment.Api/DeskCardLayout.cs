@@ -53,7 +53,14 @@ public static class DeskCardLayout
         // of 2013). A bare heading the work names keeps its place and its tag. The order only: no score changes, nothing is decided
         var workNames = card.WorksSay.Where(w => w.MayBe && !w.CatchAll && System.Text.RegularExpressions.Regex.IsMatch(w.AgentLabel ?? "", @"\d{3,4}|\(")).Select(w => w.AgentUri).ToHashSet(StringComparer.Ordinal);
         bool WorkNamed(Wire.CardGroup g) => workNames.Count == 1 && g.Members.Any(m => Live(m) && workNames.Contains(m.Uri));
-        var inOrder = ev.Groups.Select((g, i) => (g, i)).OrderByDescending(x => Cited(x.g) ? 1 : 0).ThenByDescending(x => WorkNamed(x.g) ? 1 : 0).ThenByDescending(x => bodiesLead && Body(x.g) ? 1 : 0).ThenByDescending(x => Math.Round(x.g.Score, 2)).ThenByDescending(x => House(x.g) ? 1 : 0).ThenByDescending(x => !rulesOrdered && AtHome(x.g) ? 1 : 0).ThenBy(x => x.i).Select(x => x.g).ToList();
+        // a group that is only placeholders awaiting review carries nothing to choose: it never leads and is never marked out (the same
+        // run: an empty placeholder tinted as the leader at "1.00 same name", at "The Stationery Office")
+        bool Empty(Wire.CardGroup g) => g.Members.Where(Live).Any() && g.Members.Where(Live).All(m => item.Entities.TryGetValue(m.Uri, out var pf) && pf.IsPlaceholder);
+        // what today's rules would take, where they would decide the card, is shown first and marked out: the notice says "it would
+        // be accepted", and the reader looks at the first candidate for which
+        var wouldTake = item.WouldTake.ToHashSet(StringComparer.Ordinal);
+        bool Taken(Wire.CardGroup g) => wouldTake.Count > 0 && g.Members.Any(m => Live(m) && wouldTake.Contains(m.Uri));
+        var inOrder = ev.Groups.Select((g, i) => (g, i)).OrderByDescending(x => Taken(x.g) ? 1 : 0).ThenByDescending(x => Empty(x.g) ? 0 : 1).ThenByDescending(x => Cited(x.g) ? 1 : 0).ThenByDescending(x => WorkNamed(x.g) ? 1 : 0).ThenByDescending(x => bodiesLead && Body(x.g) ? 1 : 0).ThenByDescending(x => Math.Round(x.g.Score, 2)).ThenByDescending(x => House(x.g) ? 1 : 0).ThenByDescending(x => !rulesOrdered && AtHome(x.g) ? 1 : 0).ThenBy(x => x.i).Select(x => x.g).ToList();
         var shownGroups = chosenGroup is null ? inOrder : ev.Groups.Where(g => ReferenceEquals(g, chosenGroup)).Concat(ev.Groups.Where(g => !ReferenceEquals(g, chosenGroup))).ToList();
 
         // the map (the owner, 2026-11-08): namesake places side by side on one map, since seeing the St Iveses apart is how a person picks
@@ -99,9 +106,9 @@ public static class DeskCardLayout
         // one" of whichever sorted first, and a tired hand pressed it (the same usability run). So the first is marked out only where
         // something beyond the name puts it there, or where no other live candidate is level with it
         var firstLive = shownGroups.FirstOrDefault(g => g.Members.Any(Live));
-        var leads = chosenGroup is not null || firstLive is null ? null : Cited(firstLive) ? "cited" : WorkNamed(firstLive) ? "work" : bodiesLead && Body(firstLive) ? "body" : null;
+        var leads = chosenGroup is not null || firstLive is null ? null : Taken(firstLive) ? "rules" : Cited(firstLive) ? "cited" : WorkNamed(firstLive) ? "work" : bodiesLead && Body(firstLive) ? "body" : null;
         var level = firstLive is null ? 0 : ev.Groups.Count(g => g.Members.Any(Live) && Math.Abs(g.Score - firstLive.Score) < 0.005);
-        var highlight = chosenGroup is not null || leads is "cited" or "work" || level <= 1;
+        var highlight = chosenGroup is not null || leads is "cited" or "work" or "rules" || (level <= 1 && firstLive is not null && !Empty(firstLive));
         return new Wire.CardLayout([.. shownGroups.Select(IndexOf)], chosenGroup is null ? null : IndexOf(chosenGroup),
             [.. ev.Groups.Select(g => pins.TryGetValue(g, out var letter) ? letter : null)], points, [.. unplaced.Distinct().Take(6)], bodiesLead && chosenGroup is null, leads, highlight);
     }

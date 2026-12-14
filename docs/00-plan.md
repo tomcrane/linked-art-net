@@ -213,7 +213,21 @@ the project front page already has figures. Hold it against a vanilla project.
   reloads to the top, the deciding button changes side, Skip says nothing); (9) place and publisher actions 8 to 20 s;
   (10) the words ("no silent answer", "prominence stands aside", Tray/PROVISIONAL/STORE; "may name two people" wrong
   4 of 4). TO CHECK: entities it made (Munich (Germany), Gerard, Bangor for Gwynedd, Temple, Philip, 1957- which may
-  duplicate "Temple, Philip" nb2010031434); "Coombs, David (introduction by)" and "Verona" settled by the rules after. OPEN: "Different in
+  duplicate "Temple, Philip" nb2010031434); "Coombs, David (introduction by)" and "Verona" settled by the rules after.
+  READ IN FULL 2026-12-14. MENDED that day: a decision says the records it carried ("153 records now say ..."); Skip
+  says what it did; "1 identifier"; the paid AI button at the foot until asked; an empty placeholder never leads; "may
+  name two people" by dates only of the leading choice; search returns to its section; a looked-again card names WHICH
+  candidate the rules would take and shows it first (the owner at Southampton). NOT LOOKED AT IN THE BROWSER (Chrome was
+  not connected). STILL OPEN from the run: place order by sitelinks puts America before Britain (Bangor, Sherborne, St
+  Andrews: use the records' publishers and the home place); joins that are untrue (Flynn, Tom entity uhhzajpa holds an
+  American designer's ULAN; Davies 1970; a Manitoba airport with a rural municipality); Munich absent for "Munchen"
+  with umlaut (2707131); candidates dead long before the record not marked for authors (2707062, 2707582, 2705432);
+  an unticked variant decided by the rules after (Coombs, Verona); record-by-record at scale (H.M.S.O. 201 records: by
+  year, "all the rest as", the telling field as a column); front page: "Decided" counts strings on an entity so a
+  by-record string moves to "Unresolved", three totals and no figure for what is left; the manifest editor on the front
+  page; field names in the system's words; place and publisher acts 8 to 20 s; the words (finding 10); Undo leaves the
+  entity it made; no Undo on some banners; "the desk goes to those under the name next" and did not; profile leads
+  with the shelfmark and omits the string's own field on a subject card. OPEN: "Different in
   different records?" is overwhelming and he has never used it; the usability run to say whether it earns its place.
 - THE "DATES AGREE" LIST AND A GROUP AT 0.00 (the owner at "Marshall, Lambert, 1810-1870", 2729367, 2026-12-12): the
   entity's dates came from another string of the same wording while its ULAN record says 1809-1873, so "dates agree"

@@ -1165,7 +1165,12 @@ public sealed record EntityNameRef(string Id, string? Label);
 
 /// <summary>The string, its decision as it stands, the evidence, the entity it stands on, and what the candidates are: the records behind them (by address), the project's own entities among them (by address), where each is on a map.</summary>
 public sealed record CardItem(StringRef String, CardDecision Decision, CardEvidence Evidence, CardEntity? Entity, IReadOnlyList<CardNote> Notes, IReadOnlyDictionary<string, CardRecord> Records,
-    IReadOnlyDictionary<string, CardEntityFacts> Entities, IReadOnlyList<StringRef> Siblings, string? LookedAgain, DateTimeOffset? SkippedAt, IReadOnlyDictionary<string, CardPlaced> Placed);
+    IReadOnlyDictionary<string, CardEntityFacts> Entities, IReadOnlyList<StringRef> Siblings, string? LookedAgain, DateTimeOffset? SkippedAt, IReadOnlyDictionary<string, CardPlaced> Placed)
+{
+    /// <summary>When <c>lookedAgain</c> says the rules would now decide the string: the addresses of the records and entities they would take (the candidate holding one is shown first), and the rule.</summary>
+    public IReadOnlyList<string> WouldTake { get; init; } = [];
+    public string? WouldBy { get; init; }
+}
 
 /// <summary>The decision a string stands on. <c>ByRun</c> is true when a run made it: there is then nothing of a person's to undo.</summary>
 public sealed record CardDecision(string Method, string? Reviewer, DateTimeOffset DecidedAt, string? NotANameReason, bool ByRun = false);

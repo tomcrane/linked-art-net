@@ -250,7 +250,9 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         var citing = choices.Where(c => c.Cites is { Count: > 0 }).ToList();
         if (citing.Count >= 2 && citing.Select(c => string.Join("|", c.Cites!.Order(StringComparer.OrdinalIgnoreCase))).Distinct().Count() >= 2)
             TwoPeople = $"This string may name {(citing.Count == 2 ? "two" : "several")} people: the sources of {string.Join(" and ", citing.Take(3).Select(c => c.Label))} each cite a different record of it. Under each record below is the one whose source cites it.";
-        foreach (var c in choices.Where(c => c.Born is not null && !c.Found))
+        // by dates, only of the choice that leads the card: any namesake born between the string's records "was of an age for some and
+        // not others", and the alarm was raised of an unlikely one four times in four (the second usability run, 2026-12-13)
+        foreach (var c in choices.Take(1).Where(c => c.Born is not null && !c.Found))
         {
             if (TwoPeople is not null) break;
             var could = years.Where(y => c.OfAge(y) == true).Distinct().Order().ToList();
@@ -604,7 +606,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
                     kv.Value.Strings.OrderByDescending(s => s.String.Occurrences).FirstOrDefault() is { } fs ? Ref(fs.String) : null,
                     [.. kv.Value.Contexts.Select(p.Manifest.FieldName)], [.. kv.Value.Examples.Select(x => (x.Title ?? x.RecordId) + (x.Date is null ? "" : $" ({x.Date})"))], kv.Value.Placement, kv.Value.IsPlaceholder), StringComparer.Ordinal),
                 [.. item.Siblings.Select(s => Ref(s.String))], item.LookedAgain, item.SkippedAt,
-                (item.Placed ?? new Dictionary<string, Placed>()).ToDictionary(kv => kv.Key, kv => new Wire.CardPlaced(kv.Value.Lat, kv.Value.Long, kv.Value.Near, kv.Value.Via, kv.Value.Approximate), StringComparer.Ordinal)),
+                (item.Placed ?? new Dictionary<string, Placed>()).ToDictionary(kv => kv.Key, kv => new Wire.CardPlaced(kv.Value.Lat, kv.Value.Long, kv.Value.Near, kv.Value.Via, kv.Value.Approximate), StringComparer.Ordinal)) { WouldTake = item.WouldTake, WouldBy = item.WouldBy },
             Records = recs is null ? null : new(recs.Count, recs.By, groupFields,
                 [.. recs.Groups.Select(g => new Wire.CardRecordGroup(g.Value, g.Records,
                     g.Value is not null && recs.Hints.TryGetValue(g.Value, out var hints) ? [.. hints.Select(h => new Wire.CardHint(h.From, h.Place, h.Text, h.Uri, h.EntityId))] : [], [.. g.First.Select(Of)]))],

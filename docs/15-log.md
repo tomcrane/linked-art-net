@@ -1354,3 +1354,8 @@ Date near misses counted (21 waiting strings within two years) and kept in view 
 place shown on a candidate and in the per-record choices (the owner at "Southampton").
 The place join changed with the owner's word: a heading that answers by a variant alone is not joined to a place of
 the string's name (Hampshire is not Southampton). Compared on 140 cards before and after.
+
+## 2026-12-14
+
+The second usability run read in full; eight plain faults from it mended, and a looked-again card now names which
+candidate the rules would take (the owner at Southampton). The place join of 12-13 went live with the restart.

@@ -69,6 +69,11 @@ public static class DeskEndpoints
                 .SelectMany(m => card.Entities[m.Uri].Strings).Where(x => x.String.Id != id && x.Decision.Method == DecisionMethod.Queued).DistinctBy(x => x.String.Id).ToList();
         }
         var (said, entity) = await action();
+        // WHAT THE PRESS DID, in records: the string's records now carry the entity, which is the difference the work makes (the second
+        // usability run, 2026-12-13: "Swindon", 153 records, answered "Accepted together, with 1 identifiers"; the owner the same day:
+        // the work should be seen to make a real difference)
+        var carried = await store.RecordCountAsync(id, ct);
+        if (carried > 0) said += $" {carried:N0} record{(carried == 1 ? " now says" : "s now say")} {entity.Label ?? entity.Id}.";
         // the strings named as the same thing written another way are decided with it, in the one act
         var with = 0;
         foreach (var other in (also ?? []).Distinct().Where(x => x != id))
@@ -159,7 +164,7 @@ public static class DeskEndpoints
                 return await DecideAsync(p, store, login, id, async () =>
                 {
                     var entity = await p.Desk.AcceptTogetherAsync(p.Project.Dataset, id, all, login, a.Note, a.Survivor, mergeOurs: true, a.Always, ClassOf(a.Class));
-                    var message = a.Confirmed ? $"Merged and accepted together: {entity.Label}, with {entity.Equivalents.Count} identifiers." : $"Accepted together, with {entity.Equivalents.Count} identifiers.";
+                    var message = a.Confirmed ? $"Merged and accepted together: {entity.Label}, with {entity.Equivalents.Count} identifier{(entity.Equivalents.Count == 1 ? "" : "s")}." : $"Accepted together, with {entity.Equivalents.Count} identifier{(entity.Equivalents.Count == 1 ? "" : "s")}.";
                     return (a.Always ? message + " This spelling will always mean it in this field." : message, entity);
                 }, a.Also, ct);
             }),
@@ -282,7 +287,7 @@ public static class DeskEndpoints
             }),
 
         ["skip"] = ("Skip for now", "The string goes to the back of the desk's order, and stays there between sessions.",
-            async (p, _, _, id, _, _) => { await p.Desk.SkipAsync(p.Project.Dataset, id); return FromTheFront(""); }),
+            async (p, _, _, id, _, _) => { await p.Desk.SkipAsync(p.Project.Dataset, id); return FromTheFront("Skipped: nothing is decided or recorded against it. It has gone to the back of the desk and comes round again after everything else."); }),
 
         ["unskip"] = ("Put a skipped string back in its place", "",
             async (p, _, _, id, _, _) => { await p.Desk.UnskipAsync(p.Project.Dataset, id); return Stays(id, "Back in its place."); }),

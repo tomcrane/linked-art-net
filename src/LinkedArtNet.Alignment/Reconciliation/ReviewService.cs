@@ -59,6 +59,9 @@ public sealed record FieldHint(string From, string? Place, string Text, string? 
 public sealed record ReviewItem(SourceString String, Decision Decision, EvidenceView Evidence, Entity? Entity, IReadOnlyList<Note> Notes, IReadOnlyDictionary<string, AuthorityRecord> Records, IReadOnlyList<StringExample> Examples, IReadOnlyDictionary<string, EntityFacts> Entities, IReadOnlyList<DecidedString> Siblings, string? LookedAgain = null, IReadOnlyDictionary<string, EntityFacts>? Holders = null, DateTimeOffset? SkippedAt = null, IReadOnlyDictionary<string, Authorities.Placed>? Placed = null)
 {
     public bool IsQueued => Decision.Method == DecisionMethod.Queued;
+    /// <summary>When looked at again and the rules would now decide it: the records and entities they would take, and by which rule. Empty otherwise.</summary>
+    public IReadOnlyList<string> WouldTake { get; init; } = [];
+    public string? WouldBy { get; init; }
 }
 
 /// <summary>
@@ -253,7 +256,10 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
         var decided = await OwnAsync(dataset, stringId, ct);
         var evaluation = await reconciler.EvaluateAsync(dataset, decided.String, includeStore: true, ct);
         var fresh = ParseEvidence(Reconciler.Evidence(evaluation.Outcome.ToString().ToLowerInvariant(), evaluation.Reading, evaluation.Groups, null));
-        return await LoadAsync(decided, ct, fresh, evaluation.Outcome.ToString().ToLowerInvariant());
+        var item = await LoadAsync(decided, ct, fresh, evaluation.Outcome.ToString().ToLowerInvariant());
+        // WHICH candidate the rules would take is said with the outcome (the owner, 2026-12-14, at "Southampton": "it would be accepted",
+        // and the card's first candidate was not the one)
+        return evaluation.Outcome is Outcome.Accepted or Outcome.MatchedStore or Outcome.Overridden ? item with { WouldTake = evaluation.TargetUris, WouldBy = evaluation.AcceptedMethod } : item;
     }
 
     private async Task<ReviewItem> LoadAsync(DecidedString decided, CancellationToken ct, EvidenceView? fresh = null, string? lookedAgain = null)

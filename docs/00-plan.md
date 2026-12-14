@@ -238,7 +238,16 @@ the project front page already has figures. Hold it against a vanilla project.
   rules found one "the prominent one" or the string carries a qualifier (order only). KNOWN LIMITS: it is wrong where
   the place is abroad (Launceston, Tasmania: now second); in four of the 24 the first British place is not the right
   one (Hatfield, Whitby, Nelson, Compton). BETTER, NOT BUILT: order by what the records say (the publisher's place:
-  "Falmouth Art Gallery", "Queen Victoria Museum"), which the card already works out as hints for a group of records. OPEN: "Different in
+  "Falmouth Art Gallery", "Queen Victoria Museum"), which the card already works out as hints for a group of records.
+  UNTRUE JOIN TRACED 2026-12-14 ("Flynn, Tom, 1956-" uhhzajpa: LoC's art writer with ULAN's "American designer,
+  contemporary"): the rule "ulan's one record of the name, which loc dates" joins ULAN's only record of a name to
+  LoC's dated one and a vote accepts. COUNTED: 139 strings decided by vote on it (56 keywords, 42 keywords:head, 35
+  persauthorfull of which 28 carry a written role, 4 archive, 2 publisher); 42 where ULAN says only "contemporary" or a
+  century. Of 40 read (my own knowledge, unchecked) some 30 right, 8 to 10 wrong or doubtful: an author, bookseller or
+  publisher joined to an artist of the name (Evans, Mark [1954-]; Schmidt, Georg [1896-1965]; Bell, John (bookseller)),
+  or ULAN's own dates at odds (Wilson, Edward, 1872-1912 with "active 1874"; Blathwayt 1688-1742 with "born ca. 1649").
+  RULE CHANGE PROPOSED, NOT MADE: no join where ULAN's own dates are at odds, nor where ULAN gives no date and the
+  string is in a writing or trade role; and a check listing the 139 for a person. OPEN: "Different in
   different records?" is overwhelming and he has never used it; the usability run to say whether it earns its place.
 - THE "DATES AGREE" LIST AND A GROUP AT 0.00 (the owner at "Marshall, Lambert, 1810-1870", 2729367, 2026-12-12): the
   entity's dates came from another string of the same wording while its ULAN record says 1809-1873, so "dates agree"

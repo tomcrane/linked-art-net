@@ -9157,6 +9157,15 @@
           },
           "isPlaceholder": {
             "type": "boolean"
+          },
+          "checks": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/OnCheck"
+            }
           }
         },
         "description": "An entity of the project among the candidates: how many strings stand on it, the commonest, their fields, records it was seen in, and where it is."

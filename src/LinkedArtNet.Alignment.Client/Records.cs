@@ -1204,7 +1204,7 @@ public sealed record CardPulled(string Source, DateTimeOffset At, string? Descri
 public sealed record CardPicture(string? ThumbUrl, string? FilePage, string? FileName, string? Attribution);
 
 /// <summary>An entity of the project among the candidates: how many strings stand on it, the commonest, their fields, records it was seen in, and where it is.</summary>
-public sealed record CardEntityFacts(CardEntity Entity, int Strings, StringRef? First, IReadOnlyList<string> Contexts, IReadOnlyList<string> SeenIn, string? Placement, bool IsPlaceholder);
+public sealed record CardEntityFacts(CardEntity Entity, int Strings, StringRef? First, IReadOnlyList<string> Contexts, IReadOnlyList<string> SeenIn, string? Placement, bool IsPlaceholder, IReadOnlyList<OnCheck>? Checks = null);
 public sealed record CardPlaced(double Lat, double Long, string? Near, string? Via, bool Approximate);
 
 public sealed record CardRecords(int Count, string By, IReadOnlyList<string> GroupFields, IReadOnlyList<CardRecordGroup> Groups, StringRef? Via, CardProfile? Profile = null);

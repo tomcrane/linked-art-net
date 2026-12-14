@@ -813,7 +813,9 @@ else
         var pairLeft = -1;
         Func<IEnumerable<CardMember>, Microsoft.AspNetCore.Html.IHtmlContent> pairFoot = targets => PairFoot(item.String.Id, targets.Select(t => t.Uri));
         var pinOfGroup = pins.TryGetValue(group, out var letter) ? letter : null;
-        <div class="card @(first && layout.Highlight && !allVeto && !live.All(m => (m.Reason ?? "").Contains("qualifier not placed", StringComparison.Ordinal)) ? "best" : "") @(allVeto ? "veto" : "")" data-pin="@pinOfGroup" id="@(pinOfGroup is null ? null : "pin-" + pinOfGroup)">
+        @* a group holding an entity that a check lists is not marked out as the one to take: the check's words are on its row *@
+        var doubted = group.Members.Any(m => m.IsStore && item.Entities.TryGetValue(m.Uri, out var df) && df.Checks is { Count: > 0 });
+        <div class="card @(first && layout.Highlight && !doubted && !allVeto && !live.All(m => (m.Reason ?? "").Contains("qualifier not placed", StringComparison.Ordinal)) ? "best" : "") @(allVeto ? "veto" : "")" data-pin="@pinOfGroup" id="@(pinOfGroup is null ? null : "pin-" + pinOfGroup)">
             <div class="row">
                 @if (first) { <a id="top-candidate"></a> }
                 @if (pinOfGroup is not null) { <span class="pin" title="This candidate's marker on the map above">@pinOfGroup</span> }
@@ -962,6 +964,13 @@ else
                                 · stands for @facts.Strings string@(facts.Strings == 1 ? "" : "s")@(facts.Contexts.Count > 0 ? " (" + string.Join(", ", facts.Contexts) + ")" : "")
                                 @if (facts.SeenIn.Count > 0) { <text>· seen in: @string.Join(" · ", facts.SeenIn)</text> }
                             </div>
+                        }
+                        @if (facts?.Checks is { Count: > 0 } doubts && !sameAsAbove)
+                        {
+                            foreach (var doubt in doubts)
+                            {
+                                <p class="notice small" style="margin:.4rem 0"><strong>Look before taking this one.</strong> A check lists this entity. @doubt.Title: @doubt.Says. <a href="/p/@Model.Dataset/checks?check=@Uri.EscapeDataString(doubt.Check == "away" ? "places" : doubt.Check)" target="_blank" rel="noopener">Open the check</a></p>
+                            }
                         }
                         @if (facts is not null && !decidedCard && facts.Entity.Equivalents.Count > 1 && facts.Entity.Id == m.Uri && !sameAsAbove)
                         {

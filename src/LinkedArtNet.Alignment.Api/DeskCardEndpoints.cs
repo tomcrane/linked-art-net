@@ -50,6 +50,9 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
     private TogetherPlan? Plan;
     private string? planRefused;
     private IReadOnlyList<CheckHit> OnChecks = [];
+    // what the checks say of the project's entities among the CANDIDATES (the owner, 2026-12-14, at an entity holding a writer on art
+    // and a designer of the same name: "the top candidate groups them together so the instinct is to just accept")
+    private readonly Dictionary<string, IReadOnlyList<CheckHit>> CandidateChecks = new(StringComparer.Ordinal);
     private sealed record Choice(string Target, string Label, int? Born, int? Died, bool Found = false, IReadOnlySet<string>? Cites = null)
     {
         /// <summary>Whether a person of these dates was of an age to have made something in the year: fifteen at least, and alive (95 where no death is stated).</summary>
@@ -394,6 +397,9 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         if (Item is { Decision.Method: DecisionMethod.Queued } && !string.IsNullOrWhiteSpace(asked.Just) && await store.ResolveEntityAsync(asked.Just, ct) is { } just && just.Dataset == Dataset && just.Id != Item.Entity?.Id)
             JustEntity = just;
         if (Item?.Entity is { } stands) OnChecks = await CheckLists.ForAsync(p, stands.Id, ct);
+        if (Item is { Decision.Method: DecisionMethod.Queued })
+            foreach (var candidate in Item.Entities.Values.Select(f => f.Entity.Id).Distinct(StringComparer.Ordinal).Where(x => x != Item.Entity?.Id).ToList())
+                if (await CheckLists.ForAsync(p, candidate, ct) is { Count: > 0 } hits) CandidateChecks[candidate] = hits;
         if (Item is not null && Item.Decision.Method == DecisionMethod.Queued) LongerForms = await store.LongerFormsAsync(Item.String.Id, 8, ct);
         if (Item is not null && Item.Decision.Method == DecisionMethod.Queued && Item.String.Context == "publisher")
         {
@@ -604,7 +610,8 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
                 item.Records.ToDictionary(kv => kv.Key, kv => Of(kv.Value) with { PlaceKind = PlaceKindAsync(kv.Value) is { IsCompletedSuccessfully: true } kind ? kind.Result : null }, StringComparer.Ordinal),
                 item.Entities.ToDictionary(kv => kv.Key, kv => new Wire.CardEntityFacts(Of(kv.Value.Entity), kv.Value.Strings.Count,
                     kv.Value.Strings.OrderByDescending(s => s.String.Occurrences).FirstOrDefault() is { } fs ? Ref(fs.String) : null,
-                    [.. kv.Value.Contexts.Select(p.Manifest.FieldName)], [.. kv.Value.Examples.Select(x => (x.Title ?? x.RecordId) + (x.Date is null ? "" : $" ({x.Date})"))], kv.Value.Placement, kv.Value.IsPlaceholder), StringComparer.Ordinal),
+                    [.. kv.Value.Contexts.Select(p.Manifest.FieldName)], [.. kv.Value.Examples.Select(x => (x.Title ?? x.RecordId) + (x.Date is null ? "" : $" ({x.Date})"))], kv.Value.Placement, kv.Value.IsPlaceholder,
+                    CandidateChecks.TryGetValue(kv.Value.Entity.Id, out var hits) ? [.. hits.Select(h => new Wire.OnCheck(h.Check, h.Title, h.Says, h.Entities))] : null), StringComparer.Ordinal),
                 [.. item.Siblings.Select(s => Ref(s.String))], item.LookedAgain, item.SkippedAt,
                 (item.Placed ?? new Dictionary<string, Placed>()).ToDictionary(kv => kv.Key, kv => new Wire.CardPlaced(kv.Value.Lat, kv.Value.Long, kv.Value.Near, kv.Value.Via, kv.Value.Approximate), StringComparer.Ordinal)) { WouldTake = item.WouldTake, WouldBy = item.WouldBy },
             Records = recs is null ? null : new(recs.Count, recs.By, groupFields,

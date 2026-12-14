@@ -268,6 +268,11 @@ the project front page already has figures. Hold it against a vanilla project.
   LoC n97085673. MENDED: over a group the tag says which record. SEEN, OPEN: the works lookup by title alone brings
   wrong works ("Sean Henry" found "Henry VIII : royal beheader" by Sean Price; "Ben Johnson" a book of 1638); they
   name no candidate here, so did no harm, but nothing checks the work found is the record's book. Not counted.
+  A CANDIDATE ENTITY ON A CHECK'S LIST (the owner, 2026-12-14: "the top candidate groups the Tom Flynns together so
+  the instinct is to just accept"): its row on the card now says "Look before taking this one" with the check's
+  words, and its group is not marked out. Seen on 2732781 (Evans, Mark). It reaches only what a check lists (33 joined
+  identifiers, the namesakes, duplicates); a group of sources' records never yet an entity is not reached. OPEN, the
+  general form: show what each record of a group SAYS side by side, and say when they disagree (nationality, trade).
   MUNICH TRACED 2026-12-14 ("München", 2707131): TGN labels the city "München (Kreisfreie Stadt München)" with no bare
   form, and a label with brackets scores 0.85 against the bare name, below three hamlets at 1.00. 784 of 2.99 million
   TGN records are so labelled; 20 strings here are the bare name of one, and for most the brackets DO tell apart

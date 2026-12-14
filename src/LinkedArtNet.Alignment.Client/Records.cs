@@ -125,8 +125,22 @@ public sealed record Run(string Id, DateTimeOffset StartedAt, DateTimeOffset? Fi
 /// <param name="WaitingByField">The waiting names by field, most first.</param>
 /// <param name="Families">The families in figures; null while they are being found (ask again).</param>
 /// <param name="Days">The last days of people's work, newest first.</param>
+/// <param name="Since">What has happened since the names were last matched automatically.</param>
 public sealed record Standing(long Records, long RecordsNaming, long RecordsIdentified, long ByRules, long ByPeople, long Own, long Waiting,
-    IReadOnlyList<StandingField> WaitingByField, StandingFamilies? Families, IReadOnlyList<StandingDay> Days);
+    IReadOnlyList<StandingField> WaitingByField, StandingFamilies? Families, IReadOnlyList<StandingDay> Days, StandingSince? Since = null);
+
+/// <summary>
+/// What has happened since the names were last matched automatically, each a reason to match them again: matching is not done once.
+/// </summary>
+/// <param name="LastRun">When the last automatic matching began; null where there has been none.</param>
+/// <param name="FamiliesSaid">Families a person has spoken of since.</param>
+/// <param name="RulesSaved">When the project's rules were last saved, where that is since.</param>
+/// <param name="AuthoritiesLoaded">The authority files loaded since.</param>
+public sealed record StandingSince(DateTimeOffset? LastRun, int FamiliesSaid, DateTimeOffset? RulesSaved, IReadOnlyList<string> AuthoritiesLoaded)
+{
+    /// <summary>Whether any of them is so.</summary>
+    public bool AnyReason => LastRun is not null && (FamiliesSaid > 0 || RulesSaved is not null || AuthoritiesLoaded.Count > 0);
+}
 
 /// <summary>A field's waiting names: its key, its name for a person, the names, and the records they are in.</summary>
 public sealed record StandingField(string Context, string Field, long Strings, long Records);

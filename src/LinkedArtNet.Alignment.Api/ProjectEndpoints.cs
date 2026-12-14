@@ -201,10 +201,18 @@ public static partial class ProjectEndpoints
             if (refused is not null) return refused;
             var context = (await projects.GetAsync(p!.Dataset, ct))!;
             var s = await store.StandingAsync(p.Dataset, 8, ct);
+            // what has happened since the names were last matched: the journey is not walked once (the owner, 2026-12-14: "in a real
+            // project is that something that only happens once?"). A family's saying saves the rules too, so the rules are named
+            // only where they were saved after the last family was spoken of
+            var last = (await store.RunsAsync(p.Dataset, 1, ct)).FirstOrDefault()?.StartedAt;
+            var families = context.Manifest.Families.Where(f => f.At > last).ToList();
+            var since = new Wire.StandingSince(last, families.Count,
+                last is not null && p.UpdatedAt > last && (families.Count == 0 || p.UpdatedAt > families.Max(f => f.At!.Value).AddMinutes(1)) ? p.UpdatedAt : null,
+                last is null ? [] : [.. (await store.AuthoritySourcesAsync(ct)).Where(a => a.LoadedAt > last).Select(a => a.Source)]);
             return Results.Ok(new Wire.Standing(s.Records, s.RecordsNaming, s.RecordsIdentified, s.ByRules, s.ByPeople, s.Own, s.Waiting,
                 [.. s.WaitingByField.Select(f => new Wire.StandingField(f.Context, context.Manifest.FieldName(f.Context), f.Strings, f.Records))],
                 FamilyDesk.Figures(context, store) is { } f ? new Wire.StandingFamilies(f.Total, f.Spoken, f.Waiting, f.WaitingNames, f.WaitingRecords) : null,
-                [.. s.Days.Select(d => new Wire.StandingDay(d.Day, d.Who, d.Decided, d.Records))]));
+                [.. s.Days.Select(d => new Wire.StandingDay(d.Day, d.Who, d.Decided, d.Records))], since));
         })
         .WithName("GetProjectStanding").WithTags("Projects").WithSummary("Where a project stands")
         .WithDescription("For a project's front page. Every distinct name is in one of four: matched by the rules, decided by a person, kept as the project's own because nothing was found (not looked at), or waiting for a person. A record is identified when every name in it is of the first two. With them: the waiting names by field, the families in figures (null while they are being found behind the answer: ask again), and what each person decided on the last days anyone did.")

@@ -12,7 +12,6 @@ public sealed class HomeModel(IAlignmentApi api) : BackendProjectPageModel(api)
     public Standing Stands { get; private set; } = null!;
     /// <summary>The checks' counts; null where they did not come in time (they are counted behind the page and held).</summary>
     public ChecksSummary? Checks { get; private set; }
-    public IReadOnlyList<Run> Runs { get; private set; } = [];
     public IReadOnlyList<(DateTimeOffset When, string Who, string What, string Link, string LinkText)> RecentChanges { get; private set; } = [];
     public string? Message { get; private set; }
 
@@ -31,13 +30,11 @@ public sealed class HomeModel(IAlignmentApi api) : BackendProjectPageModel(api)
         Message = TakeFlash();
         var standing = Api.StandingAsync(Reviewer, Dataset, ct);
         var checks = Api.ChecksAsync(Reviewer, Dataset, ct);
-        var runs = Api.RunsAsync(Reviewer, Dataset, 1, ct);
         var changes = Api.ChangesAsync(Reviewer, Dataset, 30, ct);
         Stands = await standing;
         // the checks are counted over the whole project the first time and held after: the page does not wait long for them
         try { if (await Task.WhenAny(checks, Task.Delay(TimeSpan.FromSeconds(3), ct)) == checks) Checks = await checks; }
         catch (AlignmentApiException) { }
-        Runs = await runs;
         RecentChanges = [.. (await changes).Select(c => c.About == "string"
             ? (c.At, c.Who ?? "", c.What, $"/p/{Dataset}/review?id={c.Id}", "the string")
             : (c.At, c.Who ?? "", c.What, $"/p/{Dataset}/entity?id={Uri.EscapeDataString(c.Id)}", c.Label ?? c.Id))];

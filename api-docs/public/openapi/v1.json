@@ -17591,6 +17591,17 @@
               "$ref": "#/components/schemas/StandingDay"
             },
             "description": "The last days of people\u0027s work, newest first."
+          },
+          "since": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "What has happened since the names were last matched automatically.",
+                "$ref": "#/components/schemas/StandingSince"
+              }
+            ]
           }
         },
         "description": "Where a project stands. Every distinct name is in one of \u0060ByRules\u0060, \u0060ByPeople\u0060, \u0060Own\u0060 and \u0060Waiting\u0060."
@@ -17716,6 +17727,54 @@
           }
         },
         "description": "A field\u0027s waiting names: its key, its name for a person, the names, and the records they are in."
+      },
+      "StandingSince": {
+        "required": [
+          "lastRun",
+          "familiesSaid",
+          "rulesSaved",
+          "authoritiesLoaded"
+        ],
+        "type": "object",
+        "properties": {
+          "lastRun": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the last automatic matching began; null where there has been none.",
+            "format": "date-time"
+          },
+          "familiesSaid": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Families a person has spoken of since.",
+            "format": "int32"
+          },
+          "rulesSaved": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the project\u0027s rules were last saved, where that is since.",
+            "format": "date-time"
+          },
+          "authoritiesLoaded": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The authority files loaded since."
+          },
+          "anyReason": {
+            "type": "boolean",
+            "description": "Whether any of them is so."
+          }
+        },
+        "description": "What has happened since the names were last matched automatically, each a reason to match them again: matching is not done once."
       },
       "StartingRules": {
         "required": [

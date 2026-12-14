@@ -28,6 +28,7 @@
     .rail .r { padding:.35rem 0 .35rem 1.4rem; position:relative; font-size:.92rem; }
     .rail .r::before { content:""; position:absolute; left:.2rem; top:.8rem; width:.6rem; height:.6rem; border-radius:50%; background:#1f3a4d; }
     .rail .r.later::before { background:var(--paper); border:1.5px dashed var(--muted); }
+    .rail .r.due::before { background:var(--paper); border:2.5px solid var(--accent); }
     .rail .r.here::before { background:var(--accent); box-shadow:0 0 0 4px var(--tint); }
     .ways { display:grid; grid-template-columns:1fr 1fr; gap:.9rem; }
     @@media (max-width: 800px) { .ways { grid-template-columns:1fr; } }
@@ -57,7 +58,15 @@
         <p class="zone-head">The journey</p>
         <div class="r">Records loaded<br><span class="muted small">@N(s.Records)</span>@if (Model.Can(Roles.Operator)) { <span class="small"> · <a href="/p/@Model.Dataset/settings#records">load again</a></span> }</div>
         <div class="r">Names gathered<br><span class="muted small">@N(Model.Names)</span></div>
-        <div class="r">Automatic matching<br><span class="muted small">@(Model.Runs.Count > 0 ? "last run " + Model.Runs[0].StartedAt.ToString("d MMM yyyy") : "not run yet")</span>@if (Model.Can(Roles.Operator)) { <span class="small"> · <a href="/p/@Model.Dataset/settings#matching">run again</a></span> }</div>
+        @* matching is not done once: what has happened since the last run is said at its point of the journey *@
+        <div class="r @(s.Since is { AnyReason: true } ? "due" : "")">Automatic matching<br><span class="muted small">@(s.Since?.LastRun is { } lastRun ? "last run " + lastRun.ToString("d MMM yyyy") : "not run yet")</span>@if (Model.Can(Roles.Operator)) { <span class="small"> · <a href="/p/@Model.Dataset/settings#matching">run again</a></span> }
+            @if (s.Since is { AnyReason: true } since)
+            {
+                <div class="small" style="margin-top:.2rem"><strong>Worth running again.</strong> Since then:
+                    @string.Join("; ", new[] { since.FamiliesSaid > 0 ? $"{since.FamiliesSaid:N0} {(since.FamiliesSaid == 1 ? "family" : "families")} spoken of" : null, since.RulesSaved is { } saved ? $"the rules saved ({saved:d MMM})" : null, since.AuthoritiesLoaded.Count > 0 ? $"{string.Join(", ", since.AuthoritiesLoaded.Select(a => a.ToUpperInvariant()))} loaded again" : null }.Where(x => x is not null)).
+                    <span class="muted">Decisions people made are kept.</span></div>
+            }
+        </div>
         <div class="r here"><strong>People settle the rest</strong><br><span class="small">here: the ways in, beside</span></div>
         <div class="r later">Linked Art produced<br><span class="muted small">from what is settled; complete when nothing waits at the desk or the checks</span></div>
         <p class="small" style="margin-top:1.1rem"><a href="/p/@Model.Dataset/settings">Project settings</a><br><span class="muted">for whoever runs the project: records, rules, runs</span></p>

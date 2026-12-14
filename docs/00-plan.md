@@ -288,8 +288,8 @@ the project front page already has figures. Hold it against a vanilla project.
   only, so an undercount): of 5,257 waiting, 393 show FIRST a candidate dead more than 25 years before the first
   record; on 231 of them one alive at the records' dates stands level below ("Smith, Sydney (editor)" of 2013: the
   wit of 1771-1845 first, the one born 1980 at row 11; Johnston, Murray, Adair). Where none alive is below it is
-  often a true reprint (Angelo, Henry; Chandler, Richard). PROPOSED, NOT MADE: among level candidates, one alive at
-  the records' dates stands before one long dead. Order on the card only.
+  often a true reprint (Angelo, Henry; Chandler, Richard). MADE 2026-12-14 (his word): among level candidates, one
+  long dead stands behind where one alive at the records' dates is level. Order on the card only; seen on 2731115.
   WORKS FOUND BY TITLE, COUNTED 2026-12-14 (reports/q-works2.sql): of 11,288 works found for 5,002 records, 5,554
   name nobody the record names; of 25 read some 20 are other books (a title before its colon: "New lease of life"
   found Simenon). NO HARM TO THE TAG OR THE ORDER: both need the work to name someone of the string's own name

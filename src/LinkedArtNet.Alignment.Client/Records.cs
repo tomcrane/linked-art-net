@@ -1096,6 +1096,9 @@ public sealed record DeskCard
     public IReadOnlyList<CardRecord> FullerNames { get; init; } = [];
     /// <summary>Most of the string's records are sale catalogues.</summary>
     public bool SaleCatalogues { get; init; }
+    /// <summary>In a field that names who made the record: the candidates whose life ended long before the string's first record, and those alive at its records' dates.</summary>
+    public IReadOnlyList<string> LongDead { get; init; } = [];
+    public IReadOnlyList<string> AliveAtRecords { get; init; } = [];
     /// <summary>ULAN's auction houses of the surname, not among the candidates.</summary>
     public IReadOnlyList<CardRecord> AuctionHouses { get; init; } = [];
     /// <summary>By a record's address: what of the project already stands on it.</summary>

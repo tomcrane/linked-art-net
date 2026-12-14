@@ -67,7 +67,16 @@ public static class DeskCardLayout
         // be accepted", and the reader looks at the first candidate for which
         var wouldTake = item.WouldTake.ToHashSet(StringComparer.Ordinal);
         bool Taken(Wire.CardGroup g) => wouldTake.Count > 0 && g.Members.Any(m => Live(m) && wouldTake.Contains(m.Uri));
-        var inOrder = ev.Groups.Select((g, i) => (g, i)).OrderByDescending(x => Taken(x.g) ? 1 : 0).ThenByDescending(x => Empty(x.g) ? 0 : 1).ThenByDescending(x => Cited(x.g) ? 1 : 0).ThenByDescending(x => WorkNamed(x.g) ? 1 : 0).ThenByDescending(x => bodiesLead && Body(x.g) ? 1 : 0).ThenByDescending(x => Math.Round(x.g.Score, 2)).ThenByDescending(x => House(x.g) ? 1 : 0).ThenByDescending(x => !rulesOrdered && AtHome(x.g) ? 1 : 0).ThenBy(x => x.i).Select(x => x.g).ToList();
+        // AMONG LEVEL CANDIDATES, ONE LONG DEAD STANDS BEHIND WHERE ANOTHER WAS ALIVE AT THE RECORDS' DATES (the owner's word, 2026-12-14,
+        // after a count: of 5,257 waiting author cards 393 showed first a candidate dead more than 25 years before the first record,
+        // and on 231 one alive at the records' dates stood level below; "Smith, Sydney (editor)" of 2013 led by the wit of 1771-1845,
+        // the one born in 1980 eleventh). Where none alive is level the dead one keeps its place: the author of a reprint. The order
+        // only: no score changes, nothing is decided by it
+        var longDead = card.LongDead.ToHashSet(StringComparer.Ordinal); var aliveThen = card.AliveAtRecords.ToHashSet(StringComparer.Ordinal);
+        bool AliveThen(Wire.CardGroup g) => g.Members.Any(m => Live(m) && aliveThen.Contains(m.Uri));
+        bool Dead(Wire.CardGroup g) => !AliveThen(g) && g.Members.Any(m => Live(m) && longDead.Contains(m.Uri));
+        var deadStandBack = ev.Groups.Any(AliveThen);
+        var inOrder = ev.Groups.Select((g, i) => (g, i)).OrderByDescending(x => Taken(x.g) ? 1 : 0).ThenByDescending(x => Empty(x.g) ? 0 : 1).ThenByDescending(x => Cited(x.g) ? 1 : 0).ThenByDescending(x => WorkNamed(x.g) ? 1 : 0).ThenByDescending(x => bodiesLead && Body(x.g) ? 1 : 0).ThenByDescending(x => Math.Round(x.g.Score, 2)).ThenByDescending(x => deadStandBack && Dead(x.g) ? 0 : 1).ThenByDescending(x => House(x.g) ? 1 : 0).ThenByDescending(x => !rulesOrdered && AtHome(x.g) ? 1 : 0).ThenBy(x => x.i).Select(x => x.g).ToList();
         var shownGroups = chosenGroup is null ? inOrder : ev.Groups.Where(g => ReferenceEquals(g, chosenGroup)).Concat(ev.Groups.Where(g => !ReferenceEquals(g, chosenGroup))).ToList();
 
         // the map (the owner, 2026-11-08): namesake places side by side on one map, since seeing the St Iveses apart is how a person picks

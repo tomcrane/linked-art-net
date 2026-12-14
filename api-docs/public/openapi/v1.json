@@ -11770,6 +11770,19 @@
             "type": "boolean",
             "description": "Most of the string\u0027s records are sale catalogues."
           },
+          "longDead": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "In a field that names who made the record: the candidates whose life ended long before the string\u0027s first record, and those alive at its records\u0027 dates."
+          },
+          "aliveAtRecords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "auctionHouses": {
             "type": "array",
             "items": {

@@ -67,6 +67,9 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
     private int AutoFetched;
     private IReadOnlyDictionary<string, int> EarlierCopies = new Dictionary<string, int>();
     private bool SaleCatalogues;
+    // candidates whose life ended long before the string's first record, and those alive at its records' dates, in a field that names
+    // who made the record (see the layout: the first stand behind the second)
+    private readonly HashSet<string> LongDead = new(StringComparer.Ordinal), AliveAtRecords = new(StringComparer.Ordinal);
     private IReadOnlyList<AuthorityRecord> AuctionHouses = [];
     private IReadOnlyList<Finding> Logged = [];
     private readonly Dictionary<string, RecordDecision> RecordDecisions = new(StringComparer.Ordinal);
@@ -397,6 +400,16 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         if (Item is { Decision.Method: DecisionMethod.Queued } && !string.IsNullOrWhiteSpace(asked.Just) && await store.ResolveEntityAsync(asked.Just, ct) is { } just && just.Dataset == Dataset && just.Id != Item.Entity?.Id)
             JustEntity = just;
         if (Item?.Entity is { } stands) OnChecks = await CheckLists.ForAsync(p, stands.Id, ct);
+        if (Item is { Decision.Method: DecisionMethod.Queued } && p.Reconciler.Options.Contexts.TryGetValue(Item.String.Context, out var fieldRule) && fieldRule.NamesMakers
+            && await store.RecordYearsAsync(Item.String.Id, ct) is { } recordYears)
+            foreach (var (uri, r) in Item.Records)
+            {
+                var born = NamesakePerson.BirthInHeading(r.Label) ?? Reconciler.StatedBirthYear(r.Lifespan);
+                int? died = r.Lifespan is { EndEarliest: { } endFrom, EndLatest: { } endTo } && (endTo - endFrom).TotalDays <= 800 ? endTo.Year : null;
+                if ((died ?? born + Reconciler.MakerLifeYears) is not { } ended) continue;
+                if (recordYears.First - ended > Reconciler.LongDeadYears) LongDead.Add(uri);
+                else if (born is { } b && b + NamesakePerson.YearsBefore <= recordYears.Last && ended >= recordYears.First) AliveAtRecords.Add(uri);
+            }
         if (Item is { Decision.Method: DecisionMethod.Queued })
             foreach (var candidate in Item.Entities.Values.Select(f => f.Entity.Id).Distinct(StringComparer.Ordinal).Where(x => x != Item.Entity?.Id).ToList())
                 if (await CheckLists.ForAsync(p, candidate, ct) is { Count: > 0 } hits) CandidateChecks[candidate] = hits;
@@ -625,6 +638,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             LongerForms = [.. LongerForms.Select(f => new Wire.CardLongerForm(f.StringId, f.Raw, f.Records, f.EntityId, f.EntityLabel))],
             FullerNames = [.. FullerNames.Select(Of)],
             SaleCatalogues = SaleCatalogues,
+            LongDead = [.. LongDead], AliveAtRecords = [.. AliveAtRecords],
             AuctionHouses = [.. AuctionHouses.Select(Of)],
             StandingOn = StandingOn.ToDictionary(kv => kv.Key, kv => new Wire.CardStanding(kv.Value.EntityId, kv.Value.EntityLabel, kv.Value.Strings, kv.Value.Records), StringComparer.Ordinal),
             CandidateEntity = CandidateEntity.ToDictionary(kv => kv.Key, kv => new Wire.EntityNameRef(kv.Value.Id, kv.Value.Label), StringComparer.Ordinal),

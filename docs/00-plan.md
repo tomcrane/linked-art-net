@@ -306,6 +306,12 @@ the project front page already has figures. Hold it against a vanilla project.
   found Simenon). NO HARM TO THE TAG OR THE ORDER: both need the work to name someone of the string's own name
   (LocWorks.MayBe). The noise is in "What the work says", which lists them. OPEN, small: leave out there a work
   that names nobody the record names, or say so beside it.
+  RECORD BY RECORD AT SCALE, COUNTED 2026-12-14 (reports/q-scale*.sql): of 8,831 waiting cards 6,431 are in one record,
+  1,985 in 2-5, 365 in 6-25, 50 in more than 25 (2,601 records), 2 in more than 100. READ, the 50: nearly all are ONE
+  body for every record, waiting because a person of the name is level (Methuen, Cassell, Collins, Longman, Spink);
+  only "H.M.S.O." (201) and "HMSO" (86) divide by record, and by DATE (His Majesty's to 1952, Her Majesty's after).
+  So no general tool is called for: what is, is a split of a card's records at a year, and the desk in order of
+  records (181 cards of more than ten records hold 4,585 of the 16,400 waiting records). Put to the owner; not built.
   MUNICH TRACED 2026-12-14 ("München", 2707131): TGN labels the city "München (Kreisfreie Stadt München)" with no bare
   form, and a label with brackets scores 0.85 against the bare name, below three hamlets at 1.00. 784 of 2.99 million
   TGN records are so labelled; 20 strings here are the bare name of one, and for most the brackets DO tell apart

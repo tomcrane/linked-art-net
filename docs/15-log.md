@@ -1361,3 +1361,6 @@ The second usability run read in full; eight plain faults from it mended, and a 
 candidate the rules would take (the owner at Southampton). The place join of 12-13 went live with the restart.
 Place order counted (24 of 181 waiting place cards led by a place abroad over a British one) and changed: the home
 place leads where the rules say prominence does not separate the candidates.
+The join of one source's only record of a name to another's dated one traced from the "Flynn, Tom" entity, counted
+(139 strings one way, 3,446 the other), changed for the first, and a seventh check added that lists the 33 identifiers
+the rule would no longer join. Align evaluate gained --no-store. Backups to Dropbox raised by the owner.

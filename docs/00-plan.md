@@ -246,8 +246,19 @@ the project front page already has figures. Hold it against a vanilla project.
   century. Of 40 read (my own knowledge, unchecked) some 30 right, 8 to 10 wrong or doubtful: an author, bookseller or
   publisher joined to an artist of the name (Evans, Mark [1954-]; Schmidt, Georg [1896-1965]; Bell, John (bookseller)),
   or ULAN's own dates at odds (Wilson, Edward, 1872-1912 with "active 1874"; Blathwayt 1688-1742 with "born ca. 1649").
-  RULE CHANGE PROPOSED, NOT MADE: no join where ULAN's own dates are at odds, nor where ULAN gives no date and the
-  string is in a writing or trade role; and a check listing the 139 for a person. OPEN: "Different in
+  RULE CHANGED 2026-12-14 (his word): the lone record is not joined where it was at work before the string's person
+  was twelve, where its description gives a birth over five years off, or where its source gives it only a span of
+  years (or a quarter-century "flourished") and the string is written with a role not a maker's. Run over the 139:
+  27 refused (4 then accepted on the dated record alone, 23 to the desk at a reconcile). The other direction (LoC's
+  one record joined to ULAN's dated one: 3,446 strings, 267 with a role) is NOT changed by the role test and none is
+  refused by the dates test. NEW CHECK "Identifiers joined by a name alone" (checks?check=joined): 33 listed; take the
+  identifier off, or say they are one person. OPEN: (a) should the 23 be accepted on the dated record alone, the lone
+  one set aside, and not go to the desk? (b) the mirror is unguarded: a string with working dates joined to a record
+  born too late for them ("Kennedy, Joseph, op 1861-1888" with LoC's 1858-1937), not counted; (c) ULAN "active 1794"
+  beside a bookseller is still joined (Bell, John).
+- DATABASE BACKUPS (the owner, 2026-12-14): to C:\Users\TomCrane\Dropbox\linkedart\db-backups. Proposed, awaiting his
+  word: pg_dump of everything but authority_records (32 of 36 GB, reloadable; its "pulled" facts are not in the bulk
+  files), at day end and before any reconcile, seven dailies and four weeklies kept; a restore tried once.
   different records?" is overwhelming and he has never used it; the usability run to say whether it earns its place.
 - THE "DATES AGREE" LIST AND A GROUP AT 0.00 (the owner at "Marshall, Lambert, 1810-1870", 2729367, 2026-12-12): the
   entity's dates came from another string of the same wording while its ULAN record says 1809-1873, so "dates agree"

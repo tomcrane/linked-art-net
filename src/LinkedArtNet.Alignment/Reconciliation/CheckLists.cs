@@ -16,11 +16,13 @@ public sealed record CheckHit(string Check, string Title, string Says, string Hr
 public static class CheckLists
 {
     /// <summary>The five checks' lists as they were last made, for the page that only counts them.</summary>
-    public sealed record Lists(DateTimeOffset At, IReadOnlyList<PossibleDuplicate> Duplicates, IReadOnlyList<AwayFinding> Away, IReadOnlyList<NotNameEntity> NotNames, IReadOnlyList<NamesakePerson> Namesakes, IReadOnlyList<ThinPlace> Thin, IReadOnlyList<CitedElsewhereRow> Cited);
+    public sealed record Lists(DateTimeOffset At, IReadOnlyList<PossibleDuplicate> Duplicates, IReadOnlyList<AwayFinding> Away, IReadOnlyList<NotNameEntity> NotNames, IReadOnlyList<NamesakePerson> Namesakes, IReadOnlyList<ThinPlace> Thin, IReadOnlyList<CitedElsewhereRow> Cited, IReadOnlyList<LoneJoin> Joined);
     private sealed record Kept(DateTimeOffset At, Dictionary<string, List<CheckHit>> ByEntity, Lists Lists);
     private static readonly ConcurrentDictionary<string, Kept> Cache = new(StringComparer.Ordinal);
     private static readonly ConcurrentDictionary<string, bool> Refreshing = new(StringComparer.Ordinal);
     private static readonly ConcurrentDictionary<string, Lazy<Task<Kept>>> First = new(StringComparer.Ordinal);
+
+    public const string JoinedTitle = "Identifiers joined by a name alone";
 
     public static void Forget(string dataset) => Cache.TryRemove(dataset, out _);
 
@@ -85,6 +87,7 @@ public static class CheckLists
         var namesakes = await project.Curation.NamesakePeopleAsync(dataset, ct);
         var thin = await project.Curation.ThinPlacesAsync(dataset, project.Manifest.HomePlace, ct);
         var cited = await project.Curation.CitedElsewhereAsync(dataset, ct);
+        var joined = await project.Curation.LoneJoinsAsync(dataset, ct);
         void Add(string id, CheckHit hit) { if (!map.TryGetValue(id, out var list)) map[id] = list = []; list.Add(hit); }
         foreach (var f in away)
             Add(f.Row.EntityId, new CheckHit("away", "Places the import aligned to a namesake", (f.Likely ? "it is likely aligned to the wrong place of its name" : "it may be aligned to another place of its name") + (f.Reason is null ? "" : ": " + f.Reason),
@@ -103,7 +106,9 @@ public static class CheckLists
             Add(p.Row.EntityId, new CheckHit("thin", "Places that say too little", "none of its identifiers says where it is, and the gazetteer has " + (p.Named.Count == 1 ? "a record" : $"{p.Named.Count} records") + " of its name", $"/p/{dataset}/checks?check=thin", "Open the check"));
         foreach (var c in cited.DistinctBy(c => (c.EntityId, c.StringId)))
             Add(c.EntityId, new CheckHit("cited", "Authors whose book another record cites", $"\u201c{c.Raw}\u201d is on it, and the source of \u201c{c.CitedLabel ?? c.CitedUri}\u201d cites that string's \u201c{c.Title}\u201d", $"/p/{dataset}/checks?check=cited", "Open the check"));
+        foreach (var j in joined)
+            Add(j.Row.EntityId, new CheckHit("joined", JoinedTitle, $"its {j.Row.Source} identifier was joined to it by the name alone: {j.Why}", $"/p/{dataset}/checks?check=joined", "Open the check"));
         var now = DateTimeOffset.UtcNow;
-        return new Kept(now, map, new Lists(now, duplicates, away, notNames, namesakes, thin, cited));
+        return new Kept(now, map, new Lists(now, duplicates, away, notNames, namesakes, thin, cited, joined));
     }
 }

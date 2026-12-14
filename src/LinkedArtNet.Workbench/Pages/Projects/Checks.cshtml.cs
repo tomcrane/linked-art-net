@@ -34,6 +34,7 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
     public IReadOnlyList<AwayPlace> Away { get; private set; } = [];
     public IReadOnlyList<NotName> NotNames { get; private set; } = [];
     public IReadOnlyList<Namesake> Namesakes { get; private set; } = [];
+    public IReadOnlyList<JoinedIdentifier> Joined { get; private set; } = [];
     public int YearsBefore { get; private set; }
     public IReadOnlyList<CitedString> Cited { get; private set; } = [];
     public int CitedTotal { get; private set; }
@@ -65,6 +66,7 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
             case "notnames": NotNames = (await Api.CheckListAsync<NotNameList>(Reviewer, Dataset, "notnames", ct)).Items; break;
             case "namesakes": { var list = await Api.CheckListAsync<NamesakeList>(Reviewer, Dataset, "namesakes", ct); (Namesakes, YearsBefore) = (list.Items, list.YearsBefore); break; }
             case "cited": { var list = await Api.CheckListAsync<CitedList>(Reviewer, Dataset, "cited", ct); (Cited, CitedTotal) = (list.Items, list.Total); break; }
+            case "joined": Joined = (await Api.CheckListAsync<JoinedList>(Reviewer, Dataset, "joined", ct)).Items; break;
             case "thin": { var list = await Api.CheckListAsync<ThinPlaceList>(Reviewer, Dataset, "thin", ct); (Thin, HomePlace) = (list.Items, list.HomePlace); break; }
             default:
                 // with no check named the page is the list of checks, each with how much it holds: counted from the lists as the back end
@@ -125,6 +127,10 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
     public Task<IActionResult> OnPostNamesakeStringAsync(string id, long sid) => ActAsync("namesakes/string", new StringOfEntity(id, sid), new { dataset = Dataset, check = "namesakes" });
 
     /// <summary>The fifth check: the row is right as it stands, and leaves the list with a note saying so.</summary>
+    public Task<IActionResult> OnPostRemoveJoinedAsync(string id, string uri) => ActAsync("joined/remove", new IdentifiersToRemove(id, [uri]), new { dataset = Dataset, check = "joined" });
+
+    public Task<IActionResult> OnPostOnePersonAsync(string id, string? why) => ActAsync("joined/right", new RightAsItIs(id, why), new { dataset = Dataset, check = "joined" });
+
     public Task<IActionResult> OnPostNotANamesakeAsync(string id, string? why) => ActAsync("namesakes/right", new RightAsItIs(id, why), new { dataset = Dataset, check = "namesakes" });
 
     /// <summary>The sixth check's mend: each string ticked is decided as the record whose source cites its book, as "Accept" on its card would decide it.</summary>

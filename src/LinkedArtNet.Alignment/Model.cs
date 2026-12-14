@@ -244,6 +244,13 @@ public sealed record Lifespan(DateTimeOffset? BeginEarliest, DateTimeOffset? Beg
         return new Lifespan(null, new DateTimeOffset(from, 12, 31, 23, 59, 59, TimeSpan.Zero), new DateTimeOffset(to, 1, 1, 0, 0, 0, TimeSpan.Zero), null, m.Value.Trim());
     }
 
+    private static readonly System.Text.RegularExpressions.Regex BornYear = new(@"\bborn\s+(?:(?:ca\.|circa|about)\s*)?(\d{4})(?![\ds])",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>The birth year a record's description states ("British politician, born ca. 1649"), or null.</summary>
+    public static int? BornIn(string? description) =>
+        description is not null && BornYear.Match(description) is { Success: true } m ? int.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : null;
+
     /// <summary>
     /// This lifespan with the years another states, where the record's own description states them too: ULAN's "Dutch painter, 1629 or
     /// 1630-1700" for a record dated 1629, "ca. 1736-1798" for one whose estimate is 1730 to 1789. The description is the source's own
@@ -581,6 +588,16 @@ public sealed record ThinPlace(ThinPlaceRow Row, IReadOnlyList<AuthorityRecord> 
 
 /// <summary>An identifier on a person the namesake check lists: the record's own name and the year its source says the person was born, when it says.</summary>
 public sealed record NamesakeIdentifier(string Uri, string Source, string? Label, int? Born);
+
+/// <summary>
+/// One identifier on a person that was joined to another source's dated record only because it was its source's one record of the name
+/// (the seventh check, 2026-12-14; the second usability run found an entity holding a library's writer on art with a list of artists'
+/// "American designer"): the string it was joined for, and the dated record it was joined to.
+/// </summary>
+public sealed record LoneJoinRow(long StringId, string Raw, string EntityId, string? EntityLabel, string Uri, string Source, string? Label, string? DatedUri, string? DatedSource, string? DatedLabel);
+
+/// <summary>A <see cref="LoneJoinRow"/> the rules as they now stand would not join, with why, and what each record says of its person.</summary>
+public sealed record LoneJoin(LoneJoinRow Row, string Why, string? Says, string? DatedSays);
 
 /// <summary>
 /// A person an identifier of whose says was born after, or too few years before, the earliest of the records the entity's strings stand in:

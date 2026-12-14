@@ -27,7 +27,7 @@ public class ChecksApiTests(ApiFixture fixture)
 
         // counted: every check is named, with how many wait
         var summary = await api.ChecksAsync("rita", key);
-        Assert.Equal(["duplicates", "places", "notnames", "namesakes", "cited", "thin"], summary.Checks.Select(c => c.Check));
+        Assert.Equal(["duplicates", "places", "notnames", "namesakes", "cited", "thin", "joined"], summary.Checks.Select(c => c.Check));
         Assert.Equal(1, summary.Checks.Single(c => c.Check == "notnames").Waiting);
         Assert.Equal(0, summary.Checks.Single(c => c.Check == "duplicates").Parts["probably-one"]);
         Assert.Equal(HttpStatusCode.NotFound, await RefusedAsync(() => api.ChecksAsync("mallory", key)));
@@ -38,6 +38,7 @@ public class ChecksApiTests(ApiFixture fixture)
         Assert.Empty((await api.CheckListAsync<NamesakeList>("rita", key, "namesakes")).Items);
         Assert.Equal(0, (await api.CheckListAsync<CitedList>("rita", key, "cited")).Total);
         Assert.Empty((await api.CheckListAsync<ThinPlaceList>("rita", key, "thin")).Items);
+        Assert.Empty((await api.CheckListAsync<JoinedList>("rita", key, "joined")).Items);
         Assert.True((await api.CheckListAsync<NamesakeList>("rita", key, "namesakes")).YearsBefore > 0);
 
         // an entity that is no name: listed with its string and the reason the string suggests, decided, and gone

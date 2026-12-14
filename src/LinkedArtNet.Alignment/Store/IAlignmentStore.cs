@@ -272,6 +272,9 @@ public interface IAlignmentStore
     /// <param name="only">One entity asked of alone, for the mend of its row: the whole list takes seconds.</param>
     /// <param name="actorContexts">The fields that name who made or issued a record (author, publisher): a string there is read by the first year its record's date gives. A string in any other field says what a record is about, and is read by the latest year its date reaches (an archive's "Personal papers ([1900s-2015])" is about a man born in 1931). Null reads every field by the first year.</param>
     Task<IReadOnlyList<NamesakePerson>> NamesakePeopleAsync(string dataset, string rightPrefix, CancellationToken ct = default, string? only = null, IReadOnlyCollection<string>? actorContexts = null);
+
+    /// <summary>The seventh check's rows: identifiers still on an entity that a valid decision's evidence joined as "its source's one record of the name, which another dates", where the string is written with a role or the two records' dates were not comparable (the only rows the rule could now refuse). An entity with a note beginning <paramref name="rightPrefix"/> is left out.</summary>
+    Task<IReadOnlyList<LoneJoinRow>> LoneJoinsAsync(string dataset, string rightPrefix, CancellationToken ct = default, string? only = null);
     /// <summary>The sixth check's list is made again: the rows not dismissed are replaced by these; a dismissed row stays as it is.</summary>
     Task<int> ReplaceCitedElsewhereAsync(string dataset, IReadOnlyList<CitedElsewhereRow> rows, CancellationToken ct = default);
     /// <summary>The sixth check's rows that still hold: not dismissed, the string still decided on that entity, and the entity still without the record that cites.</summary>

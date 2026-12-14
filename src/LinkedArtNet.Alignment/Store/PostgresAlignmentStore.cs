@@ -2806,6 +2806,45 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return list;
     }
 
+    public async Task<IReadOnlyList<LoneJoinRow>> LoneJoinsAsync(string dataset, string rightPrefix, CancellationToken ct = default, string? only = null)
+    {
+        // counted before it was built (2026-12-14): 3,446 strings of one project decided on LoC's one record joined to ULAN's dated
+        // one and 139 the other way; 37 of the 139 written with a role, and 27 of the 139 refused by the rule as changed that day
+        await using var cmd = _db.CreateCommand(
+            """
+            -- the decisions that could hold such a join are found by their evidence as text first: expanding every decision's
+            -- groups and members to look took 20 s on a project of 90,000 decisions, this 1.5 s (timed 2026-12-14)
+            with c as materialized (
+                select s.id, s.raw, d.entity_id, d.evidence
+                from decisions d join source_strings s on s.id = d.source_string_id
+                where d.valid and s.dataset = @dataset and d.entity_id is not null and (@only::text is null or d.entity_id = @only)
+                  and d.evidence::text like '%' || @phrase || '%'
+                  and (s.raw ~ @role or d.evidence::text like '%dates not comparable%')
+            )
+            select distinct c.id, c.raw, c.entity_id, e.label, m->>'uri', m->>'source', m->>'label', o.o->>'uri', o.o->>'source', o.o->>'label'
+            from c
+            join entities e on e.id = c.entity_id and e.merged_into is null
+            cross join lateral jsonb_array_elements(c.evidence->'groups') g
+            cross join lateral jsonb_array_elements(g->'members') m
+            join entity_equivalents q on q.entity_id = c.entity_id and q.uri = m->>'uri'
+            left join lateral (select o from jsonb_array_elements(g->'members') o
+                               where o->>'source' = (regexp_match(m->>'reason', @phrase || '(\w+) dates'))[1] limit 1) o on true
+            where m->>'reason' like '%' || @phrase || '%'
+              and (c.raw ~ @role or m->>'reason' like '%dates not comparable%')
+              and not exists (select 1 from notes n where n.dataset = @dataset and n.target = e.id and n.text like @prefix || '%' escape '\')
+            order by 4, 3, 2
+            """);
+        cmd.CommandTimeout = 120;
+        Add(cmd, "dataset", dataset); Add(cmd, "prefix", rightPrefix.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_"));
+        Add(cmd, "phrase", LinkedArtNet.Alignment.Reconciliation.Reconciler.LoneJoinPhrase); Add(cmd, "role", LinkedArtNet.Alignment.Reconciliation.Reconciler.WrittenRolePattern);
+        cmd.Parameters.Add(new NpgsqlParameter("only", NpgsqlTypes.NpgsqlDbType.Text) { Value = (object?)only ?? DBNull.Value });
+        var list = new List<LoneJoinRow>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct))
+            list.Add(new LoneJoinRow(r.GetInt64(0), r.GetString(1), r.GetString(2), Str(r, 3), r.GetString(4), r.GetString(5), Str(r, 6), Str(r, 7), Str(r, 8), Str(r, 9)));
+        return list;
+    }
+
     public async Task<IReadOnlyList<PossibleDuplicate>> PossibleDuplicatesAsync(string dataset, string twoThingsPrefix, CancellationToken ct = default)
     {
         // counted before it was built (2026-11-20, reports/q-dup1.sql): 74 pairs linked by their records, 76 of one label and class,

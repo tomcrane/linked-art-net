@@ -280,6 +280,7 @@ public sealed record StringReading(
 /// <param name="Collections">The record's own vocabulary's collections it belongs to, by short name (LCSH's "Subdivisions"), for a context that wants some of them (<see cref="ContextRule.Collections"/>).</param>
 /// <param name="Gives">For a project entity, the identifiers its Wikidata items give for the same thing (their sameAs): what the entity is already aligned to, in the candidate sources' own terms (finding 119).</param>
 /// <param name="ByPossessive">The record is a firm named for the man the string names ("Dowell's Ltd" for "Mr Dowell"): a lookalike at 0.90, shown and never carried alone (finding 105).</param>
+/// <param name="BornAbout">The birth year the record's own description states ("British politician, born ca. 1649") where its date fields give only a window of possibility: read by the join of one source's only record of a name to another's dated one, and nowhere else.</param>
 /// <param name="ByVariant">The name matched only a variant label, not the record's heading or the heading without its dates: LoC's "Morgan, John Lester" through its variant "Morgan, John" is LoC's record of John Lester Morgan, not of the name (finding 74).</param>
 public sealed record Candidate(
     string Uri,
@@ -306,7 +307,8 @@ public sealed record Candidate(
     int? Level = null,
     IReadOnlyList<string>? Labels = null,
     IReadOnlyList<string>? Gives = null,
-    string? DatesFrom = null);
+    string? DatesFrom = null,
+    int? BornAbout = null);
 
 /// <summary>A candidate with the reconciler's verdict on it.</summary>
 /// <param name="DatesAgree">The string's dates and the candidate's were both known on the same side and overlapped; what the single-source rule needs.</param>
@@ -468,7 +470,8 @@ public sealed class LocalIndexSource(IAlignmentStore store, string source, int l
         else if (lifespan is { IsEmpty: false } own && reading.Lifespan is { IsEmpty: false } written && own.Compare(written) == DateAgreement.Conflict && !written.NearMiss(own)
             && own.AsDescribed(written, description) is { } described && described.Compare(written) != DateAgreement.Conflict) lifespan = described;
         return new Candidate(r.Uri, r.Source, r.Label, cls, lifespan, sameAs, stage, nameScore, null, nationalities, Disambiguated: disambiguated,
-            Placement: placement, Collections: collections, PlaceType: placeType, ByVariant: byVariant, ByPossessive: byPossessive, Labels: r.Labels, Citations: citations, DatesFrom: datesFrom);
+            Placement: placement, Collections: collections, PlaceType: placeType, ByVariant: byVariant, ByPossessive: byPossessive, Labels: r.Labels, Citations: citations, DatesFrom: datesFrom,
+            BornAbout: lifespan is null or { IsDated: false, IsWorking: false } ? Lifespan.BornIn(description) : null);
     }
 
     /// <summary>Letters only, two to eight, all capitals but for a plural's trailing "s": "SCOTS", "RIBA", and LoC's "SCOTs" (2026-10-22, the owner's query).</summary>

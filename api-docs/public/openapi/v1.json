@@ -5840,6 +5840,252 @@
         }
       }
     },
+    "/v1/projects/{project}/checks/joined": {
+      "get": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Identifiers joined by a name alone",
+        "description": "A person given a second source\u0027s identifier only because that source had one record of the name and another source dated the person, where the rules as they now stand would not make the join: the record\u0027s own dates are at odds with the string\u0027s, or its source gives it only a span of years it may have lived in and the string names a writer.",
+        "operationId": "ListJoined",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinedList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/joined/remove": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Take a wrongly joined identifier off a person",
+        "description": "The identifier is another person\u0027s of the same name: it is removed from the entity, whose strings and other identifiers stay. Refused with 503 while the back end is in maintenance.",
+        "operationId": "RemoveJoined",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentifiersToRemove"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/joined/right": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Say the joined identifiers are one person\u0027s",
+        "description": "The two records are the same person: the row leaves the list with a note saying so. Refused with 503 while the back end is in maintenance.",
+        "operationId": "KeepJoined",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RightAsItIs"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project}/checks/cited": {
       "get": {
         "tags": [
@@ -14632,6 +14878,107 @@
           }
         },
         "description": "One step of a job as it went."
+      },
+      "JoinedIdentifier": {
+        "required": [
+          "id",
+          "label",
+          "string",
+          "text",
+          "uri",
+          "source",
+          "uriLabel",
+          "says",
+          "why",
+          "datedUri",
+          "datedSource",
+          "datedLabel",
+          "datedSays"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "string": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "text": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "uriLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "says": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "why": {
+            "type": "string"
+          },
+          "datedUri": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "datedSource": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "datedLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "datedSays": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "An identifier on a person (\u0060Id\u0060, \u0060Label\u0060) that was joined to another source\u0027s dated record because it was its own\r\nsource\u0027s one record of the name: the string it was joined for (\u0060String\u0060, \u0060Text\u0060), the identifier (\u0060Uri\u0060,\r\n\u0060Source\u0060, \u0060UriLabel\u0060) with what its record says of the person (\u0060Says\u0060), why the rules would not join it now\r\n(\u0060Why\u0060), and the dated record it was joined to."
+      },
+      "JoinedList": {
+        "required": [
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JoinedIdentifier"
+            }
+          }
+        },
+        "description": "The seventh check\u0027s list: identifiers joined to a person by a name alone, which the rules as they now stand would not join."
       },
       "JoinedName": {
         "required": [

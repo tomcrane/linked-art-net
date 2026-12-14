@@ -655,6 +655,63 @@ public class GroupingTests
     }
 
     [Fact]
+    public void A_sources_one_record_of_a_name_is_not_joined_to_anothers_dated_one_where_its_own_account_is_at_odds()
+    {
+        // the second usability run (2026-12-13) at "Flynn, Tom": the project's entity held LoC's writer on art, born 1956, with ULAN's
+        // one record of the name, "American designer, contemporary". Counted 2026-12-14: 139 strings decided by vote on this join
+        static DateTimeOffset Jan(int y) => new(y, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        static DateTimeOffset Dec(int y) => new(y, 12, 31, 0, 0, 0, TimeSpan.Zero);
+        static Lifespan Life(int b, int? e) => new(Jan(b), Dec(b), e is { } x ? Jan(x) : null, e is { } z ? Dec(z) : null, $"{b}-{e}");
+        static Lifespan Active(int b, int e) => new(null, Dec(b), Jan(e), null, $"active {b}-{e}");
+        static Lifespan Window(int b, int e) => new(Jan(b), null, null, Dec(e), $"{b}~-~{e}");
+        static StringReading Written(string raw, string name, Lifespan l) =>
+            new(new SourceString(1, "ds", "ctx", raw, StringKey.Normalise(raw), null, DateTimeOffset.UtcNow, DateTimeOffset.UtcNow, 1), name, NameMatcher.Keys(name), [EntityClass.Person], l, [], [], null);
+        static Candidate Loc(string name, Lifespan l) => new("l1", "loc", name, EntityClass.Person, l, [], "local", 1.0);
+        static Candidate Ulan(string name, Lifespan? l, int? born = null) => new("u1", "ulan", name, EntityClass.Person, l, [], "local", 1.0, BornAbout: born);
+        static ScoredCandidate Lone(StringReading r, Candidate dated, Candidate lone) => Reconciler.Score(r, [dated, lone], 120)[1];
+
+        // no date of its own, and the string names a writer: shown beside the dated record, not joined to it
+        var flynn = Loc("Flynn, Tom, 1956-", Life(1956, null));
+        var designer = Ulan("Flynn, Tom", Window(1850, 2080));
+        var author = Lone(Written("Flynn, Tom [1956-] (author)", "Flynn, Tom", Life(1956, null)), flynn, designer);
+        Assert.Null(author.JoinedTo); Assert.False(author.Veto);
+        Assert.Contains("ulan's one record of the name, not joined to loc's dated one: its source gives it only a span of years it may have lived in, no date to check, and the string names an \"author\"", author.Reason);
+        Assert.Null(Lone(Written("Bell, John [1755-1816] (bookseller)", "Bell, John", Life(1755, 1816)), Loc("Bell, John, 1755-1816", Life(1755, 1816)), Ulan("Bell, John", Window(1700, 1900))).JoinedTo);
+        // the same record under a subject heading, or beside a maker's role, is joined as before
+        Assert.Equal("l1", Lone(Written("Flynn, Tom, 1956-", "Flynn, Tom", Life(1956, null)), flynn, designer).JoinedTo);
+        Assert.Equal("l1", Lone(Written("Flynn, Tom [1956-] (illustrator)", "Flynn, Tom", Life(1956, null)), flynn, designer).JoinedTo);
+
+        // the other way round is as it was: the string's dates agree with the dated record of an artist, and a library's one undated
+        // heading of the name is that artist's, in whatever role the string is written
+        var asAuthor = Reconciler.Score(Written("Flynn, Tom [1956-] (author)", "Flynn, Tom", Life(1956, null)),
+            [new Candidate("u2", "ulan", "Flynn, Tom", EntityClass.Person, Life(1956, null), [], "local", 1.0), new Candidate("l2", "loc", "Flynn, Tom", EntityClass.Person, null, [], "local", 1.0)], 120)[1];
+        Assert.Equal("u2", asAuthor.JoinedTo); Assert.Contains("loc's one record of the name, which ulan dates", asAuthor.Reason);
+
+        // its working dates at odds with the life the string states: at work at three, at two
+        var smith = Lone(Written("Smith, Edward, 1820-1893", "Smith, Edward", Life(1820, 1893)), Loc("Smith, Edward, 1820-1893", Life(1820, 1893)), Ulan("Smith, Edward", Active(1823, 1851)));
+        Assert.Null(smith.JoinedTo); Assert.Contains("it was at work in 1823, when the person the string dates was 3 years old", smith.Reason);
+        Assert.Null(Lone(Written("Wilson, Edward, 1872-1912", "Wilson, Edward", Life(1872, 1912)), Loc("Wilson, Edward, 1872-1912", Life(1872, 1912)), Ulan("Wilson, Edward", Active(1874, 1874))).JoinedTo);
+        // (work begun after the death is a conflict of dates, ruled out before the join is tried)
+        Assert.True(Lone(Written("Barker, Robert, 1739-1806", "Barker, Robert", Life(1739, 1806)), Loc("Barker, Robert, 1739-1806", Life(1739, 1806)), Ulan("Barker, Robert", Active(1850, 1870))).Veto);
+        // working dates inside the life are joined; and a birth the string gives only about ("c1680") is not held against "active ca. 1680"
+        Assert.Equal("l1", Lone(Written("Buttersworth, Thomas, 1768-1842", "Buttersworth, Thomas", Life(1768, 1842)), Loc("Buttersworth, Thomas, 1768-1842", Life(1768, 1842)), Ulan("Buttersworth, Thomas", Active(1798, 1827))).JoinedTo);
+        // nor is a quarter of a century named whole, which is a period and not the years of a person's work
+        Assert.Equal("l1", Lone(Written("Chandra, Mohini, 1964-", "Chandra, Mohini", Life(1964, null)), Loc("Chandra, Mohini, 1964-", Life(1964, null)), Ulan("Chandra, Mohini", Active(1975, 1999))).JoinedTo);
+        // (and as a date to check it is none: beside a writer's role it is not joined)
+        Assert.Null(Lone(Written("Campbell, David [1957-] (author)", "Campbell, David", Life(1957, null)), Loc("Campbell, David, 1957-", Life(1957, null)), Ulan("Campbell, David", Active(1975, 1999))).JoinedTo);
+        var about1680 = new Lifespan(Jan(1675), Dec(1685), Jan(1740), Dec(1740), "c1680-1740");
+        Assert.Equal("l1", Lone(Written("Chambers, Ephraim, c1680-1740", "Chambers, Ephraim", about1680), Loc("Chambers, Ephraim, approximately 1680-1740", about1680), Ulan("Chambers, Ephraim", Active(1680, 1680))).JoinedTo);
+
+        // the birth its description states, where its date fields give only a window: "British politician, born ca. 1649"
+        Assert.Equal(1649, Lifespan.BornIn("British politician, born ca. 1649")); Assert.Equal(1937, Lifespan.BornIn("English painter, sculptor, and printmaker, born 1937"));
+        Assert.Null(Lifespan.BornIn("Irish painter, 1739-1806")); Assert.Null(Lifespan.BornIn(null));
+        var son = Written("Blathwayt, William, 1688-1742", "Blathwayt, William", Life(1688, 1742));
+        var father = Lone(son, Loc("Blathwayt, William, 1688-1742", Life(1688, 1742)), Ulan("Blathwayt, William", Window(1639, 1749), born: 1649));
+        Assert.Null(father.JoinedTo); Assert.Contains("it was born about 1649 by its own account, the person the string dates in 1688", father.Reason);
+        Assert.Equal("l1", Lone(son, Loc("Blathwayt, William, 1688-1742", Life(1688, 1742)), Ulan("Blathwayt, William", Window(1639, 1749), born: 1690)).JoinedTo);
+    }
+
+    [Fact]
     public void A_heading_that_answers_by_a_variant_alone_is_not_placed_through_a_place_of_the_strings_name()
     {
         // the owner's desk, 2026-12-13, at "Southampton": LoC's Hampshire carries the old "County of Southampton" and was joined to

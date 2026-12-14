@@ -776,9 +776,10 @@ switch (args[0])
     {
         // what the rules make of ONE string today, every candidate with its reason, written to the console and not to the store:
         // for tracing why a candidate is or is not on a card (evaluate --string 2705467 [--dataset pmc-2026])
+        // --no-store: from the authority files alone, as the string was first decided, without the project's own entities
         if (!long.TryParse(Option("--string"), out var one) || await store.GetSourceStringAsync(one) is not { } s) { Console.Error.WriteLine("evaluate --string <id>: no such string"); return 1; }
         var reconciler = new Reconciler(store, scheme, await SourcesAsync(store, s.Dataset), (await ManifestAsync(store, s.Dataset)).ToOptions());
-        var e = await reconciler.EvaluateAsync(s.Dataset, s);
+        var e = await reconciler.EvaluateAsync(s.Dataset, s, includeStore: !args.Contains("--no-store"));
         Console.WriteLine($"{s.Id} {s.Context} \"{s.Raw}\": {e.Outcome} {e.AcceptedMethod}{(e.Truncated ? " (the lookup was cut short)" : "")}; {e.Groups.Count} groups");
         foreach (var g in e.Groups)
             foreach (var m in g.Members)

@@ -160,7 +160,8 @@ an auction house under five names over two centuries; "National Gallery" meaning
 - `BUILT` One piece of text at a time: its records, the candidates, and why each was or was not taken. The person
   says "same as this", "a real thing no authority knows", "set aside", or "always this, in this field".
 - `BUILT` Pages for entities and their spellings, merging duplicates, searching, entering something by hand, and
-  checks that list likely mistakes (duplicates, places, authors whose cited works the library holds).
+  checks that list likely mistakes (duplicates, places, authors whose cited works the library holds, identifiers
+  joined to a person by a name alone).
 - `BUILT` Several people can work on one project with different roles; every decision records who made it.
 - `PART` The queue is ordered by field, not by which decision would settle the most records.
 - `GAP` The AI helper for a single piece of text (it exists for groups of organisations only).

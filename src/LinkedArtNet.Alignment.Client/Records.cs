@@ -898,6 +898,18 @@ public sealed record NamesakeId(string Uri, string Source, string? Label, int? B
 /// <summary>The identifiers to keep on a person; the rest are removed.</summary>
 public sealed record NamesakeMend(string Id, IReadOnlyList<string>? Keep = null);
 
+/// <summary>The seventh check's list: identifiers joined to a person by a name alone, which the rules as they now stand would not join.</summary>
+public sealed record JoinedList(IReadOnlyList<JoinedIdentifier> Items);
+
+/// <summary>
+/// An identifier on a person (<c>Id</c>, <c>Label</c>) that was joined to another source's dated record because it was its own
+/// source's one record of the name: the string it was joined for (<c>String</c>, <c>Text</c>), the identifier (<c>Uri</c>,
+/// <c>Source</c>, <c>UriLabel</c>) with what its record says of the person (<c>Says</c>), why the rules would not join it now
+/// (<c>Why</c>), and the dated record it was joined to.
+/// </summary>
+public sealed record JoinedIdentifier(string Id, string? Label, long String, string Text, string Uri, string Source, string? UriLabel, string? Says, string Why,
+    string? DatedUri, string? DatedSource, string? DatedLabel, string? DatedSays);
+
 /// <summary>One string of an entity.</summary>
 public sealed record StringOfEntity(string Id, long String);
 

@@ -251,6 +251,7 @@ public static class CheckEndpoints
                 new("namesakes", "People aligned to a namesake", kept.Namesakes.Count, new Dictionary<string, int> { ["none-born-in-time"] = kept.Namesakes.Count(n => n.Kept.Count == 0) }),
                 new("cited", "Authors whose book another record cites", kept.Cited.Select(c => c.StringId).Distinct().Count(), new Dictionary<string, int>()),
                 new("thin", "Places that say too little", kept.Thin.Count, new Dictionary<string, int> { ["one-to-give"] = kept.Thin.Count(t => t.Offer is not null && t.Holder is null) }),
+                new("joined", CheckLists.JoinedTitle, kept.Joined.Count, new Dictionary<string, int>()),
             ]));
         })
         .Listed<Wire.ChecksSummary>("CountChecks", "How much each check holds", "Counted from the lists as kept: made at the first asking (some seconds for a large project), served as they stand afterwards and made again behind the answer once two minutes old; dropped when something is decided. A check's own list is made afresh.");
@@ -354,6 +355,33 @@ public static class CheckEndpoints
                 return new($"\"{entity.Label}\" noted as rightly aligned; it is off the list.", Ref(entity), false);
             }, ct))
         .Decided("KeepNamesake", "Say a person is rightly aligned", "The source's date is the one that is wrong: the row leaves the list with a note saying so.");
+
+        checks.MapGet("/joined", async (string project, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
+        {
+            var (p, refused) = await ReadAsync(http, access, store, projects, project, ct);
+            if (refused is not null) return refused;
+            return Results.Ok(new Wire.JoinedList([.. (await p!.Curation.LoneJoinsAsync(p.Project.Dataset, ct)).Select(j =>
+                new Wire.JoinedIdentifier(j.Row.EntityId, j.Row.EntityLabel, j.Row.StringId, j.Row.Raw, j.Row.Uri, j.Row.Source, j.Row.Label, j.Says, j.Why, j.Row.DatedUri, j.Row.DatedSource, j.Row.DatedLabel, j.DatedSays))]));
+        })
+        .Listed<Wire.JoinedList>("ListJoined", CheckLists.JoinedTitle, "A person given a second source's identifier only because that source had one record of the name and another source dated the person, where the rules as they now stand would not make the join: the record's own dates are at odds with the string's, or its source gives it only a span of years it may have lived in and the string names a writer.");
+
+        checks.MapPost("/joined/remove", (string project, Wire.IdentifiersToRemove body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var label = (await store.GetEntityAsync(body.Id, ct))?.Label ?? body.Id;
+                var removed = 0;
+                foreach (var uri in (body.Uris ?? []).Distinct(StringComparer.Ordinal)) { await p.Curation.RemoveEquivalentAsync(p.Project.Dataset, body.Id, uri, who, ct); removed++; }
+                return new(removed == 0 ? "Nothing was changed." : $"\"{label}\": {removed} identifier{S(removed)} of another person of the name removed. Its strings stay on it.", null, false);
+            }, ct))
+        .Decided("RemoveJoined", "Take a wrongly joined identifier off a person", "The identifier is another person's of the same name: it is removed from the entity, whose strings and other identifiers stay.");
+
+        checks.MapPost("/joined/right", (string project, Wire.RightAsItIs body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var entity = await p.Curation.OnePersonAsync(p.Project.Dataset, body.Id, who, body.Why, ct);
+                return new($"\"{entity.Label}\" noted as one person; it is off the list.", Ref(entity), false);
+            }, ct))
+        .Decided("KeepJoined", "Say the joined identifiers are one person's", "The two records are the same person: the row leaves the list with a note saying so.");
 
         checks.MapGet("/cited", async (string project, int? skip, int? limit, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
         {

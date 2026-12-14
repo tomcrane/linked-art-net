@@ -367,6 +367,35 @@ else if (Model.Check == "notnames")
         </table>
     }
 }
+else if (Model.Check == "joined")
+{
+    @* identifiers joined by a name alone (2026-12-14): the second usability run met an entity holding a library's writer on art and a
+       list of artists' designer of the same name. One row for an identifier; the two acts are the two answers *@
+    <h2>Identifiers joined by a name alone <span class="muted small">@Model.Joined.Count</span></h2>
+    <p class="small muted">A person was given a second source's identifier because that source has only one record of the name and another source's record carries the person's dates. Listed here are the ones the rules would no longer join: the record's own dates do not fit the person, or its source gives it no date to check and the string names a writer, not a maker. Read what each record says of its person. Taking the identifier off leaves the entity, its strings and its other identifiers as they are.</p>
+    @if (Model.Joined.Count == 0) { <p class="notice">Nothing is listed.</p> }
+    else
+    {
+        <table class="checks">
+            <thead><tr><th>Person</th><th>Joined for</th><th>The identifier joined by its name</th><th>The dated record it was joined to</th><th>Decide</th></tr></thead>
+            <tbody>
+            @foreach (var j in Model.Joined)
+            {
+                <tr>
+                    <td><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(j.Id)" target="_blank" rel="noopener"><strong>@(j.Label ?? j.Id)</strong></a></td>
+                    <td class="small"><a href="/p/@Model.Dataset/review?id=@j.String" target="_blank" rel="noopener" title="The string's card, with its records">“@j.Text”</a></td>
+                    <td class="small"><span class="tag">@j.Source</span> <a href="@j.Uri" target="_blank" rel="noopener">@(j.UriLabel ?? j.Uri.Split('/').Last())</a>@if (j.Says is not null) { <br /><strong>@j.Says</strong> }<br /><span class="muted">not joined now: @j.Why</span></td>
+                    <td class="small">@if (j.DatedUri is not null) { <span class="tag">@j.DatedSource</span> <a href="@j.DatedUri" target="_blank" rel="noopener">@(j.DatedLabel ?? j.DatedUri.Split('/').Last())</a>@if (j.DatedSays is not null) { <br />@j.DatedSays } }</td>
+                    <td class="small">
+                        <form method="post" asp-page-handler="RemoveJoined" class="inline"><input type="hidden" name="id" value="@j.Id" /><input type="hidden" name="uri" value="@j.Uri" /><button type="submit" class="secondary small" style="white-space:nowrap">Another person: take the @j.Source.ToUpperInvariant() identifier off</button></form>
+                        <form method="post" asp-page-handler="OnePerson" class="inline" style="display:block; margin-top:.4rem"><input type="hidden" name="id" value="@j.Id" /><input type="text" name="why" placeholder="why (optional)" style="width:10rem" /> <button type="submit" class="quiet small" style="white-space:nowrap">They are one person</button></form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+}
 else if (Model.Check == "namesakes")
 {
     @* the fifth check (2026-11-27, from the desk run of 2026-11-25, which found James Thomson of an 1824 record aligned to an actress born
@@ -609,6 +638,11 @@ else
                 <td><a href="/p/@Model.Dataset/checks?check=namesakes"><strong>People aligned to a namesake</strong></a></td>
                 <td class="small">A person with an identifier whose source says they were born after the first record that names them, or too few years before it. The identifiers of the namesake are removed, and the strings decided again where none is left.</td>
                 <td><strong>@Count("namesakes").ToString("N0")</strong> @(Count("namesakes") == 1 ? "person" : "people")<br /><span class="small muted">@PartCount("namesakes", "none-born-in-time") with no identifier born in time</span></td>
+            </tr>
+            <tr>
+                <td><a href="/p/@Model.Dataset/checks?check=joined"><strong>Identifiers joined by a name alone</strong></a></td>
+                <td class="small">A person given a second source's identifier because that source has one record of the name, where the record's own dates do not fit or the string names a writer and the record has no date to check. The identifier is taken off, or the two are said to be one person.</td>
+                <td><strong>@Count("joined").ToString("N0")</strong> identifier@(Count("joined") == 1 ? "" : "s")<br /><span class="small muted">as the list was last made</span></td>
             </tr>
             <tr>
                 <td><a href="/p/@Model.Dataset/checks?check=cited"><strong>Authors whose book another record cites</strong></a></td>

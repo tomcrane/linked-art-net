@@ -399,6 +399,46 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
         return (going.Count, redecided, settled);
     }
 
+    public const string OnePerson = "At the checks, one person: ";
+
+    /// <summary>
+    /// The seventh check (2026-12-14): identifiers a person was given because one source had a single record of the name and another
+    /// dated one, where the rules as they now stand would not make the join (<see cref="Reconciler.LoneAtOdds"/>): the record's own
+    /// dates are at odds with the string's, or its source gives it only a span of years and the string names a writer. One row for
+    /// an entity's identifier, by the first of its strings the rule refuses. The identifier is taken off, or the two are said to
+    /// be one person and the row leaves the list with a note.
+    /// </summary>
+    public async Task<IReadOnlyList<LoneJoin>> LoneJoinsAsync(string dataset, CancellationToken ct = default, string? only = null)
+    {
+        var found = new List<LoneJoin>();
+        var records = new Dictionary<string, AuthorityRecord?>(StringComparer.Ordinal);
+        async Task<AuthorityRecord?> RecordAsync(string? uri) => uri is null ? null : records.TryGetValue(uri, out var known) ? known : records[uri] = await store.GetAuthorityAsync(uri, ct);
+        static string? Said(AuthorityRecord? r)
+        {
+            if (r?.DataJson is not { } json) return null;
+            try { using var doc = System.Text.Json.JsonDocument.Parse(json); return doc.RootElement.TryGetProperty("description", out var d) && d.ValueKind == System.Text.Json.JsonValueKind.String ? d.GetString() : null; }
+            catch (System.Text.Json.JsonException) { return null; }
+        }
+        foreach (var rows in (await store.LoneJoinsAsync(dataset, OnePerson, ct, only)).GroupBy(r => (r.EntityId, r.Uri)))
+            foreach (var row in rows)
+            {
+                if (await store.GetSourceStringAsync(row.StringId, ct) is not { } s || await RecordAsync(row.Uri) is not { } record) continue;
+                var reading = reconciler.Read(s);
+                if (Reconciler.LoneAtOdds(reading, LocalIndexSource.ToCandidate(record, reading, "local")) is not { } why) continue;
+                found.Add(new LoneJoin(row, why, Said(record), Said(await RecordAsync(row.DatedUri))));
+                break;
+            }
+        return found;
+    }
+
+    /// <summary>The two records are one person's: noted, and the row leaves the list.</summary>
+    public async Task<Entity> OnePersonAsync(string dataset, string entityId, string reviewer, string? why, CancellationToken ct = default)
+    {
+        var entity = await OwnEntityAsync(dataset, entityId, ct);
+        await store.AddNoteAsync(dataset, entity.Id, reviewer, OnePerson + (string.IsNullOrWhiteSpace(why) ? "the identifiers are this person's." : why.Trim()), ct);
+        return entity;
+    }
+
     /// <summary>The row is right as it stands (the source's date is wrong, or the record's year misleads): noted, and it leaves the list.</summary>
     public async Task<Entity> NotANamesakeAsync(string dataset, string entityId, string reviewer, string? why, CancellationToken ct = default)
     {

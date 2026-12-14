@@ -7,7 +7,7 @@ sidebar:
 
 A **check** is a test run over the project's own entities that lists what it finds doubtful. Nothing on a list is
 changed until a person says so: each row is decided by one of the acts below, or on [the entity](../entity/) itself.
-There are six, each known by a word:
+There are seven, each known by a word:
 
 | Check | Lists |
 | --- | --- |
@@ -17,6 +17,7 @@ There are six, each known by a word:
 | `namesakes` | people with an identifier born too late for the first record that names them |
 | `cited` | strings on one record of a name, where another record of that name cites the string's book |
 | `thin` | places with no gazetteer's or Wikidata's identifier, whose name the gazetteer has |
+| `joined` | identifiers a person was given by a name alone, which the rules would no longer join |
 
 Reading and deciding both need a `reviewer`. A project the person has no role in is answered `404`.
 
@@ -96,6 +97,16 @@ suggest: `nothing-known` (the cataloguer's "s.n.", "S.l.", "[publisher not ident
 (`id`, `label`), the year of that first record (`firstYear`), their `strings`, and their `identifiers`: `uri`,
 `source`, `label`, `born` (where its source says), `tooLate`, and `kept`: whether the check would keep it (where
 none was born in time, none is kept: the whole cluster is another person's).
+
+### `GET /v1/projects/{project}/checks/joined`
+
+Where one source has a single record of a name and another source's record carries the dates the string gives, the
+rules join the two as one person. This check lists the joins they would no longer make: the lone record's own dates
+are at odds with the string's (it was at work before the person was twelve, or its description gives another birth),
+or its source gives it only a span of years it may have lived in and the string is written with a role that is not a
+maker's ("(author)"). Each item is the person (`id`, `label`), the string the join was made for (`string`, `text`),
+the identifier (`uri`, `source`, `uriLabel`) with what its record says of its person (`says`) and `why` it would not
+be joined now, and the dated record it was joined to (`datedUri`, `datedSource`, `datedLabel`, `datedSays`).
 
 ### `GET /v1/projects/{project}/checks/cited`
 
@@ -177,6 +188,8 @@ the back end is [in maintenance](../state/#maintenance).
 | `namesakes/mend` | `{ "id", "keep": [] }` | the identifiers named are kept and the rest removed; with none kept, the strings are decided again without the entity |
 | `namesakes/string` | `{ "id", "string" }` | the entity is right, and this one string is another person of the name: taken off and decided again |
 | `namesakes/right` | `{ "id", "why" }` | the source's date is what is wrong: off the list, with a note |
+| `joined/remove` | `{ "id", "uris": [] }` | the identifier is another person's of the name: taken off the entity, whose strings and other identifiers stay |
+| `joined/right` | `{ "id", "why" }` | the two records are one person's: off the list, with a note |
 | `cited/move` | `{ "moves": [{ "string", "uri" }] }` | each string decided as the record that cites its book |
 | `cited/give` | `{ "id", "uri" }` | the entity is the person and lacks only the record: the record is added to it |
 | `cited/stays` | `{ "string" }` | the string is right where it is: off the list, and not brought back |

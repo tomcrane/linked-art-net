@@ -1963,7 +1963,15 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
                 // (finding 79, 2026-10-23; before it only an undated record or a window joined)
                 if (lone.SetAside || lone.JoinedTo is not null) continue;
                 if (lone.Candidate.Class is { } cls && dated.Candidate.Class is { } datedClass && cls != datedClass) continue;
-                list[at] = lone with { JoinedTo = dated.Candidate.Uri, Reason = lone.Reason + $"; {source}'s one record of the name, which {dated.Candidate.Source} dates" };
+                // NOR WHERE THE LONE RECORD'S OWN WORDS ARE AT ODDS, or say nothing while the string names a writer or a tradesman (the
+                // second usability run, 2026-12-13, at "Flynn, Tom": the project's entity held LoC's British writer on art with ULAN's
+                // "American designer, contemporary"). Counted 2026-12-14 on one project: 139 strings decided by vote on this join; of
+                // 40 read some 30 right and 8 to 10 wrong or doubtful, of two kinds: an author, bookseller or publisher joined to an
+                // artist of the name whom ULAN does not date ("Evans, Mark [1954-] (author)" with an American muralist), and ULAN's
+                // own dates at odds though "not comparable" ("Wilson, Edward, 1872-1912" with "active 1874"; "Blathwayt, William,
+                // 1688-1742" with "born ca. 1649"). Such a record is shown beside the dated one and the desk judges
+                if (LoneAtOdds(reading, lone.Candidate) is { } atOdds) { list[at] = lone with { Reason = lone.Reason + $"; {source}'s one record of the name, not joined to {dated.Candidate.Source}'s dated one: {atOdds}" }; continue; }
+                list[at] = lone with { JoinedTo = dated.Candidate.Uri, Reason = lone.Reason + $"; {source}'s {LoneJoinPhrase}{dated.Candidate.Source} dates" };
             }
         // a dated string that no record dates tightly, with two sources each holding exactly one live exact record of the name, neither
         // at odds with the dates (ULAN's "Carwitham, John" by a window of 1683~-~1783, LoC's "Carwitham, J. (John)" undated, for
@@ -2277,6 +2285,49 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
         if (holder.Label is { } l) names.Add(Qualified.Split(l).Name);
         if (holder.Labels is { } more) names.AddRange(more.Select(x => Qualified.Split(x).Name));
         return names.Count > 0 && NameMatcher.Score(own, names) >= 0.93;
+    }
+
+    /// <summary>The words a decision's evidence carries where one source's only record of a name was joined to another's dated one; the check that lists such joins looks for them.</summary>
+    public const string LoneJoinPhrase = "one record of the name, which ";
+    /// <summary>A role written in brackets at the end of a string, as PostgreSQL reads it: the same test <see cref="LoneAtOdds"/> makes.</summary>
+    public const string WrittenRolePattern = @"\([a-z][a-z ]{2,30}\)\s*$";
+    private static readonly System.Text.RegularExpressions.Regex WrittenRole = new(@"\(([a-z][a-z ]{2,30})\)\s*$", System.Text.RegularExpressions.RegexOptions.Compiled);
+    // the roles of one who makes the things a list of artists is about; any other role written after a name is a writer's or a tradesman's
+    private static readonly HashSet<string> MakingRoles = new(StringComparer.OrdinalIgnoreCase) { "artist", "painter", "illustrator", "photographer", "engraver", "sculptor", "architect", "designer", "printmaker", "draughtsman", "etcher", "lithographer" };
+
+    /// <summary>
+    /// Why a source's one record of a name is not the person another source dates, or null. Its own account is at odds with the
+    /// string's dates: it began work before the person was twelve ("active 1823-1851" for one born in 1820; work begun after the
+    /// death is a conflict of dates already, and ruled out before this), or
+    /// its description gives a birth more than five years from the string's ("born ca. 1649" for one born in 1688). Or its
+    /// source gives it only a span of years it may have lived in, and the string is written with a role that is not a maker's
+    /// ("(author)", "(bookseller)"): a role in brackets after the name is all that is read, so a catalogue that writes none is
+    /// joined as before.
+    /// </summary>
+    internal static string? LoneAtOdds(StringReading reading, Candidate lone)
+    {
+        var mine = reading.Lifespan;
+        var theirs = lone.Lifespan;
+        // only what the string states to the year: a "c1680" is not held against "active ca. 1680"
+        int? born = mine is { BeginEarliest: { } be, BeginLatest: { } bl } && be.Year == bl.Year ? be.Year : null;
+        // a quarter of a century named whole ("flourished 1975-1999", "flourished 1850-1874") is ULAN's word for a period, not the
+        // years of anyone's work: "Chandra, Mohini, 1964-" is its photographer "flourished 1975-1999"
+        var period = theirs is { IsWorking: true } && theirs.BeginLatest!.Value.Year % 25 == 0 && theirs.EndEarliest!.Value.Year == theirs.BeginLatest.Value.Year + 24;
+        if (theirs is { IsWorking: true } && !period)
+        {
+            var from = theirs.BeginLatest!.Value.Year;
+            if (born is { } b && from < b + 12) return $"it was at work in {from}, when the person the string dates was {(from < b ? "not yet born" : from == b ? "just born" : from - b + (from - b == 1 ? " year old" : " years old"))}";
+        }
+        if (lone.BornAbout is { } about && born is { } by && Math.Abs(about - by) > 5) return $"it was born about {about} by its own account, the person the string dates in {by}";
+        // ONLY a record its source gives a span of years it may have lived in ("1850 to 2080") or a period, and nothing nearer: a
+        // list of makers that dates every record so. A record with no dates at all (a library's undated heading) is left as it was:
+        // there the join runs the other way, the string's dates agreeing with a dated record of an ARTIST, who is that artist in
+        // whatever role the string is written (counted 2026-12-14: 3,392 strings decided on LoC's one record joined to ULAN's
+        // dated one, 267 of them written with a role; not read, and not changed)
+        var spanOnly = lone.BornAbout is null && theirs is { IsEmpty: false } && (period || !(theirs.IsDated || theirs.IsWorking));
+        if (spanOnly && WrittenRole.Match(reading.String.Raw) is { Success: true } role && role.Groups[1].Value.Trim() is var r && !MakingRoles.Contains(r))
+            return $"its source gives it only a span of years it may have lived in, no date to check, and the string names {("aeiou".Contains(r[0]) ? "an" : "a")} \"{r}\"";
+        return null;
     }
 
     private static readonly System.Text.RegularExpressions.Regex TypeWord = new(@"\([^()]* : [^()]*\)", System.Text.RegularExpressions.RegexOptions.Compiled);

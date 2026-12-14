@@ -31,6 +31,15 @@ and proposed; (3) MARC built in, the Met sets taken through; (4) a thin Linked A
 (5) the API split; (6) the desk again (name lists, works lists, help from an AI helper by two routes, the card laid
 out by the back end). Schema 25. Last commit of step 6: `10aa8f1`. Full test loop green on 2026-12-11.
 
+**WHERE TO RESUME (written 2026-12-14 evening; the owner is travelling and shut down).** The next task, agreed:
+a THIRD USABILITY RUN by Fable (doc 19, round A: a fresh agent as a new cataloguer, real decisions as `claude`,
+about 50 cards), because what a new person first sees changed on 2026-12-14: the front page (rail and cards), the
+settings page, the desk in order of records, the split at a year, "Look before taking this one", the order of level
+candidates by who was alive. Start both programs first, saying so. After it: its findings, then the open list in
+section 3 ("### The desk", "The workbench as a whole"). Not to be done without his word: a reconcile (the front page
+says one is worth running; back up and read Wickford, Santa Barbara, Bethlehem first), any press of a deciding
+button outside a usability run, a push (89 commits since `45a126e` are unpushed). This file is at 616 lines: tidy it.
+
 **NEXT, in this order** (2026-12-13; the owner has done his desk session, sections 0 to 3 of
 [18-desk-session.md](18-desk-session.md); section 4, the AI helper, is still his):
 

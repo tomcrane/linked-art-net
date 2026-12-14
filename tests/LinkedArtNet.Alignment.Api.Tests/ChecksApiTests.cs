@@ -20,6 +20,10 @@ public class ChecksApiTests(ApiFixture fixture)
         var api = fixture.Client();
         var key = "chk-" + Guid.NewGuid().ToString("N")[..10];
         await api.MakeProjectAsync("owner", new(key, "Checks", $"https://data.example.org/{key}/"));
+        // where a new project stands: nothing of anything, and its families asked for behind the answer or found to be none
+        var stands = await api.StandingAsync("owner", key);
+        Assert.Equal(0, stands.ByRules + stands.ByPeople + stands.Own + stands.Waiting + stands.Records + stands.RecordsIdentified);
+        Assert.Empty(stands.WaitingByField); Assert.Empty(stands.Days); Assert.True(stands.Families is null or { Total: 0 });
         foreach (var name in new[] { "S.l.", "Reynolds, Joshua" }) await fixture.Store.CollectAsync(key, "names", name);
         var project = (await fixture.Factory.Services.GetRequiredService<ProjectServices>().GetAsync(key))!;
         await project.Reconciler.RunAsync(key);

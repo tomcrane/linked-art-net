@@ -165,7 +165,9 @@ an auction house under five names over two centuries; "National Gallery" meaning
 - `BUILT` Several people can work on one project with different roles; every decision records who made it.
 - `PART` The queue is ordered by field, not by which decision would settle the most records.
 - `GAP` The AI helper for a single piece of text (it exists for groups of organisations only).
-- `GAP` A view of progress: how much is settled, by whom, what remains.
+- `PART` A view of progress on the project's front page: every name as matched by the rules, decided by people, nothing
+  found, or waiting; records fully identified; the ways in to the open work (families, the desk, the checks) with what
+  waits at each; who decided how much, by day. Not yet: progress over time, or what one person's work changed in the output.
 
 ## 7. Keep what people decided
 

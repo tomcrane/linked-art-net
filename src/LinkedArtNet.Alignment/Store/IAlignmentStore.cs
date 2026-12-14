@@ -503,6 +503,9 @@ public interface IAlignmentStore
     /// <summary>One string with its valid decision, or null when it has none.</summary>
     Task<DecidedString?> DecidedStringAsync(long stringId, CancellationToken ct = default);
 
+    /// <summary>Where the project stands: its names by how they were settled, its records by whether every name in them is, what waits by field, and the last days of people's work.</summary>
+    Task<ProjectStanding> StandingAsync(string dataset, int days = 8, CancellationToken ct = default);
+
     /// <summary>Strings with a valid decision of one method, counted by context: the review queue's size.</summary>
     Task<IReadOnlyList<ContextMethodCount>> QueueCountsAsync(string dataset, string method, CancellationToken ct = default);
 

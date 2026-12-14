@@ -6,61 +6,127 @@
 <h1>@Model.Project.Name <span class="tag">@Model.Role</span>@if (Model.Can(Roles.Owner)) { <a class="small" style="font-weight:400; margin-left:.6rem" href="/p/@Model.Dataset/members" title="Who may use this project, and in what role; an owner adds and removes members">Members</a> }</h1>
 @if (!string.IsNullOrWhiteSpace(Model.Project.Description)) { <p class="muted">@Model.Project.Description</p> }
 
-<div class="grid">
-    <div class="card">
-        <h2 style="margin-top:0">Review queue</h2>
-        @if (Model.Queue.Count == 0)
+@if (Model.Message is not null) { <p class="notice">@Model.Message</p> }
+@{
+    var s = Model.Stands;
+    var fam = s.Families;
+    var furthest = Model.GoesFurthest;
+    var waitingChecks = Model.Checks?.Checks.Where(c => c.Waiting > 0).ToList();
+    string N(long n) => n.ToString("N0");
+}
+<style>
+    .stand-bar { display:flex; height:2.1rem; border:1px solid var(--rule-strong); margin:.5rem 0 .4rem; }
+    .stand-bar div { height:100%; }
+    .sh-rules { background:#1f3a4d; } .sh-people { background:var(--accent); } .sh-own { background:#8fa9b8; }
+    .sh-wait { background:repeating-linear-gradient(135deg, var(--paper) 0 6px, var(--rule) 6px 12px); }
+    .stand-key { display:flex; flex-wrap:wrap; gap:.3rem 1.5rem; font-size:.88rem; }
+    .stand-key .sw { display:inline-block; width:.85rem; height:.85rem; border:1px solid var(--rule-strong); vertical-align:-2px; margin-right:.35rem; }
+    .stand-key b { font-variant-numeric:tabular-nums; }
+    .zones { display:grid; grid-template-columns:15rem 1fr; gap:1.8rem; margin-top:1.6rem; }
+    @@media (max-width: 800px) { .zones { grid-template-columns:1fr; } }
+    .rail { border-right:2px solid var(--rule); padding-right:1rem; }
+    .rail .r { padding:.35rem 0 .35rem 1.4rem; position:relative; font-size:.92rem; }
+    .rail .r::before { content:""; position:absolute; left:.2rem; top:.8rem; width:.6rem; height:.6rem; border-radius:50%; background:#1f3a4d; }
+    .rail .r.later::before { background:var(--paper); border:1.5px dashed var(--muted); }
+    .rail .r.here::before { background:var(--accent); box-shadow:0 0 0 4px var(--tint); }
+    .ways { display:grid; grid-template-columns:1fr 1fr; gap:.9rem; }
+    @@media (max-width: 800px) { .ways { grid-template-columns:1fr; } }
+    .ways .card { margin:0; }
+    .ways .card h2 { margin:0 0 .2rem; }
+    .ways .n { font-size:1.6rem; font-weight:700; font-variant-numeric:tabular-nums; color:var(--ink); line-height:1.2; }
+    .ways .card.furthest { background:var(--tint); outline:2px solid var(--accent); }
+    .ways .tag.furthest { background:var(--accent) !important; color:var(--accent-ink); }
+    .zone-head { font-size:.75rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 .5rem; }
+</style>
+
+@* WHERE THE PROJECT STANDS: every name in one of four, in shades (the owner: "the UI can convey the half-done-ness of them") *@
+<div class="stand-bar" role="img" aria-label="@N(Model.Names) names: @N(s.ByRules) matched by the rules, @N(s.ByPeople) decided by people, @N(s.Own) nothing found, @N(s.Waiting) waiting for a person">
+    <div class="sh-rules" style="width:@Model.Share(s.ByRules)" title="Matched by the rules: @N(s.ByRules)"></div><div class="sh-people" style="width:@Model.Share(s.ByPeople)" title="Decided by people: @N(s.ByPeople)"></div><div class="sh-own" style="width:@Model.Share(s.Own)" title="Nothing found: @N(s.Own)"></div><div class="sh-wait" style="width:@Model.Share(s.Waiting)" title="Waiting for a person: @N(s.Waiting)"></div>
+</div>
+<div class="stand-key">
+    <span><span class="sw sh-rules"></span>Matched by the rules <b>@N(s.ByRules)</b></span>
+    <span><span class="sw sh-people"></span>Decided by people <b>@N(s.ByPeople)</b></span>
+    <span><span class="sw sh-own"></span>Nothing found, kept as the project's own, not looked at <b>@N(s.Own)</b></span>
+    <span><span class="sw sh-wait"></span>Waiting for a person <b>@N(s.Waiting)</b></span>
+</div>
+<p class="small muted" style="max-width:48rem">@N(Model.Names) distinct names (people, bodies, places, subjects) from @N(s.Records) records. <strong style="color:var(--ink)">@N(s.RecordsIdentified) of the @N(s.RecordsNaming) records that name anything are fully identified</strong>: every name in them is matched or decided. The pale band is half done: each such name has an identifier of the project's own, and nobody has looked for it under another spelling.</p>
+
+<div class="zones">
+    @* THE JOURNEY: what happens in order. Its points are ways in too, for whoever runs the project (the owner, the same day) *@
+    <div class="rail">
+        <p class="zone-head">The journey</p>
+        <div class="r">Records loaded<br><span class="muted small">@N(s.Records)</span>@if (Model.Can(Roles.Operator)) { <span class="small"> · <a href="/p/@Model.Dataset/settings#records">load again</a></span> }</div>
+        <div class="r">Names gathered<br><span class="muted small">@N(Model.Names)</span></div>
+        <div class="r">Automatic matching<br><span class="muted small">@(Model.Runs.Count > 0 ? "last run " + Model.Runs[0].StartedAt.ToString("d MMM yyyy") : "not run yet")</span>@if (Model.Can(Roles.Operator)) { <span class="small"> · <a href="/p/@Model.Dataset/settings#matching">run again</a></span> }</div>
+        <div class="r here"><strong>People settle the rest</strong><br><span class="small">here: the ways in, beside</span></div>
+        <div class="r later">Linked Art produced<br><span class="muted small">from what is settled; complete when nothing waits at the desk or the checks</span></div>
+        <p class="small" style="margin-top:1.1rem"><a href="/p/@Model.Dataset/settings">Project settings</a><br><span class="muted">for whoever runs the project: records, rules, runs</span></p>
+    </div>
+    <div>
+        <p class="zone-head">Where you can work · in any order, a little at a time</p>
+        <div class="ways">
+            <div class="card @(furthest == "families" ? "furthest" : "")">
+                <h2>Families @if (furthest == "families") { <span class="tag furthest">a decision goes furthest here</span> }</h2>
+                @if (fam is null) { <div class="n muted">…</div><div class="small muted">being counted; open the page again in a moment</div> }
+                else if (fam.Total == 0) { <div class="n">0</div><div class="small muted">no recurring organisations found among the names</div> }
+                else
+                {
+                    <div class="n">@N(fam.Waiting)</div>
+                    <div class="small">recurring organisations not yet looked at, of @N(fam.Total): @N(fam.WaitingNames) names in @N(fam.WaitingRecords) records. Saying which of a family's names are one thing settles them all at once, for good.</div>
+                }
+                <p style="margin:.5rem 0 0"><a href="/p/@Model.Dataset/families">Open families</a></p>
+            </div>
+            <div class="card @(furthest == "desk" ? "furthest" : "")">
+                <h2>The desk @if (furthest == "desk") { <span class="tag furthest">a decision goes furthest here</span> }</h2>
+                <div class="n">@N(s.Waiting)</div>
+                @if (s.Waiting == 0) { <div class="small muted">nothing waits for a person</div> }
+                else
+                {
+                    <div class="small">names the rules could not settle, a card each:
+                    @foreach (var f in s.WaitingByField) { <a href="/p/@Model.Dataset/review?context=@Uri.EscapeDataString(f.Context)" title="@N(f.Strings) names in @N(f.Records) records" style="white-space:nowrap">@f.Field @N(f.Strings)</a>@(ReferenceEquals(f, s.WaitingByField[^1]) ? "" : " · ") }
+                    </div>
+                    <p style="margin:.5rem 0 0"><a class="button" href="/p/@Model.Dataset/review">Start</a></p>
+                }
+            </div>
+            <div class="card">
+                <h2>Checks</h2>
+                @if (waitingChecks is null) { <div class="n muted">…</div><div class="small muted">being counted; open the page again in a moment</div> }
+                else
+                {
+                    <div class="n">@N(waitingChecks.Sum(c => c.Waiting))</div>
+                    <div class="small">@(waitingChecks.Count == 0 ? "nothing doubtful found among what has been matched" : "doubtful matches found by tests over what has been matched: " + string.Join(" · ", waitingChecks.Select(c => $"{c.Title} {c.Waiting:N0}")))</div>
+                }
+                <p style="margin:.5rem 0 0"><a href="/p/@Model.Dataset/checks">Open checks</a></p>
+            </div>
+            <div class="card">
+                <h2>Names nothing was found for</h2>
+                <div class="n">@N(s.Own)</div>
+                <div class="small">kept as the project's own. Worth a look where a name is in many records: an authority may have it under another spelling.</div>
+                <p style="margin:.5rem 0 0"><a href="/p/@Model.Dataset/review?method=minted">Open the list</a></p>
+            </div>
+        </div>
+        @if (furthest is not null && Model.PerFamily is { } perFamily && Model.PerCard is { } perCard)
         {
-            <p class="muted">Nothing waiting for review.</p>
+            <p class="small muted" style="margin:.6rem 0 0">Marked by this project's own figures: a family not yet looked at is in @perFamily.ToString("N0") records on average, a name at the desk in @perCard.ToString("N0").</p>
         }
+
+        <h2 style="margin-top:1.8rem">What people have done</h2>
+        @if (s.Days.Count == 0) { <p class="muted">Nothing decided by a person yet.</p> }
         else
         {
-            <table class="counts">
-                <thead><tr><th>Context</th><th>Queued</th><th></th></tr></thead>
+            <table>
+                <thead><tr><th>Day</th><th>Who</th><th>Names decided</th><th>In records</th></tr></thead>
                 <tbody>
-                @foreach (var row in Model.Queue)
+                @foreach (var day in s.Days)
                 {
-                    <tr><td>@row.Context</td><td>@row.Count</td><td><a href="/p/@Model.Dataset/review?context=@Uri.EscapeDataString(row.Context)">Review</a></td></tr>
+                    <tr><td class="small">@day.Day.ToString("d MMM yyyy")</td><td class="small">@day.Who</td><td>@N(day.Decided)</td><td>@N(day.Records)</td></tr>
                 }
-                <tr><th>All</th><th>@Model.Queue.Sum(r => r.Count)</th><td><a class="button" href="/p/@Model.Dataset/review">Start</a></td></tr>
                 </tbody>
             </table>
+            <p class="small muted">Decisions that stand today, by the day they were made. "In records": the records those names are in.</p>
         }
-        <p class="small muted">Queued strings have a provisional entity meanwhile; a reviewer's decision replaces it. Minted strings (nothing found) can be reviewed too: <a href="/p/@Model.Dataset/review?method=minted">review minted</a>. Strings accepted by policy on one source's exact match (no rival, no dates to check) can be checked as a set: <a href="/p/@Model.Dataset/review?method=exact-single">review single-source acceptances</a>.</p>
-    </div>
-    <div class="card">
-        <h2 style="margin-top:0">The store</h2>
-        <dl class="facts">
-            <dt>Entities</dt><dd>@Model.Counts.Entities.ToString("N0")</dd>
-            <dt>Strings</dt><dd>@Model.Counts.Strings.ToString("N0")</dd>
-            <dt>Decided</dt><dd>@Model.Counts.OnAnEntity.ToString("N0")</dd>
-            <dt>Unresolved</dt><dd>@Model.Counts.OnNone.ToString("N0")</dd>
-            <dt>Overrides</dt><dd>@Model.Counts.Overrides.ToString("N0")</dd>
-            <dt>Runs</dt><dd>@Model.Counts.Runs.ToString("N0")</dd>
-            <dt>Authority records</dt><dd>@Model.Counts.AuthorityRecords.ToString("N0") <span class="muted small">(shared across projects)</span></dd>
-            <dt>Identifiers</dt><dd><code>@Model.Project.Base</code></dd>
-        </dl>
-        <p><a href="/p/@Model.Dataset/entities">Browse entities</a> · <a href="/p/@Model.Dataset/variants">Cluster variants</a> · <a href="/p/@Model.Dataset/export/overrides.json">Export overrides (pmc-lux JSON)</a></p>
-    </div>
-</div>
+        <details style="margin-top:.8rem"><summary class="small">Every recent change, one by one</summary>
 
-@if (Model.Can(Roles.Operator))
-{
-    <h2>Manifest</h2>
-    <form method="post" asp-page-handler="Manifest" class="card">
-        @if (Model.ManifestError is not null) { <p class="notice">@Model.ManifestError</p> }
-        <p><strong>In effect now:</strong> @Model.RulesInEffect</p>
-        <p class="small muted">The project's reading rules and thresholds, as JSON. <code>contexts</code> maps each field a string can come from to the classes it may name (person, group, place, type, material, language, period, event) and the agent-string profile that reads it (default, dscribe, marc, ulan, ead, wellcome); <code>sources</code> lists the local indexes to consult; the scores decide acceptance and review. A context not listed may name anything.</p>
-        <textarea name="manifest" rows="18" style="font-family: ui-monospace, monospace; font-size: .85rem">@Model.ManifestJson</textarea>
-        <div class="actions">
-            <button type="submit">Save manifest</button>
-            <button type="submit" asp-page-handler="PmcRules" class="secondary" title="Replace the saved manifest with the toolkit's current reading of the Paul Mellon Centre library's fields: persauthorfull a person; corpauthor and publisher a group or a person; place a qualified place or a list of them; keywords a compound LCSH heading with lcsh as its home vocabulary">Replace with the PMC library rules</button>
-        </div>
-        <p class="small muted">The PMC library rules are built into the toolkit and change as it grows; the button copies the current version over this project's saved manifest. The line above says whether the saved manifest still matches them.</p>
-    </form>
-}
-
-<h2>Recent changes</h2>
 @if (Model.RecentChanges.Count == 0) { <p class="muted">No hand changes yet: decisions at the desk, and label, class, identifier and merge changes on entity pages, appear here.</p> }
 else
 {
@@ -75,17 +141,6 @@ else
     </table>
 }
 
-<h2>Recent runs</h2>
-@if (Model.Runs.Count == 0) { <p class="muted">No runs recorded for this project.</p> }
-else
-{
-    <table>
-        <thead><tr><th>Run</th><th>Started</th><th>Report</th></tr></thead>
-        <tbody>
-        @foreach (var run in Model.Runs)
-        {
-            <tr><td><code>@run.Id</code></td><td>@run.StartedAt.ToString("yyyy-MM-dd HH:mm")</td><td class="small">@(run.Report ?? (run.FinishedAt is null ? "running or interrupted" : ""))</td></tr>
-        }
-        </tbody>
-    </table>
-}
+        </details>
+    </div>
+</div>

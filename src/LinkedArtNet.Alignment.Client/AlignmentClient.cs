@@ -33,6 +33,7 @@ public interface IAlignmentApi
     Task RemoveMemberAsync(string actingFor, string project, string login, CancellationToken ct = default);
     Task<IReadOnlyList<Run>> RunsAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default);
     Task<IReadOnlyList<Change>> ChangesAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default);
+    Task<Standing> StandingAsync(string actingFor, string project, CancellationToken ct = default);
     Task<Page<EntitySummary>> EntitiesAsync(string actingFor, string project, string? q = null, string? status = null, string? @class = null, string? after = null, int? limit = null, bool clues = false, CancellationToken ct = default);
     Task<EntityDetail> EntityAsync(string actingFor, string project, string id, CancellationToken ct = default);
     Task<Comparison> CompareAsync(string actingFor, string project, IEnumerable<string> ids, CancellationToken ct = default);
@@ -169,6 +170,9 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<IReadOnlyList<Run>> RunsAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default) =>
         SendAsync<IReadOnlyList<Run>>(HttpMethod.Get, P(project) + "/runs" + (limit is null ? "" : "?limit=" + limit), actingFor, null, ct);
+
+    public Task<Standing> StandingAsync(string actingFor, string project, CancellationToken ct = default) =>
+        SendAsync<Standing>(HttpMethod.Get, P(project) + "/standing", actingFor, null, ct);
 
     public Task<IReadOnlyList<Change>> ChangesAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default) =>
         SendAsync<IReadOnlyList<Change>>(HttpMethod.Get, P(project) + "/changes" + (limit is null ? "" : "?limit=" + limit), actingFor, null, ct);

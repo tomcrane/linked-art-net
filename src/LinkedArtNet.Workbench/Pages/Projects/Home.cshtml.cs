@@ -1,60 +1,45 @@
-using System.Text.Json;
 using LinkedArtNet.Alignment.Client;
 using LinkedArtNet.Workbench.Services;
-using Microsoft.AspNetCore.Mvc;
 
 namespace LinkedArtNet.Workbench.Pages.Projects;
 
-/// <summary>A project's overview. Behind the API (piece 3 of the split): everything here is asked of the back end.</summary>
+/// <summary>
+/// A PROJECT'S FRONT PAGE, for the person who comes to work on it (designed with the owner, 2026-12-14): where the project stands, the
+/// journey it is on, and the ways in to the work that is open, each with what waits there. What its owner runs is on the settings page.
+/// </summary>
 public sealed class HomeModel(IAlignmentApi api) : BackendProjectPageModel(api)
 {
-    // the rules the page offers to replace the project's with, and compares them to (the first library's; to become a choice among the starting rules)
-    private const string LibraryRules = "pmc-library";
-    private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-
-    protected override bool NeedsFigures => true;
-    public IReadOnlyList<QueueCount> Queue => Project.Queue;
-    public ProjectFigures Counts => Project.Figures;
+    public Standing Stands { get; private set; } = null!;
+    /// <summary>The checks' counts; null where they did not come in time (they are counted behind the page and held).</summary>
+    public ChecksSummary? Checks { get; private set; }
     public IReadOnlyList<Run> Runs { get; private set; } = [];
-    /// <summary>The project's recent hand changes, newest first: notes written by the audit (label, class, identifiers, merges, reopens) and decisions a person made at the desk (doc 12 section 13, item 1).</summary>
     public IReadOnlyList<(DateTimeOffset When, string Who, string What, string Link, string LinkText)> RecentChanges { get; private set; } = [];
-    public string ManifestJson { get; private set; } = "";
-    public string? ManifestError { get; private set; }
-    /// <summary>What the project is being read with right now, in a sentence: no manifest, the toolkit's current PMC library rules, or the project's own with how they differ.</summary>
-    public string RulesInEffect { get; private set; } = "";
+    public string? Message { get; private set; }
 
-    public async Task OnGetAsync(string? message = null)
+    public long Names => Stands.ByRules + Stands.ByPeople + Stands.Own + Stands.Waiting;
+    public string Share(long part) => Names == 0 ? "0%" : (100.0 * part / Names).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+    /// <summary>Records settled by one decision, on average, at the families and at the desk: what the page goes by to say where a decision goes furthest.</summary>
+    public double? PerFamily => Stands.Families is { Waiting: > 0 } f ? (double)f.WaitingRecords / f.Waiting : null;
+    public double? PerCard => Stands.Waiting > 0 ? (double)Stands.WaitingByField.Sum(f => f.Records) / Stands.Waiting : null;
+    /// <summary>"families" or "desk" where one decision there reaches at least twice the records of one at the other; null where neither does, or one is not known.</summary>
+    public string? GoesFurthest => PerFamily is { } family && PerCard is { } card ? family >= 2 * card ? "families" : card >= 2 * family ? "desk" : null : null;
+
+    public async Task OnGetAsync()
     {
         var ct = HttpContext.RequestAborted;
-        ManifestError = message ?? TakeFlash();
-        Runs = await Api.RunsAsync(Reviewer, Dataset, 8, ct);
-        RecentChanges = [.. (await Api.ChangesAsync(Reviewer, Dataset, 30, ct)).Select(c => c.About == "string"
+        Message = TakeFlash();
+        var standing = Api.StandingAsync(Reviewer, Dataset, ct);
+        var checks = Api.ChecksAsync(Reviewer, Dataset, ct);
+        var runs = Api.RunsAsync(Reviewer, Dataset, 1, ct);
+        var changes = Api.ChangesAsync(Reviewer, Dataset, 30, ct);
+        Stands = await standing;
+        // the checks are counted over the whole project the first time and held after: the page does not wait long for them
+        try { if (await Task.WhenAny(checks, Task.Delay(TimeSpan.FromSeconds(3), ct)) == checks) Checks = await checks; }
+        catch (AlignmentApiException) { }
+        Runs = await runs;
+        RecentChanges = [.. (await changes).Select(c => c.About == "string"
             ? (c.At, c.Who ?? "", c.What, $"/p/{Dataset}/review?id={c.Id}", "the string")
             : (c.At, c.Who ?? "", c.What, $"/p/{Dataset}/entity?id={Uri.EscapeDataString(c.Id)}", c.Label ?? c.Id))];
-        var rules = await Api.RulesAsync(Reviewer, Dataset, LibraryRules, ct);
-        ManifestJson = JsonSerializer.Serialize(rules.Rules, Indented);
-        var when = $"saved {rules.UpdatedAt:yyyy-MM-dd HH:mm} UTC";
-        var differences = rules.Differences ?? [];
-        RulesInEffect = !rules.Saved ? "No manifest is saved: a string from any field may name anything, no field is read as qualified or made of parts, and all loaded indexes are consulted."
-            : differences.Count == 0 ? $"The PMC library rules as the toolkit currently defines them ({when})."
-            : $"This project's own rules ({when}). They differ from the toolkit's current PMC library rules: {string.Join("; ", differences)}.";
-    }
-
-    public async Task<IActionResult> OnPostManifestAsync(string manifest)
-    {
-        JsonElement rules;
-        try { using var parsed = JsonDocument.Parse(manifest ?? ""); rules = parsed.RootElement.Clone(); }
-        catch (JsonException e) { return Flash("The manifest is not valid JSON: " + e.Message, new { dataset = Dataset }); }
-        return await SaveAsync(new RulesChange(Rules: rules), "Manifest saved.");
-    }
-
-    public Task<IActionResult> OnPostPmcRulesAsync() => SaveAsync(new RulesChange(StartFrom: LibraryRules), "The PMC library rules are in place for this project.");
-
-    private async Task<IActionResult> SaveAsync(RulesChange change, string done)
-    {
-        try { await Api.SaveRulesAsync(Reviewer, Dataset, change, HttpContext.RequestAborted); }
-        catch (AlignmentApiException said) when (said.Status == System.Net.HttpStatusCode.Forbidden) { return Forbid(); }
-        catch (AlignmentApiException said) when (said.Status == System.Net.HttpStatusCode.BadRequest) { return Flash("The manifest was not saved. " + said.Message, new { dataset = Dataset }); }
-        return Flash(done, new { dataset = Dataset });
     }
 }

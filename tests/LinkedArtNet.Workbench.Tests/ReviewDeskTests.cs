@@ -38,13 +38,14 @@ public class ReviewDeskTests(WorkbenchFixture wb)
         Assert.Equal(HttpStatusCode.Redirect, created.StatusCode);
         Assert.Equal("/p/" + ds, created.Headers.Location!.ToString());
 
-        // a new project has no reading rules; the PMC button fills them in for this project only, and bad JSON is refused
-        var bare = await owner.GetStringAsync("/p/" + ds);
+        // the front page is for the person who comes to work, the rules on the settings page (2026-12-14); a new project has no reading rules; the PMC button fills them in for this project only, and bad JSON is refused
+        Assert.Contains("Where you can work", await owner.GetStringAsync("/p/" + ds));
+        var bare = await owner.GetStringAsync("/p/" + ds + "/settings");
         Assert.Contains("Manifest", bare);
-        var pmcRules = await WorkbenchFixture.PostFormAsync(owner, $"/p/{ds}?handler=PmcRules", "/p/" + ds, new());
+        var pmcRules = await WorkbenchFixture.PostFormAsync(owner, $"/p/{ds}/settings?handler=PmcRules", "/p/" + ds + "/settings", new());
         Assert.Equal(HttpStatusCode.Redirect, pmcRules.StatusCode);
-        Assert.Contains("persauthorfull", await owner.GetStringAsync("/p/" + ds));
-        var badJson = await WorkbenchFixture.PostFormAsync(owner, $"/p/{ds}?handler=Manifest", "/p/" + ds, new() { ["manifest"] = "{ not json" });
+        Assert.Contains("persauthorfull", await owner.GetStringAsync("/p/" + ds + "/settings"));
+        var badJson = await WorkbenchFixture.PostFormAsync(owner, $"/p/{ds}/settings?handler=Manifest", "/p/" + ds + "/settings", new() { ["manifest"] = "{ not json" });
         Assert.Equal(HttpStatusCode.Redirect, badJson.StatusCode);
         Assert.DoesNotContain("message=", badJson.Headers.Location!.ToString()); // the message travels in TempData, not the address bar
         Assert.Contains("not valid JSON", await owner.GetStringAsync(badJson.Headers.Location!.ToString()));
@@ -58,10 +59,10 @@ public class ReviewDeskTests(WorkbenchFixture wb)
         // at the next request, on the page and in the desk's services, with no restart and no save from the page
         var services = wb.Backend.Services.GetRequiredService<ProjectServices>();
         var saved = (await store.GetProjectAsync(ds))!;
-        Assert.Contains("auction", await owner.GetStringAsync("/p/" + ds));
+        Assert.Contains("auction", await owner.GetStringAsync("/p/" + ds + "/settings"));
         await store.UpsertProjectAsync(saved with { ManifestJson = (LinkedArtNet.Alignment.Reconciliation.ProjectManifest.PmcDefault with { Trades = [] }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow });
         Assert.Empty((await services.GetAsync(ds))!.Manifest.Trades);
-        Assert.Contains("the trades (none against auction", await owner.GetStringAsync("/p/" + ds)); // the page reads the store's manifest and reports its drift
+        Assert.Contains("the trades (none against auction", await owner.GetStringAsync("/p/" + ds + "/settings")); // the page reads the store's manifest and reports its drift
         await store.UpsertProjectAsync(saved with { UpdatedAt = DateTimeOffset.UtcNow }); // the library rules back, for the strings below
         project = (await services.GetAsync(ds))!;
         Assert.NotEmpty(project.Manifest.Trades);

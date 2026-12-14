@@ -25,6 +25,7 @@ a project exists to someone with no part in it.
 | `PUT` | [`/v1/projects/{project}/members/{login}`](#give-a-role) | owner | give a person a role |
 | `DELETE` | [`/v1/projects/{project}/members/{login}`](#take-a-role-away) | owner | take a person's role away |
 | `GET` | [`/v1/projects/{project}/runs`](#runs) | reviewer | each time its names were matched |
+| `GET` | [`/v1/projects/{project}/standing`](#where-a-project-stands) | reviewer | where it stands: its names by how they were settled, its records, what waits |
 | `GET` | [`/v1/projects/{project}/changes`](#recent-changes) | reviewer | what people have lately changed |
 
 ## The person
@@ -271,6 +272,28 @@ Each time the project's names were matched automatically, the latest first. `lim
 | `report` | string or `null` | what it did, in words; may be several lines |
 
 A run is not a [job](../jobs/): a job is work asked for through the API, and one job may make a run.
+
+## Where a project stands
+
+### `GET /v1/projects/{project}/standing`
+
+For a project's front page. Every distinct name is in exactly one of four:
+
+| Field | The names |
+| --- | --- |
+| `byRules` | matched by the rules |
+| `byPeople` | decided by a person |
+| `own` | nothing was found for: kept as the project's own, and not looked at |
+| `waiting` | waiting for a person at the desk |
+
+With them:
+
+- `records`, `recordsNaming`, `recordsIdentified`: the project's records, those that name anything, and those in which every name is of the first two kinds.
+- `waitingByField`: the waiting names by field (`context`, `field` as named for a person, `strings`, `records`), most first.
+- `families`: `total`, `spoken` (a person has said something of them), `waiting`, and the `waitingNames` and `waitingRecords` of those. **Null while the families are being found** behind the answer, which takes some seconds the first time: ask again.
+- `days`: what each person decided on the last days anyone did (`day` in UTC, `who`, `decided`, `records`: the records those names are in). Decisions that stand today.
+
+The records are counted again only when the four figures of names have moved.
 
 ## Recent changes
 

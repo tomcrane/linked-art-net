@@ -1,0 +1,58 @@
+@page "/p/{dataset}/settings"
+@model SettingsModel
+@{ ViewData["Title"] = "Settings · " + Model.Project.Name; }
+@* THE PROJECT'S OWNER'S PAGE (the owner, 2026-12-14: "separate admin page seems good"): what the front page held that a cataloguer
+   does not need, and the steps of the journey that are the owner's to run again *@
+<p class="small"><a href="/p/@Model.Dataset">← @Model.Project.Name</a></p>
+<h1>Project settings</h1>
+<p class="muted" style="max-width:46rem">For whoever runs the project: its records, the rules it is read by, the automatic matching and what it holds. The work itself starts from <a href="/p/@Model.Dataset">the project's front page</a>.</p>
+
+<h2 id="records">Records</h2>
+<p style="max-width:46rem">The project's records are loaded from the catalogue's exports, and the names in them gathered, by a command in a terminal. Loading again after the catalogue has changed adds the new records and names and keeps every decision already made; names no record holds any longer stay, with no records.</p>
+
+<h2 id="matching">Automatic matching</h2>
+<p style="max-width:46rem">The rules read every name and match what they can; what they cannot waits at the desk. It is run by a command in a terminal, and is <strong>not run once</strong>: run it again after records are loaded again, after families are kept, after the rules below change, and after an authority file is loaded again. A decision a person made is never undone by it.</p>
+<h3>Recent runs</h3>
+@if (Model.Runs.Count == 0) { <p class="muted">No runs recorded for this project.</p> }
+else
+{
+    <table>
+        <thead><tr><th>Run</th><th>Started</th><th>Report</th></tr></thead>
+        <tbody>
+        @foreach (var run in Model.Runs)
+        {
+            <tr><td><code>@run.Id</code></td><td>@run.StartedAt.ToString("yyyy-MM-dd HH:mm")</td><td class="small">@(run.Report ?? (run.FinishedAt is null ? "running or interrupted" : ""))</td></tr>
+        }
+        </tbody>
+    </table>
+}
+
+@if (Model.Can(Roles.Operator))
+{
+    <h2 id="manifest">The rules the project is read by (manifest)</h2>
+    <form method="post" asp-page-handler="Manifest" class="card">
+        @if (Model.ManifestError is not null) { <p class="notice">@Model.ManifestError</p> }
+        <p><strong>In effect now:</strong> @Model.RulesInEffect</p>
+        <p class="small muted">The project's reading rules and thresholds, as JSON. <code>contexts</code> maps each field a string can come from to the classes it may name (person, group, place, type, material, language, period, event) and the agent-string profile that reads it (default, dscribe, marc, ulan, ead, wellcome); <code>sources</code> lists the local indexes to consult; the scores decide acceptance and review. A context not listed may name anything.</p>
+        <textarea name="manifest" rows="18" style="font-family: ui-monospace, monospace; font-size: .85rem">@Model.ManifestJson</textarea>
+        <div class="actions">
+            <button type="submit">Save manifest</button>
+            <button type="submit" asp-page-handler="PmcRules" class="secondary" title="Replace the saved manifest with the toolkit's current reading of the Paul Mellon Centre library's fields: persauthorfull a person; corpauthor and publisher a group or a person; place a qualified place or a list of them; keywords a compound LCSH heading with lcsh as its home vocabulary">Replace with the PMC library rules</button>
+        </div>
+        <p class="small muted">The PMC library rules are built into the toolkit and change as it grows; the button copies the current version over this project's saved manifest. The line above says whether the saved manifest still matches them.</p>
+    </form>
+}
+
+
+<h2 id="store">What it holds</h2>
+<dl class="facts">
+    <dt>Entities</dt><dd>@Model.Counts.Entities.ToString("N0")</dd>
+    <dt>Strings</dt><dd>@Model.Counts.Strings.ToString("N0")</dd>
+    <dt>Names on an entity</dt><dd>@Model.Counts.OnAnEntity.ToString("N0")</dd>
+    <dt>Names on none</dt><dd>@Model.Counts.OnNone.ToString("N0")</dd>
+    <dt>Overrides</dt><dd>@Model.Counts.Overrides.ToString("N0")</dd>
+    <dt>Runs</dt><dd>@Model.Counts.Runs.ToString("N0")</dd>
+    <dt>Authority records</dt><dd>@Model.Counts.AuthorityRecords.ToString("N0") <span class="muted small">(shared across projects)</span></dd>
+    <dt>Identifiers</dt><dd><code>@Model.Project.Base</code></dd>
+</dl>
+<p><a href="/p/@Model.Dataset/entities">Browse entities</a> · <a href="/p/@Model.Dataset/export/overrides.json">Export overrides (pmc-lux JSON)</a>@if (Model.Can(Roles.Owner)) { <text> · <a href="/p/@Model.Dataset/members">Members</a></text> }</p>

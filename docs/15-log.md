@@ -1372,3 +1372,6 @@ record the work's record names; an entity a check lists says "Look before taking
 is not marked out (the owner at the two Tom Flynns: the instinct is to just accept). The mirror of the join rule
 counted and made: working dates that begin before the candidate was twelve are a conflict. Two more counts, nothing
 changed: a long-dead candidate first on 393 waiting author cards; half the works found by title are other books.
+The front page designed with the owner from three sketches and built as he chose: a bar of every name in four shades,
+the journey as a rail, the ways in as cards, people's work by day; the manifest, runs and store figures moved to a
+settings page. Among level candidates one alive at the records' dates now leads and one long dead stands last.

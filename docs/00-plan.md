@@ -43,7 +43,13 @@ out by the back end). Schema 25. Last commit of step 6: `10aa8f1`. Full test loo
    bar of strings in shades, "nothing found" shown as half done; "records fully identified" as the measure of a
    person's effect, counted on demand if dear, with strings decided beside it; a form for the manifest LATER. He
    wants the other ways in (families, checks) shown, something visual. Three sketches: reports/mock-frontpage.html
-   (stepper, horizontal flow, rail and cards). Not built; awaiting his choice.
+   (stepper, horizontal flow, rail and cards). HE CHOSE the rail and cards; BUILT 2026-12-14 as the front page, with
+   /p/{project}/settings for the owner's part. The mark "a decision goes furthest here" is from the project's own
+   figures (records per family not looked at against records per waiting name, twice or more). OPEN: the rail's points
+   as real ways in for the owner (loading and matching are terminal commands: the settings page only says so); whether
+   Variants, By hand and Set aside belong among the ways in (he has no feel yet for their use); the families figure
+   counts families whose names the rules already matched; the records count is slow from the program (2 s, kept until
+   the names' figures move); doc 16 pictures of the old front page are stale.
 3. Whether a rule may accept what a work's record names: after the researched read (section 3, "The desk").
 
 **Nothing is pushed since `45a126e`.** A push is the owner's. `main` is what is deployed and is far behind.

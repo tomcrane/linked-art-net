@@ -40,6 +40,31 @@ public static class FamilyDesk
 
     private static readonly ConcurrentDictionary<string, (DateTimeOffset At, string Shape, List<(long Id, string Field, string Raw, int Records)> Names, IReadOnlyList<Family> All, IReadOnlyList<(long Id, string Field, string Raw, int Records)> Subjects)> Held = new(StringComparer.Ordinal);
 
+    private static readonly ConcurrentDictionary<string, bool> Warming = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The families in figures, for a page that must not wait for them: how many there are, how many a person has spoken of, and the
+    /// names and records of the rest. Null where the families are not held yet: they are then found behind the page, for its next asking.
+    /// </summary>
+    public static (int Total, int Spoken, int Waiting, int WaitingNames, int WaitingRecords)? Figures(ProjectContext project, IAlignmentStore store)
+    {
+        var dataset = project.Project.Dataset;
+        if (!Held.TryGetValue(dataset, out var held))
+        {
+            if (Warming.TryAdd(dataset, true))
+                _ = Task.Run(async () =>
+                {
+                    try { await ViewAsync(project, store, null, null, CancellationToken.None); }
+                    catch (Exception) { /* asked for again by the next page */ }
+                    finally { Warming.TryRemove(dataset, out _); }
+                });
+            return null;
+        }
+        var said = project.Manifest.Families.Select(f => f.Key).Concat(project.Manifest.Families.SelectMany(f => f.Also ?? [])).ToHashSet(StringComparer.Ordinal);
+        var waiting = held.All.Where(f => !f.Seeds.Any(said.Contains)).ToList();
+        return (held.All.Count, held.All.Count - waiting.Count, waiting.Count, waiting.Sum(f => f.Names.Count), waiting.Sum(f => f.Records));
+    }
+
     public static async Task<FamilyView> ViewAsync(ProjectContext project, IAlignmentStore store, string? seed, string? also, CancellationToken ct = default)
     {
         var dataset = project.Project.Dataset;

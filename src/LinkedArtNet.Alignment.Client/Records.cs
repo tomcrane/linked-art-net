@@ -114,6 +114,29 @@ public sealed record MemberRole(string Role);
 /// <param name="Report">What it did, in a sentence.</param>
 public sealed record Run(string Id, DateTimeOffset StartedAt, DateTimeOffset? FinishedAt, string? Report);
 
+/// <summary>Where a project stands. Every distinct name is in one of <c>ByRules</c>, <c>ByPeople</c>, <c>Own</c> and <c>Waiting</c>.</summary>
+/// <param name="Records">The project's records.</param>
+/// <param name="RecordsNaming">Those that name anything.</param>
+/// <param name="RecordsIdentified">Those in which every name is matched by the rules or decided by a person.</param>
+/// <param name="ByRules">Names the rules matched.</param>
+/// <param name="ByPeople">Names a person decided.</param>
+/// <param name="Own">Names nothing was found for, kept as the project's own and not looked at.</param>
+/// <param name="Waiting">Names waiting for a person at the desk.</param>
+/// <param name="WaitingByField">The waiting names by field, most first.</param>
+/// <param name="Families">The families in figures; null while they are being found (ask again).</param>
+/// <param name="Days">The last days of people's work, newest first.</param>
+public sealed record Standing(long Records, long RecordsNaming, long RecordsIdentified, long ByRules, long ByPeople, long Own, long Waiting,
+    IReadOnlyList<StandingField> WaitingByField, StandingFamilies? Families, IReadOnlyList<StandingDay> Days);
+
+/// <summary>A field's waiting names: its key, its name for a person, the names, and the records they are in.</summary>
+public sealed record StandingField(string Context, string Field, long Strings, long Records);
+
+/// <summary>The families: how many, how many a person has spoken of, and the names and records of those not yet looked at.</summary>
+public sealed record StandingFamilies(int Total, int Spoken, int Waiting, int WaitingNames, int WaitingRecords);
+
+/// <summary>What one person decided on one day (UTC): the names, and the records those names are in.</summary>
+public sealed record StandingDay(DateOnly Day, string Who, long Decided, long Records);
+
 /// <summary>Something a person changed in a project.</summary>
 /// <param name="At">When.</param>
 /// <param name="Who">Who (a login); null where it was not recorded.</param>

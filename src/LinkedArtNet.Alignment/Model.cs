@@ -405,6 +405,17 @@ public sealed record Membership(string Dataset, string Login, string Role, DateT
 /// <summary>Free text a reviewer attached to something: a string ("string:123"), an entity (its URI) or a run.</summary>
 public sealed record Note(long Id, string Dataset, string Target, string? Author, string Text, DateTimeOffset CreatedAt);
 
+/// <summary>
+/// WHERE A PROJECT STANDS, for its front page (the owner, 2026-12-14: "Decided" had counted the names waiting at the desk and those
+/// nothing was found for). Every distinct name is in one of four: matched by the rules, decided by a person, kept as the project's
+/// own because nothing was found, or waiting for a person. A record is identified when every name in it is of the first two.
+/// </summary>
+public sealed record ProjectStanding(long Records, long RecordsNaming, long RecordsIdentified, long ByRules, long ByPeople, long Own, long Waiting,
+    IReadOnlyList<WaitingField> WaitingByField, IReadOnlyList<DayOfWork> Days);
+public sealed record WaitingField(string Context, long Strings, long Records);
+/// <summary>What one person decided on one day: the names, and the records those names are in.</summary>
+public sealed record DayOfWork(DateOnly Day, string Who, long Decided, long Records);
+
 public sealed record StoreCounts(long Entities, long SourceStrings, long Decided, long Unresolved, long Overrides, long AuthorityRecords, long Runs);
 
 /// <summary>The authority namespaces the toolkit recognises, with the URI each identifier lives under.</summary>

@@ -761,6 +761,58 @@
         }
       }
     },
+    "/v1/projects/{project}/standing": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Where a project stands",
+        "description": "For a project\u0027s front page. Every distinct name is in one of four: matched by the rules, decided by a person, kept as the project\u0027s own because nothing was found (not looked at), or waiting for a person. A record is identified when every name in it is of the first two. With them: the waiting names by field, the families in figures (null while they are being found behind the answer: ask again), and what each person decided on the last days anyone did.",
+        "operationId": "GetProjectStanding",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Standing"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project}/changes": {
       "get": {
         "tags": [
@@ -17436,6 +17488,234 @@
           }
         },
         "description": "An identifier with a live record to ask, and what it said when last asked."
+      },
+      "Standing": {
+        "required": [
+          "records",
+          "recordsNaming",
+          "recordsIdentified",
+          "byRules",
+          "byPeople",
+          "own",
+          "waiting",
+          "waitingByField",
+          "families",
+          "days"
+        ],
+        "type": "object",
+        "properties": {
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The project\u0027s records.",
+            "format": "int64"
+          },
+          "recordsNaming": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Those that name anything.",
+            "format": "int64"
+          },
+          "recordsIdentified": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Those in which every name is matched by the rules or decided by a person.",
+            "format": "int64"
+          },
+          "byRules": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Names the rules matched.",
+            "format": "int64"
+          },
+          "byPeople": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Names a person decided.",
+            "format": "int64"
+          },
+          "own": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Names nothing was found for, kept as the project\u0027s own and not looked at.",
+            "format": "int64"
+          },
+          "waiting": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Names waiting for a person at the desk.",
+            "format": "int64"
+          },
+          "waitingByField": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StandingField"
+            },
+            "description": "The waiting names by field, most first."
+          },
+          "families": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The families in figures; null while they are being found (ask again).",
+                "$ref": "#/components/schemas/StandingFamilies"
+              }
+            ]
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StandingDay"
+            },
+            "description": "The last days of people\u0027s work, newest first."
+          }
+        },
+        "description": "Where a project stands. Every distinct name is in one of \u0060ByRules\u0060, \u0060ByPeople\u0060, \u0060Own\u0060 and \u0060Waiting\u0060."
+      },
+      "StandingDay": {
+        "required": [
+          "day",
+          "who",
+          "decided",
+          "records"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "who": {
+            "type": "string"
+          },
+          "decided": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        },
+        "description": "What one person decided on one day (UTC): the names, and the records those names are in."
+      },
+      "StandingFamilies": {
+        "required": [
+          "total",
+          "spoken",
+          "waiting",
+          "waitingNames",
+          "waitingRecords"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "spoken": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "waiting": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "waitingNames": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "waitingRecords": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "The families: how many, how many a person has spoken of, and the names and records of those not yet looked at."
+      },
+      "StandingField": {
+        "required": [
+          "context",
+          "field",
+          "strings",
+          "records"
+        ],
+        "type": "object",
+        "properties": {
+          "context": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "strings": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          }
+        },
+        "description": "A field\u0027s waiting names: its key, its name for a person, the names, and the records they are in."
       },
       "StartingRules": {
         "required": [

@@ -1955,7 +1955,10 @@ public class ReconcilerStoreTests(PostgresFixture pg)
         // born long after the book: a namesake
         Assert.NotEqual(Outcome.MatchedStore, (await Author($"Wright{tag}, Edward (author)", "1730")).Outcome);
         // an author long dead is the author of a reprint
-        Assert.Equal(Outcome.MatchedStore, (await Author($"Wood{tag}, Christopher (author)", "1984")).Outcome);
+        var reprint = await Author($"Wood{tag}, Christopher (author)", "1984");
+        Assert.Equal(Outcome.MatchedStore, reprint.Outcome);
+        // and the card says how long dead, the answer unchanged (the second usability run, 2026-12-13)
+        Assert.Contains(reprint.Groups.SelectMany(g => g.Members), m => m.Reason.Contains("died 1930, 54 years before the record this string is in (1984): the author of a reprint, or a namesake"));
         // the writer of its introduction is not
         var intro = await Author($"Wood{tag}, Christopher (introduction by)", "1984");
         Assert.NotEqual(Outcome.MatchedStore, intro.Outcome);

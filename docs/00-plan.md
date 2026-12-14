@@ -259,6 +259,10 @@ the project front page already has figures. Hold it against a vanilla project.
   lists each with what its record says and takes one off (desk act entity-identifier-off; noted on the entity; not its
   last one). Seen on 2707226; the button NOT pressed (the Flynn entity still holds the designer: his to press, or at
   the check "joined"). STILL OPEN from finding 2: say on what "N records agree" rests; untick one member of a group.
+  LONG DEAD, SAID 2026-12-14: in a field that names who made or issued a record, a candidate whose life ended more
+  than 25 years before the first record now says so ("died 1728, 294 years before the record this string is in
+  (2022): the author of a reprint, or a namesake"). Words only: no score, order or decision changes. NOT COUNTED how
+  many waiting cards carry it. OPEN: should such a candidate stand below an undated one of the name?
   MUNICH TRACED 2026-12-14 ("München", 2707131): TGN labels the city "München (Kreisfreie Stadt München)" with no bare
   form, and a label with brackets scores 0.85 against the bare name, below three hamlets at 1.00. 784 of 2.99 million
   TGN records are so labelled; 20 strings here are the bare name of one, and for most the brackets DO tell apart

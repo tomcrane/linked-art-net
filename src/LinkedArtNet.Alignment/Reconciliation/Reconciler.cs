@@ -1601,6 +1601,14 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             if (b > first - NamesakePerson.YearsBefore) return m with { SomeRecordsOnly = true, Reason = m.Reason + $"; born {b}: too late for this string's earlier records (from {first}), of age for its later ones (to {last}); two people of the name, perhaps, to decide by record" };
             // the heading itself must be the name: a record that bears it only as a variant (a nickname, an earlier surname) is not its
             // source's record of the name (finding 74), and the one doubtful row in sixty read was such ("Hardie, William" on "Hardie, Bill")
+            // a life that ended long before the first record is SAID, and nothing more: an author long dead is the author of a
+            // reprint, so it is no veto, but a card that showed "Bellamy, Martin, 1700?-1728" level at 1.00 for a book of 2022 with
+            // no word about dates left the reader to work it out (the second usability run, 2026-12-13; also ULAN's "born 1639"
+            // for two books of 2019). The reason's words only: no score, order or decision reads them
+            var ended = Died(m.Candidate.Lifespan) ?? b + MakerLifeYears;
+            if (first - ended > LongDeadYears)
+                return m with { Reason = m.Reason + (Died(m.Candidate.Lifespan) is { } gone ? $"; died {gone}, {first - gone} years before" : $"; born {b}, {first - b} years before")
+                    + (first == last ? $" the record this string is in ({first})" : $" the first record this string is in ({first})") + (makers ? ": the author of a reprint, or a namesake" : ": a namesake, likely") };
             if (!makers || m.Candidate.ByVariant || last > (Died(m.Candidate.Lifespan) ?? b + MakerLifeYears)) return m;
             return m with { AliveAtRecords = true, Reason = m.Reason + (first == last ? $"; alive at its record's date ({first})" : $"; alive at its records' dates ({first} to {last})") };
         }).ToList();

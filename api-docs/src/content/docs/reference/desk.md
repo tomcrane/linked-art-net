@@ -115,7 +115,7 @@ its list at once.
 | `records` | by address, each authority record on the card: what it `says` it is, where (`parents`), what kind of place the gazetteer calls it (`placeKind`: "inhabited place", "unitary authority"), and what a pull from its source added (`pulled.madeFrom`: the works its heading was made from) |
 An entity among the candidates (`entities`) carries `checks` where a check lists it: `check`, `title`, `says`. The page says so on its row and does not mark its group out.
 
-`longDead` and `aliveAtRecords` list, in a field that names who made the record, the candidates whose life ended more than 25 years before the string's first record and those alive at its records' dates. Among level candidates the layout puts the first behind where one of the second is level.
+`longDead` and `aliveAtRecords` list, in a field that names who made the record, the candidates whose life ended more than 25 years before the string's first record and those alive at its records' dates. Among level candidates, where one of the second is level, the layout puts it first and the first last.
 | `entities` | by address, each entity of the project among the candidates: how many strings stand on it, the commonest, where it is, whether it is a placeholder. The entity under a key may have another id: it has merged since the evidence was written |
 | `siblings` | the other waiting strings under this name; the desk goes to these next |
 | `lookedAgain` | set when the evidence is today's reading and not the decision's own: what the string would be decided as now |

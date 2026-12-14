@@ -72,11 +72,13 @@ public static class DeskCardLayout
         // and on 231 one alive at the records' dates stood level below; "Smith, Sydney (editor)" of 2013 led by the wit of 1771-1845,
         // the one born in 1980 eleventh). Where none alive is level the dead one keeps its place: the author of a reprint. The order
         // only: no score changes, nothing is decided by it
+        // AND THE ONE ALIVE THEN LEADS THE LEVEL ONES, all other things being equal (the owner, 2026-12-14, at the same card: the wit
+        // gone back, the one born in 1980 still stood fifth behind a man dead nineteen years, an undated heading and two more)
         var longDead = card.LongDead.ToHashSet(StringComparer.Ordinal); var aliveThen = card.AliveAtRecords.ToHashSet(StringComparer.Ordinal);
         bool AliveThen(Wire.CardGroup g) => g.Members.Any(m => Live(m) && aliveThen.Contains(m.Uri));
         bool Dead(Wire.CardGroup g) => !AliveThen(g) && g.Members.Any(m => Live(m) && longDead.Contains(m.Uri));
         var deadStandBack = ev.Groups.Any(AliveThen);
-        var inOrder = ev.Groups.Select((g, i) => (g, i)).OrderByDescending(x => Taken(x.g) ? 1 : 0).ThenByDescending(x => Empty(x.g) ? 0 : 1).ThenByDescending(x => Cited(x.g) ? 1 : 0).ThenByDescending(x => WorkNamed(x.g) ? 1 : 0).ThenByDescending(x => bodiesLead && Body(x.g) ? 1 : 0).ThenByDescending(x => Math.Round(x.g.Score, 2)).ThenByDescending(x => deadStandBack && Dead(x.g) ? 0 : 1).ThenByDescending(x => House(x.g) ? 1 : 0).ThenByDescending(x => !rulesOrdered && AtHome(x.g) ? 1 : 0).ThenBy(x => x.i).Select(x => x.g).ToList();
+        var inOrder = ev.Groups.Select((g, i) => (g, i)).OrderByDescending(x => Taken(x.g) ? 1 : 0).ThenByDescending(x => Empty(x.g) ? 0 : 1).ThenByDescending(x => Cited(x.g) ? 1 : 0).ThenByDescending(x => WorkNamed(x.g) ? 1 : 0).ThenByDescending(x => bodiesLead && Body(x.g) ? 1 : 0).ThenByDescending(x => Math.Round(x.g.Score, 2)).ThenByDescending(x => !deadStandBack ? 1 : Dead(x.g) ? 0 : AliveThen(x.g) ? 2 : 1).ThenByDescending(x => House(x.g) ? 1 : 0).ThenByDescending(x => !rulesOrdered && AtHome(x.g) ? 1 : 0).ThenBy(x => x.i).Select(x => x.g).ToList();
         var shownGroups = chosenGroup is null ? inOrder : ev.Groups.Where(g => ReferenceEquals(g, chosenGroup)).Concat(ev.Groups.Where(g => !ReferenceEquals(g, chosenGroup))).ToList();
 
         // the map (the owner, 2026-11-08): namesake places side by side on one map, since seeing the St Iveses apart is how a person picks

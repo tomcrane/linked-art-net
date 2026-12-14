@@ -273,6 +273,13 @@ the project front page already has figures. Hold it against a vanilla project.
   words, and its group is not marked out. Seen on 2732781 (Evans, Mark). It reaches only what a check lists (33 joined
   identifiers, the namesakes, duplicates); a group of sources' records never yet an entity is not reached. OPEN, the
   general form: show what each record of a group SAYS side by side, and say when they disagree (nationality, trade).
+  THE MIRROR COUNTED 2026-12-14 (a string with working dates, a candidate with a birth year, "dates not comparable"):
+  250 live candidates on valid decisions; on 26 the work began before the candidate was twelve; 14 of those decided
+  by the rules (single 5, vote 4, exact-single 3, exact-name 2), 9 waiting, 3 asserted. READ (my own judgement): where
+  the birth is a LoC heading's year the match is wrong ("Browne, Joseph, op 1765-1783" on 1758-1835; Lee, Millar,
+  Paul, Ritchie, Kennedy: all 6 rule-decided ones); where it is ULAN's it is ULAN's dates that are loose and the
+  match looks right (Bridges, Judkins, Le Capelain, Norie). PROPOSED, NOT MADE: a conflict where a birth its source
+  states to the year puts the person under twelve when the string's work began. List: reports/q-mirror2.sql.
   MUNICH TRACED 2026-12-14 ("München", 2707131): TGN labels the city "München (Kreisfreie Stadt München)" with no bare
   form, and a label with brackets scores 0.85 against the bare name, below three hamlets at 1.00. 784 of 2.99 million
   TGN records are so labelled; 20 strings here are the bare name of one, and for most the brackets DO tell apart

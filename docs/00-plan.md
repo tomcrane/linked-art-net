@@ -134,6 +134,11 @@ A selection: what is likely to matter after the desk sessions. Each line is NOT 
 
 ### The workbench as a whole
 
+- COMPLACENCY (the owner, 2026-12-14, no answer yet): the better the rules, the more often the first candidate is
+  right, and the more a reviewer learns to press it unread. Thoughts put to him: a kind of card where the first is
+  nearly always right belongs to the rules with a sampled audit, not to a person; mark out only with stated evidence;
+  the button says what it claims; show what speaks against; measure first-chosen by list; no confirm dialogs.
+
 The owner, 2026-12-13, in his words: "At the moment it's overwhelming, all the things that can be done." He wants:
 
 - a sense of the SCALE of the task ahead, and of completion or working towards it (metrics, visualisations);

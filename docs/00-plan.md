@@ -284,6 +284,17 @@ the project front page already has figures. Hold it against a vanilla project.
   candidates ruled out; the LoC namesakes go and ULAN's artist is taken (Lee, Millar, Kennedy, Paul, Browne). ONE
   DOUBTFUL: "Webb, William James, fl 1853-1878" loses LoC's "Webb, W. J. (William James), 1844-1890" (at nine) and
   would be MINTED at a reconcile, where it waited at the desk: a full-name match with a loose date, perhaps.
+  LONG DEAD FIRST, COUNTED 2026-12-14 (reports/q-longdead.sql; waiting author cards, deaths read from LoC headings
+  only, so an undercount): of 5,257 waiting, 393 show FIRST a candidate dead more than 25 years before the first
+  record; on 231 of them one alive at the records' dates stands level below ("Smith, Sydney (editor)" of 2013: the
+  wit of 1771-1845 first, the one born 1980 at row 11; Johnston, Murray, Adair). Where none alive is below it is
+  often a true reprint (Angelo, Henry; Chandler, Richard). PROPOSED, NOT MADE: among level candidates, one alive at
+  the records' dates stands before one long dead. Order on the card only.
+  WORKS FOUND BY TITLE, COUNTED 2026-12-14 (reports/q-works2.sql): of 11,288 works found for 5,002 records, 5,554
+  name nobody the record names; of 25 read some 20 are other books (a title before its colon: "New lease of life"
+  found Simenon). NO HARM TO THE TAG OR THE ORDER: both need the work to name someone of the string's own name
+  (LocWorks.MayBe). The noise is in "What the work says", which lists them. OPEN, small: leave out there a work
+  that names nobody the record names, or say so beside it.
   MUNICH TRACED 2026-12-14 ("München", 2707131): TGN labels the city "München (Kreisfreie Stadt München)" with no bare
   form, and a label with brackets scores 0.85 against the bare name, below three hamlets at 1.00. 784 of 2.99 million
   TGN records are so labelled; 20 strings here are the bare name of one, and for most the brackets DO tell apart

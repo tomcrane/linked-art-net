@@ -157,7 +157,7 @@
             The list is worked out afresh every ten minutes; a string decided leaves it at once.
             @if (Model.Card.Tally is { Decided: > 0 } worksTally) { <br /><strong>Decided from this list so far: @worksTally.Decided</strong><text>, of which @worksTally.OnNamed onto someone the work's record names. (Counted from 2026-12-12.)</text> }</p>
     }
-    else
+    else if (openList.Kind != "size")
     {
         <p class="notice small"><strong>This list: @openList.Title.</strong> Each string here is undecided, and its name is also a name of one, and only one, of
             the project's own entities that carries an identifier (which may be listed under a fuller form of the name). Its card offers that

@@ -963,6 +963,26 @@ else
                                 @if (facts.SeenIn.Count > 0) { <text>· seen in: @string.Join(" · ", facts.SeenIn)</text> }
                             </div>
                         }
+                        @if (facts is not null && !decidedCard && facts.Entity.Equivalents.Count > 1 && facts.Entity.Id == m.Uri && !sameAsAbove)
+                        {
+                            @* half of an entity may be wrong (the second usability run, 2026-12-13: a writer on art and a designer of the
+                               same name on one entity, and no way on the card to say so): each identifier with what its record says, and one
+                               act that takes it off. Folded: it is the exception, and the row's own button stays the one to press *@
+                            <details class="others" id="not-theirs-@Math.Abs(m.Uri.GetHashCode())">
+                                <summary class="small">One of its @facts.Entity.Equivalents.Count identifiers is another @(facts.Entity.Class.ToLowerInvariant())'s?</summary>
+                                <p class="small muted">Taking one off leaves the entity with its strings and its other identifiers, and puts a note on it. Nothing is decided for this string.</p>
+                                @foreach (var q in facts.Entity.Equivalents)
+                                {
+                                    item.Records.TryGetValue(q.Uri, out var qr);
+                                    var qSays = qr?.Description ?? qr?.Pulled?.Description ?? qr?.Says ?? qr?.ParentString;
+                                    <form method="post" asp-page-handler="IdentifierOff" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="small" style="margin:.35rem 0">
+                                        <input type="hidden" name="id" value="@item.String.Id" /><input type="hidden" name="entity" value="@facts.Entity.Id" /><input type="hidden" name="uri" value="@q.Uri" />
+                                        <span class="tag">@q.Source</span> <a href="@q.Uri" target="_blank" rel="noopener">@(qr?.Label ?? q.Uri.Split('/').Last())</a>@if (qr?.Dates is not null && qr.Label?.Contains(qr.Dates, StringComparison.Ordinal) != true) { <span class="muted"> · @qr.Dates</span> }@if (qSays is not null && qSays != qr?.Label) { <text> · </text><strong>@qSays</strong> }
+                                        <button type="submit" class="quiet small" style="margin-left:.5rem; white-space:nowrap">Not this @(facts.Entity.Class.ToLowerInvariant()): take the @q.Source.ToUpperInvariant() identifier off</button>
+                                    </form>
+                                }
+                            </details>
+                        }
                         <div class="reason">@lessReason(m.Reason)</div>
                         @if (!m.IsStore && item.Records.TryGetValue(m.Uri, out var madeFromRec) && madeFromRec.Pulled?.MadeFrom is { Count: > 0 } works)
                         {

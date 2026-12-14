@@ -1366,3 +1366,4 @@ The join of one source's only record of a name to another's dated one traced fro
 the rule would no longer join. Align evaluate gained --no-store. Backups to Dropbox raised by the owner.
 A refused lone record is set aside (the 27 accepted on the dated record alone). "München" traced to a gazetteer label
 in brackets and mended for labels that repeat their own name. tools/backup.sh written and the first dump made.
+The card can take one wrong identifier off a project entity (a fold under the entity).

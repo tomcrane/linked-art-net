@@ -259,6 +259,14 @@ public static class DeskEndpoints
                 return Stays(id, $"\"{reported.Label}\" reported as wrong, with your note on it. It is on the Set aside list. The string is still to decide.", reported);
             }),
 
+        ["entity-identifier-off"] = ("One identifier of an entity on the card is another thing's", "`entity`: its id; `target`: the identifier. Taken off the entity, with a note; the entity keeps its strings and its other identifiers, and the string is still to decide. Refused for an entity's only identifier.",
+            async (p, _, login, id, a, ct) =>
+            {
+                var entity = await p.Desk.TakeIdentifierOffAsync(p.Project.Dataset, id, a.Entity ?? "", a.Target ?? "", login, ct);
+                CheckLists.Forget(p.Project.Dataset);
+                return Stays(id, $"That identifier is taken off \"{entity.Label}\", with a note on the entity saying so; it now holds {entity.Equivalents.Count} identifier{(entity.Equivalents.Count == 1 ? "" : "s")}. It can be put back on the entity's page. The string is still to decide.", entity);
+            }),
+
         ["ask-works"] = ("Ask a source's records of works about the string's records", "Asks the Library of Congress's records of works about a few of the string's records (some seconds) and keeps what they say of who made them. Decides nothing.",
             async (p, store, _, id, _, ct) =>
             {

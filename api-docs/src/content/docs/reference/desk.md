@@ -186,6 +186,7 @@ Any act may also carry `list`: the list of the desk the card was open in (`queue
 | `join-hyphen` | the string is half of a hyphenated name | `name` |
 | `set-aside` | [set aside](../lists/#set-aside), still undecided | `mixed`, `text`, `also` |
 | `report-entity` | an entity on the card is wrong | `entity`, `text` |
+| `entity-identifier-off` | one identifier of an entity on the card is another thing's: taken off the entity, with a note | `entity`, `target` |
 | `ask-works` | ask a source's records of works who made the string's records | |
 | `fetch` | fetch what candidate headings were made from | `uris` |
 | `note` | leave a note for whoever meets the card next | `text` |

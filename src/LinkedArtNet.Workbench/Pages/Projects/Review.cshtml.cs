@@ -218,6 +218,8 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
     public Task<IActionResult> OnPostSetAsideAsync(long id, bool mixed, string? text, long[]? also) => DoAsync(id, "set-aside", new DeskAct(Mixed: mixed, Text: text, Also: also));
 
     /// <summary>A way out: an entity of the project is wrong. A note on the entity; the card stays.</summary>
+    public Task<IActionResult> OnPostIdentifierOffAsync(long id, string entity, string uri) => DoAsync(id, "entity-identifier-off", new DeskAct(Entity: entity, Target: uri));
+
     public Task<IActionResult> OnPostReportEntityAsync(long id, string entity, string? text) => DoAsync(id, "report-entity", new DeskAct(Entity: entity, Text: text));
 
     public Task<IActionResult> OnPostOverrideAsync(long id, string target, string? note) => DoAsync(id, "override", new DeskAct(Target: target, Note: note));

@@ -147,6 +147,24 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
         return entity;
     }
 
+    /// <summary>
+    /// One identifier of a project entity on the card is another thing's: taken off the entity, which keeps its strings and its other
+    /// identifiers, with a note saying where it was seen (the second usability run, 2026-12-13: an entity held a library's writer on art
+    /// and a list of artists' designer of the same name, and the card had no way to say that half of it was wrong). Not the entity's
+    /// only identifier: an entity that is wholly wrong is reported (<see cref="ReportEntityAsync"/>).
+    /// </summary>
+    public async Task<Entity> TakeIdentifierOffAsync(string dataset, long stringId, string entityId, string uri, string reviewer, CancellationToken ct = default)
+    {
+        var decided = await OwnAsync(dataset, stringId, ct);
+        var entity = await store.ResolveEntityAsync(entityId, ct) ?? throw new KeyNotFoundException($"No entity {entityId}.");
+        if (entity.Dataset != dataset) throw new InvalidOperationException("The entity belongs to another project.");
+        if (entity.Equivalents.FirstOrDefault(q => q.Uri == uri) is not { } held) throw new InvalidOperationException("The entity does not hold that identifier any more.");
+        if (entity.Equivalents.Count < 2) throw new InvalidOperationException("It is the entity's only identifier: report the entity as wrong instead.");
+        if (await store.RemoveEquivalentAsync(entity.Id, uri, ct))
+            await store.AddNoteAsync(dataset, entity.Id, reviewer, $"Identifier removed at the desk as another thing's: {uri} ({held.Source}) (seen at the card of \"{decided.String.Raw}\", string {stringId}).", ct);
+        return (await store.GetEntityAsync(entity.Id, ct))!;
+    }
+
     /// <summary>The entities reported wrong from the desk and not yet dealt with, each with the report.</summary>
     public async Task<IReadOnlyList<(Entity Entity, string Report)>> ReportedEntitiesAsync(string dataset, CancellationToken ct = default)
     {

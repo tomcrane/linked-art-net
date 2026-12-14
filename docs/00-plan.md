@@ -255,6 +255,10 @@ the project front page already has figures. Hold it against a vanilla project.
   identifier off, or say they are one person. OPEN: (b) the mirror is unguarded: a string with working dates joined to a record
   born too late for them ("Kennedy, Joseph, op 1861-1888" with LoC's 1858-1937), not counted; (c) ULAN "active 1794"
   beside a bookseller is still joined (Bell, John).
+  HALF AN ENTITY WRONG, BUILT 2026-12-14: on a card, under a project entity holding two or more identifiers, a fold
+  lists each with what its record says and takes one off (desk act entity-identifier-off; noted on the entity; not its
+  last one). Seen on 2707226; the button NOT pressed (the Flynn entity still holds the designer: his to press, or at
+  the check "joined"). STILL OPEN from finding 2: say on what "N records agree" rests; untick one member of a group.
   MUNICH TRACED 2026-12-14 ("München", 2707131): TGN labels the city "München (Kreisfreie Stadt München)" with no bare
   form, and a label with brackets scores 0.85 against the bare name, below three hamlets at 1.00. 784 of 2.99 million
   TGN records are so labelled; 20 strings here are the bare name of one, and for most the brackets DO tell apart

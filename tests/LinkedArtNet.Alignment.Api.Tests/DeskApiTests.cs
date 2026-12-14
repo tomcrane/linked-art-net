@@ -129,6 +129,16 @@ public class DeskApiTests(ApiFixture fixture)
         // a string decided leaves its list at once, though the list itself is two minutes old
         await api.DeskActAsync("owner", key, dated, "local", new DeskAct(Class: "person"));
         Assert.Null((await api.DeskCardAsync("owner", key, method: KnownNames.Dates)).Item);
+
+        // half of an entity is another person's (the second usability run, 2026-12-13): that identifier is taken off from the card,
+        // with a note; the entity keeps the other, and its last identifier is not taken this way
+        var two = await store.AddEntityAsync(key, new NewEntity(EntityClass.Person, "Flynn, Tom", ["Flynn, Tom"], Life(1956, null), Status: EntityStatus.Aligned), project.Scheme);
+        await store.AddEquivalentAsync(two.Id, new Equivalent("http://vocab.getty.edu/ulan/500253099", "ulan", DecisionMethod.Vote, 1, DateTimeOffset.UtcNow));
+        await store.AddEquivalentAsync(two.Id, new Equivalent("http://id.loc.gov/authorities/names/n97085673", "loc", DecisionMethod.Vote, 1, DateTimeOffset.UtcNow));
+        var off = await api.DeskActAsync("owner", key, alone, "entity-identifier-off", new DeskAct(Entity: two.Id, Target: "http://vocab.getty.edu/ulan/500253099"));
+        Assert.Contains("taken off \"Flynn, Tom\"", off.Said); Assert.Contains("now holds 1 identifier.", off.Said);
+        Assert.Equal(["http://id.loc.gov/authorities/names/n97085673"], (await store.GetEntityAsync(two.Id))!.Equivalents.Select(q => q.Uri));
+        await Assert.ThrowsAsync<AlignmentApiException>(() => api.DeskActAsync("owner", key, alone, "entity-identifier-off", new DeskAct(Entity: two.Id, Target: "http://id.loc.gov/authorities/names/n97085673")));
     }
 
     [ApiFact]

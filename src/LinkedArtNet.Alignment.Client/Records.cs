@@ -148,8 +148,8 @@ public sealed record StandingField(string Context, string Field, long Strings, l
 /// <summary>The families: how many, how many a person has spoken of, and the names and records of those not yet looked at.</summary>
 public sealed record StandingFamilies(int Total, int Spoken, int Waiting, int WaitingNames, int WaitingRecords);
 
-/// <summary>What one person decided on one day (UTC): the names, and the records those names are in.</summary>
-public sealed record StandingDay(DateOnly Day, string Who, long Decided, long Records);
+/// <summary>What one person decided on one day (UTC): the names, the records their work reached (those the names are in and those decided one by one), and how many of them were decided one by one.</summary>
+public sealed record StandingDay(DateOnly Day, string Who, long Decided, long Records, long OneByOne = 0);
 
 /// <summary>Something a person changed in a project.</summary>
 /// <param name="At">When.</param>

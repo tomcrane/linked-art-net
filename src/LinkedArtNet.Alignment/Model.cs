@@ -414,7 +414,7 @@ public sealed record ProjectStanding(long Records, long RecordsNaming, long Reco
     IReadOnlyList<WaitingField> WaitingByField, IReadOnlyList<DayOfWork> Days);
 public sealed record WaitingField(string Context, long Strings, long Records);
 /// <summary>What one person decided on one day: the names, and the records those names are in.</summary>
-public sealed record DayOfWork(DateOnly Day, string Who, long Decided, long Records);
+public sealed record DayOfWork(DateOnly Day, string Who, long Decided, long Records, long OneByOne = 0);
 
 public sealed record StoreCounts(long Entities, long SourceStrings, long Decided, long Unresolved, long Overrides, long AuthorityRecords, long Runs);
 

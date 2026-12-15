@@ -815,7 +815,9 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
             """
             select s.id from source_strings s join decisions d on d.source_string_id = s.id and d.valid and d.method = 'queued' and d.entity_id is not null
                  join occurrences o on o.string_id = s.id
-            where s.dataset = @dataset group by s.id having count(distinct (o.system, o.record_id)) >= @least
+            where s.dataset = @dataset
+              and not exists (select 1 from record_decisions rd where rd.dataset = o.dataset and rd.system = o.system and rd.record_id = o.record_id and rd.field = o.field and rd.normalised = s.normalised and rd.valid)
+            group by s.id having count(distinct (o.system, o.record_id)) >= @least
             order by count(distinct (o.system, o.record_id)) desc, s.id
             """);
         Add(cmd, "dataset", dataset); Add(cmd, "least", atLeast);
@@ -2996,7 +2998,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return new DecidedString(s, d);
     }
 
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, ((long, long, long, long) Key, long Records, long Naming, long Identified)> StandingRecords = new(StringComparer.Ordinal);
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, ((long, long, long, long, long) Key, long Records, long Naming, long Identified)> StandingRecords = new(StringComparer.Ordinal);
 
     public async Task<ProjectStanding> StandingAsync(string dataset, int days = 8, CancellationToken ct = default)
     {
@@ -3015,14 +3017,24 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         }
         // the records are counted again only when the names' own figures have moved: asked by the program the count takes two seconds
         // and more (0.4 s by hand, not explained, 2026-12-14), and nothing changes it that does not change those figures
-        var key = (rules, people, own, waiting);
+        // a record decided for itself (one spelling, different things in different records) is settled there though its name still
+        // waits: found by a usability run, 2026-12-15, whose 473 records decided one by one moved nothing on the front page
+        long byRecord = 0;
+        await using (var cmd = _db.CreateCommand("select count(*) from record_decisions where dataset = @dataset and valid"))
+        {
+            Add(cmd, "dataset", dataset);
+            byRecord = (long)(await cmd.ExecuteScalarAsync(ct))!;
+        }
+        var key = (rules, people, own, waiting, byRecord);
         if (StandingRecords.TryGetValue(dataset, out var kept) && kept.Key == key) (records, naming, identified) = (kept.Records, kept.Naming, kept.Identified);
         else
         await using (var cmd = _db.CreateCommand(
             """
             select (select count(*) from records where dataset = @dataset), count(*), count(*) filter (where not unsettled) from (
-                select o.system, o.record_id, bool_or(d.method is null or d.method in ('queued', 'minted')) unsettled
-                from occurrences o left join decisions d on d.source_string_id = o.string_id and d.valid
+                select o.system, o.record_id, bool_or((d.method is null or d.method in ('queued', 'minted')) and rd.id is null) unsettled
+                from occurrences o join source_strings s on s.id = o.string_id
+                     left join decisions d on d.source_string_id = o.string_id and d.valid
+                     left join record_decisions rd on rd.dataset = o.dataset and rd.system = o.system and rd.record_id = o.record_id and rd.field = o.field and rd.normalised = s.normalised and rd.valid
                 where o.dataset = @dataset group by 1, 2) x
             """))
         {
@@ -3047,16 +3059,24 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         var work = new List<DayOfWork>();
         await using (var cmd = _db.CreateCommand(
             """
-            select x.day, x.reviewer, x.decided, (select count(distinct (o.system, o.record_id)) from occurrences o where o.string_id = any(x.ids)) from (
-                select (d.decided_at at time zone 'UTC')::date as day, d.reviewer, count(*) decided, array_agg(d.source_string_id) ids
-                from decisions d join source_strings s on s.id = d.source_string_id
-                where d.valid and s.dataset = @dataset and d.reviewer is not null and d.method not in ('queued', 'minted')
-                group by 1, 2 order by 1 desc, 3 desc limit @days) x order by 1 desc, 3 desc
+            with nm as (select (d.decided_at at time zone 'UTC')::date as day, d.reviewer, d.source_string_id sid
+                        from decisions d join source_strings s on s.id = d.source_string_id
+                        where d.valid and s.dataset = @dataset and d.reviewer is not null and d.method not in ('queued', 'minted')),
+                 rd as (select (d.decided_at at time zone 'UTC')::date as day, d.reviewer, d.system, d.record_id
+                        from record_decisions d where d.valid and d.dataset = @dataset and d.reviewer is not null),
+                 keys as (select day, reviewer from nm union select day, reviewer from rd),
+                 top as (select k.day, k.reviewer, (select count(*) from nm where nm.day = k.day and nm.reviewer = k.reviewer) decided,
+                                (select count(distinct (rd.system, rd.record_id)) from rd where rd.day = k.day and rd.reviewer = k.reviewer) one
+                         from keys k order by 1 desc, 3 desc limit @days)
+            select t.day, t.reviewer, t.decided,
+                   (select count(*) from (select o.system, o.record_id from nm join occurrences o on o.string_id = nm.sid where nm.day = t.day and nm.reviewer = t.reviewer
+                                          union select rd.system, rd.record_id from rd where rd.day = t.day and rd.reviewer = t.reviewer) u), t.one
+            from top t order by 1 desc, 3 desc
             """))
         {
             Add(cmd, "dataset", dataset); Add(cmd, "days", days);
             await using var r = await cmd.ExecuteReaderAsync(ct);
-            while (await r.ReadAsync(ct)) work.Add(new DayOfWork(DateOnly.FromDateTime(r.GetDateTime(0)), r.GetString(1), r.GetInt64(2), r.GetInt64(3)));
+            while (await r.ReadAsync(ct)) work.Add(new DayOfWork(DateOnly.FromDateTime(r.GetDateTime(0)), r.GetString(1), r.GetInt64(2), r.GetInt64(3), r.GetInt64(4)));
         }
         return new ProjectStanding(records, naming, identified, rules, people, own, waiting, fields, work);
     }

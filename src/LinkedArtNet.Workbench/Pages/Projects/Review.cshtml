@@ -398,6 +398,12 @@ else
         var shown = recs.Groups.Sum(g => g.Records);
         var groupFields = recs.GroupFields;
         <div class="card" id="records"><h3 style="margin-top:0">In the records</h3>
+            @* a card decided in part says so (a usability run, 2026-12-15: 161 of a card's 201 records decided, and the card looked untouched) *@
+            @if (Model.RecordDecisions.Count > 0 && item.Decision.Method is "queued" or "minted")
+            {
+                var ownDone = Model.RecordDecisions.Count; var ownLeft = Math.Max(0, recs.Count - ownDone);
+                <p class="notice small" style="margin-top:0"><strong>Decided in part: @ownDone.ToString("N0") of its @recs.Count.ToString("N0") records are decided, each for itself.</strong> @(ownLeft == 0 ? "None waits." : ownLeft.ToString("N0") + (ownLeft == 1 ? " record still waits" : " records still wait") + ": those with a tick box below.") A decided record says what it is, and can be taken back there.</p>
+            }
         @* ALL the records at once, before any of them: what the field most often says, and the records dated far from the rest. The
            groups below then all start folded, so that no one group reads as the evidence (the owner, 2026-12-13) *@
         @if (recs.Profile is { } profile)

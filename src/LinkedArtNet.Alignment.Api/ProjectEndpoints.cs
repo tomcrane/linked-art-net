@@ -214,7 +214,7 @@ public static partial class ProjectEndpoints
             return Results.Ok(new Wire.Standing(s.Records, s.RecordsNaming, s.RecordsIdentified, s.ByRules, s.ByPeople, s.Own, s.Waiting,
                 [.. s.WaitingByField.Select(f => new Wire.StandingField(f.Context, context.Manifest.FieldName(f.Context), f.Strings, f.Records))],
                 FamilyDesk.Figures(context, store) is { } f ? new Wire.StandingFamilies(f.Total, f.Spoken, f.Waiting, f.WaitingNames, f.WaitingRecords) : null,
-                [.. s.Days.Select(d => new Wire.StandingDay(d.Day, d.Who, d.Decided, d.Records))], since));
+                [.. s.Days.Select(d => new Wire.StandingDay(d.Day, d.Who, d.Decided, d.Records, d.OneByOne))], since));
         })
         .WithName("GetProjectStanding").WithTags("Projects").WithSummary("Where a project stands")
         .WithDescription("For a project's front page. Every distinct name is in one of four: matched by the rules, decided by a person, kept as the project's own because nothing was found (not looked at), or waiting for a person. A record is identified when every name in it is of the first two. With them: the waiting names by field, the families in figures (null while they are being found behind the answer: ask again), and what each person decided on the last days anyone did.")

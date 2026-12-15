@@ -291,7 +291,7 @@ With them:
 - `records`, `recordsNaming`, `recordsIdentified`: the project's records, those that name anything, and those in which every name is of the first two kinds.
 - `waitingByField`: the waiting names by field (`context`, `field` as named for a person, `strings`, `records`), most first.
 - `families`: `total`, `spoken` (a person has said something of them), `waiting`, and the `waitingNames` and `waitingRecords` of those. **Null while the families are being found** behind the answer, which takes some seconds the first time: ask again.
-- `days`: what each person decided on the last days anyone did (`day` in UTC, `who`, `decided`, `records`: the records those names are in). Decisions that stand today.
+- `days`: what each person decided on the last days anyone did (`day` in UTC, `who`, `decided`, `records`: the records those names are in, with the records decided one by one; `oneByOne`: how many of them were decided record by record). Decisions that stand today. A record counts as identified when each name in it is settled for the name or for that record.
 
 - `since`: what has happened since the names were last matched automatically, each a reason to match them again: `lastRun`, `familiesSaid`, `rulesSaved` (where the rules were saved after the last family was spoken of), `authoritiesLoaded`, and `anyReason`.
 

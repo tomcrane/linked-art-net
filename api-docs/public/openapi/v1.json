@@ -17637,9 +17637,18 @@
               "string"
             ],
             "format": "int64"
+          },
+          "oneByOne": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64",
+            "default": 0
           }
         },
-        "description": "What one person decided on one day (UTC): the names, and the records those names are in."
+        "description": "What one person decided on one day (UTC): the names, the records their work reached (those the names are in and those decided one by one), and how many of them were decided one by one."
       },
       "StandingFamilies": {
         "required": [

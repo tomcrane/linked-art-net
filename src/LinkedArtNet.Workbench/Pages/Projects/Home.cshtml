@@ -50,7 +50,7 @@
     <span><span class="sw sh-own"></span>Nothing found, kept as the project's own, not looked at <b>@N(s.Own)</b></span>
     <span><span class="sw sh-wait"></span>Waiting for a person <b>@N(s.Waiting)</b></span>
 </div>
-<p class="small muted" style="max-width:48rem">@N(Model.Names) distinct names (people, bodies, places, subjects) from @N(s.Records) records. <strong style="color:var(--ink)">@N(s.RecordsIdentified) of the @N(s.RecordsNaming) records that name anything are fully identified</strong>: every name in them is matched or decided. The pale band is half done: each such name has an identifier of the project's own, and nobody has looked for it under another spelling.</p>
+<p class="small muted" style="max-width:48rem">@N(Model.Names) distinct names (people, bodies, places, subjects) from @N(s.Records) records. <strong style="color:var(--ink)">@N(s.RecordsIdentified) of the @N(s.RecordsNaming) records that name anything are fully identified</strong>: every name in them is matched or decided, for the name or for that record. The pale band is half done: each such name has an identifier of the project's own, and nobody has looked for it under another spelling.</p>
 
 <div class="zones">
     @* THE JOURNEY: what happens in order. Its points are ways in too, for whoever runs the project (the owner, the same day) *@
@@ -128,11 +128,11 @@
                 <tbody>
                 @foreach (var day in s.Days)
                 {
-                    <tr><td class="small">@day.Day.ToString("d MMM yyyy")</td><td class="small">@day.Who</td><td>@N(day.Decided)</td><td>@N(day.Records)</td></tr>
+                    <tr><td class="small">@day.Day.ToString("d MMM yyyy")</td><td class="small">@day.Who</td><td>@N(day.Decided)</td><td>@N(day.Records)@if (day.OneByOne > 0) { <span class="small muted"> · @N(day.OneByOne) of them decided record by record</span> }</td></tr>
                 }
                 </tbody>
             </table>
-            <p class="small muted">Decisions that stand today, by the day they were made. "In records": the records those names are in.</p>
+            <p class="small muted">Decisions that stand today, by the day they were made. "In records": the records those names are in, with the records of a name decided one record at a time, where one spelling is different things in different records.</p>
         }
         <details style="margin-top:.8rem"><summary class="small">Every recent change, one by one</summary>
 

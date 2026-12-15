@@ -1377,3 +1377,7 @@ the journey as a rail, the ways in as cards, people's work by day; the manifest,
 settings page. Among level candidates one alive at the records' dates now leads and one long dead stands last.
 Record by record at scale counted (two cards in fifty need it, both by date); built instead: the desk in order of
 records and a split of a card's records at a year. The front page's journey says when matching is worth running again.
+
+2026-12-15. A dry run of the rules over the waiting and unfound names: 116 of 20,708 would be settled; `reconcile` takes
+only undecided names, so a matched project has no second pass (gap). Third usability run (51 cards, 41 decided as
+claude). Mended from it: record-by-record decisions counted on the front page and shown on the card.

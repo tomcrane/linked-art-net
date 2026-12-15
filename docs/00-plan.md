@@ -33,9 +33,9 @@ out by the back end). Schema 25. Last commit of step 6: `10aa8f1`. Full test loo
 
 **WHERE TO RESUME (2026-12-15).** The third usability run is DONE (`reports/fable-usability-20261215.md`; 47 names and
 473 records one by one decided as `claude`). The owner reads its findings and its decision table. Its findings, open:
-- FAULT, CONFIRMED: record-by-record decisions (table record_decisions, 17,496 valid) are not in the front page's
-  figures: neither "what people have done" nor "records fully identified"; a part-decided card looks undecided
-  (says all its records, PROVISIONAL, no undo of the lot, stays first in its list).
+- MENDED 2026-12-15: record-by-record decisions are counted on the front page (people's work, records fully
+  identified), a part-decided card says "Decided in part: N of M", and the largest-first list orders by the records
+  that still wait. OPEN: such a card still says PROVISIONAL and has no undo of the lot; no automated test of it.
 - RULE, to count: "Stationery Office" would be taken by vote as Great Britain's where 11 of 12 records are Dublin;
   the place of publication is not weighed. And the card said "it would be accepted".
 - Suggestions cross kinds: a person under a gallery, a publisher under a town of its name, "Stafford" as Stamford.

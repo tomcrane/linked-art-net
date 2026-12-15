@@ -104,7 +104,7 @@ public static class WorksNames
 /// <summary>
 /// THE DESK IN ORDER OF RECORDS (the owner's word, 2026-12-14, after a count: of 8,831 waiting cards 6,431 were in one record, and the
 /// 181 in more than ten held 4,585 of the 16,400 waiting records; the fifty largest were nearly all one body for every record). A list
-/// of the desk: the waiting strings in two records or more, those of most records first, so that a person's time goes where one
+/// of the desk: the waiting strings in two records or more that still wait (a record decided for itself is not counted), those of most first, so that a person's time goes where one
 /// decision settles the most. Membership and order are kept ten minutes; whether a string still waits is asked afresh each time.
 /// </summary>
 public static class MostRecords

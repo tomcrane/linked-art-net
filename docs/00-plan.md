@@ -40,6 +40,15 @@ section 3 ("### The desk", "The workbench as a whole"). Not to be done without h
 says one is worth running; back up and read Wickford, Santa Barbara, Bethlehem first), any press of a deciding
 button outside a usability run, a push (89 commits since `45a126e` are unpushed). This file is at 616 lines: tidy it.
 
+**MATCHING AGAIN (found 2026-12-15, a dry run; `reports/dry-20261215/`).** `reconcile` takes only names with NO decision:
+on a project once matched it considers nothing, so the front page's "worth running again" has no button or command
+behind it short of a rebuild (2 h 47 on 30 Nov). GAP: a second pass over the waiting and unfound names. What it would
+do today, from the authority files alone: of 8,831 waiting, 91 accepted; of 11,877 unfound, 25 accepted and 18 would
+wait. So the usability run does not wait for it. To read before any such pass: the places it would take by
+prominence or name alone (Wickford, Bethlehem, Santa Barbara, Christchurch as "Christ Church", Stoke as
+Stoke-on-Trent). FAST, LCGFT and Wikidata are loaded but not among pmc-2026's sources, so loading them is no reason
+to match again (the front page says it is). Settings lists dry runs among the runs, unmarked.
+
 **NEXT, in this order** (2026-12-13; the owner has done his desk session, sections 0 to 3 of
 [18-desk-session.md](18-desk-session.md); section 4, the AI helper, is still his):
 

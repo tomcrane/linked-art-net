@@ -204,7 +204,9 @@ public static partial class ProjectEndpoints
             // what has happened since the names were last matched: the journey is not walked once (the owner, 2026-12-14: "in a real
             // project is that something that only happens once?"). A family's saying saves the rules too, so the rules are named
             // only where they were saved after the last family was spoken of
-            var last = (await store.RunsAsync(p.Dataset, 1, ct)).FirstOrDefault()?.StartedAt;
+            // the last time the names were MATCHED: a dry run of the rules ("shadow") is kept as a run too, and decides nothing (found
+            // 2026-12-15: the page gave a dry run's day as the last matching, a day late)
+            var last = (await store.RunsAsync(p.Dataset, 200, ct)).FirstOrDefault(r => r.ManifestJson?.Contains("\"shadow\"", StringComparison.Ordinal) != true)?.StartedAt;
             var families = context.Manifest.Families.Where(f => f.At > last).ToList();
             var since = new Wire.StandingSince(last, families.Count,
                 last is not null && p.UpdatedAt > last && (families.Count == 0 || p.UpdatedAt > families.Max(f => f.At!.Value).AddMinutes(1)) ? p.UpdatedAt : null,

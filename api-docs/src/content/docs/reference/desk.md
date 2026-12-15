@@ -308,3 +308,5 @@ card's candidates have changed since the answer was given.
 | `404` | no such project, or the person has no role in it; no such string, entity or act |
 | `409` | the library refuses, in its own words (`detail`): nothing named to act on, an identifier held by another entity (`holder`) |
 | `503` | the back end is [in maintenance](../state/#maintenance) |
+
+`publishedElsewhere` on a card is a caution by candidate address: the candidate's heading names a country, and most of the name's records whose place of publication is known were published in another. It is said on the card and decides nothing.

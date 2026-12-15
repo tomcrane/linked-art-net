@@ -70,6 +70,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
     // candidates whose life ended long before the string's first record, and those alive at its records' dates, in a field that names
     // who made the record (see the layout: the first stand behind the second)
     private readonly HashSet<string> LongDead = new(StringComparer.Ordinal), AliveAtRecords = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> PublishedElsewhere = new(StringComparer.Ordinal);
     private IReadOnlyList<AuthorityRecord> AuctionHouses = [];
     private IReadOnlyList<Finding> Logged = [];
     private readonly Dictionary<string, RecordDecision> RecordDecisions = new(StringComparer.Ordinal);
@@ -410,6 +411,13 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
                 if (recordYears.First - ended > Reconciler.LongDeadYears) LongDead.Add(uri);
                 else if (born is { } b && b + NamesakePerson.YearsBefore <= recordYears.Last && ended >= recordYears.First) AliveAtRecords.Add(uri);
             }
+        // a candidate whose heading names a country, where most of the string's records were published in another: said, not ruled
+        // (a usability run, 2026-12-15: "Stationery Office", eleven of twelve records Dublin's, "would be accepted" as Great Britain's)
+        if (Item is { Decision.Method: DecisionMethod.Queued or DecisionMethod.Minted } && FamilyFields.PlaceField(p.Manifest) is { } placeField && placeField != Item.String.Context
+            && Item.Records.Select(r => (r.Key, r.Value.Label)).Concat(Item.Entities.Select(f => (f.Key, f.Value.Entity.Label))).Where(x => HeadingCountry.Of(x.Label) is not null).ToList() is { Count: > 0 } national
+            && await store.PlacesOfRecordsAsync(Item.String.Id, placeField, ct) is { Count: > 0 } published)
+            foreach (var (uri, label) in national)
+                if (HeadingCountry.Caution(label, published) is { } caution) PublishedElsewhere[uri] = $"{label}: {caution}";
         if (Item is { Decision.Method: DecisionMethod.Queued })
             foreach (var candidate in Item.Entities.Values.Select(f => f.Entity.Id).Distinct(StringComparer.Ordinal).Where(x => x != Item.Entity?.Id).ToList())
                 if (await CheckLists.ForAsync(p, candidate, ct) is { Count: > 0 } hits) CandidateChecks[candidate] = hits;
@@ -638,7 +646,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             LongerForms = [.. LongerForms.Select(f => new Wire.CardLongerForm(f.StringId, f.Raw, f.Records, f.EntityId, f.EntityLabel))],
             FullerNames = [.. FullerNames.Select(Of)],
             SaleCatalogues = SaleCatalogues,
-            LongDead = [.. LongDead], AliveAtRecords = [.. AliveAtRecords],
+            LongDead = [.. LongDead], AliveAtRecords = [.. AliveAtRecords], PublishedElsewhere = PublishedElsewhere,
             AuctionHouses = [.. AuctionHouses.Select(Of)],
             StandingOn = StandingOn.ToDictionary(kv => kv.Key, kv => new Wire.CardStanding(kv.Value.EntityId, kv.Value.EntityLabel, kv.Value.Strings, kv.Value.Records), StringComparer.Ordinal),
             CandidateEntity = CandidateEntity.ToDictionary(kv => kv.Key, kv => new Wire.EntityNameRef(kv.Value.Id, kv.Value.Label), StringComparer.Ordinal),

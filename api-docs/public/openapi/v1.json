@@ -11835,6 +11835,13 @@
               "type": "string"
             }
           },
+          "publishedElsewhere": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "A caution, by candidate (its address): its heading names a country and most of the string\u0027s records whose place of publication is known were published in another. Said, not ruled."
+          },
           "auctionHouses": {
             "type": "array",
             "items": {

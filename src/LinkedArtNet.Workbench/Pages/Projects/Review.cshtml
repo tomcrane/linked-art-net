@@ -690,6 +690,10 @@ else
         </div>
     }
     <h2 id="candidates">@(chosenGroup is not null ? "What it was decided as" : "Candidates")</h2>
+    @foreach (var elsewhere in Model.Card.PublishedElsewhere.Values.Distinct().Take(3))
+    {
+        <p class="notice small"><strong>Look at the places before taking this one.</strong> @elsewhere A body named as an author may rightly be published abroad; a publisher seldom is. Where the records divide, group them by place above and decide a group at a time.</p>
+    }
     @if (chosenGroup is null && Model.Card.WhyItWaits is { } why)
     {
         @* worked out by the back end from the card's evidence, for the card as queued and as the rules read it now *@

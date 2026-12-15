@@ -2278,6 +2278,26 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return list;
     }
 
+    public async Task<IReadOnlyList<(string Place, string? Chain, int Records)>> PlacesOfRecordsAsync(long stringId, string placeField, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            """
+            select ps.raw, (select a.label || ', ' || (a.data->>'parentString')
+                            from decisions d join entities e0 on e0.id = d.entity_id join entity_equivalents q on q.entity_id = coalesce(e0.merged_into, e0.id) and q.source = 'tgn'
+                                 join authority_records a on a.uri = q.uri
+                            where d.source_string_id = ps.id and d.valid and d.method not in ('queued', 'minted') and a.data->>'parentString' is not null limit 1),
+                   count(distinct (o.system, o.record_id))
+            from occurrences o join occurrences p on p.dataset = o.dataset and p.system = o.system and p.record_id = o.record_id and p.field = @field
+                 join source_strings ps on ps.id = p.string_id
+            where o.string_id = @id group by ps.id, ps.raw order by 3 desc limit 60
+            """);
+        Add(cmd, "id", stringId); Add(cmd, "field", placeField);
+        var list = new List<(string, string?, int)>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) list.Add((r.GetString(0), Str(r, 1), (int)r.GetInt64(2)));
+        return list;
+    }
+
     public async Task<IReadOnlyList<(long StringId, string Value, int Records)>> FieldOfRecordsAsync(IReadOnlyList<long> stringIds, string field, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand(

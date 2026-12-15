@@ -45,8 +45,10 @@ out by the back end). Schema 25. Last commit of step 6: `10aa8f1`. Full test loo
   a source the entity already holds a record of does not take that entity silently (`reports/q-heading2.sql`: nine
   names, all read as different headings; eight now go to the desk or the indexes, "St. Michael and All Angels (Church
   : Berwick, England)" on the Great Witley church still matches: OPEN). The nine stand as decided until a pass or a
-  person takes them up. NEXT, his word given: a CAUTION on the card where the heading names a country and most of
-  the records are published elsewhere. Seen on the way: "Environment (Aesthetics)" and "Mannerism (Architecture)",
+  person takes them up. BUILT the same day: a CAUTION on a waiting card, "Look at the places before taking this
+  one", where a candidate's heading names a country and most of the records whose place is matched were published
+  in another (seen on "Reader's Digest" and "Automobile Association"). The list of countries is from my own
+  knowledge and short; a place not yet matched counts for nothing. Seen on the way: "Environment (Aesthetics)" and "Mannerism (Architecture)",
   LCSH's own headings, would be minted.
 - Suggestions cross kinds: a person under a gallery, a publisher under a town of its name, "Stafford" as Stamford.
 - A sibling shown and left unticked was decided by the rules after the decision (Vicenza, Antwerp: three to look at).

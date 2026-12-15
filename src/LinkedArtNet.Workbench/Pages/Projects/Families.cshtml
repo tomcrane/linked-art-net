@@ -35,9 +35,11 @@
                 @if (!plan.AnythingToDo && plan.Held == 0) { <p style="margin:0">Nothing more: each thing's names already stand together on one entity.</p> }
                 else
                 {
-                    <p class="small muted" style="margin-top:0">Keeping says which names are one thing. Carrying it out puts them on one entity: names still waiting are decided, and names standing elsewhere are brought over. Nothing is done until the button is pressed.</p>
+                    <p class="small muted" style="margin-top:0">Keeping says which names are one thing. Carrying it out puts each thing's names on one entity: names still waiting are decided, and names standing elsewhere are brought over. The button acts for every thing below; most need nothing, because the automatic matching already put their names together. Nothing is done until the button is pressed.</p>
                     <ul class="small">
-                    @foreach (var t in plan.Things.Where(t => t.Held is not null || t.Merge.Count + t.Move.Count + t.DecideStrings > 0))
+                    @* every thing kept is listed, those with nothing to do too: with only the one that changes shown, the button seemed to
+                       apply to that thing alone and the others to be forgotten (the owner, 2026-12-15) *@
+                    @foreach (var t in plan.Things)
                     {
                         <li><strong>@t.Name</strong> (@t.Names name@(t.Names == 1 ? "" : "s")):
                             @if (t.Held is not null) { <span>waits for the desk. None of its names is decided yet: decide one at the desk and the rest can follow it here.</span> }
@@ -47,6 +49,7 @@
                                 @if (t.DecideStrings > 0) { <span> <strong>@t.DecideStrings waiting name@(t.DecideStrings == 1 ? "" : "s") decided</strong>, in @t.DecideRecords.ToString("N0") record@(t.DecideRecords == 1 ? "" : "s"): @string.Join("; ", t.Decide).</span> }
                                 @foreach (var m in t.Merge) { <span> <strong>Merged into it:</strong> @m.</span> }
                                 @foreach (var m in t.Move) { <span> <strong>Moved onto it:</strong> @m.</span> }
+                                @if (t.Merge.Count + t.Move.Count + t.DecideStrings == 0) { <span class="muted"> Nothing to do: its names already stand together there.</span> }
                             }
                         </li>
                     }

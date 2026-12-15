@@ -75,6 +75,9 @@ out by the back end). Schema 25. Last commit of step 6: `10aa8f1`. Full test loo
   kept as different on one entity (still `families-part`, `families-divide`). Not pressed by me: "fisher" offers 2
   waiting names. NEXT: list families by what a decision would settle, with the line where the desk does as well;
   then a way in from a desk card to its family; the 19 held things as a list.
+  FOR THE NEXT USABILITY RUN (the owner, 2026-12-15): the Families page with its "Carry it out" panel, as an
+  operator would meet it. He found it unclear why the button seemed to apply to one thing only (mended: every thing
+  is listed, those with nothing to do too).
 - "Always, in this field" at equal weight beside Accept; the split at a year trusts the records' dates and the
   deciding button does not say "for the N ticked"; no word on policy for a body that changed its name.
 - Smaller: sure lists hidden in the desk's picker; Skip for now returns to the list's first card; "Tray"; "load

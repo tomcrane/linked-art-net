@@ -27,6 +27,8 @@ public sealed class FamiliesModel(IAlignmentApi api) : BackendProjectPageModel(a
     public string? Notice { get; private set; }
     public FamilyList All { get; private set; } = new(0, [], []);
     public FamilyDetail? One { get; private set; }
+    /// <summary>What carrying the open family out would do, where something is kept of it.</summary>
+    public FamilyPlan? Plan { get; private set; }
     public string? Message { get; private set; }
     public bool MaySay => Can(Roles.Operator);
 
@@ -39,6 +41,7 @@ public sealed class FamiliesModel(IAlignmentApi api) : BackendProjectPageModel(a
             try { One = await Api.FamilyAsync(Reviewer, Dataset, Seed ?? Also!, string.IsNullOrWhiteSpace(Seed) ? null : Also, ct); }
             catch (AlignmentApiException said) when (said.Status is HttpStatusCode.NotFound or HttpStatusCode.BadRequest) { Notice = said.Message; }
         }
+        if (One is { Said.Left: false }) Plan = await Api.FamilyPlanAsync(Reviewer, Dataset, One.Seed, ct);
         if (One is null) All = await Api.FamiliesAsync(Reviewer, Dataset, Math.Max(0, Skip), PageSize, ct);
         return Page();
     }
@@ -91,6 +94,19 @@ public sealed class FamiliesModel(IAlignmentApi api) : BackendProjectPageModel(a
             // long table, and "seems like nothing happened when in fact it did" (the owner, 2026-12-01)
             TempData["Flash"] = kept.Said;
             return RedirectToPage(pageName: null, pageHandler: null, routeValues: new { dataset = Dataset, seed = kept.Seed }, fragment: "kept");
+        }
+        catch (AlignmentApiException said) when (said.Status == HttpStatusCode.NotFound) { return Flash("No family holds that word.", new { dataset = Dataset }); }
+        catch (AlignmentApiException said) when (Said(said)) { return Flash(said.Message, new { dataset = Dataset, seed }); }
+    }
+
+    public async Task<IActionResult> OnPostCarryOutAsync(string seed)
+    {
+        if (!MaySay) return Forbid();
+        try
+        {
+            var done = await Api.CarryOutFamilyAsync(Reviewer, Dataset, seed ?? "", HttpContext.RequestAborted);
+            TempData["Flash"] = done.Said;
+            return RedirectToPage(pageName: null, pageHandler: null, routeValues: new { dataset = Dataset, seed = done.Seed }, fragment: "kept");
         }
         catch (AlignmentApiException said) when (said.Status == HttpStatusCode.NotFound) { return Flash("No family holds that word.", new { dataset = Dataset }); }
         catch (AlignmentApiException said) when (Said(said)) { return Flash(said.Message, new { dataset = Dataset, seed }); }

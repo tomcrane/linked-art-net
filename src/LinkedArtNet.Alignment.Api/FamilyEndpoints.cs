@@ -90,6 +90,22 @@ public static class FamilyEndpoints
             new(advisor.HasKey, advisor.Model, advisor.CheckModel, asking is { } now ? new(now.Since, now.Model, now.Checking) : null, failed, answer));
     }
 
+    /// <summary>The plans for the one family in view, as the command line makes them: a reconciler with no sources, the desk and curation of its own.</summary>
+    private static async Task<(FamilyApply Applier, IReadOnlyList<ThingPlan> Plans)> PlansAsync(ProjectContext context, IAlignmentStore store, FamilyView view, CancellationToken ct)
+    {
+        var reconciler = new Reconciler(store, context.Scheme, [], context.Manifest.ToOptions());
+        var applier = new FamilyApply(store, reconciler, new ReviewService(store, context.Scheme, reconciler), new CurationService(store, context.Scheme, reconciler));
+        if (view.SaidOfOne is not { Left: false } rule) return (applier, []);
+        return (applier, [.. (await applier.PlanAsync(context.Project.Dataset, context.Manifest with { Families = [rule] }, ct)).Where(pl => pl.Family == rule.Key)]);
+    }
+
+    private static Wire.FamilyPlan PlanOf(string key, FamilyRule? said, IReadOnlyList<ThingPlan> plans) =>
+        new(key, said is { Left: false }, [.. plans.Select(pl => new Wire.FamilyPlanThing(pl.Thing.Name, pl.Thing.Names.Count, pl.Target?.Id, pl.Target?.Label, pl.Target is null ? null : pl.Why, pl.Target is null ? pl.Held : null,
+            [.. pl.Merge.Select(m => $"{m.Entity.Label}, which holds only this thing's names ({m.Strings} name{(m.Strings == 1 ? "" : "s")}, {m.Records:N0} record{(m.Records == 1 ? "" : "s")})")],
+            [.. pl.Move.GroupBy(x => x.From.Id).Select(g => $"{g.Count()} name{(g.Count() == 1 ? "" : "s")} ({g.Sum(x => x.String.Records):N0} records) off {g.First().From.Label}, which holds other names too: {string.Join("; ", g.Take(4).Select(x => $"\"{x.String.String.Raw}\""))}")],
+            pl.Decide.Count, pl.Decide.Sum(x => x.Records), [.. pl.Decide.OrderByDescending(x => x.Records).Take(5).Select(x => $"\"{x.String.Raw}\" ({x.Records:N0})")], pl.Housed.Count))],
+            plans.Sum(pl => pl.Merge.Count), plans.Sum(pl => pl.Move.Count), plans.Sum(pl => pl.Decide.Count), plans.Sum(pl => pl.Decide.Sum(x => x.Records)), plans.Count(pl => pl.Target is null));
+
     public static void Map(RouteGroupBuilder v1)
     {
         v1.MapGet("/projects/{project}/families", async (string project, int? skip, int? limit, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
@@ -136,6 +152,42 @@ public static class FamilyEndpoints
         .WithName("SayOfFamily").WithTags("Families").WithSummary("Say which of a family's names are one thing")
         .WithDescription("Kept in the project's rules, in place of what was said of the family before: the names given the same letter are one thing written several ways; a name with no letter stands apart; or, with \"left\", the family is looked at and nothing said of it. The relations named by their keys are kept with it, and one more may be told. An override that said what one of the family's names is, is retired: the family says it now. Needs an operator. Refused with 503 while the back end is in maintenance.")
         .Produces<Wire.FamilyKept>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+        // what a kept family would do to the store, and doing it: until 2026-12-15 only a terminal command carried a family out, so that
+        // a person who pressed Keep saw no figure move (a usability run, and the owner: "how does the user decide?")
+        v1.MapGet("/projects/{project}/family/plan", async (string project, string? seed, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+            if (refused is not null) return refused;
+            if (string.IsNullOrWhiteSpace(seed)) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "No family named", "Give \"seed\": a word or phrase of the family.");
+            var context = (await projects.GetAsync(p!.Dataset, ct))!;
+            var view = await FamilyDesk.ViewAsync(context, store, seed, null, ct);
+            if (view.One is null) return ProjectEndpoints.Refuse(StatusCodes.Status404NotFound, "No such family", view.Notice ?? "No name holds that word.");
+            return Results.Ok(PlanOf(view.One.Key, view.SaidOfOne, (await PlansAsync(context, store, view, ct)).Plans));
+        })
+        .WithName("GetFamilyPlan").WithTags("Families").WithSummary("What carrying a kept family out would do")
+        .WithDescription("For each thing kept of the family: the entity its names would stand on and why; the entities holding only its names, to be merged into that one; the strings to move off entities that hold other names too; the waiting strings to decide; or why it is held (none of its names is decided yet: the desk decides the first). Reads only. \"kept\" is false, with no things, when nothing has been kept of the family.")
+        .Produces<Wire.FamilyPlan>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
+
+        v1.MapPost("/projects/{project}/family/carry-out", async (string project, Wire.FamilyCarry body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Operator, ct);
+            if (refused is not null) return refused;
+            if (await Maintaining.RefusalAsync(jobs, runner, ct) is { } maintenance) return maintenance;
+            var context = (await projects.GetAsync(p!.Dataset, ct))!;
+            var view = await FamilyDesk.ViewAsync(context, store, body.Seed, null, ct);
+            if (view.One is null) return ProjectEndpoints.Refuse(StatusCodes.Status404NotFound, "No such family", view.Notice ?? "No family holds that word.");
+            var (applier, plans) = await PlansAsync(context, store, view, ct);
+            if (plans.Count == 0) return ProjectEndpoints.Refuse(StatusCodes.Status409Conflict, "Nothing is kept of this family", "Say which of its names are one thing, and keep that, before carrying it out.");
+            var done = await applier.ApplyAsync(p.Dataset, context.Manifest, plans, ct);
+            MostRecords.Forget(p.Dataset);
+            var said = done.Decided + done.Moved + done.Merged == 0 ? "Nothing needed doing: its names already stand together."
+                : $"Carried out: {done.Decided} waiting name{(done.Decided == 1 ? "" : "s")} decided, {done.Moved} moved onto the thing's entity, {done.Merged} entit{(done.Merged == 1 ? "y" : "ies")} merged.";
+            return Results.Ok(new Wire.FamilyCarried(view.SeedWhole, done.Decided, done.Moved, done.Merged, said));
+        })
+        .WithName("CarryOutFamily").WithTags("Families").WithSummary("Carry a kept family out")
+        .WithDescription("Does what the family's plan says, for the things kept of it: an entity holding nothing but a thing's names is merged into the thing's entity; from an entity that holds other names too only the thing's strings move; waiting strings follow. A thing none of whose names is decided is left for the desk, and a name a house rule decides record by record is left to the rule. Things kept as different that stand on one entity are NOT parted here. Each change is recorded as the person's who kept the family. 409 when nothing is kept of it.")
+        .Produces<Wire.FamilyCarried>().ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
         v1.MapPost("/projects/{project}/family/ask", async (string project, Wire.HelperRequest body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, FamilyAdvisor advisor, CancellationToken ct) =>
         {

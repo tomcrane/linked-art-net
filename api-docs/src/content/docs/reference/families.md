@@ -254,3 +254,9 @@ Nothing is sent anywhere.
 | `404` | no such project, or the person has no role in it; no name holds the word, or too many do |
 | `409` | the helper asked for, and the back end has no key |
 | `503` | said while the back end is [in maintenance](../state/#maintenance) |
+
+## Carrying a kept family out
+
+`GET /v1/projects/{project}/family/plan?seed=` (reviewer) says what keeping the family would do to the store, thing by thing: the entity a thing's names would stand on and why, the entities to merge into it, the strings to move onto it, the waiting strings to decide, or why the thing is held (none of its names is decided yet). It reads only. `kept` is false when nothing is kept of the family.
+
+`POST /v1/projects/{project}/family/carry-out` with `{ "seed": "..." }` (operator) does it and answers with `decided`, `moved`, `merged` and a sentence. Things kept as different that stand on one entity are not parted here. `409` when nothing is kept of the family; `503` while the store is being maintained.

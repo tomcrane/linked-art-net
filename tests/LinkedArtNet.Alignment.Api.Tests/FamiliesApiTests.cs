@@ -70,9 +70,26 @@ public class FamiliesApiTests(ApiFixture fixture)
         Assert.Equal("owner", relation.Source);
         Assert.Contains("christie", (await api.RulesAsync("owner", key)).Rules.GetRawText());
 
+        // what carrying it out would do, read before it is done: its one thing has no name decided yet, so it waits for the desk,
+        // and carrying it out changes nothing; a reviewer reads the plan and only an operator carries it out
+        var plan = await api.FamilyPlanAsync("rita", key, kept.Seed);
+        Assert.True(plan.Kept);
+        var planned = Assert.Single(plan.Things);
+        Assert.Equal(2, planned.Names);
+        Assert.NotNull(planned.Held);
+        Assert.Null(planned.TargetId);
+        Assert.Equal(1, plan.Held);
+        Assert.False(plan.AnythingToDo);
+        Assert.Equal(HttpStatusCode.Forbidden, await RefusedAsync(() => api.CarryOutFamilyAsync("rita", key, kept.Seed)));
+        var carried = await api.CarryOutFamilyAsync("owner", key, kept.Seed);
+        Assert.Equal((0, 0, 0), (carried.Decided, carried.Moved, carried.Merged));
+        Assert.StartsWith("Nothing needed doing", carried.Said);
+
         // left: looked at, nothing said of it
         Assert.Contains("is left", (await api.SayOfFamilyAsync("owner", key, new FamilySaying(family.Seed, Left: true))).Said);
         Assert.True((await api.FamilyAsync("owner", key, family.Seed)).Said!.Left);
+        Assert.False((await api.FamilyPlanAsync("owner", key, family.Seed)).Kept);
+        Assert.Equal(HttpStatusCode.Conflict, await RefusedAsync(() => api.CarryOutFamilyAsync("owner", key, family.Seed)));
         Assert.Equal(HttpStatusCode.NotFound, await RefusedAsync(() => api.SayOfFamilyAsync("owner", key, new FamilySaying("nothing of the kind"))));
 
         // the helper: the message it would be sent can be read; with no key it is not asked, and says why

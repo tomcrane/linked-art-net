@@ -6,7 +6,7 @@
 }
 <h1 id="kept">Families of names</h1>
 @if (Model.Message is not null) { <p class="notice" data-flash>@Model.Message</p> }
-<p class="muted">Names in @string.Join(" and ", Model.One?.Fields ?? Model.All.Fields) that hold the same word or phrase, found from the strings alone: no authority was asked and no decision read. A word in very many names is passed over, and so is a word mostly met in the names of people and places; a string that lists several bodies, or joins two with a phrase such as “in association with”, is taken as each of them. What is left gathers a house under all the ways it was written, and beside it some gatherings of nothing, which a person passes over. Open a family to say which of its names are one thing written several ways and which stand apart. What is said is kept with the project's rules; it does not yet change what the reconcile does.</p>
+<p class="muted">Names in @string.Join(" and ", Model.One?.Fields ?? Model.All.Fields) that hold the same word or phrase, found from the strings alone: no authority was asked and no decision read. A word in very many names is passed over, and so is a word mostly met in the names of people and places; a string that lists several bodies, or joins two with a phrase such as “in association with”, is taken as each of them. What is left gathers a house under all the ways it was written, and beside it some gatherings of nothing, which a person passes over. Open a family to say which of its names are one thing written several ways and which stand apart. What is said is kept with the project's rules. Carrying it out, on the family's own page, puts a thing's names on one entity: the page says what that will do before it is done.</p>
 @if (Model.One is { } f)
 {
     var ai = f.Helper;
@@ -26,6 +26,44 @@
     if (said is not null)
     {
         <p class="flash">@(said.Left ? "Left" : $"Spoken of: {said.Things} thing{(said.Things == 1 ? "" : "s")} of several names") by @said.By@(said.At is { } at ? " on " + at.ToString("yyyy-MM-dd") : "").@if (said.NewNames > 0) { <text> <strong>@said.NewNames name(s) are new since then</strong>, marked below.</text> }</p>
+        @* what keeping it does to the store, shown before it is done, and the one button that does it (2026-12-15: until then only a
+           terminal command carried a family out, and a person who pressed Keep saw nothing move) *@
+        @if (Model.Plan is { Kept: true } plan)
+        {
+            <div class="card" id="carry-out">
+                <h3 style="margin-top:0">What this does to the names</h3>
+                @if (!plan.AnythingToDo && plan.Held == 0) { <p style="margin:0">Nothing more: each thing's names already stand together on one entity.</p> }
+                else
+                {
+                    <p class="small muted" style="margin-top:0">Keeping says which names are one thing. Carrying it out puts them on one entity: names still waiting are decided, and names standing elsewhere are brought over. Nothing is done until the button is pressed.</p>
+                    <ul class="small">
+                    @foreach (var t in plan.Things.Where(t => t.Held is not null || t.Merge.Count + t.Move.Count + t.DecideStrings > 0))
+                    {
+                        <li><strong>@t.Name</strong> (@t.Names name@(t.Names == 1 ? "" : "s")):
+                            @if (t.Held is not null) { <span>waits for the desk. None of its names is decided yet: decide one at the desk and the rest can follow it here.</span> }
+                            else
+                            {
+                                <span>on <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(t.TargetId ?? "")" target="_blank" rel="noopener">@t.TargetLabel</a> (@t.Why).</span>
+                                @if (t.DecideStrings > 0) { <span> <strong>@t.DecideStrings waiting name@(t.DecideStrings == 1 ? "" : "s") decided</strong>, in @t.DecideRecords.ToString("N0") record@(t.DecideRecords == 1 ? "" : "s"): @string.Join("; ", t.Decide).</span> }
+                                @foreach (var m in t.Merge) { <span> <strong>Merged into it:</strong> @m.</span> }
+                                @foreach (var m in t.Move) { <span> <strong>Moved onto it:</strong> @m.</span> }
+                            }
+                        </li>
+                    }
+                    </ul>
+                    @if (plan.AnythingToDo && Model.MaySay)
+                    {
+                        <form method="post" action="/p/@Model.Dataset/families?handler=CarryOut" style="margin:0">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="seed" value="@f.Seed" />
+                            <button type="submit">Carry it out: @plan.Decide decided, @plan.Move moved, @plan.Merge merged</button>
+                            <span class="small muted" style="margin-left:.6rem">Recorded as the decision of whoever kept the family. No button undoes a merge: read the list first.</span>
+                        </form>
+                    }
+                    else if (!plan.AnythingToDo) { <p class="small" style="margin:0">Nothing to carry out now: what is listed waits for the desk.</p> }
+                }
+            </div>
+        }
     }
     if (Model.MaySay)
     {

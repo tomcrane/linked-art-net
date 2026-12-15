@@ -712,6 +712,43 @@ public sealed record NameLetter(string Name, string Letter);
 /// <param name="Note">What is known, and from where.</param>
 public sealed record NewRelation(string? From, string? Kind, string? To = null, string? ToLabel = null, string? When = null, string? Note = null);
 
+/// <summary>What carrying a kept family out would do, thing by thing: nothing is changed by reading it.</summary>
+/// <param name="Family">The family's key.</param>
+/// <param name="Kept">False when nothing has been kept of the family: there is then nothing to carry out.</param>
+/// <param name="Things">The things kept of it, each with what would be done.</param>
+/// <param name="Merge">Entities that hold only a thing's names, to be merged into the thing's entity.</param>
+/// <param name="Move">Strings to be moved off entities that hold other names too.</param>
+/// <param name="Decide">Waiting strings to be decided onto a thing's entity.</param>
+/// <param name="DecideRecords">The records those waiting strings are in.</param>
+/// <param name="Held">Things none of whose names is decided yet: the desk decides the first.</param>
+public sealed record FamilyPlan(string Family, bool Kept, IReadOnlyList<FamilyPlanThing> Things, int Merge, int Move, int Decide, int DecideRecords, int Held)
+{
+    /// <summary>Whether carrying it out would change anything.</summary>
+    public bool AnythingToDo => Merge + Move + Decide > 0;
+}
+
+/// <summary>One thing of a kept family, and what would be done for it.</summary>
+/// <param name="Name">The thing, by its name of most records.</param>
+/// <param name="Names">How many names were kept as this one thing.</param>
+/// <param name="TargetId">The entity its names would stand on; null when it is held.</param>
+/// <param name="TargetLabel">That entity's label.</param>
+/// <param name="DecideStrings">How many waiting strings would be decided.</param>
+/// <param name="DecideRecords">The records they are in.</param>
+/// <param name="Why">Why that entity.</param>
+/// <param name="Held">Why nothing can be done for it yet; null otherwise.</param>
+/// <param name="Merge">Entities to merge into the target, each in words.</param>
+/// <param name="Move">Strings to move off other entities, each group in words.</param>
+/// <param name="Decide">The waiting strings to decide, the first few in words.</param>
+/// <param name="HousedStrings">Strings left to a house rule that decides them record by record.</param>
+public sealed record FamilyPlanThing(string Name, int Names, string? TargetId, string? TargetLabel, string? Why, string? Held, IReadOnlyList<string> Merge, IReadOnlyList<string> Move,
+    int DecideStrings, int DecideRecords, IReadOnlyList<string> Decide, int HousedStrings);
+
+/// <summary>A family to carry out.</summary>
+public sealed record FamilyCarry(string Seed);
+
+/// <summary>What carrying a family out did.</summary>
+public sealed record FamilyCarried(string Seed, int Decided, int Moved, int Merged, string Said);
+
 /// <summary>What was kept of a family.</summary>
 /// <param name="Seed">The family, to read it again.</param>
 /// <param name="Said">What was kept, in a sentence for a person.</param>

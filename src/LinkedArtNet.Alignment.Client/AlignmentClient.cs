@@ -84,6 +84,8 @@ public interface IAlignmentApi
     Task<FamilyList> FamiliesAsync(string actingFor, string project, int skip = 0, int? limit = null, CancellationToken ct = default);
     Task<FamilyDetail> FamilyAsync(string actingFor, string project, string seed, string? also = null, CancellationToken ct = default);
     Task<FamilyKept> SayOfFamilyAsync(string actingFor, string project, FamilySaying saying, CancellationToken ct = default);
+    Task<FamilyPlan> FamilyPlanAsync(string actingFor, string project, string seed, CancellationToken ct = default);
+    Task<FamilyCarried> CarryOutFamilyAsync(string actingFor, string project, string seed, CancellationToken ct = default);
     /// <summary>Asks the AI helper about a family. THIS SPENDS MONEY on the back end's key.</summary>
     Task<HelperState> AskHelperAsync(string actingFor, string project, HelperRequest request, CancellationToken ct = default);
     Task<HelperState> HelperAskingAsync(string actingFor, string project, string family, CancellationToken ct = default);
@@ -191,6 +193,12 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<FamilyKept> SayOfFamilyAsync(string actingFor, string project, FamilySaying saying, CancellationToken ct = default) =>
         SendAsync<FamilyKept>(HttpMethod.Post, P(project) + "/family/say", actingFor, saying, ct);
+
+    public Task<FamilyPlan> FamilyPlanAsync(string actingFor, string project, string seed, CancellationToken ct = default) =>
+        SendAsync<FamilyPlan>(HttpMethod.Get, P(project) + "/family/plan?seed=" + Uri.EscapeDataString(seed), actingFor, null, ct);
+
+    public Task<FamilyCarried> CarryOutFamilyAsync(string actingFor, string project, string seed, CancellationToken ct = default) =>
+        SendAsync<FamilyCarried>(HttpMethod.Post, P(project) + "/family/carry-out", actingFor, new FamilyCarry(seed), ct);
 
     public Task<HelperState> AskHelperAsync(string actingFor, string project, HelperRequest request, CancellationToken ct = default) =>
         SendAsync<HelperState>(HttpMethod.Post, P(project) + "/family/ask", actingFor, request, ct);

@@ -1793,6 +1793,167 @@
         }
       }
     },
+    "/v1/projects/{project}/family/plan": {
+      "get": {
+        "tags": [
+          "Families"
+        ],
+        "summary": "What carrying a kept family out would do",
+        "description": "For each thing kept of the family: the entity its names would stand on and why; the entities holding only its names, to be merged into that one; the strings to move off entities that hold other names too; the waiting strings to decide; or why it is held (none of its names is decided yet: the desk decides the first). Reads only. \u0022kept\u0022 is false, with no things, when nothing has been kept of the family.",
+        "operationId": "GetFamilyPlan",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "seed",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyPlan"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/family/carry-out": {
+      "post": {
+        "tags": [
+          "Families"
+        ],
+        "summary": "Carry a kept family out",
+        "description": "Does what the family\u0027s plan says, for the things kept of it: an entity holding nothing but a thing\u0027s names is merged into the thing\u0027s entity; from an entity that holds other names too only the thing\u0027s strings move; waiting strings follow. A thing none of whose names is decided is left for the desk, and a name a house rule decides record by record is left to the rule. Things kept as different that stand on one entity are NOT parted here. Each change is recorded as the person\u0027s who kept the family. 409 when nothing is kept of it.",
+        "operationId": "CarryOutFamily",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FamilyCarry"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamilyCarried"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project}/family/ask": {
       "post": {
         "tags": [
@@ -12962,6 +13123,61 @@
         },
         "description": "An entity of a project, as a list shows it."
       },
+      "FamilyCarried": {
+        "required": [
+          "seed",
+          "decided",
+          "moved",
+          "merged",
+          "said"
+        ],
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "string"
+          },
+          "decided": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "moved": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "merged": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "said": {
+            "type": "string"
+          }
+        },
+        "description": "What carrying a family out did."
+      },
+      "FamilyCarry": {
+        "required": [
+          "seed"
+        ],
+        "type": "object",
+        "properties": {
+          "seed": {
+            "type": "string"
+          }
+        },
+        "description": "A family to carry out."
+      },
       "FamilyDetail": {
         "required": [
           "key",
@@ -13367,6 +13583,195 @@
           }
         },
         "description": "A name of a family."
+      },
+      "FamilyPlan": {
+        "required": [
+          "family",
+          "kept",
+          "things",
+          "merge",
+          "move",
+          "decide",
+          "decideRecords",
+          "held"
+        ],
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string",
+            "description": "The family\u0027s key."
+          },
+          "kept": {
+            "type": "boolean",
+            "description": "False when nothing has been kept of the family: there is then nothing to carry out."
+          },
+          "things": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FamilyPlanThing"
+            },
+            "description": "The things kept of it, each with what would be done."
+          },
+          "merge": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Entities that hold only a thing\u0027s names, to be merged into the thing\u0027s entity.",
+            "format": "int32"
+          },
+          "move": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Strings to be moved off entities that hold other names too.",
+            "format": "int32"
+          },
+          "decide": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Waiting strings to be decided onto a thing\u0027s entity.",
+            "format": "int32"
+          },
+          "decideRecords": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The records those waiting strings are in.",
+            "format": "int32"
+          },
+          "held": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Things none of whose names is decided yet: the desk decides the first.",
+            "format": "int32"
+          },
+          "anythingToDo": {
+            "type": "boolean",
+            "description": "Whether carrying it out would change anything."
+          }
+        },
+        "description": "What carrying a kept family out would do, thing by thing: nothing is changed by reading it."
+      },
+      "FamilyPlanThing": {
+        "required": [
+          "name",
+          "names",
+          "targetId",
+          "targetLabel",
+          "why",
+          "held",
+          "merge",
+          "move",
+          "decideStrings",
+          "decideRecords",
+          "decide",
+          "housedStrings"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The thing, by its name of most records."
+          },
+          "names": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many names were kept as this one thing.",
+            "format": "int32"
+          },
+          "targetId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The entity its names would stand on; null when it is held."
+          },
+          "targetLabel": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "That entity\u0027s label."
+          },
+          "why": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why that entity."
+          },
+          "held": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why nothing can be done for it yet; null otherwise."
+          },
+          "merge": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Entities to merge into the target, each in words."
+          },
+          "move": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Strings to move off other entities, each group in words."
+          },
+          "decideStrings": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many waiting strings would be decided.",
+            "format": "int32"
+          },
+          "decideRecords": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The records they are in.",
+            "format": "int32"
+          },
+          "decide": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The waiting strings to decide, the first few in words."
+          },
+          "housedStrings": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Strings left to a house rule that decides them record by record.",
+            "format": "int32"
+          }
+        },
+        "description": "One thing of a kept family, and what would be done for it."
       },
       "FamilySaid": {
         "required": [

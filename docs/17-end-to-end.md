@@ -129,6 +129,9 @@ an auction house under five names over two centuries; "National Gallery" meaning
 - `BUILT` The same organisation named as the *subject* of a record is included.
 - `BUILT` The automatic matching then respects all of this: names said to be different are never merged, names said
   to be the same end on one entity.
+- `BUILT` On a group's page a person sees what their sorting will do to the names (which are decided, moved or
+  merged) and carries it out with one button. `GAP` Separating two organisations that already share an entity is
+  still a command for whoever runs the project.
 - `BUILT` A rule can split one name by where the record was published (an auction house's London, New York and
   Paris branches). `GAP` Such a rule is written by hand, not made on the workbench.
 - `PART` Organisations only. People and places have no equivalent step.

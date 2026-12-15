@@ -70,6 +70,11 @@ out by the back end). Schema 25. Last commit of step 6: `10aa8f1`. Full test loo
   together (carried out at the builds), 1 has 2 waiting names to decide (3 records), 19 are HELD (no name of the
   thing decided: the desk decides the first), 2 left to a house rule. Nothing to merge or move. The 19 held
   things are a list worth showing: one desk decision each settles several names.
+  BUILT 2026-12-15 (his word): a kept family's page says "What this does to the names" and has the one button
+  "Carry it out" (operator; GET family/plan, POST family/carry-out). It joins and decides; it does NOT part things
+  kept as different on one entity (still `families-part`, `families-divide`). Not pressed by me: "fisher" offers 2
+  waiting names. NEXT: list families by what a decision would settle, with the line where the desk does as well;
+  then a way in from a desk card to its family; the 19 held things as a list.
 - "Always, in this field" at equal weight beside Accept; the split at a year trusts the records' dates and the
   deciding button does not say "for the N ticked"; no word on policy for a body that changed its name.
 - Smaller: sure lists hidden in the desk's picker; Skip for now returns to the list's first card; "Tray"; "load

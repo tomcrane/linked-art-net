@@ -1233,6 +1233,8 @@ switch (args[0])
         var seed = Option("--seed") is { } wanted ? string.Join(' ', Families.Fold(wanted)) : null;
         var top = int.TryParse(Option("--top"), out var n) ? n : 30;
         Console.WriteLine($"project {dataset}: {found.Count:N0} families among the names in {string.Join(", ", bodies)}");
+        // --ids: one line a family (its key, its records, the ids of its names' strings), for a count made outside
+        if (args.Contains("--ids")) { foreach (var f in found) Console.WriteLine($"FAMILY\t{string.Join("+", f.Seeds)}\t{f.Records}\t{string.Join(',', f.Names.SelectMany(x => x.StringIds))}"); return 0; }
         foreach (var f in seed is null ? found.Take(top) : found.Where(f => f.Seeds.Contains(seed)))
         {
             Console.WriteLine($"\n{string.Join(" + ", f.Seeds.Take(5))}{(f.Seeds.Count > 5 ? " ..." : "")}: {f.Names.Count:N0} names in {f.Records:N0} records");

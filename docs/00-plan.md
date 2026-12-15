@@ -56,6 +56,16 @@ out by the back end). Schema 25. Last commit of step 6: `10aa8f1`. Full test loo
   pmc-lux kept as files (github.com/digirati-co-uk/pmc-lux, authority-strings), and having them early removed much
   later work in the original run. So the finding is the page, not its place: say what A/B/APART and Keep do before
   the buttons, and say truly what a family changes in matching.
+  HOW MUCH OF IT, AND WHEN TO STOP (the owner, 2026-12-15: "you don't have to do everything in the families first,
+  in fact that might be a waste of time. How does the user decide?"). COUNTED (`families --ids` joined to the names'
+  standing, `reports/families-ids.tsv`): of 844 families not looked at, what a decision would settle (records of
+  names still waiting or unfound) is 100 records or more in 12, 21 to 100 in 163, 6 to 20 in 415, 5 or fewer in 254;
+  the top 10 hold 40%, the top 100 64%. The page lists by ALL records, which misleads: "harding" 1,379 records, 5
+  to settle. Most of what families settle is unfound names, not desk cards. GAPS FOUND: nothing in the workbench
+  carries a kept family out (`families-apply --apply` is a terminal command), so Keep changes no figure; a desk
+  card does not say its name is of a family. PROPOSED, not built: list by what would be settled, with a line
+  where the next family settles no more than a few cards would; a way back in from a desk card to its family;
+  carrying a kept family out from the page.
 - "Always, in this field" at equal weight beside Accept; the split at a year trusts the records' dates and the
   deciding button does not say "for the N ticked"; no word on policy for a body that changed its name.
 - Smaller: sure lists hidden in the desk's picker; Skip for now returns to the list's first card; "Tray"; "load

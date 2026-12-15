@@ -78,6 +78,10 @@ out by the back end). Schema 25. Last commit of step 6: `10aa8f1`. Full test loo
   FOR THE NEXT USABILITY RUN (the owner, 2026-12-15): the Families page with its "Carry it out" panel, as an
   operator would meet it. He found it unclear why the button seemed to apply to one thing only (mended: every thing
   is listed, those with nothing to do too).
+  BUILT 2026-12-15: families listed by what a decision would settle (`FamilyWorth`), a line where a family settles
+  less than ten desk cards would (TEN IS MY ESTIMATE, unmeasured: the next usability run should time a family against
+  cards), and the front page's Families card says how many are above the line. STILL OPEN here: a way in from a desk
+  card to its family; the 19 held things as a list; the letters and line seen by a usability run.
 - "Always, in this field" at equal weight beside Accept; the split at a year trusts the records' dates and the
   deciding button does not say "for the N ticked"; no word on policy for a body that changed its name.
 - Smaller: sure lists hidden in the desk's picker; Skip for now returns to the list's first card; "Tray"; "load
@@ -191,6 +195,25 @@ in as `claude`, each card read before it is pressed and the decision read back. 
 or "Ask AI about this family" (paid). The file route of the helper (`/p/pmc-2026/desk-help`) is the one to use, and
 to report on: download a list's questions, answer them, bring the answers back. Keep a tally for the works lists and
 the name lists: how often the one the list points to was right, and each case where it was wrong, with the string.
+
+**DEVELOPMENT WORK FOR OPUS (proposed by Fable 2026-12-15, when the owner asked; his word starts it).** Each is
+bounded, changes nothing the rules decide, and wants a test where one is feasible. One at a time, tests, commit, no
+push. Anything that turns out to need a design choice or a count that decides: stop, write it under Held.
+
+1. A desk card whose name belongs to a family says so and links to the family's page (`FamilyDesk`, `Review.cshtml`).
+2. The kept things that wait for the desk (19 in pmc-2026: `families-apply` dry, "HELD") as a list on the Families
+   page, each linking to a desk card of one of its names.
+3. Settings: dry runs marked as such in the list of runs (manifest JSON has `"shadow": true`).
+4. Front page Checks card: "being counted" stays long after a start; find why, mend if plain.
+5. Desk: the deciding button on a split says "for the N ticked"; "Skip for now" goes on, not back to the first card;
+   the unfound list ordered by records; the sure lists shown in the list picker.
+6. Tests that are missing: the record-by-record counting on the front page (`StandingAsync`); carrying a family out
+   where a name really is decided, moved, merged (the API test covers only the held case and the refusals).
+7. Housekeeping: tidy this plan (682 lines; the day's account to `15-log.md`), retake doc 16's stale pictures.
+
+NOT for Opus (Fable's, with the owner): the usability runs; suggestions that cross kinds; the second matching pass;
+"St. Michael and All Angels" still matched wrongly (string 2767972); siblings the rules decide after a split; the
+weight of "Always, in this field"; a policy word for a body that changed its name; whether ten cards a family is right.
 
 The briefs and notes of the first two rounds (2026-11-25 to 29) are in the archive: 'THE PASS OVER OPUS'S ENTRIES'
 (A 5565), the old "Held for Fable" notes (A 5671 to 6421), the second round (A 6423 to 6721). What of them is still

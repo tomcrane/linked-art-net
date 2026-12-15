@@ -211,9 +211,21 @@ public static partial class ProjectEndpoints
             var since = new Wire.StandingSince(last, families.Count,
                 last is not null && p.UpdatedAt > last && (families.Count == 0 || p.UpdatedAt > families.Max(f => f.At!.Value).AddMinutes(1)) ? p.UpdatedAt : null,
                 last is null ? [] : [.. (await store.AuthoritySourcesAsync(ct)).Where(a => a.LoadedAt > last && context.Manifest.Sources.Contains(a.Source, StringComparer.Ordinal)).Select(a => a.Source)]); // only the sources this project asks: one loaded that it does not ask is no reason to match again
+            // of the families not looked at, those that would each settle as much as ten desk cards: what the front page goes by to say
+            // how much of the families is worth doing before the desk
+            Wire.StandingFamilies? families2 = null;
+            if (FamilyDesk.Figures(context, store) is { } f)
+            {
+                var all = (await FamilyDesk.ViewAsync(context, store, null, null, ct)).All;
+                var worth = await FamilyWorth.OfAsync(store, p.Dataset, context.Manifest, all, ct);
+                var line = FamilyWorth.Line(s.Waiting > 0 ? (double)s.WaitingByField.Sum(x => x.Records) / s.Waiting : 1);
+                var saidKeys = context.Manifest.Families.Select(x => x.Key).Concat(context.Manifest.Families.SelectMany(x => x.Also ?? [])).ToHashSet(StringComparer.Ordinal);
+                var over = all.Where(x => !x.Seeds.Any(saidKeys.Contains) && worth[x.Key].Records >= line).ToList();
+                families2 = new Wire.StandingFamilies(f.Total, f.Spoken, f.Waiting, f.WaitingNames, f.WaitingRecords, over.Count, over.Sum(x => worth[x.Key].Records), line);
+            }
             return Results.Ok(new Wire.Standing(s.Records, s.RecordsNaming, s.RecordsIdentified, s.ByRules, s.ByPeople, s.Own, s.Waiting,
                 [.. s.WaitingByField.Select(f => new Wire.StandingField(f.Context, context.Manifest.FieldName(f.Context), f.Strings, f.Records))],
-                FamilyDesk.Figures(context, store) is { } f ? new Wire.StandingFamilies(f.Total, f.Spoken, f.Waiting, f.WaitingNames, f.WaitingRecords) : null,
+                families2,
                 [.. s.Days.Select(d => new Wire.StandingDay(d.Day, d.Who, d.Decided, d.Records, d.OneByOne))], since));
         })
         .WithName("GetProjectStanding").WithTags("Projects").WithSummary("Where a project stands")

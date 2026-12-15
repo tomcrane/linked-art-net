@@ -18,11 +18,9 @@ public sealed class HomeModel(IAlignmentApi api) : BackendProjectPageModel(api)
     public long Names => Stands.ByRules + Stands.ByPeople + Stands.Own + Stands.Waiting;
     public string Share(long part) => Names == 0 ? "0%" : (100.0 * part / Names).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
 
-    /// <summary>Records settled by one decision, on average, at the families and at the desk: what the page goes by to say where a decision goes furthest.</summary>
-    public double? PerFamily => Stands.Families is { Waiting: > 0 } f ? (double)f.WaitingRecords / f.Waiting : null;
     public double? PerCard => Stands.Waiting > 0 ? (double)Stands.WaitingByField.Sum(f => f.Records) / Stands.Waiting : null;
-    /// <summary>"families" or "desk" where one decision there reaches at least twice the records of one at the other; null where neither does, or one is not known.</summary>
-    public string? GoesFurthest => PerFamily is { } family && PerCard is { } card ? family >= 2 * card ? "families" : card >= 2 * family ? "desk" : null : null;
+    /// <summary>"families" where some family not looked at would settle as much as ten desk cards; "desk" where none would; null where it is not counted yet.</summary>
+    public string? GoesFurthest => Stands.Families is { Worth: { } worth } ? worth > 0 ? "families" : Stands.Waiting > 0 ? "desk" : null : null;
 
     public async Task OnGetAsync()
     {

@@ -75,18 +75,27 @@
         <p class="zone-head">Where you can work · in any order, a little at a time</p>
         <div class="ways">
             <div class="card @(furthest == "families" ? "furthest" : "")">
-                <h2>Families @if (furthest == "families") { <span class="tag furthest">a decision goes furthest here</span> }</h2>
+                <h2>Families @if (furthest == "families") { <span class="tag furthest">start here, for a while</span> }</h2>
                 @if (fam is null) { <div class="n muted">…</div><div class="small muted">being counted; open the page again in a moment</div> }
                 else if (fam.Total == 0) { <div class="n">0</div><div class="small muted">no recurring organisations found among the names</div> }
                 else
                 {
-                    <div class="n">@N(fam.Waiting)</div>
-                    <div class="small">recurring organisations not yet looked at, of @N(fam.Total): @N(fam.WaitingNames) names in @N(fam.WaitingRecords) records. Saying which of a family's names are one thing settles them all at once, for good.</div>
+                    @if (fam.Worth is { } worthIt)
+                    {
+                        <div class="n">@N(worthIt)</div>
+                        <div class="small">@(worthIt == 1 ? "recurring organisation is" : "recurring organisations are") worth sorting before the desk: each would settle @N(fam.Line) records or more, as much as ten cards at the desk, and @N(fam.WorthRecords) between them. Saying which of a family's names are one thing settles them together, for good.</div>
+                        <div class="small muted" style="margin-top:.3rem">@N(fam.Waiting) of @N(fam.Total) are not looked at in all. The rest settle less than ten cards would: leave them, the desk brings their names to you.</div>
+                    }
+                    else
+                    {
+                        <div class="n">@N(fam.Waiting)</div>
+                        <div class="small">recurring organisations not yet looked at, of @N(fam.Total): @N(fam.WaitingNames) names in @N(fam.WaitingRecords) records. Saying which of a family's names are one thing settles them together, for good.</div>
+                    }
                 }
                 <p style="margin:.5rem 0 0"><a href="/p/@Model.Dataset/families">Open families</a></p>
             </div>
             <div class="card @(furthest == "desk" ? "furthest" : "")">
-                <h2>The desk @if (furthest == "desk") { <span class="tag furthest">a decision goes furthest here</span> }</h2>
+                <h2>The desk @if (furthest == "desk") { <span class="tag furthest">a decision goes furthest here now</span> }</h2>
                 <div class="n">@N(s.Waiting)</div>
                 @if (s.Waiting == 0) { <div class="small muted">nothing waits for a person</div> }
                 else
@@ -114,9 +123,9 @@
                 <p style="margin:.5rem 0 0"><a href="/p/@Model.Dataset/review?method=minted">Open the list</a></p>
             </div>
         </div>
-        @if (furthest is not null && Model.PerFamily is { } perFamily && Model.PerCard is { } perCard)
+        @if (furthest is not null && Model.PerCard is { } perCard)
         {
-            <p class="small muted" style="margin:.6rem 0 0">Marked by this project's own figures: a family not yet looked at is in @perFamily.ToString("N0") records on average, a name at the desk in @perCard.ToString("N0").</p>
+            <p class="small muted" style="margin:.6rem 0 0">Marked by this project's own figures: a name at the desk is in @perCard.ToString("0.#") records on average, and a family is taken to cost the time of ten cards (an estimate). Come back to the families whenever you like: the list there is in order of what each would settle.</p>
         }
 
         <h2 style="margin-top:1.8rem">What people have done</h2>

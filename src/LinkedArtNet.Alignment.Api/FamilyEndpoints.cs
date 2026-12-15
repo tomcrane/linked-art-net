@@ -112,13 +112,20 @@ public static class FamilyEndpoints
         {
             var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
             if (refused is not null) return refused;
-            var view = await FamilyDesk.ViewAsync((await projects.GetAsync(p!.Dataset, ct))!, store, null, null, ct);
-            return Results.Ok(new Wire.FamilyList(view.All.Count, view.Fields, [.. view.All.Skip(Math.Max(0, skip ?? 0)).Take(Math.Clamp(limit ?? 50, 1, 200)).Select(f =>
+            var context = (await projects.GetAsync(p!.Dataset, ct))!;
+            var view = await FamilyDesk.ViewAsync(context, store, null, null, ct);
+            // those a decision would settle most in first: by all their records a family whose names the rules had matched led the list
+            var worth = await FamilyWorth.OfAsync(store, p.Dataset, context.Manifest, view.All, ct);
+            var stands = await store.StandingAsync(p.Dataset, 8, ct); // the front page's own asking, so that the one held answer serves both
+            var line = FamilyWorth.Line(stands.Waiting > 0 ? (double)stands.WaitingByField.Sum(x => x.Records) / stands.Waiting : 1);
+            var ordered = view.All.OrderByDescending(f => worth[f.Key].Records).ThenByDescending(f => f.Records).ToList();
+            return Results.Ok(new Wire.FamilyList(view.All.Count, view.Fields, [.. ordered.Skip(Math.Max(0, skip ?? 0)).Take(Math.Clamp(limit ?? 50, 1, 200)).Select(f =>
                 new Wire.FamilySummary(f.Key, f.Seeds, f.Names.Count, f.Records, [.. f.Names.Take(4).Select(n => new Wire.NameCount(n.Raw, n.Records))],
-                    Word(f.Seeds.Select(x => view.Said.TryGetValue(x, out var s) ? s : null).FirstOrDefault(x => x is not null))))]));
+                    Word(f.Seeds.Select(x => view.Said.TryGetValue(x, out var s) ? s : null).FirstOrDefault(x => x is not null)), worth[f.Key].Records, worth[f.Key].Names))],
+                line, ordered.Count(f => worth[f.Key].Records >= line)));
         })
         .WithName("ListFamilies").WithTags("Families").WithSummary("The families found among a project's names of bodies")
-        .WithDescription("Names that hold the same word or phrase, found from the strings alone: no authority is asked and no decision read. Those of most records first; \"skip\" and \"limit\" (50 unless said, 200 at most) page through them. The names are read once and held ten minutes, so the first asking of a large project takes some seconds.")
+        .WithDescription("Names that hold the same word or phrase, found from the strings alone: no authority is asked and no decision read. Those a decision would settle most in come first: \"settles\" is the records of a family's names that still wait or had nothing found, \"line\" what ten desk cards settle by the project's own average (an estimate of where the desk does as well), \"aboveLine\" the families at or over it. \"skip\" and \"limit\" (50 unless said, 200 at most) page through them. The names are read once and held ten minutes, so the first asking of a large project takes some seconds.")
         .Produces<Wire.FamilyList>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
 
         v1.MapGet("/projects/{project}/family", async (string project, string? seed, string? also, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, FamilyAdvisor advisor, CancellationToken ct) =>
@@ -180,7 +187,7 @@ public static class FamilyEndpoints
             var (applier, plans) = await PlansAsync(context, store, view, ct);
             if (plans.Count == 0) return ProjectEndpoints.Refuse(StatusCodes.Status409Conflict, "Nothing is kept of this family", "Say which of its names are one thing, and keep that, before carrying it out.");
             var done = await applier.ApplyAsync(p.Dataset, context.Manifest, plans, ct);
-            MostRecords.Forget(p.Dataset);
+            MostRecords.Forget(p.Dataset); FamilyWorth.Forget(p.Dataset);
             var said = done.Decided + done.Moved + done.Merged == 0 ? "Nothing needed doing: its names already stand together."
                 : $"Carried out: {done.Decided} waiting name{(done.Decided == 1 ? "" : "s")} decided, {done.Moved} moved onto the thing's entity, {done.Merged} entit{(done.Merged == 1 ? "y" : "ies")} merged.";
             return Results.Ok(new Wire.FamilyCarried(view.SeedWhole, done.Decided, done.Moved, done.Merged, said));

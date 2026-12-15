@@ -260,3 +260,7 @@ Nothing is sent anywhere.
 `GET /v1/projects/{project}/family/plan?seed=` (reviewer) says what keeping the family would do to the store, thing by thing: the entity a thing's names would stand on and why, the entities to merge into it, the strings to move onto it, the waiting strings to decide, or why the thing is held (none of its names is decided yet). It reads only. `kept` is false when nothing is kept of the family.
 
 `POST /v1/projects/{project}/family/carry-out` with `{ "seed": "..." }` (operator) does it and answers with `decided`, `moved`, `merged` and a sentence. Things kept as different that stand on one entity are not parted here. `409` when nothing is kept of the family; `503` while the store is being maintained.
+
+## What a family would settle
+
+The list comes with those a decision would settle most in first. Each family has `settles` (the records of its names that still wait at the desk or had nothing found) and `settleNames`. The list has `line`, the records about ten desk cards settle by the project's own average, and `aboveLine`, how many families reach it. Ten cards a family is an estimate, not a measurement. The project's standing gives the same for the families not looked at: `worth`, `worthRecords`, `line`.

@@ -1,0 +1,47 @@
+using System.Collections.Concurrent;
+using LinkedArtNet.Alignment.Store;
+
+namespace LinkedArtNet.Alignment.Reconciliation;
+
+/// <summary>
+/// WHAT A FAMILY WOULD SETTLE (the owner, 2026-12-15: "you don't have to do everything in the families first, in fact that might be a
+/// waste of time. How does the user decide?"). A family's names that the rules already matched gain nothing from a person; what a
+/// decision there can settle is its names that still wait at the desk or had nothing found, and the records those are in. Counted on
+/// a project of 844 families not looked at: twelve would settle a hundred records or more, 163 between 21 and 100, and 669 twenty or
+/// fewer, while the page listed them by ALL their records ("harding", tenth, 1,379 records, five to settle). The page lists by this
+/// figure and draws a line where a family settles no more than <see cref="CardsAFamilyCosts"/> desk cards would.
+/// </summary>
+public static class FamilyWorth
+{
+    /// <summary>How many desk cards' time a family is taken to cost. An ESTIMATE of mine (Claude), not measured: a usability run took about a minute a card, and a family is read name by name.</summary>
+    public const int CardsAFamilyCosts = 10;
+
+    private static readonly ConcurrentDictionary<string, (DateTimeOffset At, string Fields, IReadOnlyDictionary<long, int> Unsettled)> Kept = new(StringComparer.Ordinal);
+
+    public static void Forget(string dataset) => Kept.TryRemove(dataset, out _);
+
+    /// <summary>For each family by its key: the names of it that still wait or had nothing found, and the records those are in (a record counted once a string). Held two minutes.</summary>
+    public static async Task<IReadOnlyDictionary<string, (int Names, int Records)>> OfAsync(IAlignmentStore store, string dataset, ProjectManifest manifest, IReadOnlyList<Family> families, CancellationToken ct = default)
+    {
+        var (bodies, _) = FamilyFields.Of(manifest);
+        var fields = string.Join("|", bodies);
+        if (!Kept.TryGetValue(dataset, out var kept) || kept.Fields != fields || DateTimeOffset.UtcNow - kept.At > TimeSpan.FromMinutes(2))
+            Kept[dataset] = kept = (DateTimeOffset.UtcNow, fields, await store.UnsettledWithRecordsAsync(dataset, bodies, ct));
+        var worth = new Dictionary<string, (int, int)>(StringComparer.Ordinal);
+        foreach (var f in families)
+        {
+            int names = 0, records = 0;
+            foreach (var n in f.Names)
+            {
+                var open = n.StringIds.Where(kept.Unsettled.ContainsKey).ToList();
+                if (open.Count == 0) continue;
+                names++; records += open.Sum(id => kept.Unsettled[id]);
+            }
+            worth[f.Key] = (names, records);
+        }
+        return worth;
+    }
+
+    /// <summary>The fewest records a family must settle to be worth a person's time before the desk: what that many cards would settle, by the project's own average.</summary>
+    public static int Line(double recordsACard) => Math.Max(2, (int)Math.Ceiling(CardsAFamilyCosts * Math.Max(1, recordsACard)));
+}

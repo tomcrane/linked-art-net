@@ -26,6 +26,10 @@ public class FamiliesApiTests(ApiFixture fixture)
         var all = await api.FamiliesAsync("owner", key);
         Assert.Equal(all.Total, all.Items.Count);
         Assert.NotEmpty(all.Fields);
+        // listed by what a decision would settle, with the line below which the desk does as well; nothing is decided here, so nothing waits
+        Assert.True(all.Line >= 2);
+        Assert.Equal(all.Items.Count(f => f.Settles >= all.Line), all.AboveLine);
+        Assert.Equal(all.Items.OrderByDescending(f => f.Settles).Select(f => f.Settles), all.Items.Select(f => f.Settles));
 
         // asked for by a word: every name that holds it, gathered because it was asked for
         var family = await api.FamilyAsync("owner", key, "Christie");

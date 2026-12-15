@@ -485,6 +485,9 @@ public interface IAlignmentStore
     Task<IReadOnlyList<string>> StringTextsAsync(string dataset, IReadOnlyList<string> contexts, CancellationToken ct = default);
     /// <summary>What the records of the given strings say in their own <paramref name="field"/> (a place of publication), by string: value and records.</summary>
     /// <summary>Where a string's records were published: each place string of the given field in its records, the chain of places above the place it was matched to (TGN's, the place's own name first; null where the place is not matched), and the records.</summary>
+    /// <summary>The strings of the given fields that wait at the desk or had nothing found, each with the records it is in.</summary>
+    Task<IReadOnlyDictionary<long, int>> UnsettledWithRecordsAsync(string dataset, IReadOnlyList<string> fields, CancellationToken ct = default);
+
     Task<IReadOnlyList<(string Place, string? Chain, int Records)>> PlacesOfRecordsAsync(long stringId, string placeField, CancellationToken ct = default);
 
     Task<IReadOnlyList<(long StringId, string Value, int Records)>> FieldOfRecordsAsync(IReadOnlyList<long> stringIds, string field, CancellationToken ct = default);

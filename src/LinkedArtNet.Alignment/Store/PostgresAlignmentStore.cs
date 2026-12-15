@@ -2278,6 +2278,22 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return list;
     }
 
+    public async Task<IReadOnlyDictionary<long, int>> UnsettledWithRecordsAsync(string dataset, IReadOnlyList<string> fields, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            """
+            select s.id, count(distinct (o.system, o.record_id))
+            from source_strings s join decisions d on d.source_string_id = s.id and d.valid and d.method in ('queued', 'minted')
+                 left join occurrences o on o.string_id = s.id
+            where s.dataset = @dataset and s.context = any(@fields) group by s.id
+            """);
+        Add(cmd, "dataset", dataset); Add(cmd, "fields", fields.ToArray());
+        var found = new Dictionary<long, int>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) found[r.GetInt64(0)] = (int)r.GetInt64(1);
+        return found;
+    }
+
     public async Task<IReadOnlyList<(string Place, string? Chain, int Records)>> PlacesOfRecordsAsync(long stringId, string placeField, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand(

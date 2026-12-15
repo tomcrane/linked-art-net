@@ -336,12 +336,20 @@ else
     if (Model.Notice is not null) { <p class="notice">@Model.Notice</p> }
     <form method="get" action="/p/@Model.Dataset/families"><label title="A family found from the strings is opened; failing that, every name that holds the word is gathered as a family, however few.">Find the family of a word or name <input type="search" name="seed" /></label> <button type="submit">Find</button></form>
     <table class="list" data-families>
-        <thead><tr><th>Family</th><th class="num">Names</th><th class="num">Records</th><th>Its names of most records</th></tr></thead>
+        <thead><tr><th>Family</th><th class="num" title="The records of its names that still wait at the desk or had nothing found: the most a decision here could settle">Would settle</th><th class="num">Names</th><th class="num" title="All the records its names are in, those the automatic matching settled too">Records</th><th>Its names of most records</th></tr></thead>
         <tbody>
+        @{ var lineDrawn = false; var line = Model.All.Line; }
         @foreach (var fam in Model.All.Items)
         {
+            @* the line: where a family settles less than ten desk cards would. Drawn once, on the page of the list it falls in *@
+            if (!lineDrawn && line > 0 && fam.Settles < line && (Model.Skip == 0 || !ReferenceEquals(fam, Model.All.Items[0])))
+            {
+                lineDrawn = true;
+                <tr><td colspan="5" class="notice small"><strong>From here on, the desk does as well.</strong> Each family below would settle fewer than @line.ToString("N0") records, which is what about ten cards at the desk settle in this project (an estimate: a family takes longer than a card). There is no need to work through them: the desk brings their names to you, and you can come back here for any one of them.</td></tr>
+            }
             <tr>
                 <td><a href="@Open(fam.Key)"><strong>@string.Join(" + ", fam.Seeds.Take(4))</strong></a>@(fam.Seeds.Count > 4 ? " …" : "")@if (fam.Said is { } was) { <span class="tag">@(was == "left" ? "left" : "spoken of")</span> }</td>
+                <td class="num"><strong>@fam.Settles.ToString("N0")</strong>@if (fam.SettleNames > 0) { <span class="small muted"> in @fam.SettleNames.ToString("N0") name@(fam.SettleNames == 1 ? "" : "s")</span> }</td>
                 <td class="num">@fam.Names.ToString("N0")</td>
                 <td class="num">@fam.Records.ToString("N0")</td>
                 <td class="muted">@string.Join("; ", fam.TopNames.Select(n => $"{n.Name} {n.Records:N0}"))</td>
@@ -352,6 +360,6 @@ else
     <p>
         @if (Model.Skip > 0) { <a href="/p/@Model.Dataset/families?skip=@Math.Max(0, Model.Skip - FamiliesModel.PageSize)">Earlier</a> }
         @if (Model.Skip + FamiliesModel.PageSize < Model.All.Total) { <a href="/p/@Model.Dataset/families?skip=@(Model.Skip + FamiliesModel.PageSize)">Later</a> }
-        <span class="muted">@Model.All.Total.ToString("N0") families, those of most records first.</span>
+        <span class="muted">@Model.All.Total.ToString("N0") families, those a decision would settle most in first; @Model.All.AboveLine.ToString("N0") would each settle as much as ten desk cards.</span>
     </p>
 }

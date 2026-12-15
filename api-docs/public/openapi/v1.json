@@ -1545,7 +1545,7 @@
           "Families"
         ],
         "summary": "The families found among a project\u0027s names of bodies",
-        "description": "Names that hold the same word or phrase, found from the strings alone: no authority is asked and no decision read. Those of most records first; \u0022skip\u0022 and \u0022limit\u0022 (50 unless said, 200 at most) page through them. The names are read once and held ten minutes, so the first asking of a large project takes some seconds.",
+        "description": "Names that hold the same word or phrase, found from the strings alone: no authority is asked and no decision read. Those a decision would settle most in come first: \u0022settles\u0022 is the records of a family\u0027s names that still wait or had nothing found, \u0022line\u0022 what ten desk cards settle by the project\u0027s own average (an estimate of where the desk does as well), \u0022aboveLine\u0022 the families at or over it. \u0022skip\u0022 and \u0022limit\u0022 (50 unless said, 200 at most) page through them. The names are read once and held ten minutes, so the first asking of a large project takes some seconds.",
         "operationId": "ListFamilies",
         "parameters": [
           {
@@ -13484,7 +13484,27 @@
             "items": {
               "$ref": "#/components/schemas/FamilySummary"
             },
-            "description": "The families asked for, those of most records first."
+            "description": "The families asked for: those a decision would settle most in first."
+          },
+          "line": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The fewest records a family must settle to be worth a person\u0027s time before the desk: what ten desk cards settle, by the project\u0027s own average. An estimate.",
+            "format": "int32",
+            "default": 0
+          },
+          "aboveLine": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many families settle that many or more.",
+            "format": "int32",
+            "default": 0
           }
         },
         "description": "The families found among a project\u0027s names of bodies."
@@ -13925,6 +13945,26 @@
               "string"
             ],
             "description": "\u0022kept\u0022 when a person has said which of its names are one thing, \u0022left\u0022 when it was looked at and nothing said, null when it has not been spoken of."
+          },
+          "settles": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The records of its names that still wait or had nothing found: the most a decision here could settle.",
+            "format": "int32",
+            "default": 0
+          },
+          "settleNames": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many of its names those are.",
+            "format": "int32",
+            "default": 0
           }
         },
         "description": "A family, briefly."
@@ -18078,6 +18118,7 @@
               "integer",
               "string"
             ],
+            "description": "How many families were found.",
             "format": "int32"
           },
           "spoken": {
@@ -18086,6 +18127,7 @@
               "integer",
               "string"
             ],
+            "description": "How many a person has spoken of (kept or left).",
             "format": "int32"
           },
           "waiting": {
@@ -18094,6 +18136,7 @@
               "integer",
               "string"
             ],
+            "description": "How many are not looked at.",
             "format": "int32"
           },
           "waitingNames": {
@@ -18102,6 +18145,7 @@
               "integer",
               "string"
             ],
+            "description": "The names of those.",
             "format": "int32"
           },
           "waitingRecords": {
@@ -18110,7 +18154,38 @@
               "integer",
               "string"
             ],
+            "description": "The records those names are in.",
             "format": "int32"
+          },
+          "worth": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Of those not looked at: how many would each settle as much as ten desk cards or more (null while not counted).",
+            "format": "int32"
+          },
+          "worthRecords": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The records those would settle between them (a record counted once a family).",
+            "format": "int32",
+            "default": 0
+          },
+          "line": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The records ten desk cards settle, by the project\u0027s own average.",
+            "format": "int32",
+            "default": 0
           }
         },
         "description": "The families: how many, how many a person has spoken of, and the names and records of those not yet looked at."

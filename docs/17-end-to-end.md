@@ -137,7 +137,10 @@ an auction house under five names over two centuries; "National Gallery" meaning
 - `PART` Organisations only. People and places have no equivalent step.
 - `GAP` Text that names two organisations at once ("published for X by Y", "X in association with Y") is kept as one
   thing instead of two organisations and a relation.
-- `GAP` Guidance on which of several hundred groups deserve a person's time.
+- `BUILT` The groups are listed by what a decision would settle (the records of their names still waiting or
+  with nothing found), and a line is drawn where a group settles less than about ten desk cards would: below it
+  the desk does as well. The front page says how many groups are above the line. `PART` "Ten cards" is an estimate,
+  not measured.
 
 ## 5. Automatic matching
 

@@ -146,7 +146,15 @@ public sealed record StandingSince(DateTimeOffset? LastRun, int FamiliesSaid, Da
 public sealed record StandingField(string Context, string Field, long Strings, long Records);
 
 /// <summary>The families: how many, how many a person has spoken of, and the names and records of those not yet looked at.</summary>
-public sealed record StandingFamilies(int Total, int Spoken, int Waiting, int WaitingNames, int WaitingRecords);
+/// <param name="Total">How many families were found.</param>
+/// <param name="Spoken">How many a person has spoken of (kept or left).</param>
+/// <param name="Waiting">How many are not looked at.</param>
+/// <param name="WaitingNames">The names of those.</param>
+/// <param name="WaitingRecords">The records those names are in.</param>
+/// <param name="Worth">Of those not looked at: how many would each settle as much as ten desk cards or more (null while not counted).</param>
+/// <param name="WorthRecords">The records those would settle between them (a record counted once a family).</param>
+/// <param name="Line">The records ten desk cards settle, by the project's own average.</param>
+public sealed record StandingFamilies(int Total, int Spoken, int Waiting, int WaitingNames, int WaitingRecords, int? Worth = null, int WorthRecords = 0, int Line = 0);
 
 /// <summary>What one person decided on one day (UTC): the names, the records their work reached (those the names are in and those decided one by one), and how many of them were decided one by one.</summary>
 public sealed record StandingDay(DateOnly Day, string Who, long Decided, long Records, long OneByOne = 0);
@@ -539,8 +547,10 @@ public sealed record TwoThings(string Id, string Other, string? Why = null);
 /// <summary>The families found among a project's names of bodies.</summary>
 /// <param name="Total">How many families there are.</param>
 /// <param name="Fields">The fields the names were read from, named for a person.</param>
-/// <param name="Items">The families asked for, those of most records first.</param>
-public sealed record FamilyList(int Total, IReadOnlyList<string> Fields, IReadOnlyList<FamilySummary> Items);
+/// <param name="Items">The families asked for: those a decision would settle most in first.</param>
+/// <param name="Line">The fewest records a family must settle to be worth a person's time before the desk: what ten desk cards settle, by the project's own average. An estimate.</param>
+/// <param name="AboveLine">How many families settle that many or more.</param>
+public sealed record FamilyList(int Total, IReadOnlyList<string> Fields, IReadOnlyList<FamilySummary> Items, int Line = 0, int AboveLine = 0);
 
 /// <summary>A family, briefly.</summary>
 /// <param name="Key">Its key: the first of its words. What to ask for it by.</param>
@@ -549,7 +559,9 @@ public sealed record FamilyList(int Total, IReadOnlyList<string> Fields, IReadOn
 /// <param name="Records">How many records they are in.</param>
 /// <param name="TopNames">Its names of most records, four at most.</param>
 /// <param name="Said">"kept" when a person has said which of its names are one thing, "left" when it was looked at and nothing said, null when it has not been spoken of.</param>
-public sealed record FamilySummary(string Key, IReadOnlyList<string> Seeds, int Names, int Records, IReadOnlyList<NameCount> TopNames, string? Said);
+/// <param name="Settles">The records of its names that still wait or had nothing found: the most a decision here could settle.</param>
+/// <param name="SettleNames">How many of its names those are.</param>
+public sealed record FamilySummary(string Key, IReadOnlyList<string> Seeds, int Names, int Records, IReadOnlyList<NameCount> TopNames, string? Said, int Settles = 0, int SettleNames = 0);
 
 /// <summary>A name and how many records it is in.</summary>
 /// <param name="Name">The name, as written.</param>

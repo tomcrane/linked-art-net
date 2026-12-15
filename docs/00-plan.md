@@ -47,7 +47,7 @@ do today, from the authority files alone: of 8,831 waiting, 91 accepted; of 11,8
 wait. So the usability run does not wait for it. To read before any such pass: the places it would take by
 prominence or name alone (Wickford, Bethlehem, Santa Barbara, Christchurch as "Christ Church", Stoke as
 Stoke-on-Trent). FAST, LCGFT and Wikidata are loaded but not among pmc-2026's sources, so loading them is no reason
-to match again (the front page says it is). Settings lists dry runs among the runs, unmarked.
+to match again (mended 2026-12-15: only a source the project asks is named). Settings lists dry runs among the runs, unmarked.
 
 **NEXT, in this order** (2026-12-13; the owner has done his desk session, sections 0 to 3 of
 [18-desk-session.md](18-desk-session.md); section 4, the AI helper, is still his):

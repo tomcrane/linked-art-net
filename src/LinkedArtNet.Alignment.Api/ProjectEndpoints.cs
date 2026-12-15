@@ -210,7 +210,7 @@ public static partial class ProjectEndpoints
             var families = context.Manifest.Families.Where(f => f.At > last).ToList();
             var since = new Wire.StandingSince(last, families.Count,
                 last is not null && p.UpdatedAt > last && (families.Count == 0 || p.UpdatedAt > families.Max(f => f.At!.Value).AddMinutes(1)) ? p.UpdatedAt : null,
-                last is null ? [] : [.. (await store.AuthoritySourcesAsync(ct)).Where(a => a.LoadedAt > last).Select(a => a.Source)]);
+                last is null ? [] : [.. (await store.AuthoritySourcesAsync(ct)).Where(a => a.LoadedAt > last && context.Manifest.Sources.Contains(a.Source, StringComparer.Ordinal)).Select(a => a.Source)]); // only the sources this project asks: one loaded that it does not ask is no reason to match again
             return Results.Ok(new Wire.Standing(s.Records, s.RecordsNaming, s.RecordsIdentified, s.ByRules, s.ByPeople, s.Own, s.Waiting,
                 [.. s.WaitingByField.Select(f => new Wire.StandingField(f.Context, context.Manifest.FieldName(f.Context), f.Strings, f.Records))],
                 FamilyDesk.Figures(context, store) is { } f ? new Wire.StandingFamilies(f.Total, f.Spoken, f.Waiting, f.WaitingNames, f.WaitingRecords) : null,

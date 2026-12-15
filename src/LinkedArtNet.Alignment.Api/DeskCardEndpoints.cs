@@ -648,6 +648,8 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             SaleCatalogues = SaleCatalogues,
             LongDead = [.. LongDead], AliveAtRecords = [.. AliveAtRecords], PublishedElsewhere = PublishedElsewhere,
             AuctionHouses = [.. AuctionHouses.Select(Of)],
+            Families = FamilyDesk.Of(p, store, item.String.Id)?.Select(x => new Wire.CardFamily(x.Key, x.Label, x.Names, x.Records,
+                x.Said is null ? null : x.Said.Left ? "left" : "kept", x.Said?.By, x.Said?.ThingOf(x.Folded)?.Name, x.Said?.ThingOf(x.Folded)?.Names.Count ?? 0)).ToList(),
             StandingOn = StandingOn.ToDictionary(kv => kv.Key, kv => new Wire.CardStanding(kv.Value.EntityId, kv.Value.EntityLabel, kv.Value.Strings, kv.Value.Records), StringComparer.Ordinal),
             CandidateEntity = CandidateEntity.ToDictionary(kv => kv.Key, kv => new Wire.EntityNameRef(kv.Value.Id, kv.Value.Label), StringComparer.Ordinal),
             NearSpellings = [.. NearSpellings.Select(n => new Wire.CardNear(n.Id, n.Label, n.Records))],

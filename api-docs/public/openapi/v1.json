@@ -9418,6 +9418,78 @@
         },
         "description": "How the string was read, and the candidates in groups (records that say they are one thing), best first. \u0060Hidden\u0060: groups level with the first that the card does not carry."
       },
+      "CardFamily": {
+        "required": [
+          "key",
+          "label",
+          "names",
+          "records",
+          "said",
+          "by",
+          "thing",
+          "thingNames"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "What to open its page by."
+          },
+          "label": {
+            "type": "string",
+            "description": "Its words or phrases, as the Families page heads it."
+          },
+          "names": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many names it has.",
+            "format": "int32"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many records they are in.",
+            "format": "int32"
+          },
+          "said": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "\u0022kept\u0022 when a person has said which of its names are one thing, \u0022left\u0022 when it was looked at and nothing said, null when not spoken of."
+          },
+          "by": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Who spoke of it."
+          },
+          "thing": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Where it was kept: the thing this card\u0027s name was put in, if any."
+          },
+          "thingNames": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many names were kept as that thing.",
+            "format": "int32"
+          }
+        },
+        "description": "A family of names a desk card\u0027s name is in."
+      },
       "CardGroup": {
         "required": [
           "score",
@@ -12002,6 +12074,16 @@
               "type": "string"
             },
             "description": "A caution, by candidate (its address): its heading names a country and most of the string\u0027s records whose place of publication is known were published in another. Said, not ruled."
+          },
+          "families": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CardFamily"
+            },
+            "description": "The families of names this string\u0027s name is in, from the Families page; null where they were not yet counted when the card was made."
           },
           "auctionHouses": {
             "type": "array",

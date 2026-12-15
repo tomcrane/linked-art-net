@@ -200,7 +200,7 @@ the name lists: how often the one the list points to was right, and each case wh
 bounded, changes nothing the rules decide, and wants a test where one is feasible. One at a time, tests, commit, no
 push. Anything that turns out to need a design choice or a count that decides: stop, write it under Held.
 
-1. A desk card whose name belongs to a family says so and links to the family's page (`FamilyDesk`, `Review.cshtml`).
+1. DONE 2026-12-15 (Opus): a desk card whose name belongs to a family says so and links to the family's page.
 2. The kept things that wait for the desk (19 in pmc-2026: `families-apply` dry, "HELD") as a list on the Families
    page, each linking to a desk card of one of its names.
 3. Settings: dry runs marked as such in the list of runs (manifest JSON has `"shadow": true`).
@@ -209,9 +209,9 @@ push. Anything that turns out to need a design choice or a count that decides: s
    the unfound list ordered by records; the sure lists shown in the list picker.
 6. Tests that are missing: the record-by-record counting on the front page (`StandingAsync`); carrying a family out
    where a name really is decided, moved, merged (the API test covers only the held case and the refusals).
+7. Housekeeping: tidy this plan (682 lines; the day's account to `15-log.md`), retake doc 16's stale pictures.
 8. Families list footer: its count of families above the line includes those already spoken of (the front page's 194
    counts only those not looked at; the line falls near skip=200). Say so in the footer, or show both.
-7. Housekeeping: tidy this plan (682 lines; the day's account to `15-log.md`), retake doc 16's stale pictures.
 
 NOT for Opus (Fable's, with the owner): the usability runs; suggestions that cross kinds; the second matching pass;
 "St. Michael and All Angels" still matched wrongly (string 2767972); siblings the rules decide after a split; the

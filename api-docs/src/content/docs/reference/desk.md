@@ -310,3 +310,5 @@ card's candidates have changed since the answer was given.
 | `503` | the back end is [in maintenance](../state/#maintenance) |
 
 `publishedElsewhere` on a card is a caution by candidate address: the candidate's heading names a country, and most of the name's records whose place of publication is known were published in another. It is said on the card and decides nothing.
+
+`families` on a card lists the families of names (see [Families](../families/)) its name is in: `key` to open the family by, `label`, `names`, `records`, `said` (`kept`, `left`, or null when nobody has spoken of it), `by`, and where it was kept, `thing` (the thing this name was put in) and `thingNames`. A family asked for by a word and kept is included though it was not found from the strings. Null when the families were not yet counted when the card was made: they are then counted behind it, for the next card.

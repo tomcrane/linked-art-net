@@ -761,6 +761,17 @@ public sealed record FamilyCarry(string Seed);
 /// <summary>What carrying a family out did.</summary>
 public sealed record FamilyCarried(string Seed, int Decided, int Moved, int Merged, string Said);
 
+/// <summary>A family of names a desk card's name is in.</summary>
+/// <param name="Key">What to open its page by.</param>
+/// <param name="Label">Its words or phrases, as the Families page heads it.</param>
+/// <param name="Names">How many names it has.</param>
+/// <param name="Records">How many records they are in.</param>
+/// <param name="Said">"kept" when a person has said which of its names are one thing, "left" when it was looked at and nothing said, null when not spoken of.</param>
+/// <param name="By">Who spoke of it.</param>
+/// <param name="Thing">Where it was kept: the thing this card's name was put in, if any.</param>
+/// <param name="ThingNames">How many names were kept as that thing.</param>
+public sealed record CardFamily(string Key, string Label, int Names, int Records, string? Said, string? By, string? Thing, int ThingNames);
+
 /// <summary>What was kept of a family.</summary>
 /// <param name="Seed">The family, to read it again.</param>
 /// <param name="Said">What was kept, in a sentence for a person.</param>
@@ -1187,6 +1198,8 @@ public sealed record DeskCard
     public IReadOnlyList<string> AliveAtRecords { get; init; } = [];
     /// <summary>A caution, by candidate (its address): its heading names a country and most of the string's records whose place of publication is known were published in another. Said, not ruled.</summary>
     public IReadOnlyDictionary<string, string> PublishedElsewhere { get; init; } = new Dictionary<string, string>();
+    /// <summary>The families of names this string's name is in, from the Families page; null where they were not yet counted when the card was made.</summary>
+    public IReadOnlyList<CardFamily>? Families { get; init; }
     /// <summary>ULAN's auction houses of the surname, not among the candidates.</summary>
     public IReadOnlyList<CardRecord> AuctionHouses { get; init; } = [];
     /// <summary>By a record's address: what of the project already stands on it.</summary>

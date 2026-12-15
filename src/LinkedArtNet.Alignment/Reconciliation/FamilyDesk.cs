@@ -43,23 +43,55 @@ public static class FamilyDesk
     private static readonly ConcurrentDictionary<string, bool> Warming = new(StringComparer.Ordinal);
 
     /// <summary>
+    /// The families a string's name is in, with what was said of each, for a desk card that must not wait for them (Fable's list for
+    /// Opus, 2026-12-15: a desk card did not say its name was of a family, so a person deciding it one card at a time never learnt
+    /// that one decision on the family's page would settle its siblings too). Null where the families are not held yet: they are then
+    /// found behind the page, for its next asking.
+    /// </summary>
+    public static IReadOnlyList<(string Key, string Label, int Names, int Records, string Folded, FamilyRule? Said)>? Of(ProjectContext project, IAlignmentStore store, long stringId)
+    {
+        var dataset = project.Project.Dataset;
+        if (!Held.TryGetValue(dataset, out var held)) { Warm(project, store); return null; }
+        var said = new Dictionary<string, FamilyRule>(StringComparer.Ordinal);
+        foreach (var rule in project.Manifest.Families) { said[rule.Key] = rule; foreach (var word in rule.Also ?? []) said.TryAdd(word, rule); }
+        var found = new List<(string, string, int, int, string, FamilyRule?)>();
+        foreach (var f in held.All)
+            if (f.Names.FirstOrDefault(n => n.StringIds.Contains(stringId)) is { } name)
+                found.Add((f.Key, Label(f.Seeds), f.Names.Count, f.Records, name.Folded, f.Seeds.Select(seed => said.TryGetValue(seed, out var r) ? r : null).FirstOrDefault(r => r is not null)));
+        // a family a person asked for by a word and kept is not among those found from the strings (too few names held the word):
+        // known by the names kept with it
+        if (held.Names.FirstOrDefault(n => n.Id == stringId) is { Raw: { } raw } && string.Join(' ', Families.Fold(raw)) is { Length: > 0 } folded)
+            foreach (var rule in project.Manifest.Families.Where(r => r.Names.Contains(folded, StringComparer.Ordinal)))
+                if (!found.Any(x => x.Item6 == rule || x.Item1 == rule.Key))
+                {
+                    var members = rule.Names.ToHashSet(StringComparer.Ordinal);
+                    var records = held.Names.Where(n => members.Contains(string.Join(' ', Families.Fold(n.Raw)))).Sum(n => n.Records);
+                    found.Add((rule.Key, Label([rule.Key, .. rule.Also ?? []]), rule.Names.Count, records, folded, rule));
+                }
+        return found;
+        static string Label(IReadOnlyList<string> seeds) => string.Join(" + ", seeds.Take(4)) + (seeds.Count > 4 ? " …" : "");
+    }
+
+    private static void Warm(ProjectContext project, IAlignmentStore store)
+    {
+        var dataset = project.Project.Dataset;
+        if (Warming.TryAdd(dataset, true))
+            _ = Task.Run(async () =>
+            {
+                try { await ViewAsync(project, store, null, null, CancellationToken.None); }
+                catch (Exception) { /* asked for again by the next page */ }
+                finally { Warming.TryRemove(dataset, out _); }
+            });
+    }
+
+    /// <summary>
     /// The families in figures, for a page that must not wait for them: how many there are, how many a person has spoken of, and the
     /// names and records of the rest. Null where the families are not held yet: they are then found behind the page, for its next asking.
     /// </summary>
     public static (int Total, int Spoken, int Waiting, int WaitingNames, int WaitingRecords)? Figures(ProjectContext project, IAlignmentStore store)
     {
         var dataset = project.Project.Dataset;
-        if (!Held.TryGetValue(dataset, out var held))
-        {
-            if (Warming.TryAdd(dataset, true))
-                _ = Task.Run(async () =>
-                {
-                    try { await ViewAsync(project, store, null, null, CancellationToken.None); }
-                    catch (Exception) { /* asked for again by the next page */ }
-                    finally { Warming.TryRemove(dataset, out _); }
-                });
-            return null;
-        }
+        if (!Held.TryGetValue(dataset, out var held)) { Warm(project, store); return null; }
         var said = project.Manifest.Families.Select(f => f.Key).Concat(project.Manifest.Families.SelectMany(f => f.Also ?? [])).ToHashSet(StringComparer.Ordinal);
         var waiting = held.All.Where(f => !f.Seeds.Any(said.Contains)).ToList();
         return (held.All.Count, held.All.Count - waiting.Count, waiting.Count, waiting.Sum(f => f.Names.Count), waiting.Sum(f => f.Records));

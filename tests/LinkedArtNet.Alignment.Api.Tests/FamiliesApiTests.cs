@@ -1,5 +1,8 @@
 using System.Net;
+using LinkedArtNet.Alignment;
 using LinkedArtNet.Alignment.Client;
+using LinkedArtNet.Alignment.Reconciliation;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LinkedArtNet.Alignment.Api.Tests;
 
@@ -19,7 +22,8 @@ public class FamiliesApiTests(ApiFixture fixture)
         var api = fixture.Client();
         var key = "fam-" + Guid.NewGuid().ToString("N")[..10];
         await api.MakeProjectAsync("owner", new(key, "Families", $"https://data.example.org/{key}/", StartFrom: "pmc-library"));
-        foreach (var name in new[] { "Christie's", "Christie, Manson & Woods", "Christie's East", "Sotheby's" }) await fixture.Store.CollectAsync(key, "publisher", name);
+        var collected = new Dictionary<string, long>();
+        foreach (var name in new[] { "Christie's", "Christie, Manson & Woods", "Christie's East", "Sotheby's" }) collected[name] = (await fixture.Store.CollectAsync(key, "publisher", name)).Id;
         await api.SetMemberAsync("owner", key, "rita", "reviewer");
 
         // the list: a project of four names has too few for a family to be found from the strings alone
@@ -88,6 +92,23 @@ public class FamiliesApiTests(ApiFixture fixture)
         var carried = await api.CarryOutFamilyAsync("owner", key, kept.Seed);
         Assert.Equal((0, 0, 0), (carried.Decided, carried.Moved, carried.Merged));
         Assert.StartsWith("Nothing needed doing", carried.Said);
+
+        // a desk card of one of the kept names says it is of the family, and with which names it was kept as one thing; a card of
+        // a name of no family says nothing of one
+        var project = (await fixture.Factory.Services.GetRequiredService<ProjectServices>().GetAsync(key))!;
+        foreach (var name in new[] { "Christie, Manson & Woods", "Sotheby's" })
+        {
+            var placeholder = await fixture.Store.AddEntityAsync(key, new NewEntity(EntityClass.Group, name, [name]), project.Scheme);
+            await fixture.Store.DecideAsync(collected[name], placeholder.Id, DecisionMethod.Queued, "{}");
+        }
+        var card = await api.DeskCardAsync("rita", key, id: collected["Christie, Manson & Woods"]);
+        var ofFamily = Assert.Single(card.Families!);
+        Assert.Equal("christie", ofFamily.Key);
+        Assert.Equal("kept", ofFamily.Said);
+        Assert.Equal("owner", ofFamily.By);
+        Assert.Equal(2, ofFamily.ThingNames);
+        Assert.NotNull(ofFamily.Thing);
+        Assert.Empty((await api.DeskCardAsync("rita", key, id: collected["Sotheby's"])).Families!);
 
         // left: looked at, nothing said of it
         Assert.Contains("is left", (await api.SayOfFamilyAsync("owner", key, new FamilySaying(family.Seed, Left: true))).Said);

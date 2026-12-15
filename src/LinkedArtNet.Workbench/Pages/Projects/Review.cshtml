@@ -689,6 +689,22 @@ else
             <span class="muted">The log does not decide the string: it still waits here, to be decided as what it should have said.</span>
         </div>
     }
+    @* the name's family, where it has one: one decision on the family's page settles the name and its siblings together (Fable's
+       list for Opus, 2026-12-15). Said for a waiting card only: once decided, the family's page already counts it. *@
+    @if (Model.Card.Families is { Count: > 0 } ofFamilies && item.Decision.Method is "queued" or "minted")
+    {
+        foreach (var cf in ofFamilies.Take(3))
+        {
+            var famUrl = $"/p/{Model.Dataset}/families?seed={Uri.EscapeDataString(cf.Key)}";
+            <p class="small" data-card-family><strong>Of a family:</strong> this name is one of the @cf.Names.ToString("N0") in the family
+                <a href="@famUrl">@cf.Label</a> (@cf.Records.ToString("N0") records).
+                @if (cf.Said == "kept" && cf.Thing is not null) { <text>@(cf.By ?? "Someone") kept it there as one thing with @(cf.ThingNames - 1) other name@(cf.ThingNames == 2 ? "" : "s") (<em>@cf.Thing</em>). The family's page says what carrying that out would do: it may decide this name with the others, or wait for one of them to be decided here first.</text> }
+                else if (cf.Said == "kept") { <text>@(cf.By ?? "Someone") spoke of the family, and did not put this name with others.</text> }
+                else if (cf.Said == "left") { <text>The family was looked at and left.</text> }
+                else { <text>Nobody has sorted it yet: saying there which of its names are one thing may settle this one with its siblings.</text> }
+            </p>
+        }
+    }
     <h2 id="candidates">@(chosenGroup is not null ? "What it was decided as" : "Candidates")</h2>
     @foreach (var elsewhere in Model.Card.PublishedElsewhere.Values.Distinct().Take(3))
     {

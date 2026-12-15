@@ -31,14 +31,21 @@ and proposed; (3) MARC built in, the Met sets taken through; (4) a thin Linked A
 (5) the API split; (6) the desk again (name lists, works lists, help from an AI helper by two routes, the card laid
 out by the back end). Schema 25. Last commit of step 6: `10aa8f1`. Full test loop green on 2026-12-11.
 
-**WHERE TO RESUME (written 2026-12-14 evening; the owner is travelling and shut down).** The next task, agreed:
-a THIRD USABILITY RUN by Fable (doc 19, round A: a fresh agent as a new cataloguer, real decisions as `claude`,
-about 50 cards), because what a new person first sees changed on 2026-12-14: the front page (rail and cards), the
-settings page, the desk in order of records, the split at a year, "Look before taking this one", the order of level
-candidates by who was alive. Start both programs first, saying so. After it: its findings, then the open list in
-section 3 ("### The desk", "The workbench as a whole"). Not to be done without his word: a reconcile (the front page
-says one is worth running; back up and read Wickford, Santa Barbara, Bethlehem first), any press of a deciding
-button outside a usability run, a push (89 commits since `45a126e` are unpushed). This file is at 616 lines: tidy it.
+**WHERE TO RESUME (2026-12-15).** The third usability run is DONE (`reports/fable-usability-20261215.md`; 47 names and
+473 records one by one decided as `claude`). The owner reads its findings and its decision table. Its findings, open:
+- FAULT, CONFIRMED: record-by-record decisions (table record_decisions, 17,496 valid) are not in the front page's
+  figures: neither "what people have done" nor "records fully identified"; a part-decided card looks undecided
+  (says all its records, PROVISIONAL, no undo of the lot, stays first in its list).
+- RULE, to count: "Stationery Office" would be taken by vote as Great Britain's where 11 of 12 records are Dublin;
+  the place of publication is not weighed. And the card said "it would be accepted".
+- Suggestions cross kinds: a person under a gallery, a publisher under a town of its name, "Stafford" as Stamford.
+- A sibling shown and left unticked was decided by the rules after the decision (Vicenza, Antwerp: three to look at).
+- The front page sends a newcomer to Families first, its hardest page; Families says it does not yet change matching.
+- "Always, in this field" at equal weight beside Accept; the split at a year trusts the records' dates and the
+  deciding button does not say "for the N ticked"; no word on policy for a body that changed its name.
+- Smaller: sure lists hidden in the desk's picker; Skip for now returns to the list's first card; "Tray"; "load
+  again"/"run again" as plain links; the unfound list not by records; Checks "being counted" for a long time.
+Not without his word: a push (many commits since `45a126e`). This file is past 630 lines: tidy it.
 
 **MATCHING AGAIN (found 2026-12-15, a dry run; `reports/dry-20261215/`).** `reconcile` takes only names with NO decision:
 on a project once matched it considers nothing, so the front page's "worth running again" has no button or command

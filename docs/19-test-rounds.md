@@ -54,3 +54,4 @@ works lists, `reports/fable-works-research-20261213.md`.
 | 2026-12-13 | C | 80 strings of the works lists, researched | `reports/fable-works-research-20261213.md` |
 | 2026-12-13 | A | about 50 cards, works lists, real decisions as `claude` | `reports/fable-usability-20261213.md` |
 | 2026-12-13 | A (second, fresh agent) | 42 cards: authors, places, publishers; 36 decided as `claude` | `reports/fable-usability-20261213b.md` |
+| 2026-12-15 | A (third, fresh agent; from the front page) | 51 cards: largest first, name lists, places; 41 decided as `claude` (6 in part, 473 records one by one) | `reports/fable-usability-20261215.md` |

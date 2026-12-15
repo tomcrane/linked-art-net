@@ -29,6 +29,8 @@ public sealed class FamiliesModel(IAlignmentApi api) : BackendProjectPageModel(a
     public FamilyDetail? One { get; private set; }
     /// <summary>What carrying the open family out would do, where something is kept of it.</summary>
     public FamilyPlan? Plan { get; private set; }
+    /// <summary>On the list's first page: the kept things that wait for the desk.</summary>
+    public FamiliesHeld? Held { get; private set; }
     public string? Message { get; private set; }
     public bool MaySay => Can(Roles.Operator);
 
@@ -43,6 +45,7 @@ public sealed class FamiliesModel(IAlignmentApi api) : BackendProjectPageModel(a
         }
         if (One is { Said.Left: false }) Plan = await Api.FamilyPlanAsync(Reviewer, Dataset, One.Seed, ct);
         if (One is null) All = await Api.FamiliesAsync(Reviewer, Dataset, Math.Max(0, Skip), PageSize, ct);
+        if (One is null && Skip <= 0) Held = await Api.FamiliesHeldAsync(Reviewer, Dataset, ct);
         return Page();
     }
 

@@ -137,6 +137,8 @@ an auction house under five names over two centuries; "National Gallery" meaning
 - `PART` Organisations only. People and places have no equivalent step.
 - `GAP` Text that names two organisations at once ("published for X by Y", "X in association with Y") is kept as one
   thing instead of two organisations and a relation.
+- `BUILT` The Families page lists the sorted organisations that still wait for a first decision at the desk, each
+  with links to its names there.
 - `BUILT` A name waiting at the desk says which group it belongs to, whether the group was sorted, and links to it.
 - `BUILT` The groups are listed by what a decision would settle (the records of their names still waiting or
   with nothing found), and a line is drawn where a group settles less than about ten desk cards would: below it

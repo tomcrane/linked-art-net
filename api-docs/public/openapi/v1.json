@@ -1862,6 +1862,58 @@
         }
       }
     },
+    "/v1/projects/{project}/families/held": {
+      "get": {
+        "tags": [
+          "Families"
+        ],
+        "summary": "The kept things that wait for the desk",
+        "description": "The things a person kept of the families none of whose names is decided yet: carrying the family out can do nothing for them until the desk decides one, after which the rest can follow. Each with its waiting strings of most records that are at the desk (queued, or kept as the project\u0027s own), to open there. Those of most waiting records first. Reads only.",
+        "operationId": "GetFamiliesHeld",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FamiliesHeld"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project}/family/carry-out": {
       "post": {
         "tags": [
@@ -13205,6 +13257,22 @@
         },
         "description": "An entity of a project, as a list shows it."
       },
+      "FamiliesHeld": {
+        "required": [
+          "things"
+        ],
+        "type": "object",
+        "properties": {
+          "things": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeldThing"
+            },
+            "description": "Those things, those of most waiting records first."
+          }
+        },
+        "description": "The things kept of the families that wait for the desk: none of their names is decided yet, so carrying the family out can do nothing for them until the desk decides one."
+      },
       "FamilyCarried": {
         "required": [
           "seed",
@@ -14559,6 +14627,96 @@
           }
         },
         "description": "An identifier an entity holds: a record of an authority file it is the same as."
+      },
+      "HeldString": {
+        "required": [
+          "id",
+          "raw",
+          "field",
+          "records"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "raw": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "A waiting string of a held thing."
+      },
+      "HeldThing": {
+        "required": [
+          "family",
+          "thing",
+          "names",
+          "waitingStrings",
+          "waitingRecords",
+          "first"
+        ],
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string",
+            "description": "The family\u0027s key, to open its page by."
+          },
+          "thing": {
+            "type": "string",
+            "description": "What the person called the thing."
+          },
+          "names": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many names were kept as the thing.",
+            "format": "int32"
+          },
+          "waitingStrings": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many of its strings wait.",
+            "format": "int32"
+          },
+          "waitingRecords": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The records those are in.",
+            "format": "int32"
+          },
+          "first": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeldString"
+            },
+            "description": "Its waiting strings of most records, five at most: where to start at the desk."
+          }
+        },
+        "description": "A kept thing waiting for its first name to be decided at the desk."
       },
       "HelperAnswer": {
         "required": [

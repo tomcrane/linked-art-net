@@ -264,3 +264,7 @@ Nothing is sent anywhere.
 ## What a family would settle
 
 The list comes with those a decision would settle most in first. Each family has `settles` (the records of its names that still wait at the desk or had nothing found) and `settleNames`. The list has `line`, the records about ten desk cards settle by the project's own average, and `aboveLine`, how many families reach it. Ten cards a family is an estimate, not a measurement. The project's standing gives the same for the families not looked at: `worth`, `worthRecords`, `line`.
+
+## Kept things waiting for the desk
+
+`GET /v1/projects/{project}/families/held` (reviewer) lists the things kept of the families none of whose names is decided yet. Carrying the family out can do nothing for them until the desk decides one name. Each has `family`, `thing`, `names`, `waitingStrings`, `waitingRecords` and `first`: up to five of its waiting strings that are at the desk (queued, or kept as the project's own), to open there. A thing a house rule covers is not listed. Reads only.

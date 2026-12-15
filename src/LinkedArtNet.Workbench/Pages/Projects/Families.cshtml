@@ -335,6 +335,25 @@ else
 {
     if (Model.Notice is not null) { <p class="notice">@Model.Notice</p> }
     <form method="get" action="/p/@Model.Dataset/families"><label title="A family found from the strings is opened; failing that, every name that holds the word is gathered as a family, however few.">Find the family of a word or name <input type="search" name="seed" /></label> <button type="submit">Find</button></form>
+    @* the kept things that wait for the desk (Fable's list for Opus, 2026-12-15): a way in, each to a desk card of one of its names *@
+    @if (Model.Held is { Things.Count: > 0 } held)
+    {
+        <details class="card" data-held>
+            <summary><strong>@held.Things.Count kept thing@(held.Things.Count == 1 ? "" : "s") wait@(held.Things.Count == 1 ? "s" : "") for the desk</strong>, in @held.Things.Sum(t => t.WaitingRecords).ToString("N0") records: none of their names is decided yet, so carrying the family out can do nothing for them. Decide one name at the desk, then carry the family out and the rest follow.</summary>
+            <ul class="small">
+            @foreach (var t in held.Things)
+            {
+                <li><strong>@t.Thing</strong> (@t.Names name@(t.Names == 1 ? "" : "s"), in <a href="@Open(t.Family)">@t.Family</a>): @t.WaitingStrings waiting, @t.WaitingRecords.ToString("N0") record@(t.WaitingRecords == 1 ? "" : "s"). Start with
+                    @for (var i = 0; i < t.First.Count; i++)
+                    {
+                        var w = t.First[i];
+                        <a href="/p/@Model.Dataset/review?id=@w.Id">@w.Raw</a><span class="muted"> (@w.Records)</span>@(i < t.First.Count - 1 ? "; " : ".")
+                    }
+                </li>
+            }
+            </ul>
+        </details>
+    }
     <table class="list" data-families>
         <thead><tr><th>Family</th><th class="num" title="The records of its names that still wait at the desk or had nothing found: the most a decision here could settle">Would settle</th><th class="num">Names</th><th class="num" title="All the records its names are in, those the automatic matching settled too">Records</th><th>Its names of most records</th></tr></thead>
         <tbody>

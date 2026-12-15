@@ -17,6 +17,34 @@ public class FamiliesApiTests(ApiFixture fixture)
     private static async Task<HttpStatusCode> RefusedAsync(Func<Task> act) => (await Assert.ThrowsAsync<AlignmentApiException>(act)).Status;
 
     [ApiFact]
+    public async Task A_kept_thing_none_of_whose_names_is_decided_is_listed_as_waiting_for_the_desk()
+    {
+        var api = fixture.Client();
+        var key = "fhd-" + Guid.NewGuid().ToString("N")[..10];
+        await api.MakeProjectAsync("owner", new(key, "Held", $"https://data.example.org/{key}/", StartFrom: "pmc-library"));
+        var collected = new Dictionary<string, long>();
+        foreach (var name in new[] { "Agnew's", "Thos. Agnew & Sons", "Agnew & Sons", "Sotheby's" }) collected[name] = (await fixture.Store.CollectAsync(key, "publisher", name)).Id;
+        Assert.Empty((await api.FamiliesHeldAsync("owner", key)).Things);                   // nothing kept, nothing held
+
+        var family = await api.FamilyAsync("owner", key, "Agnew");
+        var names = family.Groups.SelectMany(g => g.Names).ToList();
+        var gallery = names.First(n => n.Text == "Agnew's"); var firm = names.First(n => n.Text == "Thos. Agnew & Sons"); var other = names.First(n => n.Text == "Agnew & Sons");
+        await api.SayOfFamilyAsync("owner", key, new FamilySaying(family.Seed, [new(gallery.Name, "A"), new(firm.Name, "A"), new(other.Name, "-")]));
+
+        // one of the thing's names waits at the desk on a placeholder, as a run leaves it; the other was never matched
+        var project = (await fixture.Factory.Services.GetRequiredService<ProjectServices>().GetAsync(key))!;
+        var placeholder = await fixture.Store.AddEntityAsync(key, new NewEntity(EntityClass.Group, "Thos. Agnew & Sons", ["Thos. Agnew & Sons"]), project.Scheme);
+        await fixture.Store.DecideAsync(collected["Thos. Agnew & Sons"], placeholder.Id, DecisionMethod.Queued, "{}");
+
+        var held = Assert.Single((await api.FamiliesHeldAsync("owner", key)).Things);
+        Assert.Equal("agnew", held.Family);
+        Assert.Equal(2, held.Names);
+        Assert.Equal(2, held.WaitingStrings);
+        Assert.Equal(collected["Thos. Agnew & Sons"], Assert.Single(held.First).Id);     // only a name at the desk is offered to start with
+        Assert.Equal(HttpStatusCode.NotFound, await RefusedAsync(() => api.FamiliesHeldAsync("mallory", key)));
+    }
+
+    [ApiFact]
     public async Task A_family_is_read_whole_and_what_is_said_of_it_is_kept()
     {
         var api = fixture.Client();

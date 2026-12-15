@@ -11,7 +11,11 @@ namespace LinkedArtNet.Alignment.Reconciliation;
 /// <param name="Housed">Strings a house rule decides record by record: left to it.</param>
 /// <param name="Held">What stops it, where something does.</param>
 public sealed record ThingPlan(string Family, FamilyThing Thing, Entity? Target, string Why, IReadOnlyList<FamilyStanding> Decide, IReadOnlyList<(FamilyStanding String, Entity From)> Move,
-    IReadOnlyList<(Entity Entity, int Strings, int Records)> Merge, IReadOnlyList<FamilyStanding> Housed, string? Held);
+    IReadOnlyList<(Entity Entity, int Strings, int Records)> Merge, IReadOnlyList<FamilyStanding> Housed, string? Held)
+{
+    /// <summary>The thing's strings that wait for a person (a house rule's left out): for a held thing, where the desk can decide the first.</summary>
+    public IReadOnlyList<FamilyStanding> Waiting { get; init; } = [];
+}
 
 /// <summary>One side of an entity that holds what a person kept as different: a thing, or a name standing apart, with its strings there.</summary>
 /// <param name="Claims">The entity's identifiers whose own record is named as one of this side's names.</param>
@@ -101,7 +105,7 @@ public sealed class FamilyApply(IAlignmentStore store, Reconciler reconciler, Re
                         if (others.Count == 0) merge.Add((entity, group.Count(), group.Sum(s => s.Records)));
                         else move.AddRange(group.Select(s => (s, entity)));
                     }
-                plans.Add(new ThingPlan(check.Rule.Key, t.Thing, target, why, target is null ? [] : waiting, move, merge, byRecord, held));
+                plans.Add(new ThingPlan(check.Rule.Key, t.Thing, target, why, target is null ? [] : waiting, move, merge, byRecord, held) { Waiting = waiting });
             }
         // two things a person kept as different, to stand on one entity: nothing is added to that entity until they are parted.
         // Only the things of ONE family were kept as different: two families say nothing of each other (a body and its

@@ -176,6 +176,26 @@ public static class FamilyEndpoints
         .WithDescription("For each thing kept of the family: the entity its names would stand on and why; the entities holding only its names, to be merged into that one; the strings to move off entities that hold other names too; the waiting strings to decide; or why it is held (none of its names is decided yet: the desk decides the first). Reads only. \"kept\" is false, with no things, when nothing has been kept of the family.")
         .Produces<Wire.FamilyPlan>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
 
+        // the kept things that wait for the desk, as a way in (Fable's list for Opus, 2026-12-15: 19 in pmc-2026, found only by a dry
+        // run of the terminal command): one desk decision on any of their names lets the family's page carry the rest
+        v1.MapGet("/projects/{project}/families/held", async (string project, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+            if (refused is not null) return refused;
+            var context = (await projects.GetAsync(p!.Dataset, ct))!;
+            if (!context.Manifest.Families.Any(f => !f.Left)) return Results.Ok(new Wire.FamiliesHeld([]));
+            var reconciler = new Reconciler(store, context.Scheme, [], context.Manifest.ToOptions());
+            var applier = new FamilyApply(store, reconciler, new ReviewService(store, context.Scheme, reconciler), new CurationService(store, context.Scheme, reconciler));
+            var plans = await applier.PlanAsync(p.Dataset, context.Manifest, ct);
+            return Results.Ok(new Wire.FamiliesHeld([.. plans.Where(pl => pl.Target is null && pl.Waiting.Count > 0)
+                .Select(pl => new Wire.HeldThing(pl.Family, pl.Thing.Name, pl.Thing.Names.Count, pl.Waiting.Count, pl.Waiting.Sum(w => w.Records),
+                    [.. pl.Waiting.Where(w => w.Method is DecisionMethod.Queued or DecisionMethod.Minted).OrderByDescending(w => w.Records).Take(5).Select(w => new Wire.HeldString(w.String.Id, w.String.Raw, w.String.Context, w.Records))]))
+                .OrderByDescending(h => h.WaitingRecords)]));
+        })
+        .WithName("GetFamiliesHeld").WithTags("Families").WithSummary("The kept things that wait for the desk")
+        .WithDescription("The things a person kept of the families none of whose names is decided yet: carrying the family out can do nothing for them until the desk decides one, after which the rest can follow. Each with its waiting strings of most records that are at the desk (queued, or kept as the project's own), to open there. Those of most waiting records first. Reads only.")
+        .Produces<Wire.FamiliesHeld>().ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
+
         v1.MapPost("/projects/{project}/family/carry-out", async (string project, Wire.FamilyCarry body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
         {
             var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Operator, ct);

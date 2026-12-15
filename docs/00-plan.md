@@ -201,8 +201,9 @@ bounded, changes nothing the rules decide, and wants a test where one is feasibl
 push. Anything that turns out to need a design choice or a count that decides: stop, write it under Held.
 
 1. DONE 2026-12-15 (Opus): a desk card whose name belongs to a family says so and links to the family's page.
-2. The kept things that wait for the desk (19 in pmc-2026: `families-apply` dry, "HELD") as a list on the Families
-   page, each linking to a desk card of one of its names.
+2. DONE 2026-12-15 (Opus): the kept things that wait for the desk listed on the Families page (`GET families/held`).
+   NOT YET SEEN on pmc-2026 nor timed: it runs the whole families plan each time the list's first page opens. If
+   slow, hold it a few minutes as `FamilyWorth` does.
 3. Settings: dry runs marked as such in the list of runs (manifest JSON has `"shadow": true`).
 4. Front page Checks card: "being counted" stays long after a start; find why, mend if plain.
 5. Desk: the deciding button on a split says "for the N ticked"; "Skip for now" goes on, not back to the first card;

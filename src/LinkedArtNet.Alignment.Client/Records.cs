@@ -755,6 +755,22 @@ public sealed record FamilyPlan(string Family, bool Kept, IReadOnlyList<FamilyPl
 public sealed record FamilyPlanThing(string Name, int Names, string? TargetId, string? TargetLabel, string? Why, string? Held, IReadOnlyList<string> Merge, IReadOnlyList<string> Move,
     int DecideStrings, int DecideRecords, IReadOnlyList<string> Decide, int HousedStrings);
 
+/// <summary>The things kept of the families that wait for the desk: none of their names is decided yet, so carrying the family out can do nothing for them until the desk decides one.</summary>
+/// <param name="Things">Those things, those of most waiting records first.</param>
+public sealed record FamiliesHeld(IReadOnlyList<HeldThing> Things);
+
+/// <summary>A kept thing waiting for its first name to be decided at the desk.</summary>
+/// <param name="Family">The family's key, to open its page by.</param>
+/// <param name="Thing">What the person called the thing.</param>
+/// <param name="Names">How many names were kept as the thing.</param>
+/// <param name="WaitingStrings">How many of its strings wait.</param>
+/// <param name="WaitingRecords">The records those are in.</param>
+/// <param name="First">Its waiting strings of most records, five at most: where to start at the desk.</param>
+public sealed record HeldThing(string Family, string Thing, int Names, int WaitingStrings, int WaitingRecords, IReadOnlyList<HeldString> First);
+
+/// <summary>A waiting string of a held thing.</summary>
+public sealed record HeldString(long Id, string Raw, string Field, int Records);
+
 /// <summary>A family to carry out.</summary>
 public sealed record FamilyCarry(string Seed);
 

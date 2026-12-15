@@ -41,7 +41,7 @@
                        apply to that thing alone and the others to be forgotten (the owner, 2026-12-15) *@
                     @foreach (var t in plan.Things)
                     {
-                        <li><strong>@t.Name</strong> (@t.Names name@(t.Names == 1 ? "" : "s")):
+                        <li>@if (f.Groups.FirstOrDefault(g => g.Letter.Length > 0 && (g.Label == t.Name || g.Names.Any(n => n.Text == t.Name || n.Name == t.Name))) is { } lettered) { <strong title="Its letter in the table below">@lettered.Letter</strong><text> · </text> }<strong>@t.Name</strong> (@t.Names name@(t.Names == 1 ? "" : "s")):
                             @if (t.Held is not null) { <span>waits for the desk. None of its names is decided yet: decide one at the desk and the rest can follow it here.</span> }
                             else
                             {

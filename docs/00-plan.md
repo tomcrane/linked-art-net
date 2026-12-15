@@ -209,6 +209,8 @@ push. Anything that turns out to need a design choice or a count that decides: s
    the unfound list ordered by records; the sure lists shown in the list picker.
 6. Tests that are missing: the record-by-record counting on the front page (`StandingAsync`); carrying a family out
    where a name really is decided, moved, merged (the API test covers only the held case and the refusals).
+8. Families list footer: its count of families above the line includes those already spoken of (the front page's 194
+   counts only those not looked at; the line falls near skip=200). Say so in the footer, or show both.
 7. Housekeeping: tidy this plan (682 lines; the day's account to `15-log.md`), retake doc 16's stale pictures.
 
 NOT for Opus (Fable's, with the owner): the usability runs; suggestions that cross kinds; the second matching pass;

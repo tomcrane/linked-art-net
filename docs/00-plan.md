@@ -66,6 +66,10 @@ out by the back end). Schema 25. Last commit of step 6: `10aa8f1`. Full test loo
   card does not say its name is of a family. PROPOSED, not built: list by what would be settled, with a line
   where the next family settles no more than a few cards would; a way back in from a desk card to its family;
   carrying a kept family out from the page.
+  DRY READING 2026-12-15 (`reports/families-apply-dry-20261215.log`): 28 kept families, 107 things: 87 already stand
+  together (carried out at the builds), 1 has 2 waiting names to decide (3 records), 19 are HELD (no name of the
+  thing decided: the desk decides the first), 2 left to a house rule. Nothing to merge or move. The 19 held
+  things are a list worth showing: one desk decision each settles several names.
 - "Always, in this field" at equal weight beside Accept; the split at a year trusts the records' dates and the
   deciding button does not say "for the N ticked"; no word on policy for a body that changed its name.
 - Smaller: sure lists hidden in the desk's picker; Skip for now returns to the list's first card; "Tray"; "load

@@ -867,6 +867,20 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
                 var ofWhole = firm.Where(c => storeMatches[c.Candidate.EntityId!].Label is { } l && StringKey.Normalise(l) == wholeKey).ToList();
                 if (ofWhole.Count == 1) chosen = ofWhole[0];
             }
+            // a body's name that is, whole and as written, ANOTHER authority's heading is not the project's entity of the same name under
+            // another qualifier (the owner's word, 2026-12-15, after a count: of 144 rule-decided bodies on a heading that names a country,
+            // "Council for the Encouragement of Music and the Arts (Northern Ireland)", LoC's own heading, stood on the project's
+            // "... (Great Britain)", another of LoC's). Only where a source has the string's very heading and the entity does not hold
+            // that record but holds ANOTHER of the same source, so that the source itself tells the two apart: "Harewood House (Leeds)",
+            // no one's heading, still takes the project's "Harewood House (England)", and LoC's "Chatsworth (England)" the project's
+            // "Chatsworth (Derbyshire)" that holds TGN's record and none of LoC's (38 read, 2026-12-15: the wider rule held back 25 right)
+            if (chosen is not null && (chosen.Candidate.Class ?? reading.Classes[0]) != EntityClass.Person && reading.String.Raw.Trim() is var asWritten
+                && Qualified.Split(asWritten).Qualifier is { } writtenQualifier && storeMatches[chosen.Candidate.EntityId!] is { Label: { } heldLabel } held
+                && Qualified.Split(heldLabel).Qualifier is { } heldQualifier && Qualified.Agrees(writtenQualifier, heldQualifier) == false)
+            {
+                var headings = await store.FindAuthoritiesByLabelsAsync(NameMatcher.Keys(asWritten), null, null, 50, ct);
+                if (headings.Any(h => string.Equals(h.Label?.Trim(), asWritten, StringComparison.OrdinalIgnoreCase) && !held.Equivalents.Any(q => q.Uri == h.Uri) && held.Equivalents.Any(q => q.Source == h.Source))) chosen = null;
+            }
             if (chosen is not null && chosen.Candidate.ProvisionalQueued) chosen = null;
             // a queued string reconsidered (the second pass, the desk looking again) is one its own indexes could not settle, and an entity
             // with records behind it answers it silently only from the top: when the string's index stage puts one of those records at the

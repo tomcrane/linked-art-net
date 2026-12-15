@@ -56,6 +56,28 @@ public class Finding106Tests(PostgresFixture pg)
     }
 
     [PostgresFact]
+    public async Task A_name_that_is_another_heading_of_the_entitys_own_source_is_not_matched_silently()
+    {
+        // counted 2026-12-15: "Council ... (Northern Ireland)", LoC's own heading, stood on the project's entity of LoC's "... (Great Britain)"
+        var ds = "hdg" + Guid.NewGuid().ToString("N")[..5];
+        var scheme = new IdentifierScheme("https://data.example.org/" + ds);
+        const string gb = "http://id.loc.gov/authorities/names/nr94990001", ni = "http://id.loc.gov/authorities/names/nb2006990002";
+        await pg.Store.PutAuthorityAsync(Heading("loc", gb, "Council for Testing Music (Great Britain)", "Group"));
+        await pg.Store.PutAuthorityAsync(Heading("loc", ni, "Council for Testing Music (Northern Ireland)", "Group"));
+        var british = await pg.Store.AddEntityAsync(ds, new NewEntity(EntityClass.Group, "Council for Testing Music (Great Britain)", ["Council for Testing Music (Great Britain)", "Council for Testing Music"], Status: EntityStatus.Aligned), scheme);
+        await pg.Store.AddEquivalentAsync(british.Id, new Equivalent(gb, "loc", DecisionMethod.Vote, 1, DateTimeOffset.UtcNow));
+        var reconciler = new Reconciler(pg.Store, scheme, [new LocalIndexSource(pg.Store, "loc")], ProjectManifest.PmcDefault.ToOptions());
+
+        var northern = await reconciler.EvaluateAsync(ds, await pg.Store.CollectAsync(ds, "corpauthor", "Council for Testing Music (Northern Ireland)"), includeStore: true);
+        Assert.Equal(Outcome.Queued, northern.Outcome); // for a person: the project's entity and the string's own heading, side by side
+
+        // the entity's own heading, and the bare name, still take it
+        var own = await reconciler.EvaluateAsync(ds, await pg.Store.CollectAsync(ds, "corpauthor", "Council for Testing Music (Great Britain)"), includeStore: true);
+        Assert.Equal(Outcome.MatchedStore, own.Outcome);
+        Assert.Equal(british.Id, own.StoreMatch!.Id);
+    }
+
+    [PostgresFact]
     public async Task A_level_word_against_an_entity_of_another_level_is_not_matched_silently()
     {
         // "Hannover (Province)" was matched silently to the project's "Hannover", aligned to TGN's Hannover in North Dakota, an inhabited

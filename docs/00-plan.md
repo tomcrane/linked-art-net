@@ -41,12 +41,19 @@ out by the back end). Schema 25. Last commit of step 6: `10aa8f1`. Full test loo
   Richmond (N.Z.) with records of Richmond, Surrey (2 names); "... Music and the Arts (Northern Ireland)" on the
   heading "(Great Britain)" (2 names: the string's OWN qualifier contradicts the heading's); "Ordnance Survey" on
   Ordnance Survey (Ireland), no place (doubtful). A body as AUTHOR is often published abroad, rightly (Lille in Gent).
-  So a place-of-publication rule would catch about 2 in 144 and Stationery Office: little. Put to the owner: (a) a
-  qualifier of the string that names another country than the heading's is a conflict; (b) a caution on the card,
-  not a rule, where the heading names a country and the records are published elsewhere. Not built.
+  So no place-of-publication rule. BUILT 2026-12-15 (his word): a body's name that is, as written, another heading of
+  a source the entity already holds a record of does not take that entity silently (`reports/q-heading2.sql`: nine
+  names, all read as different headings; eight now go to the desk or the indexes, "St. Michael and All Angels (Church
+  : Berwick, England)" on the Great Witley church still matches: OPEN). The nine stand as decided until a pass or a
+  person takes them up. NEXT, his word given: a CAUTION on the card where the heading names a country and most of
+  the records are published elsewhere. Seen on the way: "Environment (Aesthetics)" and "Mannerism (Architecture)",
+  LCSH's own headings, would be minted.
 - Suggestions cross kinds: a person under a gallery, a publisher under a town of its name, "Stafford" as Stamford.
 - A sibling shown and left unticked was decided by the rules after the decision (Vicenza, Antwerp: three to look at).
-- The front page sends a newcomer to Families first, its hardest page; Families says it does not yet change matching.
+- Families is RIGHTLY first (the owner, 2026-12-15): it is the UI-driven way of making the common aliases that
+  pmc-lux kept as files (github.com/digirati-co-uk/pmc-lux, authority-strings), and having them early removed much
+  later work in the original run. So the finding is the page, not its place: say what A/B/APART and Keep do before
+  the buttons, and say truly what a family changes in matching.
 - "Always, in this field" at equal weight beside Accept; the split at a year trusts the records' dates and the
   deciding button does not say "for the N ticked"; no word on policy for a body that changed its name.
 - Smaller: sure lists hidden in the desk's picker; Skip for now returns to the list's first card; "Tray"; "load

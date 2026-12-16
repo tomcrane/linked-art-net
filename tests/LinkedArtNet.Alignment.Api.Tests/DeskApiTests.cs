@@ -158,6 +158,35 @@ public class DeskApiTests(ApiFixture fixture)
     }
 
     [ApiFact]
+    public async Task Records_decided_one_by_one_are_counted_where_the_project_stands()
+    {
+        // the front page counted only whole-name decisions: 473 records decided one by one in a usability run did not show (2026-12-15)
+        var api = fixture.Client();
+        var key = "rbr-" + Guid.NewGuid().ToString("N")[..10];
+        await api.MakeProjectAsync("owner", new(key, "By record", $"https://data.example.org/{key}/"));
+        var s = await fixture.Store.CollectAsync(key, "publisher", "Jones & Co");
+        var project = (await fixture.Factory.Services.GetRequiredService<ProjectServices>().GetAsync(key))!;
+        var placeholder = await fixture.Store.AddEntityAsync(key, new NewEntity(EntityClass.Group, "Jones & Co", ["Jones & Co"]), project.Scheme);
+        await fixture.Store.DecideAsync(s.Id, placeholder.Id, DecisionMethod.Queued, "{}");
+        await fixture.Store.PutExamplesAsync([.. Enumerable.Range(1, 3).Select(n => new StringExample(s.Id, "r" + n, "lib", "A book", "1900", "publisher", "{}"))]);
+        var firm = await fixture.Store.AddEntityAsync(key, new NewEntity(EntityClass.Group, "Jones and Company", ["Jones and Company"]), project.Scheme);
+
+        var before = await api.StandingAsync("owner", key);
+        Assert.Equal(0, before.RecordsIdentified);
+        Assert.Empty(before.Days);
+
+        var done = await api.DeskActAsync("owner", key, s.Id, "same-as", new DeskAct(Entity: firm.Id, Records: ["rec|lib|r1", "rec|lib|r2"]));
+        Assert.StartsWith("2 records decided", done.Said);
+
+        var after = await api.StandingAsync("owner", key);
+        Assert.Equal(2, after.RecordsIdentified);                        // the two records are identified; the third still waits
+        Assert.Equal(1, after.Waiting);                                  // and so does the name, for its third record
+        var day = Assert.Single(after.Days);
+        Assert.Equal("owner", day.Who);
+        Assert.Equal(2, day.OneByOne);
+    }
+
+    [ApiFact]
     public async Task A_helper_is_given_a_card_as_a_question_and_its_answer_is_kept_and_decides_nothing()
     {
         var api = fixture.Client();

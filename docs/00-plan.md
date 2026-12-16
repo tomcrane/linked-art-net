@@ -210,8 +210,8 @@ push. Anything that turns out to need a design choice or a count that decides: s
 5. PART 2026-12-16 (Opus): DONE the deciding buttons say "for the N ticked" while records are ticked; DONE "Skip
    for now" opens the card after it in its list and field. HELD for Fable (below): the unfound list by records, the
    sure lists on the front page.
-6. Tests that are missing: the record-by-record counting on the front page (`StandingAsync`); carrying a family out
-   where a name really is decided, moved, merged (the API test covers only the held case and the refusals).
+6. DONE 2026-12-16 (Opus): tests for records decided one by one on the front page, and for carrying a family out that
+   decides a name and merges an entity (a move is still untested). It found a mismatch, held below.
 7. Housekeeping: tidy this plan (682 lines; the day's account to `15-log.md`), retake doc 16's stale pictures.
 8. Families list footer: its count of families above the line includes those already spoken of (the front page's 194
    counts only those not looked at; the line falls near skip=200). Say so in the footer, or show both.
@@ -231,6 +231,10 @@ open is in section 3 under "The desk".
 - 2026-12-16 (Opus), item 5, the sure lists: the usability run's change 9 asks to offer "no other candidate" and "work's
   record names the first candidate" on the front page with their counts (the picker shows a count only after choosing).
   A change to the front page's ways in: not built.
+- 2026-12-16 (Opus), item 6: a kept family's plan counts a name never matched (no decision at all) among those it will
+  decide, but carrying it out skips it in silence (the desk's Same as needs a decision to replace). Not met on a matched
+  project (pmc-2026 has none undecided); met where families are kept before the first matching. Whether the plan leaves
+  them out or the carry-out decides them is a choice. Found by the new test, which now queues the name first.
 
 ## 3. Open, by area
 

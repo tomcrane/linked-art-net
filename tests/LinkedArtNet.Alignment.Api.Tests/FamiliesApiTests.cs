@@ -48,6 +48,25 @@ public class FamiliesApiTests(ApiFixture fixture)
         var decidedOn = await fixture.Store.AddEntityAsync(key, new NewEntity(EntityClass.Group, "Thos. Agnew & Sons Ltd", ["Thos. Agnew & Sons Ltd"]), project.Scheme);
         await fixture.Store.DecideAsync(collected["Thos. Agnew & Sons"], decidedOn.Id, DecisionMethod.Human, "{}");
         Assert.Empty((await api.FamiliesHeldAsync("owner", key)).Things);
+
+        // carried out for real: the three names kept as one thing, one on the entity of most records, one alone on an entity of its
+        // own, one waiting on a placeholder as a run leaves it. The lone entity is merged into the thing's, and the waiting name decided onto it.
+        await api.SayOfFamilyAsync("owner", key, new FamilySaying(family.Seed, [new(gallery.Name, "A"), new(firm.Name, "A"), new(other.Name, "A")]));
+        await fixture.Store.PutExamplesAsync([.. Enumerable.Range(1, 3).Select(n => new StringExample(collected["Thos. Agnew & Sons"], "r" + n, "lib", "A catalogue", "1900", "publisher", "{}"))]);
+        var lone = await fixture.Store.AddEntityAsync(key, new NewEntity(EntityClass.Group, "Agnew's", ["Agnew's"]), project.Scheme);
+        await fixture.Store.DecideAsync(collected["Agnew's"], lone.Id, DecisionMethod.Human, "{}");
+        var waits = await fixture.Store.AddEntityAsync(key, new NewEntity(EntityClass.Group, "Agnew & Sons", ["Agnew & Sons"]), project.Scheme);
+        await fixture.Store.DecideAsync(collected["Agnew & Sons"], waits.Id, DecisionMethod.Queued, "{}");
+        var plan = await api.FamilyPlanAsync("owner", key, family.Seed);
+        var thing = Assert.Single(plan.Things);
+        Assert.Equal(decidedOn.Id, thing.TargetId);
+        Assert.Equal((1, 0, 1), (plan.Decide, plan.Move, plan.Merge));
+        var carried = await api.CarryOutFamilyAsync("owner", key, family.Seed);
+        Assert.Equal((1, 0, 1), (carried.Decided, carried.Moved, carried.Merged));
+        Assert.Equal(decidedOn.Id, (await fixture.Store.DecisionForAsync(collected["Agnew & Sons"]))!.EntityId);
+        Assert.Equal(decidedOn.Id, (await fixture.Store.GetEntityAsync(lone.Id))!.MergedInto);
+        var after = await api.FamilyPlanAsync("owner", key, family.Seed);
+        Assert.Equal((0, 0, 0), (after.Decide, after.Move, after.Merge));
     }
 
     [ApiFact]

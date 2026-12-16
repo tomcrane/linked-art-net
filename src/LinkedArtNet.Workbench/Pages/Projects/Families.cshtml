@@ -379,6 +379,6 @@ else
     <p>
         @if (Model.Skip > 0) { <a href="/p/@Model.Dataset/families?skip=@Math.Max(0, Model.Skip - FamiliesModel.PageSize)">Earlier</a> }
         @if (Model.Skip + FamiliesModel.PageSize < Model.All.Total) { <a href="/p/@Model.Dataset/families?skip=@(Model.Skip + FamiliesModel.PageSize)">Later</a> }
-        <span class="muted">@Model.All.Total.ToString("N0") families, those a decision would settle most in first; @Model.All.AboveLine.ToString("N0") would each settle as much as ten desk cards.</span>
+        <span class="muted">@Model.All.Total.ToString("N0") families, those a decision would settle most in first; @Model.All.AboveLine.ToString("N0") would each settle as much as ten desk cards, @Model.All.AboveLineNotLooked.ToString("N0") of them not yet looked at.</span>
     </p>
 }

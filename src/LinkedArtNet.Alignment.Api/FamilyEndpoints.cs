@@ -125,7 +125,8 @@ public static class FamilyEndpoints
             return Results.Ok(new Wire.FamilyList(view.All.Count, view.Fields, [.. ordered.Skip(Math.Max(0, skip ?? 0)).Take(Math.Clamp(limit ?? 50, 1, 200)).Select(f =>
                 new Wire.FamilySummary(f.Key, f.Seeds, f.Names.Count, f.Records, [.. f.Names.Take(4).Select(n => new Wire.NameCount(n.Raw, n.Records))],
                     Word(f.Seeds.Select(x => view.Said.TryGetValue(x, out var s) ? s : null).FirstOrDefault(x => x is not null)), worth[f.Key].Records, worth[f.Key].Names))],
-                line, ordered.Count(f => worth[f.Key].Records >= line)));
+                line, ordered.Count(f => worth[f.Key].Records >= line),
+                ordered.Count(f => worth[f.Key].Records >= line && !f.Seeds.Any(view.Said.ContainsKey))));
         })
         .WithName("ListFamilies").WithTags("Families").WithSummary("The families found among a project's names of bodies")
         .WithDescription("Names that hold the same word or phrase, found from the strings alone: no authority is asked and no decision read. Those a decision would settle most in come first: \"settles\" is the records of a family's names that still wait or had nothing found, \"line\" what ten desk cards settle by the project's own average (an estimate of where the desk does as well), \"aboveLine\" the families at or over it. \"skip\" and \"limit\" (50 unless said, 200 at most) page through them. The names are read once and held ten minutes, so the first asking of a large project takes some seconds.")

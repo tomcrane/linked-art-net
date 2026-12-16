@@ -13658,7 +13658,17 @@
               "integer",
               "string"
             ],
-            "description": "How many families settle that many or more.",
+            "description": "How many families settle that many or more, those already spoken of with them.",
+            "format": "int32",
+            "default": 0
+          },
+          "aboveLineNotLooked": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Of those, how many nobody has spoken of yet: the figure the front page gives.",
             "format": "int32",
             "default": 0
           }

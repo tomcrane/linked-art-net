@@ -86,6 +86,7 @@ public class FamiliesApiTests(ApiFixture fixture)
         // listed by what a decision would settle, with the line below which the desk does as well; nothing is decided here, so nothing waits
         Assert.True(all.Line >= 2);
         Assert.Equal(all.Items.Count(f => f.Settles >= all.Line), all.AboveLine);
+        Assert.Equal(all.AboveLine, all.AboveLineNotLooked);                       // nothing spoken of yet
         Assert.Equal(all.Items.OrderByDescending(f => f.Settles).Select(f => f.Settles), all.Items.Select(f => f.Settles));
 
         // asked for by a word: every name that holds it, gathered because it was asked for

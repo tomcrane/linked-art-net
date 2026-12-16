@@ -550,8 +550,9 @@ public sealed record TwoThings(string Id, string Other, string? Why = null);
 /// <param name="Fields">The fields the names were read from, named for a person.</param>
 /// <param name="Items">The families asked for: those a decision would settle most in first.</param>
 /// <param name="Line">The fewest records a family must settle to be worth a person's time before the desk: what ten desk cards settle, by the project's own average. An estimate.</param>
-/// <param name="AboveLine">How many families settle that many or more.</param>
-public sealed record FamilyList(int Total, IReadOnlyList<string> Fields, IReadOnlyList<FamilySummary> Items, int Line = 0, int AboveLine = 0);
+/// <param name="AboveLine">How many families settle that many or more, those already spoken of with them.</param>
+/// <param name="AboveLineNotLooked">Of those, how many nobody has spoken of yet: the figure the front page gives.</param>
+public sealed record FamilyList(int Total, IReadOnlyList<string> Fields, IReadOnlyList<FamilySummary> Items, int Line = 0, int AboveLine = 0, int AboveLineNotLooked = 0);
 
 /// <summary>A family, briefly.</summary>
 /// <param name="Key">Its key: the first of its words. What to ask for it by.</param>

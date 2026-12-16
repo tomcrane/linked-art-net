@@ -263,7 +263,7 @@ Nothing is sent anywhere.
 
 ## What a family would settle
 
-The list comes with those a decision would settle most in first. Each family has `settles` (the records of its names that still wait at the desk or had nothing found) and `settleNames`. The list has `line`, the records about ten desk cards settle by the project's own average, and `aboveLine`, how many families reach it. Ten cards a family is an estimate, not a measurement. The project's standing gives the same for the families not looked at: `worth`, `worthRecords`, `line`.
+The list comes with those a decision would settle most in first. Each family has `settles` (the records of its names that still wait at the desk or had nothing found) and `settleNames`. The list has `line`, the records about ten desk cards settle by the project's own average, and `aboveLine`, how many families reach it, and `aboveLineNotLooked`, how many of those nobody has spoken of yet (the figure the front page gives). Ten cards a family is an estimate, not a measurement. The project's standing gives the same for the families not looked at: `worth`, `worthRecords`, `line`.
 
 ## Kept things waiting for the desk
 

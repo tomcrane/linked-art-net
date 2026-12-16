@@ -213,8 +213,8 @@ push. Anything that turns out to need a design choice or a count that decides: s
 6. DONE 2026-12-16 (Opus): tests for records decided one by one on the front page, and for carrying a family out that
    decides a name and merges an entity (a move is still untested). It found a mismatch, held below.
 7. Housekeeping: tidy this plan (682 lines; the day's account to `15-log.md`), retake doc 16's stale pictures.
-8. Families list footer: its count of families above the line includes those already spoken of (the front page's 194
-   counts only those not looked at; the line falls near skip=200). Say so in the footer, or show both.
+8. DONE 2026-12-16 (Opus): the Families footer gives both counts above the line: all, and those not yet looked at
+   (the front page's figure).
 
 NOT for Opus (Fable's, with the owner): the usability runs; suggestions that cross kinds; the second matching pass;
 "St. Michael and All Angels" still matched wrongly (string 2767972); siblings the rules decide after a split; the

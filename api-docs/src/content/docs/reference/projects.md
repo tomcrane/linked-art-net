@@ -292,10 +292,10 @@ With them:
 
 - `records`, `recordsNaming`, `recordsIdentified`: the project's records, those that name anything, and those in which every name is of the first two kinds.
 - `waitingByField`: the waiting names by field (`context`, `field` as named for a person, `strings`, `records`), most first.
-- `families`: `total`, `spoken` (a person has said something of them), `waiting`, and the `waitingNames` and `waitingRecords` of those. **Null while the families are being found** behind the answer, which takes some seconds the first time: ask again.
+- `families`: `total`, `spoken` (a person has said something of them), `waiting`, and the `waitingNames` and `waitingRecords` of those; of those, `worth`, how many would each settle as much as ten desk cards or more (null while not counted), `worthRecords`, the records they would settle between them, and `line`, the records ten desk cards settle by the project's own average (see [what a family would settle](../families/#what-a-family-would-settle)). **Null while the families are being found** behind the answer, which takes some seconds the first time: ask again.
 - `days`: what each person decided on the last days anyone did (`day` in UTC, `who`, `decided`, `records`: the records those names are in, with the records decided one by one; `oneByOne`: how many of them were decided record by record). Decisions that stand today. A record counts as identified when each name in it is settled for the name or for that record.
 
-- `since`: what has happened since the names were last matched automatically, each a reason to match them again: `lastRun`, `familiesSaid`, `rulesSaved` (where the rules were saved after the last family was spoken of), `authoritiesLoaded`, and `anyReason`.
+- `since`: what has happened since the names were last matched automatically, each a reason to match them again: `lastRun` (the last run that decided: a dry run of the rules is not one), `familiesSaid`, `rulesSaved` (where the rules were saved after the last family was spoken of), `authoritiesLoaded` (the sources loaded since, of those the project asks), and `anyReason`.
 
 The records are counted again only when the four figures of names have moved.
 

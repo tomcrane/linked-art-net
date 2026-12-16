@@ -26,9 +26,11 @@ string as the desk shows it is a **card**; each thing a person can do with it is
 | `by` | the field the string's records are grouped by |
 | `allRecords` | `true`: every record of the string (five hundred a group at most), where a card gives the first three of each group |
 
-On opening a waiting card with several candidates the back end may ask the Library of Congress or ULAN for up to six
-of their records (four seconds at most, once: the store keeps them), since what a heading was made from is what tells
-namesakes apart. It does not while [in maintenance](../state/#maintenance).
+On opening a waiting card with two or more live candidates the back end asks the Library of Congress or ULAN for
+those of their records it has not yet fetched, when there are six or fewer (none when there are more), four seconds at
+most, once: the store keeps them. What a heading was made from is what tells namesakes apart. The card is then read
+again with what was fetched, as it was being shown (under today's rules, or as queued); `autoFetched` says how many
+records were fetched. It does not fetch while [in maintenance](../state/#maintenance), nor for `look`.
 
 The answer is large. `item` is null when nothing waits in the list asked for.
 
@@ -123,12 +125,13 @@ An entity among the candidates (`entities`) carries `checks` where a check lists
 
 ### The source records: `records`
 
-`count` records in all, grouped by what the field `by` says, the largest groups, the first few records of each
+`count` records in all, grouped by what the field `by` says: the eight largest groups and the first three records of
+each (forty groups and five hundred records a group with `allRecords`). Each record has `system`, `record`, `url` where
+the project's rules give one, `title`, `date`, and `naming`, the record's other fields. `reprint` says why a record may
+be a reprint or a later edition, whose author may be long dead. `hints` say where a group's publisher is. `via` is the
+whole heading whose records these are, when the string is a part of one.
 
 `profile` (four records or more) is all of them at once: `read` records over the years `from` to `to` (`dated` of them carry a date), and for each other field that two records or more agree in, its commonest values (`top`: `value`, `records`), how many values it has (`distinct`) and how many records lack it (`without`). `apart` names the records dated far from the rest (outside the middle half of the dates by three times its width, and by 25 years at least), with `why`; `apartInAll` counts them. Counts only: nothing is decided by it.
-(`system`, `record`, `url` where the project's rules give one, `title`, `date`, and `naming`, the record's other
-fields). `reprint` says why a record may be a reprint or a later edition, whose author may be long dead. `hints` say
-where a group's publisher is. `via` is the whole heading whose records these are, when the string is a part of one.
 
 ### What else the desk knows
 
@@ -137,7 +140,8 @@ Each is empty when it does not apply.
 | Field | |
 | --- | --- |
 | `fields`, `homePlace`, `acceptScore`, `identifierBase`, `deskKinds` | the project's fields in plain words, its home place, the score at which a rule may accept, the address its own entities begin with, the kinds of fault a record may be logged for |
-| `layout` | how the card is laid out: `order` (the candidates, as indexes into `item.evidence.groups`, in the order to show them: one a source cites for this string's own records first; then, where the string is read as a body's first (a publisher, a corporate author) and is not written with a person's title, a candidate that is a body and scores 0.90 or more before the candidates that are persons alone; then by score, an auction house first on sale catalogues, and among level candidates the one in the project's home place), `chosen` (on a decided card, the candidate it was decided as, which leads), `pins` (by candidate, the letter of its markers), `points` (the map's markers: `lat`, `lng`, `label`, `pin`, `chosen`, `approximate` when the coordinates are borrowed, `focus` when the map should open there) and `unplaced` (places with no coordinates anywhere), `bodiesLead` (true when a body was put before persons for the field's sake, so the first shown may score under the top), `leads` (why the first is first, when it is more than its score: `rules` it is what today's rules would take (the item's `wouldTake` and `wouldBy`, set when `lookedAgain` says the rules would decide it), `cited` its own source cites a record of the string, `work` a library's record of the work names it and its heading is dated or qualified, `body`) and `highlight` (false when the first is only one of several level on the name: a client should not mark it out) |
+| `layout` | how the card is laid out: `order` (the candidates, as indexes into `item.evidence.groups`, in the order to show them: one a source cites for this string's own records first; then, where the string is read as a body's first (a publisher, a corporate author) and is not written with a person's title, a candidate that is a body and scores 0.90 or more before the candidates that are persons alone; then by score, an auction house first on sale catalogues, and among level candidates the one in the project's home place; among level places the one at home leads even over
+the rules' order, unless the rules found one place the prominent one or the string itself says where it is), `chosen` (on a decided card, the candidate it was decided as, which leads), `pins` (by candidate, the letter of its markers), `points` (the map's markers: `lat`, `lng`, `label`, `pin`, `chosen`, `approximate` when the coordinates are borrowed, `focus` when the map should open there) and `unplaced` (places with no coordinates anywhere), `bodiesLead` (true when a body was put before persons for the field's sake, so the first shown may score under the top), `leads` (why the first is first, when it is more than its score: `rules` it is what today's rules would take (the item's `wouldTake` and `wouldBy`, set when `lookedAgain` says the rules would decide it), `cited` its own source cites a record of the string, `work` a library's record of the work names it and its heading is dated or qualified, `body`) and `highlight` (false when the first is only one of several level on the name: a client should not mark it out) |
 | `help` | on a waiting card: [help with it](#help-with-a-card), and what a helper last said |
 | `candidateEntity` | by a candidate's address, the entity of the project that candidate is, or that holds its record now: accepting the record is saying "the same as" that entity |
 | `standingOn` | by a record's address, how much of the project already stands on it. Used, which is not to say rightly |
@@ -158,6 +162,7 @@ Each is empty when it does not apply.
 | `plan`, `planRefused` | what accepting the `targets` together would do |
 | `held` | by an identifier's address, what its record says it is |
 | `tally` | for an open list: `decided`, how many strings people have decided from it, and `onNamed`, for a list of what a work's record names, how many of those went to someone the record names. Counted from 2026-12-12 |
+| `autoFetched` | how many candidate records were [fetched on opening the card](#get-v1projectsprojectdesk) |
 | `timings` | how long each stage of building the card took in the back end, in order: `stage` and `ms`. A measure to read |
 | `whyItWaits`, `saidOfAll` | for a waiting string, why the rules left it for a person: a sentence to follow "Why it waits for a person:"; and what the rules say of every live candidate alike, to say once and not on each. The sentence also says when a body is shown first under candidates that score higher, when the string says where it is and no level candidate is known to be there, and when today's rules would decide the string and it waits only for the next run |
 | `localKinds`, `localIsNow`, `notANameLooksLike` | for keeping a local authority: the kinds, the field's usual ones first; and the reason the string itself suggests for not being a name |
@@ -264,7 +269,7 @@ person still sends the act. There are two routes to an answer.
 
 | | |
 | --- | --- |
-| `POST …/desk/{id}/ask-helper` | **spends money** on the back end's own key: one call for one card, which waits for the answer (a minute at most) and returns it. An operator's. `409` when the back end has no key or the string no longer waits |
+| `POST …/desk/{id}/ask-helper` | **spends money** on the back end's own key: one call for one card, which waits for the answer (eighty seconds at most) and returns it. An operator's. `409` when the back end has no key or the string no longer waits |
 | `GET …/desk/{id}/question` | the question as text, for one card. Reads only |
 | `GET …/desk/questions` | the questions of a list: `method` (`queued`, or a list of names the project already has), `context`, `after`, `limit` (10 unless said, 25 at most). Reads only |
 | `POST …/desk/answers` | answers made elsewhere, taken in. An operator's |
@@ -297,9 +302,11 @@ answer for a string takes the place of an earlier one.
 candidate leaves an answer standing; a candidate come or gone does not.
 
 On the card, `help` carries `hasKey`, `mayAsk` (the person is an operator), `model`, `questionHash`, and `said`:
-the answer's fields, with `candidateLabel` and `uris` (what choosing the candidate would accept: record addresses,
+the answer's fields in the card's own spelling (`step`, `candidate`, `recommendation`, `reasons`, `generalKnowledge`,
+`confidence`, `toCheck`), with `candidateLabel` and `uris` (what choosing the candidate would accept: record addresses,
 or one entity's id), `model` (beginning `file ` when it was sent in), `by`, `at`, and `current`, false when the
-card's candidates have changed since the answer was given.
+card's candidates have changed since the answer was given. For a paid call it also has `inputTokens`, `outputTokens`
+and `seconds`; `failed` is set, and the other fields empty, when the call came to nothing, and says why.
 
 ## Statuses
 

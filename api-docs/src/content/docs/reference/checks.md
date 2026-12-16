@@ -156,7 +156,7 @@ not on the list.
 | `odd` | a string that is neither where the item is nor in the place the item names |
 | `rival` | a better-known place of the same name elsewhere, which the bare label would be taken for |
 | `suggestedLabel` | a label with a qualifier: the Library of Congress heading the entity holds |
-| `strings[]` | its strings: `id`, `text`, `field`, `records`, and `shown`, some of the records |
+| `strings[]` | its strings: `id`, `text`, `field`, `records`, and `shown`, some of the records: `id`, `title`, `date`, `element` (where in the record the string came from) and `fields[]` (`name`, `values`), the record's fields that name things |
 | `others[]`, `found[]` | the project's other places of the name, and those `find` found: `id`, `label`, `status`, `sources`, `placement`, `strings` |
 | `records[]` | what `ifind` found: `uri`, `source`, `label`, `type`, `chain`, `says` |
 | `identifiers[]` | the entity's identifiers: `uri`, `source`, `method`, and `imported` (an import gave it, so it probably describes the same wrong place) |

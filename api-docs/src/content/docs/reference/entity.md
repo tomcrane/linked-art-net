@@ -125,7 +125,9 @@ different things in `about` are the sign of an entity aligned to two different t
 | `strings[]` | array | the strings that stand on it: `id`, `text`, `context`, `field`, `fieldAbout` (what the field holds, where the project's rules say), `occurrences`, `method` ([how it stands](../entities/#how-a-string-stands)), `reviewer` and `decidedAt` |
 | `parts[]` | array | for a compound heading, its parts: `id`, `text`, `context`, `method` (`null` when undecided) and the `entity` the part stands on (`id`, `label`, `class`, `status`) |
 | `byRecord[]` | array | records decided onto it one by one, where one spelling means different things in different records: `string` (`null` when no longer collected), `text`, `field`, `record` |
-| `inRecords[]` | array | some of the records its strings were seen in, the most frequent strings first, eight records at most and none twice. Each record: `id`, `title`, `date`, `element` (where in the record the string came from) and `fields[]`, the record's fields that name things |
+| `inRecords[]` | array | some of the records its strings were seen in, the most frequent strings first, eight records at most and none twice. A record of one of its strings that was decided by itself onto another entity
+is left out (one spelling may be two people); the records decided by themselves onto this entity are added, under the
+string they are of (four strings, three records each, at most). Each record: `id`, `title`, `date`, `element` (where in the record the string came from) and `fields[]`, the record's fields that name things |
 
 #### What waits for a person
 

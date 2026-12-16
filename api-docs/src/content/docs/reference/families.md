@@ -138,7 +138,7 @@ A family found from the strings is given; failing that, every name that holds th
 | `groups[].names[].new` | boolean | it was not among the names when the family was last spoken of |
 | `groups[].names[].disagreed` | boolean | the two models put it in different things |
 | `groups[].names[].helperKind`, `.helperReason` | string or `null` | for a name standing apart, what the helper called it and why |
-| `relations[]` | array | relations to offer: those kept, and those the helper gives. `key` names one when keeping |
+| `relations[]` | array | relations to offer: those kept, and those the helper gives. `key` names one when keeping; `from`, `says`, `to` (and `toAmongNames`, whether the other body is one of the family's names), `when`, `note`, `checked` (a person has checked it), `source` (who told it: a person, or a model) and `kept`. A relation joins nothing and decides no string |
 | `relationKinds[]` | array | the kinds a relation may be |
 | `helper` | object | see [the helper](#the-helper) |
 
@@ -259,6 +259,15 @@ Nothing is sent anywhere.
 
 `GET /v1/projects/{project}/family/plan?seed=` (reviewer) says what keeping the family would do to the store, thing by thing: the entity a thing's names would stand on and why, the entities to merge into it, the strings to move onto it, the waiting strings to decide, or why the thing is held (none of its names is decided yet). It reads only. `kept` is false when nothing is kept of the family.
 
+| Field | |
+| --- | --- |
+| `merge`, `move`, `decide`, `decideRecords`, `held` | in all: entities to merge, strings to move off entities that hold other names too, waiting strings to decide and the records they are in, and things held |
+| `anythingToDo` | whether carrying it out would change anything |
+| `things[]` | each thing: `name` (its name of most records), `names` (how many were kept as it), `targetId` and `targetLabel` (the entity its names would stand on; null when held), `why` that entity, `held` (why nothing can be done for it yet), `merge` and `move` (each in words), `decideStrings`, `decideRecords`, `decide` (the first few, in words), and `housedStrings` (strings left to a house rule that decides them record by record) |
+
+A name the rules have never matched has no decision to change: the plan counts it among those to decide, but carrying
+the family out passes it over. It is decided at the next matching or at the desk.
+
 `POST /v1/projects/{project}/family/carry-out` with `{ "seed": "..." }` (operator) does it and answers with `decided`, `moved`, `merged` and a sentence. Things kept as different that stand on one entity are not parted here. `409` when nothing is kept of the family; `503` while the store is being maintained.
 
 ## What a family would settle
@@ -267,4 +276,4 @@ The list comes with those a decision would settle most in first. Each family has
 
 ## Kept things waiting for the desk
 
-`GET /v1/projects/{project}/families/held` (reviewer) lists the things kept of the families none of whose names is decided yet. Carrying the family out can do nothing for them until the desk decides one name. Each has `family`, `thing`, `names`, `waitingStrings`, `waitingRecords` and `first`: up to five of its waiting strings that are at the desk (queued, or kept as the project's own), to open there. A thing a house rule covers is not listed. Reads only. The list is held ten minutes; it is made again at once when a name it offers has been decided, or when a family is said of or carried out.
+`GET /v1/projects/{project}/families/held` (reviewer) lists the things kept of the families none of whose names is decided yet. Carrying the family out can do nothing for them until the desk decides one name. Each has `family`, `thing`, `names`, `waitingStrings`, `waitingRecords` and `first`: up to five of its waiting strings that are at the desk (queued, or kept as the project's own), to open there, each with `id`, `raw`, `field` and `records`. A thing a house rule covers is not listed. Reads only. The list is held ten minutes; it is made again at once when a name it offers has been decided, or when a family is said of or carried out.

@@ -227,7 +227,7 @@ open is in section 3 under "The desk".
 - 2026-12-16 (Opus), item 6: a kept family's plan counts a name never matched (no decision at all) among those it will
   decide, but carrying it out skips it in silence (the desk's Same as needs a decision to replace). Not met on a matched
   project (pmc-2026 has none undecided); met where families are kept before the first matching. Whether the plan leaves
-  them out or the carry-out decides them is a choice. Found by the new test, which now queues the name first.
+  them out or the carry-out decides them is a choice. Found by the new test, which now queues the name first. The API docs (families.md, "Carrying a kept family out") say this as it stands: change them with any fix.
 
 ## 3. Open, by area
 

@@ -200,21 +200,14 @@ the name lists: how often the one the list points to was right, and each case wh
 bounded, changes nothing the rules decide, and wants a test where one is feasible. One at a time, tests, commit, no
 push. Anything that turns out to need a design choice or a count that decides: stop, write it under Held.
 
-1. DONE 2026-12-15 (Opus): a desk card whose name belongs to a family says so and links to the family's page.
-2. DONE 2026-12-15 (Opus): the kept things that wait for the desk listed on the Families page (`GET families/held`).
-   Seen on pmc-2026 2026-12-16: 19 things, 133 records. It cost 4 s a page; now held ten minutes (made again when a
-   name it offers is decided, or a family is said of or carried out): 1.1 s after the first opening.
-3. DONE 2026-12-16 (Opus): dry runs marked "dry run" in the Settings list of runs (`dry` on the wire).
-4. DONE 2026-12-16 (Opus): the checks' making was dropped when the asking page gave up (the front page waits 3 s), and
-   begun again by the next; it now keeps what it made. On pmc-2026 the counts show after about 30 s, not 1 to 2 minutes.
-5. PART 2026-12-16 (Opus): DONE the deciding buttons say "for the N ticked" while records are ticked; DONE "Skip
-   for now" opens the card after it in its list and field. HELD for Fable (below): the unfound list by records, the
+DONE by Opus 2026-12-15/16 (each in `15-log.md`): 1 a desk card names its family; 2 the kept things waiting for the
+   desk listed on Families; 3 dry runs marked in Settings; 4 the checks' counts kept when the page gives up; 6 the two
+   missing tests; 8 the Families footer's two counts.
+5. PART: DONE the buttons say "for the N ticked", Skip for now goes on. HELD below: the unfound list by records, the
    sure lists on the front page.
-6. DONE 2026-12-16 (Opus): tests for records decided one by one on the front page, and for carrying a family out that
-   decides a name and merges an entity (a move is still untested). It found a mismatch, held below.
-7. Housekeeping: tidy this plan (682 lines; the day's account to `15-log.md`), retake doc 16's stale pictures.
-8. DONE 2026-12-16 (Opus): the Families footer gives both counts above the line: all, and those not yet looked at
-   (the front page's figure).
+7. Housekeeping. DONE 2026-12-16: section 2 tidied, one stray line mended. OPEN: section 3 "The desk" (about 260 lines,
+   most entries built with an open tail) wants rewriting as one line an open item, which needs judging what is still
+   open: left for Fable or the owner. Doc 16's pictures need the browser (the extension was not connected).
 
 NOT for Opus (Fable's, with the owner): the usability runs; suggestions that cross kinds; the second matching pass;
 "St. Michael and All Angels" still matched wrongly (string 2767972); siblings the rules decide after a split; the
@@ -427,7 +420,8 @@ the project front page already has figures. Hold it against a vanilla project.
   authority_records' rows (reloadable; its "pulled" facts are not in the bulk files), seven dailies and four weeklies
   kept. First dump made to his Dropbox folder (linkedart\db-backups): 323 MB, 28 tables, 3 minutes. OWED: run it at
   day end and before any reconcile (no schedule is set up); a restore into a scratch database, never yet tried.
-  different records?" is overwhelming and he has never used it; the usability run to say whether it earns its place.
+- OPEN (the owner at "Southampton", 2026-12-13; split from the PLACES entry above): "Different in different records?" is
+  overwhelming and he has never used it; the usability run to say whether it earns its place.
 - THE "DATES AGREE" LIST AND A GROUP AT 0.00 (the owner at "Marshall, Lambert, 1810-1870", 2729367, 2026-12-12): the
   entity's dates came from another string of the same wording while its ULAN record says 1809-1873, so "dates agree"
   is the string agreeing with itself; and a group holding a live project entity at 1.00 beside a ruled-out record

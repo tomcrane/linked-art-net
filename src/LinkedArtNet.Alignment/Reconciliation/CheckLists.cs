@@ -61,9 +61,11 @@ public static class CheckLists
         {
             // the first asking makes the lists, and two pages asking at once wait on the one making (each made its own, twice the work
             // and twice the wait: seen timing the list of checks, 2026-11-27)
-            var making = First.GetOrAdd(dataset, _ => new Lazy<Task<Kept>>(() => BuildAsync(project, CancellationToken.None)));
-            try { kept = await making.Value.WaitAsync(ct); Cache[dataset] = kept; }
-            finally { First.TryRemove(dataset, out _); }
+            // The making keeps what it made, whoever still waits (2026-12-16: the front page waits three seconds for the counts and
+            // then gives up; its giving up dropped the making, which was then begun again by the next page and never kept, so the
+            // front page said "being counted" for as long as nobody waited the whole time)
+            var making = First.GetOrAdd(dataset, _ => new Lazy<Task<Kept>>(() => MakeAndKeepAsync(project)));
+            kept = await making.Value.WaitAsync(ct);
         }
         else if (kept.At < DateTimeOffset.UtcNow.AddMinutes(-2) && Refreshing.TryAdd(dataset, true))
         {
@@ -75,6 +77,13 @@ public static class CheckLists
             });
         }
         return kept;
+    }
+
+    private static async Task<Kept> MakeAndKeepAsync(ProjectContext project)
+    {
+        var dataset = project.Project.Dataset;
+        try { return Cache[dataset] = await BuildAsync(project, CancellationToken.None); }
+        finally { First.TryRemove(dataset, out _); }
     }
 
     private static async Task<Kept> BuildAsync(ProjectContext project, CancellationToken ct)

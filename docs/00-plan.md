@@ -205,7 +205,8 @@ push. Anything that turns out to need a design choice or a count that decides: s
    Seen on pmc-2026 2026-12-16: 19 things, 133 records. It cost 4 s a page; now held ten minutes (made again when a
    name it offers is decided, or a family is said of or carried out): 1.1 s after the first opening.
 3. DONE 2026-12-16 (Opus): dry runs marked "dry run" in the Settings list of runs (`dry` on the wire).
-4. Front page Checks card: "being counted" stays long after a start; find why, mend if plain.
+4. DONE 2026-12-16 (Opus): the checks' making was dropped when the asking page gave up (the front page waits 3 s), and
+   begun again by the next; it now keeps what it made. On pmc-2026 the counts show after about 30 s, not 1 to 2 minutes.
 5. Desk: the deciding button on a split says "for the N ticked"; "Skip for now" goes on, not back to the first card;
    the unfound list ordered by records; the sure lists shown in the list picker.
 6. Tests that are missing: the record-by-record counting on the front page (`StandingAsync`); carrying a family out

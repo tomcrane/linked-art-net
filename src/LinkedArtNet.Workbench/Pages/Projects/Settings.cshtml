@@ -21,7 +21,7 @@ else
         <tbody>
         @foreach (var run in Model.Runs)
         {
-            <tr><td><code>@run.Id</code></td><td>@run.StartedAt.ToString("yyyy-MM-dd HH:mm")</td><td class="small">@(run.Report ?? (run.FinishedAt is null ? "running or interrupted" : ""))</td></tr>
+            <tr><td><code>@run.Id</code>@if (run.Dry) { <span class="tag" title="It said what matching would decide, and decided nothing">dry run</span> }</td><td>@run.StartedAt.ToString("yyyy-MM-dd HH:mm")</td><td class="small">@(run.Report ?? (run.FinishedAt is null ? "running or interrupted" : ""))</td></tr>
         }
         </tbody>
     </table>

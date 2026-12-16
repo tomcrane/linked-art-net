@@ -112,7 +112,8 @@ public sealed record MemberRole(string Role);
 /// <param name="StartedAt">When it began.</param>
 /// <param name="FinishedAt">When it ended; null while it runs, and for a run that was cut short.</param>
 /// <param name="Report">What it did, in a sentence.</param>
-public sealed record Run(string Id, DateTimeOffset StartedAt, DateTimeOffset? FinishedAt, string? Report);
+/// <param name="Dry">A dry run of the rules: it said what matching would decide, and decided nothing.</param>
+public sealed record Run(string Id, DateTimeOffset StartedAt, DateTimeOffset? FinishedAt, string? Report, bool Dry = false);
 
 /// <summary>Where a project stands. Every distinct name is in one of <c>ByRules</c>, <c>ByPeople</c>, <c>Own</c> and <c>Waiting</c>.</summary>
 /// <param name="Records">The project's records.</param>

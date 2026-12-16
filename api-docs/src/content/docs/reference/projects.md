@@ -251,7 +251,7 @@ it. Removing someone who is not a member changes nothing and is not an error.
 
 ### `GET /v1/projects/{project}/runs`
 
-Each time the project's names were matched automatically, the latest first. `limit` is 20 unless said, 200 at most.
+Each time the project's names were matched automatically, or a dry run of the rules was made, the latest first. `limit` is 20 unless said, 200 at most.
 
 ```json
 [
@@ -259,7 +259,8 @@ Each time the project's names were matched automatically, the latest first. `lim
     "id": "run-20261129-175254-cp8rsb",
     "startedAt": "2026-11-29T17:52:54.915744+00:00",
     "finishedAt": "2026-11-29T17:53:04.751517+00:00",
-    "report": "considered 215: …"
+    "report": "considered 215: …",
+    "dry": false
   }
 ]
 ```
@@ -270,6 +271,7 @@ Each time the project's names were matched automatically, the latest first. `lim
 | `startedAt` | time | when it began |
 | `finishedAt` | time or `null` | when it ended; `null` while it runs, and for a run that was cut short |
 | `report` | string or `null` | what it did, in words; may be several lines |
+| `dry` | boolean | a dry run of the rules: it said what matching would decide and decided nothing |
 
 A run is not a [job](../jobs/): a job is work asked for through the API, and one job may make a run.
 

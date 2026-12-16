@@ -50,6 +50,12 @@ public class ProjectsApiTests(ApiFixture fixture)
         Assert.Equal(HttpStatusCode.NotFound, (await RefusedAsync(() => api.RulesAsync("mallory", key))).Status);
         Assert.Empty(await api.RunsAsync("owner", key));
         Assert.Empty(await api.ChangesAsync("owner", key));
+
+        // a dry run of the rules is listed among the runs, marked as such; a matching run is not
+        await fixture.Store.StartRunAsync(key, "{\"shadow\": true, \"method\": \"queued\"}");
+        await fixture.Store.StartRunAsync(key, "{\"sources\": []}");
+        var runs = await api.RunsAsync("owner", key);
+        Assert.Equal([false, true], runs.OrderByDescending(r => r.StartedAt).Select(r => r.Dry));
     }
 
     [ApiFact]

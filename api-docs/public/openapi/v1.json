@@ -17946,6 +17946,11 @@
               "string"
             ],
             "description": "What it did, in a sentence."
+          },
+          "dry": {
+            "type": "boolean",
+            "description": "A dry run of the rules: it said what matching would decide, and decided nothing.",
+            "default": false
           }
         },
         "description": "One time a project\u0027s names were matched automatically."

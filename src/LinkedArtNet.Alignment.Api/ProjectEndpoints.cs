@@ -13,6 +13,9 @@ namespace LinkedArtNet.Alignment.Api;
 /// </summary>
 public static partial class ProjectEndpoints
 {
+    /// <summary>A dry run of the rules ("shadow") is kept as a run too, and decides nothing: told by its manifest.</summary>
+    internal static bool IsDry(Run run) => run.ManifestJson?.Contains("\"shadow\"", StringComparison.Ordinal) == true;
+
     [GeneratedRegex("^[a-z0-9][a-z0-9-]{0,40}$")] private static partial Regex ProjectKey();
 
     /// <summary>The sets of rules a project may start from, by name: what the toolkit knows of a format or a system, and nothing of any one collection unless it says so.</summary>
@@ -189,7 +192,7 @@ public static partial class ProjectEndpoints
         {
             var (p, _, refused) = await InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
             if (refused is not null) return refused;
-            return Results.Ok((await store.RunsAsync(p!.Dataset, Math.Clamp(limit ?? 20, 1, 200), ct)).Select(r => new Wire.Run(r.Id, r.StartedAt, r.FinishedAt, r.Report)).ToList());
+            return Results.Ok((await store.RunsAsync(p!.Dataset, Math.Clamp(limit ?? 20, 1, 200), ct)).Select(r => new Wire.Run(r.Id, r.StartedAt, r.FinishedAt, r.Report, IsDry(r))).ToList());
         })
         .WithName("ListRuns").WithTags("Projects").WithSummary("A project's runs, the latest first")
         .WithDescription("Each time the project's names were matched automatically: when, and what it did in a sentence. At most \"limit\" (20 unless said; 200 at most).")
@@ -206,7 +209,7 @@ public static partial class ProjectEndpoints
             // only where they were saved after the last family was spoken of
             // the last time the names were MATCHED: a dry run of the rules ("shadow") is kept as a run too, and decides nothing (found
             // 2026-12-15: the page gave a dry run's day as the last matching, a day late)
-            var last = (await store.RunsAsync(p.Dataset, 200, ct)).FirstOrDefault(r => r.ManifestJson?.Contains("\"shadow\"", StringComparison.Ordinal) != true)?.StartedAt;
+            var last = (await store.RunsAsync(p.Dataset, 200, ct)).FirstOrDefault(r => !IsDry(r))?.StartedAt;
             var families = context.Manifest.Families.Where(f => f.At > last).ToList();
             var since = new Wire.StandingSince(last, families.Count,
                 last is not null && p.UpdatedAt > last && (families.Count == 0 || p.UpdatedAt > families.Max(f => f.At!.Value).AddMinutes(1)) ? p.UpdatedAt : null,

@@ -1142,7 +1142,7 @@ public sealed record NameToUnjoin(string Name);
 /// </summary>
 public sealed record DeskAct(string? Target = null, string? Entity = null, IReadOnlyList<string>? Targets = null, IReadOnlyList<string>? Records = null, IReadOnlyList<long>? Also = null, string? Note = null,
     string? Survivor = null, bool Confirmed = false, bool Always = false, string? Class = null, string? Label = null, string? Url = null, string? Reason = null, string? Kind = null, string? ShouldRead = null,
-    string? Name = null, bool Mixed = false, string? Text = null, IReadOnlyList<RecordPick>? Picks = null, string? Local = null, IReadOnlyList<string>? Uris = null, long? Decision = null, string? List = null);
+    string? Name = null, bool Mixed = false, string? Text = null, IReadOnlyList<RecordPick>? Picks = null, string? Local = null, IReadOnlyList<string>? Uris = null, long? Decision = null, string? List = null, string? Context = null);
 
 /// <summary>One record given its own: the record's selector, and what it names (an entity's id, a record's address, or "@local").</summary>
 public sealed record RecordPick(string Record, string Target);

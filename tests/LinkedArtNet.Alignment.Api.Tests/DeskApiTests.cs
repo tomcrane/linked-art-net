@@ -69,6 +69,11 @@ public class DeskApiTests(ApiFixture fixture)
         Assert.Null(skipped.Open); Assert.Null(skipped.After);
         Assert.Contains((await api.SetAsideAsync("rita", key)).Skipped, s => s.Id == gainsborough);
         Assert.Equal("Back in its place.", (await api.DeskActAsync("rita", key, gainsborough, "unskip")).Said);
+        // a skip with another card after it in its list goes on to that card, not back to the list's front (the third usability run)
+        Assert.Equal(list, (await api.DeskCardAsync("rita", key, id: gainsborough)).Item!.Decision.Method);
+        Assert.True(reynolds < gainsborough);
+        Assert.Equal(gainsborough, (await api.DeskActAsync("rita", key, reynolds, "skip", new DeskAct(List: list))).Open);
+        Assert.Equal("Back in its place.", (await api.DeskActAsync("rita", key, reynolds, "unskip")).Said);
 
         // set aside with a question, and it is on the list of what was set aside
         var aside = await api.DeskActAsync("rita", key, gainsborough, "set-aside", new DeskAct(Text: "which Thomas?"));

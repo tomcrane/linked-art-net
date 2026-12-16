@@ -177,6 +177,8 @@ One JSON object; each act reads the fields it needs and no others. An act that n
 
 Any act may also carry `list`: the list of the desk the card was open in (`queued`, `works-level`, ...). It is kept on the decision the act makes, so that what people decided from each list can be counted (the card's `tally`). It changes nothing that is done.
 
+An act may carry `context` too: the field the desk was narrowed to. `skip` uses `list` and `context` to open the card after the skipped one, found before the string goes to the back.
+
 | Act | Does | Reads |
 | --- | --- | --- |
 | `accept` | the string is this record | `target` (a record's address, or an entity's id), `note`, `records`, `also` |
@@ -195,7 +197,7 @@ Any act may also carry `list`: the list of the desk the card was open in (`queue
 | `ask-works` | ask a source's records of works who made the string's records | |
 | `fetch` | fetch what candidate headings were made from | `uris` |
 | `note` | leave a note for whoever meets the card next | `text` |
-| `skip` | to the back of the desk's order | |
+| `skip` | to the back of the desk's order; the desk goes on to the card after it in the list it was open in (`list`, `context`) | |
 | `unskip` | back in its place | |
 | `undo` | the decision before the last stands again. Only what was done at the desk is taken back: where a run made the string's decision (`item.decision.byRun`) it is left as it is, and `said` says there was nothing to undo | |
 

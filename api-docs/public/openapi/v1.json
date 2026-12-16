@@ -11790,6 +11790,12 @@
               "null",
               "string"
             ]
+          },
+          "context": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "description": "What is said with an act at the desk; each act reads the fields it needs and no others (the reference lists them by act).\r\n\u0060Target\u0060: a record\u0027s address or an entity\u0027s id. \u0060Entity\u0060: an entity\u0027s id. \u0060Targets\u0060: records and entities that are\r\none thing. \u0060Records\u0060: record selectors as the card gives them (\u0022rec|system|record\u0022, \u0022by|field|value\u0022), to decide only those\r\nrecords. \u0060Also\u0060: other waiting strings that are the same thing written another way. \u0060Decision\u0060: a record decision\u0027s id."

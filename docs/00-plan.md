@@ -207,8 +207,9 @@ push. Anything that turns out to need a design choice or a count that decides: s
 3. DONE 2026-12-16 (Opus): dry runs marked "dry run" in the Settings list of runs (`dry` on the wire).
 4. DONE 2026-12-16 (Opus): the checks' making was dropped when the asking page gave up (the front page waits 3 s), and
    begun again by the next; it now keeps what it made. On pmc-2026 the counts show after about 30 s, not 1 to 2 minutes.
-5. Desk: the deciding button on a split says "for the N ticked"; "Skip for now" goes on, not back to the first card;
-   the unfound list ordered by records; the sure lists shown in the list picker.
+5. PART 2026-12-16 (Opus): DONE the deciding buttons say "for the N ticked" while records are ticked; DONE "Skip
+   for now" opens the card after it in its list and field. HELD for Fable (below): the unfound list by records, the
+   sure lists on the front page.
 6. Tests that are missing: the record-by-record counting on the front page (`StandingAsync`); carrying a family out
    where a name really is decided, moved, merged (the API test covers only the held case and the refusals).
 7. Housekeeping: tidy this plan (682 lines; the day's account to `15-log.md`), retake doc 16's stale pictures.
@@ -224,8 +225,12 @@ The briefs and notes of the first two rounds (2026-11-25 to 29) are in the archi
 open is in section 3 under "The desk".
 
 **Held for Fable** (append below; newest last; a line or a short paragraph each, with the string or page):
-
-- (nothing yet since the tidy of 2026-12-11)
+- 2026-12-16 (Opus), item 5, the unfound list by records: the store's list walk (`NextForDeskAmongAsync`) takes only
+  `queued` strings, so a largest-first list of unfound names changes a query every desk list uses; and whether to reorder
+  the unfound list itself or add a list to the picker is a choice. Not built.
+- 2026-12-16 (Opus), item 5, the sure lists: the usability run's change 9 asks to offer "no other candidate" and "work's
+  record names the first candidate" on the front page with their counts (the picker shows a count only after choosing).
+  A change to the front page's ways in: not built.
 
 ## 3. Open, by area
 

@@ -295,7 +295,20 @@ public static class DeskEndpoints
             }),
 
         ["skip"] = ("Skip for now", "The string goes to the back of the desk's order, and stays there between sessions.",
-            async (p, _, _, id, _, _) => { await p.Desk.SkipAsync(p.Project.Dataset, id); return FromTheFront("Skipped: nothing is decided or recorded against it. It has gone to the back of the desk and comes round again after everything else."); }),
+            async (p, store, _, id, said, ct) =>
+            {
+                // the desk goes on to the card after this one in the list it was open in, found before the string moves to the back (the
+                // third usability run, 2026-12-15: Skip for now went back to the list's first card, one the person had already passed)
+                var dataset = p.Project.Dataset;
+                var method = said.List is { Length: > 0 } list ? list : DecisionMethod.Queued;
+                var context = string.IsNullOrWhiteSpace(said.Context) ? null : said.Context;
+                var next = DeskLists.IsList(method)
+                    ? await store.NextForDeskAmongAsync(dataset, await DeskLists.IdsAsync(store, dataset, method, s => p.Reconciler.Read(s).Text, ct), context, id, ct, DeskLists.InGivenOrder(method))
+                    : await store.NextForDeskAsync(dataset, method, context, id, ct);
+                await p.Desk.SkipAsync(dataset, id);
+                const string Said = "Skipped: nothing is decided or recorded against it. It has gone to the back of the desk and comes round again after everything else.";
+                return next is { } n && n.String.Id != id ? new Wire.DeskDone(Said, null, n.String.Id, null) : FromTheFront(Said);
+            }),
 
         ["unskip"] = ("Put a skipped string back in its place", "",
             async (p, _, _, id, _, _) => { await p.Desk.UnskipAsync(p.Project.Dataset, id); return Stays(id, "Back in its place."); }),

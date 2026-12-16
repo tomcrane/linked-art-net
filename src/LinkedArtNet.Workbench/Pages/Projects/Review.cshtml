@@ -1408,6 +1408,16 @@ else
         function show() {
             var n = ticked("input[data-records]").length, note = document.getElementById("by-record-note");
             if (note) { note.hidden = n === 0; document.getElementById("by-record-count").textContent = n === 1 ? "1 record or group" : n + " records or groups"; }
+            // the deciding buttons say for whom they decide while records are ticked (the third usability run, 2026-12-15: a split
+            // at a year ticked the records, and the button pressed still read as if it decided the whole string)
+            document.querySelectorAll("form").forEach(function (f) {
+                if (!/handler=(Accept|SameAs|AcceptTogether|Local)\b/.test(f.getAttribute("action") || "")) return;
+                f.querySelectorAll("button:not([type]), button[type=submit]").forEach(function (b) {
+                    var said = b.querySelector("[data-for-ticked]");
+                    if (n > 0 && !said) { said = document.createElement("span"); said.setAttribute("data-for-ticked", ""); b.appendChild(said); }
+                    if (said) { if (n > 0) said.textContent = " for the " + n + " ticked"; else said.remove(); }
+                });
+            });
         }
         document.addEventListener("change", function (e) { if (e.target && e.target.hasAttribute && e.target.hasAttribute("data-records")) show(); });
         // the split at a year: tick the records on the page dated before, or from, the year, and say how many have no year

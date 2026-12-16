@@ -42,6 +42,12 @@ public class FamiliesApiTests(ApiFixture fixture)
         Assert.Equal(2, held.WaitingStrings);
         Assert.Equal(collected["Thos. Agnew & Sons"], Assert.Single(held.First).Id);     // only a name at the desk is offered to start with
         Assert.Equal(HttpStatusCode.NotFound, await RefusedAsync(() => api.FamiliesHeldAsync("mallory", key)));
+
+        // decided at the desk, the name it offered no longer waits: the list, held a while, is made again at once and the thing has a
+        // name decided, so it is no longer held
+        var decidedOn = await fixture.Store.AddEntityAsync(key, new NewEntity(EntityClass.Group, "Thos. Agnew & Sons Ltd", ["Thos. Agnew & Sons Ltd"]), project.Scheme);
+        await fixture.Store.DecideAsync(collected["Thos. Agnew & Sons"], decidedOn.Id, DecisionMethod.Human, "{}");
+        Assert.Empty((await api.FamiliesHeldAsync("owner", key)).Things);
     }
 
     [ApiFact]

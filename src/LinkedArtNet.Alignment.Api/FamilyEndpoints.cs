@@ -12,6 +12,9 @@ namespace LinkedArtNet.Alignment.Api;
 /// </summary>
 public static class FamilyEndpoints
 {
+    // the held list costs the whole families plan, four seconds on pmc-2026 (2026-12-16): held ten minutes, and made again at once
+    // when a name it offers is no longer waiting (decided at the desk), or when a family is said of or carried out
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTimeOffset At, Wire.FamiliesHeld Held)> HeldLists = new(StringComparer.Ordinal);
     private const int PlacesShown = 6;
 
     private static string? Word(FamilyRule? rule) => rule is null ? null : rule.Left ? "left" : "kept";
@@ -154,6 +157,7 @@ public static class FamilyEndpoints
             var told = body.NewRelation is { } r ? new ToldRelation(r.From, r.Kind, r.To, r.ToLabel, r.When, r.Note) : null;
             var said = await FamilyDesk.SayAsync(context, store, projects, view, await StandingAsync(advisor, p.Dataset, view.One, ct),
                 (body.Letters ?? []).Select(l => (l.Name, l.Letter)), body.Left, body.Relations ?? [], told, login, ct);
+            HeldLists.TryRemove(p!.Dataset, out _);
             return Results.Ok(new Wire.FamilyKept(view.SeedWhole, said));
         })
         .WithName("SayOfFamily").WithTags("Families").WithSummary("Say which of a family's names are one thing")
@@ -184,13 +188,22 @@ public static class FamilyEndpoints
             if (refused is not null) return refused;
             var context = (await projects.GetAsync(p!.Dataset, ct))!;
             if (!context.Manifest.Families.Any(f => !f.Left)) return Results.Ok(new Wire.FamiliesHeld([]));
+            if (HeldLists.TryGetValue(p.Dataset, out var kept) && DateTimeOffset.UtcNow - kept.At < TimeSpan.FromMinutes(10))
+            {
+                var still = true;
+                foreach (var offered in kept.Held.Things.SelectMany(t => t.First))
+                    if (await store.DecisionForAsync(offered.Id, ct) is not { Method: DecisionMethod.Queued or DecisionMethod.Minted }) { still = false; break; }
+                if (still) return Results.Ok(kept.Held);
+            }
             var reconciler = new Reconciler(store, context.Scheme, [], context.Manifest.ToOptions());
             var applier = new FamilyApply(store, reconciler, new ReviewService(store, context.Scheme, reconciler), new CurationService(store, context.Scheme, reconciler));
             var plans = await applier.PlanAsync(p.Dataset, context.Manifest, ct);
-            return Results.Ok(new Wire.FamiliesHeld([.. plans.Where(pl => pl.Target is null && pl.Waiting.Count > 0)
+            var made = new Wire.FamiliesHeld([.. plans.Where(pl => pl.Target is null && pl.Waiting.Count > 0)
                 .Select(pl => new Wire.HeldThing(pl.Family, pl.Thing.Name, pl.Thing.Names.Count, pl.Waiting.Count, pl.Waiting.Sum(w => w.Records),
                     [.. pl.Waiting.Where(w => w.Method is DecisionMethod.Queued or DecisionMethod.Minted).OrderByDescending(w => w.Records).Take(5).Select(w => new Wire.HeldString(w.String.Id, w.String.Raw, w.String.Context, w.Records))]))
-                .OrderByDescending(h => h.WaitingRecords)]));
+                .OrderByDescending(h => h.WaitingRecords)]);
+            HeldLists[p.Dataset] = (DateTimeOffset.UtcNow, made);
+            return Results.Ok(made);
         })
         .WithName("GetFamiliesHeld").WithTags("Families").WithSummary("The kept things that wait for the desk")
         .WithDescription("The things a person kept of the families none of whose names is decided yet: carrying the family out can do nothing for them until the desk decides one, after which the rest can follow. Each with its waiting strings of most records that are at the desk (queued, or kept as the project's own), to open there. Those of most waiting records first. Reads only.")
@@ -207,7 +220,7 @@ public static class FamilyEndpoints
             var (applier, plans) = await PlansAsync(context, store, view, ct);
             if (plans.Count == 0) return ProjectEndpoints.Refuse(StatusCodes.Status409Conflict, "Nothing is kept of this family", "Say which of its names are one thing, and keep that, before carrying it out.");
             var done = await applier.ApplyAsync(p.Dataset, context.Manifest, plans, ct);
-            MostRecords.Forget(p.Dataset); FamilyWorth.Forget(p.Dataset);
+            MostRecords.Forget(p.Dataset); FamilyWorth.Forget(p.Dataset); HeldLists.TryRemove(p.Dataset, out _);
             var said = done.Decided + done.Moved + done.Merged == 0 ? "Nothing needed doing: its names already stand together."
                 : $"Carried out: {done.Decided} waiting name{(done.Decided == 1 ? "" : "s")} decided, {done.Moved} moved onto the thing's entity, {done.Merged} entit{(done.Merged == 1 ? "y" : "ies")} merged.";
             return Results.Ok(new Wire.FamilyCarried(view.SeedWhole, done.Decided, done.Moved, done.Merged, said));

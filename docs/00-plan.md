@@ -329,6 +329,15 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   list a person can read and take back (only "work" is; pmc-2026 has about 63,000 names decided on seven other
   grounds, the largest exact-single 14,690 and exact-name 13,951, none sampled); a read SAMPLE of a ground gives it a
   measured error rate shown wherever the ground is; the output carries the ground.
+  HE CORRECTED IT: the thing to find is in the UI, workflows and affordances, not the rules; and the hardest part is
+  FATIGUE (after a run of right suggestions one just presses). AGREED 2026-12-18: answer it by COMPARISON RUNS, Fable
+  as the user, two designs on one seeded list with known answers; a plan and its cost shown to him before any run.
+  SEEDED SET FOUND (reads only, reports/q-ux-seed.sql, reports/ux-seed-standing.txt): 56 names of the researched read
+  of 2026-12-13 still wait, each with its right heading known: 48 where the heading the work's record names is right,
+  6 where it is wrong (Webb 2728904, Williamson 2742451, Carey 2752102, Sansom 2754792, Cornish 2755162, Barker
+  2777720), 2 not told. A user who follows the work's tag every time is wrong on 6 of 54. PUT TO HIM, not built: the
+  first comparison (the card's suggestion as it is, against one that states its limits and offers no one-press accept
+  where a rival stands level); runs on pmc-2026 with each run's decisions undone after; the measures.
 - The lookup asks for the title to its colon and keeps the first four works: the right book crowded out, 5,554 of
   11,288 works found name nobody the record names. Small: leave those out of "What the work says", or say so. A right
   person named by a DIFFERENT book is no longer shown ("Glenn Brown, 1966-").

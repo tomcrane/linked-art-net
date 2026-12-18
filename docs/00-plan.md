@@ -296,6 +296,13 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   too late, 41 of 42. Per record, never a bare undated heading (18 of 29). COUNT over the store, set beside the tally
   by list (`extra.fromList`, `extra.onNamed`), then propose (reports/fable-works-research-20261213.md,
   reports/opus-works-read-20261212.md).
+  COUNTED 2026-12-18 (`Align works-rule --dataset pmc-2026 --out ...`, reads only; rows in reports/works-rule-20261218.tsv),
+  personal authors, record by record: the two conditions would decide 1,040 records of 820 waiting names (612 whole, 208
+  in part): works-level 604 names, works-first 92, works-absent 97, works-below 27. Left to a person: 568 bare headings
+  that cite nothing, 58 catch-alls, 22 where the works name several, 2 born too late. AGAINST PEOPLE'S DECISIONS where a
+  condition holds: the owner 32 of 33 as the one named (the other, "Brown, Sarah (editor)" 2757776, is two people: the
+  rule takes one record of its four); claude 36 of 36 (my own runs: no independent witness). Bare headings went 59 of
+  60 the same way, but the researched read had 18 of 29: not proposed. PUT TO THE OWNER; nothing built.
 - The lookup asks for the title to its colon and keeps the first four works: the right book crowded out, 5,554 of
   11,288 works found name nobody the record names. Small: leave those out of "What the work says", or say so. A right
   person named by a DIFFERENT book is no longer shown ("Glenn Brown, 1966-").

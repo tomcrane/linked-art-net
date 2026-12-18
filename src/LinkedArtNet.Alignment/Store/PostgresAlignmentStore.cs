@@ -649,6 +649,47 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return removed;
     }
 
+    public async Task<IReadOnlyList<(string Id, string? Label)>> UnreferencedEntitiesAsync(string dataset, DateTimeOffset since, string? entityId, bool remove, CancellationToken ct = default)
+    {
+        await using var conn = await _db.OpenConnectionAsync(ct);
+        await using var tx = await conn.BeginTransactionAsync(ct);
+        var list = new List<(string, string?)>();
+        await using (var cmd = new NpgsqlCommand(
+            """
+            create temp table unreferenced on commit drop as
+            select e.id, e.label from entities e
+            where e.dataset = @dataset and e.created_at >= @since and e.merged_into is null and (@id is null or e.id = @id)
+              and not exists (select 1 from decisions d where d.entity_id = e.id and d.valid)
+              and not exists (select 1 from record_decisions d where d.entity_id = e.id and d.valid)
+              and not exists (select 1 from entities m where m.merged_into = e.id)
+              and not exists (select 1 from published_as p where p.entity_id = e.id)
+              and not exists (select 1 from notes n where n.dataset = e.dataset and n.target = e.id)
+              and not exists (select 1 from overrides o where o.dataset = e.dataset and o.target = e.id)
+              and not exists (select 1 from cited_elsewhere c where c.entity_id = e.id);
+            select id, label from unreferenced order by id
+            """, conn, tx))
+        {
+            cmd.Parameters.AddWithValue("dataset", dataset); cmd.Parameters.AddWithValue("since", since);
+            cmd.Parameters.Add(new NpgsqlParameter("id", NpgsqlTypes.NpgsqlDbType.Text) { Value = (object?)entityId ?? DBNull.Value });
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            while (await r.ReadAsync(ct)) list.Add((r.GetString(0), r.IsDBNull(1) ? null : r.GetString(1)));
+        }
+        if (remove && list.Count > 0)
+        {
+            // the decisions taken back, which still name it, let go of it first (the foreign keys), as for a placeholder
+            await using var go = new NpgsqlCommand(
+                """
+                update decisions set entity_id = null where not valid and entity_id in (select id from unreferenced);
+                update record_decisions set entity_id = null where not valid and entity_id in (select id from unreferenced);
+                delete from entity_equivalents where entity_id in (select id from unreferenced);
+                delete from entities where id in (select id from unreferenced)
+                """, conn, tx);
+            await go.ExecuteNonQueryAsync(ct);
+        }
+        await tx.CommitAsync(ct);
+        return list;
+    }
+
     public async Task<int> RemoveOrphanProvisionalsAsync(string dataset, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand(

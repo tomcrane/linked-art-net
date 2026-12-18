@@ -358,6 +358,11 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   in its wake stand on them (2723193, 2724904, 2716620, 2747728). The seeded cards now offer the right answer as
   "Same as ..." (seen on Sansom 2754792): the next run would not meet the same cards. NOT MENDED: no command removes a
   confirmed entity nothing refers to; backup linkedart-20261218-1139.dump is the state before the run. FOR THE OWNER.
+  MENDED the same day (his word): Undo removes the entity its decision made when nothing else refers to it (made in
+  the two minutes before the decision; no valid decision, record's decision, merge, publication, note, rule or
+  cited row); `Align unreferenced-entities --since <time> [--apply]` lists or removes such leavings. USED: the four
+  names in the run's wake undone, the 35 entities removed; nothing decided or made since 11:40 remains, all 56 cards
+  wait and Sansom's card no longer offers the answer. NOT CHECKED: that each of the 56 cards reads exactly as before.
   Its notes worth keeping: the badge is the loudest thing on the card and wrong on 5; the score says spelling, and
   position among equals is no guide; "made from" against the records' titles is what decides, and the titles are
   folded away; a person the work's panel offers shows no dates or sources.

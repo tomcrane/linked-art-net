@@ -980,6 +980,11 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
             && made.TryGetProperty("folded", out var f) && f.ValueKind == JsonValueKind.String && f.GetString() is { } placeholder
             && await store.UnfoldPlaceholderAsync(placeholder, ct) is not null)
             restored = await store.DecisionForAsync(stringId, ct);
+        // the entity the decision made goes with it, when it was made for this decision (in the two minutes before it) and nothing
+        // refers to it now: it stood on with its identifiers and no name, and the card it came from then offered it as "Same as ..."
+        // (the first comparison run, 2026-12-18: 35 such after 51 decisions were undone)
+        if (decided.Decision.EntityId is { } was && was != restored?.EntityId)
+            await store.UnreferencedEntitiesAsync(dataset, decided.Decision.DecidedAt.AddMinutes(-2), was, remove: true, ct);
         return restored;
     }
 

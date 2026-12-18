@@ -93,6 +93,15 @@ public interface IAlignmentStore
     /// <summary>Removes provisional entities of the dataset that no valid decision points at, nothing merged into and that have no equivalents: the leavings of re-pointed strings. Returns how many went.</summary>
     Task<int> RemoveOrphanProvisionalsAsync(string dataset, CancellationToken ct = default);
 
+    /// <summary>
+    /// The entities of the dataset made at or after <paramref name="since"/> that NOTHING refers to: no valid decision of a string or
+    /// of a record, nothing merged into them or they into anything, nothing published, no note, no rule, no check's row. An accept
+    /// makes an entity for the record chosen; when the accept is taken back the entity stood on, with its identifiers and no name,
+    /// and was offered as "Same as ..." on the card it came from (found by the first comparison run, 2026-12-18). With
+    /// <paramref name="entityId"/> only that one is looked at. Removed when <paramref name="remove"/>; listed either way.
+    /// </summary>
+    Task<IReadOnlyList<(string Id, string? Label)>> UnreferencedEntitiesAsync(string dataset, DateTimeOffset since, string? entityId, bool remove, CancellationToken ct = default);
+
     /// <summary>The dataset's live entities whose class and label (case folded) another live entity shares, with their equivalents, ordered by class, label and age: the duplicate pass's input (<see cref="Reconciliation.DuplicateMerger"/>).</summary>
     Task<IReadOnlyList<Entity>> EntitiesSharingLabelAsync(string dataset, CancellationToken ct = default);
 

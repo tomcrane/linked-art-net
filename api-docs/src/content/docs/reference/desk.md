@@ -204,7 +204,7 @@ An act may carry `context` too: the field the desk was narrowed to. `skip` uses 
 | `note` | leave a note for whoever meets the card next | `text` |
 | `skip` | to the back of the desk's order; the desk goes on to the card after it in the list it was open in (`list`, `context`) | |
 | `unskip` | back in its place | |
-| `undo` | the decision before the last stands again. Only what was done at the desk is taken back: where a run made the string's decision (`item.decision.byRun`) it is left as it is, and `said` says there was nothing to undo | |
+| `undo` | the decision before the last stands again. Only what was done at the desk is taken back: where a run made the string's decision (`item.decision.byRun`) it is left as it is, and `said` says there was nothing to undo | An entity the decision made goes with it, when nothing else refers to it (no other name, record, merge, note or rule) |
 
 | Field | |
 | --- | --- |

@@ -79,12 +79,15 @@ public class ReviewServiceTests(PostgresFixture pg)
         Assert.Null(placeholderAfter.MergedInto);
         Assert.Equal(EntityStatus.Provisional, placeholderAfter.Status);
         Assert.Equal(provisionalId, (await pg.Store.ResolveEntityAsync(provisionalId))!.Id);
-        Assert.Equal(accepted.Id, (await pg.Store.GetEntityAsync(accepted.Id))!.Id); // the entity refused stays, without the string
+        // the entity the accept made goes with the decision, since nothing else refers to it: it stood on with its identifiers and no
+        // name, and the card then offered it as "Same as ..." (the first comparison run, 2026-12-18)
+        Assert.Null(await pg.Store.GetEntityAsync(accepted.Id));
         Assert.Equal(1, Assert.Single(await desk.QueueCountsAsync(ds)).Count);
 
         // accepting again reuses the entity that already has the id
         var again = await desk.AcceptAsync(ds, smith.Id, "http://vocab.getty.edu/ulan/500000001", "tester");
-        Assert.Equal(accepted.Id, again.Id);
+        Assert.Equal(accepted.Equivalents.Select(q => q.Uri).OrderBy(x => x), again.Equivalents.Select(q => q.Uri).OrderBy(x => x));
+        accepted = again; // made afresh: the first went with its undo
 
         // keep local: the minted Nobody becomes a confirmed local authority with a better label
         var local = await desk.KeepLocalAsync(ds, nobody.Id, "tester", label: "Nobody, Zedekiah", note: "Edinburgh dealer");

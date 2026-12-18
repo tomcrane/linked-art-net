@@ -1196,6 +1196,20 @@ switch (args[0])
         return 0;
     }
 
+    // unreferenced-entities --dataset X --since <time> [--apply]: the entities made since a time that nothing refers to (the
+    // leavings of decisions taken back before Undo removed them itself). Lists them; removes them only with --apply.
+    case "unreferenced-entities":
+    {
+        await store.InitialiseAsync();
+        if (Option("--since") is not { } sinceText || !DateTimeOffset.TryParse(sinceText, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out var since))
+        { Console.Error.WriteLine("unreferenced-entities: --since <time, UTC unless it says> is required."); return 2; }
+        var apply = args.Contains("--apply");
+        var found = await store.UnreferencedEntitiesAsync(dataset, since, null, apply);
+        foreach (var (id, label) in found) Console.WriteLine($"  {id}  {label}");
+        Console.WriteLine($"project {dataset}: {found.Count:N0} entities made since {since:u} that nothing refers to{(apply ? ", REMOVED" : "; --apply removes them")}.");
+        return 0;
+    }
+
     case "lookup-works":
     {
         await store.InitialiseAsync();

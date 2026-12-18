@@ -28,6 +28,7 @@ The project must exist, with its rules saved, before it is built.
 | `families-join` | brings the names of each thing a person kept as one onto one entity |
 | `families-join-again` | the same again: names the divide and the first join freed may now follow their thing |
 | `families-check` | says where the families stand: what is still to join, to decide, to part. Changes nothing |
+| `work-records` | where the project's manifest names fields in `byWorkRecord`: decides a waiting name as the one a library's record of its own book names, under the guards the [`work` check](../../checks/) describes, and lists what it decided there. Says so and does nothing otherwise |
 | `collect-again` | reads the export again, without making strings: the strings the reconcile made gain their records |
 | `find-cited` | makes the list of names that may stand on the wrong one of two people of the same name, from the books each record cites. Passed over for an export that is not MARC |
 | `counts` | the project's figures |
@@ -87,6 +88,7 @@ Give the same `export`, `system` and `collect` when taking a build up again as w
 | `waitingFor`, `next` | what it waits for, and the step to ask for it again from; `null` when complete |
 | `collect`, `collectAgain` | as the result of [`collect`](../collect/), in brief |
 | `reconcile` | as the result of [`reconcile`](../reconcile/), in brief |
+| `byWorkRecord` | `names`, `whole` and `records` decided by a work's record; `null` when the project does not ask for it |
 | `families` | what each family step did; `null` when built without the families. `houseRules` is `null` when the project has no such rules |
 | `cited` | rows found, the strings they are of, and rows written; `null` when passed over |
 | `counts` | the project's entities and strings, how many strings stand on an entity and how many on none, and its runs. How many names were left for a person is `reconcile.queued`: a queued name stands on an entity of its own until a person decides |

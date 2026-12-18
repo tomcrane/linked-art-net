@@ -81,6 +81,9 @@ public interface IAlignmentApi
     Task<PlaceDecision> PlaceDecisionAsync(string actingFor, string project, string id, string? find = null, string? ifind = null, CancellationToken ct = default);
     /// <summary>Does what a person decided of a check's row: <paramref name="act"/> is the address after "checks/" ("places/decide", "thin/give", ...), <paramref name="body"/> its record.</summary>
     Task<CheckDone> CheckActAsync(string actingFor, string project, string act, object body, CancellationToken ct = default);
+
+    /// <summary>What the rule for the one a work's record names has decided and still stands, the latest first, fifty from <paramref name="skip"/>.</summary>
+    Task<WorkDecidedList> DecidedByWorkAsync(string actingFor, string project, int skip = 0, CancellationToken ct = default);
     Task<FamilyList> FamiliesAsync(string actingFor, string project, int skip = 0, int? limit = null, CancellationToken ct = default);
     Task<FamilyDetail> FamilyAsync(string actingFor, string project, string seed, string? also = null, CancellationToken ct = default);
     Task<FamilyKept> SayOfFamilyAsync(string actingFor, string project, FamilySaying saying, CancellationToken ct = default);
@@ -221,6 +224,9 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<PlaceDecision> PlaceDecisionAsync(string actingFor, string project, string id, string? find = null, string? ifind = null, CancellationToken ct = default) =>
         SendAsync<PlaceDecision>(HttpMethod.Get, P(project) + "/checks/places/decision?id=" + Uri.EscapeDataString(id) + (string.IsNullOrWhiteSpace(find) ? "" : "&find=" + Uri.EscapeDataString(find)) + (string.IsNullOrWhiteSpace(ifind) ? "" : "&ifind=" + Uri.EscapeDataString(ifind)), actingFor, null, ct);
+
+    public Task<WorkDecidedList> DecidedByWorkAsync(string actingFor, string project, int skip = 0, CancellationToken ct = default) =>
+        SendAsync<WorkDecidedList>(HttpMethod.Get, P(project) + "/checks/work?skip=" + Math.Max(0, skip).ToString(System.Globalization.CultureInfo.InvariantCulture), actingFor, null, ct);
 
     public Task<CheckDone> CheckActAsync(string actingFor, string project, string act, object body, CancellationToken ct = default) =>
         SendAsync<CheckDone>(HttpMethod.Post, P(project) + "/checks/" + act, actingFor, body, ct);

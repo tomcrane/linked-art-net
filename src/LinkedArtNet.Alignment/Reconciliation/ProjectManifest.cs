@@ -115,6 +115,14 @@ public sealed record ProjectManifest
     /// </summary>
     public bool RenamedIsOne { get; init; } = true;
 
+    /// <summary>
+    /// The fields in which a waiting name may be decided as the one a library's record of its book names (<see cref="WorkRule"/>,
+    /// which says what it asks before it decides). None unless the project says: the rule goes by another library's cataloguing,
+    /// which is sometimes wrong about which person of a name wrote a book, and a project chooses to trust it (the owner,
+    /// 2026-12-18: less work at the desk against a misplaced confidence in a namesake's record).
+    /// </summary>
+    public List<string> ByWorkRecord { get; init; } = [];
+
     public List<string> Joiners { get; init; } = ["in association with", "in conjunction with", "in collaboration with", "in partnership with", "in co-operation with", "in cooperation with"];
 
     /// <summary>The local indexes to consult, in order.</summary>

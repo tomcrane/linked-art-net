@@ -7,7 +7,7 @@ sidebar:
 
 A **check** is a test run over the project's own entities that lists what it finds doubtful. Nothing on a list is
 changed until a person says so: each row is decided by one of the acts below, or on [the entity](../entity/) itself.
-There are seven, each known by a word:
+There are seven, each known by a word, and an eighth list that is not a fault found but something to read:
 
 | Check | Lists |
 | --- | --- |
@@ -18,6 +18,7 @@ There are seven, each known by a word:
 | `cited` | strings on one record of a name, where another record of that name cites the string's book |
 | `thin` | places with no gazetteer's or Wikidata's identifier, whose name the gazetteer has |
 | `joined` | identifiers a person was given by a name alone, which the rules would no longer join |
+| `work` | names a rule decided because a library's record of the name's own book names one person: to read, and to take back where wrong |
 
 Reading and deciding both need a `reviewer`. A project the person has no role in is answered `404`.
 
@@ -119,6 +120,27 @@ as (`entity`, `entityLabel`), and `cites`: the records of the same name whose so
 only the record. `linked` means one of its identifiers and the citing record are linked in their sources: the same
 person.
 
+### `GET /v1/projects/{project}/checks/work`
+
+What the rule for the one a work's record names has decided and still stands, the latest first. The rule decides a
+waiting name only where a library's record of its own book names one person of the name, the name agrees by a
+forename in full, the title is one a namesake would not share, and the heading either cites a title of the name's
+records or gives dates that fit. It goes by that library's cataloguing, which is sometimes wrong about which person
+of a name wrote a book: this list is where a person reads what it did. A project runs the rule only where its
+manifest's `byWorkRecord` names fields.
+
+`skip` and `limit` (50 unless said, 200 at most) page through it; `total` is how many names, `records` how many
+records between them.
+
+Each item is a name (`string`, `text`, `field`), the entity it was decided as (`entity`, `entityLabel`), the heading
+the work's record names (`heading`, `headingLabel`), and `condition`: `cited` (the heading's own sources cite a
+title of the name's records) or `dated` (the heading is dated, and the dates fit the records). `whole` says the name
+itself was decided; where false only `records` of its records were, and the rest wait at the desk. `titles` are up
+to three of the records' titles, `at` when it was decided.
+
+In the count of the checks its `waiting` is how many names stand by the rule, and its part `whole` how many of them
+were decided whole. It is nothing waiting to be mended, and a page that totals the checks should leave it out.
+
 ### `GET /v1/projects/{project}/checks/thin`
 
 | Field | |
@@ -193,6 +215,7 @@ the back end is [in maintenance](../state/#maintenance).
 | `cited/move` | `{ "moves": [{ "string", "uri" }] }` | each string decided as the record that cites its book |
 | `cited/give` | `{ "id", "uri" }` | the entity is the person and lacks only the record: the record is added to it |
 | `cited/stays` | `{ "string" }` | the string is right where it is: off the list, and not brought back |
+| `work/take-back` | `{ "string" }` | what the rule decided of the name is taken back: it waits at the desk as it did before, with a note of who took it back. `409` when nothing of it stands by the rule |
 | `thin/give` | `{ "give": [{ "id", "uri" }] }` | each place given the gazetteer's record named |
 | `thin/none` | `{ "id" }` | no gazetteer record is this place: off the list, with a note |
 

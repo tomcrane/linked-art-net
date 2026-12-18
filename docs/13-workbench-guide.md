@@ -267,6 +267,9 @@ The manifest is the project's reading rules, shown and edited on the project pag
 - `acceptScore` and `reviewScore`: a candidate group at or above the first may be accepted outright; one between
   the two goes to the queue; below the second, nothing was found.
 - `minIndependentSources`: how many authority files must agree for acceptance without a person (two).
+- `byWorkRecord`: the fields (none unless named) in which a waiting name may be decided as the one a library's
+  record of its own book names. The build then decides such names and lists them on the Checks page ("Names
+  decided by a work's record"), where each can be taken back. It trusts another library's cataloguing: read the list.
 - `acceptSingleSourceWithDates`: whether one file alone is enough when the name is exact and the dates agree on
   both sides. On by default; a cautious project turns it off.
 - `acceptUniqueExactSingleSource`: whether an undated string's one exact match in one file is accepted when it is the

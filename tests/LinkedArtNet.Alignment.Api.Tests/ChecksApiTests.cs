@@ -31,7 +31,7 @@ public class ChecksApiTests(ApiFixture fixture)
 
         // counted: every check is named, with how many wait
         var summary = await api.ChecksAsync("rita", key);
-        Assert.Equal(["duplicates", "places", "notnames", "namesakes", "cited", "thin", "joined"], summary.Checks.Select(c => c.Check));
+        Assert.Equal(["duplicates", "places", "notnames", "namesakes", "cited", "thin", "joined", "work"], summary.Checks.Select(c => c.Check));
         Assert.Equal(1, summary.Checks.Single(c => c.Check == "notnames").Waiting);
         Assert.Equal(0, summary.Checks.Single(c => c.Check == "duplicates").Parts["probably-one"]);
         Assert.Equal(HttpStatusCode.NotFound, await RefusedAsync(() => api.ChecksAsync("mallory", key)));

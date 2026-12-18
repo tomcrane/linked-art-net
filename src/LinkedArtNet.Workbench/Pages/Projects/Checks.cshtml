@@ -441,6 +441,40 @@ else if (Model.Check == "namesakes")
         </script>
     }
 }
+else if (Model.Check == "work" && Model.ByWork is { } byWork)
+{
+    @* not a list of things wrong: a list of what a rule decided on another library's word, for a person to read (the owner, 2026-12-18:
+       less work at the desk against a misplaced confidence in a namesake's record). One act, on the row: take it back *@
+    <h2>Names decided by a work's record <span class="muted small">@byWork.Total.ToString("N0")</span></h2>
+    <p class="small muted">A name that was waiting, decided because a library's record of its own book names one person of the name: the name agrees by a forename in full, the title is one a namesake would not share, and the heading either cites a title of the name's records or gives dates that fit. <strong>The rule goes by that library's cataloguing, which is sometimes wrong about which person of a name wrote a book.</strong> This is where to read what it did: open a name's card to see its records, and take back any that is wrong. The name then waits at the desk as it did before.</p>
+    @if (byWork.Items.Count == 0) { <p class="notice">Nothing stands by this rule.</p> }
+    else
+    {
+        <p class="small muted" data-work-count>@byWork.Total.ToString("N0") name@(byWork.Total == 1 ? "" : "s"), @byWork.Records.ToString("N0") record@(byWork.Records == 1 ? "" : "s"); the latest decided first.</p>
+        <table class="checks">
+            <thead><tr><th>Name and its book</th><th>Decided as</th><th>Why</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var w in byWork.Items)
+            {
+                <tr data-work="@w.String">
+                    <td class="small"><a href="/p/@Model.Dataset/review?id=@w.String" target="_blank" rel="noopener" title="The name's card, with its records"><strong>“@w.Text”</strong></a> <span class="muted">@w.Field</span>
+                        @foreach (var t in w.Titles) { <br />@t }
+                        <br /><span class="muted">@(w.Whole ? "the name, every record of it" : w.Records + (w.Records == 1 ? " record" : " records") + " of it; the rest wait at the desk")</span></td>
+                    <td class="small">@if (w.Entity is { } e) { <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(e)" target="_blank" rel="noopener">@(w.EntityLabel ?? e)</a> }</td>
+                    <td class="small">@if (w.Heading is { } h) { <a href="@h" target="_blank" rel="noopener">@(w.HeadingLabel ?? h)</a><br /> }<span class="muted">@(w.Condition == "cited" ? "the heading's own sources cite a title of this name's records" : "the heading is dated, and the dates fit the records")</span></td>
+                    <td class="small"><form method="post" asp-page-handler="TakeBackWork" asp-route-skip="@Model.Skip" class="inline"><input type="hidden" name="id" value="@w.String" /><button type="submit" class="secondary small" style="white-space:nowrap">Take it back</button></form></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <p class="small">
+            @if (Model.Skip > 0) { <a href="/p/@Model.Dataset/checks?check=work&amp;skip=@Math.Max(0, Model.Skip - 50)">the 50 before</a> }
+            @if (Model.Skip > 0 && Model.Skip + byWork.Items.Count < byWork.Total) { <text> · </text> }
+            @if (Model.Skip + byWork.Items.Count < byWork.Total) { <a href="/p/@Model.Dataset/checks?check=work&amp;skip=@(Model.Skip + 50)">the next 50</a> }
+            <span class="muted">@(Model.Skip + 1) to @(Model.Skip + byWork.Items.Count) of @byWork.Total.ToString("N0")</span>
+        </p>
+    }
+}
 else if (Model.Check == "cited")
 {
     @* the sixth check (2026-11-28): the Library of Congress says what each heading was made from, and where another record of a string's
@@ -649,6 +683,14 @@ else
                 <td class="small">A string decided as one record of a name, where the source of another record of that name cites a book the string is in. The string is moved to the record that cites its book.</td>
                 <td><strong>@Count("cited").ToString("N0")</strong> string@(Count("cited") == 1 ? "" : "s")<br /><span class="small muted">as the list was last made</span></td>
             </tr>
+            @if (Count("work") > 0)
+            {
+            <tr>
+                <td><a href="/p/@Model.Dataset/checks?check=work"><strong>Names decided by a work's record</strong></a></td>
+                <td class="small">Not a fault found: what a rule decided because a library's record of a name's own book names one person. That library is sometimes wrong about which person of a name wrote a book, so they are here to be read, and taken back where wrong.</td>
+                <td><strong>@Count("work").ToString("N0")</strong> name@(Count("work") == 1 ? "" : "s")<br /><span class="small muted">@PartCount("work", "whole") decided whole</span></td>
+            </tr>
+            }
             <tr>
                 <td><a href="/p/@Model.Dataset/checks?check=thin"><strong>Places that say too little</strong></a></td>
                 <td class="small">Places with no gazetteer's or Wikidata's identifier, so nothing says where they are: they stand low on a card and are missing from its map. Each is given the gazetteer's record of it.</td>

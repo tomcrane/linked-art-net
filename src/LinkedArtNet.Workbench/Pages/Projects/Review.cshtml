@@ -262,7 +262,7 @@ else
         <div class="notice settled">
             <p><strong>This string is decided and is not in the queue.</strong>
                 @if (byPerson) { <text>@(item.Decision.Reviewer ?? "A reviewer") decided it on @item.Decision.DecidedAt.ToString("yyyy-MM-dd")</text> }
-                else { <text>The rules decided it on @item.Decision.DecidedAt.ToString("yyyy-MM-dd") (@item.Decision.Method)</text> }
+                else { <text>The rules decided it on @item.Decision.DecidedAt.ToString("yyyy-MM-dd") (@(item.Decision.Method == "work" ? "a library's record of its book names this one" : item.Decision.Method))</text> }
                 @{
                     // the group the decision took: the one that holds the entity itself or a record the entity holds. It says where the
                     // thing is and why it was chosen, which the entity's bare label does not ("it is Sandy": the owner, 2026-11-15)

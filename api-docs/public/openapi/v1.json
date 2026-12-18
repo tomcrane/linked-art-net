@@ -6713,6 +6713,184 @@
         }
       }
     },
+    "/v1/projects/{project}/checks/work": {
+      "get": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Names decided by a work\u0027s record",
+        "description": "What the rule for the one a work\u0027s record names has decided and still stands, the latest first: a name whole, or some of its records. The rule goes by a library\u0027s record of the book, and a library\u0027s record can name the wrong person of a name: this is where a person reads what it did. \u0060skip\u0060 and \u0060limit\u0060 (50 unless said, 200 at most).",
+        "operationId": "ListDecidedByWork",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkDecidedList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/work/take-back": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Take back what the rule decided of one name",
+        "description": "The name stands as it did before the rule decided it: waiting, or with nothing found. Where the rule decided only some of its records, those records\u0027 own decisions are closed. What a person has decided since is not touched. A note on the string says who took it back. \u0060409\u0060 when nothing of the string stands by the rule. Refused with 503 while the back end is in maintenance.",
+        "operationId": "TakeBackWorkDecision",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StringNamed"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project}/checks/thin": {
       "get": {
         "tags": [
@@ -19204,6 +19382,139 @@
           }
         },
         "description": "A string that bears an entity\u0027s name and waits for a person, with what tells whether it is that entity."
+      },
+      "WorkDecidedList": {
+        "required": [
+          "total",
+          "records",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many names.",
+            "format": "int32"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many records between them.",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkDecidedString"
+            },
+            "description": "The names, the latest decided first."
+          }
+        },
+        "description": "What the rule for the one a work\u0027s record names has decided and still stands: for a person to read, and to take back where it is wrong."
+      },
+      "WorkDecidedString": {
+        "required": [
+          "string",
+          "text",
+          "field",
+          "entity",
+          "entityLabel",
+          "heading",
+          "headingLabel",
+          "condition",
+          "whole",
+          "records",
+          "titles",
+          "at"
+        ],
+        "type": "object",
+        "properties": {
+          "string": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The string\u0027s number.",
+            "format": "int64"
+          },
+          "text": {
+            "type": "string",
+            "description": "It, as written."
+          },
+          "field": {
+            "type": "string",
+            "description": "Its field, as named for a person."
+          },
+          "entity": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The entity it was decided onto."
+          },
+          "entityLabel": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "That entity\u0027s label."
+          },
+          "heading": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The address of the heading the work\u0027s record names."
+          },
+          "headingLabel": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The heading."
+          },
+          "condition": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "\u0022cited\u0022: the heading\u0027s own sources cite a title of the name\u0027s records; \u0022dated\u0022: the heading is dated and the person was of age."
+          },
+          "whole": {
+            "type": "boolean",
+            "description": "The name itself was decided: every record of it; false where only some records were."
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many records the rule decided.",
+            "format": "int32"
+          },
+          "titles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Their titles, three at most."
+          },
+          "at": {
+            "type": "string",
+            "description": "When.",
+            "format": "date-time"
+          }
+        },
+        "description": "A name the rule decided, whole or for some of its records."
       }
     },
     "securitySchemes": {

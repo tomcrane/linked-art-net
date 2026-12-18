@@ -2578,6 +2578,32 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return list;
     }
 
+    public async Task<IReadOnlyList<Reconciliation.RuleDecided>> DecidedByMethodAsync(string dataset, string method, long? stringId = null, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            """
+            select s.id, s.raw, s.context, d.entity_id, e.label, null::bigint, null::text, null::text, d.evidence::text, d.decided_at
+            from source_strings s join decisions d on d.source_string_id = s.id and d.valid and d.method = @method
+                 left join entities e on e.id = d.entity_id
+            where s.dataset = @dataset and (@string is null or s.id = @string)
+            union all
+            select distinct s.id, s.raw, s.context, coalesce(m.merged_into, d.entity_id), e.label, d.id, d.system, d.record_id, d.evidence::text, d.decided_at
+            from record_decisions d join occurrences o on o.dataset = d.dataset and o.system = d.system and o.record_id = d.record_id and o.field = d.field
+                 join source_strings s on s.id = o.string_id and s.normalised = d.normalised
+                 left join entities m on m.id = d.entity_id
+                 left join entities e on e.id = coalesce(m.merged_into, d.entity_id)
+            where d.dataset = @dataset and d.valid and d.method = @method and (@string is null or s.id = @string)
+            order by 10 desc, 1
+            """);
+        Add(cmd, "dataset", dataset); Add(cmd, "method", method);
+        cmd.Parameters.Add(new NpgsqlParameter("string", NpgsqlTypes.NpgsqlDbType.Bigint) { Value = (object?)stringId ?? DBNull.Value });
+        var list = new List<Reconciliation.RuleDecided>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct))
+            list.Add(new(r.GetInt64(0), r.GetString(1), r.GetString(2), Str(r, 3), Str(r, 4), r.IsDBNull(5) ? null : r.GetInt64(5), Str(r, 6), Str(r, 7), Str(r, 8), r.GetFieldValue<DateTimeOffset>(9)));
+        return list;
+    }
+
     public async Task<bool> RevertRecordDecisionAsync(string dataset, long id, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand("update record_decisions set valid = false, closed_at = @now, closed_why = 'undone' where id = @id and dataset = @dataset and valid");

@@ -1036,6 +1036,27 @@ public sealed record RightAsItIs(string Id, string? Why = null);
 /// <summary>The sixth check's list: strings whose book another record of the name cites. <c>Total</c> is how many strings there are in all.</summary>
 public sealed record CitedList(int Total, IReadOnlyList<CitedString> Items);
 
+/// <summary>What the rule for the one a work's record names has decided and still stands: for a person to read, and to take back where it is wrong.</summary>
+/// <param name="Total">How many names.</param>
+/// <param name="Records">How many records between them.</param>
+/// <param name="Items">The names, the latest decided first.</param>
+public sealed record WorkDecidedList(int Total, int Records, IReadOnlyList<WorkDecidedString> Items);
+
+/// <summary>A name the rule decided, whole or for some of its records.</summary>
+/// <param name="String">The string's number.</param>
+/// <param name="Text">It, as written.</param>
+/// <param name="Field">Its field, as named for a person.</param>
+/// <param name="Entity">The entity it was decided onto.</param>
+/// <param name="EntityLabel">That entity's label.</param>
+/// <param name="Heading">The address of the heading the work's record names.</param>
+/// <param name="HeadingLabel">The heading.</param>
+/// <param name="Condition">"cited": the heading's own sources cite a title of the name's records; "dated": the heading is dated and the person was of age.</param>
+/// <param name="Whole">The name itself was decided: every record of it; false where only some records were.</param>
+/// <param name="Records">How many records the rule decided.</param>
+/// <param name="Titles">Their titles, three at most.</param>
+/// <param name="At">When.</param>
+public sealed record WorkDecidedString(long String, string Text, string Field, string? Entity, string? EntityLabel, string? Heading, string? HeadingLabel, string? Condition, bool Whole, int Records, IReadOnlyList<string> Titles, DateTimeOffset At);
+
 /// <summary>
 /// A string decided as one record of a name (<c>Entity</c>), with the records of that name whose source cites a book the string is in.
 /// <c>EntityHasSource</c> false: the entity has no record of that source, and may be the person, lacking only the record.

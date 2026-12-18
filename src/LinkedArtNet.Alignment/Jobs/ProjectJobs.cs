@@ -296,7 +296,7 @@ public sealed class BuildProjectOperation : IJobOperation
     public JobNature Nature => JobNature.Writes;
     public string RequiredRole => ProjectRole.Operator;
     public bool NeedsProject => true;
-    public IReadOnlyList<string> Steps { get; } = ["collect", "families", "reconcile", "house-rules", "families-divide", "families-join", "families-join-again", "families-check", "collect-again", "find-cited", "counts"];
+    public IReadOnlyList<string> Steps { get; } = ["collect", "families", "reconcile", "house-rules", "families-divide", "families-join", "families-join-again", "families-check", "work-records", "collect-again", "find-cited", "counts"];
     public IReadOnlyList<JobArgument> Arguments { get; } =
     [
         new("export", "string", true, "the export file to read, by its name below the back end's folder of exports"),
@@ -337,7 +337,7 @@ public sealed class BuildProjectOperation : IJobOperation
             return true;
         }
 
-        object? collected = null, reconciled = null, housed = null, divided = null, joined = null, checkedNow = null, collectedAgain = null, cited = null;
+        object? collected = null, reconciled = null, byWork = null, housed = null, divided = null, joined = null, checkedNow = null, collectedAgain = null, cited = null;
         static object Of(ProjectRuns.Collected done) => new { rules = done.Rules, cleared = done.Cleared, records = done.Report.Records, stringsMade = done.Report.Created, occurrences = done.Report.Occurrences, stringsCovered = done.Report.StringsCovered };
 
         if (Begin("collect"))
@@ -396,6 +396,19 @@ public sealed class BuildProjectOperation : IJobOperation
             var (join, decide, part) = FamilyRuns.CheckSummary(checks, Say);
             checkedNow = new { toJoin = join, toDecide = decide, toPart = part };
         }
+        if (Begin("work-records"))
+        {
+            if (manifest.ByWorkRecord.Count == 0) Say("The project does not ask for names to be decided by a work's record.");
+            else
+            {
+                var rule = new WorkRule(store, new Reconciler(store, scheme, [], manifest.ToOptions()));
+                int names = 0, whole = 0, records = 0;
+                foreach (var field in manifest.ByWorkRecord)
+                    foreach (var o in (await rule.RunAsync(dataset, field, apply: true, null, ct)).Where(o => o.Applied > 0)) { names++; if (o.Whole) whole++; records += o.Applied; }
+                Say($"Decided by a work's record: {names:N0} names ({whole:N0} whole, {names - whole:N0} for some of their records), {records:N0} records. They are listed among the checks, to be read and taken back where wrong.");
+                byWork = new { names, whole, records };
+            }
+        }
         if (Begin("collect-again"))
         {
             var done = await ProjectRuns.CollectAsync(store, dataset, manifest, file, system, collect, create: false, run.Progress, ct);
@@ -423,6 +436,7 @@ public sealed class BuildProjectOperation : IJobOperation
         return new
         {
             completed = true, waitingFor = (string?)null, next = (string?)null, collect = collected, reconcile = reconciled,
+            byWorkRecord = byWork,
             families = withFamilies ? new { houseRules = housed, divide = divided, join = joined, check = checkedNow } : null,
             collectAgain = collectedAgain, cited, counts,
         };

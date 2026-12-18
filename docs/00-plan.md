@@ -311,8 +311,13 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   360+29 by the title, 43+91 by the name, 54 catch-alls. Where people had decided and the rule would have: the owner 20
   of 20 the same, claude 16 of 16. KNOWN WRONG AMONG THOSE IT WOULD DECIDE: "Kemp, Brian (author)" 2776115 (the Library
   of Congress's own record of the book names the other Brian Kemp): no test of ours catches a library's error, so expect
-  about one in forty of the "dated" ones. BEFORE IT IS APPLIED: his word on the dry run; taking back whole what it
-  decided; a list of what it decided for a person to read; the method "work" shown where methods are; a step of the build.
+  about one in forty of the "dated" ones. BUILT 2026-12-18, STILL NOT APPLIED: taking back (`WorkRule.TakeBackAsync`,
+  `Align works-rule --take-back`, and one name at a time on the Checks page); the list "Names decided by a work's
+  record" (`checks?check=work`, left out of the front page's doubtful total); the method put into words on the card and
+  in search; the build's step `work-records`, which does nothing unless the manifest's `byWorkRecord` names fields
+  (pmc-2026's names none). `Align works-rule --apply` applies it: HIS WORD FIRST. OPEN: a name decided whole leaves its
+  placeholder entity standing, so that taking back restores it exactly (sweep them once the decisions are accepted);
+  `byWorkRecord` is set in the manifest's JSON only, no workbench page; nothing says on the front page how many it decided.
 - The lookup asks for the title to its colon and keeps the first four works: the right book crowded out, 5,554 of
   11,288 works found name nobody the record names. Small: leave those out of "What the work says", or say so. A right
   person named by a DIFFERENT book is no longer shown ("Glenn Brown, 1966-").

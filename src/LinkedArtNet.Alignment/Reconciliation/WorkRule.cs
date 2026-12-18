@@ -5,6 +5,9 @@ using LinkedArtNet.Alignment.Store;
 
 namespace LinkedArtNet.Alignment.Reconciliation;
 
+/// <summary>Something that stands by a rule's method: a string's own decision (<see cref="RecordDecisionId"/> null), or one record's.</summary>
+public sealed record RuleDecided(long StringId, string Raw, string Context, string? EntityId, string? EntityLabel, long? RecordDecisionId, string? System, string? RecordId, string? EvidenceJson, DateTimeOffset At);
+
 /// <summary>One record of a string the rule would decide: the record, the field the string is in there, and the work that names the heading.</summary>
 public sealed record WorkRuleRecord(string System, string RecordId, string Field, string? RecordTitle, string WorkUri, string? WorkTitle);
 
@@ -39,8 +42,8 @@ public sealed record WorkRuleOutcome(SourceString String, string Standing, strin
 ///      that cites nothing (18 of 29) is left to a person.
 /// It decides RECORD BY RECORD: only the records whose own work names the heading. Where that is every record of the string the
 /// string itself is decided; otherwise each record gets a decision of its own and the string still waits for the rest.
-/// Nothing is changed unless <c>apply</c> is true. NOT YET BUILT: taking back whole what it decided; no command applies it until that
-/// is, and until the owner has read a dry run.
+/// Nothing is changed unless <c>apply</c> is true. What it decided is taken back whole, or for one string (<see cref="TakeBackAsync"/>):
+/// a string's placeholder is left where it was when the rule decides, so that what stood before can stand again exactly.
 /// </summary>
 public sealed class WorkRule(IAlignmentStore store, Reconciler reconciler)
 {
@@ -205,6 +208,20 @@ public sealed class WorkRule(IAlignmentStore store, Reconciler reconciler)
         return outcomes;
     }
 
+    /// <summary>
+    /// Takes back what the rule decided, for one string or for the whole project: each record's own decision is closed, and a string
+    /// the rule decided stands as it stood before (waiting, or with nothing found, on its own placeholder). What a person has decided
+    /// since is not the rule's any more and is not touched. Returns the strings and the records given back.
+    /// </summary>
+    public async Task<(int Strings, int Records)> TakeBackAsync(string dataset, long? stringId = null, CancellationToken ct = default)
+    {
+        int strings = 0, records = 0;
+        foreach (var d in await store.DecidedByMethodAsync(dataset, Method, stringId, ct))
+            if (d.RecordDecisionId is { } id) { if (await store.RevertRecordDecisionAsync(dataset, id, ct)) records++; }
+            else if (await store.DecisionForAsync(d.StringId, ct) is { Method: Method } && await store.RevertDecisionAsync(d.StringId, ct) is not null) strings++;
+        return (strings, records);
+    }
+
     private async Task<WorkRuleOutcome> ApplyAsync(string dataset, DecidedString item, WorkRuleOutcome found, CancellationToken ct)
     {
         var reading = reconciler.Read(item.String);
@@ -217,7 +234,6 @@ public sealed class WorkRule(IAlignmentStore store, Reconciler reconciler)
         if (found.Whole)
         {
             await store.DecideAsync(item.String.Id, entity.Id, Method, Reconciler.Evidence(Method, reading, [], Said(null)), ct: ct);
-            if (item.Decision.EntityId is { } was && was != entity.Id) await store.RemoveProvisionalIfUnreferencedAsync(was, ct, withMerged: true);
             return found with { Applied = found.Records.Count };
         }
         foreach (var r in found.Records)

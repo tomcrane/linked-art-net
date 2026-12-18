@@ -11,7 +11,8 @@
     var s = Model.Stands;
     var fam = s.Families;
     var furthest = Model.GoesFurthest;
-    var waitingChecks = Model.Checks?.Checks.Where(c => c.Waiting > 0).ToList();
+    // what a rule decided by a work's record is a list to read, not a doubt a test found: not counted among them
+    var waitingChecks = Model.Checks?.Checks.Where(c => c.Waiting > 0 && c.Check != "work").ToList();
     string N(long n) => n.ToString("N0");
 }
 <style>

@@ -104,6 +104,49 @@ public static class CheckEndpoints
         finally { CheckLists.Forget(context!.Project.Dataset); }
     }
 
+    private const string WorkTitle = "Names decided by a work's record";
+
+    private static async Task<Wire.CheckCount> WorkCountAsync(IAlignmentStore store, string dataset, CancellationToken ct)
+    {
+        var rows = await store.DecidedByMethodAsync(dataset, WorkRule.Method, null, ct);
+        return new("work", WorkTitle, rows.Select(r => r.StringId).Distinct().Count(), new Dictionary<string, int> { ["whole"] = rows.Count(r => r.RecordDecisionId is null) });
+    }
+
+    private static List<Wire.WorkDecidedString> WorkDecided(IReadOnlyList<RuleDecided> rows, ProjectManifest manifest) =>
+        [.. rows.GroupBy(r => r.StringId).Select(g =>
+        {
+            var first = g.First();
+            string? Said(string name)
+            {
+                foreach (var r in g)
+                    if (r.EvidenceJson is { Length: > 0 } json)
+                        try
+                        {
+                            using var doc = System.Text.Json.JsonDocument.Parse(json);
+                            if (doc.RootElement.TryGetProperty("extra", out var extra) && extra.ValueKind == System.Text.Json.JsonValueKind.Object && extra.TryGetProperty(name, out var v) && v.ValueKind == System.Text.Json.JsonValueKind.String) return v.GetString();
+                        }
+                        catch (System.Text.Json.JsonException) { }
+                return null;
+            }
+            var titles = new List<string>(); var records = 0;
+            foreach (var r in g)
+                if (r.EvidenceJson is { Length: > 0 } json)
+                    try
+                    {
+                        using var doc = System.Text.Json.JsonDocument.Parse(json);
+                        if (doc.RootElement.TryGetProperty("extra", out var extra) && extra.ValueKind == System.Text.Json.JsonValueKind.Object && extra.TryGetProperty("works", out var works) && works.ValueKind == System.Text.Json.JsonValueKind.Array)
+                            foreach (var w in works.EnumerateArray())
+                            {
+                                records++;
+                                if (w.TryGetProperty("recordTitle", out var t) && t.GetString() is { Length: > 0 } title && !titles.Contains(title)) titles.Add(title);
+                            }
+                    }
+                    catch (System.Text.Json.JsonException) { }
+            var whole = g.Any(r => r.RecordDecisionId is null);
+            return new Wire.WorkDecidedString(first.StringId, first.Raw, manifest.FieldName(first.Context), first.EntityId, first.EntityLabel, Said("heading"), Said("headingLabel"), Said("condition"), whole,
+                whole ? Math.Max(records, 1) : g.Count(r => r.RecordDecisionId is not null), [.. titles.Take(3)], g.Max(r => r.At));
+        }).OrderByDescending(x => x.At).ThenBy(x => x.String)];
+
     private static RouteHandlerBuilder Listed<T>(this RouteHandlerBuilder route, string name, string summary, string description) =>
         route.WithName(name).WithTags("Checks").WithSummary(summary).WithDescription(description)
             .Produces<T>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
@@ -252,6 +295,7 @@ public static class CheckEndpoints
                 new("cited", "Authors whose book another record cites", kept.Cited.Select(c => c.StringId).Distinct().Count(), new Dictionary<string, int>()),
                 new("thin", "Places that say too little", kept.Thin.Count, new Dictionary<string, int> { ["one-to-give"] = kept.Thin.Count(t => t.Offer is not null && t.Holder is null) }),
                 new("joined", CheckLists.JoinedTitle, kept.Joined.Count, new Dictionary<string, int>()),
+                await WorkCountAsync(store, p.Project.Dataset, ct),
             ]));
         })
         .Listed<Wire.ChecksSummary>("CountChecks", "How much each check holds", "Counted from the lists as kept: made at the first asking (some seconds for a large project), served as they stand afterwards and made again behind the answer once two minutes old; dropped when something is decided. A check's own list is made afresh.");
@@ -425,6 +469,25 @@ public static class CheckEndpoints
                 return new("Left where it is; the row is off the list.", null, false);
             }, ct))
         .Decided("KeepCitedString", "Say a string is right where it is", "Its rows leave the list and are not brought back.");
+
+        checks.MapGet("/work", async (string project, int? skip, int? limit, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
+        {
+            var (p, refused) = await ReadAsync(http, access, store, projects, project, ct);
+            if (refused is not null) return refused;
+            var all = WorkDecided(await store.DecidedByMethodAsync(p!.Project.Dataset, WorkRule.Method, null, ct), p.Manifest);
+            return Results.Ok(new Wire.WorkDecidedList(all.Count, all.Sum(x => x.Records), [.. all.Skip(Math.Max(0, skip ?? 0)).Take(Math.Clamp(limit ?? CitedAtOnce, 1, 200))]));
+        })
+        .Listed<Wire.WorkDecidedList>("ListDecidedByWork", WorkTitle, "What the rule for the one a work's record names has decided and still stands, the latest first: a name whole, or some of its records. The rule goes by a library's record of the book, and a library's record can name the wrong person of a name: this is where a person reads what it did. `skip` and `limit` (50 unless said, 200 at most).");
+
+        checks.MapPost("/work/take-back", (string project, Wire.StringNamed body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var (strings, records) = await new WorkRule(store, p.Reconciler).TakeBackAsync(p.Project.Dataset, body.String, ct);
+                if (strings + records == 0) throw new InvalidOperationException("Nothing of that string stands by this rule now.");
+                await store.AddNoteAsync(p.Project.Dataset, ReviewService.StringTarget(body.String), who, "Taken back: what the rule for the one a work's record names had decided of it.", ct);
+                return new(strings > 0 ? "Taken back: the name waits at the desk as it did before the rule decided it." : $"Taken back: {records} record{(records == 1 ? "" : "s")} of the name, which wait{(records == 1 ? "s" : "")} with the rest of it at the desk.", null, false);
+            }, ct))
+        .Decided("TakeBackWorkDecision", "Take back what the rule decided of one name", "The name stands as it did before the rule decided it: waiting, or with nothing found. Where the rule decided only some of its records, those records' own decisions are closed. What a person has decided since is not touched. A note on the string says who took it back. `409` when nothing of the string stands by the rule.");
 
         checks.MapGet("/thin", async (string project, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
         {

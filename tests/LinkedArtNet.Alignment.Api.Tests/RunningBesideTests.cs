@@ -327,6 +327,6 @@ public class RunningBesideTests(ApiFixture fixture)
         Assert.True(built.GetProperty("counts").GetProperty("entities").GetInt32() >= 3);
         Assert.Single(await fixture.Store.RunsAsync(project));
         var steps = (await client.LinesAsync("olga", second.Id)).Where(l => l.Step is not null).Select(l => l.Step!).ToList();
-        Assert.Equal(["reconcile", "collect-again", "find-cited", "counts"], steps);
+        Assert.Equal(["reconcile", "work-records", "collect-again", "find-cited", "counts"], steps);
     }
 }

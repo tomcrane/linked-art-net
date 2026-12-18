@@ -157,6 +157,11 @@ an auction house under five names over two centuries; "National Gallery" meaning
 - `BUILT` A date that is not an authority record's own (an undated Library of Congress heading is given the
   dates of the one Wikidata item that names it) can stop a match but cannot, alone, make the tool create a new
   entity beside that record: a person looks, and is shown where the date came from.
+- `PART` A waiting name can be decided as the one a library's record of its own book names, record by record, when
+  the name agrees by a forename in full, the title is distinctive and the heading is cited or dated. What it decides
+  is listed among the checks to be read, and each can be taken back. Off unless the project's rules name fields for
+  it; that library is sometimes wrong (about one in forty in a read sample), and the setting is not yet on a
+  workbench page.
 - `GAP` A report of the source's own identifiers that turned out wrong or out of date, to send back to the
   cataloguers.
 - `BUILT` A whole run can be previewed without changing anything, taken back, or re-judged later when the rules

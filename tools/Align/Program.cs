@@ -1140,7 +1140,7 @@ switch (args[0])
         return 0;
     }
 
-    // works-rule --dataset X [--context persauthorfull] [--out file.tsv]: A DRY RUN of the rule for the one a work's record names
+    // works-rule --dataset X [--context persauthorfull] [--out file.tsv] [--apply | --take-back]: A DRY RUN unless --apply of the rule for the one a work's record names
     // (WorkRule, which says what it asks). What it would decide, record by record, and why it leaves the rest; and, for the names a
     // person has decided, whether the rule would have chosen as they did. Reads only: asks no one, decides nothing.
     case "works-rule":
@@ -1149,6 +1149,20 @@ switch (args[0])
         var only = Option("--context") ?? "persauthorfull";
         var reconciler = new Reconciler(store, scheme, [], (await ManifestAsync(store, dataset)).ToOptions());
         var rule = new WorkRule(store, reconciler);
+        // --take-back: everything that stands by the rule in the project is given back as it stood before; a person's decisions are not touched
+        if (args.Contains("--take-back"))
+        {
+            var (names, records) = await rule.TakeBackAsync(dataset);
+            Console.WriteLine($"project {dataset}: taken back, {names:N0} names the rule had decided whole and {records:N0} records' own decisions.");
+            return 0;
+        }
+        // --apply: what the dry run shows is decided. The owner's word first, each time.
+        if (args.Contains("--apply"))
+        {
+            var done = (await rule.RunAsync(dataset, only, apply: true)).Where(o => o.Applied > 0).ToList();
+            Console.WriteLine($"project {dataset}, {only}: decided by a work's record, {done.Count:N0} names ({done.Count(o => o.Whole):N0} whole), {done.Sum(o => o.Applied):N0} records. Listed among the checks (\"work\"); works-rule --take-back gives them all back.");
+            return 0;
+        }
         var counts = new SortedDictionary<string, (int Strings, int Records)>(StringComparer.Ordinal);
         var rows = new List<string> { "standing\tstring\traw\theading\twould\trecords decided\tof records\ttitles" };
         void Count(string what, int records) { var c = counts.GetValueOrDefault(what); counts[what] = (c.Strings + 1, c.Records + records); }

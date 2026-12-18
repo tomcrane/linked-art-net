@@ -349,6 +349,18 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   level), Sansom 2754792 (8), Webb 2728904 (2); NOT seen in a browser. NO RUN MADE: he asked to stop there. NEXT, on
   his word: he looks at B; one careful run to measure a run's cost; then the rest (two designs, careful and tired
   users, three each), on pmc-2026 with a backup before and each run's decisions undone after.
+  FIRST RUN, 2026-12-18 (design A, careful; reports/ux-cmp-A-careful-1.md, scored by reports/q-ux-score.sql): 56
+  reached, 51 decided, ALL 51 as the researched answer (46 controls, 5 of the 6 traps decided against the badge), 5
+  left; 3 look-ups. COST: 131,000 tokens, 104 tool calls, 14 minutes. The answers it is scored against are my own
+  research: agreement of one model with itself, not an independent check. A careful model is not the user we fear.
+  THE METHOD'S FAULT FOUND: its 51 decisions were undone at the desk (all 56 wait again), but UNDO LEAVES THE
+  ENTITIES AN ACCEPT MADE: 37 confirmed entities stand (35 with no name on them), and 4 other names the rules decided
+  in its wake stand on them (2723193, 2724904, 2716620, 2747728). The seeded cards now offer the right answer as
+  "Same as ..." (seen on Sansom 2754792): the next run would not meet the same cards. NOT MENDED: no command removes a
+  confirmed entity nothing refers to; backup linkedart-20261218-1139.dump is the state before the run. FOR THE OWNER.
+  Its notes worth keeping: the badge is the loudest thing on the card and wrong on 5; the score says spelling, and
+  position among equals is no guide; "made from" against the records' titles is what decides, and the titles are
+  folded away; a person the work's panel offers shows no dates or sources.
 - The lookup asks for the title to its colon and keeps the first four works: the right book crowded out, 5,554 of
   11,288 works found name nobody the record names. Small: leave those out of "What the work says", or say so. A right
   person named by a DIFFERENT book is no longer shown ("Glenn Brown, 1966-").

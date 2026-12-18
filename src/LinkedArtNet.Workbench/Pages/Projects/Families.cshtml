@@ -51,6 +51,7 @@
                                 @foreach (var m in t.Move) { <span> <strong>Moved onto it:</strong> @m.</span> }
                                 @if (t.Merge.Count + t.Move.Count + t.DecideStrings == 0) { <span class="muted"> Nothing to do: its names already stand together there.</span> }
                             }
+                            @if (t.NotMatched > 0) { <span class="muted" data-not-matched> @t.NotMatched of its names @(t.NotMatched == 1 ? "has" : "have") not been matched yet, so nothing is done for @(t.NotMatched == 1 ? "it" : "them") here: the next matching decides @(t.NotMatched == 1 ? "it" : "them"), or the desk.</span> }
                         </li>
                     }
                     </ul>

@@ -735,7 +735,8 @@ public sealed record NewRelation(string? From, string? Kind, string? To = null, 
 /// <param name="Decide">Waiting strings to be decided onto a thing's entity.</param>
 /// <param name="DecideRecords">The records those waiting strings are in.</param>
 /// <param name="Held">Things none of whose names is decided yet: the desk decides the first.</param>
-public sealed record FamilyPlan(string Family, bool Kept, IReadOnlyList<FamilyPlanThing> Things, int Merge, int Move, int Decide, int DecideRecords, int Held)
+/// <param name="NotMatched">Names no matching has read yet, in all: no part of <paramref name="Decide"/>.</param>
+public sealed record FamilyPlan(string Family, bool Kept, IReadOnlyList<FamilyPlanThing> Things, int Merge, int Move, int Decide, int DecideRecords, int Held, int NotMatched = 0)
 {
     /// <summary>Whether carrying it out would change anything.</summary>
     public bool AnythingToDo => Merge + Move + Decide > 0;
@@ -754,8 +755,9 @@ public sealed record FamilyPlan(string Family, bool Kept, IReadOnlyList<FamilyPl
 /// <param name="Move">Strings to move off other entities, each group in words.</param>
 /// <param name="Decide">The waiting strings to decide, the first few in words.</param>
 /// <param name="HousedStrings">Strings left to a house rule that decides them record by record.</param>
+/// <param name="NotMatched">Names of the thing no matching has read yet: nothing is done for them here; the next matching decides them, or the desk.</param>
 public sealed record FamilyPlanThing(string Name, int Names, string? TargetId, string? TargetLabel, string? Why, string? Held, IReadOnlyList<string> Merge, IReadOnlyList<string> Move,
-    int DecideStrings, int DecideRecords, IReadOnlyList<string> Decide, int HousedStrings);
+    int DecideStrings, int DecideRecords, IReadOnlyList<string> Decide, int HousedStrings, int NotMatched = 0);
 
 /// <summary>The things kept of the families that wait for the desk: none of their names is decided yet, so carrying the family out can do nothing for them until the desk decides one.</summary>
 /// <param name="Things">Those things, those of most waiting records first.</param>

@@ -261,12 +261,13 @@ Nothing is sent anywhere.
 
 | Field | |
 | --- | --- |
-| `merge`, `move`, `decide`, `decideRecords`, `held` | in all: entities to merge, strings to move off entities that hold other names too, waiting strings to decide and the records they are in, and things held |
+| `merge`, `move`, `decide`, `decideRecords`, `held` | in all: entities to merge, strings to move off entities that hold other names too, waiting strings to decide and the records they are in, and things held; `notMatched`, names no matching has read yet |
 | `anythingToDo` | whether carrying it out would change anything |
-| `things[]` | each thing: `name` (its name of most records), `names` (how many were kept as it), `targetId` and `targetLabel` (the entity its names would stand on; null when held), `why` that entity, `held` (why nothing can be done for it yet), `merge` and `move` (each in words), `decideStrings`, `decideRecords`, `decide` (the first few, in words), and `housedStrings` (strings left to a house rule that decides them record by record) |
+| `things[]` | each thing: `name` (its name of most records), `names` (how many were kept as it), `targetId` and `targetLabel` (the entity its names would stand on; null when held), `why` that entity, `held` (why nothing can be done for it yet), `merge` and `move` (each in words), `decideStrings`, `decideRecords`, `decide` (the first few, in words), `housedStrings` (strings left to a house rule that decides them record by record) and `notMatched` |
 
-A name the rules have never matched has no decision to change: the plan counts it among those to decide, but carrying
-the family out passes it over. It is decided at the next matching or at the desk.
+A name no matching has read yet has no decision to change, so nothing is done for it here: the plan says how many
+there are (`notMatched`, in all and for each thing) and does not count them among those to decide. The next matching
+decides them, or the desk.
 
 `POST /v1/projects/{project}/family/carry-out` with `{ "seed": "..." }` (operator) does it and answers with `decided`, `moved`, `merged` and a sentence. Things kept as different that stand on one entity are not parted here. `409` when nothing is kept of the family; `503` while the store is being maintained.
 

@@ -55,6 +55,9 @@ public class FamiliesApiTests(ApiFixture fixture)
         await fixture.Store.PutExamplesAsync([.. Enumerable.Range(1, 3).Select(n => new StringExample(collected["Thos. Agnew & Sons"], "r" + n, "lib", "A catalogue", "1900", "publisher", "{}"))]);
         var lone = await fixture.Store.AddEntityAsync(key, new NewEntity(EntityClass.Group, "Agnew's", ["Agnew's"]), project.Scheme);
         await fixture.Store.DecideAsync(collected["Agnew's"], lone.Id, DecisionMethod.Human, "{}");
+        // a name no matching has read has no decision: the plan says it apart and does not count it as a name it will decide
+        var before = await api.FamilyPlanAsync("owner", key, family.Seed);
+        Assert.Equal((0, 1, 1), (before.Decide, before.NotMatched, Assert.Single(before.Things).NotMatched));
         var waits = await fixture.Store.AddEntityAsync(key, new NewEntity(EntityClass.Group, "Agnew & Sons", ["Agnew & Sons"]), project.Scheme);
         await fixture.Store.DecideAsync(collected["Agnew & Sons"], waits.Id, DecisionMethod.Queued, "{}");
         var plan = await api.FamilyPlanAsync("owner", key, family.Seed);
@@ -67,6 +70,7 @@ public class FamiliesApiTests(ApiFixture fixture)
         Assert.Equal(decidedOn.Id, (await fixture.Store.GetEntityAsync(lone.Id))!.MergedInto);
         var after = await api.FamilyPlanAsync("owner", key, family.Seed);
         Assert.Equal((0, 0, 0), (after.Decide, after.Move, after.Merge));
+        Assert.Equal(0, after.NotMatched);
     }
 
     [ApiFact]

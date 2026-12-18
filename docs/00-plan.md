@@ -224,10 +224,7 @@ open is in section 3 under "The desk".
 - 2026-12-16 (Opus), item 5, the sure lists: the usability run's change 9 asks to offer "no other candidate" and "work's
   record names the first candidate" on the front page with their counts (the picker shows a count only after choosing).
   A change to the front page's ways in: not built.
-- 2026-12-16 (Opus), item 6: a kept family's plan counts a name never matched (no decision at all) among those it will
-  decide, but carrying it out skips it in silence (the desk's Same as needs a decision to replace). Not met on a matched
-  project (pmc-2026 has none undecided); met where families are kept before the first matching. Whether the plan leaves
-  them out or the carry-out decides them is a choice. Found by the new test, which now queues the name first. The API docs (families.md, "Carrying a kept family out") say this as it stands: change them with any fix.
+- DONE 2026-12-18 (Fable): a family's plan says the names no matching has read apart (`notMatched`) and no longer counts them as names it will decide; test, panel, reference.
 
 ## 3. Open, by area
 

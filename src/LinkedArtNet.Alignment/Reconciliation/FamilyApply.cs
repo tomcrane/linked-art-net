@@ -15,6 +15,12 @@ public sealed record ThingPlan(string Family, FamilyThing Thing, Entity? Target,
 {
     /// <summary>The thing's strings that wait for a person (a house rule's left out): for a held thing, where the desk can decide the first.</summary>
     public IReadOnlyList<FamilyStanding> Waiting { get; init; } = [];
+
+    /// <summary>
+    /// The thing's strings no matching has yet read: they have no decision at all, and a decision here needs one to stand on. They
+    /// are no part of <see cref="Decide"/>: the next matching decides them, or the desk.
+    /// </summary>
+    public IReadOnlyList<FamilyStanding> NotMatched { get; init; } = [];
 }
 
 /// <summary>One side of an entity that holds what a person kept as different: a thing, or a name standing apart, with its strings there.</summary>
@@ -105,7 +111,10 @@ public sealed class FamilyApply(IAlignmentStore store, Reconciler reconciler, Re
                         if (others.Count == 0) merge.Add((entity, group.Count(), group.Sum(s => s.Records)));
                         else move.AddRange(group.Select(s => (s, entity)));
                     }
-                plans.Add(new ThingPlan(check.Rule.Key, t.Thing, target, why, target is null ? [] : waiting, move, merge, byRecord, held) { Waiting = waiting });
+                // a string no matching has read has no decision to stand another on: it is said apart, not counted as work to be done here
+                // (the plan used to count it and the carrying out passed it over in silence; found by a test, 2026-12-16)
+                var notMatched = waiting.Where(s => s.Method == "undecided").ToList();
+                plans.Add(new ThingPlan(check.Rule.Key, t.Thing, target, why, target is null ? [] : [.. waiting.Except(notMatched)], move, merge, byRecord, held) { Waiting = waiting, NotMatched = notMatched });
             }
         // two things a person kept as different, to stand on one entity: nothing is added to that entity until they are parted.
         // Only the things of ONE family were kept as different: two families say nothing of each other (a body and its

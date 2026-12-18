@@ -106,8 +106,8 @@ public static class FamilyEndpoints
         new(key, said is { Left: false }, [.. plans.Select(pl => new Wire.FamilyPlanThing(pl.Thing.Name, pl.Thing.Names.Count, pl.Target?.Id, pl.Target?.Label, pl.Target is null ? null : pl.Why, pl.Target is null ? pl.Held : null,
             [.. pl.Merge.Select(m => $"{m.Entity.Label}, which holds only this thing's names ({m.Strings} name{(m.Strings == 1 ? "" : "s")}, {m.Records:N0} record{(m.Records == 1 ? "" : "s")})")],
             [.. pl.Move.GroupBy(x => x.From.Id).Select(g => $"{g.Count()} name{(g.Count() == 1 ? "" : "s")} ({g.Sum(x => x.String.Records):N0} records) off {g.First().From.Label}, which holds other names too: {string.Join("; ", g.Take(4).Select(x => $"\"{x.String.String.Raw}\""))}")],
-            pl.Decide.Count, pl.Decide.Sum(x => x.Records), [.. pl.Decide.OrderByDescending(x => x.Records).Take(5).Select(x => $"\"{x.String.Raw}\" ({x.Records:N0})")], pl.Housed.Count))],
-            plans.Sum(pl => pl.Merge.Count), plans.Sum(pl => pl.Move.Count), plans.Sum(pl => pl.Decide.Count), plans.Sum(pl => pl.Decide.Sum(x => x.Records)), plans.Count(pl => pl.Target is null));
+            pl.Decide.Count, pl.Decide.Sum(x => x.Records), [.. pl.Decide.OrderByDescending(x => x.Records).Take(5).Select(x => $"\"{x.String.Raw}\" ({x.Records:N0})")], pl.Housed.Count, pl.NotMatched.Count))],
+            plans.Sum(pl => pl.Merge.Count), plans.Sum(pl => pl.Move.Count), plans.Sum(pl => pl.Decide.Count), plans.Sum(pl => pl.Decide.Sum(x => x.Records)), plans.Count(pl => pl.Target is null), plans.Sum(pl => pl.NotMatched.Count));
 
     public static void Map(RouteGroupBuilder v1)
     {

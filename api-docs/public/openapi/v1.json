@@ -13843,6 +13843,16 @@
             "description": "Things none of whose names is decided yet: the desk decides the first.",
             "format": "int32"
           },
+          "notMatched": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Names no matching has read yet, in all: no part of Decide.",
+            "format": "int32",
+            "default": 0
+          },
           "anythingToDo": {
             "type": "boolean",
             "description": "Whether carrying it out would change anything."
@@ -13955,6 +13965,16 @@
             ],
             "description": "Strings left to a house rule that decides them record by record.",
             "format": "int32"
+          },
+          "notMatched": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Names of the thing no matching has read yet: nothing is done for them here; the next matching decides them, or the desk.",
+            "format": "int32",
+            "default": 0
           }
         },
         "description": "One thing of a kept family, and what would be done for it."

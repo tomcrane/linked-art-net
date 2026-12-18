@@ -322,6 +322,13 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   483 names (335 whole), 574 records, as the dry run said. `Align works-rule --dataset pmc-2026 --take-back` gives all
   back. FOR THE OWNER: read the list (`checks?check=work`); "Kemp, Brian (author)" 2776115 is on it and is the known
   wrong one, left for him to take back. The manifest's `byWorkRecord` is still empty: a build would not run it again.
+  Kemp mended by the owner the same day (taken back, decided as n86060812).
+- DESIGN QUESTION, the owner, 2026-12-18 (after Kemp): help alignment as much as possible without conveying authority;
+  no apparently well-aligned set with dubious cases lurking in it, yet easy to build the large set and to clean it. He
+  does not think the workbench has found that spot. PUT TO HIM, nothing built: every ground a rule decides on is a
+  list a person can read and take back (only "work" is; pmc-2026 has about 63,000 names decided on seven other
+  grounds, the largest exact-single 14,690 and exact-name 13,951, none sampled); a read SAMPLE of a ground gives it a
+  measured error rate shown wherever the ground is; the output carries the ground.
 - The lookup asks for the title to its colon and keeps the first four works: the right book crowded out, 5,554 of
   11,288 works found name nobody the record names. Small: leave those out of "What the work says", or say so. A right
   person named by a DIFFERENT book is no longer shown ("Glenn Brown, 1966-").

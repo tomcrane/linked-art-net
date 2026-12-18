@@ -217,13 +217,9 @@ The briefs and notes of the first two rounds (2026-11-25 to 29) are in the archi
 open is in section 3 under "The desk".
 
 **Held for Fable** (append below; newest last; a line or a short paragraph each, with the string or page):
-- 2026-12-16 (Opus), item 5, the unfound list by records: the store's list walk (`NextForDeskAmongAsync`) takes only
-  `queued` strings, so a largest-first list of unfound names changes a query every desk list uses; and whether to reorder
-  the unfound list itself or add a list to the picker is a choice. Not built.
-  COUNTED 2026-12-18 (Fable; `reports/q-unfound-size.sql`, the list's own condition): unfound 11,869 names in 22,890
-  records against 8,774 waiting in 16,691; of 10 records or more, 109 unfound hold 7,382 records and 186 waiting hold
-  3,706 ("Tate Photographic Archive" 3,316, "England-London" 792, "Ford; Sir; Richard Brinsley" 748). PROPOSED to the
-  owner: a list of its own, "nothing found, largest first", not mixed into the waiting one (the acts differ).
+- DONE 2026-12-18 (Fable): the unfound names in order of records, a list of its own (`unfound-most-records`, linked from the
+  front page's "Names nothing was found for"): counted first, 11,869 unfound names in 22,890 records against 8,774 waiting
+  in 16,691; 109 of ten records or more hold 7,382 (`reports/q-unfound-size.sql`). Test, reference.
 - 2026-12-16 (Opus), item 5, the sure lists: the usability run's change 9 asks to offer "no other candidate" and "work's
   record names the first candidate" on the front page with their counts (the picker shows a count only after choosing).
   A change to the front page's ways in: not built.

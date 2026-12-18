@@ -354,13 +354,13 @@ public interface IAlignmentStore
     Task<DecidedString?> NextForDeskAsync(string dataset, string method, string? context = null, long afterStringId = 0, CancellationToken ct = default);
 
     /// <summary>The desk's next string among the given strings that still wait (a list of the desk that is not one method: <see cref="Reconciliation.KnownNames"/>), in the desk's order.</summary>
-    Task<DecidedString?> NextForDeskAmongAsync(string dataset, IReadOnlyCollection<long> stringIds, string? context = null, long afterStringId = 0, CancellationToken ct = default, bool inGivenOrder = false);
+    Task<DecidedString?> NextForDeskAmongAsync(string dataset, IReadOnlyCollection<long> stringIds, string? context = null, long afterStringId = 0, CancellationToken ct = default, bool inGivenOrder = false, string method = DecisionMethod.Queued);
 
     /// <summary>The strings waiting at the desk that are in at least so many records, those of most records first.</summary>
-    Task<long[]> WaitingByRecordsAsync(string dataset, int atLeast, CancellationToken ct = default);
+    Task<long[]> WaitingByRecordsAsync(string dataset, int atLeast, CancellationToken ct = default, string method = DecisionMethod.Queued);
 
     /// <summary>How many of the given strings still wait, by field.</summary>
-    Task<IReadOnlyList<ContextMethodCount>> QueueCountsAmongAsync(string dataset, IReadOnlyCollection<long> stringIds, CancellationToken ct = default);
+    Task<IReadOnlyList<ContextMethodCount>> QueueCountsAmongAsync(string dataset, IReadOnlyCollection<long> stringIds, CancellationToken ct = default, string method = DecisionMethod.Queued);
 
     /// <summary>
     /// The waiting strings whose placeholder shares a normalised name with exactly one of the dataset's live entities of its class

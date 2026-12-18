@@ -110,18 +110,27 @@ public static class WorksNames
 public static class MostRecords
 {
     public const string Key = "most-records", Title = "in the most records, largest first", Kind = "size";
+    /// <summary>
+    /// The same of the names NOTHING WAS FOUND FOR: a list of its own, since what a person does there differs (search, or keep the
+    /// name as the project's own) and the largest of them would crowd a list meant for choosing between candidates. Counted on one
+    /// project, 2026-12-18: the unfound names held more records than the waiting ones, 109 of ten records or more holding 7,382.
+    /// </summary>
+    public const string UnfoundKey = "unfound-most-records", UnfoundTitle = "nothing found, in the most records, largest first";
     public const int AtLeast = 2;
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTimeOffset At, long[] Ids)> Cache = new(StringComparer.Ordinal);
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Dataset, string Method), (DateTimeOffset At, long[] Ids)> Cache = new();
 
-    public static bool IsList(string? method) => method == Key;
-    public static long[]? IfKept(string dataset) => Cache.TryGetValue(dataset, out var kept) ? kept.Ids : null;
-    public static void Forget(string dataset) => Cache.TryRemove(dataset, out _);
+    public static bool IsList(string? method) => method is Key or UnfoundKey;
+    /// <summary>The decision method the strings of a list stand at: queued, or minted for the unfound.</summary>
+    public static string MethodOf(string? list) => list == UnfoundKey ? DecisionMethod.Minted : DecisionMethod.Queued;
+    public static long[]? IfKept(string dataset, string list = Key) => Cache.TryGetValue((dataset, MethodOf(list)), out var kept) ? kept.Ids : null;
+    public static void Forget(string dataset) { Cache.TryRemove((dataset, DecisionMethod.Queued), out _); Cache.TryRemove((dataset, DecisionMethod.Minted), out _); }
 
-    public static async Task<long[]> IdsAsync(IAlignmentStore store, string dataset, CancellationToken ct = default)
+    public static async Task<long[]> IdsAsync(IAlignmentStore store, string dataset, CancellationToken ct = default, string list = Key)
     {
-        if (Cache.TryGetValue(dataset, out var kept) && DateTimeOffset.UtcNow - kept.At < TimeSpan.FromMinutes(10)) return kept.Ids;
-        var ids = await store.WaitingByRecordsAsync(dataset, AtLeast, ct);
-        Cache[dataset] = (DateTimeOffset.UtcNow, ids);
+        var method = MethodOf(list);
+        if (Cache.TryGetValue((dataset, method), out var kept) && DateTimeOffset.UtcNow - kept.At < TimeSpan.FromMinutes(10)) return kept.Ids;
+        var ids = await store.WaitingByRecordsAsync(dataset, AtLeast, ct, method);
+        Cache[(dataset, method)] = (DateTimeOffset.UtcNow, ids);
         return ids;
     }
 }
@@ -132,17 +141,20 @@ public static class DeskLists
     public const string Names = "name", Works = "works";
     /// <summary>Every list, in the order to offer them: its key, what to call it, and its kind.</summary>
     public static readonly IReadOnlyList<(string Key, string Title, string Kind)> All =
-        [(MostRecords.Key, MostRecords.Title, MostRecords.Kind), .. KnownNames.Lists.Select(l => (l.Key, l.Title, Names)), .. WorksNames.Lists.Select(l => (l.Key, l.Title, Works))];
+        [(MostRecords.Key, MostRecords.Title, MostRecords.Kind), (MostRecords.UnfoundKey, MostRecords.UnfoundTitle, MostRecords.Kind), .. KnownNames.Lists.Select(l => (l.Key, l.Title, Names)), .. WorksNames.Lists.Select(l => (l.Key, l.Title, Works))];
 
     public static bool IsList(string? method) => MostRecords.IsList(method) || KnownNames.IsList(method) || WorksNames.IsList(method);
 
     /// <summary>Whether a list is walked in the order its ids are given in, and not by the strings' numbers.</summary>
     public static bool InGivenOrder(string? method) => MostRecords.IsList(method);
 
+    /// <summary>The decision method the strings of a list stand at: every list is of queued strings but the unfound one.</summary>
+    public static string MethodOf(string? list) => MostRecords.MethodOf(list);
+
     public static Task<long[]> IdsAsync(IAlignmentStore store, string dataset, string method, Func<SourceString, string> read, CancellationToken ct = default) =>
-        MostRecords.IsList(method) ? MostRecords.IdsAsync(store, dataset, ct) : WorksNames.IsList(method) ? WorksNames.IdsAsync(store, dataset, method, read, ct) : KnownNames.IdsAsync(store, dataset, method, ct);
+        MostRecords.IsList(method) ? MostRecords.IdsAsync(store, dataset, ct, method) : WorksNames.IsList(method) ? WorksNames.IdsAsync(store, dataset, method, read, ct) : KnownNames.IdsAsync(store, dataset, method, ct);
 
     /// <summary>How many strings a list held when last worked out, or null when its kind has not been worked out yet.</summary>
-    public static int? Count(string dataset, string method) => MostRecords.IsList(method) ? MostRecords.IfKept(dataset)?.Length :
+    public static int? Count(string dataset, string method) => MostRecords.IsList(method) ? MostRecords.IfKept(dataset, method)?.Length :
         (WorksNames.IsList(method) ? WorksNames.IfKept(dataset) : KnownNames.IfKept(dataset)) is { } parts ? (parts.TryGetValue(method, out var ids) ? ids.Length : 0) : null;
 }

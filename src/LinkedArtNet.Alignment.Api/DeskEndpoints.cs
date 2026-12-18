@@ -303,7 +303,7 @@ public static class DeskEndpoints
                 var method = said.List is { Length: > 0 } list ? list : DecisionMethod.Queued;
                 var context = string.IsNullOrWhiteSpace(said.Context) ? null : said.Context;
                 var next = DeskLists.IsList(method)
-                    ? await store.NextForDeskAmongAsync(dataset, await DeskLists.IdsAsync(store, dataset, method, s => p.Reconciler.Read(s).Text, ct), context, id, ct, DeskLists.InGivenOrder(method))
+                    ? await store.NextForDeskAmongAsync(dataset, await DeskLists.IdsAsync(store, dataset, method, s => p.Reconciler.Read(s).Text, ct), context, id, ct, DeskLists.InGivenOrder(method), DeskLists.MethodOf(method))
                     : await store.NextForDeskAsync(dataset, method, context, id, ct);
                 await p.Desk.SkipAsync(dataset, id);
                 const string Said = "Skipped: nothing is decided or recorded against it. It has gone to the back of the desk and comes round again after everything else.";

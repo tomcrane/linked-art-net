@@ -80,7 +80,7 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
     // ---- reading the queue ---------------------------------------------------------------------------------------
 
     public async Task<IReadOnlyList<ContextMethodCount>> QueueCountsAsync(string dataset, string method = DecisionMethod.Queued, CancellationToken ct = default) =>
-        DeskLists.IsList(method) ? await store.QueueCountsAmongAsync(dataset, await DeskLists.IdsAsync(store, dataset, method, s => reconciler.Read(s).Text, ct), ct) : await store.QueueCountsAsync(dataset, method, ct);
+        DeskLists.IsList(method) ? await store.QueueCountsAmongAsync(dataset, await DeskLists.IdsAsync(store, dataset, method, s => reconciler.Read(s).Text, ct), ct, DeskLists.MethodOf(method)) : await store.QueueCountsAsync(dataset, method, ct);
 
     /// <summary>The next item after a string id in the filtered queue, or null at the end.</summary>
     public async Task<ReviewItem?> NextAsync(string dataset, string method = DecisionMethod.Queued, string? context = null, long afterStringId = 0, CancellationToken ct = default)
@@ -88,7 +88,7 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
         // a list of the desk that is not one method (DeskLists): the waiting strings whose name the project already has, or whose
         // works' records name someone who may be the person
         var next = DeskLists.IsList(method)
-            ? await store.NextForDeskAmongAsync(dataset, await DeskLists.IdsAsync(store, dataset, method, s => reconciler.Read(s).Text, ct), context, afterStringId, ct, DeskLists.InGivenOrder(method))
+            ? await store.NextForDeskAmongAsync(dataset, await DeskLists.IdsAsync(store, dataset, method, s => reconciler.Read(s).Text, ct), context, afterStringId, ct, DeskLists.InGivenOrder(method), DeskLists.MethodOf(method))
             : await store.NextForDeskAsync(dataset, method, context, afterStringId, ct);
         return next is null ? null : await LoadAsync(next, ct);
     }

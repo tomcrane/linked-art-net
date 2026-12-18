@@ -175,7 +175,7 @@ the rules' order, unless the rules found one place the prominent one or the stri
 [in maintenance](../state/#maintenance), and answer in one shape.
 
 
-The list `most-records` (kind `size`) is the waiting names with two records or more still undecided (a record decided for itself is not counted), those of most first: it is walked in that order, not by the strings' numbers.
+The list `most-records` (kind `size`) is the waiting names with two records or more still undecided (a record decided for itself is not counted), those of most first: it is walked in that order, not by the strings' numbers. `unfound-most-records` is the same of the names nothing was found for (`minted`): a list of its own, since what a person does there differs (search, or keep the name as the project's own). The helper's questions are not made for it.
 ## What is sent
 
 One JSON object; each act reads the fields it needs and no others. An act that needs nothing takes no body.

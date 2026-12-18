@@ -158,6 +158,34 @@ public class DeskApiTests(ApiFixture fixture)
     }
 
     [ApiFact]
+    public async Task Names_nothing_was_found_for_are_a_list_of_their_own_largest_first()
+    {
+        // counted 2026-12-18: the unfound names of one project held more records than the waiting ones, and a hundred of them a third
+        var api = fixture.Client();
+        var key = "unf-" + Guid.NewGuid().ToString("N")[..10];
+        await api.MakeProjectAsync("owner", new(key, "Unfound", $"https://data.example.org/{key}/"));
+        var project = (await fixture.Factory.Services.GetRequiredService<ProjectServices>().GetAsync(key))!;
+        async Task<long> NameAsync(string raw, string method, int records)
+        {
+            var s = await fixture.Store.CollectAsync(key, "publisher", raw);
+            var own = await fixture.Store.AddEntityAsync(key, new NewEntity(EntityClass.Group, raw, [raw]), project.Scheme);
+            await fixture.Store.DecideAsync(s.Id, own.Id, method, "{}");
+            await fixture.Store.PutExamplesAsync([.. Enumerable.Range(1, records).Select(n => new StringExample(s.Id, raw[..3] + n, "lib", "A book", "1900", "publisher", "{}"))]);
+            return s.Id;
+        }
+        var small = await NameAsync("Abbey Press", DecisionMethod.Minted, 2);
+        var large = await NameAsync("Borough Archive", DecisionMethod.Minted, 4);
+        await NameAsync("Castle Books", DecisionMethod.Minted, 1);              // in one record: not on the list
+        var waiting = await NameAsync("Dale & Co", DecisionMethod.Queued, 5);   // waits with candidates: the other list's
+
+        var first = await api.DeskCardAsync("owner", key, method: "unfound-most-records");
+        Assert.Equal(large, first.Item!.String.Id);
+        Assert.Equal(small, (await api.DeskCardAsync("owner", key, method: "unfound-most-records", after: large)).Item!.String.Id);
+        Assert.Contains(first.Lists, l => l.Method == "unfound-most-records" && l.Count == 2);
+        Assert.Equal(waiting, (await api.DeskCardAsync("owner", key, method: "most-records")).Item!.String.Id);
+    }
+
+    [ApiFact]
     public async Task Records_decided_one_by_one_are_counted_where_the_project_stands()
     {
         // the front page counted only whole-name decisions: 473 records decided one by one in a usability run did not show (2026-12-15)

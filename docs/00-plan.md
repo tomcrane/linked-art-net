@@ -223,6 +223,9 @@ open is in section 3 under "The desk".
 - 2026-12-16 (Opus), item 5, the sure lists: the usability run's change 9 asks to offer "no other candidate" and "work's
   record names the first candidate" on the front page with their counts (the picker shows a count only after choosing).
   A change to the front page's ways in: not built.
+  CLOSED 2026-12-18 (Fable, the owner agreeing to the rule route): counted on pmc-2026, "no other candidate" 0,
+  "the dates agree" 0, "the work's record names the first candidate" 171. Nothing to offer for the first two; the
+  third became a rule with its own list to read (the works rule, below), not a way in.
 - DONE 2026-12-18 (Fable): a family's plan says the names no matching has read apart (`notMatched`) and no longer counts them as names it will decide; test, panel, reference.
 
 ## 3. Open, by area

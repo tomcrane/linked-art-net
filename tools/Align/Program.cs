@@ -1140,83 +1140,26 @@ switch (args[0])
         return 0;
     }
 
-    // works-rule --dataset X [--context persauthorfull] [--out file.tsv]: SHOULD A RULE ACCEPT THE ONE THE WORK NAMES? A count, record
-    // by record, of the two conditions that held in the researched sample of 2026-12-13 (reports/fable-works-research-20261213.md):
-    // (A) the heading's own sources cite a title of the string; (B) the heading is dated, the work is the record's own book, and the
-    // person is not born too late for the record. Set beside what people decided. Reads only: asks no one, decides nothing.
+    // works-rule --dataset X [--context persauthorfull] [--out file.tsv]: A DRY RUN of the rule for the one a work's record names
+    // (WorkRule, which says what it asks). What it would decide, record by record, and why it leaves the rest; and, for the names a
+    // person has decided, whether the rule would have chosen as they did. Reads only: asks no one, decides nothing.
     case "works-rule":
     {
         await store.InitialiseAsync();
         var only = Option("--context") ?? "persauthorfull";
         var reconciler = new Reconciler(store, scheme, [], (await ManifestAsync(store, dataset)).ToOptions());
-        var lookup = new WorkLookup(store);
+        var rule = new WorkRule(store, reconciler);
         var counts = new SortedDictionary<string, (int Strings, int Records)>(StringComparer.Ordinal);
-        var rows = new List<string> { "list\tstring\traw\theading\tcondition\trecords accepted\tasked\trecords\tnote" };
+        var rows = new List<string> { "standing\tstring\traw\theading\twould\trecords decided\tof records\ttitles" };
         void Count(string what, int records) { var c = counts.GetValueOrDefault(what); counts[what] = (c.Strings + 1, c.Records + records); }
-        static int? Year(string? text) => text is not null && System.Text.RegularExpressions.Regex.Match(text, @"\b(1[0-9]{3}|20[0-2][0-9])\b") is { Success: true } m ? int.Parse(m.Value) : null;
-        // a heading is dated when its label ends in years; the first is a birth unless the label says the years are of activity
-        static (bool Dated, int? Born) Heading(string? label)
+        foreach (var o in await rule.RunAsync(dataset, only, apply: false))
         {
-            var m = System.Text.RegularExpressions.Regex.Match(label ?? "", @",\s*(?<words>[^,0-9]*)(?<y>1[0-9]{3}|20[0-2][0-9])(?<rest>[^,]*)$");
-            if (!m.Success) return (false, null);
-            var loose = System.Text.RegularExpressions.Regex.IsMatch(m.Groups["words"].Value + m.Groups["rest"].Value, @"active|fl\.|century|approximately|\?|\bd\.", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-            return (true, loose ? null : int.Parse(m.Groups["y"].Value));
+            var would = o.Condition is null ? "LEFT: " + o.Left : (o.Whole ? "decide the name" : "decide some records") + " (" + o.Condition + ")";
+            Count($"{o.Standing,-7} {would}", o.Records.Select(r => (r.System, r.RecordId)).Distinct().Count());
+            rows.Add($"{o.Standing}\t{o.String.Id}\t{o.String.Raw}\t{o.HeadingLabel}\t{would}\t{o.Records.Select(r => (r.System, r.RecordId)).Distinct().Count()}\t{o.AllRecords}\t{string.Join(" | ", o.Records.Select(r => r.RecordTitle).Distinct().Take(3))}");
         }
-        async Task<(string Condition, int Accepted, string Note, string Uri, string? Label)?> JudgeAsync(SourceString s, string readAs, IReadOnlyList<WorkSays> mayBe)
-        {
-            if (mayBe.Count != 1 || mayBe[0].CatchAll) return null;
-            var agent = mayBe[0].Agent;
-            var (all, _, _) = await store.WorkAgentsForStringAsync(s.Id);
-            var named = all.Where(a => a.AgentUri == agent.AgentUri).Select(a => (a.System, a.RecordId)).Distinct().ToList();
-            var examples = (await store.ExamplesForAsync(s.Id, 600)).Where(x => x.StringId == s.Id).GroupBy(x => (x.Source, x.RecordId)).ToDictionary(g => g.Key, g => g.First());
-            var citations = new List<string>();
-            if ((await store.GetAuthorityAsync(agent.AgentUri))?.DataJson is { Length: > 0 } json)
-                try
-                {
-                    using var doc = System.Text.Json.JsonDocument.Parse(json);
-                    if (doc.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object && doc.RootElement.TryGetProperty(LinkedArtNet.Alignment.Authorities.SourcePull.SourcesKey, out var cs) && cs.ValueKind == System.Text.Json.JsonValueKind.Array)
-                        citations.AddRange(cs.EnumerateArray().Select(e => e.ValueKind == System.Text.Json.JsonValueKind.String ? e.GetString() : null).OfType<string>());
-                }
-                catch (System.Text.Json.JsonException) { }
-            var (dated, born) = Heading(agent.AgentLabel);
-            // (A) per string: a citation of the heading holds a title of one of the string's records
-            var cites = examples.Values.Any(x => citations.Any(c => TitleCitation.Cites(c, x.Title, readAs)));
-            // (B) per record: the work of that record names the heading (the lookup keeps only the record's own book), the heading is
-            // dated, and where both years are known the person was fifteen at the record's date
-            int b = 0, tooLate = 0, undated = 0;
-            foreach (var r in named)
-            {
-                var year = examples.TryGetValue((r.System, r.RecordId), out var x) ? Year(x.Date) : null;
-                if (born is { } by && year is { } y && y < by + 15) { tooLate++; continue; }
-                if (year is null) undated++;
-                b++;
-            }
-            var condition = cites ? (dated ? "A+B cited and dated" : "A cited, heading bare") : dated ? (b > 0 ? "B dated, own book, not too late" : "dated but born too late") : "neither: a bare heading that cites nothing";
-            var accepted = cites ? named.Count : dated ? b : 0;
-            return (condition, accepted, $"{(tooLate > 0 ? $"{tooLate} too late; " : "")}{(undated > 0 ? $"{undated} undated; " : "")}{citations.Count} citations", agent.AgentUri, agent.AgentLabel);
-        }
+        // the names a person decided: would the rule have decided, and as they did?
         long after = 0;
-        while (true)
-        {
-            var page = await store.DecidedStringsAsync(dataset, DecisionMethod.Queued, only, after, 500);
-            if (page.Count == 0) break;
-            foreach (var item in page)
-            {
-                after = item.String.Id;
-                var readAs = reconciler.Read(item.String).Text;
-                if (!readAs.Contains(',')) continue;
-                var (says, asked, records) = await lookup.ForAsync(item.String, readAs);
-                var mayBe = says.Where(x => x.MayBe).ToList();
-                if (asked == 0 || mayBe.Count == 0) continue;
-                var part = WorksNames.Part(mayBe.Select(x => x.Agent.AgentUri).Distinct(StringComparer.Ordinal).ToList(), item.Decision.EvidenceJson)!;
-                if (mayBe.Any(x => x.CatchAll)) part = WorksNames.ManyOfOneName;
-                if (await JudgeAsync(item.String, readAs, mayBe) is not { } j) { Count($"waiting  {part}: not judged (several, or a catch-all)", 0); continue; }
-                Count($"waiting  {part}: {j.Condition}", j.Accepted);
-                rows.Add($"{part}\t{item.String.Id}\t{item.String.Raw}\t{j.Label}\t{j.Condition}\t{j.Accepted}\t{asked}\t{records}\t{j.Note}");
-            }
-        }
-        // what people decided, by the same conditions: did the person choose the one the work names?
-        after = 0;
         while (true)
         {
             var page = await store.DecidedStringsAsync(dataset, DecisionMethod.Human, only, after, 500);
@@ -1224,20 +1167,16 @@ switch (args[0])
             foreach (var item in page)
             {
                 after = item.String.Id;
-                var readAs = reconciler.Read(item.String).Text;
-                if (!readAs.Contains(',') || item.Decision.EntityId is null) continue;
-                var (says, asked, records) = await lookup.ForAsync(item.String, readAs);
-                var mayBe = says.Where(x => x.MayBe).ToList();
-                if (asked == 0 || await JudgeAsync(item.String, readAs, mayBe) is not { } j) continue;
+                if (item.Decision.EntityId is null || await rule.JudgeAsync(item) is not { Condition: not null } o) continue;
                 var entity = await store.GetEntityAsync(item.Decision.EntityId);
                 for (var hops = 0; entity?.MergedInto is { } into && hops < 10; hops++) entity = await store.GetEntityAsync(into);
-                var chose = entity is not null && entity.Equivalents.Any(q => q.Uri == j.Uri);
-                Count($"decided by a person  {j.Condition}: {(chose ? "AS the one the work names" : "as ANOTHER")}", j.Accepted);
-                rows.Add($"human {(chose ? "same" : "OTHER")}\t{item.String.Id}\t{item.String.Raw}\t{j.Label}\t{j.Condition}\t{j.Accepted}\t{asked}\t{records}\tchose: {entity?.Label}");
+                var chose = entity is not null && entity.Equivalents.Any(q => q.Uri == o.HeadingUri);
+                Count($"a person ({item.Decision.Reviewer}) decided, and the rule would have: {(chose ? "the SAME" : "ANOTHER")}", o.Records.Count);
+                rows.Add($"human {item.Decision.Reviewer} {(chose ? "same" : "OTHER")}\t{item.String.Id}\t{item.String.Raw}\t{o.HeadingLabel}\t{o.Condition}\t{o.Records.Count}\t{o.AllRecords}\tchose: {entity?.Label}");
             }
         }
-        Console.WriteLine($"dataset {dataset}, {only}: a rule for the one the work names, counted. Nothing asked, nothing decided.");
-        Console.WriteLine("strings  records the rule would decide");
+        Console.WriteLine($"dataset {dataset}, {only}: the rule for the one a work's record names, a dry run. Nothing asked, nothing decided.");
+        Console.WriteLine("strings  records");
         foreach (var (what, c) in counts) Console.WriteLine($"{c.Strings,7:N0}  {c.Records,7:N0}  {what}");
         if (Option("--out") is { } file) { await File.WriteAllLinesAsync(file, rows); Console.WriteLine($"{rows.Count - 1:N0} rows written to {file}"); }
         return 0;

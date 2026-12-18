@@ -302,7 +302,17 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   that cite nothing, 58 catch-alls, 22 where the works name several, 2 born too late. AGAINST PEOPLE'S DECISIONS where a
   condition holds: the owner 32 of 33 as the one named (the other, "Brown, Sarah (editor)" 2757776, is two people: the
   rule takes one record of its four); claude 36 of 36 (my own runs: no independent witness). Bare headings went 59 of
-  60 the same way, but the researched read had 18 of 29: not proposed. PUT TO THE OWNER; nothing built.
+  60 the same way, but the researched read had 18 of 29: not proposed.
+  THE RULE BUILT, NOT APPLIED (his word, 2026-12-18, with his caution: an obscure person with no authority record must
+  not be settled on a namesake's): `WorkRule` (it says what it asks), with three guards beyond the count: a forename in
+  full agrees in full, not by an initial; the title is one a namesake would not share; the string's own dates do not
+  contradict the heading's. DRY RUN on pmc-2026 (`Align works-rule`, reports/works-rule-dry-20261218.tsv): waiting, 428
+  names and 514 records (297 names whole, 131 in part); unfound, 55 names and 60 records. Left: 554+59 bare headings,
+  360+29 by the title, 43+91 by the name, 54 catch-alls. Where people had decided and the rule would have: the owner 20
+  of 20 the same, claude 16 of 16. KNOWN WRONG AMONG THOSE IT WOULD DECIDE: "Kemp, Brian (author)" 2776115 (the Library
+  of Congress's own record of the book names the other Brian Kemp): no test of ours catches a library's error, so expect
+  about one in forty of the "dated" ones. BEFORE IT IS APPLIED: his word on the dry run; taking back whole what it
+  decided; a list of what it decided for a person to read; the method "work" shown where methods are; a step of the build.
 - The lookup asks for the title to its colon and keeps the first four works: the right book crowded out, 5,554 of
   11,288 works found name nobody the record names. Small: leave those out of "What the work says", or say so. A right
   person named by a DIFFERENT book is no longer shown ("Glenn Brown, 1966-").

@@ -335,9 +335,17 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   SEEDED SET FOUND (reads only, reports/q-ux-seed.sql, reports/ux-seed-standing.txt): 56 names of the researched read
   of 2026-12-13 still wait, each with its right heading known: 48 where the heading the work's record names is right,
   6 where it is wrong (Webb 2728904, Williamson 2742451, Carey 2752102, Sansom 2754792, Cornish 2755162, Barker
-  2777720), 2 not told. A user who follows the work's tag every time is wrong on 6 of 54. PUT TO HIM, not built: the
-  first comparison (the card's suggestion as it is, against one that states its limits and offers no one-press accept
-  where a rival stands level); runs on pmc-2026 with each run's decisions undone after; the measures.
+  2777720), 2 not told. A user who follows the work's tag every time is wrong on 6 of 54.
+  DESIGN B BUILT behind a switch, 2026-12-18 (his word), OFF unless a browser asks: `review?design=b` turns it on for
+  that browser (a cookie, so a list walk keeps it), `?design=a` off. On a waiting card only: (1) the tag "a work's
+  record names this one" says what it is worth (a dated heading: the dates fitting is the only check; an undated one:
+  often another of the name); (2) where several candidates match the name equally none has a one-press Accept or
+  Always: the reviewer first says what tells this one apart (dates or place, its sources cite a title, looked up), and
+  "nothing yet" shows no button. SIMPLER THAN PUT TO HIM: no side-by-side comparison; the reason chosen is not
+  stored; hidden by CSS only, and "Accept the ticked together" still takes one. Seen by curl on Carey 2752102 (6
+  level), Sansom 2754792 (8), Webb 2728904 (2); NOT seen in a browser. NO RUN MADE: he asked to stop there. NEXT, on
+  his word: he looks at B; one careful run to measure a run's cost; then the rest (two designs, careful and tired
+  users, three each), on pmc-2026 with a backup before and each run's decisions undone after.
 - The lookup asks for the title to its colon and keeps the first four works: the right book crowded out, 5,554 of
   11,288 works found name nobody the record names. Small: leave those out of "What the work says", or say so. A right
   person named by a DIFFERENT book is no longer shown ("Glenn Brown, 1966-").

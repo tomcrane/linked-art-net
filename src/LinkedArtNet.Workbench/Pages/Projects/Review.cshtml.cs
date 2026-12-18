@@ -100,8 +100,29 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
 
     public long Remaining => Queue.Where(r => Context is null || r.Context == Context).Sum(r => r.Count);
 
+    /// <summary>
+    /// A SECOND DESIGN OF THE CARD, for comparison runs (the owner, 2026-12-18: help without conveying authority, and the tired
+    /// reviewer who presses what the card suggests). Off unless this browser asked for it: <c>?design=b</c> turns it on and
+    /// <c>?design=a</c> off, kept in a cookie so a walk through a list stays in one design and nothing on the page names it.
+    /// </summary>
+    public bool DesignB { get; private set; }
+
+    private const string DesignCookie = "desk-design";
+
+    private void ReadDesign()
+    {
+        if (Request.Query["design"].ToString() is { Length: > 0 } asked)
+        {
+            if (asked == "b") Response.Cookies.Append(DesignCookie, "b", new CookieOptions { HttpOnly = true, SameSite = SameSiteMode.Lax, MaxAge = TimeSpan.FromDays(30) });
+            else Response.Cookies.Delete(DesignCookie);
+            DesignB = asked == "b";
+        }
+        else DesignB = Request.Cookies[DesignCookie] == "b";
+    }
+
     public async Task OnGetAsync(string? message = null)
     {
+        ReadDesign();
         Message = message ?? TakeFlash();
         Decided = TempData["FlashEntityId"] is string decidedId ? (decidedId, TempData["FlashEntityLabel"] as string ?? decidedId) : null;
         if (string.IsNullOrWhiteSpace(Context)) Context = null;

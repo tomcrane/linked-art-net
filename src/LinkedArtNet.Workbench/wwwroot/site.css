@@ -76,6 +76,13 @@ details.help p { margin: 0.75rem 0 0; max-width: 60rem; color: inherit; }
    tint, as the site's hero is; a ruled-out one faded (the owner, 2026-11-05: the site has no boxes) */
 .card { background: var(--panel); border: 0; padding: 1.1rem 1.25rem; margin: 1rem 0; }
 .card.best { background: var(--tint); }
+/* design B of the desk card (a comparison, off by default): among candidates that match equally none is taken with one press;
+   its buttons appear once the reviewer has said what tells it from the others */
+.card.rivalled:not(:has(.why-yes:checked)) form[action*="handler=Accept"],
+.card.rivalled:not(:has(.why-yes:checked)) form[action*="handler=Override"],
+.card.rivalled:not(:has(.why-yes:checked)) form[action*="handler=SameAs"] { display: none; }
+.card .why { border: 0; border-top: 1px dashed var(--line, #ccc); margin: .5rem 0 0; padding: .4rem 0 0; }
+.card .why label { display: inline-block; margin-right: 1rem; font-weight: normal; text-transform: none; letter-spacing: 0; }
 .card.veto { opacity: 0.55; }
 /* a picture pulled from the sources: small, to the right, never without its attribution (plan section 7, "From the sources, on demand") */
 figure.picture { float: right; margin: 0 0 0.75rem 1rem; max-width: 180px; text-align: right; }

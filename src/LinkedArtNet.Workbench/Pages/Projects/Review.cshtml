@@ -813,6 +813,11 @@ else
         @if (unplaced.Count > 0) { <p class="small muted" style="margin-top:-.6rem">Not on the map, no coordinates in its record: @string.Join(" · ", unplaced).</p> }
         @if (points.Any(p => p.Approximate)) { <p class="small muted" style="margin-top:-.4rem">A hollow marker stands where the record itself carries no coordinates: at its TGN parent, or where TGN puts the same name in or near the same place.</p> }
     }
+    // DESIGN B (a comparison, off unless the browser asked: see the page model): on a waiting card, how many candidates no rule has
+    // ruled out stand level at the top. Where more than one, none of them is taken with one press
+    var topScore = shownGroups.Where(g => g.Members.Any(m => m.Veto != true && m.SetAside != true)).Select(g => (double?)g.Score).Max() ?? 0;
+    var levelTop = shownGroups.Count(g => g.Members.Any(m => m.Veto != true && m.SetAside != true) && g.Score >= topScore - 0.001);
+    var designB = Model.DesignB && item.Decision.Method is "queued" or "minted" && Model.Plan is null;
     var first = true;
     // what an AI helper pointed to, when the card is still the one it was asked about: marked on its candidate, pressed by no one
     var helperUris = Model.Card.Help?.Said is { Current: true, Step: "choose" } pointed ? pointed.Uris.ToHashSet(StringComparer.Ordinal) : [];
@@ -863,7 +868,9 @@ else
         var pinOfGroup = pins.TryGetValue(group, out var letter) ? letter : null;
         @* a group holding an entity that a check lists is not marked out as the one to take: the check's words are on its row *@
         var doubted = group.Members.Any(m => m.IsStore && item.Entities.TryGetValue(m.Uri, out var df) && df.Checks is { Count: > 0 });
-        <div class="card @(first && layout.Highlight && !doubted && !allVeto && !live.All(m => (m.Reason ?? "").Contains("qualifier not placed", StringComparison.Ordinal)) ? "best" : "") @(allVeto ? "veto" : "")" data-pin="@pinOfGroup" id="@(pinOfGroup is null ? null : "pin-" + pinOfGroup)">
+        var rivalled = designB && levelTop > 1 && !allVeto && group.Score >= topScore - 0.001;
+        var whyName = "why-" + shownGroups.IndexOf(group);
+        <div class="card @(rivalled ? "rivalled" : "") @(first && layout.Highlight && !rivalled && !doubted && !allVeto && !live.All(m => (m.Reason ?? "").Contains("qualifier not placed", StringComparison.Ordinal)) ? "best" : "") @(allVeto ? "veto" : "")" data-pin="@pinOfGroup" id="@(pinOfGroup is null ? null : "pin-" + pinOfGroup)">
             <div class="row">
                 @if (first) { <a id="top-candidate"></a> }
                 @if (pinOfGroup is not null) { <span class="pin" title="This candidate's marker on the map above">@pinOfGroup</span> }
@@ -877,6 +884,11 @@ else
                 @if (first && layout.Leads == "work") { <span class="small"><strong>first because a library's record of the work names it</strong></span> }
                 @* the candidate a library's record of the work names is marked, and the line below about the work leads here: several candidates may have the very same label (the owner, 2026-12-12, at twelve "Jenkins, David") *@
                 @if (group.Members.FirstOrDefault(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri)) is { } namedByWork) { <a class="tag" id="named-@namedByWork.Uri.Split('/')[^1]" href="#works-say" title="What a library's record of the work says is further down. It decides nothing.">@(group.Members.Count(m => !m.IsStore) > 1 ? $"a work's record names only its {namedByWork.Source.ToUpperInvariant()} record, {namedByWork.Label}" : "a work's record names this one")@(Model.WorksSay.Any(x => x.CatchAll && x.AgentUri == namedByWork.Uri) ? ", a heading for several people" : "")</a> }
+                @if (designB && group.Members.FirstOrDefault(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri)) is { } namedB)
+                {
+                    @* the tag says what it is worth: a library's record of a book can name the wrong person of a name *@
+                    <span class="small" data-work-limits>@(System.Text.RegularExpressions.Regex.IsMatch(namedB.Label ?? "", @"\d{4}") ? "A library's record of a book can name the wrong person of a name: the dates fitting is the only check made." : "This heading has no dates: such a heading is often another person of the name, or stands for several. Look for a second thing that says it is this one.")</span>
+                }
                 @foreach (var s in group.Sources) { if (group.Members.FirstOrDefault(m => m.Source == s)?.Uri is { } su) { <a class="tag src" href="@su" target="_blank" rel="noopener" title="@su">@s</a> } else { <span class="tag src">@s</span> } }
                 @if (group.Members.Count > 1) { <span class="muted small">@group.Members.Count records agree they are one thing</span> }
                 @* the group is the card: its tick and its action are in its header, and the rows of a group of several go quiet (the owner,
@@ -900,6 +912,18 @@ else
                     }
                 }
             </div>
+            @if (rivalled)
+            {
+                @* no one-press accept among equals: the reviewer says what tells this one from the others first, and "nothing does"
+                   offers no button. Saying it is not stored in this first cut *@
+                <fieldset class="why small" data-why>
+                    <legend><strong>@levelTop candidates match this name equally.</strong> What tells you it is this one?</legend>
+                    <label><input type="radio" name="@whyName" class="why-yes" /> its dates or place fit the records</label>
+                    <label><input type="radio" name="@whyName" class="why-yes" /> its own sources cite one of these titles</label>
+                    <label><input type="radio" name="@whyName" class="why-yes" /> I looked it up elsewhere</label>
+                    <label><input type="radio" name="@whyName" class="why-no" checked /> nothing yet</label>
+                </fieldset>
+            }
             @if (firm.Count >= 2 && Model.Method != "human" && Model.Plan is null)
             {
                 @* two or more of the project's own firm entities in one group: the store disagrees with itself, which is why the string was

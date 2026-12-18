@@ -144,7 +144,11 @@
         <p class="notice"><strong>This card may not be of the list "@openList.Title".</strong> The desk brought you to it because it has the same name as the string you have just decided, so that the two are thought of together. <a href="/p/@Model.Dataset/review?method=@Model.Method">Back to the list</a> (it opens at the first of its cards still waiting).</p>
     }
     @* a list that is not one method: said what it is, since its cards look like any other (step 6, 2026-12-11) *@
-    @if (openList.Kind == "size")
+    @if (openList.Method == "unfound-most-records")
+    {
+        <p class="notice small" data-list-notice="unfound"><strong>This list: the names nothing was found for that are in the most records, largest first.</strong> Each is kept as the project's own until someone finds it. An authority may have it under another spelling or a fuller name: search below, and take what you find. Where it is real and no authority has it, it is right as it stands: go on to the next.</p>
+    }
+    else if (openList.Kind == "size")
     {
         <p class="notice small"><strong>This list: the names waiting that are in the most records, largest first.</strong> One decision here settles the most records. A name in many records is often one thing in all of them; where its records differ, group them by a field above the candidates and decide a group at a time.</p>
     }

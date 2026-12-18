@@ -311,6 +311,9 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   (LoC's one record joined to ULAN's dated one, 3,446 strings) is unguarded by the role test.
 - Why the rule "cited" had not taken "Jenkins, David" (2705467): trace the next such with `Align evaluate --string`
   BEFORE it is decided; count the waiting strings with a citing candidate.
+- An UNFOUND card is slow (timed 2026-12-18 on three: 9, 13 and 21 s; a waiting card about 1 s): the stage "the search,
+  shares, a merge's plan" takes 3 to 20 s of it. Find what it does on a card with nothing found; the new list
+  `unfound-most-records` sends people to these cards.
 - Reading a waiting string again takes 5.0 s on "Nelson" (0.05 s on most): find what grows with the candidates.
 
 *For the owner's eye (data, not building).*

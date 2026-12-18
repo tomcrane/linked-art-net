@@ -270,6 +270,9 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         }
     }
 
+    /// <summary>A stage of the card's making, timed where one is being kept.</summary>
+    private Action<string> lap = _ => { };
+
     private async Task SearchAsync()
     {
         if (Item is null) return;
@@ -307,12 +310,18 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         }
         // the string's own placeholder is under "Currently" already, and "Same as" onto it would decide nothing: left out of the results
         EntityMatches = (await p.Desk.SearchEntitiesAsync(Dataset, Q)).Where(e => e.Id != Item.Entity?.Id && (only is null || e.Class.ToString() == only)).OrderByDescending(e => e.Class == kind ? 1 : 0).ToList();
+        lap("the search: the project's entities");
         IndexMatches = (await p.Desk.SearchIndexesAsync(Q, null, only)).OrderByDescending(r => kind is not null && string.Equals(r.Type, kind.ToString(), StringComparison.OrdinalIgnoreCase) ? 1 : 0).ToList();
+        lap("the search: the authority indexes");
         foreach (var e in EntityMatches.Take(15)) MatchClues[e.Id] = await p.Desk.ClueAsync(e, ct);
+        lap("the search: what tells the first fifteen apart");
         var words = Q.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
         // a name and a word of where it is ("Newport Wales") finds the project's entity of the name that is there, as it finds an
         // index's record (seen as a user, 2026-11-23: the project's Newport in Wales not found, and a second made beside it)
-        for (var k = words.Length - 1; k >= 1; k--)
+        // a search nobody asked for (a card with nothing found, under the string's own name) tries only the last word as the telling
+        // one: a publisher's line of fourteen words made thirteen searches, each with up to forty entities read (timed 2026-12-18:
+        // 1 to 3 s of such a card)
+        for (var k = words.Length - 1; k >= (Searched ? Math.Max(1, words.Length - 1) : 1); k--)
         {
             var telling = words[k..].Select(w => w.Trim(',', '(', ')', '.').ToLowerInvariant()).Where(w => w.Length > 0).ToList();
             var placed = new List<Entity>();
@@ -324,6 +333,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             }
             if (placed.Count > 0) { EntityMatches = placed.Concat(EntityMatches).ToList(); break; }
         }
+        lap("the search: a name and a word of where it is");
         // what is exactly the words searched leads, then the string's own kind, then what a person or a source has aligned before a
         // placeholder; the rest as found (seen as a user, 2026-11-24: "Washington D.C.", "Cambridge England")
         var askedFor = NameMatcher.Keys(Q).ToHashSet(StringComparer.Ordinal);
@@ -331,6 +341,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         EntityMatches = EntityMatches.OrderBy(e => Exactly(e) ? 0 : 1).ThenBy(e => e.Class == kind ? 0 : 1).ThenBy(e => e.Status == EntityStatus.Provisional ? 1 : 0).ToList();
         foreach (var e in EntityMatches.Take(15)) if (!MatchClues.ContainsKey(e.Id)) MatchClues[e.Id] = await p.Desk.ClueAsync(e, ct);
         foreach (var e in EntityMatches.Take(15)) if (await p.Desk.SaysAsync(e, ct) is { } says) MatchSays[e.Id] = says;
+        lap("the search: what the found entities say");
         for (var k = words.Length - 1; k >= 1 && EntityMatches.Count == 0 && IndexMatches.Count == 0; k--)
         {
             var name = string.Join(' ', words[..k]);
@@ -362,6 +373,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var laps = new List<Wire.CardTiming>();
         void Lap(string stage) { laps.Add(new(stage, (int)clock.ElapsedMilliseconds)); clock.Restart(); }
+        lap = Lap;
         Lap("the lists' counts");
         Item = asked.Id is { } id ? (asked.Look ? await p.Desk.LookAgainAsync(Dataset, id) : await p.Desk.GetAsync(id)) : await p.Desk.NextAsync(Dataset, method, context, asked.After);
         if (Item is not null)
@@ -459,6 +471,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         }
         Lap("record decisions, findings, earlier copies, hyphens, near spellings");
         await SearchAsync();
+        Lap("the search: the rest");
         // after the search, whose results are choices too
         if (Item is not null) await LoadSharesAsync();
         if (Item is not null && asked.Targets is { Length: > 0 })
@@ -466,7 +479,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             try { Plan = await p.Desk.PlanTogetherAsync(Dataset, Item.String.Id, asked.Targets, asked.Survivor); }
             catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { planRefused = e.Message; }
         }
-        Lap("the search, shares, a merge's plan");
+        Lap("shares, a merge's plan");
         var records = Item is null ? null : await p.Desk.RecordsForAsync(Item.String, asked.By, p.Manifest, groups: asked.AllRecords ? 40 : 8, perGroup: asked.AllRecords ? 500 : 3, ct: ct);
         if (Item is not null) foreach (var r in Item.Records.Values) await PlaceKindAsync(r);
         var card = ToWire(queue, method, records) with { Help = await HelpAsync() };

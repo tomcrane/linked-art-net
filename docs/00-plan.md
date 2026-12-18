@@ -205,9 +205,8 @@ DONE by Opus 2026-12-15/16 (each in `15-log.md`): 1 a desk card names its family
    missing tests; 8 the Families footer's two counts.
 5. PART: DONE the buttons say "for the N ticked", Skip for now goes on. HELD below: the unfound list by records, the
    sure lists on the front page.
-7. Housekeeping. DONE 2026-12-16: section 2 tidied, one stray line mended. OPEN: section 3 "The desk" (about 260 lines,
-   most entries built with an open tail) wants rewriting as one line an open item, which needs judging what is still
-   open: left for Fable or the owner. Doc 16's pictures need the browser (the extension was not connected).
+7. Housekeeping. DONE: section 2 tidied (2026-12-16); section 3 "The desk" cut to its open items, the rest in the archive
+   (Fable, 2026-12-18). OPEN: doc 16's pictures need the browser.
 
 NOT for Opus (Fable's, with the owner): the usability runs; suggestions that cross kinds; the second matching pass;
 "St. Michael and All Angels" still matched wrongly (string 2767972); siblings the rules decide after a split; the
@@ -258,232 +257,74 @@ the project front page already has figures. Hold it against a vanilla project.
 
 ### The desk
 
-- THE FIRST USABILITY RUN (Fable as a new cataloguer, 2026-12-13; 50 cards, 48 decided as `claude`, for the owner to
-  check; reports/fable-usability-20261213.md, read its ten findings). Most serious: (1) the HIGHLIGHTED FIRST CANDIDATE
-  IS USUALLY WRONG on the works lists and "1.00" is only the spelling; the one the work names is never sorted first
-  (2707430, 2770753); (2) impossible candidates shown at full length (2710478: ten men of 1625-1856 for a 1920 book);
-  (3) dates misused (2758856 a dated string "nothing tells them apart"; 2760688 the right man at 0.00 for 1936 against
-  1938); (4) one man offered twice with no way to join (ULAN candidate and the LoC heading the work names: 2711073,
-  2711524); (5) the page too long, Skip/Next 6 to 12 screens down, "and 1 more" cannot be opened. Also: no label on
-  the two drop-downs; the paid AI button is the first control; "decided queued" reads as a contradiction; "Next" did
-  nothing on 2759291; "ask the web" is a paragraph only an AI answer box takes. GOOD, keep: the works section and its
-  warning, the desk going on to the same name, "made from", undo. Entities it thinks wrong: "Thomas, Sarah, 1965-"
-  (n96080422) and "Martin, Simon, 1965-" (nb2015001136). DESIGN WITH THE OWNER before building (1), (2) and (5).
+What was built, counted and read at the desk from 2026-12-12 to 15 (three usability runs, the owner's sessions, the
+Opus reads) is in [archive/00-plan-desk-to-2026-12-18.md](archive/00-plan-desk-to-2026-12-18.md), word for word, with
+every count and example. What of it is OPEN, a line each (ids are strings on `pmc-2026`):
 
-  BUILT 2026-12-13 of (5): a bar that stays in view (the string, jumps, Skip, Next); the rarer answers and the ways
-  out folded on every card; "and N more" opens ("show every record", `allRecords`). AGREED with the owner, NOT BUILT:
-  (1) order by evidence then spelling, the one a work names first when its heading is dated or qualified, a bare one
-  tagged only; highlight only where there is evidence beyond the name; the score said in words; (2) candidates ruled
-  out by dates folded to a line each, never removed; a near miss in dates stays in play (count first). OPEN DESIGN:
-  records against candidates above the fold; grouping records by place makes the first group look like THE evidence
-  (his words: "the better clues may be later"); the tray, which he uses little. SEEN WHILE CHECKING: 2759291 Reynolds:
-  the notice "one candidate's own source cites a record" stands on a CATCH-ALL heading, and highlights it.
-  BUILT later that day: (2) candidates the rules ruled out are a line each with the reason, the full ones folded
-  below (not on a decided card, never one holding a project entity); (1) the one a work names leads when its heading
-  is dated or qualified and not a catch-all, the first is boxed only with evidence beyond the name or when nothing is
-  level with it (`layout.leads`, `layout.highlight`), the score has words beside it; a catch-all heading no longer
-  counts as citing a record; the foot keeps only Undo, Unskip and the note (Skip and Next are in the bar). NOT BUILT:
-  the date near miss (1936 against 1938: "O'Neill, Terry" 2760688), to count first. BUILT: a PROFILE of all a
-  string's records at the head of the records card (four records or more: 737 of 8,871 waiting strings; `RecordProfile`,
-  `Align profile --string`): count, years, each other field's commonest values, the records dated far from the rest;
-  the groups below all start folded. In code, no AI. TRIED AND LEFT OUT: "shares nothing with any other record" (read
-  on 50 strings: noise). OPEN: the records still stand above the candidates; a field's count does not yet open just
-  those records (its name regroups by the field).
-  DATE NEAR MISS, counted 2026-12-13: 1,443 date conflicts on 509 waiting cards; 21 strings have a candidate ruled out
-  for dates within two years (read: some 19 the same person). BUILT on the page: such a candidate is not folded and
-  says so; the rule still rules it out (changing the veto is a rule change, not made). 93 strings are 3 to 5 years off.
-  PLACES (the owner at "Southampton", 2026-12-13): BUILT the gazetteer's kind of place on the candidate ("inhabited
-  place", "unitary authority") and in the per-record choices. OPEN: TGN's unitary authority Southampton is joined with
-  LoC's "Hampshire (England)" through its variant "County of Southampton" and offered as "Same as Hampshire": count
-  how many groups join a TGN place to a LoC heading of another name before changing the join. COUNTED 2026-12-13:
-  140 waiting cards join a TGN and a LoC record "placed through tgn"; on 29 the two names differ. Of 30 pairs read, some
-  20 are one place in two spellings (Antwerpen/Antwerp, Chennai/Madras) and some 10 are two places (Southampton/Hampshire,
-  Berwick/Berwickshire, Brooklyn/Hills River (P.E.I.), Bethlehem/Carmel (Ind.), Northampton/Fish Pond). The join to read:
-  the LoC heading's VARIANT name carried it, not its own. RULE CHANGED 2026-12-13 (the owner's word): a heading is placed
-  through a holder only when its own name is the string's or one of the holder's (`OwnNameIs`). On the 140 cards: the
-  two-place joins are gone (Hampshire, Hills River, Carmel, Gorham, Pine Grove, North Kingstown), the two-spelling ones
-  stay. NOT YET RUN on the store: it takes effect on cards at the next back end start, and on stored decisions at the
-  next reconcile, which would then settle by vote at least Southampton (two strings), Wickford, Santa Barbara and
-  Bethlehem: READ what each takes before that reconcile.
-- SECOND USABILITY RUN, 2026-12-13 (`reports/fable-usability-20261213b.md`; 42 cards, 36 decided; NOT YET READ BY ME OR
-  ACTED ON). Its ten, most serious first: (1) wrong candidate first or marked out (the work tag on the wrong Peter
-  Bower; Bangor, Maine before Gwynedd; a Manitoba airport for St Andrews; an empty placeholder tinted); (2) "N records
-  agree they are one thing" sometimes untrue (Flynn, Tom 2707226), no way to flag a bad entity from the card; (3) "nothing
-  tells them apart" when subject dates, the publisher's town or impossible dates do; (4) things decided that it did not
-  decide (variants left unticked; "Same as what you just decided" on another kind of thing); (5) no sign a decision made
-  a difference: Swindon, 153 records, then Decided DOWN one and Unresolved UP one on the front page, three totals
-  disagree; (6) record-by-record does not scale (H.M.S.O. 201 records: no grouping by year, no "all the rest as");
-  (7) same-name places (three identical Saint-Etienne lines; Munich absent for "Munchen"); (8) the card moves (search
-  reloads to the top, the deciding button changes side, Skip says nothing); (9) place and publisher actions 8 to 20 s;
-  (10) the words ("no silent answer", "prominence stands aside", Tray/PROVISIONAL/STORE; "may name two people" wrong
-  4 of 4). TO CHECK: entities it made (Munich (Germany), Gerard, Bangor for Gwynedd, Temple, Philip, 1957- which may
-  duplicate "Temple, Philip" nb2010031434); "Coombs, David (introduction by)" and "Verona" settled by the rules after.
-  READ IN FULL 2026-12-14. MENDED that day: a decision says the records it carried ("153 records now say ..."); Skip
-  says what it did; "1 identifier"; the paid AI button at the foot until asked; an empty placeholder never leads; "may
-  name two people" by dates only of the leading choice; search returns to its section; a looked-again card names WHICH
-  candidate the rules would take and shows it first (the owner at Southampton). NOT LOOKED AT IN THE BROWSER (Chrome was
-  not connected). STILL OPEN from the run: place order by sitelinks puts America before Britain (Bangor, Sherborne, St
-  Andrews: use the records' publishers and the home place); joins that are untrue (Flynn, Tom entity uhhzajpa holds an
-  American designer's ULAN; Davies 1970; a Manitoba airport with a rural municipality); Munich absent for "Munchen"
-  with umlaut (2707131); candidates dead long before the record not marked for authors (2707062, 2707582, 2705432);
-  an unticked variant decided by the rules after (Coombs, Verona); record-by-record at scale (H.M.S.O. 201 records: by
-  year, "all the rest as", the telling field as a column); front page: "Decided" counts strings on an entity so a
-  by-record string moves to "Unresolved", three totals and no figure for what is left; the manifest editor on the front
-  page; field names in the system's words; place and publisher acts 8 to 20 s; the words (finding 10); Undo leaves the
-  entity it made; no Undo on some banners; "the desk goes to those under the name next" and did not; profile leads
-  with the shelfmark and omits the string's own field on a subject card.
-  PLACE ORDER, counted and built 2026-12-14: of 181 waiting place cards 24 had a place abroad first with a British one
-  below; read against their publishers some 21 are British. Now the home place leads among level candidates unless the
-  rules found one "the prominent one" or the string carries a qualifier (order only). KNOWN LIMITS: it is wrong where
-  the place is abroad (Launceston, Tasmania: now second); in four of the 24 the first British place is not the right
-  one (Hatfield, Whitby, Nelson, Compton). BETTER, NOT BUILT: order by what the records say (the publisher's place:
-  "Falmouth Art Gallery", "Queen Victoria Museum"), which the card already works out as hints for a group of records.
-  UNTRUE JOIN TRACED 2026-12-14 ("Flynn, Tom, 1956-" uhhzajpa: LoC's art writer with ULAN's "American designer,
-  contemporary"): the rule "ulan's one record of the name, which loc dates" joins ULAN's only record of a name to
-  LoC's dated one and a vote accepts. COUNTED: 139 strings decided by vote on it (56 keywords, 42 keywords:head, 35
-  persauthorfull of which 28 carry a written role, 4 archive, 2 publisher); 42 where ULAN says only "contemporary" or a
-  century. Of 40 read (my own knowledge, unchecked) some 30 right, 8 to 10 wrong or doubtful: an author, bookseller or
-  publisher joined to an artist of the name (Evans, Mark [1954-]; Schmidt, Georg [1896-1965]; Bell, John (bookseller)),
-  or ULAN's own dates at odds (Wilson, Edward, 1872-1912 with "active 1874"; Blathwayt 1688-1742 with "born ca. 1649").
-  RULE CHANGED 2026-12-14 (his word): the lone record is not joined where it was at work before the string's person
-  was twelve, where its description gives a birth over five years off, or where its source gives it only a span of
-  years (or a quarter-century "flourished") and the string is written with a role not a maker's. Run over the 139:
-  27 refused, the refused record SET ASIDE (his word) so all 27 are accepted on the dated record alone, none to the desk. The other direction (LoC's
-  one record joined to ULAN's dated one: 3,446 strings, 267 with a role) is NOT changed by the role test and none is
-  refused by the dates test. NEW CHECK "Identifiers joined by a name alone" (checks?check=joined): 33 listed; take the
-  identifier off, or say they are one person. OPEN: (b) the mirror is unguarded: a string with working dates joined to a record
-  born too late for them ("Kennedy, Joseph, op 1861-1888" with LoC's 1858-1937), not counted; (c) ULAN "active 1794"
-  beside a bookseller is still joined (Bell, John).
-  HALF AN ENTITY WRONG, BUILT 2026-12-14: on a card, under a project entity holding two or more identifiers, a fold
-  lists each with what its record says and takes one off (desk act entity-identifier-off; noted on the entity; not its
-  last one). Seen on 2707226; the button NOT pressed (the Flynn entity still holds the designer: his to press, or at
-  the check "joined"). STILL OPEN from finding 2: say on what "N records agree" rests; untick one member of a group.
-  LONG DEAD, SAID 2026-12-14: in a field that names who made or issued a record, a candidate whose life ended more
-  than 25 years before the first record now says so ("died 1728, 294 years before the record this string is in
-  (2022): the author of a reprint, or a namesake"). Words only: no score, order or decision changes. NOT COUNTED how
-  many waiting cards carry it. OPEN: should such a candidate stand below an undated one of the name?
-  THE WORK TAG OVER A GROUP (the owner, 2026-12-14, at "Flynn, Tom"): "a work's record names this one" stood over a
-  group of LoC's writer and ULAN's designer and read as if both were supported; one work of four records names only
-  LoC n97085673. MENDED: over a group the tag says which record. SEEN, OPEN: the works lookup by title alone brings
-  wrong works ("Sean Henry" found "Henry VIII : royal beheader" by Sean Price; "Ben Johnson" a book of 1638); they
-  name no candidate here, so did no harm, but nothing checks the work found is the record's book. Not counted.
-  A CANDIDATE ENTITY ON A CHECK'S LIST (the owner, 2026-12-14: "the top candidate groups the Tom Flynns together so
-  the instinct is to just accept"): its row on the card now says "Look before taking this one" with the check's
-  words, and its group is not marked out. Seen on 2732781 (Evans, Mark). It reaches only what a check lists (33 joined
-  identifiers, the namesakes, duplicates); a group of sources' records never yet an entity is not reached. OPEN, the
-  general form: show what each record of a group SAYS side by side, and say when they disagree (nationality, trade).
-  THE MIRROR COUNTED 2026-12-14 (a string with working dates, a candidate with a birth year, "dates not comparable"):
-  250 live candidates on valid decisions; on 26 the work began before the candidate was twelve; 14 of those decided
-  by the rules (single 5, vote 4, exact-single 3, exact-name 2), 9 waiting, 3 asserted. READ (my own judgement): where
-  the birth is a LoC heading's year the match is wrong ("Browne, Joseph, op 1765-1783" on 1758-1835; Lee, Millar,
-  Paul, Ritchie, Kennedy: all 6 rule-decided ones); where it is ULAN's it is ULAN's dates that are loose and the
-  match looks right (Bridges, Judkins, Le Capelain, Norie). MADE 2026-12-14 (his word): a conflict where a birth its
-  source states to the year puts the person under twelve when the string's work began; not where the work begins in
-  the birth year, nor where the "life" is under 25 years (working years written as a life). Run over the 26: 13
-  candidates ruled out; the LoC namesakes go and ULAN's artist is taken (Lee, Millar, Kennedy, Paul, Browne). ONE
-  DOUBTFUL: "Webb, William James, fl 1853-1878" loses LoC's "Webb, W. J. (William James), 1844-1890" (at nine) and
-  would be MINTED at a reconcile, where it waited at the desk: a full-name match with a loose date, perhaps.
-  LONG DEAD FIRST, COUNTED 2026-12-14 (reports/q-longdead.sql; waiting author cards, deaths read from LoC headings
-  only, so an undercount): of 5,257 waiting, 393 show FIRST a candidate dead more than 25 years before the first
-  record; on 231 of them one alive at the records' dates stands level below ("Smith, Sydney (editor)" of 2013: the
-  wit of 1771-1845 first, the one born 1980 at row 11; Johnston, Murray, Adair). Where none alive is below it is
-  often a true reprint (Angelo, Henry; Chandler, Richard). MADE 2026-12-14 (his word): among level candidates, one
-  long dead stands behind where one alive at the records' dates is level. And one alive then leads the level ones (his word, the same day). Order only; seen on 2731115.
-  WORKS FOUND BY TITLE, COUNTED 2026-12-14 (reports/q-works2.sql): of 11,288 works found for 5,002 records, 5,554
-  name nobody the record names; of 25 read some 20 are other books (a title before its colon: "New lease of life"
-  found Simenon). NO HARM TO THE TAG OR THE ORDER: both need the work to name someone of the string's own name
-  (LocWorks.MayBe). The noise is in "What the work says", which lists them. OPEN, small: leave out there a work
-  that names nobody the record names, or say so beside it.
-  RECORD BY RECORD AT SCALE, COUNTED 2026-12-14 (reports/q-scale*.sql): of 8,831 waiting cards 6,431 are in one record,
-  1,985 in 2-5, 365 in 6-25, 50 in more than 25 (2,601 records), 2 in more than 100. READ, the 50: nearly all are ONE
-  body for every record, waiting because a person of the name is level (Methuen, Cassell, Collins, Longman, Spink);
-  only "H.M.S.O." (201) and "HMSO" (86) divide by record, and by DATE (His Majesty's to 1952, Her Majesty's after).
-  So no general tool is called for: what is, is a split of a card's records at a year, and the desk in order of
-  records (181 cards of more than ten records hold 4,585 of the 16,400 waiting records). BUILT 2026-12-14 (his word):
-  the desk's list "in the most records, largest first" (method=most-records), linked from the front page; and the
-  split at a year: over a card's records, "tick those dated before/from <year>", then Same as decides the ticked ones
-  (seen on H.M.S.O.: 26 before 1952, 8 undated left; not pressed). It ticks what is on the page, so every record is
-  asked for first (now 500 a group). OPEN: the undated are decided by hand; no split by a field's value other than date. FOR THE OUTPUT (the owner, the same day): H.M.S.O. shows the Linked
-  Art should say MORE than the records do, the succession of His Majesty's by Her Majesty's Stationery Office asserted,
-  so that a query for "HMSO" need not know to ask for both; see the families' relations and upstream-issues section 7.
-  MUNICH TRACED 2026-12-14 ("München", 2707131): TGN labels the city "München (Kreisfreie Stadt München)" with no bare
-  form, and a label with brackets scores 0.85 against the bare name, below three hamlets at 1.00. 784 of 2.99 million
-  TGN records are so labelled; 20 strings here are the bare name of one, and for most the brackets DO tell apart
-  ("China (historical)", "Egypt (ancient)", "Florence (near)"). MADE 2026-12-14 (his word): where the brackets only repeat the
-  record's own name (München, "Los Angeles (Los Angeles county)") score it as the bare name: 2 strings here.
-  From the authority files alone "München" is now accepted by vote on the city (TGN 7004333 + LoC n79059670).
-  "Göttingen (Niedersachsen)" and "Brooklyn (borough)" (both waiting) would not be reached by it.
-- DATABASE BACKUPS (the owner, 2026-12-14): BUILT, tools/backup.sh <folder>: pg_dump of everything but
-  authority_records' rows (reloadable; its "pulled" facts are not in the bulk files), seven dailies and four weeklies
-  kept. First dump made to his Dropbox folder (linkedart\db-backups): 323 MB, 28 tables, 3 minutes. OWED: run it at
-  day end and before any reconcile (no schedule is set up); a restore into a scratch database, never yet tried.
-- OPEN (the owner at "Southampton", 2026-12-13; split from the PLACES entry above): "Different in different records?" is
-  overwhelming and he has never used it; the usability run to say whether it earns its place.
-- THE "DATES AGREE" LIST AND A GROUP AT 0.00 (the owner at "Marshall, Lambert, 1810-1870", 2729367, 2026-12-12): the
-  entity's dates came from another string of the same wording while its ULAN record says 1809-1873, so "dates agree"
-  is the string agreeing with itself; and a group holding a live project entity at 1.00 beside a ruled-out record
-  shows 0.00, and "why it waits" says the best candidate scores 0.00. Count both before mending.
-- THE WORK LOOKUP, MENDED WHERE IT IS READ (2026-12-12; `LocWorks.IsOfRecord`): a kept work is shown and listed only
-  when its line ends at the record's main title or goes on with the record's subtitle or dates. The works lists went
-  203/1,182/86/182/45 to 194/1,138/85/172/28. STILL OPEN: the lookup still ASKS for the title to its colon and keeps
-  the first four works, so the right book can be crowded out (trial calls: a search with subtitle words found
-  nothing for three titles, so LoC often has no record of the catalogue at all); and a right person named by a
-  DIFFERENT book about them is no longer shown ("Glenn Brown, 1966-").
-- SHOULD A RULE ACCEPT THE CANDIDATE THE WORK NAMES? An Opus read of 150 cards, nothing pressed (2026-12-12,
-  reports/opus-works-read-20261212.md; its verdicts, not the owner's): right 40 of 40 in works-first, 55 of 60 in
-  works-level, 25 of 25 in works-below (where the score's own first was another person on 17), 15 of 15 in
-  works-absent. What it says a rule needs: NOT an undated bare heading (nearly every wrong one: 2706662, 2708811,
-  2708851, 2708063, 2711487, 2708528); the WHOLE title matched, not the title to its colon (2707491 "Tom Hunter",
-  2708023 "Glenn Brown"; 12 unrelated works in 150); not a string that is several people (2712911, 2708977,
-  2711374). To set beside the owner's own decisions (the tally) before any rule. Page faults it met: two candidates
-  of one label and the works section not saying which (2707994); "born 1985: too late" of a heading with no date
-  (2718814); works-absent listing a card that has the person (2706591, 2713311); an existing entity that looks wrong
-  (2708283, Christopher Wood the painter for a writer on Victorian art).
-- THE RIGHT ONE LEFT OFF A CARD OF TWELVE ("Jenkins, David (author)" 2705467, 2026-12-12): LoC no99012319, whose own
-  source cites the string's book, was among 15 level candidates not shown; the owner found him by a web search. Mended:
-  a citing candidate is never cut. NOT TRACED: why the rule "cited" had not taken him (his decision changed the state
-  before I could replay it; perhaps the citations were loaded after the run of 11-30). Trace the next such case with
-  `Align evaluate --string <id>` BEFORE it is decided, and count waiting strings with a citing candidate.
-- CATCH-ALL HEADINGS THE WORKS NAME (2026-12-12): a sixth works list, `works-catch-all` (58 strings), and a warning on
-  the card; they are out of the five lists a rule is judged by. STILL OPEN: an undated bare heading WITHOUT bracketed
-  lines is not caught (the Opus read's wrong ones: 2706662, 2708811, 2708851, 2708063); count them before a rule.
-- HIS SECTION 3 (2026-12-13), counted by list: works-level 25 of 31 onto the one the work names, works-first 12 of 12,
-  works-below 10 of 11, works-absent 4 of 4, works-several 1 of 4. No plain rule for works-level. A researched read of
-  80 (web searches, nothing decided) is in reports/fable-works-research-20261213.md: read it before proposing a rule.
-  OPEN FROM HIS COMMENTS: the works lists are worked out from the card as the last run left it and fall behind the card
-  (2706591 Poole in works-absent though on the card; 2708977 after a decision for one record); where the work names
-  someone absent and a top candidate is the same person in another source, offer both together (Visscher: ULAN
-  500015243 and LoC n80024100); LoC duplicates to report (Bowett n95113506 / nb2003049513; Niven); IDEA, not a step:
-  keep what "ask the web" turns up (his own caution: "we end up being wikidata").
-- THE RESEARCHED READ (Fable, 2026-12-13; 81 strings, each researched; its verdicts, not the owner's;
-  reports/fable-works-research-20261213.md): the work's heading RIGHT 68, wrong 7, catch-all 4, cannot tell 2. A RULE
-  THAT HELD IN THE SAMPLE: accept when the heading's own sources cite a title of the string (no bracketed lines): 14
-  of 14; or the heading is DATED, the work is the record's own book, and the person is not born too late: 41 of 42
-  (the failure 2776115 Kemp). Either: 47 of 48 of the 81. A BARE heading that cites nothing: 18 of 29, leave to a
-  person. "First alone" is no safeguard; do not require "alive at the record's date" (5 right ones were dead); apply
-  PER RECORD (2711862, 2761018, 2708977 hold two people). COUNT FIRST over the store before proposing it to him.
-  FAULTS IT FOUND IN MATCHING (the right heading in the index, not offered): middle-initial headings (2745240 Beck,
-  James H.; 2777509; 2749273; 2720484); day-dated headings (2708977 White, Peter, 1949 August 12-); 2733561 Saunders,
-  Ann (all candidates surname-only); a parenthetical qualifier scored 0.85 under wrong 1.00s (2756183, 2755162).
-- THE TALLY BY LIST (built 2026-12-12): each desk decision keeps the list it was made from and whether it went to
-  someone a work's record names (`extra.fromList`, `extra.onNamed`); the notice over a list shows the count. Use it
-  to judge a rule for `works-first` / `works-level` and one press for the "name the project has" lists. His 47
-  decisions of that afternoon, before it was kept, all went to an entity the project already had.
-- WHERE A CARD'S TIME GOES (timed 2026-12-12; the stages show at the foot of each card). The 0.66 s every page paid
-  was the project's figures, asked for by every workbench page and shown by one: mended (`?figures=false`). STILL
-  OPEN: reading a waiting string again under today's rules is 0.05 s on most cards and 5.0 s on "Nelson" (many
-  namesakes): find what in it grows with the candidates. Some 0.2 s a page is still outside the back end's work.
-- PERSON DECISIONS THAT LOST IDENTIFIERS (from "Peterborough", 2026-12-12; the replay guard and the desk warning are
-  built): of the 12 standing in pmc-2026 that moved a string from an entity with identifiers to one with none, four
-  have the same label on both sides and want the owner's eye: "Mr Colchester" 2713252, "Mr Richards" 2716962,
-  "Mr Shuttleworth" 2714239, "Mr Smallbone" 2725609 (claude, 11-30); "Brockley" (place, carried) likewise.
-- FROM THE OPUS RUN OF 2026-12-12 (reports/opus-desk-run-20261212.md; 223 cards, nothing decided), still open
-  (its decided-card and "why it waits" findings were mended the same day): (1) first candidate doubtful on 8 of 20
-  place cards: the county before the town (Lincoln, Northampton, Stafford), a place abroad before the UK one
-  (Bangor, Woburn, Nelson), a minor place first (München, Sherborne). COUNT before changing the order. (2) The
-  project's own entities often have no letter or map marker; some cards list one project entity twice; a candidate
-  of the same name and dates at 0.00 (2772560). (3) A one-source candidate whose dates agree still waits and the
-  kept reasons do not say why (2753975 "Isabey"): find the rule that holds it.
+*Before the next reconcile.* The rules changed on 2026-12-13 to 15 (the place join by a heading's own name, the lone
+ULAN record, work before twelve, the bracketed place label, another heading of a held source) have NOT been run over
+the store. READ what each of these takes first: Southampton (two strings), Wickford, Santa Barbara, Bethlehem; and
+"Webb, William James, fl 1853-1878", which would be minted where it waits now.
+
+*The card: order and what is marked.*
+- The records still stand above the candidates (the owner: "the better clues may be later"; grouping by place makes
+  the first group look like THE evidence). A field's count in the profile does not open just those records.
+- Place order: better by the publisher's place, which the card already works out as hints, than by the home place
+  (wrong for a place abroad, Launceston; the first British one wrong for Hatfield, Whitby, Nelson, Compton). The
+  county before the town (Lincoln, Northampton, Stafford): count.
+- A date near miss is still ruled out: 21 strings within two years (some 19 the same person, 2760688), 93 at three to
+  five. A rule change, to propose with the count.
+- Long dead: should such a candidate stand below an UNDATED one of the name? How many cards carry the words: not counted.
+- A group: say on what "N records agree they are one thing" rests; untick one member; show what each record SAYS
+  side by side and say when they disagree (nationality, trade).
+- A group holding a live project entity at 1.00 beside a ruled-out record shows 0.00 and "why it waits" repeats it;
+  "dates agree" where the entity's dates came from a string of the same wording (2729367). Count both.
+- Project entities with no letter or map marker; one listed twice; one of the same name and dates at 0.00 (2772560);
+  a one-source candidate whose dates agree waits and nothing says why (2753975 "Isabey").
+- "Different in different records?" is overwhelming and he has never used it; the tray he uses little. Does each earn
+  its place?
+- Record by record at scale: the undated are decided by hand; no split by a field's value other than the date.
+- From the second run, not looked at since: Undo leaves the entity it made; no Undo on some banners; "the desk goes to
+  those under the name next" and did not; the profile leads with the shelfmark and omits the string's own field on a
+  subject card; field names in the system's words; the words (its finding 10); place and publisher acts of 8 to 20 s;
+  the manifest editor on the front page. From the first: no label on the two drop-downs; "decided queued"; "Next"
+  did nothing on 2759291.
+
+*The works (a library's record of the book).*
+- SHOULD A RULE ACCEPT THE ONE THE WORK NAMES? Held in a researched sample of 81: the heading's own sources cite a
+  title of the string, 14 of 14; or the heading is dated, the work is the record's own book and the person not born
+  too late, 41 of 42. Per record, never a bare undated heading (18 of 29). COUNT over the store, set beside the tally
+  by list (`extra.fromList`, `extra.onNamed`), then propose (reports/fable-works-research-20261213.md,
+  reports/opus-works-read-20261212.md).
+- The lookup asks for the title to its colon and keeps the first four works: the right book crowded out, 5,554 of
+  11,288 works found name nobody the record names. Small: leave those out of "What the work says", or say so. A right
+  person named by a DIFFERENT book is no longer shown ("Glenn Brown, 1966-").
+- The works lists fall behind the card (2706591, 2708977). An undated bare heading without bracketed lines is not
+  caught as a catch-all (2706662, 2708811, 2708851, 2708063). Offer both together where the work names someone absent
+  and a top candidate is the same person in another source (Visscher: ULAN 500015243, LoC n80024100).
+
+*Matching, found at the desk.*
+- The right heading in the index and not offered: middle-initial headings (2745240, 2777509, 2749273, 2720484);
+  day-dated headings (2708977); 2733561 (every candidate surname only); a bracketed qualifier at 0.85 under wrong
+  1.00s (2756183, 2755162; "Göttingen (Niedersachsen)", "Brooklyn (borough)").
+- Joined by a name alone: ULAN "active 1794" beside a bookseller is still joined (Bell, John); the other direction
+  (LoC's one record joined to ULAN's dated one, 3,446 strings) is unguarded by the role test.
+- Why the rule "cited" had not taken "Jenkins, David" (2705467): trace the next such with `Align evaluate --string`
+  BEFORE it is decided; count the waiting strings with a citing candidate.
+- Reading a waiting string again takes 5.0 s on "Nelson" (0.05 s on most): find what grows with the candidates.
+
+*For the owner's eye (data, not building).*
+- The check "Identifiers joined by a name alone": 33 listed; the Flynn entity (uhhzajpa) still holds the designer.
+- Entities the usability runs made or doubted: Munich (Germany), Gerard, Bangor for Gwynedd, "Temple, Philip, 1957-"
+  (perhaps a duplicate of nb2010031434); "Thomas, Sarah, 1965-" (n96080422), "Martin, Simon, 1965-" (nb2015001136);
+  Christopher Wood the painter for a writer (2708283). LoC duplicates to report: Bowett n95113506 / nb2003049513; Niven.
+- Person decisions that lost identifiers, the same label on both sides: "Mr Colchester" 2713252, "Mr Richards"
+  2716962, "Mr Shuttleworth" 2714239, "Mr Smallbone" 2725609, "Brockley".
+- Backups: run at day end and before a reconcile (no schedule); a restore into a scratch database never tried.
+- For the output: the succession of His Majesty's by Her Majesty's Stationery Office asserted, so a query for "HMSO"
+  need not know to ask for both (the families' relations; upstream-issues section 7).
+
+*Older, still open.*
 - The helper: measured against cards a person decided (before anyone relies on it); a spend ceiling; "do this for
   me"; a follow-up exchange; the teaching manner; speaking unasked before a merge; what the works say put in its
   question; read-only lookups as its tools (A 3815, A 7776 the design).
@@ -491,9 +332,9 @@ the project front page already has figures. Hold it against a vanilla project.
   name parser's reading); the 246 minted strings a work names; "two sources, the same years" (66) and "one candidate
   with the name exact" (426) as filters.
 - The `/help` guide says nothing of step 6; doc 16's pictures are stale (the table at its end says which).
-- Decisions for a group of a string's records pressed on the group ("decide for these records"; doc 12 section 14
-  step 3): the next large thing at the desk by the old reckoning; "Athens", "Viking", "St. Ives", "San Marino",
-  "Kingston" wait on it (A 8460, A 7761 the design).
+- Decisions for a group of a string's records: BUILT another way (tick the records, the buttons say "for the N
+  ticked"; the split at a year). To check that it answers these, which waited on it: "Athens", "Viking", "St. Ives", "San Marino",
+  "Kingston" (A 8460, A 7761 the design).
 - Taking a merge back: a merge keeps no account of what it moved; needs a journal written at the merge (A 7760).
 - A split of an entity, the opposite of a merge (A 8857).
 - Small things on the card, noted by the Opus rounds and never built; the next round is to say which still cost
@@ -513,8 +354,7 @@ the project front page already has figures. Hold it against a vanilla project.
 - A workbench page for the project's own rules (the manifest: readings, exclusions, body words, houses, the output
   profile). All are JSON and commands now; the vanilla principle says they must be makeable through the workbench.
 - A workbench button to remove a project; a project built by `build-project` has no members.
-- The Checks page: a third answer "this string is someone else"; the lists made behind it as the card's are; the
-  first asking of the counts takes 24 seconds and a cancelled asking starts again (A 3960, A 6609).
+- The Checks page: a third answer "this string is someone else"; the lists made behind it as the card's are (A 3960, A 6609).
 - Rows of data waiting at the desk or the checks, not building: the wrong publisher alignments (Pilgrim Press, John
   Donald, Merrell and others; A 5642); the duplicates (A 5646); topics classed as places (some 28; A 5650); the
   fifth check (62 rows) and sixth check (12) on `pmc`; the 28 family things of `pmc-families`, one decision each.

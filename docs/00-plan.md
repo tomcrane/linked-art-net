@@ -31,7 +31,14 @@ and proposed; (3) MARC built in, the Met sets taken through; (4) a thin Linked A
 (5) the API split; (6) the desk again (name lists, works lists, help from an AI helper by two routes, the card laid
 out by the back end). Schema 25. Last commit of step 6: `10aa8f1`. Full test loop green on 2026-12-11.
 
-**WHERE TO RESUME (2026-12-15).** The third usability run is DONE (`reports/fable-usability-20261215.md`; 47 names and
+**WHERE TO RESUME (2026-12-18, end of session).** The comparison runs (section 3, "DESIGN QUESTION"): NEXT, on the
+owner's word, the TIRED-user run under design A on the 56 seeded cards (order in reports/ux-cmp-order.txt, brief as
+the careful run's but told to work fast and follow the card's lead), scored with reports/q-ux-score.sql, then cleared
+(Undo each decision at the desk, then `Align unreferenced-entities --since <run start>`); then the same under design B
+(`?design=b` in the run's browser first; `?design=a` to turn it off). Backup before each. The browser must be signed
+in as claude. The careful run under A is done (51 of 51 right, 131,000 tokens, 14 minutes).
+
+**Earlier resume note (2026-12-15).** The third usability run is DONE (`reports/fable-usability-20261215.md`; 47 names and
 473 records one by one decided as `claude`). The owner reads its findings and its decision table. Its findings, open:
 - MENDED 2026-12-15: record-by-record decisions are counted on the front page (people's work, records fully
   identified), a part-decided card says "Decided in part: N of M", and the largest-first list orders by the records

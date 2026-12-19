@@ -89,6 +89,16 @@ presses what the card points to. The answer is sought in the interface, so desig
   first line says, only where it is so, "Its sources name a book of these records", that source first; what the
   library's record says is the panel's last, quiet line.
 
+- **E** (2026-12-19, BUILT, NOT RUN): C's panel with more to go on. Always, from the store alone: what Wikidata says
+  of the heading in a line, and the project's other records already on it. One button, "Not sure? Ask for more about
+  these candidates", asks each heading's own source for its record, the Library of Congress for the works listed
+  under the heading, and Wikipedia; what comes back is kept and shown on each (`desk/{id}/more`). TRIED BY HAND on
+  three cards outside the seeded set (2709147, 2728815, 2753646; 2 to 12 seconds a press): "Steer, John" told apart
+  at a glance (art historian of Venetian painting; a digest of parish law; a surgeon); "Read, Peter" by Wikidata's
+  line before anything was asked. SEEN: the panel is small grey print above the candidate's name and repeats "made
+  from", which stands in full below it; nothing is said where Wikidata has no item. FOR ITS RUN: the tired user's
+  brief must allow the button; ask on no seeded card beforehand (what is asked is kept and would be shown).
+
 **The results** (each run's table and notes: `reports/ux-cmp-<design>-<user>-1.md`, its score beside it).
 
 | Run | Decided | Controls right | Controls wrong | Traps taken of 6 | Tokens | Minutes |

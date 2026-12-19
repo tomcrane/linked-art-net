@@ -37,8 +37,8 @@ all for the tired reviewer who presses what the card suggests. It is being answe
 the user on 56 seeded cards under different designs of the card: method, designs and every result in
 [19-test-rounds.md](19-test-rounds.md), section C. Done: careful under A; tired under A and B; designs C
 and D built and run on 2026-12-19 (wrong decisions by the tired user: A 5, B 2, C 2, D 8, where D's are one
-trap and seven controls taken by first place once the tag was gone; all cleared). Next: the owner reads the results
-and says what to try or keep.
+trap and seven controls taken by first place once the tag was gone; all cleared). DESIGN E (more to go on, and a
+button that asks outside for more) is BUILT AND NOT RUN: next, on his word, its tired-user run (its notes in section C).
 
 **After that, in the agreed order:** the open desk findings of the usability runs (section 3, "The desk"); the front
 page's open points (section 3, "The workbench as a whole"); a second matching pass (section 3, "Matching and the
@@ -229,13 +229,16 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   comparison runs: [19-test-rounds.md](19-test-rounds.md), section C. The designs are behind a switch on the card
   (`review?design=b` or `c` for that browser, `?design=a` off). Not yet looked at: the same question for names the
   rules ALREADY decided (about 63,000 on pmc-2026 on seven grounds, none sampled, none with a list to read).
-- MORE TO GO ON WITHOUT ASKING ANYONE (the owner, 2026-12-19: what more could the card pull in for an uncertain
-  user, short of "ask the web" and the AI, without loading the Library of Congress?). COUNTED, rows not read
-  (reports/q-more-info-all.sql): of 5,532 waiting cards of people, 3,836 have a candidate with a LOCAL Wikidata
-  record (a one-line description: "English sculptor (1903-1975)"; 7,996 of 23,781 candidates), and 4,510 a candidate
-  that other decided names of the project already stand on (its other books here). Neither is shown on a card.
-  PROPOSED, not built: E1, both shown in the candidate's panel always (no outside request); E2, the contenders'
-  other works fetched once, on cards of several level candidates only. Outside, on a press and kept: the full name record, a heading's other works, the encyclopedia's first paragraph.
+- MORE TO GO ON (the owner, 2026-12-19). BUILT as design E and `desk/{id}/more`: local Wikidata descriptions (on
+  3,836 of 5,532 waiting cards of people) and a candidate's other records in the project, always; on a press, the
+  heading's own record, its other works at the Library of Congress, Wikipedia. OPEN: the Wikidata load keeps only
+  names, dates, description and identifiers (occupation, field, employer, places, notable works are in the dump and
+  dropped: a reload would add them); the bare heading "Read, Peter" (n 2753646's fourth candidate) keeps a works list
+  with a namesake's titles from before a fix ("Pull in" on it asks again); the AI helper could be given the same
+  answers (his thought); what is kept is a few lines on each record asked about, no more. OTHER SOURCES OF EVIDENCE,
+  from my own knowledge, none checked for terms or endpoints: VIAF, live Wikidata, ORCID and Crossref, ISNI, SNAC and
+  Archives Hub, Art UK, RKD, the German, French and British national libraries, Library Hub Discover, Open Library,
+  Companies House and the Charity Commission for bodies.
 - The lookup asks for the title to its colon and keeps the first four works: the right book crowded out, 5,554 of
   11,288 works found name nobody the record names. Small: leave those out of "What the work says", or say so. A right
   person named by a DIFFERENT book is no longer shown ("Glenn Brown, 1966-").

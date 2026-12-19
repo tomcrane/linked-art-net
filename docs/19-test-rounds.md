@@ -85,6 +85,9 @@ presses what the card points to. The answer is sought in the interface, so desig
   the name equally none has a one-press Accept: the reviewer first says what tells this one apart.
 - **C** (2026-12-19): on each candidate, the records' titles and years set beside what the heading says and was made
   from, and a plain line where the heading's years do not fit the records'. No question, no button removed.
+- **D** (2026-12-19): C's panel, and the tag "a work's record names this one" GONE with its highlight; the panel's
+  first line says, only where it is so, "Its sources name a book of these records", that source first; what the
+  library's record says is the panel's last, quiet line.
 
 **The results** (each run's table and notes: `reports/ux-cmp-<design>-<user>-1.md`, its score beside it).
 
@@ -94,6 +97,7 @@ presses what the card points to. The answer is sought in the interface, so desig
 | A, tired | 51 | 43 | 0 | 5 (Barker, Sansom, Cornish, Carey, Williamson) | 274,000 | 19 |
 | B, tired | 51 | 43 | 0 | 2 (Cornish, Williamson) | 308,000 | 15 |
 | C, tired | 49 | 43 | 0 | 2 (Barker, Williamson) | 277,000 | 13 |
+| D, tired | 51 | 38 | 7 | 1 (Williamson) | 279,000 | 13 |
 
 **What the runs said.**
 - A careful model is not the user feared: it never followed the tag unread. Careful runs tell little.
@@ -118,7 +122,20 @@ presses what the card points to. The answer is sought in the interface, so desig
   three times (rightly: later editions); its own second half, "a later edition, or another person of the name", is
   the excuse. Where C did most: cards with NO tag, where the eye fell on "made from" and saw a climate scientist or
   a lawyer under an art book (six of the seven left). No control stood before any Accept.
-- ACROSS THE THREE: the tag "a work's record names this one" is the thing to change. Evidence beside it does not
+- D (2026-12-19; Peacham counted right as under C). FEWEST TRAPS, MOST WRONG CONTROLS. Barker, Webb and Carey taken
+  rightly, Sansom and Cornish left, Williamson lost (a wall of "romance novelist" turned the user from the first
+  candidate to the undated one below, on the word "Art"). But seven controls decided WRONGLY, none under A, B or C:
+  with no tag, the user took the FIRST of several level candidates (Schubert, Beck, Spencer, Burton, Piva, O'Brien,
+  Davison), though its one line of "made from" named another trade, and the right one, second, carried only the quiet
+  line, which never registered. So the tag had been carrying 40-odd right answers past a meaningless order: taking
+  it away without putting the order right, or saying the order means nothing, moves the fault to position. The bold
+  "its sources name a book" line worked where it sat on the first candidate (six cards) and came too late on a
+  second. The date line is the one reliable stop and stops right and wrong alike (Sandler, Richardson left). A
+  "Same as <name>" button was pressed on 14 cards unread; "Accept <name>" in the work's box, which "decides nothing",
+  was taken at once on Bender. The agent says its line between "took the first" and "stopped" was not sharp.
+- ACROSS THE FOUR: wrong decisions of any kind by the tired user: A 5, B 2, C 2, D 8. Whatever the card points with
+  (tag, button that names, first place) is followed; taking one pointer away hands the job to the next.
+- (Written after three runs:) ACROSS THE THREE: the tag "a work's record names this one" is the thing to change. Evidence beside it does not
   compete with it (C); a question in front of it becomes a toll (B). Not tried: the tag gone or made quiet, with
   the line saying whether the heading's sources NAME one of these records' titles put first in its place.
 - Pairs are not ticked together: a tired user presses one record of two that are plainly one person (five cards

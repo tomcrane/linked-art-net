@@ -868,7 +868,7 @@ else
         var led = ranked.Count(x => x.r < 2);
         eOrderSays = led == 0 ? $"These {level.Count} match the name equally, and nothing here connects any of them with these records. Their order means nothing."
             : led == level.Count ? null
-            : $"{(led == 1 ? "The first is" : $"The first {led} are")} listed first because {(ranked[0].r == 0 ? "its own sources or works name a book of these records" : "a library's record of one of these books names it")}{(led > 1 ? ", or something like it" : "")}. The order of the other {level.Count - led} means nothing.";
+            : $"{(led == 1 ? "The first is" : $"The first {led} are")} listed first because {(ranked[0].r == 0 ? "its own sources or works name a book of these records" : "a library's record of one of these books names it")}{(led > 1 ? ", or something like it" : "")}.{(level.Count - led > 1 ? $" The order of the other {level.Count - led} means nothing." : " Nothing here connects the other with these records.")}";
     }
     if (eOrderSays is not null) { <p data-order-says><strong>@eOrderSays</strong></p> }
     var first = true;

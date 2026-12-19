@@ -104,7 +104,7 @@ presses what the card points to. The answer is sought in the interface, so desig
   ASKS BY ITSELF on its first opening (5 candidates, about 15 seconds, once; `&hold=1` opens it without asking), and
   the button stays only where something is left to ask. Seen in the browser on 2753646 and 2722671. NOT DONE:
   nothing is said where Wikidata has no item; the first opening is slow and shows no sign of working.
-  THE FREE CHECK, 2026-12-20 (the 56 seeded cards opened under E with `&hold=1`, nothing asked outside; pages in
+  THE FREE CHECK, 2026-12-19, a later session (the 56 seeded cards opened under E with `&hold=1`, nothing asked outside; pages in
   reports/ecards/): of the 50 cards whose right candidate is known and present, it stands FIRST on 47 (D's seven
   lost controls among them: the order now does what the tag did); it has a local description on 25. Of the six
   traps the local line speaks on three: Cornish ("American poet" on the wrong one), Carey ("Australian novelist"

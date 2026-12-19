@@ -37,8 +37,18 @@ all for the tired reviewer who presses what the card suggests. It is being answe
 the user on 56 seeded cards under different designs of the card: method, designs and every result in
 [19-test-rounds.md](19-test-rounds.md), section C. Done: careful under A; tired under A and B; designs C
 and D built and run on 2026-12-19 (wrong decisions by the tired user: A 5, B 2, C 2, D 8, where D's are one
-trap and seven controls taken by first place once the tag was gone; all cleared). DESIGN E (more to go on, and a
-button that asks outside for more) is BUILT AND NOT RUN: next, on his word, its tired-user run (its notes in section C).
+trap and seven controls taken by first place once the tag was gone; all cleared). DESIGN E (more to go on, and
+asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in this order:
+1. Design E's presentation mended before any run (being done 2026-12-19; section C of doc 19 says how far it got):
+   the one-line description beside the candidate's name at full weight; "made from" not repeated in the panel; the
+   candidates in an order that carries the evidence, or a plain word that the order means nothing; on a card of
+   several candidates of one name the back end asks for more by itself, since a tired user presses nothing optional.
+2. A FREE CHECK: read the 56 seeded cards under E WITHOUT asking outside (`&hold=1`) and count on how many the local
+   line alone tells the right candidate from the wrong; if few of the six traps, asking must be the default.
+3. A SHORT RUN, about 18 cards (the six traps, the seven controls D lost, five plain), the tired user's brief as
+   before; a FULL run of 56 only if that looks promising. Backup first; score and clear as section C says.
+4. HELD until a run shows more information changes what a tired user does: a Wikidata reload with occupation, field,
+   employer and places; other outside sources; the AI helper given the same answers (section 3, "MORE TO GO ON").
 
 **After that, in the agreed order:** the open desk findings of the usability runs (section 3, "The desk"); the front
 page's open points (section 3, "The workbench as a whole"); a second matching pass (section 3, "Matching and the

@@ -711,7 +711,7 @@ else
     }
     <h2 id="candidates">@(chosenGroup is not null ? "What it was decided as" : "Candidates")</h2>
     @if (Model.MoreAsked > 0) { <p class="small muted" data-more-asked>Their own sources and Wikipedia were asked just now about @Model.MoreAsked of these, once; what came back is kept and shown on each.</p> }
-    @if (Model.Design == "e" && Model.More is { CouldAsk: > 0 } askable && item.Decision.Method is "queued" or "minted")
+    @if (Model.Design is "e" or "f" && Model.More is { CouldAsk: > 0 } askable && item.Decision.Method is "queued" or "minted")
     {
         <form method="post" asp-page-handler="More" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="row small" data-ask-more style="margin:.25rem 0 .75rem">
             <input type="hidden" name="id" value="@item.String.Id" />
@@ -834,7 +834,15 @@ else
     var designD = Model.Design == "d" && item.Decision.Method is "queued" or "minted" && Model.Plan is null;
     // DESIGN E (2026-12-19, the owner: use what is already to hand and let the reviewer ask for more): C's panel, and in it what
     // Wikidata says of the heading in a line and the project's other records already on it; one button asks outside for more
-    var designE = Model.Design == "e" && item.Decision.Method is "queued" or "minted" && Model.Plan is null;
+    // DESIGN F (2026-12-19, after E's short run: the tag and the sentence "listed first because a library's record names it" made the
+    // library's word the card's own recommendation, and four traps of six were taken): E, and the card ENDORSES NOTHING on a library's
+    // word. No tag, no highlight or first place for it; only a candidate whose own sources or listed works name a book of these records
+    // is put first and said to be; the library's word is a quiet line on its candidate
+    // (the works a library lists under a heading include the very book it credits to that heading, rightly or not: they are the
+    // library's word again and put nothing first; seen on three of the six seeded traps before any run)
+    var designF = Model.Design == "f" && item.Decision.Method is "queued" or "minted" && Model.Plan is null;
+    var noTag = designD || designF;
+    var designE = designF || (Model.Design == "e" && item.Decision.Method is "queued" or "minted" && Model.Plan is null);
     var designC = designD || designE || (Model.Design == "c" && item.Decision.Method is "queued" or "minted" && Model.Plan is null);
     var cRecords = recs.Groups.SelectMany(g => g.First).ToList();
     var cTitles = cRecords.Select(x => x.Title).OfType<string>().Select(t => t.Length > 80 ? t[..80].TrimEnd() + "…" : t).Distinct().Take(3).ToList();
@@ -848,7 +856,7 @@ else
     // source of every namesake: seen on twelve candidates of one card); where that leaves too few, the whole title's
     var dOwn = dToks(item.String.Text).ToHashSet();
     var dTitles = cRecords.Select(x => x.Title).OfType<string>().Select(t => dToks(System.Text.RegularExpressions.Regex.Split(t, @" [:/=] | - ")[0]).Where(w => !dOwn.Contains(w)).Take(6).ToList() is { Count: >= 2 } head ? head : dToks(t).Where(w => !dOwn.Contains(w)).Take(6).ToList()).Where(k => k.Count >= 2).ToList();
-    Func<string, bool> dNames = w => { var wt = dToks(w).ToHashSet(); return dTitles.Any(k => k.Count(wt.Contains) >= Math.Max(2, (int)Math.Ceiling(k.Count * 0.6))); };
+    Func<string, bool> dNames = w => { var wt = dToks(w).ToHashSet(); return dTitles.Any(k => wt.Contains(k[0]) && k.Count(wt.Contains) >= Math.Max(2, (int)Math.Ceiling(k.Count * 0.6))); };
     if (recs.Profile is { From: { } cProfFrom, To: { } cProfTo }) { cYears.Add(cProfFrom); cYears.Add(cProfTo); }
     // design E: the candidates level at the top in an order that carries the evidence: first those whose own sources, or the works
     // listed under them, name a book of these records; then the one a library's record of the book names; the rest as they stood
@@ -858,17 +866,18 @@ else
         int Rank(LinkedArtNet.Alignment.Client.CardGroup g)
         {
             var ms = g.Members.Where(m => m.Veto != true && m.SetAside != true).ToList();
-            if (ms.Any(m => (item.Records.TryGetValue(m.Uri, out var r) && r.Pulled?.MadeFrom is { } mf && mf.Any(dNames)) || (Model.MoreOf.GetValueOrDefault(m.Uri)?.Works is { } ws && ws.Any(dNames)))) return 0;
-            return ms.Any(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri)) ? 1 : 2;
+            if (ms.Any(m => (item.Records.TryGetValue(m.Uri, out var r) && r.Pulled?.MadeFrom is { } mf && mf.Any(dNames)) || (!designF && Model.MoreOf.GetValueOrDefault(m.Uri)?.Works is { } ws && ws.Any(dNames)))) return 0;
+            return !designF && ms.Any(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri)) ? 1 : 2;
         }
         var level = shownGroups.Where(g => g.Members.Any(m => m.Veto != true && m.SetAside != true) && g.Score >= topScore - 0.001).ToList();
         var ranked = level.Select((g, i) => (g, i, r: Rank(g))).OrderBy(x => x.r).ThenBy(x => x.i).ToList();
         var at = shownGroups.IndexOf(level[0]);
         shownGroups = [.. shownGroups.Take(at).Except(level), .. ranked.Select(x => x.g), .. shownGroups.Skip(at).Except(level)];
         var led = ranked.Count(x => x.r < 2);
-        eOrderSays = led == 0 ? $"These {level.Count} match the name equally, and nothing here connects any of them with these records. Their order means nothing."
+        eOrderSays = led == 0 && designF ? $"These {level.Count} match the name equally. Nothing in their own sources connects any of them with these records. Their order means nothing."
+            : led == 0 ? $"These {level.Count} match the name equally, and nothing here connects any of them with these records. Their order means nothing."
             : led == level.Count ? null
-            : $"{(led == 1 ? "The first is" : $"The first {led} are")} listed first because {(ranked[0].r == 0 ? "its own sources or works name a book of these records" : "a library's record of one of these books names it")}{(led > 1 ? ", or something like it" : "")}.{(level.Count - led > 1 ? $" The order of the other {level.Count - led} means nothing." : " Nothing here connects the other with these records.")}";
+            : $"{(led == 1 ? "The first is" : $"The first {led} are")} listed first because {(ranked[0].r == 0 ? designF ? "the sources its heading was made from name a book of these records" : "its own sources or works name a book of these records" : "a library's record of one of these books names it")}{(led > 1 ? ", or something like it" : "")}.{(level.Count - led > 1 ? $" The order of the other {level.Count - led} means nothing." : " Nothing here connects the other with these records.")}";
     }
     if (eOrderSays is not null) { <p data-order-says><strong>@eOrderSays</strong></p> }
     var first = true;
@@ -923,7 +932,7 @@ else
         var doubted = group.Members.Any(m => m.IsStore && item.Entities.TryGetValue(m.Uri, out var df) && df.Checks is { Count: > 0 });
         var rivalled = designB && levelTop > 1 && !allVeto && group.Score >= topScore - 0.001;
         var whyName = "why-" + shownGroups.IndexOf(group);
-        <div class="card @(rivalled ? "rivalled" : "") @(first && layout.Highlight && !rivalled && !(designD && layout.Leads == "work") && !doubted && !allVeto && !live.All(m => (m.Reason ?? "").Contains("qualifier not placed", StringComparison.Ordinal)) ? "best" : "") @(allVeto ? "veto" : "")" data-pin="@pinOfGroup" id="@(pinOfGroup is null ? null : "pin-" + pinOfGroup)">
+        <div class="card @(rivalled ? "rivalled" : "") @(first && layout.Highlight && !rivalled && !(noTag && layout.Leads == "work") && !doubted && !allVeto && !live.All(m => (m.Reason ?? "").Contains("qualifier not placed", StringComparison.Ordinal)) ? "best" : "") @(allVeto ? "veto" : "")" data-pin="@pinOfGroup" id="@(pinOfGroup is null ? null : "pin-" + pinOfGroup)">
             <div class="row">
                 @if (first) { <a id="top-candidate"></a> }
                 @if (pinOfGroup is not null) { <span class="pin" title="This candidate's marker on the map above">@pinOfGroup</span> }
@@ -935,9 +944,9 @@ else
                 @if (designE && !allVeto && live.Select(m => Model.MoreOf.GetValueOrDefault(m.Uri)).OfType<LinkedArtNet.Alignment.Client.DeskMoreCandidate>().Select(x => x.WikidataSays ?? x.Facts?.FirstOrDefault()).FirstOrDefault(x => x is not null) is { } eIs) { <strong class="is-a" data-more-is>@eIs</strong> }
                 @if (allVeto && NearMiss(group)) { <span class="small"><strong>the dates are a year or two apart</strong> <span class="muted">which may be one person with a date miscopied: ruled out by the rules, shown for you to judge</span></span> }
                 @if (first && layout.Leads == "rules") { <span class="small"><strong>what the rules would take now</strong> <span class="muted">not yet decided: accept it if it is right</span></span> }
-                @if (first && layout.Leads == "work" && !designD) { <span class="small"><strong>first because a library's record of the work names it</strong></span> }
+                @if (first && layout.Leads == "work" && !noTag) { <span class="small"><strong>first because a library's record of the work names it</strong></span> }
                 @* the candidate a library's record of the work names is marked, and the line below about the work leads here: several candidates may have the very same label (the owner, 2026-12-12, at twelve "Jenkins, David") *@
-                @if (!designD && group.Members.FirstOrDefault(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri)) is { } namedByWork) { <a class="tag" id="named-@namedByWork.Uri.Split('/')[^1]" href="#works-say" title="What a library's record of the work says is further down. It decides nothing.">@(group.Members.Count(m => !m.IsStore) > 1 ? $"a work's record names only its {namedByWork.Source.ToUpperInvariant()} record, {namedByWork.Label}" : "a work's record names this one")@(Model.WorksSay.Any(x => x.CatchAll && x.AgentUri == namedByWork.Uri) ? ", a heading for several people" : "")</a> }
+                @if (!noTag && group.Members.FirstOrDefault(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri)) is { } namedByWork) { <a class="tag" id="named-@namedByWork.Uri.Split('/')[^1]" href="#works-say" title="What a library's record of the work says is further down. It decides nothing.">@(group.Members.Count(m => !m.IsStore) > 1 ? $"a work's record names only its {namedByWork.Source.ToUpperInvariant()} record, {namedByWork.Label}" : "a work's record names this one")@(Model.WorksSay.Any(x => x.CatchAll && x.AgentUri == namedByWork.Uri) ? ", a heading for several people" : "")</a> }
                 @if (designB && group.Members.FirstOrDefault(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri)) is { } namedB)
                 {
                     @* the tag says what it is worth: a library's record of a book can name the wrong person of a name *@
@@ -1002,14 +1011,14 @@ else
                         }
                         if (eMore.FirstOrDefault(x => x.WorksAsked) is { } eWorks)
                         {
-                            <div data-more-works><span class="beside-k">its other works</span> @if (eWorks.Works is { Count: > 0 } eTitles) { @if (eTitles.FirstOrDefault(dNames) is { } eOwn) { <strong>includes a book of these records: @(eOwn.Length > 90 ? eOwn[..90].TrimEnd() + "…" : eOwn) · </strong> }<span>@string.Join(" · ", eTitles.Where(w => !dNames(w)).Take(6).Select(w => w.Length > 70 ? w[..70].TrimEnd() + "…" : w))@(eTitles.Count > 6 ? $" · and {eTitles.Count - 6} more" : "")</span> } else { <span class="muted">the library lists none under this heading</span> }</div>
+                            <div data-more-works><span class="beside-k">its other works</span> @if (eWorks.Works is { Count: > 0 } eTitles) { @if (!designF && eTitles.FirstOrDefault(dNames) is { } eOwn) { <strong>includes a book of these records: @(eOwn.Length > 90 ? eOwn[..90].TrimEnd() + "…" : eOwn) · </strong> }<span>@string.Join(" · ", eTitles.Where(w => designF || !dNames(w)).Take(6).Select(w => w.Length > 70 ? w[..70].TrimEnd() + "…" : w))@(eTitles.Count > 6 ? $" · and {eTitles.Count - 6} more" : "")</span> } else { <span class="muted">the library lists none under this heading</span> }</div>
                         }
                         if (eMore.OrderByDescending(x => x.OtherRecords).FirstOrDefault(x => x.OtherRecords > 0) is { } eHere)
                         {
                             <div data-more-here><span class="beside-k">already here</span> on @eHere.OtherRecords other @(eHere.OtherRecords == 1 ? "record" : "records")@if (eHere.Titles.Count > 0) { <span>: @string.Join(" · ", eHere.Titles.Select(t => (t.Title.Length > 70 ? t.Title[..70].TrimEnd() + "…" : t.Title) + (t.Date is { Length: > 0 } ? $" ({t.Date})" : "")))</span> }</div>
                         }
                     }
-                    @if (designD && live.Any(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri))) { <div class="muted">A library's record of one of these books gives this heading as its author. Libraries do mistake one person of a name for another. <a href="#works-say">What it says</a></div> }
+                    @if (noTag && live.Any(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri))) { <div class="muted">A library's record of one of these books gives this heading as its author. Libraries do mistake one person of a name for another. <a href="#works-say">What it says</a></div> }
                 </div>
             }
             @if (rivalled)

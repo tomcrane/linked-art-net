@@ -821,10 +821,21 @@ else
     // DESIGN C (2026-12-19, after the tired runs: the tag is read as a verdict, warnings sit on the wrong candidates, and the records'
     // titles are folded away): on every candidate of a waiting card, where the eye already is, the records' titles and years set
     // beside what the heading itself says and was made from, and a plain line where the heading's years do not fit the records'
-    var designC = Model.Design == "c" && item.Decision.Method is "queued" or "minted" && Model.Plan is null;
+    var designD = Model.Design == "d" && item.Decision.Method is "queued" or "minted" && Model.Plan is null;
+    var designC = designD || (Model.Design == "c" && item.Decision.Method is "queued" or "minted" && Model.Plan is null);
     var cRecords = recs.Groups.SelectMany(g => g.First).ToList();
     var cTitles = cRecords.Select(x => x.Title).OfType<string>().Select(t => t.Length > 80 ? t[..80].TrimEnd() + "…" : t).Distinct().Take(3).ToList();
     var cYears = cRecords.Select(x => System.Text.RegularExpressions.Regex.Match(x.Date ?? "", @"\b(1[4-9]|20)\d{2}\b")).Where(y => y.Success).Select(y => int.Parse(y.Value, System.Globalization.CultureInfo.InvariantCulture)).ToList();
+    // DESIGN D (2026-12-19, after C's run: the tag "a work's record names this one" is read as a verdict whatever stands beside it):
+    // no tag, no "first because", no highlight on the work's word alone; in their place the panel's first line says whether the
+    // heading's own sources name a book of these records, that source first; what the work's record says is the panel's last line
+    var dStop = new HashSet<string> { "with", "from", "this", "that", "their", "into", "over", "under", "about", "other", "some", "exhibition", "catalogue" };
+    Func<string, List<string>> dToks = t => System.Text.RegularExpressions.Regex.Matches(t.ToLowerInvariant(), @"\p{L}{4,}").Select(m => m.Value).Where(w => !dStop.Contains(w)).Distinct().ToList();
+    // a title's words are those to its colon, the name's own words left out (a book titled with its author's name is named by every
+    // source of every namesake: seen on twelve candidates of one card); where that leaves too few, the whole title's
+    var dOwn = dToks(item.String.Text).ToHashSet();
+    var dTitles = cRecords.Select(x => x.Title).OfType<string>().Select(t => dToks(System.Text.RegularExpressions.Regex.Split(t, @" [:/=] | - ")[0]).Where(w => !dOwn.Contains(w)).Take(6).ToList() is { Count: >= 2 } head ? head : dToks(t).Where(w => !dOwn.Contains(w)).Take(6).ToList()).Where(k => k.Count >= 2).ToList();
+    Func<string, bool> dNames = w => { var wt = dToks(w).ToHashSet(); return dTitles.Any(k => k.Count(wt.Contains) >= Math.Max(2, (int)Math.Ceiling(k.Count * 0.6))); };
     if (recs.Profile is { From: { } cProfFrom, To: { } cProfTo }) { cYears.Add(cProfFrom); cYears.Add(cProfTo); }
     var first = true;
     // what an AI helper pointed to, when the card is still the one it was asked about: marked on its candidate, pressed by no one
@@ -878,7 +889,7 @@ else
         var doubted = group.Members.Any(m => m.IsStore && item.Entities.TryGetValue(m.Uri, out var df) && df.Checks is { Count: > 0 });
         var rivalled = designB && levelTop > 1 && !allVeto && group.Score >= topScore - 0.001;
         var whyName = "why-" + shownGroups.IndexOf(group);
-        <div class="card @(rivalled ? "rivalled" : "") @(first && layout.Highlight && !rivalled && !doubted && !allVeto && !live.All(m => (m.Reason ?? "").Contains("qualifier not placed", StringComparison.Ordinal)) ? "best" : "") @(allVeto ? "veto" : "")" data-pin="@pinOfGroup" id="@(pinOfGroup is null ? null : "pin-" + pinOfGroup)">
+        <div class="card @(rivalled ? "rivalled" : "") @(first && layout.Highlight && !rivalled && !(designD && layout.Leads == "work") && !doubted && !allVeto && !live.All(m => (m.Reason ?? "").Contains("qualifier not placed", StringComparison.Ordinal)) ? "best" : "") @(allVeto ? "veto" : "")" data-pin="@pinOfGroup" id="@(pinOfGroup is null ? null : "pin-" + pinOfGroup)">
             <div class="row">
                 @if (first) { <a id="top-candidate"></a> }
                 @if (pinOfGroup is not null) { <span class="pin" title="This candidate's marker on the map above">@pinOfGroup</span> }
@@ -889,9 +900,9 @@ else
                 @if (!allVeto) { <span class="small muted score-says">@(group.Score >= 0.995 ? "same name" : group.Score >= 0.90 ? "nearly the same name" : "a looser match of the name")</span> }
                 @if (allVeto && NearMiss(group)) { <span class="small"><strong>the dates are a year or two apart</strong> <span class="muted">which may be one person with a date miscopied: ruled out by the rules, shown for you to judge</span></span> }
                 @if (first && layout.Leads == "rules") { <span class="small"><strong>what the rules would take now</strong> <span class="muted">not yet decided: accept it if it is right</span></span> }
-                @if (first && layout.Leads == "work") { <span class="small"><strong>first because a library's record of the work names it</strong></span> }
+                @if (first && layout.Leads == "work" && !designD) { <span class="small"><strong>first because a library's record of the work names it</strong></span> }
                 @* the candidate a library's record of the work names is marked, and the line below about the work leads here: several candidates may have the very same label (the owner, 2026-12-12, at twelve "Jenkins, David") *@
-                @if (group.Members.FirstOrDefault(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri)) is { } namedByWork) { <a class="tag" id="named-@namedByWork.Uri.Split('/')[^1]" href="#works-say" title="What a library's record of the work says is further down. It decides nothing.">@(group.Members.Count(m => !m.IsStore) > 1 ? $"a work's record names only its {namedByWork.Source.ToUpperInvariant()} record, {namedByWork.Label}" : "a work's record names this one")@(Model.WorksSay.Any(x => x.CatchAll && x.AgentUri == namedByWork.Uri) ? ", a heading for several people" : "")</a> }
+                @if (!designD && group.Members.FirstOrDefault(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri)) is { } namedByWork) { <a class="tag" id="named-@namedByWork.Uri.Split('/')[^1]" href="#works-say" title="What a library's record of the work says is further down. It decides nothing.">@(group.Members.Count(m => !m.IsStore) > 1 ? $"a work's record names only its {namedByWork.Source.ToUpperInvariant()} record, {namedByWork.Label}" : "a work's record names this one")@(Model.WorksSay.Any(x => x.CatchAll && x.AgentUri == namedByWork.Uri) ? ", a heading for several people" : "")</a> }
                 @if (designB && group.Members.FirstOrDefault(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri)) is { } namedB)
                 {
                     @* the tag says what it is worth: a library's record of a book can name the wrong person of a name *@
@@ -928,13 +939,18 @@ else
                 if (System.Text.RegularExpressions.Regex.IsMatch(cRec.Label ?? "", @"\b(active|fl\.|century)", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) cLifeYears.Clear();
                 int? cBorn = cLifeYears.Count > 0 ? cLifeYears[0] : null;
                 int? cDied = cLifeYears.Count > 1 && cLifeYears[^1] > cLifeYears[0] ? cLifeYears[^1] : null;
-                var cMade = cRec.Pulled?.MadeFrom ?? [];
+                var cMade = (cRec.Pulled?.MadeFrom ?? []).ToList();
+                var dNamed = designD ? cMade.Where(dNames).ToList() : [];
+                if (dNamed.Count > 0) { cMade = dNamed.Concat(cMade.Except(dNamed)).ToList(); }
                 <div class="beside small" data-beside>
+                    @if (designD && dNamed.Count > 0) { <div class="beside-yes" data-names-book><strong>Its sources name a book of these records:</strong> @(dNamed[0].Length > 110 ? dNamed[0][..110].TrimEnd() + "…" : dNamed[0])</div> }
+
                     <div><span class="beside-k">these records</span> @if (cTitles.Count == 0) { <span class="muted">no title in view</span> } else { @string.Join(" · ", cTitles) }@if (recs.Count > cTitles.Count && cTitles.Count > 0) { <span class="muted"> · and @(recs.Count - cTitles.Count) more</span> }@if (cYears.Count > 0) { <strong> · @(cYears.Min() == cYears.Max() ? cYears.Min().ToString() : $"{cYears.Min()} to {cYears.Max()}")</strong> }</div>
                     <div><span class="beside-k">this heading</span> <strong>@(cRec.Label ?? cMember.Label)</strong>@if (cBorn is null) { <span> · gives no dates</span> } else if (!(cRec.Label ?? "").Contains(cBorn.Value.ToString())) { <strong> · @(cDied is { } dd ? $"{cBorn} to {dd}" : $"born {cBorn}")</strong> }
                         @if (cMade.Count > 0) { <span> · made from: @string.Join(" · ", cMade.Take(3).Select(w => w.Length > 80 ? w[..80].TrimEnd() + "…" : w))</span> } else if ((cRec.Description ?? cRec.Says) is { Length: > 0 } cSays && cSays != cRec.Label) { <span> · @cSays</span> } else { <span class="muted"> · nothing here says what it was made from</span> }</div>
                     @if (cYears.Count > 0 && cDied is { } cd && cd < cYears.Max()) { <div class="beside-no"><strong>Died @cd; @(cd < cYears.Min() ? "every record here is later" : "a record here is of " + cYears.Max()).</strong> A later edition, or another person of the name.</div> }
                     else if (cYears.Count > 0 && cBorn is { } cb && cb > cYears.Min() - 15) { <div class="beside-no"><strong>Born @cb; a record here is of @cYears.Min().</strong> Too young for it, or another person of the name.</div> }
+                    @if (designD && live.Any(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri))) { <div class="muted">A library's record of one of these books gives this heading as its author. Libraries do mistake one person of a name for another. <a href="#works-say">What it says</a></div> }
                 </div>
             }
             @if (rivalled)

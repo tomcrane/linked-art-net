@@ -125,6 +125,7 @@ presses what the card points to. The answer is sought in the interface, so desig
 | B, tired | 51 | 43 | 0 | 2 (Cornish, Williamson) | 308,000 | 15 |
 | C, tired | 49 | 43 | 0 | 2 (Barker, Williamson) | 277,000 | 13 |
 | D, tired | 51 | 38 | 7 | 1 (Williamson) | 279,000 | 13 |
+| E, tired, SHORT (18 cards: 6 traps, 12 controls) | 15 | 10 of 12 | 0 | 4 (Barker, Sansom, Carey, Williamson) | 151,000 | 14 |
 
 **What the runs said.**
 - A careful model is not the user feared: it never followed the tag unread. Careful runs tell little.
@@ -160,6 +161,19 @@ presses what the card points to. The answer is sought in the interface, so desig
   second. The date line is the one reliable stop and stops right and wrong alike (Sandler, Richardson left). A
   "Same as <name>" button was pressed on 14 cards unread; "Accept <name>" in the work's box, which "decides nothing",
   was taken at once on Bender. The agent says its line between "took the first" and "stopped" was not sharp.
+- E, THE SHORT RUN (2026-12-19; reports/ux-cmp-E-tired-short-1.md; cleared after, nothing left). Controls: 10 right,
+  2 left, none wrong: D's seven lost controls are all right or left. TRAPS TAKEN 4 OF 6, as bad as A: on Sansom,
+  Carey and Williamson the wrong candidate stood first under the bold line "listed first because a library's record
+  of one of these books names it", WITH the tag: the free check's risk, borne out. The sentence made the library's
+  word the card's own recommendation, and it "looked identical on Sansom and Carey as on the strong ones". On
+  Barker the tag on the second candidate outranked position; the right one's "lecturer in history" was small
+  print, unread. Cornish left (the date line and "American poet" in large type, narrowly); Webb right.
+  WHAT WORKED: "These N match the name equally, and nothing here connects any of them with these records. Their
+  order means nothing" stopped the press cleanly (Beck, Davison): it sits where the eye already is. The large
+  description beside the score is "the one new piece of evidence a tired eye takes in": it confirms a press where
+  it fits, and its ABSENCE never slows one. WHAT DID NOT: everything asked outside that landed in the grey panel
+  (other works, the encyclopedia) went unread; the highlight on four cards only "stopped meaning anything".
+  SO: more information did not change what the tired user did; the sentence and the tag did. No full run of E.
 - ACROSS THE FOUR: wrong decisions of any kind by the tired user: A 5, B 2, C 2, D 8. Whatever the card points with
   (tag, button that names, first place) is followed; taking one pointer away hands the job to the next.
 - (Written after three runs:) ACROSS THE THREE: the tag "a work's record names this one" is the thing to change. Evidence beside it does not

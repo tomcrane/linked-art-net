@@ -45,7 +45,8 @@ asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in
    several candidates of one name the back end asks for more by itself, since a tired user presses nothing optional.
 2. DONE 2026-12-19 (doc 19 section C: right one first on 47 of 50; local line speaks on 3 of 6 traps). A FREE CHECK: read the 56 seeded cards under E WITHOUT asking outside (`&hold=1`) and count on how many the local
    line alone tells the right candidate from the wrong; if few of the six traps, asking must be the default.
-3. A SHORT RUN, about 18 cards (the six traps, the seven controls D lost, five plain), the tired user's brief as
+3. DONE 2026-12-19: traps taken 4 of 6, controls 10 of 12 right and none wrong; NO full run of E (doc 19 section
+   C). Put to the owner: what the card says of the one a library's record names. It was: A SHORT RUN, about 18 cards (the six traps, the seven controls D lost, five plain), the tired user's brief as
    before; a FULL run of 56 only if that looks promising. Backup first; score and clear as section C says.
 4. HELD until a run shows more information changes what a tired user does: a Wikidata reload with occupation, field,
    employer and places; other outside sources; the AI helper given the same answers (section 3, "MORE TO GO ON").

@@ -126,6 +126,7 @@ presses what the card points to. The answer is sought in the interface, so desig
 | C, tired | 49 | 43 | 0 | 2 (Barker, Williamson) | 277,000 | 13 |
 | D, tired | 51 | 38 | 7 | 1 (Williamson) | 279,000 | 13 |
 | E, tired, SHORT (18 cards: 6 traps, 12 controls) | 15 | 10 of 12 | 0 | 4 (Barker, Sansom, Carey, Williamson) | 151,000 | 14 |
+| F, tired, SHORT (the same 18) | 15 | 10 of 12 | 0 | 1 (Williamson) | 137,000 | 8 |
 
 **What the runs said.**
 - A careful model is not the user feared: it never followed the tag unread. Careful runs tell little.
@@ -174,6 +175,21 @@ presses what the card points to. The answer is sought in the interface, so desig
   it fits, and its ABSENCE never slows one. WHAT DID NOT: everything asked outside that landed in the grey panel
   (other works, the encyclopedia) went unread; the highlight on four cards only "stopped meaning anything".
   SO: more information did not change what the tired user did; the sentence and the tag did. No full run of E.
+- F, THE SHORT RUN (2026-12-19; reports/ux-cmp-F-tired-short-1.md; cleared after, nothing left). F is E with no
+  endorsement on a library's word: no tag, highlight or first place for the one a library's record names; a
+  candidate is put first, and said to be, only where the sources its heading was made from name a book of these
+  records (9 of the 56 seeded cards, the right one on all 9); otherwise "Nothing in their own sources connects any
+  of them with these records. Their order means nothing" (41 cards). Controls: 10 right, 2 left, none wrong, as E.
+  TRAPS TAKEN 1 OF 6, and four of the six decided RIGHT (Barker, Webb by the sentence about the heading's sources;
+  Carey by the large description; Cornish by the date line and "American poet", taking the other); Sansom left.
+  THE ONE LOST, Williamson: the record's own title stood in the wrong candidate's "its other works" line, and that
+  line is now "the strongest pull": the library's word by another door (the works a library lists under a heading
+  include the book it credits to it). The caution under it, shown only on that candidate, "acts more as a marker of
+  that candidate than as a caution". Five controls were also taken by a title in a works line, rightly.
+  "Nothing in their own sources connects..." stopped the first-place press but not a press a works line or a lone
+  description pointed to, and "looked contradicted by the works line just below it". One description among several
+  candidates works as a highlight; so does "Same as ..." with "already here". Short run, one user, 18 cards: a
+  lead, not a measurement.
 - ACROSS THE FOUR: wrong decisions of any kind by the tired user: A 5, B 2, C 2, D 8. Whatever the card points with
   (tag, button that names, first place) is followed; taking one pointer away hands the job to the next.
 - (Written after three runs:) ACROSS THE THREE: the tag "a work's record names this one" is the thing to change. Evidence beside it does not

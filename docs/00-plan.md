@@ -45,6 +45,12 @@ asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in
    several candidates of one name the back end asks for more by itself, since a tired user presses nothing optional.
 2. DONE 2026-12-19 (doc 19 section C: right one first on 47 of 50; local line speaks on 3 of 6 traps). A FREE CHECK: read the 56 seeded cards under E WITHOUT asking outside (`&hold=1`) and count on how many the local
    line alone tells the right candidate from the wrong; if few of the six traps, asking must be the default.
+3a. DESIGN F (`?design=f`; E with no endorsement on a library's word), built and SHORT RUN 2026-12-19: traps taken 1
+   of 6 (Williamson, by its title in the wrong candidate's "its other works" line), controls 10 of 12 right, none
+   wrong (doc 19 section C). NEXT, on the owner's word: the works line where it only repeats the library's word; then
+   a full run of 56. ALSO GOING: the helper's answers to the 56 seeded cards by Fable, Opus and Sonnet from the
+   question text alone (reports/ask/), to be scored against the known answers; then a test switch so "Ask AI about
+   this card" shows a stored answer, for a tired-user run with the button and no paid call.
 3. DONE 2026-12-19: traps taken 4 of 6, controls 10 of 12 right and none wrong; NO full run of E (doc 19 section
    C). Put to the owner: what the card says of the one a library's record names. It was: A SHORT RUN, about 18 cards (the six traps, the seven controls D lost, five plain), the tired user's brief as
    before; a FULL run of 56 only if that looks promising. Backup first; score and clear as section C says.

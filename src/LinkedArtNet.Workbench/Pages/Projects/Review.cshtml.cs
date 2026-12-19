@@ -105,7 +105,10 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
     /// reviewer who presses what the card suggests). Off unless this browser asked for it: <c>?design=b</c> turns it on and
     /// <c>?design=a</c> off, kept in a cookie so a walk through a list stays in one design and nothing on the page names it.
     /// </summary>
-    public bool DesignB { get; private set; }
+    public bool DesignB => Design == "b";
+
+    /// <summary>The design this browser asked for: "b", "c" (the records set beside each candidate, 2026-12-19), or null for the card as it is.</summary>
+    public string? Design { get; private set; }
 
     private const string DesignCookie = "desk-design";
 
@@ -113,11 +116,11 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
     {
         if (Request.Query["design"].ToString() is { Length: > 0 } asked)
         {
-            if (asked == "b") Response.Cookies.Append(DesignCookie, "b", new CookieOptions { HttpOnly = true, SameSite = SameSiteMode.Lax, MaxAge = TimeSpan.FromDays(30) });
+            if (asked is "b" or "c") Response.Cookies.Append(DesignCookie, asked, new CookieOptions { HttpOnly = true, SameSite = SameSiteMode.Lax, MaxAge = TimeSpan.FromDays(30) });
             else Response.Cookies.Delete(DesignCookie);
-            DesignB = asked == "b";
+            Design = asked is "b" or "c" ? asked : null;
         }
-        else DesignB = Request.Cookies[DesignCookie] == "b";
+        else Design = Request.Cookies[DesignCookie] is "b" or "c" ? Request.Cookies[DesignCookie] : null;
     }
 
     public async Task OnGetAsync(string? message = null)

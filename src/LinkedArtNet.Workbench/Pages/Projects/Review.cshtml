@@ -818,6 +818,14 @@ else
     var topScore = shownGroups.Where(g => g.Members.Any(m => m.Veto != true && m.SetAside != true)).Select(g => (double?)g.Score).Max() ?? 0;
     var levelTop = shownGroups.Count(g => g.Members.Any(m => m.Veto != true && m.SetAside != true) && g.Score >= topScore - 0.001);
     var designB = Model.DesignB && item.Decision.Method is "queued" or "minted" && Model.Plan is null;
+    // DESIGN C (2026-12-19, after the tired runs: the tag is read as a verdict, warnings sit on the wrong candidates, and the records'
+    // titles are folded away): on every candidate of a waiting card, where the eye already is, the records' titles and years set
+    // beside what the heading itself says and was made from, and a plain line where the heading's years do not fit the records'
+    var designC = Model.Design == "c" && item.Decision.Method is "queued" or "minted" && Model.Plan is null;
+    var cRecords = recs.Groups.SelectMany(g => g.First).ToList();
+    var cTitles = cRecords.Select(x => x.Title).OfType<string>().Select(t => t.Length > 80 ? t[..80].TrimEnd() + "…" : t).Distinct().Take(3).ToList();
+    var cYears = cRecords.Select(x => System.Text.RegularExpressions.Regex.Match(x.Date ?? "", @"\b(1[4-9]|20)\d{2}\b")).Where(y => y.Success).Select(y => int.Parse(y.Value, System.Globalization.CultureInfo.InvariantCulture)).ToList();
+    if (recs.Profile is { From: { } cProfFrom, To: { } cProfTo }) { cYears.Add(cProfFrom); cYears.Add(cProfTo); }
     var first = true;
     // what an AI helper pointed to, when the card is still the one it was asked about: marked on its candidate, pressed by no one
     var helperUris = Model.Card.Help?.Said is { Current: true, Step: "choose" } pointed ? pointed.Uris.ToHashSet(StringComparer.Ordinal) : [];
@@ -887,7 +895,7 @@ else
                 @if (designB && group.Members.FirstOrDefault(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri)) is { } namedB)
                 {
                     @* the tag says what it is worth: a library's record of a book can name the wrong person of a name *@
-                    <span class="small" data-work-limits>@(System.Text.RegularExpressions.Regex.IsMatch(namedB.Label ?? "", @"\d{4}") ? "A library's record of a book can name the wrong person of a name: the dates fitting is the only check made." : "This heading has no dates: such a heading is often another person of the name, or stands for several. Look for a second thing that says it is this one.")</span>
+                    <span class="small" data-work-limits>@(System.Text.RegularExpressions.Regex.IsMatch((namedB.Label ?? "") + (item.Records.TryGetValue(namedB.Uri, out var nbRec) ? " " + nbRec.Label + " " + nbRec.Dates : ""), @"\d{4}") ? "A library's record of a book can name the wrong person of a name: the dates fitting is the only check made." : "This heading has no dates: such a heading is often another person of the name, or stands for several. Look for a second thing that says it is this one.")</span>
                 }
                 @foreach (var s in group.Sources) { if (group.Members.FirstOrDefault(m => m.Source == s)?.Uri is { } su) { <a class="tag src" href="@su" target="_blank" rel="noopener" title="@su">@s</a> } else { <span class="tag src">@s</span> } }
                 @if (group.Members.Count > 1) { <span class="muted small">@group.Members.Count records agree they are one thing</span> }
@@ -912,6 +920,23 @@ else
                     }
                 }
             </div>
+            @if (designC && !allVeto && live.FirstOrDefault(m => !m.IsStore && item.Records.TryGetValue(m.Uri, out var cr0) && cr0.Pulled?.MadeFrom is { Count: > 0 }) is var cWith && (cWith ?? live.FirstOrDefault(m => !m.IsStore && item.Records.ContainsKey(m.Uri))) is { } cMember && item.Records.TryGetValue(cMember.Uri, out var cRec))
+            {
+                // the heading's years: from its dates where it has them ("1935-12-22-2018-08-20"), or else from its label ("1857-1946")
+                var cLifeYears = System.Text.RegularExpressions.Regex.Matches(cRec.Dates is { Length: > 0 } ? cRec.Dates : cRec.Label ?? "", @"(?<!\d)(1[0-9]|20)\d{2}(?!\d)").Select(y => int.Parse(y.Value, System.Globalization.CultureInfo.InvariantCulture)).ToList();
+                // years of activity are no birth
+                if (System.Text.RegularExpressions.Regex.IsMatch(cRec.Label ?? "", @"\b(active|fl\.|century)", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) cLifeYears.Clear();
+                int? cBorn = cLifeYears.Count > 0 ? cLifeYears[0] : null;
+                int? cDied = cLifeYears.Count > 1 && cLifeYears[^1] > cLifeYears[0] ? cLifeYears[^1] : null;
+                var cMade = cRec.Pulled?.MadeFrom ?? [];
+                <div class="beside small" data-beside>
+                    <div><span class="beside-k">these records</span> @if (cTitles.Count == 0) { <span class="muted">no title in view</span> } else { @string.Join(" · ", cTitles) }@if (recs.Count > cTitles.Count && cTitles.Count > 0) { <span class="muted"> · and @(recs.Count - cTitles.Count) more</span> }@if (cYears.Count > 0) { <strong> · @(cYears.Min() == cYears.Max() ? cYears.Min().ToString() : $"{cYears.Min()} to {cYears.Max()}")</strong> }</div>
+                    <div><span class="beside-k">this heading</span> <strong>@(cRec.Label ?? cMember.Label)</strong>@if (cBorn is null) { <span> · gives no dates</span> } else if (!(cRec.Label ?? "").Contains(cBorn.Value.ToString())) { <strong> · @(cDied is { } dd ? $"{cBorn} to {dd}" : $"born {cBorn}")</strong> }
+                        @if (cMade.Count > 0) { <span> · made from: @string.Join(" · ", cMade.Take(3).Select(w => w.Length > 80 ? w[..80].TrimEnd() + "…" : w))</span> } else if ((cRec.Description ?? cRec.Says) is { Length: > 0 } cSays && cSays != cRec.Label) { <span> · @cSays</span> } else { <span class="muted"> · nothing here says what it was made from</span> }</div>
+                    @if (cYears.Count > 0 && cDied is { } cd && cd < cYears.Max()) { <div class="beside-no"><strong>Died @cd; @(cd < cYears.Min() ? "every record here is later" : "a record here is of " + cYears.Max()).</strong> A later edition, or another person of the name.</div> }
+                    else if (cYears.Count > 0 && cBorn is { } cb && cb > cYears.Min() - 15) { <div class="beside-no"><strong>Born @cb; a record here is of @cYears.Min().</strong> Too young for it, or another person of the name.</div> }
+                </div>
+            }
             @if (rivalled)
             {
                 @* no one-press accept among equals: the reviewer says what tells this one from the others first, and "nothing does"

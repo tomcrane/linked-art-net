@@ -81,6 +81,11 @@ details.help p { margin: 0.75rem 0 0; max-width: 60rem; color: inherit; }
 .card.rivalled:not(:has(.why-yes:checked)) form[action*="handler=Accept"],
 .card.rivalled:not(:has(.why-yes:checked)) form[action*="handler=Override"],
 .card.rivalled:not(:has(.why-yes:checked)) form[action*="handler=SameAs"] { display: none; }
+/* design C: the records beside the heading, on the candidate itself */
+.card .beside { margin: .5rem 0 0; padding: .45rem .6rem; background: var(--panel); border-left: 3px solid var(--rule-strong); }
+.card .beside > div { margin: .1rem 0; }
+.card .beside-k { display: inline-block; min-width: 7.5em; text-transform: uppercase; letter-spacing: .04em; font-size: .85em; color: var(--muted, #666); }
+.card .beside-no { color: var(--accent); }
 .card .why { border: 0; border-top: 1px dashed var(--line, #ccc); margin: .5rem 0 0; padding: .4rem 0 0; }
 .card .why label { display: inline-block; margin-right: 1rem; font-weight: normal; text-transform: none; letter-spacing: 0; }
 .card.veto { opacity: 0.55; }

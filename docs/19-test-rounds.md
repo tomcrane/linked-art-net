@@ -219,6 +219,16 @@ presses what the card points to. The answer is sought in the interface, so desig
   BOX: its question gives the candidates only, so the three models' "local" on Beck and Davison is the question's
   fault, not theirs. "Skip for now" is missing where the card was skipped in an earlier run ("Unskip" stands at
   the foot): the earlier runs' missing button, explained; skips are not cleared by Undo.
+- THE HELPER WITH THE FULLER QUESTION (2026-12-19, 927a5b1; reports/ask/q3, opus3, score3.py). The question now
+  carries what a library's record of the work names; a heading named there that is not a candidate is numbered
+  after them (6 of the 56 cards). Opus asked again, as before: controls 47 right of 48 by the count (the 48th, de
+  Belleroche, is right too: the project's own entity, which the count cannot match by heading), none linked wrong,
+  none "local"; Beck, Davison and 2749273 now chosen rightly, each the heading the work's record gives. TRAPS: 5
+  right, none taken, though the question now says the library names the wrong one: Sansom and Carey "not the
+  heading a library's record gives"; Williamson "unsure", low: "the library's record points to candidate 1, but
+  candidate 1 was made from a book on medieval Italian art". Bethell (no answer known) chosen at medium. These
+  answers replaced the first on the 56 cards. Skips left by earlier runs on 11 seeded cards were taken off by the
+  desk's Unskip the same day (they were why "Skip for now" was missing).
 - ACROSS THE FOUR: wrong decisions of any kind by the tired user: A 5, B 2, C 2, D 8. Whatever the card points with
   (tag, button that names, first place) is followed; taking one pointer away hands the job to the next.
 - (Written after three runs:) ACROSS THE THREE: the tag "a work's record names this one" is the thing to change. Evidence beside it does not

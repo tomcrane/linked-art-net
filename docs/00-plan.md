@@ -36,7 +36,8 @@ applied to pmc-2026 (2026-12-18). The plan as it stood before this tidy, with ev
 all for the tired reviewer who presses what the card suggests. It is being answered by COMPARISON RUNS, Fable playing
 the user on 56 seeded cards under different designs of the card: method, designs and every result in
 [19-test-rounds.md](19-test-rounds.md), section C. Done: careful under A; tired under A and B; design C built and its
-tired run made on 2026-12-19. Next: the owner reads the results and says what to try or keep.
+tired run made on 2026-12-19 (traps taken: A 5 of 6, B 2, C 2; all cleared). Next: the owner reads the results
+and says what to try or keep. Put to him: a design D that changes the TAG itself.
 
 **After that, in the agreed order:** the open desk findings of the usability runs (section 3, "The desk"); the front
 page's open points (section 3, "The workbench as a whole"); a second matching pass (section 3, "Matching and the

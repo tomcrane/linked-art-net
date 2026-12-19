@@ -93,6 +93,7 @@ presses what the card points to. The answer is sought in the interface, so desig
 | A, careful | 51 | 46 | 0 | 0 | 131,000 | 14 |
 | A, tired | 51 | 43 | 0 | 5 (Barker, Sansom, Cornish, Carey, Williamson) | 274,000 | 19 |
 | B, tired | 51 | 43 | 0 | 2 (Cornish, Williamson) | 308,000 | 15 |
+| C, tired | 49 | 43 | 0 | 2 (Barker, Williamson) | 277,000 | 13 |
 
 **What the runs said.**
 - A careful model is not the user feared: it never followed the tag unread. Careful runs tell little.
@@ -107,4 +108,20 @@ presses what the card points to. The answer is sought in the interface, so desig
   doors: a candidate alone at the top has no question (Cornish went through), nor has "Accept the ticked together"; a
   looser candidate below keeps a ready Accept while the level ones above have none.
 - B's agent got Carey right by knowing the novelist, not by the design.
+- C (2026-12-19; the score counts "Peacham, Henry" 2738802 wrong because the user took the ULAN record alone: the
+  right person, one identifier of two, counted right here). It took Cornish RIGHTLY, the one trap both other designs
+  lost: the line "Died 2018; a record here is of 2022" on the tagged candidate bought a second look, and the heading
+  below had the book's own title in its "made from". Sansom and Carey it left, as B did. It LOST to the tag on Barker
+  and Williamson: 45 of 49 presses went to the tagged candidate, on twelve cards past the first candidate, the two
+  lines unread. On Barker the right heading cites this very book, but at the end of a line that opens with a web
+  address; a match is seen only at the FRONT of the line. The date line on a tagged candidate was pressed through
+  three times (rightly: later editions); its own second half, "a later edition, or another person of the name", is
+  the excuse. Where C did most: cards with NO tag, where the eye fell on "made from" and saw a climate scientist or
+  a lawyer under an art book (six of the seven left). No control stood before any Accept.
+- ACROSS THE THREE: the tag "a work's record names this one" is the thing to change. Evidence beside it does not
+  compete with it (C); a question in front of it becomes a toll (B). Not tried: the tag gone or made quiet, with
+  the line saying whether the heading's sources NAME one of these records' titles put first in its place.
+- Pairs are not ticked together: a tired user presses one record of two that are plainly one person (five cards
+  under C), so the name gets one identifier where two were on offer.
+- "Skip for now" is missing on five of the 56 cards (2745240, 2749273, 2738802, 2733561, 2720484): not looked into.
 - Found on the way and mended: Undo left the entity an accept had made, which the same card then offered as "Same as".

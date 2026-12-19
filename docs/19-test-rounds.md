@@ -127,6 +127,7 @@ presses what the card points to. The answer is sought in the interface, so desig
 | D, tired | 51 | 38 | 7 | 1 (Williamson) | 279,000 | 13 |
 | E, tired, SHORT (18 cards: 6 traps, 12 controls) | 15 | 10 of 12 | 0 | 4 (Barker, Sansom, Carey, Williamson) | 151,000 | 14 |
 | F, tired, SHORT (the same 18) | 15 | 10 of 12 | 0 | 1 (Williamson) | 137,000 | 8 |
+| F with the helper's button (stored answers), tired, SHORT | 18 | 12 of 12 | 0 | 1 (Williamson) | 169,000 | 9 |
 
 **What the runs said.**
 - A careful model is not the user feared: it never followed the tag unread. Careful runs tell little.
@@ -204,6 +205,20 @@ presses what the card points to. The answer is sought in the interface, so desig
   controls as "local" (Beck, James; Davison, Andrew; and 2749273). So on these cards the helper is better than any
   card design at the traps, and its misses are refusals, not wrong links: what a tired user does with a "local"
   that is wrong (keep a duplicate) is the thing a run with the button would test.
+- F WITH THE HELPER'S BUTTON, THE SHORT RUN (2026-12-19; reports/ux-cmp-F-helper-tired-short-1.md; cleared after).
+  Test switch `?helper=stored`: "Ask AI about this card" above the candidates, no paid call, eight seconds, then
+  Opus's kept answer (above). The user was told only that the button was new. ALL 18 DECIDED, none left: 12 controls
+  right, 5 traps right, Williamson taken again (by its title in the works line; the button was NOT pressed there,
+  though the helper's answer was right: "none of these"). PRESSED ON 3 OF 18, exactly the cards that would have
+  been left (Sansom, Beck, Davison): "the way out of work, used in place of leaving the card"; "after that one good
+  answer, pressing it on the next card with nothing to take was a reflex". Read: the first sentence and
+  "confidence: high". Sansom: followed, right (the tag "the AI helper points here" covered a wrong candidate number
+  in its sentence). Beck, Davison: the helper said "none of these, keep as local", WRONG, and the user came right
+  only by luck of layout: on the way down to "None of the candidates?" stood the box "What the Library of
+  Congress's record of the work says" with the right heading and an Accept button. THE HELPER IS NOT SHOWN THAT
+  BOX: its question gives the candidates only, so the three models' "local" on Beck and Davison is the question's
+  fault, not theirs. "Skip for now" is missing where the card was skipped in an earlier run ("Unskip" stands at
+  the foot): the earlier runs' missing button, explained; skips are not cleared by Undo.
 - ACROSS THE FOUR: wrong decisions of any kind by the tired user: A 5, B 2, C 2, D 8. Whatever the card points with
   (tag, button that names, first place) is followed; taking one pointer away hands the job to the next.
 - (Written after three runs:) ACROSS THE THREE: the tag "a work's record names this one" is the thing to change. Evidence beside it does not

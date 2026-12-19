@@ -45,6 +45,13 @@ asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in
    several candidates of one name the back end asks for more by itself, since a tired user presses nothing optional.
 2. DONE 2026-12-19 (doc 19 section C: right one first on 47 of 50; local line speaks on 3 of 6 traps). A FREE CHECK: read the 56 seeded cards under E WITHOUT asking outside (`&hold=1`) and count on how many the local
    line alone tells the right candidate from the wrong; if few of the six traps, asking must be the default.
+3b. THE HELPER'S BUTTON, tested with no paid call 2026-12-19 (doc 19 section C): three models answered the 56
+   seeded questions (Fable and Opus: no wrong link, no trap taken; Sonnet took one); Opus's answers are KEPT on the 56
+   cards (sent in by claude, marked a test); test switch `?helper=stored` shows a kept answer on pressing. Short run
+   of F with the button: all 18 decided, 1 trap taken, button pressed on the 3 cards that would have been left.
+   TO DO, on the owner's word: the helper's question to carry what the work's record names (it said "local" on two
+   cards whose right heading stood in that box); where the button stands; skips left by the runs (cleared how?);
+   whether one-at-a-time answers differ from a batch's (a dozen cards re-asked singly).
 3a. DESIGN F (`?design=f`; E with no endorsement on a library's word), built and SHORT RUN 2026-12-19: traps taken 1
    of 6 (Williamson, by its title in the wrong candidate's "its other works" line), controls 10 of 12 right, none
    wrong (doc 19 section C). NEXT, on the owner's word: the works line where it only repeats the library's word; then

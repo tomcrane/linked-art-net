@@ -16,18 +16,22 @@ namespace LinkedArtNet.Alignment.Api;
 public static class DeskHelpEndpoints
 {
     /// <summary>The string's card as a helper is asked about it: a waiting string as today's rules read it, as the desk shows it.</summary>
-    internal static async Task<(ReviewItem? Item, DeskQuestion? Question)> QuestionAsync(ProjectContext p, long id, CancellationToken ct)
+    internal static async Task<(ReviewItem? Item, DeskQuestion? Question)> QuestionAsync(ProjectContext p, long id, IAlignmentStore store, CancellationToken ct)
     {
         var item = await p.Desk.GetAsync(id);
         if (item is null || item.String.Dataset != p.Project.Dataset) return (null, null);
         if (item.IsQueued)
             try { item = await p.Desk.LookAgainAsync(p.Project.Dataset, id) ?? item; }
             catch (Exception e) when (e is not OperationCanceledException) { /* the card as it was queued */ }
-        return (item, Compose(p, item));
+        return (item, Compose(p, item, await WorksAsync(store, item, ct)));
     }
 
-    internal static DeskQuestion Compose(ProjectContext p, ReviewItem item) =>
-        DeskAdvisor.Compose(item, p.Manifest.FieldName, p.Manifest.FieldAbout, p.Project.Description, p.Manifest.HomePlace);
+    /// <summary>What the sources' records of the work say of the string, as its card shows it: kept answers only, nothing asked.</summary>
+    internal static async Task<IReadOnlyList<WorkSays>> WorksAsync(IAlignmentStore store, ReviewItem item, CancellationToken ct) =>
+        (item.Evidence.Reading?.Text ?? item.String.Raw) is { } readAs && readAs.Contains(',') ? (await new WorkLookup(store).ForAsync(item.String, readAs, ct)).Says : [];
+
+    internal static DeskQuestion Compose(ProjectContext p, ReviewItem item, IReadOnlyList<WorkSays>? works = null) =>
+        DeskAdvisor.Compose(item, p.Manifest.FieldName, p.Manifest.FieldAbout, p.Project.Description, p.Manifest.HomePlace, works);
 
     internal static Wire.DeskQuestion Of(ReviewItem item, DeskQuestion q) =>
         new(q.StringId, item.String.Raw, item.String.Context, q.Hash, q.Message, [.. q.Candidates.Select(c => new Wire.DeskQuestionCandidate(c.Number, c.Label, c.IsEntity))]);
@@ -42,7 +46,7 @@ public static class DeskHelpEndpoints
         {
             var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
             if (refused is not null) return refused;
-            var (item, question) = await QuestionAsync((await projects.GetAsync(p!.Dataset, ct))!, id, ct);
+            var (item, question) = await QuestionAsync((await projects.GetAsync(p!.Dataset, ct))!, id, store, ct);
             if (item is null) return ProjectEndpoints.Refuse(StatusCodes.Status404NotFound, "Not found", $"The project has no string {id}.");
             return Results.Ok(new Wire.DeskQuestions(DeskAdvisor.Instructions, DeskAdvisor.SchemaJson(), [Of(item, question!)], null, 0));
         })
@@ -70,7 +74,7 @@ public static class DeskHelpEndpoints
                 if (item is null) break;
                 at = item.String.Id;
                 if (all != true && await advisor.LatestAsync(p.Dataset, at, ct) is not null) { skipped++; continue; }
-                var (read, question) = await QuestionAsync(pc, at, ct);
+                var (read, question) = await QuestionAsync(pc, at, store, ct);
                 if (read is not null) questions.Add(Of(read, question!));
                 if (questions.Count >= most || clock.Elapsed > TimeSpan.FromSeconds(60)) { next = at; break; }
             }
@@ -92,7 +96,7 @@ public static class DeskHelpEndpoints
             var results = new List<Wire.DeskAnswerTaken>();
             foreach (var a in body.Answers)
             {
-                var (item, question) = await QuestionAsync(pc, a.StringId, ct);
+                var (item, question) = await QuestionAsync(pc, a.StringId, store, ct);
                 if (item is null) { results.Add(new(a.StringId, false, "The project has no such string.")); continue; }
                 if (!item.IsQueued) { results.Add(new(a.StringId, false, "The string no longer waits: it has been decided.")); continue; }
                 var advice = await advisor.TakeAsync(p.Dataset, question!, a.Hash, a.Answer.GetRawText(), body.Model.Trim(), by);
@@ -110,7 +114,7 @@ public static class DeskHelpEndpoints
             if (refused is not null) return refused;
             if (await Maintaining.RefusalAsync(jobs, runner, ct) is { } maintenance) return maintenance;
             if (!advisor.HasKey) return ProjectEndpoints.Refuse(StatusCodes.Status409Conflict, "The helper has no key", "The AI helper has no key: put ANTHROPIC_API_KEY=... in the back end's deploy/api/.env (see the .env.example beside it) and start it again. The question can still be had as text and answered elsewhere.");
-            var (item, question) = await QuestionAsync((await projects.GetAsync(p!.Dataset, ct))!, id, ct);
+            var (item, question) = await QuestionAsync((await projects.GetAsync(p!.Dataset, ct))!, id, store, ct);
             if (item is null) return ProjectEndpoints.Refuse(StatusCodes.Status404NotFound, "Not found", $"The project has no string {id}.");
             if (!item.IsQueued) return ProjectEndpoints.Refuse(StatusCodes.Status409Conflict, "Not waiting", "The string has been decided: a helper is asked only about a card that waits.");
             var advice = await advisor.AskAsync(p.Dataset, question!, ((Caller)http.Items[typeof(Caller)]!).Login!, ct);

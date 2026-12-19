@@ -356,7 +356,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         if (deskAdvisor is null || Item is not { IsQueued: true }) return null;
         try
         {
-            var question = DeskHelpEndpoints.Compose(p, Item);
+            var question = DeskHelpEndpoints.Compose(p, Item, WorksSay);
             var said = await deskAdvisor.LatestAsync(Dataset, Item.String.Id, ct);
             return new Wire.CardHelp(deskAdvisor.HasKey, mayAsk, deskAdvisor.Model, question.Hash, said is null ? null : DeskHelpEndpoints.Of(said, question.Hash));
         }

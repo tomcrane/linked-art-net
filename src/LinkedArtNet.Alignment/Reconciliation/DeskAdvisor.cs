@@ -59,6 +59,11 @@ public sealed class DeskAdvisor(string? model = null, Store.IAlignmentStore? sto
         little: many people share a name. A person not yet born, or dead long before, at a record's date is probably not its author,
         but reprints and later editions exist, and a person may be the SUBJECT of a later record.
 
+        The card may also say what a library's record of the WORK names: a library's own record of a book with one of these titles,
+        and the heading it gives as the book's maker. That is evidence for the heading, and may be a heading the program did not
+        find by the name (it is then numbered like a candidate and may be chosen). But libraries do credit a book to the wrong
+        person of a name: weigh it against the dates and against what each heading was made from, and where they disagree say so.
+
         You may also use what you know of the subject. Say so separately, in "from_general_knowledge": the person reading must be able
         to tell what the card shows from what you are recalling, since your recall is not checked and may be wrong.
 
@@ -82,7 +87,7 @@ public sealed class DeskAdvisor(string? model = null, Store.IAlignmentStore? sto
     /// The card as text. Candidates are the card's live groups in its own order, each numbered; what is ruled out or set aside is
     /// counted and not listed. A group that holds one of the project's own entities (not the string's placeholder) is that entity.
     /// </summary>
-    public static DeskQuestion Compose(ReviewItem item, Func<string, string> fieldName, Func<string, string?> fieldAbout, string? projectAbout, string? homePlace)
+    public static DeskQuestion Compose(ReviewItem item, Func<string, string> fieldName, Func<string, string?> fieldAbout, string? projectAbout, string? homePlace, IReadOnlyList<WorkSays>? works = null)
     {
         static bool Live(EvidenceMember m) => m.Veto != true && m.SetAside != true;
         static string Short(string? text, int most) => text is null ? "" : text.Length <= most ? text : text[..most].TrimEnd() + "…";
@@ -113,6 +118,7 @@ public sealed class DeskAdvisor(string? model = null, Store.IAlignmentStore? sto
         sb.AppendLine();
 
         var candidates = new List<DeskCandidate>();
+        var holds = new List<HashSet<string>>();   // every record of each candidate, by its place in the list
         var live = item.Evidence.Groups.Where(g => g.Members.Any(Live)).Take(12).ToList();
         sb.AppendLine(live.Count == 0 ? "CANDIDATES: none." : "CANDIDATES:");
         foreach (var group in live)
@@ -123,6 +129,7 @@ public sealed class DeskAdvisor(string? model = null, Store.IAlignmentStore? sto
                 // or the group is nothing but a placeholder of the project's for another text of the name: choosing it joins the two
                 ?? (members.All(m => m.IsStore) ? members.Select(m => item.Entities.TryGetValue(m.Uri, out var f) ? f : null).FirstOrDefault(f => f is not null) : null);
             var number = candidates.Count + 1;
+            holds.Add(members.Select(m => m.Uri).ToHashSet(StringComparer.Ordinal));
             var label = entity?.Entity.Label ?? members[0].Label ?? members[0].Uri;
             candidates.Add(new DeskCandidate(number, label, entity is not null, entity is not null ? [entity.Entity.Id] : members.Where(m => !m.IsStore).Select(m => m.Uri).Distinct(StringComparer.Ordinal).ToList()));
             sb.AppendLine($"{number}. score {group.Score:0.00}" + (group.Sources.Count > 0 ? $", from {string.Join(" and ", group.Sources)}" : "") + (members.Count > 1 ? $": {members.Count} records that say they are one thing" : ""));
@@ -151,6 +158,24 @@ public sealed class DeskAdvisor(string? model = null, Store.IAlignmentStore? sto
                     if (!string.IsNullOrWhiteSpace(pulled.Description) && pulled.Description != RecordSummary.Says(record)) sb.AppendLine($"       its source says: {Short(pulled.Description, 240)}");
                     foreach (var made in pulled.Facts.Where(f => f.Key == "Found in").Take(5)) sb.AppendLine($"       its heading was made from: {Short(made.Value, 200)}");
                 }
+            }
+        }
+        // WHAT THE WORK'S RECORD NAMES (2026-12-19): the card shows a person a box the helper was not shown, and in a run it said
+        // "none of these" of two names whose right heading stood in that box. A heading named there and not among the candidates is
+        // numbered after them and may be chosen; one that is a candidate is said to be. Its caution is in the instructions
+        if ((works ?? []).Where(w => w.MayBe && !w.CatchAll).Take(6).ToList() is { Count: > 0 } named_)
+        {
+            sb.AppendLine();
+            sb.AppendLine("WHAT A LIBRARY'S RECORD OF THE WORK NAMES (a library's record of a book with a title of the records above, and who it gives as its maker):");
+            foreach (var w in named_)
+            {
+                var of = $"named as a maker of \"{Short(w.Agent.WorkTitle ?? w.Agent.RecordTitle ?? "a work", 160)}\"";
+                var at = holds.FindIndex(h => h.Contains(w.Agent.AgentUri));
+                if (at >= 0) { sb.AppendLine($"- candidate {at + 1} is {of}"); continue; }
+                var number = candidates.Count + 1;
+                candidates.Add(new DeskCandidate(number, w.Agent.AgentLabel ?? w.Agent.AgentUri, false, [w.Agent.AgentUri]));
+                holds.Add([w.Agent.AgentUri]);
+                sb.AppendLine($"{number}. {w.Agent.Source} \"{w.Agent.AgentLabel ?? w.Agent.AgentUri}\", a heading the program did not find by the name: {of}");
             }
         }
         var out_ = item.Evidence.Groups.SelectMany(g => g.Members).Count(m => !Live(m));

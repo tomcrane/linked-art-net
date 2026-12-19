@@ -303,7 +303,8 @@ person still sends the act. There are two routes to an answer.
 
 The second route is for whoever has allowance elsewhere: an agent, another tool. A question is `system` (the
 instructions, the same for every card), `user` (the card: the string, its field, the catalogue records it comes
-from, the numbered candidates with what each says it is) and `schema` (the shape of an answer). Each card is read
+from, the numbered candidates with what each says it is, and what a library's record of the work names: a heading
+named there that is not a candidate is numbered after them and may be chosen) and `schema` (the shape of an answer). Each card is read
 under today's rules as the desk shows it, which takes seconds, so `desk/questions` gives what it can in a minute:
 `next` is the `after` to go on with, null at the end of the list. A string that already has an answer is passed over
 unless `all=true`; `skipped` counts them.

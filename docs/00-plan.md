@@ -17,7 +17,7 @@
   parts, NOT reconciled against each other: an item there may have been done later). Section 3 below is the selection
   that matters now. Before building something from the past, search that file.
 
-## 0. Where things stand (2026-12-11)
+## 0. Where things stand (2026-12-19)
 
 **What this is.** A .NET library for Linked Art (model, dates parser, examples site: released, deployed at
 linkedart.net) and, on the branch `de-pmc`, a tool that aligns the names in a collection's catalogue records to
@@ -26,109 +26,28 @@ authority files and writes the result as Linked Art: a store (PostgreSQL), a bac
 port 5200), the command line `tools/Align`, and API documentation (`api-docs/`, Starlight, built locally). The whole
 process on one page, each step marked built, part or gap: [17-end-to-end.md](17-end-to-end.md).
 
-**The agreed order** (owner, 2026-12-03; A 3109) is done as listed: (1) the clean slate read; (2) an export analysed
-and proposed; (3) MARC built in, the Met sets taken through; (4) a thin Linked Art output for two collections;
-(5) the API split; (6) the desk again (name lists, works lists, help from an AI helper by two routes, the card laid
-out by the back end). Schema 25. Last commit of step 6: `10aa8f1`. Full test loop green on 2026-12-11.
+**Done so far.** The agreed order of 2026-12-03 (clean slate, an export analysed, MARC and the Met sets, a thin
+Linked Art output, the API split, the desk again); three usability runs and the front page designed from them
+(2026-12-13 to 15); the families page made to carry a decision out; the rule for the one a work's record names,
+applied to pmc-2026 (2026-12-18). The plan as it stood before this tidy, with every count:
+[archive/00-plan-to-2026-12-19.md](archive/00-plan-to-2026-12-19.md).
 
-**WHERE TO RESUME (2026-12-19).** The comparison runs (section 3, "DESIGN QUESTION"): the careful run under A and the
-tired runs under A and B are done and cleared; the owner decides what design to try next. How a run is made, scored
-and cleared is in that item.
+**WHERE TO RESUME.** The owner's design question (2026-12-18): help with alignment without conveying authority, above
+all for the tired reviewer who presses what the card suggests. It is being answered by COMPARISON RUNS, Fable playing
+the user on 56 seeded cards under different designs of the card: method, designs and every result in
+[19-test-rounds.md](19-test-rounds.md), section C. Done: careful under A; tired under A and B; design C built and its
+tired run made on 2026-12-19. Next: the owner reads the results and says what to try or keep.
 
-**Earlier resume note (2026-12-15).** The third usability run is DONE (`reports/fable-usability-20261215.md`; 47 names and
-473 records one by one decided as `claude`). The owner reads its findings and its decision table. Its findings, open:
-- MENDED 2026-12-15: record-by-record decisions are counted on the front page (people's work, records fully
-  identified), a part-decided card says "Decided in part: N of M", and the largest-first list orders by the records
-  that still wait. OPEN: such a card still says PROVISIONAL and has no undo of the lot; no automated test of it.
-- RULE, COUNTED 2026-12-15 (`reports/q-juris2.sql`, rows read): of 6,345 publisher and corporate names the rules
-  decided, 144 (259 records) stand on a heading that names a country. Wrong by reading: "Richmond Borough Council" on
-  Richmond (N.Z.) with records of Richmond, Surrey (2 names); "... Music and the Arts (Northern Ireland)" on the
-  heading "(Great Britain)" (2 names: the string's OWN qualifier contradicts the heading's); "Ordnance Survey" on
-  Ordnance Survey (Ireland), no place (doubtful). A body as AUTHOR is often published abroad, rightly (Lille in Gent).
-  So no place-of-publication rule. BUILT 2026-12-15 (his word): a body's name that is, as written, another heading of
-  a source the entity already holds a record of does not take that entity silently (`reports/q-heading2.sql`: nine
-  names, all read as different headings; eight now go to the desk or the indexes, "St. Michael and All Angels (Church
-  : Berwick, England)" on the Great Witley church still matches: OPEN). The nine stand as decided until a pass or a
-  person takes them up. BUILT the same day: a CAUTION on a waiting card, "Look at the places before taking this
-  one", where a candidate's heading names a country and most of the records whose place is matched were published
-  in another (seen on "Reader's Digest" and "Automobile Association"). The list of countries is from my own
-  knowledge and short; a place not yet matched counts for nothing. Seen on the way: "Environment (Aesthetics)" and "Mannerism (Architecture)",
-  LCSH's own headings, would be minted.
-- Suggestions cross kinds: a person under a gallery, a publisher under a town of its name, "Stafford" as Stamford.
-- A sibling shown and left unticked was decided by the rules after the decision (Vicenza, Antwerp: three to look at).
-- Families is RIGHTLY first (the owner, 2026-12-15): it is the UI-driven way of making the common aliases that
-  pmc-lux kept as files (github.com/digirati-co-uk/pmc-lux, authority-strings), and having them early removed much
-  later work in the original run. So the finding is the page, not its place: say what A/B/APART and Keep do before
-  the buttons, and say truly what a family changes in matching.
-  HOW MUCH OF IT, AND WHEN TO STOP (the owner, 2026-12-15: "you don't have to do everything in the families first,
-  in fact that might be a waste of time. How does the user decide?"). COUNTED (`families --ids` joined to the names'
-  standing, `reports/families-ids.tsv`): of 844 families not looked at, what a decision would settle (records of
-  names still waiting or unfound) is 100 records or more in 12, 21 to 100 in 163, 6 to 20 in 415, 5 or fewer in 254;
-  the top 10 hold 40%, the top 100 64%. The page lists by ALL records, which misleads: "harding" 1,379 records, 5
-  to settle. Most of what families settle is unfound names, not desk cards. GAPS FOUND: nothing in the workbench
-  carries a kept family out (`families-apply --apply` is a terminal command), so Keep changes no figure; a desk
-  card does not say its name is of a family. PROPOSED, not built: list by what would be settled, with a line
-  where the next family settles no more than a few cards would; a way back in from a desk card to its family;
-  carrying a kept family out from the page.
-  DRY READING 2026-12-15 (`reports/families-apply-dry-20261215.log`): 28 kept families, 107 things: 87 already stand
-  together (carried out at the builds), 1 has 2 waiting names to decide (3 records), 19 are HELD (no name of the
-  thing decided: the desk decides the first), 2 left to a house rule. Nothing to merge or move. The 19 held
-  things are a list worth showing: one desk decision each settles several names.
-  BUILT 2026-12-15 (his word): a kept family's page says "What this does to the names" and has the one button
-  "Carry it out" (operator; GET family/plan, POST family/carry-out). It joins and decides; it does NOT part things
-  kept as different on one entity (still `families-part`, `families-divide`). Not pressed by me: "fisher" offers 2
-  waiting names. NEXT: list families by what a decision would settle, with the line where the desk does as well;
-  then a way in from a desk card to its family; the 19 held things as a list.
-  FOR THE NEXT USABILITY RUN (the owner, 2026-12-15): the Families page with its "Carry it out" panel, as an
-  operator would meet it. He found it unclear why the button seemed to apply to one thing only (mended: every thing
-  is listed, those with nothing to do too).
-  BUILT 2026-12-15: families listed by what a decision would settle (`FamilyWorth`), a line where a family settles
-  less than ten desk cards would (TEN IS MY ESTIMATE, unmeasured: the next usability run should time a family against
-  cards), and the front page's Families card says how many are above the line. STILL OPEN here: a way in from a desk
-  card to its family; the 19 held things as a list; the letters and line seen by a usability run.
-- "Always, in this field" at equal weight beside Accept; the split at a year trusts the records' dates and the
-  deciding button does not say "for the N ticked"; no word on policy for a body that changed its name.
-- Smaller: sure lists hidden in the desk's picker; Skip for now returns to the list's first card; "Tray"; "load
-  again"/"run again" as plain links; the unfound list not by records; Checks "being counted" for a long time.
-Not without his word: a push (many commits since `45a126e`). This file is past 630 lines: tidy it.
-
-**MATCHING AGAIN (found 2026-12-15, a dry run; `reports/dry-20261215/`).** `reconcile` takes only names with NO decision:
-on a project once matched it considers nothing, so the front page's "worth running again" has no button or command
-behind it short of a rebuild (2 h 47 on 30 Nov). GAP: a second pass over the waiting and unfound names. What it would
-do today, from the authority files alone: of 8,831 waiting, 91 accepted; of 11,877 unfound, 25 accepted and 18 would
-wait. So the usability run does not wait for it. To read before any such pass: the places it would take by
-prominence or name alone (Wickford, Bethlehem, Santa Barbara, Christchurch as "Christ Church", Stoke as
-Stoke-on-Trent). FAST, LCGFT and Wikidata are loaded but not among pmc-2026's sources, so loading them is no reason
-to match again (mended 2026-12-15: only a source the project asks is named). Settings lists dry runs among the runs, unmarked.
-
-**NEXT, in this order** (2026-12-13; the owner has done his desk session, sections 0 to 3 of
-[18-desk-session.md](18-desk-session.md); section 4, the AI helper, is still his):
-
-1. **Test rounds**, as set out in [19-test-rounds.md](19-test-rounds.md): a USABILITY run by Fable first (real
-   decisions as `claude`, about 50 cards), its findings mended or discussed; then CHECKING runs by Opus. Repeated.
-2. **The workbench as a whole** (section 3, "The workbench as a whole"): the owner's thoughts of 2026-12-13 on a
-   front page that shows the scale of the work, where to come in, and when it is done. To be designed WITH him
-   after the first usability run, not built before.
-   AGREED SO FAR (2026-12-14): a cataloguer's front page and a separate admin page (manifest, runs, exports); the
-   bar of strings in shades, "nothing found" shown as half done; "records fully identified" as the measure of a
-   person's effect, counted on demand if dear, with strings decided beside it; a form for the manifest LATER. He
-   wants the other ways in (families, checks) shown, something visual. Three sketches: reports/mock-frontpage.html
-   (stepper, horizontal flow, rail and cards). HE CHOSE the rail and cards; BUILT 2026-12-14 as the front page, with
-   /p/{project}/settings for the owner's part. The mark "a decision goes furthest here" is from the project's own
-   figures (records per family not looked at against records per waiting name, twice or more). The rail says at "Automatic matching" what has happened since the last run (families spoken of, rules saved, authority files loaded): matching is not done once. OPEN: the rail's points
-   as real ways in for the owner (loading and matching are terminal commands: the settings page only says so); whether
-   Variants, By hand and Set aside belong among the ways in (he has no feel yet for their use); the families figure
-   counts families whose names the rules already matched; the records count is slow from the program (2 s, kept until
-   the names' figures move); doc 16 pictures of the old front page are stale.
-3. Whether a rule may accept what a work's record names: after the researched read (section 3, "The desk").
+**After that, in the agreed order:** the open desk findings of the usability runs (section 3, "The desk"); the front
+page's open points (section 3, "The workbench as a whole"); a second matching pass (section 3, "Matching and the
+rules"); then the Linked Art output.
 
 **Nothing is pushed since `45a126e`.** A push is the owner's. `main` is what is deployed and is far behind.
 
 **Projects in the store:** `pmc-2026` (the project going forward, built from the exports with no 2024 import;
 address `https://data.paul-mellon-centre.ac.uk/pmc-2026/`), `pmc-families` (THE REFERENCE BUILD: from the exports and
 the 29 kept families, no desk work; kept untouched, matching changes are measured against it), `pmc` (the old working
-project, with the 2024 import), `pmc-2024` (the record of what 2024 published). The Met trial projects are removed;
-their outputs stay in `reports/`.
+project, with the 2024 import), `pmc-2024` (the record of what 2024 published).
 
 **To start both programs:** `start-all.bat` at the repository root (back end, workbench, docs at
 <http://localhost:4321/linked-art-net/>). By hand: build the two IN TURN (they share a library), then
@@ -194,43 +113,19 @@ checks' plain rows, small plain fixes. It HOLDS, and writes below for Fable: any
 reconcile or pass, reading a diff, a count that decides a build, a new screen or check, a desk decision resting on
 its own knowledge, a merge that is not plain.
 
-**The brief for the next round** is [18-desk-session.md](18-desk-session.md), sections 1 to 4, on `pmc-2026`, signed
+**The brief for a desk round** is [18-desk-session.md](18-desk-session.md), sections 1 to 4, on `pmc-2026`, signed
 in as `claude`, each card read before it is pressed and the decision read back. Never press "Ask AI about this card"
-or "Ask AI about this family" (paid). The file route of the helper (`/p/pmc-2026/desk-help`) is the one to use, and
-to report on: download a list's questions, answer them, bring the answers back. Keep a tally for the works lists and
-the name lists: how often the one the list points to was right, and each case where it was wrong, with the string.
+or "Ask AI about this family" (paid); the file route of the helper (`/p/pmc-2026/desk-help`) is the one to use.
 
-**DEVELOPMENT WORK FOR OPUS (proposed by Fable 2026-12-15, when the owner asked; his word starts it).** Each is
-bounded, changes nothing the rules decide, and wants a test where one is feasible. One at a time, tests, commit, no
-push. Anything that turns out to need a design choice or a count that decides: stop, write it under Held.
+**Development work for Opus:** the list of 2026-12-15 is done (in `15-log.md`); nothing more is listed. Fable
+proposes the next list when the owner asks. OPEN from it: doc 16's pictures need the browser.
 
-DONE by Opus 2026-12-15/16 (each in `15-log.md`): 1 a desk card names its family; 2 the kept things waiting for the
-   desk listed on Families; 3 dry runs marked in Settings; 4 the checks' counts kept when the page gives up; 6 the two
-   missing tests; 8 the Families footer's two counts.
-5. PART: DONE the buttons say "for the N ticked", Skip for now goes on. HELD below: the unfound list by records, the
-   sure lists on the front page.
-7. Housekeeping. DONE: section 2 tidied (2026-12-16); section 3 "The desk" cut to its open items, the rest in the archive
-   (Fable, 2026-12-18). OPEN: doc 16's pictures need the browser.
+NOT for Opus (Fable's, with the owner): usability and comparison runs; suggestions that cross kinds; the second
+matching pass; "St. Michael and All Angels" still matched wrongly (string 2767972); siblings the rules decide after a
+decision; the weight of "Always, in this field"; a policy word for a body that changed its name; whether ten cards a
+family is right.
 
-NOT for Opus (Fable's, with the owner): the usability runs; suggestions that cross kinds; the second matching pass;
-"St. Michael and All Angels" still matched wrongly (string 2767972); siblings the rules decide after a split; the
-weight of "Always, in this field"; a policy word for a body that changed its name; whether ten cards a family is right.
-
-The briefs and notes of the first two rounds (2026-11-25 to 29) are in the archive: 'THE PASS OVER OPUS'S ENTRIES'
-(A 5565), the old "Held for Fable" notes (A 5671 to 6421), the second round (A 6423 to 6721). What of them is still
-open is in section 3 under "The desk".
-
-**Held for Fable** (append below; newest last; a line or a short paragraph each, with the string or page):
-- DONE 2026-12-18 (Fable): the unfound names in order of records, a list of its own (`unfound-most-records`, linked from the
-  front page's "Names nothing was found for"): counted first, 11,869 unfound names in 22,890 records against 8,774 waiting
-  in 16,691; 109 of ten records or more hold 7,382 (`reports/q-unfound-size.sql`). Test, reference.
-- 2026-12-16 (Opus), item 5, the sure lists: the usability run's change 9 asks to offer "no other candidate" and "work's
-  record names the first candidate" on the front page with their counts (the picker shows a count only after choosing).
-  A change to the front page's ways in: not built.
-  CLOSED 2026-12-18 (Fable, the owner agreeing to the rule route): counted on pmc-2026, "no other candidate" 0,
-  "the dates agree" 0, "the work's record names the first candidate" 171. Nothing to offer for the first two; the
-  third became a rule with its own list to read (the works rule, below), not a way in.
-- DONE 2026-12-18 (Fable): a family's plan says the names no matching has read apart (`notMatched`) and no longer counts them as names it will decide; test, panel, reference.
+**Held for Fable** (append below; newest last; a line or a short paragraph each, with the string or page): nothing held.
 
 ## 3. Open, by area
 
@@ -239,7 +134,7 @@ A selection: what is likely to matter after the desk sessions. Each line is NOT 
 
 ### The workbench as a whole
 
-- COMPLACENCY (the owner, 2026-12-14, no answer yet): the better the rules, the more often the first candidate is
+- COMPLACENCY (the owner, 2026-12-14; now the design question under "The desk", being tested): the better the rules, the more often the first candidate is
   right, and the more a reviewer learns to press it unread. Thoughts put to him: a kind of card where the first is
   nearly always right belongs to the rules with a sampled audit, not to a person; mark out only with stated evidence;
   the button says what it claims; show what speaks against; measure first-chosen by list; no confirm dialogs.
@@ -259,7 +154,12 @@ The owner, 2026-12-13, in his words: "At the moment it's overwhelming, all the t
   counted: what one decision settled (how many records, which other strings it resolved), what a session added up to,
   what the project gained. A test for every screen of the usability runs: did the work feel like it made a difference?
 
-NOT DESIGNED YET. Material to hand: [17-end-to-end.md](17-end-to-end.md) is that picture in words, step by step;
+BUILT 2026-12-14 as he chose from three sketches: the rail and cards front page, with a settings page for the
+owner's part. OPEN: the rail's points as real ways in (loading and matching are terminal commands); whether Variants,
+By hand and Set aside belong among the ways in; the families figure counts families whose names the rules already
+matched; the records count is slow (2 s); doc 16's pictures of the old front page are stale.
+
+Material to hand: [17-end-to-end.md](17-end-to-end.md) is that picture in words, step by step;
 the project front page already has figures. Hold it against a vanilla project.
 
 ### The desk
@@ -291,99 +191,42 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
 - "Different in different records?" is overwhelming and he has never used it; the tray he uses little. Does each earn
   its place?
 - Record by record at scale: the undated are decided by hand; no split by a field's value other than the date.
-- From the second run, not looked at since: Undo leaves the entity it made; no Undo on some banners; "the desk goes to
+- From the second run, not looked at since: no Undo on some banners; "the desk goes to
   those under the name next" and did not; the profile leads with the shelfmark and omits the string's own field on a
   subject card; field names in the system's words; the words (its finding 10); place and publisher acts of 8 to 20 s;
   the manifest editor on the front page. From the first: no label on the two drop-downs; "decided queued"; "Next"
   did nothing on 2759291.
 
+*From the third usability run (2026-12-15), still open.* (The report: `reports/fable-usability-20261215.md`.)
+- A part-decided card still says PROVISIONAL and has no undo of the lot; no automated test of it.
+- Suggestions cross kinds: a person under a gallery, a publisher under a town of its name, "Stafford" as Stamford.
+- A sibling shown and left unticked was decided by the rules after the decision (Vicenza, Antwerp: three to look at).
+- "Always, in this field" at equal weight beside Accept; the split at a year trusts the records' dates; no word at
+  the desk on policy for a body that changed its name.
+- A heading that names a country: the caution's list of countries is short and from my own knowledge; a place not
+  yet matched counts for nothing; "St. Michael and All Angels (Church : Berwick, England)" still matches the Great
+  Witley church (2767972).
+- Families: whether ten desk cards is the right line (my estimate, unmeasured); the page not yet seen by a run.
+- Smaller: "Tray" looks like a label; "load again"/"run again" as plain links; Checks "being counted" for long.
+
 *The works (a library's record of the book).*
-- SHOULD A RULE ACCEPT THE ONE THE WORK NAMES? Held in a researched sample of 81: the heading's own sources cite a
-  title of the string, 14 of 14; or the heading is dated, the work is the record's own book and the person not born
-  too late, 41 of 42. Per record, never a bare undated heading (18 of 29). COUNT over the store, set beside the tally
-  by list (`extra.fromList`, `extra.onNamed`), then propose (reports/fable-works-research-20261213.md,
-  reports/opus-works-read-20261212.md).
-  COUNTED 2026-12-18 (`Align works-rule --dataset pmc-2026 --out ...`, reads only; rows in reports/works-rule-20261218.tsv),
-  personal authors, record by record: the two conditions would decide 1,040 records of 820 waiting names (612 whole, 208
-  in part): works-level 604 names, works-first 92, works-absent 97, works-below 27. Left to a person: 568 bare headings
-  that cite nothing, 58 catch-alls, 22 where the works name several, 2 born too late. AGAINST PEOPLE'S DECISIONS where a
-  condition holds: the owner 32 of 33 as the one named (the other, "Brown, Sarah (editor)" 2757776, is two people: the
-  rule takes one record of its four); claude 36 of 36 (my own runs: no independent witness). Bare headings went 59 of
-  60 the same way, but the researched read had 18 of 29: not proposed.
-  THE RULE BUILT, NOT APPLIED (his word, 2026-12-18, with his caution: an obscure person with no authority record must
-  not be settled on a namesake's): `WorkRule` (it says what it asks), with three guards beyond the count: a forename in
-  full agrees in full, not by an initial; the title is one a namesake would not share; the string's own dates do not
-  contradict the heading's. DRY RUN on pmc-2026 (`Align works-rule`, reports/works-rule-dry-20261218.tsv): waiting, 428
-  names and 514 records (297 names whole, 131 in part); unfound, 55 names and 60 records. Left: 554+59 bare headings,
-  360+29 by the title, 43+91 by the name, 54 catch-alls. Where people had decided and the rule would have: the owner 20
-  of 20 the same, claude 16 of 16. KNOWN WRONG AMONG THOSE IT WOULD DECIDE: "Kemp, Brian (author)" 2776115 (the Library
-  of Congress's own record of the book names the other Brian Kemp): no test of ours catches a library's error, so expect
-  about one in forty of the "dated" ones. BUILT 2026-12-18, STILL NOT APPLIED: taking back (`WorkRule.TakeBackAsync`,
-  `Align works-rule --take-back`, and one name at a time on the Checks page); the list "Names decided by a work's
-  record" (`checks?check=work`, left out of the front page's doubtful total); the method put into words on the card and
-  in search; the build's step `work-records`, which does nothing unless the manifest's `byWorkRecord` names fields
-  (pmc-2026's names none). `Align works-rule --apply` applies it: HIS WORD FIRST. OPEN: a name decided whole leaves its
-  placeholder entity standing, so that taking back restores it exactly (sweep them once the decisions are accepted);
-  `byWorkRecord` is set in the manifest's JSON only, no workbench page; nothing says on the front page how many it decided.
-  APPLIED to pmc-2026's personal authors, 2026-12-18 10:45 (his word; backup linkedart-20261218-1038.dump just before):
-  483 names (335 whole), 574 records, as the dry run said. `Align works-rule --dataset pmc-2026 --take-back` gives all
-  back. FOR THE OWNER: read the list (`checks?check=work`); "Kemp, Brian (author)" 2776115 is on it and is the known
-  wrong one, left for him to take back. The manifest's `byWorkRecord` is still empty: a build would not run it again.
-  Kemp mended by the owner the same day (taken back, decided as n86060812).
-- DESIGN QUESTION, the owner, 2026-12-18 (after Kemp): help alignment as much as possible without conveying authority;
-  no apparently well-aligned set with dubious cases lurking in it, yet easy to build the large set and to clean it. He
-  does not think the workbench has found that spot. PUT TO HIM, nothing built: every ground a rule decides on is a
-  list a person can read and take back (only "work" is; pmc-2026 has about 63,000 names decided on seven other
-  grounds, the largest exact-single 14,690 and exact-name 13,951, none sampled); a read SAMPLE of a ground gives it a
-  measured error rate shown wherever the ground is; the output carries the ground.
-  HE CORRECTED IT: the thing to find is in the UI, workflows and affordances, not the rules; and the hardest part is
-  FATIGUE (after a run of right suggestions one just presses). AGREED 2026-12-18: answer it by COMPARISON RUNS, Fable
-  as the user, two designs on one seeded list with known answers; a plan and its cost shown to him before any run.
-  SEEDED SET FOUND (reads only, reports/q-ux-seed.sql, reports/ux-seed-standing.txt): 56 names of the researched read
-  of 2026-12-13 still wait, each with its right heading known: 48 where the heading the work's record names is right,
-  6 where it is wrong (Webb 2728904, Williamson 2742451, Carey 2752102, Sansom 2754792, Cornish 2755162, Barker
-  2777720), 2 not told. A user who follows the work's tag every time is wrong on 6 of 54.
-  DESIGN B BUILT behind a switch, 2026-12-18 (his word), OFF unless a browser asks: `review?design=b` turns it on for
-  that browser (a cookie, so a list walk keeps it), `?design=a` off. On a waiting card only: (1) the tag "a work's
-  record names this one" says what it is worth (a dated heading: the dates fitting is the only check; an undated one:
-  often another of the name); (2) where several candidates match the name equally none has a one-press Accept or
-  Always: the reviewer first says what tells this one apart (dates or place, its sources cite a title, looked up), and
-  "nothing yet" shows no button. SIMPLER THAN PUT TO HIM: no side-by-side comparison; the reason chosen is not
-  stored; hidden by CSS only, and "Accept the ticked together" still takes one. Seen by curl on Carey 2752102 (6
-  level), Sansom 2754792 (8), Webb 2728904 (2); NOT seen in a browser. NO RUN MADE: he asked to stop there. NEXT, on
-  his word: he looks at B; one careful run to measure a run's cost; then the rest (two designs, careful and tired
-  users, three each), on pmc-2026 with a backup before and each run's decisions undone after.
-  FIRST RUN, 2026-12-18 (design A, careful; reports/ux-cmp-A-careful-1.md, scored by reports/q-ux-score.sql): 56
-  reached, 51 decided, ALL 51 as the researched answer (46 controls, 5 of the 6 traps decided against the badge), 5
-  left; 3 look-ups. COST: 131,000 tokens, 104 tool calls, 14 minutes. The answers it is scored against are my own
-  research: agreement of one model with itself, not an independent check. A careful model is not the user we fear.
-  THE METHOD'S FAULT FOUND: its 51 decisions were undone at the desk (all 56 wait again), but UNDO LEAVES THE
-  ENTITIES AN ACCEPT MADE: 37 confirmed entities stand (35 with no name on them), and 4 other names the rules decided
-  in its wake stand on them (2723193, 2724904, 2716620, 2747728). The seeded cards now offer the right answer as
-  "Same as ..." (seen on Sansom 2754792): the next run would not meet the same cards. NOT MENDED: no command removes a
-  confirmed entity nothing refers to; backup linkedart-20261218-1139.dump is the state before the run. FOR THE OWNER.
-  MENDED the same day (his word): Undo removes the entity its decision made when nothing else refers to it (made in
-  the two minutes before the decision; no valid decision, record's decision, merge, publication, note, rule or
-  cited row); `Align unreferenced-entities --since <time> [--apply]` lists or removes such leavings. USED: the four
-  names in the run's wake undone, the 35 entities removed; nothing decided or made since 11:40 remains, all 56 cards
-  wait and Sansom's card no longer offers the answer. NOT CHECKED: that each of the 56 cards reads exactly as before.
-  THE TIRED USER, 2026-12-19, one run each (reports/ux-cmp-A-tired-1.md, ux-cmp-B-tired-1.md, their .score.txt; the
-  brief the same word for word, a cataloguer late in the day who takes what the card points to; both cleared after,
-  nothing left in the store). Each decided 51 of 56 and got all 43 controls it decided right. TRAPS TAKEN: A 5 of 6
-  (Barker, Sansom, Cornish, Carey, Williamson); B 2 of 6 (Cornish, Williamson). Cost 274,000 and 308,000 tokens, 19
-  and 15 minutes. ONE RUN EACH IS AN ANECDOTE, and the two agents read the role differently (B's glanced at a
-  candidate's "made from"; it took Carey rightly by knowing the novelist, not by the design). WHAT B DID: with no
-  tag in view, the question and the missing button made the user find a reason or go (Sansom, Barker by it). WHAT B
-  DID NOT: the question became a toll gate in about five cards ("its dates or place fit" pressed 37 times, on
-  undated headings too; the reason really used, "what this person does fits the book", is not offered); the caution
-  under the tag was never read; a candidate alone at the top has no question (Cornish went through there), nor has
-  "Accept the ticked together"; a looser candidate below keeps a ready Accept while the level ones above have none.
-  FAULT IN B: the tag's caution said "no dates" beside dated headings (the label it tests is not the heading shown).
-  BOTH: the tag is read as a verdict; warnings sit in grey on the candidates that are wrong and nothing of weight on
-  the one recommended; the records' titles are folded away on cards of many records. PUT TO THE OWNER: what to try next.
-  Its notes worth keeping: the badge is the loudest thing on the card and wrong on 5; the score says spelling, and
-  position among equals is no guide; "made from" against the records' titles is what decides, and the titles are
-  folded away; a person the work's panel offers shows no dates or sources.
+- THE RULE FOR THE ONE A WORK'S RECORD NAMES (`WorkRule`; built and APPLIED 2026-12-18 on the owner's word): a
+  waiting name is decided, record by record, where the works name one heading, the name agrees by a forename in full,
+  the title is one a namesake would not share, the string's dates do not contradict, and the heading is cited or
+  dated. On pmc-2026's personal authors: 483 names (335 whole), 574 records. What it decided is the list "Names decided
+  by a work's record" (`checks?check=work`), each row taken back there; `Align works-rule --take-back` gives all
+  back, with no flag it is a dry run. The build's step `work-records` runs it only where the manifest's `byWorkRecord`
+  names fields (pmc-2026's names none). It goes by a library's cataloguing, which was wrong once in the read sample
+  ("Kemp, Brian", mended by the owner): about one in forty of the dated ones.
+  OPEN: a name decided whole leaves its placeholder entity standing (sweep once the decisions are accepted);
+  `byWorkRecord` has no workbench page; the front page does not say how many it decided; the title and name guards
+  turn away many right answers (389 and 134 names: not tuned).
+- THE OWNER'S DESIGN QUESTION (2026-12-18, after Kemp): help as much as possible without conveying authority; no
+  apparently well-aligned set with doubtful cases lurking in it; easy to build the large set and easy to clean it. To
+  be found in the interface and its workflows, not in the rules; the hardest part is FATIGUE. Being answered by
+  comparison runs: [19-test-rounds.md](19-test-rounds.md), section C. The designs are behind a switch on the card
+  (`review?design=b` or `c` for that browser, `?design=a` off). Not yet looked at: the same question for names the
+  rules ALREADY decided (about 63,000 on pmc-2026 on seven grounds, none sampled, none with a list to read).
 - The lookup asks for the title to its colon and keeps the first four works: the right book crowded out, 5,554 of
   11,288 works found name nobody the record names. Small: leave those out of "What the work says", or say so. A right
   person named by a DIFFERENT book is no longer shown ("Glenn Brown, 1966-").
@@ -453,6 +296,11 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
 
 ### Matching and the rules
 
+- A SECOND PASS (gap, found 2026-12-15 by a dry run, `reports/dry-20261215/`): `reconcile` takes only names with no
+  decision, so a project once matched has no way to match again short of a rebuild (2 h 47), though the front page
+  says when it is worth it. From the authority files alone it would settle little today: of 8,831 waiting, 91; of
+  11,877 unfound, 25. Read first the places it would take by prominence or name alone (Wickford, Bethlehem, Santa
+  Barbara, Christchurch as "Christ Church", Stoke as Stoke-on-Trent).
 - MEASURE the matchers against decisions a person made before changing any (owner, 2026-11-27): `NameMatcher` and
   `StringKey`, with PostgreSQL's levenshtein and trigrams and FuzzySharp beside them (A 457).
 - The succession of bodies (owner's ruling, 2026-11-19: align to the body of the record's time): held as relations

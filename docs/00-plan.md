@@ -250,6 +250,14 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   from my own knowledge, none checked for terms or endpoints: VIAF, live Wikidata, ORCID and Crossref, ISNI, SNAC and
   Archives Hub, Art UK, RKD, the German, French and British national libraries, Library Hub Discover, Open Library,
   Companies House and the Charity Commission for bodies.
+- THE HELPER BY THE USER'S OWN AGENT (the owner, 2026-12-19): whatever AI a person has on tap, at any scale, with no
+  strong coupling. BUILT already: the file route (`desk-help`: download a list's questions as text, each with the
+  answer's JSON shape and a hash; "Take in the answers"; the answer shown on its card, deciding nothing; `GET
+  desk/questions`, `POST desk/answers`, 200 at most). NOT BUILT, put to him: (1) "Copy this card's question" on a
+  card, and paste the answer back there; (2) a BASKET: "add to my questions" on cards as one goes, then one download;
+  (3) the questions carrying what design E's "more" holds, so an agent without the web is not blind; (4) an agent
+  that posts answers itself: only ever to `desk/answers` (advice, never a decision), with a key that can do nothing
+  else, expiring, per person; not before the tool is on the web. Never an agent that presses the desk's buttons.
 - The lookup asks for the title to its colon and keeps the first four works: the right book crowded out, 5,554 of
   11,288 works found name nobody the record names. Small: leave those out of "What the work says", or say so. A right
   person named by a DIFFERENT book is no longer shown ("Glenn Brown, 1966-").

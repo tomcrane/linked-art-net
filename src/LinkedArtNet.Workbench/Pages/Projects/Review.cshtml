@@ -880,6 +880,16 @@ else
             : $"{(led == 1 ? "The first is" : $"The first {led} are")} listed first because {(ranked[0].r == 0 ? designF ? "the sources its heading was made from name a book of these records" : "its own sources or works name a book of these records" : "a library's record of one of these books names it")}{(led > 1 ? ", or something like it" : "")}.{(level.Count - led > 1 ? $" The order of the other {level.Count - led} means nothing." : " Nothing here connects the other with these records.")}";
     }
     if (eOrderSays is not null) { <p data-order-says><strong>@eOrderSays</strong></p> }
+    @* the test switch (?helper=stored): the helper's button stands HERE, above the candidates, where a person who does not reach the card's foot can
+       see it; it shows a kept answer and makes no call. Where the button belongs for good is what the run is to say *@
+    if (Model.HelperStored && Model.Card.Help is { Said: null })
+    {
+        <form method="post" asp-page-handler="AskHelper" asp-route-method="@Model.Method" asp-route-context="@Model.Context" style="margin:.5rem 0" data-helper-top>
+            <input type="hidden" name="id" value="@item.String.Id" />
+            <button type="submit" class="secondary">Ask AI about this card</button>
+            <span class="muted small">an AI helper reads this card and says what it thinks, in about ten seconds. It decides nothing.</span>
+        </form>
+    }
     var first = true;
     // what an AI helper pointed to, when the card is still the one it was asked about: marked on its candidate, pressed by no one
     var helperUris = Model.Card.Help?.Said is { Current: true, Step: "choose" } pointed ? pointed.Uris.ToHashSet(StringComparer.Ordinal) : [];
@@ -1482,7 +1492,7 @@ else
     </div>
     </details>
 
-    @if (Model.Card.Help is { Said: null } helpFoot)
+    @if (!Model.HelperStored && Model.Card.Help is { Said: null } helpFoot)
     {
         @* help with a waiting card (step 6, 2026-12-11): what an AI helper last said of it, and the two ways of asking. It decides nothing *@
         <div class="@(helpFoot.Said is null ? "small muted" : "flash")" id="helper" data-desk-help>

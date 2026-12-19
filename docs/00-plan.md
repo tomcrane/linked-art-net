@@ -235,7 +235,7 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   record (a one-line description: "English sculptor (1903-1975)"; 7,996 of 23,781 candidates), and 4,510 a candidate
   that other decided names of the project already stand on (its other books here). Neither is shown on a card.
   PROPOSED, not built: E1, both shown in the candidate's panel always (no outside request); E2, the contenders'
-  other works fetched once, on cards of several level candidates only. Outside sources by cost are in the log.
+  other works fetched once, on cards of several level candidates only. Outside, on a press and kept: the full name record, a heading's other works, the encyclopedia's first paragraph.
 - The lookup asks for the title to its colon and keeps the first four works: the right book crowded out, 5,554 of
   11,288 works found name nobody the record names. Small: leave those out of "What the work says", or say so. A right
   person named by a DIFFERENT book is no longer shown ("Glenn Brown, 1966-").

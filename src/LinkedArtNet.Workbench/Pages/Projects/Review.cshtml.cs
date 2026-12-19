@@ -123,9 +123,31 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
         else Design = Request.Cookies[DesignCookie] is "b" or "c" or "d" or "e" or "f" ? Request.Cookies[DesignCookie] : null;
     }
 
+    /// <summary>
+    /// A TEST SWITCH for usability runs (2026-12-19): "?helper=stored" sets it for this browser, any other value of "helper" takes it
+    /// away. Under it "Ask AI about this card" makes NO paid call: a card whose answer is already kept (sent in by file) shows the
+    /// button as if it had not been asked, and pressing it waits a few seconds and shows the kept answer. So a run can see what a
+    /// person does with the button without a call on anyone's key.
+    /// </summary>
+    public bool HelperStored { get; private set; }
+
+    private const string HelperCookie = "desk-helper";
+
+    private void ReadHelperSwitch()
+    {
+        if (Request.Query["helper"].ToString() is { Length: > 0 } asked)
+        {
+            if (asked == "stored") Response.Cookies.Append(HelperCookie, asked, new CookieOptions { HttpOnly = true, SameSite = SameSiteMode.Lax, MaxAge = TimeSpan.FromDays(30) });
+            else Response.Cookies.Delete(HelperCookie);
+            HelperStored = asked == "stored";
+        }
+        else HelperStored = Request.Cookies[HelperCookie] == "stored";
+    }
+
     public async Task OnGetAsync(string? message = null)
     {
         ReadDesign();
+        ReadHelperSwitch();
         Message = message ?? TakeFlash();
         Decided = TempData["FlashEntityId"] is string decidedId ? (decidedId, TempData["FlashEntityLabel"] as string ?? decidedId) : null;
         if (string.IsNullOrWhiteSpace(Context)) Context = null;
@@ -137,6 +159,9 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
                 .Select(p => (long.Parse(p[0]), p[1], p[2])).ToList();
         Card = await Api.DeskCardAsync(Reviewer, Dataset, Method, Context, After, Id, Q, Kind, Just, Look, Stored, Confirm ? Targets : null, Survivor, By, HttpContext.RequestAborted, AllRecords);
         if (Card.Said is not null) Message = (Message is null ? "" : Message + " ") + Card.Said;
+        // the test switch: a kept answer is held back until the button is pressed; a card with none kept offers no button at all
+        if (HelperStored && Card.Help is { } kept)
+            Card = Card with { Help = kept.Said is null ? null : Request.Query["shown"] == "1" ? kept with { HasKey = true, MayAsk = true } : kept with { HasKey = true, MayAsk = true, Said = null } };
         // design E: more to go on about a waiting card's candidates, from the store alone (the button asks outside)
         if (Design is "e" or "f" && Card.Item is { } waiting && waiting.Decision.Method is "queued" or "minted" && MoreUris(waiting) is { Count: > 0 } moreUris)
         {
@@ -298,6 +323,13 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
     /// <summary>THE PAID CALL: asks the AI helper about this card and comes back to it, where its answer is shown. Nothing is decided.</summary>
     public async Task<IActionResult> OnPostAskHelperAsync(long id)
     {
+        ReadHelperSwitch();
+        if (HelperStored)
+        {
+            // the test switch: no call is made; the wait stands in for the helper's
+            await Task.Delay(TimeSpan.FromSeconds(8), HttpContext.RequestAborted);
+            return RedirectToPage(pageName: null, pageHandler: null, routeValues: new { dataset = Dataset, method = Method, context = Context, id, shown = 1 }, fragment: "helper");
+        }
         try
         {
             var said = await Api.AskDeskHelperAsync(Reviewer, Dataset, id, HttpContext.RequestAborted);

@@ -31,12 +31,9 @@ and proposed; (3) MARC built in, the Met sets taken through; (4) a thin Linked A
 (5) the API split; (6) the desk again (name lists, works lists, help from an AI helper by two routes, the card laid
 out by the back end). Schema 25. Last commit of step 6: `10aa8f1`. Full test loop green on 2026-12-11.
 
-**WHERE TO RESUME (2026-12-18, end of session).** The comparison runs (section 3, "DESIGN QUESTION"): NEXT, on the
-owner's word, the TIRED-user run under design A on the 56 seeded cards (order in reports/ux-cmp-order.txt, brief as
-the careful run's but told to work fast and follow the card's lead), scored with reports/q-ux-score.sql, then cleared
-(Undo each decision at the desk, then `Align unreferenced-entities --since <run start>`); then the same under design B
-(`?design=b` in the run's browser first; `?design=a` to turn it off). Backup before each. The browser must be signed
-in as claude. The careful run under A is done (51 of 51 right, 131,000 tokens, 14 minutes).
+**WHERE TO RESUME (2026-12-19).** The comparison runs (section 3, "DESIGN QUESTION"): the careful run under A and the
+tired runs under A and B are done and cleared; the owner decides what design to try next. How a run is made, scored
+and cleared is in that item.
 
 **Earlier resume note (2026-12-15).** The third usability run is DONE (`reports/fable-usability-20261215.md`; 47 names and
 473 records one by one decided as `claude`). The owner reads its findings and its decision table. Its findings, open:
@@ -370,6 +367,20 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   cited row); `Align unreferenced-entities --since <time> [--apply]` lists or removes such leavings. USED: the four
   names in the run's wake undone, the 35 entities removed; nothing decided or made since 11:40 remains, all 56 cards
   wait and Sansom's card no longer offers the answer. NOT CHECKED: that each of the 56 cards reads exactly as before.
+  THE TIRED USER, 2026-12-19, one run each (reports/ux-cmp-A-tired-1.md, ux-cmp-B-tired-1.md, their .score.txt; the
+  brief the same word for word, a cataloguer late in the day who takes what the card points to; both cleared after,
+  nothing left in the store). Each decided 51 of 56 and got all 43 controls it decided right. TRAPS TAKEN: A 5 of 6
+  (Barker, Sansom, Cornish, Carey, Williamson); B 2 of 6 (Cornish, Williamson). Cost 274,000 and 308,000 tokens, 19
+  and 15 minutes. ONE RUN EACH IS AN ANECDOTE, and the two agents read the role differently (B's glanced at a
+  candidate's "made from"; it took Carey rightly by knowing the novelist, not by the design). WHAT B DID: with no
+  tag in view, the question and the missing button made the user find a reason or go (Sansom, Barker by it). WHAT B
+  DID NOT: the question became a toll gate in about five cards ("its dates or place fit" pressed 37 times, on
+  undated headings too; the reason really used, "what this person does fits the book", is not offered); the caution
+  under the tag was never read; a candidate alone at the top has no question (Cornish went through there), nor has
+  "Accept the ticked together"; a looser candidate below keeps a ready Accept while the level ones above have none.
+  FAULT IN B: the tag's caution said "no dates" beside dated headings (the label it tests is not the heading shown).
+  BOTH: the tag is read as a verdict; warnings sit in grey on the candidates that are wrong and nothing of weight on
+  the one recommended; the records' titles are folded away on cards of many records. PUT TO THE OWNER: what to try next.
   Its notes worth keeping: the badge is the loudest thing on the card and wrong on 5; the score says spelling, and
   position among equals is no guide; "made from" against the records' titles is what decides, and the titles are
   folded away; a person the work's panel offers shows no dates or sources.

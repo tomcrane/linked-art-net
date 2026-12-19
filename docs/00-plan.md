@@ -229,6 +229,13 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   comparison runs: [19-test-rounds.md](19-test-rounds.md), section C. The designs are behind a switch on the card
   (`review?design=b` or `c` for that browser, `?design=a` off). Not yet looked at: the same question for names the
   rules ALREADY decided (about 63,000 on pmc-2026 on seven grounds, none sampled, none with a list to read).
+- MORE TO GO ON WITHOUT ASKING ANYONE (the owner, 2026-12-19: what more could the card pull in for an uncertain
+  user, short of "ask the web" and the AI, without loading the Library of Congress?). COUNTED, rows not read
+  (reports/q-more-info-all.sql): of 5,532 waiting cards of people, 3,836 have a candidate with a LOCAL Wikidata
+  record (a one-line description: "English sculptor (1903-1975)"; 7,996 of 23,781 candidates), and 4,510 a candidate
+  that other decided names of the project already stand on (its other books here). Neither is shown on a card.
+  PROPOSED, not built: E1, both shown in the candidate's panel always (no outside request); E2, the contenders'
+  other works fetched once, on cards of several level candidates only. Outside sources by cost are in the log.
 - The lookup asks for the title to its colon and keeps the first four works: the right book crowded out, 5,554 of
   11,288 works found name nobody the record names. Small: leave those out of "What the work says", or say so. A right
   person named by a DIFFERENT book is no longer shown ("Glenn Brown, 1966-").

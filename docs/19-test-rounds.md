@@ -190,6 +190,20 @@ presses what the card points to. The answer is sought in the interface, so desig
   description pointed to, and "looked contradicted by the works line just below it". One description among several
   candidates works as a highlight; so does "Same as ..." with "already here". Short run, one user, 18 cards: a
   lead, not a measurement.
+- THE HELPER ON THE SAME 56, NO PAID CALL (2026-12-19; reports/ask/: q/ the questions, fable/ opus/ sonnet/ the
+  answers, score.py). Each card's question as the paid helper is sent it (instructions, card, answer's shape;
+  `review?id=N&handler=Question`), answered by a subagent of each model with no web and no other file. NOT the paid
+  call: one agent a model read all 56 in turn (Fable in batches of four), inside Claude Code's own wrapper, and the
+  paid call's low effort was not set. Counted mechanically against the known answers (candidates matched by heading):
+  | | controls right of 48 | linked wrong | "local" or "unsure" where a candidate was right | traps of 6: right / taken |
+  | Fable 5.2 | 44 | 0 | 4 | 5 right, Williamson "local" (the right one is absent: right) / 0 |
+  | Opus 5.5 | 44 | 0 | 4 | the same / 0 |
+  | Sonnet 5.5 | 43 | 0 | 5 | 5 right / 1 (Williamson, "high" confidence) |
+  (Saunders, Ann counted apart: the right heading is not among its candidates; Fable and Opus joined the project's
+  placeholder, Sonnet said local.) Fable and Opus gave the SAME step on all 56. All three missed the same three
+  controls as "local" (Beck, James; Davison, Andrew; and 2749273). So on these cards the helper is better than any
+  card design at the traps, and its misses are refusals, not wrong links: what a tired user does with a "local"
+  that is wrong (keep a duplicate) is the thing a run with the button would test.
 - ACROSS THE FOUR: wrong decisions of any kind by the tired user: A 5, B 2, C 2, D 8. Whatever the card points with
   (tag, button that names, first place) is followed; taking one pointer away hands the job to the next.
 - (Written after three runs:) ACROSS THE THREE: the tag "a work's record names this one" is the thing to change. Evidence beside it does not

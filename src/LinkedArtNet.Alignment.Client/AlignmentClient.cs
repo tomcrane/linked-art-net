@@ -84,6 +84,8 @@ public interface IAlignmentApi
 
     /// <summary>What the rule for the one a work's record names has decided and still stands, the latest first, fifty from <paramref name="skip"/>.</summary>
     Task<WorkDecidedList> DecidedByWorkAsync(string actingFor, string project, int skip = 0, CancellationToken ct = default);
+    /// <summary>More about a card's candidates: what the store holds; with <paramref name="ask"/>, Wikipedia asked once for those it has not been asked about.</summary>
+    Task<DeskMore> DeskMoreAsync(string actingFor, string project, long id, IEnumerable<string> uris, bool ask = false, CancellationToken ct = default);
     Task<FamilyList> FamiliesAsync(string actingFor, string project, int skip = 0, int? limit = null, CancellationToken ct = default);
     Task<FamilyDetail> FamilyAsync(string actingFor, string project, string seed, string? also = null, CancellationToken ct = default);
     Task<FamilyKept> SayOfFamilyAsync(string actingFor, string project, FamilySaying saying, CancellationToken ct = default);
@@ -224,6 +226,9 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<PlaceDecision> PlaceDecisionAsync(string actingFor, string project, string id, string? find = null, string? ifind = null, CancellationToken ct = default) =>
         SendAsync<PlaceDecision>(HttpMethod.Get, P(project) + "/checks/places/decision?id=" + Uri.EscapeDataString(id) + (string.IsNullOrWhiteSpace(find) ? "" : "&find=" + Uri.EscapeDataString(find)) + (string.IsNullOrWhiteSpace(ifind) ? "" : "&ifind=" + Uri.EscapeDataString(ifind)), actingFor, null, ct);
+
+    public Task<DeskMore> DeskMoreAsync(string actingFor, string project, long id, IEnumerable<string> uris, bool ask = false, CancellationToken ct = default) =>
+        SendAsync<DeskMore>(ask ? HttpMethod.Post : HttpMethod.Get, P(project) + "/desk/" + id.ToString(System.Globalization.CultureInfo.InvariantCulture) + "/more?" + string.Join("&", uris.Select(u => "uris=" + Uri.EscapeDataString(u))), actingFor, null, ct);
 
     public Task<WorkDecidedList> DecidedByWorkAsync(string actingFor, string project, int skip = 0, CancellationToken ct = default) =>
         SendAsync<WorkDecidedList>(HttpMethod.Get, P(project) + "/checks/work?skip=" + Math.Max(0, skip).ToString(System.Globalization.CultureInfo.InvariantCulture), actingFor, null, ct);

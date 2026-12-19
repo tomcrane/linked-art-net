@@ -132,6 +132,33 @@ public sealed class LocWorks(HttpClient? http = null)
         return (own.Count, found);
     }
 
+    /// <summary>
+    /// The titles of the works the service lists under a heading (2026-12-19, for a reviewer who asks for more about a candidate):
+    /// one search for the heading as written among the works, a work's line being the heading and then its title. Null where the
+    /// service did not answer; the titles as they stand after the heading, a dozen at most.
+    /// </summary>
+    public async Task<IReadOnlyList<string>?> WorksOfAsync(string heading, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(heading)) return [];
+        var search = await GetAsync($"https://id.loc.gov/search/?q={Uri.EscapeDataString("\"" + heading.Trim() + "\"")}&q={Uri.EscapeDataString("cs:http://id.loc.gov/resources/works")}&format=json", ct);
+        if (search is null) return null;
+        var works = new List<(string Uri, string? Line)>();
+        Entries(search.RootElement, works);
+        return TitlesUnder(heading, works.Select(w => w.Line));
+    }
+
+    /// <summary>Of works' lines, those that begin with the heading, as their titles: "Barker, Hannah, 1967- Newspapers, politics and English society" gives the title alone.</summary>
+    public static IReadOnlyList<string> TitlesUnder(string heading, IEnumerable<string?> lines)
+    {
+        var lead = heading.Trim().TrimEnd('.');
+        return [.. lines.OfType<string>().Where(l => l.StartsWith(lead, StringComparison.OrdinalIgnoreCase) && l.Length > lead.Length + 2 && l[lead.Length] is '.' or ' '
+                // a heading that ends in a name ends its line's lead with a full stop: "Read, Peter G. Gemmology" is another's
+                && (l[lead.Length] == '.' || lead[^1] is '-' or ')' || char.IsDigit(lead[^1]))
+                // a namesake's line goes on with dates or a qualifier, where this heading's goes on with a title
+                && !Regex.IsMatch(l[lead.Length..].TrimStart('.', ' '), @"^(\(|(approximately |active |fl\. ?|b\. ?|d\. ?)?\d{3,4}\??\s*-)", RegexOptions.IgnoreCase))
+            .Select(l => l[lead.Length..].TrimStart('.', ',', ' ').Trim()).Where(t => t.Length > 2).Distinct(StringComparer.OrdinalIgnoreCase).Take(12)];
+    }
+
     private static void Entries(JsonElement node, List<(string, string?)> into)
     {
         if (node.ValueKind != JsonValueKind.Array) return;

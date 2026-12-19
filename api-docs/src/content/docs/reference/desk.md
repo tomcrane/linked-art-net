@@ -62,6 +62,33 @@ The answer is large. `item` is null when nothing waits in the list asked for.
 }
 ```
 
+### More about a card's candidates
+
+`GET /v1/projects/{project}/desk/{id}/more?uris=...&uris=...` (a reviewer)
+
+For a reviewer who is not sure: what the store already holds about each candidate named by `uris` (twelve at most) and
+the card does not show. Nothing outside is asked.
+
+| Field | |
+| --- | --- |
+| `candidates[].wikidata`, `wikidataSays` | the Wikidata item that gives the candidate's identifier, and what it says of it in a line ("English sculptor (1903-1975)") |
+| `candidates[].extract`, `extractFrom`, `extractUrl` | the opening of an encyclopedia article, where one was asked for before and kept |
+| `candidates[].otherRecords`, `titles` | the records of OTHER names of the project already decided onto this candidate, the string's own records left out, with up to three titles and their dates |
+| `candidates[].facts` | what the candidate's own source says of it, once asked: occupation, place, a fuller name |
+| `candidates[].works`, `worksAsked` | the works the Library of Congress lists under the heading, once asked (`worksAsked` with none: it lists none) |
+| `couldAsk` | how many of the candidates have something outside not yet asked |
+
+`POST /v1/projects/{project}/desk/{id}/more?uris=...` gives the same answer after asking about each candidate not yet
+asked about: its own source for its record in full (the Library of Congress or the Getty), the Library of Congress for
+the works it lists under the heading, and Wikidata and the English Wikipedia where a Wikidata item gives its
+identifier. Six candidates a call at most and up to four requests each, with the pause the works service asks for; none
+while an authority file loads. What comes back is kept, so no candidate is asked about twice. `asked` says how many
+were asked and `said` puts it in a sentence.
+
+Credits: the Wikidata descriptions are from the Wikidata dump loaded as an authority file (CC0); an article's opening
+is from the English Wikipedia (CC BY-SA), linked by `extractUrl`; the record and the works are from id.loc.gov, the
+Library of Congress Linked Data Service.
+
 ### Names the project already has
 
 Some waiting strings stand on a placeholder whose name is also the name of exactly one entity of the project that

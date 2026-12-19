@@ -144,6 +144,14 @@ public sealed class SourcePull(IAlignmentStore store, IWebFetch web, IdentifierS
         return result;
     }
 
+    /// <summary>Facts learnt of a record after its pull (the works a heading is listed under), kept with what was pulled.</summary>
+    public async Task<Pulled> AddFactsAsync(Pulled pulled, IEnumerable<Fact> facts, CancellationToken ct = default)
+    {
+        var with = pulled with { Facts = [.. pulled.Facts, .. facts] };
+        await store.PutPulledAsync(with.Uri, with.Source, with.Label, JsonSerializer.Serialize(with, JsonOptions), ct);
+        return with;
+    }
+
     private static Pulled Failed(string uri, string source, DateTimeOffset now, string what, WebAnswer? answer = null) =>
         new(uri, source, now, null, null, [], [], Error: answer is null ? $"{what} answered with nothing readable." : $"{what} {answer.Said}."
             + (answer.Status == 404 && source == "lux" ? " LUX has re-minted its identifiers before (doc 10 7.5): the record may exist under another." : ""));

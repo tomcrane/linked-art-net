@@ -107,7 +107,7 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
     /// </summary>
     public bool DesignB => Design == "b";
 
-    /// <summary>The design this browser asked for: "b", "c" (the records set beside each candidate, 2026-12-19), "d" (the work's tag gone, the same day), or null for the card as it is.</summary>
+    /// <summary>The design this browser asked for: "b", "c" (the records set beside each candidate, 2026-12-19), "d" (the work's tag gone, the same day), "e" (C with more to go on, and a button to ask for more), or null for the card as it is.</summary>
     public string? Design { get; private set; }
 
     private const string DesignCookie = "desk-design";
@@ -116,11 +116,11 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
     {
         if (Request.Query["design"].ToString() is { Length: > 0 } asked)
         {
-            if (asked is "b" or "c" or "d") Response.Cookies.Append(DesignCookie, asked, new CookieOptions { HttpOnly = true, SameSite = SameSiteMode.Lax, MaxAge = TimeSpan.FromDays(30) });
+            if (asked is "b" or "c" or "d" or "e") Response.Cookies.Append(DesignCookie, asked, new CookieOptions { HttpOnly = true, SameSite = SameSiteMode.Lax, MaxAge = TimeSpan.FromDays(30) });
             else Response.Cookies.Delete(DesignCookie);
-            Design = asked is "b" or "c" or "d" ? asked : null;
+            Design = asked is "b" or "c" or "d" or "e" ? asked : null;
         }
-        else Design = Request.Cookies[DesignCookie] is "b" or "c" or "d" ? Request.Cookies[DesignCookie] : null;
+        else Design = Request.Cookies[DesignCookie] is "b" or "c" or "d" or "e" ? Request.Cookies[DesignCookie] : null;
     }
 
     public async Task OnGetAsync(string? message = null)
@@ -137,6 +137,12 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
                 .Select(p => (long.Parse(p[0]), p[1], p[2])).ToList();
         Card = await Api.DeskCardAsync(Reviewer, Dataset, Method, Context, After, Id, Q, Kind, Just, Look, Stored, Confirm ? Targets : null, Survivor, By, HttpContext.RequestAborted, AllRecords);
         if (Card.Said is not null) Message = (Message is null ? "" : Message + " ") + Card.Said;
+        // design E: more to go on about a waiting card's candidates, from the store alone (the button asks outside)
+        if (Design == "e" && Card.Item is { } waiting && waiting.Decision.Method is "queued" or "minted" && MoreUris(waiting) is { Count: > 0 } moreUris)
+        {
+            try { foreach (var c in (More = await Api.DeskMoreAsync(Reviewer, Dataset, waiting.String.Id, moreUris, false, HttpContext.RequestAborted)).Candidates) MoreOf[c.Uri] = c; }
+            catch (AlignmentApiException) { More = null; }
+        }
         if (Card.PlanRefused is not null) Message = Card.PlanRefused;
         // the search as it was run: the words asked, or the string's own name where the card had no candidate
         (Q, Kind) = (Card.Q, Card.Kind);
@@ -257,6 +263,22 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
     public Task<IActionResult> OnPostSkipAsync(long id) => DoAsync(id, "skip", new DeskAct());
 
     public Task<IActionResult> OnPostUnskipAsync(long id) => DoAsync(id, "unskip", new DeskAct());
+
+    /// <summary>What design E knows more about each candidate, by the candidate's address.</summary>
+    public Dictionary<string, DeskMoreCandidate> MoreOf { get; } = new(StringComparer.Ordinal);
+    public DeskMore? More { get; private set; }
+
+    /// <summary>The candidates a card may be asked more about: those not ruled out, the project's own entities left out.</summary>
+    public static List<string> MoreUris(CardItem item) =>
+        [.. item.Evidence.Groups.SelectMany(g => g.Members).Where(m => !m.IsStore && m.Veto != true && m.SetAside != true).Select(m => m.Uri).Distinct().Take(12)];
+
+    /// <summary>"Ask for more about these candidates": the back end asks outside, once each, and keeps what comes back.</summary>
+    public async Task<IActionResult> OnPostMoreAsync(long id, string[] uris)
+    {
+        try { TempData["Flash"] = (await Api.DeskMoreAsync(Reviewer, Dataset, id, uris, true, HttpContext.RequestAborted)).Said; }
+        catch (AlignmentApiException e) { TempData["Flash"] = e.Message; }
+        return RedirectToPage(pageName: null, pageHandler: null, routeValues: new { dataset = Dataset, method = Method, context = Context, id }, fragment: "candidates");
+    }
 
     public Task<IActionResult> OnPostUndoAsync(long id) => DoAsync(id, "undo", new DeskAct());
 

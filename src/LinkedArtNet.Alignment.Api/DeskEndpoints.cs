@@ -317,9 +317,74 @@ public static class DeskEndpoints
             async (p, _, _, id, _, _) => Stays(id, await p.Desk.UndoAsync(p.Project.Dataset, id) is { } restored ? $"Undone. What stood before stands again: {(restored.Reviewer is { } who ? $"{who}'s decision of {restored.DecidedAt:yyyy-MM-dd}" : restored.RunId is not null ? $"the decision of the run of {restored.DecidedAt:yyyy-MM-dd}" : $"what the rules settled on {restored.DecidedAt:yyyy-MM-dd}")} ({restored.Method}), shown below." : "Nothing to undo: no one has decided this string at the desk, and it is as the last run left it.")),
     };
 
+    private const int MoreAtMost = 12, MoreAsksAtMost = 6;
+    private const string WorksAskedKey = "Works asked", WorkKey = "Work";
+    /// <summary>The Library of Congress's works service, asked for what it lists under a heading; its own pause between calls.</summary>
+    private static readonly LocWorks MoreWorks = new();
+
     public static void Map(RouteGroupBuilder v1)
     {
         var desk = v1.MapGroup("/projects/{project}/desk");
+        // MORE TO GO ON (2026-12-19, the owner: what more could a card show an uncertain reviewer without loading anyone's servers?):
+        // read from the store alone; the POST asks each candidate's own source (its record, the works under its heading) and Wikipedia, once each, a few
+        // a call, never while an authority file loads, and what comes back is kept
+        async Task<IResult> MoreAsync(string project, long id, string[]? uris, bool ask, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct)
+        {
+            var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+            if (refused is not null) return refused;
+            var context = (await projects.GetAsync(p!.Dataset, ct))!;
+            var mayAsk = ask && await Maintaining.NowAsync(jobs, runner, ct) is null;
+            int couldAsk = 0, asked = 0, failed = 0;
+            var candidates = new List<Wire.DeskMoreCandidate>();
+            foreach (var uri in (uris ?? []).Where(u => !string.IsNullOrWhiteSpace(u)).Distinct(StringComparer.Ordinal).Take(MoreAtMost))
+            {
+                var source = AuthorityUris.SourceOf(uri);
+                var record = await store.GetAuthorityAsync(uri, ct);
+                var item = source == "wikidata" ? record : (await store.FindAuthoritiesBySameAsAsync(uri, ct)).FirstOrDefault(a => a.Source == "wikidata");
+                var own = source == "wikidata" ? null : SourcePull.Read(record);
+                var pulled = SourcePull.Read(item);
+                bool OwnToAsk() => source is "loc" or "ulan" && SourcePull.CanPull(uri) && own is null;
+                bool WorksToAsk() => source == "loc" && own is { Error: null, Label: not null } && own.Facts.All(f => f.Key != WorksAskedKey);
+                bool ItemToAsk() => item is not null && pulled is null;
+                if (mayAsk && asked + failed < MoreAsksAtMost && (OwnToAsk() || WorksToAsk() || ItemToAsk()))
+                {
+                    var ok = true;
+                    try
+                    {
+                        // the candidate's own source: its record in full, then the works it lists under the heading
+                        if (OwnToAsk()) { var got = await context.Pull.PullAsync(uri, ct); if (got.Error is null) own = got; else ok = false; }
+                        if (WorksToAsk())
+                        {
+                            if (await MoreWorks.WorksOfAsync(own!.Label!, ct) is { } titles)
+                                own = await context.Pull.AddFactsAsync(own, [new Fact(WorksAskedKey, titles.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)), .. titles.Select(t => new Fact(WorkKey, t))], ct);
+                            else ok = false;
+                        }
+                        if (ItemToAsk()) { var got = await context.Pull.PullAsync(item!.Uri, ct); if (got.Error is null) pulled = got; else ok = false; }
+                    }
+                    catch (Exception e) when (e is HttpRequestException or TaskCanceledException or InvalidOperationException) { ok = false; }
+                    if (ok) asked++; else failed++;
+                }
+                if (OwnToAsk() || WorksToAsk() || ItemToAsk()) couldAsk++;
+                var (records, titlesHere) = await store.TitlesUnderAuthorityAsync(p.Dataset, uri, id, 3, ct);
+                string? says = null;
+                if (item?.DataJson is { } json) { try { using var doc = System.Text.Json.JsonDocument.Parse(json); if (doc.RootElement.TryGetProperty("description", out var d) && d.ValueKind == System.Text.Json.JsonValueKind.String) says = d.GetString(); } catch (System.Text.Json.JsonException) { } }
+                var extract = pulled is { Error: null } ? pulled.Extract : null;
+                var facts = own is { Error: null } ? own.Facts.Where(f => f.Key is "Occupation" or "Place" or "Fuller name").Select(f => f.Key == "Occupation" ? f.Value : $"{f.Key.ToLowerInvariant()}: {f.Value}").Distinct().Take(8).ToList() : [];
+                if (own is { Error: null, Description: { Length: > 0 } ownSays }) facts.Insert(0, ownSays);
+                candidates.Add(new(uri, item?.Uri, says ?? (pulled is { Error: null } ? pulled.Description : null), extract, extract is null ? null : pulled!.ExtractFrom, extract is null ? null : pulled!.ExtractUrl, records,
+                    [.. titlesHere.Select(t => new Wire.DeskMoreTitle(t.Title, t.Date))], facts, own is { Error: null } ? [.. own.Facts.Where(f => f.Key == WorkKey).Select(f => f.Value)] : [], own is { Error: null } && own.Facts.Any(f => f.Key == WorksAskedKey)));
+            }
+            var said = !ask ? null : !mayAsk ? "Nothing was asked: an authority file is being loaded." : asked + failed == 0 ? "There was nothing more to ask about these." : $"Asked about {asked}{(failed > 0 ? $"; for {failed} a source did not answer" : "")}. What came back is kept.";
+            return Results.Ok(new Wire.DeskMore(candidates, couldAsk, asked, said));
+        }
+        desk.MapGet("/{id:long}/more", (string project, long id, [Microsoft.AspNetCore.Mvc.FromQuery] string[]? uris, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+                MoreAsync(project, id, uris, false, http, access, store, projects, jobs, runner, ct))
+            .WithTags("The desk").WithSummary("More about a card's candidates, from the store").Produces<Wire.DeskMore>()
+            .WithDescription("For each candidate named by `uris` (twelve at most): the Wikidata item that gives its identifier and what it says in a line; the opening of an encyclopedia article and what its own source says and lists, where those were asked for before; and the records of other names of the project already decided onto it, with a few titles. Nothing outside is asked.");
+        desk.MapPost("/{id:long}/more", (string project, long id, [Microsoft.AspNetCore.Mvc.FromQuery] string[]? uris, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+                MoreAsync(project, id, uris, true, http, access, store, projects, jobs, runner, ct))
+            .WithTags("The desk").WithSummary("Ask for more about a card's candidates").Produces<Wire.DeskMore>()
+            .WithDescription("The same answer, after asking about each candidate not yet asked about (six candidates a call at most; none while an authority file loads): its own source for its record in full (the Library of Congress or the Getty), the Library of Congress for the works it lists under the heading, and Wikidata and the English Wikipedia where a Wikidata item gives its identifier. Up to four requests a candidate, with the pause the works service asks for. What comes back is kept, so no candidate is asked about twice.");
         foreach (var (name, (summary, description, act)) in Acts)
             desk.MapPost("/{id:long}/" + name, async (string project, long id, Wire.DeskAct? body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
                 {

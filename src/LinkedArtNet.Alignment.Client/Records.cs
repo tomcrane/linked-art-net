@@ -1076,6 +1076,24 @@ public sealed record CitedMove(long String, string Uri);
 /// <summary>A string, by its id.</summary>
 public sealed record StringNamed(long String);
 
+/// <summary>
+/// More to go on about a card's candidates (2026-12-19): what the store already holds and no card showed, and what was asked of
+/// the candidates' own sources and of Wikipedia when a person asked for more. <c>CouldAsk</c>: how many candidates have something outside still to ask; <c>Asked</c>: how
+/// many were asked by this call.
+/// </summary>
+public sealed record DeskMore(IReadOnlyList<DeskMoreCandidate> Candidates, int CouldAsk, int Asked, string? Said = null);
+
+/// <summary>
+/// One candidate: the Wikidata item that gives its identifier and what that item says in a line; the opening of an encyclopedia
+/// article where one has been asked for and kept; what else in the project already stands on this record; and, once its own source
+/// has been asked, what that says of the person (<c>Facts</c>: occupation, place, fuller name) and the works it lists under the
+/// heading (<c>Works</c>; <c>WorksAsked</c> and none: it lists none).
+/// </summary>
+public sealed record DeskMoreCandidate(string Uri, string? Wikidata, string? WikidataSays, string? Extract, string? ExtractFrom, string? ExtractUrl, int OtherRecords, IReadOnlyList<DeskMoreTitle> Titles,
+    IReadOnlyList<string>? Facts = null, IReadOnlyList<string>? Works = null, bool WorksAsked = false);
+
+public sealed record DeskMoreTitle(string Title, string? Date);
+
 /// <summary>The fourth check's list: places that say too little.</summary>
 public sealed record ThinPlaceList(string? HomePlace, IReadOnlyList<ThinPlaceFound> Items);
 

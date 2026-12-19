@@ -2060,6 +2060,33 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return found;
     }
 
+    public async Task<(int Records, IReadOnlyList<(string Title, string? Date)> Titles)> TitlesUnderAuthorityAsync(string dataset, string uri, long exceptStringId, int limit = 3, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand("""
+            with held as (
+                select distinct d.source_string_id sid
+                from entity_equivalents q join entities e on e.id = q.entity_id and e.dataset = @dataset and e.merged_into is null
+                join decisions d on d.entity_id = q.entity_id and d.valid and d.method not in ('queued', 'minted') and d.source_string_id <> @except
+                where q.uri = @uri),
+            mine as (select system, record_id from occurrences where string_id = @except),
+            recs as (select distinct o.system, o.record_id from held h join occurrences o on o.string_id = h.sid
+                     where not exists (select 1 from mine m where m.system = o.system and m.record_id = o.record_id))
+            select (select count(*) from recs), t.title, t.date from (select 1) one left join lateral (
+                select distinct on (r.title) r.title, r.date from recs join records r on r.dataset = @dataset and r.system = recs.system and r.record_id = recs.record_id
+                where r.title is not null order by r.title limit @limit) t on true
+            """);
+        Add(cmd, "dataset", dataset); Add(cmd, "uri", uri); Add(cmd, "except", exceptStringId); Add(cmd, "limit", limit);
+        var titles = new List<(string, string?)>();
+        var records = 0;
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
+        {
+            records = Convert.ToInt32(reader.GetValue(0), CultureInfo.InvariantCulture);
+            if (!reader.IsDBNull(1)) titles.Add((reader.GetString(1), reader.IsDBNull(2) ? null : reader.GetValue(2).ToString()));
+        }
+        return (Math.Max(records, titles.Count), titles);
+    }
+
     public async Task<int> RecordCountAsync(long stringId, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand("select count(*) from occurrences where string_id = @id");

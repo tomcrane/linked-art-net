@@ -170,6 +170,12 @@ public interface IAlignmentStore
     Task<int> MarkRecordsGoneAsync(string dataset, string system, string collect, CancellationToken ct = default);
     /// <summary>How many records a string occurs in.</summary>
     Task<int> RecordCountAsync(long stringId, CancellationToken ct = default);
+    /// <summary>
+    /// What else in a project already stands on an authority record (2026-12-19): the records of OTHER strings decided onto an entity
+    /// that holds the record, the named string's own records left out (the same book under another role tells nothing): how many
+    /// records, and a few of their titles with their dates.
+    /// </summary>
+    Task<(int Records, IReadOnlyList<(string Title, string? Date)> Titles)> TitlesUnderAuthorityAsync(string dataset, string uri, long exceptStringId, int limit = 3, CancellationToken ct = default);
     /// <summary>The records a string occurs in, each with its date and all its fields, for the profile of them (<see cref="Reconciliation.RecordProfile"/>); the first <paramref name="limit"/> by record.</summary>
     Task<IReadOnlyList<Reconciliation.ProfiledRecord>> RecordsToProfileAsync(long stringId, int limit = 2000, CancellationToken ct = default);
     /// <summary>

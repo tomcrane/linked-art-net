@@ -7137,6 +7137,106 @@
         }
       }
     },
+    "/v1/projects/{project}/desk/{id}/more": {
+      "get": {
+        "tags": [
+          "The desk"
+        ],
+        "summary": "More about a card\u0027s candidates, from the store",
+        "description": "For each candidate named by \u0060uris\u0060 (twelve at most): the Wikidata item that gives its identifier and what it says in a line; the opening of an encyclopedia article and what its own source says and lists, where those were asked for before; and the records of other names of the project already decided onto it, with a few titles. Nothing outside is asked.",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "uris",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskMore"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "The desk"
+        ],
+        "summary": "Ask for more about a card\u0027s candidates",
+        "description": "The same answer, after asking about each candidate not yet asked about (six candidates a call at most; none while an authority file loads): its own source for its record in full (the Library of Congress or the Getty), the Library of Congress for the works it lists under the heading, and Wikidata and the English Wikipedia where a Wikidata item gives its identifier. Up to four requests a candidate, with the pause the works service asks for. What comes back is kept, so no candidate is asked about twice.",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "uris",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskMore"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project}/desk/{id}/accept": {
       "post": {
         "tags": [
@@ -12722,6 +12822,148 @@
           }
         },
         "description": "A list of the desk a person may open: the value to send as \u0060method\u0060, what to call it, and how many strings it held when last worked out."
+      },
+      "DeskMore": {
+        "required": [
+          "candidates",
+          "couldAsk",
+          "asked"
+        ],
+        "type": "object",
+        "properties": {
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskMoreCandidate"
+            }
+          },
+          "couldAsk": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "asked": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "said": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "More to go on about a card\u0027s candidates (2026-12-19): what the store already holds and no card showed, and what was asked of\r\nthe candidates\u0027 own sources and of Wikipedia when a person asked for more. \u0060CouldAsk\u0060: how many candidates have something outside still to ask; \u0060Asked\u0060: how\r\nmany were asked by this call."
+      },
+      "DeskMoreCandidate": {
+        "required": [
+          "uri",
+          "wikidata",
+          "wikidataSays",
+          "extract",
+          "extractFrom",
+          "extractUrl",
+          "otherRecords",
+          "titles"
+        ],
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "wikidata": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "wikidataSays": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "extract": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "extractFrom": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "extractUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "otherRecords": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "titles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeskMoreTitle"
+            }
+          },
+          "facts": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "works": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "worksAsked": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "description": "One candidate: the Wikidata item that gives its identifier and what that item says in a line; the opening of an encyclopedia\r\narticle where one has been asked for and kept; what else in the project already stands on this record; and, once its own source\r\nhas been asked, what that says of the person (\u0060Facts\u0060: occupation, place, fuller name) and the works it lists under the\r\nheading (\u0060Works\u0060; \u0060WorksAsked\u0060 and none: it lists none)."
+      },
+      "DeskMoreTitle": {
+        "required": [
+          "title",
+          "date"
+        ],
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "DeskQuestion": {
         "required": [
@@ -19560,6 +19802,9 @@
     },
     {
       "name": "Checks"
+    },
+    {
+      "name": "The desk"
     }
   ]
 }

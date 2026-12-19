@@ -710,6 +710,15 @@ else
         }
     }
     <h2 id="candidates">@(chosenGroup is not null ? "What it was decided as" : "Candidates")</h2>
+    @if (Model.Design == "e" && Model.More is { CouldAsk: > 0 } askable && item.Decision.Method is "queued" or "minted")
+    {
+        <form method="post" asp-page-handler="More" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="row small" data-ask-more style="margin:.25rem 0 .75rem">
+            <input type="hidden" name="id" value="@item.String.Id" />
+            @foreach (var u in LinkedArtNet.Workbench.Pages.Projects.ReviewModel.MoreUris(item)) { <input type="hidden" name="uris" value="@u" /> }
+            <button type="submit" class="secondary">Not sure? Ask for more about these candidates</button>
+            <span class="muted">Asks each one's own source and Wikipedia about @askable.CouldAsk of them, once: what it does, where, and its other works. It takes some seconds; what comes back is kept and shown on each.</span>
+        </form>
+    }
     @foreach (var elsewhere in Model.Card.PublishedElsewhere.Values.Distinct().Take(3))
     {
         <p class="notice small"><strong>Look at the places before taking this one.</strong> @elsewhere A body named as an author may rightly be published abroad; a publisher seldom is. Where the records divide, group them by place above and decide a group at a time.</p>
@@ -822,7 +831,10 @@ else
     // titles are folded away): on every candidate of a waiting card, where the eye already is, the records' titles and years set
     // beside what the heading itself says and was made from, and a plain line where the heading's years do not fit the records'
     var designD = Model.Design == "d" && item.Decision.Method is "queued" or "minted" && Model.Plan is null;
-    var designC = designD || (Model.Design == "c" && item.Decision.Method is "queued" or "minted" && Model.Plan is null);
+    // DESIGN E (2026-12-19, the owner: use what is already to hand and let the reviewer ask for more): C's panel, and in it what
+    // Wikidata says of the heading in a line and the project's other records already on it; one button asks outside for more
+    var designE = Model.Design == "e" && item.Decision.Method is "queued" or "minted" && Model.Plan is null;
+    var designC = designD || designE || (Model.Design == "c" && item.Decision.Method is "queued" or "minted" && Model.Plan is null);
     var cRecords = recs.Groups.SelectMany(g => g.First).ToList();
     var cTitles = cRecords.Select(x => x.Title).OfType<string>().Select(t => t.Length > 80 ? t[..80].TrimEnd() + "…" : t).Distinct().Take(3).ToList();
     var cYears = cRecords.Select(x => System.Text.RegularExpressions.Regex.Match(x.Date ?? "", @"\b(1[4-9]|20)\d{2}\b")).Where(y => y.Success).Select(y => int.Parse(y.Value, System.Globalization.CultureInfo.InvariantCulture)).ToList();
@@ -950,6 +962,26 @@ else
                         @if (cMade.Count > 0) { <span> · made from: @string.Join(" · ", cMade.Take(3).Select(w => w.Length > 80 ? w[..80].TrimEnd() + "…" : w))</span> } else if ((cRec.Description ?? cRec.Says) is { Length: > 0 } cSays && cSays != cRec.Label) { <span> · @cSays</span> } else { <span class="muted"> · nothing here says what it was made from</span> }</div>
                     @if (cYears.Count > 0 && cDied is { } cd && cd < cYears.Max()) { <div class="beside-no"><strong>Died @cd; @(cd < cYears.Min() ? "every record here is later" : "a record here is of " + cYears.Max()).</strong> A later edition, or another person of the name.</div> }
                     else if (cYears.Count > 0 && cBorn is { } cb && cb > cYears.Min() - 15) { <div class="beside-no"><strong>Born @cb; a record here is of @cYears.Min().</strong> Too young for it, or another person of the name.</div> }
+                    @if (designE)
+                    {
+                        var eMore = live.Select(m => Model.MoreOf.GetValueOrDefault(m.Uri)).OfType<LinkedArtNet.Alignment.Client.DeskMoreCandidate>().ToList();
+                        if (eMore.FirstOrDefault(x => x.WikidataSays is not null || x.Extract is not null) is { } eSays)
+                        {
+                            <div data-more-says><span class="beside-k">wikidata</span> @if (eSays.WikidataSays is not null) { <strong>@eSays.WikidataSays</strong> }@if (eSays.Extract is { } eExtract) { <span> · @(eExtract.Length > 300 ? eExtract[..300].TrimEnd() + "…" : eExtract) <a href="@eSays.ExtractUrl" target="_blank" rel="noopener" class="muted">@eSays.ExtractFrom</a></span> }</div>
+                        }
+                        if (eMore.FirstOrDefault(x => x.Facts is { Count: > 0 }) is { } eFacts)
+                        {
+                            <div data-more-facts><span class="beside-k">its source says</span> <strong>@string.Join(" · ", eFacts.Facts!.Take(6))</strong></div>
+                        }
+                        if (eMore.FirstOrDefault(x => x.WorksAsked) is { } eWorks)
+                        {
+                            <div data-more-works><span class="beside-k">its other works</span> @if (eWorks.Works is { Count: > 0 } eTitles) { <span>@string.Join(" · ", eTitles.Take(6).Select(w => w.Length > 70 ? w[..70].TrimEnd() + "…" : w))@(eTitles.Count > 6 ? $" · and {eTitles.Count - 6} more" : "")</span> } else { <span class="muted">the library lists none under this heading</span> }</div>
+                        }
+                        if (eMore.OrderByDescending(x => x.OtherRecords).FirstOrDefault(x => x.OtherRecords > 0) is { } eHere)
+                        {
+                            <div data-more-here><span class="beside-k">already here</span> on @eHere.OtherRecords other @(eHere.OtherRecords == 1 ? "record" : "records")@if (eHere.Titles.Count > 0) { <span>: @string.Join(" · ", eHere.Titles.Select(t => (t.Title.Length > 70 ? t.Title[..70].TrimEnd() + "…" : t.Title) + (t.Date is { Length: > 0 } ? $" ({t.Date})" : "")))</span> }</div>
+                        }
+                    }
                     @if (designD && live.Any(m => Model.WorksSay.Any(x => x.MayBe && x.AgentUri == m.Uri))) { <div class="muted">A library's record of one of these books gives this heading as its author. Libraries do mistake one person of a name for another. <a href="#works-say">What it says</a></div> }
                 </div>
             }

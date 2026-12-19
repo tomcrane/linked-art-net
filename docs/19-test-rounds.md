@@ -251,6 +251,24 @@ presses what the card points to. The answer is sought in the interface, so desig
   2018, record of 2022, the least safe); "Their order means nothing" only where the candidates under it were bare;
   the "may name two people, choose for each record" box passed over as work, one Accept deciding six records.
   Six pairs were ticked together this run (never before).
+- F AS CHANGED (3673db4), WITH THE BUTTON, SHORT RUN OF THE 18 (2026-12-19, start 19:35 UTC;
+  reports/ux-cmp-F2-helper-tired-short-1.md; cleared after). The same as before the change: all 18 decided, 12
+  controls right, 5 traps right, WILLIAMSON TAKEN AGAIN, now with her title out of the works line: "the only art
+  writer in view" (Madonna of Humility, Christian art, for a record on mid-twentieth-century art and
+  psychoanalysis); "the button gets pressed when nothing fits, not when something half fits". The controls did not
+  suffer from the 29 changed works lines (kindred titles and descriptions carried them). The helper's pointer at
+  the work's box was found by its link and tag (Beck, Davison); "candidate 5 where four were listed" still
+  confused at a glance. "Libraries do mistake one person of a name for another" "reads as boilerplate by the third
+  card". Button pressed on the same 3 cards, followed on all 3.
+- HOW COMMON IS IT (2026-12-19; reports/q-library-word.sql, from the cards' stored evidence; rows only partly
+  read, the conditions NOT yet good enough to draw a set from). Of 5,573 waiting cards of people, a library's
+  record names one of the candidates on 1,176; with two or more level, 938; of those about 775 rest on the
+  library's word alone by the count. But the count's test of "its own sources cite a title" reads the kept works
+  list too, so it puts Williamson among the corroborated; of the six seeded traps it sorts only Carey, Sansom and
+  Barker as "word alone". Dates against the named heading: 48; a rival's sources citing a title: 9 (famous
+  namesakes, by the rows read). THE OWNER'S QUESTION, the same day: a fresh set, so Williamson carries no more
+  weight than it should; agreed in principle, not begun: repeat runs of the 18 for the run-to-run spread, then a
+  new set with a key made blind to the designs, the traps checked by him, frozen until a design is fixed.
 - ACROSS THE FOUR: wrong decisions of any kind by the tired user: A 5, B 2, C 2, D 8. Whatever the card points with
   (tag, button that names, first place) is followed; taking one pointer away hands the job to the next.
 - (Written after three runs:) ACROSS THE THREE: the tag "a work's record names this one" is the thing to change. Evidence beside it does not

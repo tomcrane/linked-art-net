@@ -45,7 +45,12 @@ asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in
    several candidates of one name the back end asks for more by itself, since a tired user presses nothing optional.
 2. DONE 2026-12-19 (doc 19 section C: right one first on 47 of 50; local line speaks on 3 of 6 traps). A FREE CHECK: read the 56 seeded cards under E WITHOUT asking outside (`&hold=1`) and count on how many the local
    line alone tells the right candidate from the wrong; if few of the six traps, asking must be the default.
-3d. BUILT 2026-12-19, NOT RUN: (1) design F's "its other works" leaves out the book of these records and says so
+3e. RUN 2026-12-19 (the 18, F as changed, with the button): unchanged, Williamson taken again, no control lost
+   (doc 19 section C). NEXT, on the owner's word, in this order: (a) the same 18 run two or three times more,
+   unchanged, for the run-to-run spread; (b) the count of library-word-only cards mended (it reads the kept works
+   list as a heading's own source); (c) a NEW SET of about 50, key made blind to the designs, traps checked by the
+   owner, frozen until a design is fixed. Small: the library's attribution is said twice on one candidate under F.
+3d. BUILT 2026-12-19, RUN (3e): (1) design F's "its other works" leaves out the book of these records and says so
    once, quietly ("besides the book of these records, which a library credits to this heading"): 29 of the 56 seeded
    cards change; (2) the helper's pointer at a heading the work's record names is tagged in the work's box, and its
    answer says it is not one of the numbered candidates, with a link there (3 seeded cards). NEXT, on the owner's

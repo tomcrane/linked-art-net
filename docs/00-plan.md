@@ -43,7 +43,7 @@ asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in
    the one-line description beside the candidate's name at full weight; "made from" not repeated in the panel; the
    candidates in an order that carries the evidence, or a plain word that the order means nothing; on a card of
    several candidates of one name the back end asks for more by itself, since a tired user presses nothing optional.
-2. A FREE CHECK: read the 56 seeded cards under E WITHOUT asking outside (`&hold=1`) and count on how many the local
+2. DONE 2026-12-20 (doc 19 section C: right one first on 47 of 50; local line speaks on 3 of 6 traps). A FREE CHECK: read the 56 seeded cards under E WITHOUT asking outside (`&hold=1`) and count on how many the local
    line alone tells the right candidate from the wrong; if few of the six traps, asking must be the default.
 3. A SHORT RUN, about 18 cards (the six traps, the seven controls D lost, five plain), the tired user's brief as
    before; a FULL run of 56 only if that looks promising. Backup first; score and clear as section C says.

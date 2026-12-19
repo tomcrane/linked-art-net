@@ -96,8 +96,16 @@ presses what the card points to. The answer is sought in the interface, so desig
   three cards outside the seeded set (2709147, 2728815, 2753646; 2 to 12 seconds a press): "Steer, John" told apart
   at a glance (art historian of Venetian painting; a digest of parish law; a surgeon); "Read, Peter" by Wikidata's
   line before anything was asked. SEEN: the panel is small grey print above the candidate's name and repeats "made
-  from", which stands in full below it; nothing is said where Wikidata has no item. FOR ITS RUN: the tired user's
-  brief must allow the button; ask on no seeded card beforehand (what is asked is kept and would be shown).
+  from", which stands in full below it; nothing is said where Wikidata has no item.
+  MENDED THE SAME DAY, before any run: what Wikidata (or the heading's own source) says of the candidate stands
+  beside its score at full weight; "made from" is not repeated in the panel; the candidates level at the top are
+  ordered by evidence (own sources or listed works name a book of these records, then the one a library's record of
+  the book names) and a bold line says what the order means, or that it means nothing; a card of several candidates
+  ASKS BY ITSELF on its first opening (5 candidates, about 15 seconds, once; `&hold=1` opens it without asking), and
+  the button stays only where something is left to ask. Seen in the browser on 2753646 and 2722671. NOT DONE:
+  nothing is said where Wikidata has no item; the first opening is slow and shows no sign of working.
+  FOR ITS RUN: the brief as before (nothing to press now); open no seeded card under E beforehand without
+  `&hold=1`, since what is asked is kept and would already be showing.
 
 **The results** (each run's table and notes: `reports/ux-cmp-<design>-<user>-1.md`, its score beside it).
 

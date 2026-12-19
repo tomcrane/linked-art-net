@@ -39,7 +39,7 @@ the user on 56 seeded cards under different designs of the card: method, designs
 and D built and run on 2026-12-19 (wrong decisions by the tired user: A 5, B 2, C 2, D 8, where D's are one
 trap and seven controls taken by first place once the tag was gone; all cleared). DESIGN E (more to go on, and
 asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in this order:
-1. Design E's presentation mended before any run (being done 2026-12-19; section C of doc 19 says how far it got):
+1. DONE 2026-12-19: design E's presentation mended before any run (section C of doc 19 says what and what not):
    the one-line description beside the candidate's name at full weight; "made from" not repeated in the panel; the
    candidates in an order that carries the evidence, or a plain word that the order means nothing; on a card of
    several candidates of one name the back end asks for more by itself, since a tired user presses nothing optional.

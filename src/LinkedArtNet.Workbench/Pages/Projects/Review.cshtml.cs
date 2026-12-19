@@ -140,7 +140,18 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
         // design E: more to go on about a waiting card's candidates, from the store alone (the button asks outside)
         if (Design == "e" && Card.Item is { } waiting && waiting.Decision.Method is "queued" or "minted" && MoreUris(waiting) is { Count: > 0 } moreUris)
         {
-            try { foreach (var c in (More = await Api.DeskMoreAsync(Reviewer, Dataset, waiting.String.Id, moreUris, false, HttpContext.RequestAborted)).Candidates) MoreOf[c.Uri] = c; }
+            try
+            {
+                More = await Api.DeskMoreAsync(Reviewer, Dataset, waiting.String.Id, moreUris, false, HttpContext.RequestAborted);
+                // several candidates and something still to ask: asked unasked, once (what comes back is kept), since a tired reviewer
+                // presses nothing optional. "hold=1" reads the card without asking
+                if (More.CouldAsk > 0 && moreUris.Count > 1 && Request.Query["hold"] != "1")
+                {
+                    More = await Api.DeskMoreAsync(Reviewer, Dataset, waiting.String.Id, moreUris, true, HttpContext.RequestAborted);
+                    MoreAsked = More.Asked;
+                }
+                foreach (var c in More.Candidates) MoreOf[c.Uri] = c;
+            }
             catch (AlignmentApiException) { More = null; }
         }
         if (Card.PlanRefused is not null) Message = Card.PlanRefused;
@@ -267,6 +278,8 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
     /// <summary>What design E knows more about each candidate, by the candidate's address.</summary>
     public Dictionary<string, DeskMoreCandidate> MoreOf { get; } = new(StringComparer.Ordinal);
     public DeskMore? More { get; private set; }
+    /// <summary>How many candidates this opening of the card asked outside about.</summary>
+    public int MoreAsked { get; private set; }
 
     /// <summary>The candidates a card may be asked more about: those not ruled out, the project's own entities left out.</summary>
     public static List<string> MoreUris(CardItem item) =>

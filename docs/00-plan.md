@@ -45,6 +45,11 @@ asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in
    several candidates of one name the back end asks for more by itself, since a tired user presses nothing optional.
 2. DONE 2026-12-19 (doc 19 section C: right one first on 47 of 50; local line speaks on 3 of 6 traps). A FREE CHECK: read the 56 seeded cards under E WITHOUT asking outside (`&hold=1`) and count on how many the local
    line alone tells the right candidate from the wrong; if few of the six traps, asking must be the default.
+3d. BUILT 2026-12-19, NOT RUN: (1) design F's "its other works" leaves out the book of these records and says so
+   once, quietly ("besides the book of these records, which a library credits to this heading"): 29 of the 56 seeded
+   cards change; (2) the helper's pointer at a heading the work's record names is tagged in the work's box, and its
+   answer says it is not one of the numbered candidates, with a link there (3 seeded cards). NEXT, on the owner's
+   word: a short run of the same 18 with the button, to see what the 29 changed works lines do to the controls.
 3c. DONE 2026-12-19: the helper's question carries what the work's record names (927a5b1); Opus asked again (no
    control missed, no trap taken), those answers KEPT on the 56 cards; FULL RUN of F with the button: all 56 decided,
    2 wrong (Williamson by the works line; Saunders, Ann onto a placeholder labelled "Saunders"), doc 19 section C.

@@ -227,6 +227,10 @@ else
                 <p>@hs.Recommendation
                     <span class="tag" data-helper-step="@hs.Step">@(hs.Step switch { "choose" => $"it points to: {hs.CandidateLabel}", "local" => "it says: real, and none of these (keep as local authority)", "not-a-name" => "it says: not a name", _ => "it could not say" })</span>
                     <span class="muted">confidence: @hs.Confidence</span></p>
+                @if (hs is { Step: "choose", Current: true } && Model.WorksSay.Any(x => x.MayBe && hs.Uris.Contains(x.AgentUri)) && !ReviewModel.MoreUris(item).Any(hs.Uris.Contains))
+                {
+                    <p data-helper-elsewhere><strong>That is not one of the numbered candidates</strong> (the number it gives is its own): it is the heading a library's record of the work names, <a href="#helper-points">marked further down the card</a>, with its own Accept button.</p>
+                }
                 @if (hs.Reasons.Count > 0) { <ul>@foreach (var reason in hs.Reasons) { <li>@reason</li> }</ul> }
                 @if (hs.GeneralKnowledge.Length > 0) { <p><strong>From its general knowledge, not checked:</strong> @hs.GeneralKnowledge</p> }
                 @if (hs.ToCheck.Count > 0) { <p>It would have you check:</p> <ul>@foreach (var c in hs.ToCheck) { <li>@c</li> }</ul> }
@@ -1021,7 +1025,17 @@ else
                         }
                         if (eMore.FirstOrDefault(x => x.WorksAsked) is { } eWorks)
                         {
-                            <div data-more-works><span class="beside-k">its other works</span> @if (eWorks.Works is { Count: > 0 } eTitles) { @if (!designF && eTitles.FirstOrDefault(dNames) is { } eOwn) { <strong>includes a book of these records: @(eOwn.Length > 90 ? eOwn[..90].TrimEnd() + "…" : eOwn) · </strong> }<span>@string.Join(" · ", eTitles.Where(w => designF || !dNames(w)).Take(6).Select(w => w.Length > 70 ? w[..70].TrimEnd() + "…" : w))@(eTitles.Count > 6 ? $" · and {eTitles.Count - 6} more" : "")</span> } else { <span class="muted">the library lists none under this heading</span> }</div>
+                            <div data-more-works><span class="beside-k">its other works</span> @if (designF)
+                            {
+                                @* design F, after its runs (2026-12-19): the book of these records is not one of the heading's OTHER works, and its place in this
+                                   list was the library's word again, in dark type (Williamson, taken three runs running). It is left out and said once, quietly *@
+                                var eRest = (eWorks.Works ?? []).Where(w => !dNames(w)).ToList();
+                                var eCredited = (eWorks.Works?.Count ?? 0) > eRest.Count;
+                                if (eRest.Count > 0) { <span>@string.Join(" · ", eRest.Take(6).Select(w => w.Length > 70 ? w[..70].TrimEnd() + "…" : w))@(eRest.Count > 6 ? $" · and {eRest.Count - 6} more" : "")</span> }
+                                else { <span class="muted">the library lists none@(eCredited ? " other" : "") under this heading</span> }
+                                if (eCredited) { <span class="muted small" data-credited> (besides the book of these records, which a library credits to this heading)</span> }
+                            }
+                            else if (eWorks.Works is { Count: > 0 } eTitles) { @if (!designF && eTitles.FirstOrDefault(dNames) is { } eOwn) { <strong>includes a book of these records: @(eOwn.Length > 90 ? eOwn[..90].TrimEnd() + "…" : eOwn) · </strong> }<span>@string.Join(" · ", eTitles.Where(w => designF || !dNames(w)).Take(6).Select(w => w.Length > 70 ? w[..70].TrimEnd() + "…" : w))@(eTitles.Count > 6 ? $" · and {eTitles.Count - 6} more" : "")</span> } else { <span class="muted">the library lists none under this heading</span> }</div>
                         }
                         if (eMore.OrderByDescending(x => x.OtherRecords).FirstOrDefault(x => x.OtherRecords > 0) is { } eHere)
                         {
@@ -1274,10 +1288,11 @@ else
                 {
                     var isCandidate = onCard.Contains(x.AgentUri) || held.Contains(x.AgentUri);
                     <div class="row result"><div style="flex:1"><strong>@(x.AgentLabel ?? x.AgentUri)</strong> <span class="tag src">loc</span>
+                        @if (!isCandidate && helperUris.Contains(x.AgentUri)) { <a class="tag" id="helper-points" href="#helper" data-helper-choice title="What an AI helper pointed to: its reasons are above. It has decided nothing.">the AI helper points here</a> }
                         <div class="small muted">named as a contributor of <a href="@x.WorkUri" target="_blank" rel="noopener">@(x.WorkTitle ?? x.WorkUri)</a>, found by the title of this string's record "@x.RecordTitle"</div>
                         <a class="small" href="@x.AgentUri" target="_blank" rel="noopener">@x.AgentUri</a>
                         @if (x.CatchAll) { <div class="notice small"><strong>This heading stands for several people of one name</strong> whom the library could not tell apart (its sources list each one's work in square brackets). The work's record says that someone of this name made it, not which: look for a dated or qualified heading of the right person before taking this one.</div> }
-                        @if (onCard.Contains(x.AgentUri)) { <div class="small"><strong>This is <a href="#named-@x.AgentUri.Split('/')[^1]">a candidate above</a></strong>, marked there as named by a work's record: the work's record is evidence for it among the others.</div> }
+                        @if (onCard.Contains(x.AgentUri)) { <div class="small">@if (noTag) { <strong>This is a candidate above.</strong> } else { <strong>This is <a href="#named-@x.AgentUri.Split('/')[^1]">a candidate above</a></strong><text>, marked there as named by a work's record</text> }: the work's record is evidence for it among the others.</div> }
                         else if (isCandidate) { <div class="small"><strong>The entity this string is decided as holds this record</strong>: the work's record is evidence for it.</div> }</div>
                         @if (!isCandidate) { <form method="post" asp-page-handler="Accept" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline"><input type="hidden" name="id" value="@item.String.Id" /><input type="hidden" name="target" value="@x.AgentUri" /><button type="submit" title="Accepts this string as the person the work's record names">Accept @(x.AgentLabel ?? "this")</button></form> }</div>
                 }

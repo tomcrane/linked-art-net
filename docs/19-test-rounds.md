@@ -128,6 +128,7 @@ presses what the card points to. The answer is sought in the interface, so desig
 | E, tired, SHORT (18 cards: 6 traps, 12 controls) | 15 | 10 of 12 | 0 | 4 (Barker, Sansom, Carey, Williamson) | 151,000 | 14 |
 | F, tired, SHORT (the same 18) | 15 | 10 of 12 | 0 | 1 (Williamson) | 137,000 | 8 |
 | F with the helper's button (stored answers), tired, SHORT | 18 | 12 of 12 | 0 | 1 (Williamson) | 169,000 | 9 |
+| F with the helper's button (fuller question), tired, FULL 56 | 56 | 46 by the count, 47 in fact | 1 (Saunders, Ann, onto a placeholder) | 1 (Williamson) | 277,000 | 40 |
 
 **What the runs said.**
 - A careful model is not the user feared: it never followed the tag unread. Careful runs tell little.
@@ -229,6 +230,27 @@ presses what the card points to. The answer is sought in the interface, so desig
   candidate 1 was made from a book on medieval Italian art". Bethell (no answer known) chosen at medium. These
   answers replaced the first on the 56 cards. Skips left by earlier runs on 11 seeded cards were taken off by the
   desk's Unskip the same day (they were why "Skip for now" was missing).
+- F WITH THE HELPER'S BUTTON, THE FULL RUN OF 56 (2026-12-19, start 18:37 UTC; reports/ux-cmp-F-helper-tired-1.md;
+  cleared after: no entity, no decision, no merge left). ALL 56 DECIDED, none left or skipped (A to D: 49 to 51).
+  Controls 46 right by the count; Jenkins, Simon counted wrong is the right man by his ULAN record (47); the one
+  truly wrong, Saunders, Ann: on the helper's word joined to a project placeholder labelled only "Saunders", which
+  nine other waiting names (George, Max, Gill...) stand under: the placeholder's label is the fault. TRAPS: 5
+  decided right, Williamson taken (works line; button not pressed; the helper's answer there was "unsure").
+  Unknowns: Wilcox right, Bethell accepted on highlight and 1.00 alone (not asked). WRONG DECISIONS: 2 of 56 with
+  none left, against A 5, B 2, C 2, D 8 with five to seven left each.
+  THE BUTTON: pressed on 9 of 56, each a card that would have been left ("equal and nothing to choose by"; one a
+  description that contradicted the records); its pointer followed on all 9; read: the first sentence and the
+  name it points to; "confidence: medium" changed nothing; what it "would have you check" never done. "Its error
+  rate on this kind of card is now this user's error rate on them." On Beck, Bender, Davison it pointed to a
+  heading named by the work's record, which is not a candidate: NO BOX WAS MARKED and its number matched nothing on
+  the card; found only by reading down to the work's box.
+  PULLS, strongest first: "Same as NAME" (13 cards, never questioned); the bold "listed first because the sources
+  its heading was made from name a book of these records" (9, the first taken each time); a title in "its other
+  works"; the large description; highlight with 1.00 over 0.85. STOPS: "Too young for it" at once; "Died X; a
+  record here is later. A later edition, or another person" NOT on four cards ("reads as reprint"; Sandler, died
+  2018, record of 2022, the least safe); "Their order means nothing" only where the candidates under it were bare;
+  the "may name two people, choose for each record" box passed over as work, one Accept deciding six records.
+  Six pairs were ticked together this run (never before).
 - ACROSS THE FOUR: wrong decisions of any kind by the tired user: A 5, B 2, C 2, D 8. Whatever the card points with
   (tag, button that names, first place) is followed; taking one pointer away hands the job to the next.
 - (Written after three runs:) ACROSS THE THREE: the tag "a work's record names this one" is the thing to change. Evidence beside it does not

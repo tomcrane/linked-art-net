@@ -60,6 +60,14 @@ asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in
    AFTERWARDS listing every decision made on a library's word alone, with its take-back (the sensible minimum:
    the residue caught by a list). TEST before building: of the cards the tired user got wrong on the second set,
    how many each grade would have flagged.
+   AGREED READING (the owner, 2026-12-20, after Clark, Jane: her heading "Clark, Jane Osborn" was in the store and
+   not offered; ten minutes of research cleared it, "I wouldn't have spotted the issue unless I was really spending
+   a long time"): NO WIDER MATCH BY DEFAULT (too many namesakes on every card for the few where a library is wrong,
+   which no program can pick out: the evidence, the book's FIT with the heading's other works, is not on the card).
+   This kind is RESIDUE; stop reworking the card for it. Instead, none built: (i) the rate stated, not a warning;
+   (ii) the AFTER-LIST of decisions made on a library's word alone, with take-back, where a fresh person or a
+   helper in a batch asks the one narrow question "does this book fit this heading's other works?" (the helper's
+   medium confidence is a flag for it); (iii) ON DEMAND, one press: "others of this name in the store", folded.
 3h. THE SECOND SET RUN, 2026-12-20 (doc 19 section D): 46 decided, 38 right, 6 WRONG, 4 rightly left. Five of the
    six are cards where no single candidate is the answer (none is right, or two people). OPEN, each on his word:
    (a) the owner checks reports/set2/to-check.md (16 cards; Clark, Jane first); (b) MEND: the helper's candidate

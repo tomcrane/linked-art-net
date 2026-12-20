@@ -494,6 +494,16 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
 - 16 of 185,525 PMC documents fail the 1.0 schema (10 Periods, 6 Groups; A 4375). Since 2026-12-20 both shapes are
   kept as written and admitted by a LOCAL SCHEMA (`schemas/linked-art/local/changes.json`, two changes, each with
   its reason; `Align validate-output --folder F [--schema local|1.0]`). For the owner to raise with Rob Sanderson.
+- THE ARCHIVE written, first form (2026-12-20; `Align write-archive`, `Output/ArchiveDocuments.cs`): 9,421
+  descriptions as 8,083 sets and 1,338 objects, all valid against the published schema. Open, for the owner:
+  (a) a FILE is a set here and was an object in the 2024 output (`C:\pmc\full_output\archive`): which? (b) what an
+  item inherits: now a note of the names of the nearest level above (970 descriptions), not an `about` of its own;
+  (c) the level's own word ("Series") is a Type at an address of the project's. Not placed yet, counted by the run:
+  URL (2,473: about 1,800 point into the library catalogue, the rest at subject guides; the 2024 output made some
+  a "Related Library Record"), Thumbnail and its caption UserText1 (1,594; 2024 made a representation, which needs
+  the picture server's address in the manifest), CreatorName (19, never put on the desk), RelatedRecord (31),
+  Preservica (7). Not done: one set for the whole archive with the Centre as its keeper (2024 had it); a sort
+  value; `write-output` and the workbench do not run it; field names are one system's, not a profile's.
 - Not written: the archive's records; the sale as an Activity with its sellers and date; provenance (a former owner
   is a statement and `about`); the library as a Set and a Group; roles of the kinds printer, bookseller, binder;
   `renamed_to` across two entities, `published_with`, a relation's date (A 4505 to 4526, A 4688).

@@ -45,7 +45,8 @@ public sealed class DScribeArchiveCollector(IAlignmentStore store)
         return JsonSerializer.Serialize(kept);
     }
 
-    private static async IAsyncEnumerable<XElement> RecordsAsync(string path, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
+    /// <summary>The records of an export of this system, one element each.</summary>
+    public static async IAsyncEnumerable<XElement> RecordsAsync(string path, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
     {
         // read as UTF-8 with invalid bytes replaced, not refused, as the library's export is
         // and with the named characters of HTML turned into themselves: the export writes "Haldin; Daphne Louise (1899&ndash;1973)",

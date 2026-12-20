@@ -47,7 +47,7 @@ asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in
    line alone tells the right candidate from the wrong; if few of the six traps, asking must be the default.
 3e. RUN 2026-12-19 (the 18, F as changed, with the button): unchanged, Williamson taken again, no control lost
    (doc 19 section C). NEXT, on the owner's word, in this order: (a) the same 18 run two or three times more,
-   unchanged, for the run-to-run spread; (b) the count of library-word-only cards mended (it reads the kept works
+   unchanged, for the run-to-run spread; (b) DONE 2026-12-20, about 670 of Williamson's kind, doc 19: the count of library-word-only cards mended (it read the kept works
    list as a heading's own source); (c) a NEW SET of about 50, key made blind to the designs, traps checked by the
    owner, frozen until a design is fixed. Small: the library's attribution is said twice on one candidate under F.
 3d. BUILT 2026-12-19, RUN (3e): (1) design F's "its other works" leaves out the book of these records and says so

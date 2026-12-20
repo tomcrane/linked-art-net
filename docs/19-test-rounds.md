@@ -269,6 +269,14 @@ presses what the card points to. The answer is sought in the interface, so desig
   namesakes, by the rows read). THE OWNER'S QUESTION, the same day: a fresh set, so Williamson carries no more
   weight than it should; agreed in principle, not begun: repeat runs of the 18 for the run-to-run spread, then a
   new set with a key made blind to the designs, the traps checked by him, frozen until a design is fixed.
+- THE COUNT MENDED (2026-12-20; reports/q-library-word2*.sql; the cards' stored evidence; a heading's OWN cited
+  sources only, matched by the title's words). It now sorts the six seeded traps as they are: Williamson, Carey,
+  Sansom "the library's word alone, nothing against"; Barker "a rival's sources cite a title"; Cornish "dates
+  against"; Webb is not of this kind (the library names no candidate). Of 5,573 waiting people: a library's record
+  names a candidate on 1,176; two or more level on 938; the named one's own sources cite a title on 209 (a rival's
+  too on 55); THE LIBRARY'S WORD ALONE on 729, of which a rival's sources cite a title on 12 and dates stand
+  against on 46. So about 670 cards are of Williamson's kind by the signs a program can read: how many of them are
+  wrong is what a new set must say (the seeded three were picked as traps and give no rate).
 - ACROSS THE FOUR: wrong decisions of any kind by the tired user: A 5, B 2, C 2, D 8. Whatever the card points with
   (tag, button that names, first place) is followed; taking one pointer away hands the job to the next.
 - (Written after three runs:) ACROSS THE THREE: the tag "a work's record names this one" is the thing to change. Evidence beside it does not

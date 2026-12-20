@@ -97,7 +97,10 @@ asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in
    lists what a PERSON decided onto a library-named heading, says the ground of each row, and `alone=true` shows
    only the library's word alone; take-back by the rule's own or the desk's undo. BY THE LIST'S OWN CONDITION (all
    fields, the rule's record-level decisions, the stricter citation test) it holds 638 names, 573 on the library's
-   word alone, 156 by a person: more than the 369 first counted with a looser test over people only. PART 2, next:
+   word alone, 156 by a person: more than the 369 first counted with a looser test over people only. PART 2 BUILT
+   2026-12-20: on that page "Have an AI helper read these": the questions out as a file (FitAdvisor; GET
+   checks/work/questions), the answers in (POST checks/work/answers; table fit_advice, schema 26), shown on the row,
+   "does not fit" listed first. NOT BUILT: the back end's own paid helper asking them at a press. As first shaped:
    asked in batch, by a file of questions out and a file of answers in (the user's own agent, as desk-help does) and
    later by the server's helper; the list then sorts "does not fit" first. A fit answer is a flag, never a change.
 3h. THE SECOND SET RUN, 2026-12-20 (doc 19 section D): 46 decided, 38 right, 6 WRONG, 4 rightly left. Five of the

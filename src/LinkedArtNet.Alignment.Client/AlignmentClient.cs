@@ -83,6 +83,10 @@ public interface IAlignmentApi
     Task<CheckDone> CheckActAsync(string actingFor, string project, string act, object body, CancellationToken ct = default);
 
     /// <summary>What the rule for the one a work's record names has decided and still stands, the latest first, fifty from <paramref name="skip"/>.</summary>
+    /// <summary>The fit questions of the names decided by a work's record: for a helper elsewhere. Reads only.</summary>
+    Task<DeskQuestions> FitQuestionsAsync(string actingFor, string project, bool alone = false, int skip = 0, int? limit = null, bool all = false, CancellationToken ct = default);
+    /// <summary>Takes a helper's fit answers made elsewhere. Nothing is decided by them.</summary>
+    Task<DeskAnswersTaken> TakeFitAnswersAsync(string actingFor, string project, DeskAnswers answers, CancellationToken ct = default);
     Task<WorkDecidedList> DecidedByWorkAsync(string actingFor, string project, int skip = 0, bool alone = false, CancellationToken ct = default);
     /// <summary>More about a card's candidates: what the store holds; with <paramref name="ask"/>, Wikipedia asked once for those it has not been asked about.</summary>
     Task<DeskMore> DeskMoreAsync(string actingFor, string project, long id, IEnumerable<string> uris, bool ask = false, CancellationToken ct = default);
@@ -229,6 +233,13 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<DeskMore> DeskMoreAsync(string actingFor, string project, long id, IEnumerable<string> uris, bool ask = false, CancellationToken ct = default) =>
         SendAsync<DeskMore>(ask ? HttpMethod.Post : HttpMethod.Get, P(project) + "/desk/" + id.ToString(System.Globalization.CultureInfo.InvariantCulture) + "/more?" + string.Join("&", uris.Select(u => "uris=" + Uri.EscapeDataString(u))), actingFor, null, ct);
+
+    public Task<DeskQuestions> FitQuestionsAsync(string actingFor, string project, bool alone = false, int skip = 0, int? limit = null, bool all = false, CancellationToken ct = default) =>
+        SendAsync<DeskQuestions>(HttpMethod.Get, P(project) + "/checks/work/questions?skip=" + Math.Max(0, skip).ToString(System.Globalization.CultureInfo.InvariantCulture) + (alone ? "&alone=true" : "") + (all ? "&all=true" : "")
+            + (limit is { } l ? "&limit=" + l.ToString(System.Globalization.CultureInfo.InvariantCulture) : ""), actingFor, null, ct);
+
+    public Task<DeskAnswersTaken> TakeFitAnswersAsync(string actingFor, string project, DeskAnswers answers, CancellationToken ct = default) =>
+        SendAsync<DeskAnswersTaken>(HttpMethod.Post, P(project) + "/checks/work/answers", actingFor, answers, ct);
 
     public Task<WorkDecidedList> DecidedByWorkAsync(string actingFor, string project, int skip = 0, bool alone = false, CancellationToken ct = default) =>
         SendAsync<WorkDecidedList>(HttpMethod.Get, P(project) + "/checks/work?skip=" + Math.Max(0, skip).ToString(System.Globalization.CultureInfo.InvariantCulture) + (alone ? "&alone=true" : ""), actingFor, null, ct);

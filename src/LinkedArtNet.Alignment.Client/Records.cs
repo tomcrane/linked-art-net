@@ -1042,8 +1042,10 @@ public sealed record CitedList(int Total, IReadOnlyList<CitedString> Items);
 /// <param name="Items">The names, the latest decided first.</param>
 /// <param name="Alone">How many of the names rest on the library's word alone: the heading's own sources cite none of the titles.</param>
 /// <param name="ByPerson">How many of the names a person decided, not the rule.</param>
+/// <param name="Asked">How many of the names listed a helper has been asked about.</param>
+/// <param name="DoesNotFit">Of those, how many it said do not fit: they are listed first.</param>
 /// <param name="OnlyAlone">True when the list was asked for with <c>alone</c>: only those names are in it and in <c>Total</c>.</param>
-public sealed record WorkDecidedList(int Total, int Records, IReadOnlyList<WorkDecidedString> Items, int Alone = 0, int ByPerson = 0, bool OnlyAlone = false);
+public sealed record WorkDecidedList(int Total, int Records, IReadOnlyList<WorkDecidedString> Items, int Alone = 0, int ByPerson = 0, bool OnlyAlone = false, int Asked = 0, int DoesNotFit = 0);
 
 /// <summary>A name the rule decided, whole or for some of its records.</summary>
 /// <param name="String">The string's number.</param>
@@ -1059,7 +1061,17 @@ public sealed record WorkDecidedList(int Total, int Records, IReadOnlyList<WorkD
 /// <param name="Titles">Their titles, three at most.</param>
 /// <param name="At">When.</param>
 /// <param name="By">Who decided it at the desk; null where the rule did.</param>
-public sealed record WorkDecidedString(long String, string Text, string Field, string? Entity, string? EntityLabel, string? Heading, string? HeadingLabel, string? Condition, bool Whole, int Records, IReadOnlyList<string> Titles, DateTimeOffset At, string? By = null);
+/// <param name="Fit">What a helper said of whether the work fits the heading, where one was asked and the row has not changed since.</param>
+public sealed record WorkDecidedString(long String, string Text, string Field, string? Entity, string? EntityLabel, string? Heading, string? HeadingLabel, string? Condition, bool Whole, int Records, IReadOnlyList<string> Titles, DateTimeOffset At, string? By = null, WorkFit? Fit = null);
+
+/// <summary>What a helper said of whether the work fits the heading a name was joined to. A flag for a person to read: it decides and changes nothing.</summary>
+/// <param name="Fit">"fits", "does not fit" or "cannot tell".</param>
+/// <param name="Why">Its reason, a sentence or two.</param>
+/// <param name="Confidence">"high", "medium" or "low", in its own estimation.</param>
+/// <param name="Model">What answered, as the file of answers named it.</param>
+/// <param name="By">Who sent the answer in.</param>
+/// <param name="At">When.</param>
+public sealed record WorkFit(string Fit, string Why, string Confidence, string Model, string? By, DateTimeOffset At);
 
 /// <summary>
 /// A string decided as one record of a name (<c>Entity</c>), with the records of that name whose source cites a book the string is in.

@@ -489,6 +489,14 @@ public interface IAlignmentStore
     Task<ProjectRemoval> RemoveProjectAsync(string dataset, bool remove, CancellationToken ct = default);
 
     /// <summary>The latest answer a helper gave about one string's card at the desk (<see cref="Reconciliation.DeskAdvice"/> as JSON), or null.</summary>
+    /// <summary>What a helper said of whether a work fits the heading a name was joined to (FitAdvisor), by string: the kept JSON of each.</summary>
+    Task<IReadOnlyDictionary<long, string>> GetFitAdviceAsync(string dataset, CancellationToken ct = default);
+    Task PutFitAdviceAsync(string dataset, long stringId, string adviceJson, CancellationToken ct = default);
+    /// <summary>The titles and dates of the records each string is in.</summary>
+    Task<IReadOnlyDictionary<long, IReadOnlyList<(string Title, string? Date)>>> RecordTitlesOfStringsAsync(string dataset, IReadOnlyCollection<long> stringIds, CancellationToken ct = default);
+    /// <summary>The kept record of each authority, as JSON text, by its address.</summary>
+    Task<IReadOnlyDictionary<string, string>> AuthorityDataAsync(IReadOnlyCollection<string> uris, CancellationToken ct = default);
+
     Task<string?> GetDeskAdviceAsync(string dataset, long stringId, CancellationToken ct = default);
     /// <summary>Keeps a helper's answer about one string's card, in place of any before it.</summary>
     Task PutDeskAdviceAsync(string dataset, long stringId, string adviceJson, CancellationToken ct = default);

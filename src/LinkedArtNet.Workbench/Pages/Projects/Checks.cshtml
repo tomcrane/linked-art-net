@@ -451,10 +451,27 @@ else if (Model.Check == "work" && Model.ByWork is { } byWork)
         @if (Model.Alone) { <strong>Showing only the @byWork.Alone.ToString("N0") that rest on the library's word alone</strong><text>: the heading's own sources cite none of the titles, so nothing but the library's record connects the person with the book. </text><a href="/p/@Model.Dataset/checks?check=work">Show all</a> }
         else { <text>@byWork.Alone.ToString("N0") of these rest on <strong>the library's word alone</strong>: the heading's own sources cite none of the titles. </text><a href="/p/@Model.Dataset/checks?check=work&amp;alone=true">Show only those</a> }
         <span class="muted">· @byWork.ByPerson.ToString("N0") of all were decided by a person, the rest by the rule.</span></p>
+    @* the fit question, in a batch (the owner, 2026-12-20: a list to hand to an AI helper, the server's or the user's own agent on its own account) *@
+    <details class="card" data-fit-help @(Model.FitRefused.Count > 0 ? "open" : "")>
+        <summary><strong>Have an AI helper read these</strong> <span class="muted">· @(byWork.Asked == 0 ? "none asked about yet" : $"{byWork.Asked:N0} asked about, {byWork.DoesNotFit:N0} said not to fit and listed first")</span></summary>
+        <p class="small">One narrow question of each name: <em>does this work fit the heading it was joined to</em>, going by what the heading was made from, the other works listed under it and its dates? A helper answers "fits", "does not fit" or "cannot tell", with a line of why. <strong>An answer decides and changes nothing</strong>: it is shown on the row, and what is said not to fit is listed first, for a person to read and take back. A helper knows a well-known author and can only guess at an obscure one; "fits" is not a check passed.</p>
+        <form method="get" class="inline" data-fit-questions>
+            <input type="hidden" name="handler" value="FitQuestions" /><input type="hidden" name="check" value="work" />@if (Model.Alone) { <input type="hidden" name="alone" value="true" /> }
+            <p class="small"><strong>1. Take the questions out.</strong> <label>How many <input type="number" name="count" value="50" min="1" max="600" style="width:6rem" /></label>
+                <label style="margin-left:1rem"><input type="checkbox" name="all" value="true" /> include those already answered</label>
+                <button type="submit" class="secondary small">Download the questions</button><br />
+                <span class="muted">A file of @(Model.Alone ? "the names on the library's word alone" : "the names listed"), in this order, for any agent or model of your own: it says how it is to be answered. Nothing is sent anywhere from here.</span></p>
+        </form>
+        <form method="post" asp-page-handler="FitAnswers" asp-route-alone="@(Model.Alone ? "true" : null)" enctype="multipart/form-data" data-fit-answers>
+            <p class="small"><strong>2. Bring the answers back.</strong> <input type="file" name="file" accept="application/json,.json" /> <button type="submit" class="secondary small">Take in the answers</button><br />
+                <span class="muted">An answer is kept when its name is still listed and its row is as it was when asked; a later answer takes the place of an earlier one.</span></p>
+        </form>
+        @if (Model.FitRefused.Count > 0) { <p class="notice small"><strong>Refused:</strong></p> <ul class="small">@foreach (var line in Model.FitRefused) { <li>@line</li> }</ul> }
+    </details>
     @if (byWork.Items.Count == 0) { <p class="notice">Nothing stands here.</p> }
     else
     {
-        <p class="small muted" data-work-count>@byWork.Total.ToString("N0") name@(byWork.Total == 1 ? "" : "s"), @byWork.Records.ToString("N0") record@(byWork.Records == 1 ? "" : "s"); the latest decided first.</p>
+        <p class="small muted" data-work-count>@byWork.Total.ToString("N0") name@(byWork.Total == 1 ? "" : "s"), @byWork.Records.ToString("N0") record@(byWork.Records == 1 ? "" : "s"); @(byWork.DoesNotFit > 0 ? "those a helper said do not fit first, then " : "")the latest decided first.</p>
         <table class="checks">
             <thead><tr><th>Name and its book</th><th>Decided as</th><th>Why</th><th></th></tr></thead>
             <tbody>
@@ -466,7 +483,8 @@ else if (Model.Check == "work" && Model.ByWork is { } byWork)
                         <br /><span class="muted">@(w.Whole ? "the name, every record of it" : w.Records + (w.Records == 1 ? " record" : " records") + " of it; the rest wait at the desk")</span></td>
                     <td class="small">@if (w.Entity is { } e) { <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(e)" target="_blank" rel="noopener">@(w.EntityLabel ?? e)</a> }</td>
                     <td class="small">@if (w.Heading is { } h) { <a href="@h" target="_blank" rel="noopener">@(w.HeadingLabel ?? h)</a><br /> }<span class="muted">@(w.Condition switch { "cited" => "the heading's own sources cite a title of this name's records", "dated" => "the library's word alone; the heading is dated, and the dates fit the records", _ => "the library's word alone: the heading's sources cite none of the titles" })</span>
-                        <br /><span class="muted">decided by @(w.By is null ? "the rule" : w.By), @w.At.ToLocalTime().ToString("d MMM yyyy")</span></td>
+                        <br /><span class="muted">decided by @(w.By is null ? "the rule" : w.By), @w.At.ToLocalTime().ToString("d MMM yyyy")</span>
+                        @if (w.Fit is { } fit) { <div class="@(fit.Fit == "does not fit" ? "notice" : "muted")" data-fit="@fit.Fit" style="margin-top:.3rem"><strong>An AI helper says: @fit.Fit</strong> <span class="muted">(@fit.Model, @fit.At.ToLocalTime().ToString("d MMM yyyy"); its confidence: @fit.Confidence; it decides nothing)</span><br />@fit.Why</div> }</td>
                     <td class="small"><form method="post" asp-page-handler="@(w.By is null ? "TakeBackWork" : "TakeBackPerson")" asp-route-skip="@Model.Skip" asp-route-alone="@(Model.Alone ? "true" : null)" class="inline"><input type="hidden" name="id" value="@w.String" /><button type="submit" class="secondary small" style="white-space:nowrap">Take it back</button></form></td>
                 </tr>
             }

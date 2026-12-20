@@ -143,6 +143,30 @@ the rule did: such a name is taken back with the desk's own `undo`, not with `wo
 itself was decided; where false only `records` of its records were, and the rest wait at the desk. `titles` are up
 to three of the records' titles, `at` when it was decided.
 
+The names a helper said do not fit their heading are listed first, then those it could not tell, then the rest, the
+latest decided first. `asked` is how many of the names listed a helper has been asked about, `doesNotFit` how many
+it said do not fit. An item's `fit`, where there is one and the row has not changed since it was asked, gives the
+helper's `fit` (`fits`, `does not fit`, `cannot tell`), `why`, `confidence`, `model`, `by` and `at`. It is a flag
+for a person to read: nothing is decided or changed by it.
+
+### `GET /v1/projects/{project}/checks/work/questions`
+
+The fit questions of that list, for a helper elsewhere (an agent or a model of the user's own): one narrow question
+of each name, whether the work fits the heading the name was joined to, going by what the heading was made from, the
+other works listed under it and its dates. The answer comes back in the shape the desk's questions use: `system`
+(the instructions), `schema` (the shape of an answer) and `questions`, each with `stringId`, `text`, `field`, `hash`
+and `user` (the card as text). `alone=true` asks only of the names on the library's word alone. In the list's order
+from `skip`, up to `limit` (50 unless said, 200 at most); a name already answered whose row has not changed is
+passed over unless `all`, and counted in `skipped`; `next` is the `skip` to go on from. Reads only.
+
+### `POST /v1/projects/{project}/checks/work/answers`
+
+Takes fit answers made elsewhere: `{ "model", "answers": [{ "stringId", "hash", "answer" }] }`, between 1 and 200,
+each `answer` the object the `schema` describes. An answer is kept, in place of any before it, when its name is
+still in the list and its `hash` is that of the row as it stands; otherwise it is refused with `why`, and the others
+are still taken. The reply is `{ "kept", "answers": [{ "stringId", "kept", "why" }] }`. For a project's operator.
+Nothing is decided or changed by an answer.
+
 In the count of the checks its `waiting` is how many names stand by the rule, and its part `whole` how many of them
 were decided whole. It is nothing waiting to be mended, and a page that totals the checks should leave it out.
 

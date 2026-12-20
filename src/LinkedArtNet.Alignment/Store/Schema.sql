@@ -510,3 +510,15 @@ create table if not exists desk_advice (
     primary key (dataset, string_id)
 );
 insert into schema_version (version) values (25) on conflict do nothing;
+
+-- Version 26: what a helper said of whether a work fits the heading its name was joined to (the list of names decided by a
+-- work's record, 2026-12-20), read from a file of answers. One row for a string: the latest answer, with the hash of the
+-- question it was given. Nothing is decided or changed by a row here: the list shows it, and a person takes back what is wrong.
+create table if not exists fit_advice (
+    dataset    text not null,
+    string_id  bigint not null,
+    advice     jsonb not null,
+    asked_at   timestamptz not null default now(),
+    primary key (dataset, string_id)
+);
+insert into schema_version (version) values (26) on conflict do nothing;

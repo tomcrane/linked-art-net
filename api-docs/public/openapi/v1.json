@@ -6806,6 +6806,208 @@
         }
       }
     },
+    "/v1/projects/{project}/checks/work/questions": {
+      "get": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "The fit questions of the names decided by a work\u0027s record, for a helper elsewhere",
+        "description": "For each name of the list above, one narrow question: does this work fit the heading the name was joined to (by what the heading was made from, the other works listed under it, its dates)? The very text: \u0060system\u0060 (the instructions), \u0060schema\u0060 (the shape of an answer: \u0060fit\u0060 is \u0060fits\u0060, \u0060does not fit\u0060 or \u0060cannot tell\u0060, with \u0060why\u0060 and \u0060confidence\u0060) and each question\u0027s \u0060user\u0060 (the card) with its \u0060hash\u0060. \u0060alone=true\u0060 asks only of the names that rest on the library\u0027s word alone. In the list\u0027s own order from \u0060skip\u0060, up to \u0060limit\u0060 (50 unless said, 200 at most); a name already answered, whose row has not changed since, is passed over unless \u0060all\u0060, and \u0060skipped\u0060 counts them; \u0060next\u0060 is the \u0060skip\u0060 to go on from. Reads only; nothing is asked of anyone.",
+        "operationId": "ListFitQuestions",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "alone",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskQuestions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/work/answers": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Take a helper\u0027s fit answers made elsewhere",
+        "description": "Each answer is the JSON object the questions\u0027 \u0060schema\u0060 describes, with the string\u0027s id and the \u0060hash\u0060 of the question it answers. An answer is kept, in place of any before it, when its name is still in the list, its hash is that of the row as it stands now and its \u0060fit\u0060 is one of the three; otherwise it is refused, with why, and the others are still taken. NOTHING IS DECIDED OR CHANGED by an answer: the list shows it on the row and puts what does not fit first, for a person to read and take back. For a project\u0027s operator; refused with 503 while the back end is in maintenance.",
+        "operationId": "TakeFitAnswers",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeskAnswers"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskAnswersTaken"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project}/checks/work/take-back": {
       "post": {
         "tags": [
@@ -19689,6 +19891,26 @@
             "type": "boolean",
             "description": "True when the list was asked for with \u0060alone\u0060: only those names are in it and in \u0060Total\u0060.",
             "default": false
+          },
+          "asked": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many of the names listed a helper has been asked about.",
+            "format": "int32",
+            "default": 0
+          },
+          "doesNotFit": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Of those, how many it said do not fit: they are listed first.",
+            "format": "int32",
+            "default": 0
           }
         },
         "description": "What the rule for the one a work\u0027s record names has decided and still stands: for a person to read, and to take back where it is wrong."
@@ -19793,9 +20015,62 @@
               "string"
             ],
             "description": "Who decided it at the desk; null where the rule did."
+          },
+          "fit": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "What a helper said of whether the work fits the heading, where one was asked and the row has not changed since.",
+                "$ref": "#/components/schemas/WorkFit"
+              }
+            ]
           }
         },
         "description": "A name the rule decided, whole or for some of its records."
+      },
+      "WorkFit": {
+        "required": [
+          "fit",
+          "why",
+          "confidence",
+          "model",
+          "by",
+          "at"
+        ],
+        "type": "object",
+        "properties": {
+          "fit": {
+            "type": "string",
+            "description": "\u0022fits\u0022, \u0022does not fit\u0022 or \u0022cannot tell\u0022."
+          },
+          "why": {
+            "type": "string",
+            "description": "Its reason, a sentence or two."
+          },
+          "confidence": {
+            "type": "string",
+            "description": "\u0022high\u0022, \u0022medium\u0022 or \u0022low\u0022, in its own estimation."
+          },
+          "model": {
+            "type": "string",
+            "description": "What answered, as the file of answers named it."
+          },
+          "by": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Who sent the answer in."
+          },
+          "at": {
+            "type": "string",
+            "description": "When.",
+            "format": "date-time"
+          }
+        },
+        "description": "What a helper said of whether the work fits the heading a name was joined to. A flag for a person to read: it decides and changes nothing."
       }
     },
     "securitySchemes": {

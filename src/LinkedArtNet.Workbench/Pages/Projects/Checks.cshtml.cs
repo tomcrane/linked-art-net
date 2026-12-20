@@ -71,7 +71,10 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
             case "notnames": NotNames = (await Api.CheckListAsync<NotNameList>(Reviewer, Dataset, "notnames", ct)).Items; break;
             case "namesakes": { var list = await Api.CheckListAsync<NamesakeList>(Reviewer, Dataset, "namesakes", ct); (Namesakes, YearsBefore) = (list.Items, list.YearsBefore); break; }
             case "cited": { var list = await Api.CheckListAsync<CitedList>(Reviewer, Dataset, "cited", ct); (Cited, CitedTotal) = (list.Items, list.Total); break; }
-            case "work": ByWork = await Api.DecidedByWorkAsync(Reviewer, Dataset, Skip, Alone, ct); break;
+            case "work":
+                ByWork = await Api.DecidedByWorkAsync(Reviewer, Dataset, Skip, Alone, ct);
+                if (TempData["FitRefused"] is string fitRefused) FitRefused = fitRefused.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+                break;
             case "joined": Joined = (await Api.CheckListAsync<JoinedList>(Reviewer, Dataset, "joined", ct)).Items; break;
             case "thin": { var list = await Api.CheckListAsync<ThinPlaceList>(Reviewer, Dataset, "thin", ct); (Thin, HomePlace) = (list.Items, list.HomePlace); break; }
             default:
@@ -148,6 +151,68 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
 
     /// <summary>What the rule for the one a work's record names decided of one name is taken back: the name waits at the desk as it did.</summary>
     public Task<IActionResult> OnPostTakeBackWorkAsync(long id) => ActAsync("work/take-back", new StringNamed(id), new { dataset = Dataset, check = "work", skip = Skip, alone = Alone ? "true" : null });
+
+    private static readonly System.Text.Json.JsonSerializerOptions Web = new(System.Text.Json.JsonSerializerDefaults.Web) { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
+    public IReadOnlyList<string> FitRefused { get; private set; } = [];
+
+    /// <summary>The fit questions of that list as one file, for a helper elsewhere: the user's own agent, on its own account. Nothing is asked of anyone here.</summary>
+    public async Task<IActionResult> OnGetFitQuestionsAsync(int count = 50, bool all = false, int from = 0)
+    {
+        object back = new { dataset = Dataset, check = "work", alone = Alone ? "true" : null };
+        count = Math.Clamp(count, 1, 600);
+        var questions = new List<DeskQuestion>();
+        DeskQuestions? part = null;
+        long? next = Math.Max(0, from);
+        long skipped = 0;
+        try
+        {
+            while (questions.Count < count && next is not null)
+            {
+                part = await Api.FitQuestionsAsync(Reviewer, Dataset, Alone, (int)next.Value, Math.Min(200, count - questions.Count), all, HttpContext.RequestAborted);
+                questions.AddRange(part.Questions);
+                skipped += part.Skipped;
+                next = part.Next;
+            }
+        }
+        catch (AlignmentApiException refused) when (Said(refused)) { return Flash(refused.Message, back); }
+        if (part is null || questions.Count == 0)
+            return Flash(skipped > 0 ? $"No questions: all {skipped:N0} of these already have an answer. Tick \"those already answered\" to have them again." : "No questions: nothing is in this list.", back);
+        var file = new
+        {
+            project = Dataset, list = Alone ? "names decided by a work's record, on the library's word alone" : "names decided by a work's record", made = DateTimeOffset.UtcNow,
+            how = "Answer each question with one JSON object of the shape in \"schema\", following \"system\". Each question is to be answered on its own. Send back a file of the shape in \"answersFile\": \"model\" is what answered; each answer carries its question's stringId and hash.",
+            answersFile = new { model = "the model's name", answers = new[] { new { stringId = questions[0].StringId, hash = questions[0].Hash, answer = new { fit = "cannot tell", why = "", confidence = "low" } } } },
+            system = part.System, schema = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(part.Schema), skippedAsAnswered = skipped, goOnFrom = next, questions,
+        };
+        return File(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(file, Web), "application/json", $"{Dataset}-fit-questions-{DateTime.UtcNow:yyyyMMdd-HHmm}.json");
+    }
+
+    /// <summary>Takes in a file of fit answers made elsewhere. Nothing is decided by them: the list shows each on its row.</summary>
+    public async Task<IActionResult> OnPostFitAnswersAsync(IFormFile? file)
+    {
+        object back = new { dataset = Dataset, check = "work", alone = Alone ? "true" : null };
+        if (file is null || file.Length == 0) return Flash("Choose the file of answers first.", back);
+        if (file.Length > 8_000_000) return Flash("That file is too large to be a file of answers.", back);
+        DeskAnswers? answers;
+        try { await using var stream = file.OpenReadStream(); answers = await System.Text.Json.JsonSerializer.DeserializeAsync<DeskAnswers>(stream, Web, HttpContext.RequestAborted); }
+        catch (System.Text.Json.JsonException wrong) { return Flash("The file is not a file of answers: " + wrong.Message, back); }
+        if (answers?.Answers is not { Count: > 0 } || string.IsNullOrWhiteSpace(answers.Model)) return Flash("The file is not a file of answers: it needs \"model\" and \"answers\".", back);
+        int kept = 0;
+        var refused = new List<string>();
+        try
+        {
+            foreach (var chunk in answers.Answers.Chunk(100))
+            {
+                var taken = await Api.TakeFitAnswersAsync(Reviewer, Dataset, new DeskAnswers(answers.Model, chunk), HttpContext.RequestAborted);
+                kept += taken.Kept;
+                refused.AddRange(taken.Answers.Where(a => !a.Kept).Select(a => $"{a.StringId}: {(a.Why ?? "").Replace('\n', ' ')}"));
+            }
+        }
+        catch (AlignmentApiException said) when (Said(said) || said.Status is HttpStatusCode.Forbidden) { return Flash((kept > 0 ? $"{kept:N0} answers were kept, then: " : "") + said.Message, back); }
+        if (refused.Count > 0) TempData["FitRefused"] = string.Join('\n', refused.Take(50));
+        return Flash($"{kept:N0} answer{(kept == 1 ? "" : "s")} kept, each shown on its row; those said not to fit are listed first" + (refused.Count > 0 ? $"; {refused.Count:N0} refused{(refused.Count > 50 ? " (the first 50 are below)" : "")}." : "."), back);
+    }
 
     /// <summary>Takes back what a PERSON decided of a name in that list: the desk's own undo, so the name waits at the desk again.</summary>
     public async Task<IActionResult> OnPostTakeBackPersonAsync(long id)

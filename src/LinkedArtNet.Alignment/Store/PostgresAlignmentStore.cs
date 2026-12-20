@@ -78,7 +78,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
     /// <summary>Drops every table of the store. For disposable test databases only.</summary>
     internal async Task DropAllAsync(CancellationToken ct = default)
     {
-        await using var cmd = _db.CreateCommand("drop table if exists job_lines, jobs, desk_advice, family_advice, work_agents, work_lookups, cited_elsewhere, decisions, hyphenated_names, entity_equivalents, overrides, source_strings, authority_records, authority_sources, runs, entities, schema_version, getty_staging, triple_staging, memberships, notes, projects, users cascade; do $$ declare t text; begin for t in select tablename from pg_tables where schemaname = current_schema() and tablename like 'triple_staging_%' loop execute 'drop table if exists ' || quote_ident(t); end loop; end $$");
+        await using var cmd = _db.CreateCommand("drop table if exists job_lines, jobs, fit_advice, desk_advice, family_advice, work_agents, work_lookups, cited_elsewhere, decisions, hyphenated_names, entity_equivalents, overrides, source_strings, authority_records, authority_sources, runs, entities, schema_version, getty_staging, triple_staging, memberships, notes, projects, users cascade; do $$ declare t text; begin for t in select tablename from pg_tables where schemaname = current_schema() and tablename like 'triple_staging_%' loop execute 'drop table if exists ' || quote_ident(t); end loop; end $$");
         await cmd.ExecuteNonQueryAsync(ct);
     }
 
@@ -2234,6 +2234,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         ("work_lookups", "dataset = @d"),
         ("family_advice", "dataset = @d"),
         ("desk_advice", "dataset = @d"),
+        ("fit_advice", "dataset = @d"),
         ("published_as", "dataset = @d"),
         ("decisions", "source_string_id in (select id from source_strings where dataset = @d)"),
         ("string_examples", "string_id in (select id from source_strings where dataset = @d)"),
@@ -2278,6 +2279,58 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         }
         await tx.CommitAsync(ct);
         return new ProjectRemoval(dataset, holds, 0, true);
+    }
+
+    public async Task<IReadOnlyDictionary<long, string>> GetFitAdviceAsync(string dataset, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand("select string_id, advice::text from fit_advice where dataset = @d");
+        Add(cmd, "d", dataset);
+        var all = new Dictionary<long, string>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) all[r.GetInt64(0)] = r.GetString(1);
+        return all;
+    }
+
+    public async Task PutFitAdviceAsync(string dataset, long stringId, string adviceJson, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            "insert into fit_advice (dataset, string_id, advice, asked_at) values (@d, @s, @a::jsonb, now()) on conflict (dataset, string_id) do update set advice = excluded.advice, asked_at = excluded.asked_at");
+        Add(cmd, "d", dataset); Add(cmd, "s", stringId); Add(cmd, "a", adviceJson);
+        await cmd.ExecuteNonQueryAsync(ct);
+    }
+
+    public async Task<IReadOnlyDictionary<long, IReadOnlyList<(string Title, string? Date)>>> RecordTitlesOfStringsAsync(string dataset, IReadOnlyCollection<long> stringIds, CancellationToken ct = default)
+    {
+        var all = new Dictionary<long, IReadOnlyList<(string Title, string? Date)>>();
+        if (stringIds.Count == 0) return all;
+        await using var cmd = _db.CreateCommand(
+            """
+            select distinct o.string_id, r.title, r.date from occurrences o
+            join records r on r.dataset = o.dataset and r.system = o.system and r.record_id = o.record_id
+            where o.dataset = @d and o.string_id = any(@ids) and r.title is not null
+            order by 1, 2
+            """);
+        Add(cmd, "d", dataset);
+        cmd.Parameters.Add(new NpgsqlParameter("ids", NpgsqlTypes.NpgsqlDbType.Array | NpgsqlTypes.NpgsqlDbType.Bigint) { Value = stringIds.ToArray() });
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct))
+        {
+            var id = r.GetInt64(0);
+            if (!all.TryGetValue(id, out var list)) all[id] = list = new List<(string, string?)>();
+            ((List<(string, string?)>)list).Add((r.GetString(1), Str(r, 2)));
+        }
+        return all;
+    }
+
+    public async Task<IReadOnlyDictionary<string, string>> AuthorityDataAsync(IReadOnlyCollection<string> uris, CancellationToken ct = default)
+    {
+        var all = new Dictionary<string, string>(StringComparer.Ordinal);
+        if (uris.Count == 0) return all;
+        await using var cmd = _db.CreateCommand("select uri, data::text from authority_records where uri = any(@uris) and data is not null");
+        cmd.Parameters.Add(new NpgsqlParameter("uris", NpgsqlTypes.NpgsqlDbType.Array | NpgsqlTypes.NpgsqlDbType.Text) { Value = uris.ToArray() });
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) all[r.GetString(0)] = r.GetString(1);
+        return all;
     }
 
     public async Task<string?> GetDeskAdviceAsync(string dataset, long stringId, CancellationToken ct = default)

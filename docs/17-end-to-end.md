@@ -178,8 +178,10 @@ an auction house under five names over two centuries; "National Gallery" meaning
   joined to a person by a name alone).
 - `BUILT` A list, among the checks, of every name joined to the heading that a library's record of its own book
   names, whether a rule or a person joined it, saying which rest on that library's word alone, with a take-back on
-  each row: the place to catch the few where the library named the wrong person. `GAP` Asking an AI helper, in a
-  batch, whether each book fits the heading's other works.
+  each row: the place to catch the few where the library named the wrong person. `BUILT` One narrow question of each
+  ("does this work fit the heading's other works?") can be taken out as a file for an AI helper of the user's own and
+  the answers brought back: each is shown on its row, what is said not to fit is listed first, nothing is changed.
+  `GAP` The same asked by the back end's own helper at a press.
 - `BUILT` Several people can work on one project with different roles; every decision records who made it.
 - `BUILT` The desk can be walked in order of records: the waiting names in two records or more, those of most
   records first, so that a decision settles the most.

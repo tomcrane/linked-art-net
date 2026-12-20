@@ -160,6 +160,33 @@ public static class CheckEndpoints
                 titles.Count, [.. titles.Take(3)], g.Max(r => r.At), first.Reviewer ?? "someone");
         })];
 
+    private static readonly System.Text.Json.JsonSerializerOptions FitJson = new(System.Text.Json.JsonSerializerDefaults.Web);
+
+    /// <summary>Everything that stands on a library's record of a name's own book: by the rule and by a person, the latest first.</summary>
+    private static async Task<List<Wire.WorkDecidedString>> WorkRowsAsync(ProjectContext p, IAlignmentStore store, CancellationToken ct) =>
+        [.. WorkDecided(await store.DecidedByMethodAsync(p.Project.Dataset, WorkRule.Method, null, ct), p.Manifest)
+            .Concat(PersonDecided(await store.PersonDecidedOnNamedAsync(p.Project.Dataset, ct), p.Manifest)).OrderByDescending(x => x.At).ThenBy(x => x.String)];
+
+    /// <summary>The fit question of each row that names a heading, as the row stands now.</summary>
+    private static async Task<Dictionary<long, FitQuestion>> FitQuestionsAsync(ProjectContext p, IAlignmentStore store, IReadOnlyCollection<Wire.WorkDecidedString> rows, CancellationToken ct)
+    {
+        var named = rows.Where(r => r.Heading is not null).ToList();
+        var titles = await store.RecordTitlesOfStringsAsync(p.Project.Dataset, [.. named.Select(r => r.String).Distinct()], ct);
+        var data = await store.AuthorityDataAsync([.. named.Select(r => r.Heading!).Distinct(StringComparer.Ordinal)], ct);
+        var questions = new Dictionary<long, FitQuestion>();
+        foreach (var r in named)
+            questions[r.String] = FitAdvisor.Compose(new FitCard(r.String, r.Text, titles.TryGetValue(r.String, out var t) ? t : [.. r.Titles.Select(x => (x, (string?)null))], r.Heading!, r.HeadingLabel, data.GetValueOrDefault(r.Heading!)));
+        return questions;
+    }
+
+    private static FitAnswer? Kept(IReadOnlyDictionary<long, string> advice, long id)
+    {
+        if (!advice.TryGetValue(id, out var json)) return null;
+        try { return System.Text.Json.JsonSerializer.Deserialize<FitAnswer>(json, FitJson); } catch (System.Text.Json.JsonException) { return null; }
+    }
+
+    private static int FitOrder(FitAnswer? a) => a?.Fit switch { FitAdvisor.DoesNotFit => 0, FitAdvisor.CannotTell => 1, _ => 2 };
+
     private static RouteHandlerBuilder Listed<T>(this RouteHandlerBuilder route, string name, string summary, string description) =>
         route.WithName(name).WithTags("Checks").WithSummary(summary).WithDescription(description)
             .Produces<T>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
@@ -487,13 +514,74 @@ public static class CheckEndpoints
         {
             var (p, refused) = await ReadAsync(http, access, store, projects, project, ct);
             if (refused is not null) return refused;
-            var every = WorkDecided(await store.DecidedByMethodAsync(p!.Project.Dataset, WorkRule.Method, null, ct), p.Manifest)
-                .Concat(PersonDecided(await store.PersonDecidedOnNamedAsync(p.Project.Dataset, ct), p.Manifest)).OrderByDescending(x => x.At).ThenBy(x => x.String).ToList();
-            var all = alone == true ? every.Where(x => x.Condition != "cited").ToList() : every;
-            return Results.Ok(new Wire.WorkDecidedList(all.Count, all.Sum(x => x.Records), [.. all.Skip(Math.Max(0, skip ?? 0)).Take(Math.Clamp(limit ?? CitedAtOnce, 1, 200))],
-                every.Count(x => x.Condition != "cited"), every.Count(x => x.By is not null), alone == true));
+            var every = await WorkRowsAsync(p!, store, ct);
+            var advice = await store.GetFitAdviceAsync(p!.Project.Dataset, ct);
+            // what a helper said does not fit comes first, then what it could not tell; the rest as they were, the latest first
+            var all = (alone == true ? every.Where(x => x.Condition != "cited") : every).Select(x => (Row: x, Said: Kept(advice, x.String))).OrderBy(x => FitOrder(x.Said)).ToList();
+            var page = all.Skip(Math.Max(0, skip ?? 0)).Take(Math.Clamp(limit ?? CitedAtOnce, 1, 200)).ToList();
+            // an answer is shown only where the row is still what was asked about
+            var now = await FitQuestionsAsync(p, store, [.. page.Where(x => x.Said is not null).Select(x => x.Row)], ct);
+            return Results.Ok(new Wire.WorkDecidedList(all.Count, all.Sum(x => x.Row.Records),
+                [.. page.Select(x => x.Said is { } said && now.TryGetValue(x.Row.String, out var q) && q.Hash == said.Hash ? x.Row with { Fit = new Wire.WorkFit(said.Fit, said.Why, said.Confidence, said.Model, said.By, said.At) } : x.Row)],
+                every.Count(x => x.Condition != "cited"), every.Count(x => x.By is not null), alone == true, all.Count(x => x.Said is not null), all.Count(x => x.Said?.Fit == FitAdvisor.DoesNotFit)));
         })
         .Listed<Wire.WorkDecidedList>("ListDecidedByWork", WorkTitle, "What stands on a library's record of a name's own book, the latest first: what the rule for the one a work's record names decided (a name whole, or some of its records), and what a person decided at the desk as an entity holding the heading such a record names (`by` says who). A library's record can name the wrong person of a name: this is where a person reads what was done. `condition` is `cited` where the heading's own sources cite a title, otherwise the name rests on the library's word alone (`dated` by the rule, `alone` by a person); `alone=true` lists only those. `skip` and `limit` (50 unless said, 200 at most).");
+
+        checks.MapGet("/work/questions", async (string project, int? skip, int? limit, bool? alone, bool? all, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
+        {
+            var (p, refused) = await ReadAsync(http, access, store, projects, project, ct);
+            if (refused is not null) return refused;
+            var rows = (await WorkRowsAsync(p!, store, ct)).Where(x => x.Heading is not null && (alone != true || x.Condition != "cited")).ToList();
+            var advice = await store.GetFitAdviceAsync(p!.Project.Dataset, ct);
+            var from = Math.Max(0, skip ?? 0);
+            var most = Math.Clamp(limit ?? 50, 1, 200);
+            var questions = new List<Wire.DeskQuestion>();
+            long skipped = 0; long? next = null;
+            // in chunks: the question of a row answered already is made only to see whether the row has changed since
+            for (var at = from; at < rows.Count && questions.Count < most; at += 100)
+            {
+                var chunk = rows.Skip(at).Take(100).ToList();
+                var made = await FitQuestionsAsync(p, store, chunk, ct);
+                for (var i = 0; i < chunk.Count; i++)
+                {
+                    var row = chunk[i];
+                    if (!made.TryGetValue(row.String, out var q)) continue;
+                    if (all != true && Kept(advice, row.String) is { } said && said.Hash == q.Hash) { skipped++; continue; }
+                    questions.Add(new Wire.DeskQuestion(row.String, row.Text, row.Field, q.Hash, q.Message, []));
+                    if (questions.Count >= most) { if (at + i + 1 < rows.Count) next = at + i + 1; break; }
+                }
+            }
+            return Results.Ok(new Wire.DeskQuestions(FitAdvisor.Instructions, FitAdvisor.SchemaJson(), questions, next, skipped));
+        })
+        .WithName("ListFitQuestions").WithTags("Checks").WithSummary("The fit questions of the names decided by a work's record, for a helper elsewhere")
+        .WithDescription("For each name of the list above, one narrow question: does this work fit the heading the name was joined to (by what the heading was made from, the other works listed under it, its dates)? The very text: `system` (the instructions), `schema` (the shape of an answer: `fit` is `fits`, `does not fit` or `cannot tell`, with `why` and `confidence`) and each question's `user` (the card) with its `hash`. `alone=true` asks only of the names that rest on the library's word alone. In the list's own order from `skip`, up to `limit` (50 unless said, 200 at most); a name already answered, whose row has not changed since, is passed over unless `all`, and `skipped` counts them; `next` is the `skip` to go on from. Reads only; nothing is asked of anyone.")
+        .Produces<Wire.DeskQuestions>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound);
+
+        checks.MapPost("/work/answers", async (string project, Wire.DeskAnswers body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+        {
+            var (pr, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Operator, ct);
+            if (refused is not null) return refused;
+            if (await Maintaining.RefusalAsync(jobs, runner, ct) is { } maintenance) return maintenance;
+            if (string.IsNullOrWhiteSpace(body.Model)) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "No model named", "Say in \"model\" what answered, as it is to be said on the list.");
+            if (body.Answers is not { Count: > 0 and <= 200 }) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "Between 1 and 200 answers", "Send between 1 and 200 answers in one call.");
+            var p = (await projects.GetAsync(pr!.Dataset, ct))!;
+            var by = ((Caller)http.Items[typeof(Caller)]!).Login!;
+            var rows = (await WorkRowsAsync(p, store, ct)).Where(x => x.Heading is not null).GroupBy(x => x.String).ToDictionary(g => g.Key, g => g.First());
+            var asked = await FitQuestionsAsync(p, store, [.. body.Answers.Select(a => a.StringId).Distinct().Where(rows.ContainsKey).Select(id => rows[id])], ct);
+            var results = new List<Wire.DeskAnswerTaken>();
+            foreach (var a in body.Answers)
+            {
+                if (!asked.TryGetValue(a.StringId, out var q)) { results.Add(new(a.StringId, false, "The name is not in the list now: it has been taken back or decided otherwise.")); continue; }
+                if (!string.Equals(a.Hash, q.Hash, StringComparison.OrdinalIgnoreCase)) { results.Add(new(a.StringId, false, "The row has changed since this question was written out: the answer is to another question.")); continue; }
+                if (FitAdvisor.Parse(q, a.Answer.GetRawText(), "file " + body.Model.Trim(), by, out var wrong) is not { } answer) { results.Add(new(a.StringId, false, wrong)); continue; }
+                await store.PutFitAdviceAsync(p.Project.Dataset, a.StringId, System.Text.Json.JsonSerializer.Serialize(answer, FitJson), ct);
+                results.Add(new(a.StringId, true, null));
+            }
+            return Results.Ok(new Wire.DeskAnswersTaken(results.Count(r => r.Kept), results));
+        })
+        .WithName("TakeFitAnswers").WithTags("Checks").WithSummary("Take a helper's fit answers made elsewhere")
+        .WithDescription("Each answer is the JSON object the questions' `schema` describes, with the string's id and the `hash` of the question it answers. An answer is kept, in place of any before it, when its name is still in the list, its hash is that of the row as it stands now and its `fit` is one of the three; otherwise it is refused, with why, and the others are still taken. NOTHING IS DECIDED OR CHANGED by an answer: the list shows it on the row and puts what does not fit first, for a person to read and take back. For a project's operator; refused with 503 while the back end is in maintenance.")
+        .Produces<Wire.DeskAnswersTaken>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
         checks.MapPost("/work/take-back", (string project, Wire.StringNamed body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
             ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>

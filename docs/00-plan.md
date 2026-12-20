@@ -60,6 +60,12 @@ asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in
    AFTERWARDS listing every decision made on a library's word alone, with its take-back (the sensible minimum:
    the residue caught by a list). TEST before building: of the cards the tired user got wrong on the second set,
    how many each grade would have flagged.
+3h. THE SECOND SET RUN, 2026-12-20 (doc 19 section D): 46 decided, 38 right, 6 WRONG, 4 rightly left. Five of the
+   six are cards where no single candidate is the answer (none is right, or two people). OPEN, each on his word:
+   (a) the owner checks reports/set2/to-check.md (16 cards; Clark, Jane first); (b) MEND: the helper's candidate
+   number differs from the screen's order on five cards; (c) "Same as NAME" and the bold "listed first" line are
+   taken without a look: the ground's grade (3g) would have to speak there; (d) "none of these" and "two people"
+   are the hard cases: the card makes taking one a single press and the right act several.
 3f. THE SECOND SET, begun 2026-12-20 (the owner: no design removes every mistake, "the aim is a sensible minimum").
    50 waiting cards of people never opened before, drawn by reports/q-newset.sql in a fixed pseudo-random order:
    20 "a library's word alone, nothing against", 10 "something against" (dates, or a rival's sources), 10 "the named

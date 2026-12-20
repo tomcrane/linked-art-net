@@ -326,3 +326,24 @@ mistake, "the aim is a sensible minimum"; and the UI must serve other collection
   right on 6. On all 5 cards of several people it answered "unsure" and said why. The 2 the key cannot tell: one
   chosen, one "unsure". So its fault on this set is the opposite of the first set's: taking a candidate where there
   is none to take. Its answers are kept on the 50 cards for the run.
+- THE RUN (design F, the helper's button by the test switch, the tired user, once; 45 minutes, 286,000 tokens;
+  reports/set2/run-F-helper-tired-1.md, score-run.py; cleared after, the store checked clean, 50 queued).
+  46 decided, 4 skipped. Against the key (unchecked by the owner): 38 RIGHT, 6 WRONG, 2 decided where the key
+  cannot tell, 4 left, all four rightly (several people; the helper said "split by record" and the user skipped).
+  THE SIX: Clark, Jane and McKeown, William (a library's word alone; a "Same as" button and two like-headed blocks
+  ticked together; no candidate is right); West, Ian (the bold "listed first because its sources name a book":
+  that heading's book is one the right man says he did not write); Robinson, David (two men, both records given
+  to one by "Same as"); Schneider, Anna (the helper chose "probably, after a check"; taken in one press);
+  Boyd, M J (a like-looking heading taken, helper not asked). Five of the six are cards where NO single candidate
+  is the answer. Of the 7 the key says a library got wrong, the user was right on 4.
+  The helper: asked on 13 (an orange date line or an absurd description on the one pushed, or several level and
+  none fitting), followed on all 13; its cautions ("after a check", "open the heading first") were lost; "split
+  by record" gave a skip, not a split.
+  A FAULT FOUND: on five cards the candidate number in the helper's sentence was not the candidate's place on the
+  screen (the tag was right, the number wrong); a user going by the number takes the wrong one.
+  Other pulls: "Same as NAME" pressed every time; the bold line never weighed against "0.85 a looser match"; an
+  orange line on one candidate made the other feel like the only one left (Campbell, Frank).
+- THE GRADE OF A CARD'S GROUND, held against this run (plan 3g): none of the six wrong was a one-person card whose
+  candidate's own sources cite a book; West is of that grade by its heading and wrong, so the grade is not clean.
+  The stratified draw overstates how selective it is: of 5,573 waiting people only 209 are of the strong grade.
+  What the six share is rather: no candidate is right, or two people under one string.

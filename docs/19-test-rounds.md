@@ -352,3 +352,8 @@ mistake, "the aim is a sensible minimum"; and the UI must serve other collection
   a fuller form of the name is not found by the match. He accepted the card to it after about ten minutes with a
   web search whose first answer was wrong. So "no candidate is right" may mean "the right one was not offered":
   a fault of the candidate list, not of the card. To check for McKeown, Schneider and Boyd (on his word).
+- McKeown, William, by a search of the store (2026-12-20): the same. The right heading is loaded, "McKeown,
+  William C." (no2024091471, made from a publisher's page: associate professor of art history, University of
+  Memphis), and was not offered, though the card did offer two looser ones at 0.85 ("McKeown, William (William
+  Thomas)", "McKeown, William (Presbyterian minister)"). So a trailing initial or second forename is not matched
+  where a bracketed qualifier is. Two of two looked at. WHY it is not matched is not yet looked into.

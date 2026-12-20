@@ -68,6 +68,14 @@ asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in
    (ii) the AFTER-LIST of decisions made on a library's word alone, with take-back, where a fresh person or a
    helper in a batch asks the one narrow question "does this book fit this heading's other works?" (the helper's
    medium confidence is a flag for it); (iii) ON DEMAND, one press: "others of this name in the store", folded.
+   A FULLER HELPER, put to the owner 2026-12-20, none built: (1) a helper with one tool, "headings in the store of
+   this name in any fuller form"; (2) a helper that looks things up outside (what the key's agents did: right on
+   Clark and McKeown; about 8,700 tokens and minutes a card, so a batch, not a button; names and titles leave the
+   machine, paid on his key: a standing word needed); (3) the narrow FIT question over the after-list. Proposed:
+   3 as the sweep, 1 and 2 only for what 3 flags; always a proposal with its pages shown, never a silent change.
+   AND McKeown, William (doc 19 D): the right heading "McKeown, William C." was in the store and not offered,
+   while bracketed fuller forms were, at 0.85: TO LOOK INTO why a trailing initial or second forename is not
+   matched (read-only), before deciding anything about widening.
 3h. THE SECOND SET RUN, 2026-12-20 (doc 19 section D): 46 decided, 38 right, 6 WRONG, 4 rightly left. Five of the
    six are cards where no single candidate is the answer (none is right, or two people). OPEN, each on his word:
    (a) the owner checks reports/set2/to-check.md (16 cards; Clark, Jane first); (b) MEND: the helper's candidate

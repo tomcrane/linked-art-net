@@ -378,3 +378,8 @@ heading?", from the heading's sources, the other works listed under it, its date
   million. LIMITS: two planted cases; the 20 are assumed right, not checked; a famous author is easy, and an
   obscure one, where the model knows nothing, will be "cannot tell" or a guess. Clark's heading even holds an
   eighteenth-century exhibition, and it was still told apart.
+- BUILT AND TRIED END TO END the same day (checks?check=work, "Have an AI helper read these"): 30 questions taken out
+  through the page (rows 440 to 469 of the library's-word-alone list, the rule's and people's), answered by Opus as a
+  subagent (94,000 tokens), brought back through the page's form: all 30 kept and shown on their rows; all 30 "fits"
+  (23 high, 7 medium). These 30 answers are KEPT in the store, marked as a test in their model line. So of 50 real
+  rows asked so far, none flagged: the flag is rare, as hoped, and its worth rests on the two planted cases alone.

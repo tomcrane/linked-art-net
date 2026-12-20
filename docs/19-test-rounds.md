@@ -364,3 +364,17 @@ mistake, "the aim is a sensible minimum"; and the UI must serve other collection
   would gain at least one, 2,347 headings in all, about 8 a card on average; 55 gain one, 54 two to five, 41 six
   to twenty, 22 more than twenty ("Smith, John" 328, "Miller, John" 215). THE OWNER'S CONCERN HOLDS: too many as a
   default. If ever, only on demand ("others of this name in the store"), or for a helper's tool.
+
+## E. The fit question (2026-12-20)
+
+For the after-list (the check "Names decided by a work's record"): not "who is this" but "does this book fit this
+heading?", from the heading's sources, the other works listed under it, its dates and general knowledge; answers
+"fits", "does not fit", "cannot tell" with a line of why (text in reports/fit/make.py).
+
+- TRIAL, no paid call: Opus as a subagent, one agent, 22 questions: the first 20 rows of the list as it stands, and
+  two pairs known to be wrong (Clark, Jane with the Australian curator's heading; McKeown, William with the
+  painter's). RESULT: both known wrong pairs "does not fit" (medium), all 20 others "fits" (18 high, 2 medium),
+  none "cannot tell". About 3,500 tokens a question: the 573 rows on a library's word alone would be about two
+  million. LIMITS: two planted cases; the 20 are assumed right, not checked; a famous author is easy, and an
+  obscure one, where the model knows nothing, will be "cannot tell" or a guess. Clark's heading even holds an
+  eighteenth-century exhibition, and it was still told apart.

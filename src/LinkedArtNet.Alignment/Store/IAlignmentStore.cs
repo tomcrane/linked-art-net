@@ -259,6 +259,9 @@ public interface IAlignmentStore
     Task<bool> RevertRecordDecisionAsync(string dataset, long id, CancellationToken ct = default);
 
     /// <summary>What stands by one rule's method in a project: the strings decided so, and the records decided so for themselves, newest first.</summary>
+    /// <summary>What people decided, and still stands, as an entity holding the heading that a library's record of one of the name's works names (the after-list, 2026-12-20).</summary>
+    Task<IReadOnlyList<Reconciliation.PersonDecidedOnNamed>> PersonDecidedOnNamedAsync(string dataset, CancellationToken ct = default);
+
     Task<IReadOnlyList<Reconciliation.RuleDecided>> DecidedByMethodAsync(string dataset, string method, long? stringId = null, CancellationToken ct = default);
     /// <summary>Entities of the dataset, aligned or confirmed and of the classes given, whose label begins as the text does and is as long to within a letter: candidates for a near spelling, with how many records stand on each.</summary>
     Task<IReadOnlyList<(string Id, string Label, int Records)>> LabelsNearAsync(string dataset, string text, IReadOnlyCollection<EntityClass> classes, CancellationToken ct = default);

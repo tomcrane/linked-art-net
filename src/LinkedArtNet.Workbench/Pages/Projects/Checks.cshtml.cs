@@ -41,6 +41,8 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
     /// <summary>What the rule for the one a work's record names has decided: the page of it shown, and the whole's size.</summary>
     public WorkDecidedList? ByWork { get; private set; }
     [BindProperty(SupportsGet = true)] public int Skip { get; set; }
+    /// <summary>The list of names decided by a work's record, narrowed to those that rest on the library's word alone.</summary>
+    [BindProperty(SupportsGet = true)] public bool Alone { get; set; }
     public IReadOnlyList<ThinPlaceFound> Thin { get; private set; } = [];
     public string? HomePlace { get; private set; }
     public PlaceDecision? Plan { get; private set; }
@@ -69,7 +71,7 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
             case "notnames": NotNames = (await Api.CheckListAsync<NotNameList>(Reviewer, Dataset, "notnames", ct)).Items; break;
             case "namesakes": { var list = await Api.CheckListAsync<NamesakeList>(Reviewer, Dataset, "namesakes", ct); (Namesakes, YearsBefore) = (list.Items, list.YearsBefore); break; }
             case "cited": { var list = await Api.CheckListAsync<CitedList>(Reviewer, Dataset, "cited", ct); (Cited, CitedTotal) = (list.Items, list.Total); break; }
-            case "work": ByWork = await Api.DecidedByWorkAsync(Reviewer, Dataset, Skip, ct); break;
+            case "work": ByWork = await Api.DecidedByWorkAsync(Reviewer, Dataset, Skip, Alone, ct); break;
             case "joined": Joined = (await Api.CheckListAsync<JoinedList>(Reviewer, Dataset, "joined", ct)).Items; break;
             case "thin": { var list = await Api.CheckListAsync<ThinPlaceList>(Reviewer, Dataset, "thin", ct); (Thin, HomePlace) = (list.Items, list.HomePlace); break; }
             default:
@@ -145,7 +147,15 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
     public Task<IActionResult> OnPostCitedGiveAsync(string id, string uri) => ActAsync("cited/give", new IdentifierToAdd(id, uri), new { dataset = Dataset, check = "cited" });
 
     /// <summary>What the rule for the one a work's record names decided of one name is taken back: the name waits at the desk as it did.</summary>
-    public Task<IActionResult> OnPostTakeBackWorkAsync(long id) => ActAsync("work/take-back", new StringNamed(id), new { dataset = Dataset, check = "work", skip = Skip });
+    public Task<IActionResult> OnPostTakeBackWorkAsync(long id) => ActAsync("work/take-back", new StringNamed(id), new { dataset = Dataset, check = "work", skip = Skip, alone = Alone ? "true" : null });
+
+    /// <summary>Takes back what a PERSON decided of a name in that list: the desk's own undo, so the name waits at the desk again.</summary>
+    public async Task<IActionResult> OnPostTakeBackPersonAsync(long id)
+    {
+        var back = new { dataset = Dataset, check = "work", skip = Skip, alone = Alone ? "true" : null };
+        try { return Flash((await Api.DeskActAsync(Reviewer, Dataset, id, "undo", new DeskAct(), HttpContext.RequestAborted)).Said, back); }
+        catch (AlignmentApiException said) when (Said(said)) { return Flash(said.Message, back); }
+    }
 
     /// <summary>The sixth check: the string is right where it is; its rows leave the list and are not brought back.</summary>
     public Task<IActionResult> OnPostCitedStaysAsync(long id) => ActAsync("cited/stays", new StringNamed(id), new { dataset = Dataset, check = "cited" });

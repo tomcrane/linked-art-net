@@ -6719,7 +6719,7 @@
           "Checks"
         ],
         "summary": "Names decided by a work\u0027s record",
-        "description": "What the rule for the one a work\u0027s record names has decided and still stands, the latest first: a name whole, or some of its records. The rule goes by a library\u0027s record of the book, and a library\u0027s record can name the wrong person of a name: this is where a person reads what it did. \u0060skip\u0060 and \u0060limit\u0060 (50 unless said, 200 at most).",
+        "description": "What stands on a library\u0027s record of a name\u0027s own book, the latest first: what the rule for the one a work\u0027s record names decided (a name whole, or some of its records), and what a person decided at the desk as an entity holding the heading such a record names (\u0060by\u0060 says who). A library\u0027s record can name the wrong person of a name: this is where a person reads what was done. \u0060condition\u0060 is \u0060cited\u0060 where the heading\u0027s own sources cite a title, otherwise the name rests on the library\u0027s word alone (\u0060dated\u0060 by the rule, \u0060alone\u0060 by a person); \u0060alone=true\u0060 lists only those. \u0060skip\u0060 and \u0060limit\u0060 (50 unless said, 200 at most).",
         "operationId": "ListDecidedByWork",
         "parameters": [
           {
@@ -6752,6 +6752,13 @@
                 "string"
               ],
               "format": "int32"
+            }
+          },
+          {
+            "name": "alone",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -19657,6 +19664,31 @@
               "$ref": "#/components/schemas/WorkDecidedString"
             },
             "description": "The names, the latest decided first."
+          },
+          "alone": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many of the names rest on the library\u0027s word alone: the heading\u0027s own sources cite none of the titles.",
+            "format": "int32",
+            "default": 0
+          },
+          "byPerson": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many of the names a person decided, not the rule.",
+            "format": "int32",
+            "default": 0
+          },
+          "onlyAlone": {
+            "type": "boolean",
+            "description": "True when the list was asked for with \u0060alone\u0060: only those names are in it and in \u0060Total\u0060.",
+            "default": false
           }
         },
         "description": "What the rule for the one a work\u0027s record names has decided and still stands: for a person to read, and to take back where it is wrong."
@@ -19728,7 +19760,7 @@
               "null",
               "string"
             ],
-            "description": "\u0022cited\u0022: the heading\u0027s own sources cite a title of the name\u0027s records; \u0022dated\u0022: the heading is dated and the person was of age."
+            "description": "\u0022cited\u0022: the heading\u0027s own sources cite a title of the name\u0027s records; \u0022dated\u0022: the heading is dated and the person was of age; \u0022alone\u0022 (a person\u0027s decision): the heading\u0027s sources cite none of the titles."
           },
           "whole": {
             "type": "boolean",
@@ -19754,6 +19786,13 @@
             "type": "string",
             "description": "When.",
             "format": "date-time"
+          },
+          "by": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Who decided it at the desk; null where the rule did."
           }
         },
         "description": "A name the rule decided, whole or for some of its records."

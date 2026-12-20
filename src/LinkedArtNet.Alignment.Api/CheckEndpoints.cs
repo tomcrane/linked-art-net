@@ -106,10 +106,12 @@ public static class CheckEndpoints
 
     private const string WorkTitle = "Names decided by a work's record";
 
-    private static async Task<Wire.CheckCount> WorkCountAsync(IAlignmentStore store, string dataset, CancellationToken ct)
+    private static async Task<Wire.CheckCount> WorkCountAsync(IAlignmentStore store, string dataset, ProjectManifest manifest, CancellationToken ct)
     {
         var rows = await store.DecidedByMethodAsync(dataset, WorkRule.Method, null, ct);
-        return new("work", WorkTitle, rows.Select(r => r.StringId).Distinct().Count(), new Dictionary<string, int> { ["whole"] = rows.Count(r => r.RecordDecisionId is null) });
+        var people = PersonDecided(await store.PersonDecidedOnNamedAsync(dataset, ct), manifest);
+        var ruled = WorkDecided(rows, manifest);
+        return new("work", WorkTitle, ruled.Count + people.Count, new Dictionary<string, int> { ["whole"] = rows.Count(r => r.RecordDecisionId is null), ["by-person"] = people.Count, ["alone"] = ruled.Concat(people).Count(x => x.Condition != "cited") });
     }
 
     private static List<Wire.WorkDecidedString> WorkDecided(IReadOnlyList<RuleDecided> rows, ProjectManifest manifest) =>
@@ -146,6 +148,17 @@ public static class CheckEndpoints
             return new Wire.WorkDecidedString(first.StringId, first.Raw, manifest.FieldName(first.Context), first.EntityId, first.EntityLabel, Said("heading"), Said("headingLabel"), Said("condition"), whole,
                 whole ? Math.Max(records, 1) : g.Count(r => r.RecordDecisionId is not null), [.. titles.Take(3)], g.Max(r => r.At));
         }).OrderByDescending(x => x.At).ThenBy(x => x.String)];
+
+    /// <summary>What people decided as an entity holding the heading a library's record of the name's own book names: a row a name, "cited" where a line the heading was made from cites one of the titles, "alone" where none does.</summary>
+    private static List<Wire.WorkDecidedString> PersonDecided(IReadOnlyList<PersonDecidedOnNamed> rows, ProjectManifest manifest) =>
+        [.. rows.Where(r => LocWorks.IsOfRecord(r.RecordTitle, r.WorkTitle)).GroupBy(r => r.StringId).Select(g =>
+        {
+            var first = g.First();
+            var titles = g.Select(r => r.RecordTitle).Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t!).Distinct(StringComparer.Ordinal).ToList();
+            var cited = g.Any(r => r.Sources.Any(line => TitleCitation.Cites(line, r.RecordTitle, r.Raw)));
+            return new Wire.WorkDecidedString(first.StringId, first.Raw, manifest.FieldName(first.Context), first.EntityId, first.EntityLabel, first.Heading, first.HeadingLabel, cited ? "cited" : "alone", true,
+                titles.Count, [.. titles.Take(3)], g.Max(r => r.At), first.Reviewer ?? "someone");
+        })];
 
     private static RouteHandlerBuilder Listed<T>(this RouteHandlerBuilder route, string name, string summary, string description) =>
         route.WithName(name).WithTags("Checks").WithSummary(summary).WithDescription(description)
@@ -295,7 +308,7 @@ public static class CheckEndpoints
                 new("cited", "Authors whose book another record cites", kept.Cited.Select(c => c.StringId).Distinct().Count(), new Dictionary<string, int>()),
                 new("thin", "Places that say too little", kept.Thin.Count, new Dictionary<string, int> { ["one-to-give"] = kept.Thin.Count(t => t.Offer is not null && t.Holder is null) }),
                 new("joined", CheckLists.JoinedTitle, kept.Joined.Count, new Dictionary<string, int>()),
-                await WorkCountAsync(store, p.Project.Dataset, ct),
+                await WorkCountAsync(store, p.Project.Dataset, p.Manifest, ct),
             ]));
         })
         .Listed<Wire.ChecksSummary>("CountChecks", "How much each check holds", "Counted from the lists as kept: made at the first asking (some seconds for a large project), served as they stand afterwards and made again behind the answer once two minutes old; dropped when something is decided. A check's own list is made afresh.");
@@ -470,14 +483,17 @@ public static class CheckEndpoints
             }, ct))
         .Decided("KeepCitedString", "Say a string is right where it is", "Its rows leave the list and are not brought back.");
 
-        checks.MapGet("/work", async (string project, int? skip, int? limit, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
+        checks.MapGet("/work", async (string project, int? skip, int? limit, bool? alone, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
         {
             var (p, refused) = await ReadAsync(http, access, store, projects, project, ct);
             if (refused is not null) return refused;
-            var all = WorkDecided(await store.DecidedByMethodAsync(p!.Project.Dataset, WorkRule.Method, null, ct), p.Manifest);
-            return Results.Ok(new Wire.WorkDecidedList(all.Count, all.Sum(x => x.Records), [.. all.Skip(Math.Max(0, skip ?? 0)).Take(Math.Clamp(limit ?? CitedAtOnce, 1, 200))]));
+            var every = WorkDecided(await store.DecidedByMethodAsync(p!.Project.Dataset, WorkRule.Method, null, ct), p.Manifest)
+                .Concat(PersonDecided(await store.PersonDecidedOnNamedAsync(p.Project.Dataset, ct), p.Manifest)).OrderByDescending(x => x.At).ThenBy(x => x.String).ToList();
+            var all = alone == true ? every.Where(x => x.Condition != "cited").ToList() : every;
+            return Results.Ok(new Wire.WorkDecidedList(all.Count, all.Sum(x => x.Records), [.. all.Skip(Math.Max(0, skip ?? 0)).Take(Math.Clamp(limit ?? CitedAtOnce, 1, 200))],
+                every.Count(x => x.Condition != "cited"), every.Count(x => x.By is not null), alone == true));
         })
-        .Listed<Wire.WorkDecidedList>("ListDecidedByWork", WorkTitle, "What the rule for the one a work's record names has decided and still stands, the latest first: a name whole, or some of its records. The rule goes by a library's record of the book, and a library's record can name the wrong person of a name: this is where a person reads what it did. `skip` and `limit` (50 unless said, 200 at most).");
+        .Listed<Wire.WorkDecidedList>("ListDecidedByWork", WorkTitle, "What stands on a library's record of a name's own book, the latest first: what the rule for the one a work's record names decided (a name whole, or some of its records), and what a person decided at the desk as an entity holding the heading such a record names (`by` says who). A library's record can name the wrong person of a name: this is where a person reads what was done. `condition` is `cited` where the heading's own sources cite a title, otherwise the name rests on the library's word alone (`dated` by the rule, `alone` by a person); `alone=true` lists only those. `skip` and `limit` (50 unless said, 200 at most).");
 
         checks.MapPost("/work/take-back", (string project, Wire.StringNamed body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
             ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>

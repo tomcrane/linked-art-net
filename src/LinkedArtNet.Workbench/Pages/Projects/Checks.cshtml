@@ -446,8 +446,12 @@ else if (Model.Check == "work" && Model.ByWork is { } byWork)
     @* not a list of things wrong: a list of what a rule decided on another library's word, for a person to read (the owner, 2026-12-18:
        less work at the desk against a misplaced confidence in a namesake's record). One act, on the row: take it back *@
     <h2>Names decided by a work's record <span class="muted small">@byWork.Total.ToString("N0")</span></h2>
-    <p class="small muted">A name that was waiting, decided because a library's record of its own book names one person of the name: the name agrees by a forename in full, the title is one a namesake would not share, and the heading either cites a title of the name's records or gives dates that fit. <strong>The rule goes by that library's cataloguing, which is sometimes wrong about which person of a name wrote a book.</strong> This is where to read what it did: open a name's card to see its records, and take back any that is wrong. The name then waits at the desk as it did before.</p>
-    @if (byWork.Items.Count == 0) { <p class="notice">Nothing stands by this rule.</p> }
+    <p class="small muted">Names joined to the heading that a library's record of their own book names: by the rule (the name agrees by a forename in full, the title is one a namesake would not share, and the heading either cites a title of the name's records or gives dates that fit), or by a person at the desk. <strong>All of them go by that library's cataloguing, which is sometimes wrong about which person of a name wrote a book.</strong> This is where to read what was done: open a name's card to see its records, and take back any that is wrong. The name then waits at the desk as it did before.</p>
+    <p class="small" data-work-ground>
+        @if (Model.Alone) { <strong>Showing only the @byWork.Alone.ToString("N0") that rest on the library's word alone</strong><text>: the heading's own sources cite none of the titles, so nothing but the library's record connects the person with the book. </text><a href="/p/@Model.Dataset/checks?check=work">Show all</a> }
+        else { <text>@byWork.Alone.ToString("N0") of these rest on <strong>the library's word alone</strong>: the heading's own sources cite none of the titles. </text><a href="/p/@Model.Dataset/checks?check=work&amp;alone=true">Show only those</a> }
+        <span class="muted">· @byWork.ByPerson.ToString("N0") of all were decided by a person, the rest by the rule.</span></p>
+    @if (byWork.Items.Count == 0) { <p class="notice">Nothing stands here.</p> }
     else
     {
         <p class="small muted" data-work-count>@byWork.Total.ToString("N0") name@(byWork.Total == 1 ? "" : "s"), @byWork.Records.ToString("N0") record@(byWork.Records == 1 ? "" : "s"); the latest decided first.</p>
@@ -461,16 +465,17 @@ else if (Model.Check == "work" && Model.ByWork is { } byWork)
                         @foreach (var t in w.Titles) { <br />@t }
                         <br /><span class="muted">@(w.Whole ? "the name, every record of it" : w.Records + (w.Records == 1 ? " record" : " records") + " of it; the rest wait at the desk")</span></td>
                     <td class="small">@if (w.Entity is { } e) { <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(e)" target="_blank" rel="noopener">@(w.EntityLabel ?? e)</a> }</td>
-                    <td class="small">@if (w.Heading is { } h) { <a href="@h" target="_blank" rel="noopener">@(w.HeadingLabel ?? h)</a><br /> }<span class="muted">@(w.Condition == "cited" ? "the heading's own sources cite a title of this name's records" : "the heading is dated, and the dates fit the records")</span></td>
-                    <td class="small"><form method="post" asp-page-handler="TakeBackWork" asp-route-skip="@Model.Skip" class="inline"><input type="hidden" name="id" value="@w.String" /><button type="submit" class="secondary small" style="white-space:nowrap">Take it back</button></form></td>
+                    <td class="small">@if (w.Heading is { } h) { <a href="@h" target="_blank" rel="noopener">@(w.HeadingLabel ?? h)</a><br /> }<span class="muted">@(w.Condition switch { "cited" => "the heading's own sources cite a title of this name's records", "dated" => "the library's word alone; the heading is dated, and the dates fit the records", _ => "the library's word alone: the heading's sources cite none of the titles" })</span>
+                        <br /><span class="muted">decided by @(w.By is null ? "the rule" : w.By), @w.At.ToLocalTime().ToString("d MMM yyyy")</span></td>
+                    <td class="small"><form method="post" asp-page-handler="@(w.By is null ? "TakeBackWork" : "TakeBackPerson")" asp-route-skip="@Model.Skip" asp-route-alone="@(Model.Alone ? "true" : null)" class="inline"><input type="hidden" name="id" value="@w.String" /><button type="submit" class="secondary small" style="white-space:nowrap">Take it back</button></form></td>
                 </tr>
             }
             </tbody>
         </table>
         <p class="small">
-            @if (Model.Skip > 0) { <a href="/p/@Model.Dataset/checks?check=work&amp;skip=@Math.Max(0, Model.Skip - 50)">the 50 before</a> }
+            @if (Model.Skip > 0) { <a href="/p/@Model.Dataset/checks?check=work&amp;skip=@Math.Max(0, Model.Skip - 50)@(Model.Alone ? "&alone=true" : "")">the 50 before</a> }
             @if (Model.Skip > 0 && Model.Skip + byWork.Items.Count < byWork.Total) { <text> · </text> }
-            @if (Model.Skip + byWork.Items.Count < byWork.Total) { <a href="/p/@Model.Dataset/checks?check=work&amp;skip=@(Model.Skip + 50)">the next 50</a> }
+            @if (Model.Skip + byWork.Items.Count < byWork.Total) { <a href="/p/@Model.Dataset/checks?check=work&amp;skip=@(Model.Skip + 50)@(Model.Alone ? "&alone=true" : "")">the next 50</a> }
             <span class="muted">@(Model.Skip + 1) to @(Model.Skip + byWork.Items.Count) of @byWork.Total.ToString("N0")</span>
         </p>
     }
@@ -687,8 +692,8 @@ else
             {
             <tr>
                 <td><a href="/p/@Model.Dataset/checks?check=work"><strong>Names decided by a work's record</strong></a></td>
-                <td class="small">Not a fault found: what a rule decided because a library's record of a name's own book names one person. That library is sometimes wrong about which person of a name wrote a book, so they are here to be read, and taken back where wrong.</td>
-                <td><strong>@Count("work").ToString("N0")</strong> name@(Count("work") == 1 ? "" : "s")<br /><span class="small muted">@PartCount("work", "whole") decided whole</span></td>
+                <td class="small">Not a fault found: names joined, by a rule or by a person, to the heading that a library's record of their own book names. That library is sometimes wrong about which person of a name wrote a book, so they are here to be read, and taken back where wrong.</td>
+                <td><strong>@Count("work").ToString("N0")</strong> name@(Count("work") == 1 ? "" : "s")<br /><span class="small muted"><a href="/p/@Model.Dataset/checks?check=work&amp;alone=true">@PartCount("work", "alone") on the library's word alone</a></span></td>
             </tr>
             }
             <tr>

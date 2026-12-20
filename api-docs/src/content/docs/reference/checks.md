@@ -18,7 +18,7 @@ There are seven, each known by a word, and an eighth list that is not a fault fo
 | `cited` | strings on one record of a name, where another record of that name cites the string's book |
 | `thin` | places with no gazetteer's or Wikidata's identifier, whose name the gazetteer has |
 | `joined` | identifiers a person was given by a name alone, which the rules would no longer join |
-| `work` | names a rule decided because a library's record of the name's own book names one person: to read, and to take back where wrong |
+| `work` | names joined, by a rule or by a person, to the heading a library's record of the name's own book names: to read, and to take back where wrong |
 
 Reading and deciding both need a `reviewer`. A project the person has no role in is answered `404`.
 
@@ -122,7 +122,8 @@ person.
 
 ### `GET /v1/projects/{project}/checks/work`
 
-What the rule for the one a work's record names has decided and still stands, the latest first. The rule decides a
+What stands on a library's record of a name's own book, the latest first: what the rule for the one a work's record
+names decided, and what a person decided at the desk as an entity that holds the heading such a record names. The rule decides a
 waiting name only where a library's record of its own book names one person of the name, the name agrees by a
 forename in full, the title is one a namesake would not share, and the heading either cites a title of the name's
 records or gives dates that fit. It goes by that library's cataloguing, which is sometimes wrong about which person
@@ -130,11 +131,15 @@ of a name wrote a book: this list is where a person reads what it did. A project
 manifest's `byWorkRecord` names fields.
 
 `skip` and `limit` (50 unless said, 200 at most) page through it; `total` is how many names, `records` how many
-records between them.
+records between them. `alone` is how many of the names rest on the library's word alone (the heading's own sources
+cite none of the titles), `byPerson` how many a person decided. With `alone=true` only the names that rest on the
+library's word alone are listed and counted in `total`, and `onlyAlone` is true.
 
 Each item is a name (`string`, `text`, `field`), the entity it was decided as (`entity`, `entityLabel`), the heading
 the work's record names (`heading`, `headingLabel`), and `condition`: `cited` (the heading's own sources cite a
-title of the name's records) or `dated` (the heading is dated, and the dates fit the records). `whole` says the name
+title of the name's records), `dated` (by the rule: the heading is dated, and the dates fit the records) or `alone`
+(by a person: the heading's sources cite none of the titles). `by` is who decided it at the desk, and is absent where
+the rule did: such a name is taken back with the desk's own `undo`, not with `work/take-back`. `whole` says the name
 itself was decided; where false only `records` of its records were, and the rest wait at the desk. `titles` are up
 to three of the records' titles, `at` when it was decided.
 

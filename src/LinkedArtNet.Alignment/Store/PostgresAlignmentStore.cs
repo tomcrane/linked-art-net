@@ -2646,6 +2646,31 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return list;
     }
 
+    public async Task<IReadOnlyList<Reconciliation.PersonDecidedOnNamed>> PersonDecidedOnNamedAsync(string dataset, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            """
+            select distinct s.id, s.raw, s.context, d.entity_id, e.label, d.reviewer, d.decided_at, wa.agent_uri, coalesce(ar.label, wa.agent_label), rc.title, wa.work_title,
+                   case when jsonb_typeof(ar.data->'sources') = 'array' then array(select jsonb_array_elements_text(ar.data->'sources')) else '{}'::text[] end
+            from decisions d join source_strings s on s.id = d.source_string_id and s.dataset = @dataset
+                 join occurrences o on o.string_id = s.id and o.dataset = s.dataset
+                 join work_agents wa on wa.dataset = o.dataset and wa.system = o.system and wa.record_id = o.record_id
+                 join records rc on rc.dataset = wa.dataset and rc.system = wa.system and rc.record_id = wa.record_id
+                 join entity_equivalents q on q.entity_id = d.entity_id and q.uri = wa.agent_uri
+                 left join authority_records ar on ar.uri = wa.agent_uri
+                 left join entities e on e.id = d.entity_id
+            where d.valid and d.method = @method
+            order by 7 desc, 1
+            """);
+        cmd.CommandTimeout = 120;
+        Add(cmd, "dataset", dataset); Add(cmd, "method", DecisionMethod.Human);
+        var list = new List<Reconciliation.PersonDecidedOnNamed>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct))
+            list.Add(new(r.GetInt64(0), r.GetString(1), r.GetString(2), Str(r, 3), Str(r, 4), Str(r, 5), r.GetFieldValue<DateTimeOffset>(6), r.GetString(7), Str(r, 8), Str(r, 9), Str(r, 10), r.GetFieldValue<string[]>(11)));
+        return list;
+    }
+
     public async Task<IReadOnlyList<Reconciliation.RuleDecided>> DecidedByMethodAsync(string dataset, string method, long? stringId = null, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand(

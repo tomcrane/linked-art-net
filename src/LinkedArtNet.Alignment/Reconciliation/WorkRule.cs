@@ -6,6 +6,9 @@ using LinkedArtNet.Alignment.Store;
 namespace LinkedArtNet.Alignment.Reconciliation;
 
 /// <summary>Something that stands by a rule's method: a string's own decision (<see cref="RecordDecisionId"/> null), or one record's.</summary>
+/// <summary>A name a PERSON decided as an entity that holds the heading a library's record of one of its works names: one row for each such record and heading, with the lines the heading was made from.</summary>
+public sealed record PersonDecidedOnNamed(long StringId, string Raw, string Context, string? EntityId, string? EntityLabel, string? Reviewer, DateTimeOffset At, string Heading, string? HeadingLabel, string? RecordTitle, string? WorkTitle, IReadOnlyList<string> Sources);
+
 public sealed record RuleDecided(long StringId, string Raw, string Context, string? EntityId, string? EntityLabel, long? RecordDecisionId, string? System, string? RecordId, string? EvidenceJson, DateTimeOffset At);
 
 /// <summary>One record of a string the rule would decide: the record, the field the string is in there, and the work that names the heading.</summary>

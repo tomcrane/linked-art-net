@@ -1040,7 +1040,10 @@ public sealed record CitedList(int Total, IReadOnlyList<CitedString> Items);
 /// <param name="Total">How many names.</param>
 /// <param name="Records">How many records between them.</param>
 /// <param name="Items">The names, the latest decided first.</param>
-public sealed record WorkDecidedList(int Total, int Records, IReadOnlyList<WorkDecidedString> Items);
+/// <param name="Alone">How many of the names rest on the library's word alone: the heading's own sources cite none of the titles.</param>
+/// <param name="ByPerson">How many of the names a person decided, not the rule.</param>
+/// <param name="OnlyAlone">True when the list was asked for with <c>alone</c>: only those names are in it and in <c>Total</c>.</param>
+public sealed record WorkDecidedList(int Total, int Records, IReadOnlyList<WorkDecidedString> Items, int Alone = 0, int ByPerson = 0, bool OnlyAlone = false);
 
 /// <summary>A name the rule decided, whole or for some of its records.</summary>
 /// <param name="String">The string's number.</param>
@@ -1050,12 +1053,13 @@ public sealed record WorkDecidedList(int Total, int Records, IReadOnlyList<WorkD
 /// <param name="EntityLabel">That entity's label.</param>
 /// <param name="Heading">The address of the heading the work's record names.</param>
 /// <param name="HeadingLabel">The heading.</param>
-/// <param name="Condition">"cited": the heading's own sources cite a title of the name's records; "dated": the heading is dated and the person was of age.</param>
+/// <param name="Condition">"cited": the heading's own sources cite a title of the name's records; "dated": the heading is dated and the person was of age; "alone" (a person's decision): the heading's sources cite none of the titles.</param>
 /// <param name="Whole">The name itself was decided: every record of it; false where only some records were.</param>
 /// <param name="Records">How many records the rule decided.</param>
 /// <param name="Titles">Their titles, three at most.</param>
 /// <param name="At">When.</param>
-public sealed record WorkDecidedString(long String, string Text, string Field, string? Entity, string? EntityLabel, string? Heading, string? HeadingLabel, string? Condition, bool Whole, int Records, IReadOnlyList<string> Titles, DateTimeOffset At);
+/// <param name="By">Who decided it at the desk; null where the rule did.</param>
+public sealed record WorkDecidedString(long String, string Text, string Field, string? Entity, string? EntityLabel, string? Heading, string? HeadingLabel, string? Condition, bool Whole, int Records, IReadOnlyList<string> Titles, DateTimeOffset At, string? By = null);
 
 /// <summary>
 /// A string decided as one record of a name (<c>Entity</c>), with the records of that name whose source cites a book the string is in.

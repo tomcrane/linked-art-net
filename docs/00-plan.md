@@ -76,6 +76,17 @@ asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in
    AND McKeown, William (doc 19 D): the right heading "McKeown, William C." was in the store and not offered,
    while bracketed fuller forms were, at 0.85: TO LOOK INTO why a trailing initial or second forename is not
    matched (read-only), before deciding anything about widening.
+3i. MOVING ON FROM THE CARD, agreed 2026-12-20 (the owner: "we could be here forever"; "we can always circle
+   back"). No further usability run until something substantial changes, then once, on the frozen set. IN THIS ORDER:
+   (1) DESIGN F IS THE DESK'S CARD: make it the default, mend the helper's numbering (its sentence's number is not
+   the screen's place on five cards of 50). (2) THE AFTER-LIST: decisions made on a library's word alone, with
+   take-back; the owner: a good thing to hand to AI IN BATCH, by the server's helper and also by the user's own
+   agent and model on their own tokens (the question "does this book fit this heading's other works?"; see "the
+   helper by the user's own agent", section 3). (3) THE LINKED ART OUTPUT, the main line: the owner wants to see
+   how it turns out, where the knowledge the tool gained is added to it, and how the ARCHIVAL HIERARCHY comes out.
+   For succession use ROB SANDERSON'S PATTERN (docs/upstream-issues.md section 7) though it breaks the published
+   schema; keep a LOCAL SCHEMA of our own, more permissive for that case, which also gives him something to look at.
+   Held as designs: the varying caution (3g), the fuller helper, the fuller-name match (count in doc 19 D).
 3h. THE SECOND SET RUN, 2026-12-20 (doc 19 section D): 46 decided, 38 right, 6 WRONG, 4 rightly left. Five of the
    six are cards where no single candidate is the answer (none is right, or two people). OPEN, each on his word:
    (a) the owner checks reports/set2/to-check.md (16 cards; Clark, Jane first); (b) MEND: the helper's candidate

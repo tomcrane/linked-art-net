@@ -277,6 +277,13 @@ presses what the card points to. The answer is sought in the interface, so desig
   too on 55); THE LIBRARY'S WORD ALONE on 729, of which a rival's sources cite a title on 12 and dates stand
   against on 46. So about 670 cards are of Williamson's kind by the signs a program can read: how many of them are
   wrong is what a new set must say (the seeded three were picked as traps and give no rate).
+- THE SAME 18 AGAIN, UNCHANGED (2026-12-20, start 08:15 UTC; reports/ux-cmp-F2-helper-tired-short-2.md; cleared
+  after). EVERY CARD DECIDED AS IN THE RUN BEFORE: the same record on all 18, the button on the same three,
+  Williamson taken the same way ("a half-fit feels like a fit"), Carey right by the description with three of six
+  candidates never looked at. So the simulated user, with one brief, is near to deterministic: a repeat is not a
+  second sample, and a third was not run. What varies a result is the CARDS and the PERSON described, not the
+  dice: a spread needs new cards, or a second brief (a different temper: hurried but suspicious, or new to the
+  job), not more runs of this one.
 - ACROSS THE FOUR: wrong decisions of any kind by the tired user: A 5, B 2, C 2, D 8. Whatever the card points with
   (tag, button that names, first place) is followed; taking one pointer away hands the job to the next.
 - (Written after three runs:) ACROSS THE THREE: the tag "a work's record names this one" is the thing to change. Evidence beside it does not

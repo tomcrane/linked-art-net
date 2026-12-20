@@ -46,7 +46,7 @@ asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in
 2. DONE 2026-12-19 (doc 19 section C: right one first on 47 of 50; local line speaks on 3 of 6 traps). A FREE CHECK: read the 56 seeded cards under E WITHOUT asking outside (`&hold=1`) and count on how many the local
    line alone tells the right candidate from the wrong; if few of the six traps, asking must be the default.
 3e. RUN 2026-12-19 (the 18, F as changed, with the button): unchanged, Williamson taken again, no control lost
-   (doc 19 section C). NEXT, on the owner's word, in this order: (a) the same 18 run two or three times more,
+   (doc 19 section C). NEXT, on the owner's word, in this order: (a) DONE 2026-12-20, one repeat, every card decided alike, so a repeat is no second sample (doc 19): the same 18 run two or three times more,
    unchanged, for the run-to-run spread; (b) DONE 2026-12-20, about 670 of Williamson's kind, doc 19: the count of library-word-only cards mended (it read the kept works
    list as a heading's own source); (c) a NEW SET of about 50, key made blind to the designs, traps checked by the
    owner, frozen until a design is fixed. Small: the library's attribution is said twice on one candidate under F.

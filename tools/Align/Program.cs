@@ -289,6 +289,62 @@ switch (args[0])
         catch (LinkedArtNet.Alignment.Jobs.JobRefusalException refused) { Console.Error.WriteLine(refused.Message); return 2; }
     }
 
+    // validate-output --folder <output folder> [--schema local|1.0] [--schemas <repository's schemas/linked-art>] [--write-schema <folder>]
+    // [--sample N]: EVERY DOCUMENT of an output folder checked against the Linked Art 1.0 JSON schemas, or (the default) against
+    // the LOCAL schema: those with the changes of schemas/linked-art/local/changes.json applied, which admit the shapes this
+    // toolkit writes that the published schema refuses. Says how many documents of each type pass and fail, and the kinds of
+    // failure with an example of each. Reads only.
+    case "validate-output":
+    {
+        if (Option("--folder") is not { } checkedFolder || !Directory.Exists(checkedFolder)) { Console.Error.WriteLine("Give --folder <output folder>."); return 2; }
+        var schemasAt = Option("--schemas");
+        for (var up = new DirectoryInfo(Directory.GetCurrentDirectory()); schemasAt is null && up is not null; up = up.Parent)
+            if (Directory.Exists(Path.Combine(up.FullName, "schemas", "linked-art", "1.0"))) schemasAt = Path.Combine(up.FullName, "schemas", "linked-art");
+        if (schemasAt is null || !Directory.Exists(Path.Combine(schemasAt, "1.0"))) { Console.Error.WriteLine("The schemas were not found: give --schemas <the repository's schemas/linked-art folder>."); return 2; }
+        var which = Option("--schema") ?? "local";
+        LinkedArtNet.Examples.SchemaValidation validator;
+        if (which == "1.0") { validator = LinkedArtNet.Examples.SchemaValidation.Load(Path.Combine(schemasAt, "1.0")); Console.WriteLine("Against the Linked Art 1.0 schemas as published."); }
+        else if (which == "local")
+        {
+            var (local, changes) = LinkedArtNet.Examples.SchemaValidation.LoadLocal(Path.Combine(schemasAt, "1.0"), Path.Combine(schemasAt, "local", "changes.json"), Option("--write-schema"));
+            validator = local;
+            Console.WriteLine($"Against the local schema: Linked Art 1.0 with {changes.Count} change{(changes.Count == 1 ? "" : "s")} of our own:");
+            foreach (var c in changes) Console.WriteLine($"  - {c.Name} ({c.File} {c.Pointer})");
+        }
+        else { Console.Error.WriteLine("--schema is \"local\" or \"1.0\"."); return 2; }
+        var sample = int.TryParse(Option("--sample"), out var everyNth) && everyNth > 1 ? everyNth : 1;
+        var byType = new SortedDictionary<string, (int Passed, int Failed)>(StringComparer.Ordinal);
+        var shapes = new Dictionary<string, (int Count, string Example)>(StringComparer.Ordinal);
+        int read = 0, unreadable = 0, seen = 0;
+        foreach (var file in Directory.EnumerateFiles(checkedFolder, "*.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        {
+            if (Path.GetFileName(file).StartsWith('_')) continue;
+            if (seen++ % sample != 0) continue;
+            read++;
+            try
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(file));
+                var type = doc.RootElement.TryGetProperty("type", out var t) ? t.GetString() ?? "(no type)" : "(no type)";
+                var errors = validator.Errors(doc.RootElement);
+                var leaves = errors.Where(e => !errors.Any(o => o != e && o.SchemaLocation.StartsWith(e.SchemaLocation + "/", StringComparison.Ordinal) && o.InstanceLocation.StartsWith(e.InstanceLocation, StringComparison.Ordinal))).ToList();
+                var was = byType.GetValueOrDefault(type);
+                byType[type] = errors.Count == 0 ? (was.Passed + 1, was.Failed) : (was.Passed, was.Failed + 1);
+                foreach (var shape in leaves.Select(e => $"{type} {e.Shape}: {e.Message}").Distinct())
+                    shapes[shape] = shapes.TryGetValue(shape, out var had) ? (had.Count + 1, had.Example) : (1, Path.GetRelativePath(checkedFolder, file));
+            }
+            catch (Exception wrong) when (wrong is System.Text.Json.JsonException or InvalidDataException) { unreadable++; shapes[$"not read: {wrong.Message}"] = (1, Path.GetRelativePath(checkedFolder, file)); }
+            if (read % 20000 == 0) Console.Error.WriteLine($"  {read:N0} checked");
+        }
+        Console.WriteLine($"{read:N0} document{(read == 1 ? "" : "s")} checked{(sample > 1 ? $" (one in {sample})" : "")}: {byType.Values.Sum(x => x.Passed):N0} pass, {byType.Values.Sum(x => x.Failed):N0} fail{(unreadable > 0 ? $", {unreadable:N0} could not be read" : "")}.");
+        foreach (var (type, (passed, failed)) in byType) Console.WriteLine($"  {type,-22} {passed,9:N0} pass {failed,7:N0} fail");
+        if (shapes.Count > 0)
+        {
+            Console.WriteLine("What fails, by kind (documents, then one to look at):");
+            foreach (var (shape, (count, example)) in shapes.OrderByDescending(s => s.Value.Count).Take(40)) Console.WriteLine($"  {count,7:N0}  {shape}\n           {example}");
+        }
+        return byType.Values.Sum(x => x.Failed) + unreadable == 0 ? 0 : 1;
+    }
+
     case "compare-output":
     {
         if (Option("--from") is not { } fromFile || Option("--to") is not { } toFile) { Console.Error.WriteLine("Give --from <version file> --to <version file>."); return 2; }

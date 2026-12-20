@@ -270,7 +270,12 @@ an auction house under five names over two centuries; "National Gallery" meaning
   versions are compared: what was added, what is gone (and, from the store, which of those were merged into
   another), what changed, and which entities gained their first identifier. Terminal. Not yet: a change log
   in a form a harvester follows, and showing what changed inside a document.
-- `GAP` Checking the output against Linked Art's own schemas.
+- `BUILT` Checking the output against Linked Art's own schemas: every document of an output folder, with a count
+  by type and the kinds of failure. Terminal. It can be checked against the schemas as published, or against a
+  **local schema**: the published one with a short list of changes of our own, each with its reason
+  (`schemas/linked-art/local/changes.json`), for shapes the tool writes that the published schema refuses. Two so
+  far: one organisation following another (the successor's founding caused by the other's end), and a period said
+  to be the same as a period in an authority file.
 
 ## 9. Publish and use
 

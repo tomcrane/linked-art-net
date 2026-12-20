@@ -109,3 +109,9 @@ Found writing it, 2026-12-05 (not yet raised): the 1.0 JSON schema does not acce
 PMC's output). Either the schema's reference should admit the other event classes (Dissolution, Formation, and
 presumably Birth, Death, Destruction), or the reference is meant to be typed `Event`: to ask.
 
+The owner, 2026-12-20: keep writing the recommended shape though it breaks the published schema, and keep a more
+permissive schema of our own for the case, "which also gives Rob something to look at". Done the same day:
+`schemas/linked-art/local/changes.json` lists each change with its reason (this one, and a top-level Period's
+`equivalent`, which event.json types as Activity only: no upstream issue found by search); `Align validate-output`
+checks an output folder against either schema. Neither point has been raised upstream yet.
+

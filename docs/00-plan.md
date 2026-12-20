@@ -491,7 +491,9 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
 
 - The rule (owner, 2026-12-05): lose nothing by accident and add what the tool learned; what is left out is a
   person's decision, seen and counted. LUX is one use, not the use.
-- 16 of 185,525 PMC documents fail the 1.0 schema (10 Periods, 6 Groups; A 4375).
+- 16 of 185,525 PMC documents fail the 1.0 schema (10 Periods, 6 Groups; A 4375). Since 2026-12-20 both shapes are
+  kept as written and admitted by a LOCAL SCHEMA (`schemas/linked-art/local/changes.json`, two changes, each with
+  its reason; `Align validate-output --folder F [--schema local|1.0]`). For the owner to raise with Rob Sanderson.
 - Not written: the archive's records; the sale as an Activity with its sellers and date; provenance (a former owner
   is a statement and `about`); the library as a Set and a Group; roles of the kinds printer, bookseller, binder;
   `renamed_to` across two entities, `published_with`, a relation's date (A 4505 to 4526, A 4688).

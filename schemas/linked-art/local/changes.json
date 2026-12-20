@@ -1,0 +1,40 @@
+{
+  "about": "A more permissive schema of our own: the Linked Art 1.0 JSON schemas (../1.0, unchanged) with the changes listed here applied when they are loaded. Each change says what it replaces, why, and where it was discussed. Nothing here is Linked Art's: it is what this toolkit writes and believes the model allows, set down so that it can be read and argued with.",
+  "base": "https://linked.art/api/1.0/schema/",
+  "id": "https://linkedart.net/schemas/local/1.0/",
+  "changes": [
+    {
+      "name": "caused_by admits the other kinds of event",
+      "file": "core.json",
+      "pointer": "/$defs/caused_byProp/items",
+      "why": "The 1.0 schema's caused_by takes a reference typed Event or Activity only. The pattern recommended for one organisation following another (Rob Sanderson, Linked Art Slack, 2026-12-02) is that the successor's Formation is caused_by the predecessor's Dissolution: a reference typed Dissolution, which the schema refuses. In the model (sci:O13i_is_triggered_by) the range is an event of any kind, so the reference may be typed as any class of event.",
+      "discussed": "docs/upstream-issues.md section 7; not yet raised as an issue upstream",
+      "value": {
+        "anyOf": [
+          { "$ref": "#/$defs/EventRef" },
+          { "$ref": "#/$defs/ActivityRef" },
+          {
+            "title": "A reference to an event of a more particular class",
+            "type": "object",
+            "properties": {
+              "id": { "$ref": "#/$defs/idProp" },
+              "type": { "type": "string", "enum": ["Formation", "Dissolution", "Birth", "Death", "Production", "Destruction", "Creation"] },
+              "_label": { "$ref": "#/$defs/labelProp" },
+              "equivalent": { "$ref": "#/$defs/equivalentProp" }
+            },
+            "required": ["id", "type"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "a Period or an Event may be equivalent to one of its own kind",
+      "file": "event.json",
+      "pointer": "/properties/equivalent/allOf/1/items",
+      "why": "event.json is the schema of a top-level Period, Event or Activity, and its equivalent takes references typed Activity only: a Period that says it is the same as a period in an authority file (typed Period, as it must be) is refused. Taken to be an oversight in the schema.",
+      "discussed": "not yet raised as an issue upstream; no issue found by search, 2026-12-20",
+      "value": { "$ref": "core.json#/$defs/PeriodRefOrEventRefOrActivityRef" }
+    }
+  ]
+}

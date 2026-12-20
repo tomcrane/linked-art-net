@@ -58,6 +58,57 @@ public sealed class SchemaValidation
         return v;
     }
 
+    /// <summary>One change the local schema makes to the published one: what it replaces, and why.</summary>
+    public sealed record LocalChange(string Name, string File, string Pointer, string Why, string? Discussed);
+
+    /// <summary>
+    /// The published schemas with a list of changes applied as they are loaded (<c>schemas/linked-art/local/changes.json</c>):
+    /// a more permissive schema of our own, for shapes the toolkit writes that the published schema refuses. Every schema is
+    /// given the local identifier base, so both can be loaded in one process. <paramref name="writeTo"/>, when given, is a
+    /// folder the changed schemas are written to as files.
+    /// </summary>
+    public static (SchemaValidation Schema, IReadOnlyList<LocalChange> Changes) LoadLocal(string schemaDirectory, string changesFile, string? writeTo = null)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(changesFile));
+        var root = doc.RootElement;
+        var (from, to) = (root.GetProperty("base").GetString()!, root.GetProperty("id").GetString()!);
+        var changes = root.GetProperty("changes").EnumerateArray().ToList();
+        var v = new SchemaValidation();
+        var made = new List<LocalChange>();
+        if (writeTo is not null) Directory.CreateDirectory(writeTo);
+        foreach (var file in Directory.GetFiles(schemaDirectory, "*.json").Order(StringComparer.Ordinal))
+        {
+            var name = Path.GetFileName(file);
+            if (name == "manifest.json") continue;
+            var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(file))!;
+            foreach (var change in changes.Where(c => c.GetProperty("file").GetString() == name))
+            {
+                var pointer = change.GetProperty("pointer").GetString()!;
+                var parts = pointer.Split('/', StringSplitOptions.RemoveEmptyEntries).Select(p => p.Replace("~1", "/").Replace("~0", "~")).ToList();
+                var at = node;
+                foreach (var part in parts.Take(parts.Count - 1))
+                    at = (at is System.Text.Json.Nodes.JsonArray array ? array[int.Parse(part, System.Globalization.CultureInfo.InvariantCulture)] : at![part])
+                         ?? throw new InvalidDataException($"The local schema's change \"{change.GetProperty("name").GetString()}\" points at {pointer}, which {name} does not have.");
+                var value = System.Text.Json.Nodes.JsonNode.Parse(change.GetProperty("value").GetRawText());
+                if (at is System.Text.Json.Nodes.JsonArray last) last[int.Parse(parts[^1], System.Globalization.CultureInfo.InvariantCulture)] = value;
+                else
+                {
+                    if (at![parts[^1]] is null) throw new InvalidDataException($"The local schema's change \"{change.GetProperty("name").GetString()}\" points at {pointer}, which {name} does not have.");
+                    at[parts[^1]] = value;
+                }
+                made.Add(new(change.GetProperty("name").GetString()!, name, pointer, change.GetProperty("why").GetString()!, change.TryGetProperty("discussed", out var d) ? d.GetString() : null));
+            }
+            if (node["$id"]?.GetValue<string>() is { } id && id.StartsWith(from, StringComparison.Ordinal)) node["$id"] = to + id[from.Length..];
+            var text = node.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+            if (writeTo is not null) File.WriteAllText(Path.Combine(writeTo, name), text);
+            var schema = JsonSchema.FromText(text);
+            SchemaRegistry.Global.Register(schema);
+            v._schemas[name] = schema;
+        }
+        if (made.Count != changes.Count) throw new InvalidDataException("A change of the local schema names a file the published schemas do not have.");
+        return (v, made);
+    }
+
     /// <summary>The schema file a record validates against, from its <c>type</c> and classification.</summary>
     public static string SchemaFileFor(JsonElement record)
     {

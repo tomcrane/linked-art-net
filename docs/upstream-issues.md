@@ -115,3 +115,29 @@ permissive schema of our own for the case, "which also gives Rob something to lo
 `equivalent`, which event.json types as Activity only: no upstream issue found by search); `Align validate-output`
 checks an output folder against either schema. Neither point has been raised upstream yet.
 
+
+## 8. Terms for the levels of an archive (read 2026-12-20)
+
+There is no agreed term for "series", "file" and the rest, and upstream knows it:
+
+- [linked-art/linked.art#679](https://github.com/linked-art/linked.art/issues/679), "Missing vocabulary entries for
+  archival hierarchies" (open, 2024-10-21): raised from the first converter of this same archive
+  (digirati-co-uk/pmc-lux issue 21). "There aren't good AAT terms for the different archival levels in use": ask AAT,
+  else define them somewhere like Wikidata, else define them ourselves. A comment (2025-11-12) lists Wikidata's:
+  fonds Q3052382, sub-fonds Q117190471, series Q3511132, sub-series Q117190547, file unit Q59221146, item Q11723795.
+  Marked blocked (2026-07-24) on discussion with the Records in Contexts people.
+- [linked-art/linked.art#783](https://github.com/linked-art/linked.art/issues/783), "Further recommended vocabulary
+  entries for archival collections" (open, 2026-04-29): collecting the levels in use. LUX only tells the top of an
+  archive from anything below it; the Getty has specific types "but they're in a local thesaurus"; Leeds listed its
+  own words on 2026-12-11 (Collection, Sub-collection, Series, Sub-series, File, Item, Piece and more). The matching
+  issue on the other side is ICA-EGAD/RiC-O#154.
+
+What the Getty does (its research collections, one collection followed from a file up, read by an agent the same
+day, not a survey): a level is an `InformationObject` with `part_of` its parent, not a `Set` with `member_of` as
+linked.art's archives page has it; the level is a term of a local thesaurus ("archival series", "archival file")
+beside a general "archival component"; an item is a `HumanMadeObject` that says nothing of its maker or subject
+itself; each record points only at its immediate parent; order among siblings is a dimension, a sequence number.
+
+What this toolkit writes meanwhile: the two terms the archives page gives (Archival Grouping, Archival SubGrouping)
+and the archive's own word for the level as a type at an address of the project's. When upstream settles the
+terms, the project's own types are what gets mapped. The owner could add this archive's words to #783.

@@ -495,7 +495,10 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   kept as written and admitted by a LOCAL SCHEMA (`schemas/linked-art/local/changes.json`, two changes, each with
   its reason; `Align validate-output --folder F [--schema local|1.0]`). For the owner to raise with Rob Sanderson.
 - THE ARCHIVE written, first form (2026-12-20; `Align write-archive`, `Output/ArchiveDocuments.cs`): 9,421
-  descriptions as 8,083 sets and 1,338 objects, all valid against the published schema. Open, for the owner:
+  descriptions as 8,083 sets and 1,338 objects, all valid against the published schema. The owner, same day:
+  a file stays a SET; not everything is about what the level above is generally about, so nothing is copied down
+  as `about` (archival context on landing at one thing is for a page to show, from the hierarchy); the level's
+  word stays a project type until upstream settles terms (docs/upstream-issues.md section 8). Was open:
   (a) a FILE is a set here and was an object in the 2024 output (`C:\pmc\full_output\archive`): which? (b) what an
   item inherits: now a note of the names of the nearest level above (970 descriptions), not an `about` of its own;
   (c) the level's own word ("Series") is a Type at an address of the project's. Not placed yet, counted by the run:

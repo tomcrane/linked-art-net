@@ -317,3 +317,12 @@ mistake, "the aim is a sensible minimum"; and the UI must serve other collection
   So, by this key: where a library's word stands alone with nothing against it, it is wrong about ONE TIME IN FIVE
   (4 of 20; of about 670 such cards that would be about 130, a rough figure from a small draw); where the heading's
   own sources cite a title, never in ten. Five cards of fifty are two or three people under one string.
+- A FAULT IN THE KEY, mended: the first agent wrote Thompson, Jon's answer in O'Neill, Michael's file and the
+  other way about (found by checking each file's surname against its card); the two were exchanged.
+- THE HELPER ON THE 50 (Opus as a subagent from the question text alone, one agent, as before; reports/set2/opus,
+  score-helper.py; 246,000 tokens). Of the 43 cards with one known answer: 40 RIGHT, 3 LINKED WRONG, each a card
+  where the key says NO candidate is right and the helper chose one at medium confidence (Clark, Jane: the one a
+  library names; Schneider, Anna; Boyd, M J). Of the 7 where the key says a library names the wrong person it was
+  right on 6. On all 5 cards of several people it answered "unsure" and said why. The 2 the key cannot tell: one
+  chosen, one "unsure". So its fault on this set is the opposite of the first set's: taking a candidate where there
+  is none to take. Its answers are kept on the 50 cards for the run.

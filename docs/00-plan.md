@@ -45,6 +45,21 @@ asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in
    several candidates of one name the back end asks for more by itself, since a tired user presses nothing optional.
 2. DONE 2026-12-19 (doc 19 section C: right one first on 47 of 50; local line speaks on 3 of 6 traps). A FREE CHECK: read the 56 seeded cards under E WITHOUT asking outside (`&hold=1`) and count on how many the local
    line alone tells the right candidate from the wrong; if few of the six traps, asking must be the default.
+3g. THE CARD'S GROUND, AND CAUTION TO MATCH (the owner, 2026-12-20: "the key is the UI conveying a varying sense of
+   caution each type"). NOT BUILT. The code can say what a card's answer would rest on, by the conditions of
+   reports/q-library-word2.sql: (1) a candidate's own sources cite one of these books (the library wrong 0 of 10 in
+   the second set's key); (2) a library's attribution alone, nothing against (wrong 4 of 20); (3) something against
+   it, dates or a rival's sources (wrong 3 of 10); (4) no library names a candidate. Also computable: several
+   people under one string (records far apart in date or subject; 5 of 50), and, where a helper has answered, the
+   helper and the library's record pointing to different people (6 of the 7 wrong ones). NOT computable: subject
+   fit (Williamson): that needs a reader. HOW, proposed: the card STATES ITS GROUND where the bold sentence stands,
+   with the rate, not a warning (cautions became wallpaper): "Its own sources name this book" / "This rests on a
+   library's attribution alone; in a checked sample that was the wrong person about one time in five" /
+   "Something here stands against the library's attribution". The same grade then drives: how forward the
+   helper's button stands; the order of the queue (the well-grounded cleared fast, the rest together); a CHECK
+   AFTERWARDS listing every decision made on a library's word alone, with its take-back (the sensible minimum:
+   the residue caught by a list). TEST before building: of the cards the tired user got wrong on the second set,
+   how many each grade would have flagged.
 3f. THE SECOND SET, begun 2026-12-20 (the owner: no design removes every mistake, "the aim is a sensible minimum").
    50 waiting cards of people never opened before, drawn by reports/q-newset.sql in a fixed pseudo-random order:
    20 "a library's word alone, nothing against", 10 "something against" (dates, or a rival's sources), 10 "the named

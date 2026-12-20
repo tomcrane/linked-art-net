@@ -45,7 +45,7 @@ public sealed class ArchiveOutputTests : IDisposable
         var top = Read("set/AB.json");
         Assert.Equal("Set", top.GetProperty("type").GetString());
         Assert.Equal("The papers of A. Bé", top.GetProperty("_label").GetString());
-        Assert.False(top.TryGetProperty("member_of", out _));
+        Assert.False(top.TryGetProperty("member_of", out _));   // the export names nobody as its keeper: no set of the whole
         Assert.Contains(top.GetProperty("classified_as").EnumerateArray(), c => c.GetProperty("id").GetString() == "http://vocab.getty.edu/aat/300404022");
         Assert.StartsWith("1900", top.GetProperty("members_exemplified_by")[0].GetProperty("produced_by").GetProperty("timespan").GetProperty("begin_of_the_begin").GetString());
 
@@ -90,6 +90,13 @@ public sealed class ArchiveOutputTests : IDisposable
         Assert.Equal("https://data.example.org/x/library/work/D12", link.GetProperty("assigned")[0].GetProperty("id").GetString());
         Assert.Equal("A book about a painter", link.GetProperty("assigned")[0].GetProperty("_label").GetString());
         Assert.Equal("https://example.org/guides/a-painter", Assert.Single(file.GetProperty("subject_of").EnumerateArray()).GetProperty("digitally_carried_by")[0].GetProperty("access_point")[0].GetProperty("id").GetString());
+        // with a keeper named, the tops are members of one set for the whole archive; a creator is said as written
+        var export = Export();
+        File.WriteAllText(export, File.ReadAllText(export).Replace("<Extent>3 boxes</Extent>", "<Extent>3 boxes</Extent><Repository>A Centre</Repository><CreatorName>A. Bé</CreatorName>"));
+        await new ArchiveOutput(Names).WriteAsync("x", "https://data.example.org/x/", export, Path.Combine(_folder, "out"));
+        Assert.Equal("https://data.example.org/x/archive", Read("set/AB.json").GetProperty("member_of")[0].GetProperty("id").GetString());
+        Assert.Equal("Archives: A Centre", JsonDocument.Parse(File.ReadAllText(Path.Combine(_folder, "out", "archive.json"))).RootElement.GetProperty("_label").GetString());
+        Assert.Contains(Read("set/AB.json").GetProperty("referred_to_by").EnumerateArray(), s => s.GetProperty("content").GetString() == "A. Bé" && s.GetProperty("identified_by")[0].GetProperty("content").GetString() == "Creator");
         // its place among its fellows, as text that sorts
         Assert.Equal("AB/000001/000010", ArchiveOutput.SortValue("AB/1/10"));
         Assert.Contains(file.GetProperty("identified_by").EnumerateArray(), i => i.GetProperty("content").GetString() == "AB/000001/000001");

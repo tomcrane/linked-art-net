@@ -73,16 +73,18 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
         ("ArchNote", () => Aat.Note, "Archivist's note"),
         ("DatingMethod", () => Aat.Note, "How it was dated"),
         ("Language", () => Aat.Note, "Language"),
+        // who made or gathered the collection, as the archive wrote the name: a name the tool has not identified, so said in words
+        ("CreatorName", () => Aat.ProductionStatement, "Creator"),
     ];
 
     // the catalogue's housekeeping: who typed the record and when, its codes for itself, where on the shelves
     private static readonly HashSet<string> Housekeeping = new(StringComparer.OrdinalIgnoreCase)
     {
-        "RecordType", "Creator", "Created", "Modifier", "Modified", "RCN", "CatalogueStatus", "Rules", "CountryCode", "RepositoryCode", "Repository",
+        "RecordType", "Creator", "Created", "Modifier", "Modified", "RCN", "CatalogueStatus", "Rules", "CountryCode", "RepositoryCode",
         "MgtSubGroup", "Location", "DescDate", "AccNo", "ConservationPriority",
     };
 
-    private static readonly HashSet<string> Handled = new(StringComparer.OrdinalIgnoreCase) { "RefNo", "AltRefNo", "Title", "Date", "Level", "RecordID", "RelatedNameCode", "URL" };
+    private static readonly HashSet<string> Handled = new(StringComparer.OrdinalIgnoreCase) { "RefNo", "AltRefNo", "Title", "Date", "Level", "RecordID", "RelatedNameCode", "URL", "Repository" };
 
     /// <summary>
     /// The records of the project's OTHER systems (a library's) by their number in capitals, each with the address of its document
@@ -132,6 +134,7 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
         var notPlaced = new SortedDictionary<string, (int, string)>(StringComparer.Ordinal);
         void Did(string what) => placed[what] = placed.GetValueOrDefault(what) + 1;
         void Not(string what, string example) => notPlaced[what] = notPlaced.TryGetValue(what, out var seen) ? (seen.Item1 + 1, seen.Item2) : (1, example.Length > 80 ? example[..80] : example);
+        string? whole = null;
         int read = 0, sets = 0, items = 0, texts = 0, related = 0, noParent = 0, aboutOwn = 0, aboutAbove = 0, datesRead = 0, datesNot = 0;
 
         foreach (var refNo in order)
@@ -186,7 +189,17 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
             else { doc.WithClassifiedAs(parent is null ? Aat.ArchivalGrouping : Aat.ArchivalSubGrouping); (doc.ClassifiedAs ??= []).Add(levelType); }
             Did("Level");
 
-            if (parent is null) noParent++;
+            if (parent is null)
+            {
+                noParent++;
+                // the tops are members of one set for the whole archive, named for who keeps it
+                if (First(record, "Repository") is { } keeper && doc is Set top)
+                {
+                    whole ??= keeper;
+                    top.MemberOf = [new Set().WithId($"{@base}archive").WithLabel("Archives: " + keeper)];
+                    Did("Repository");
+                }
+            }
             else
             {
                 var above = new Set().WithId(Address(parent)).WithLabel(First(records[parent], "Title") ?? parent);
@@ -260,6 +273,13 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
             await WriteAsync(folder, (item ? "archive/item/" : "archive/set/") + Key(refNo), doc, ct);
             if (item) items++; else sets++;
             if (read % 2000 == 0) progress?.Report($"{read:N0} descriptions written");
+        }
+        if (whole is not null && under is null)
+        {
+            var all = new Set().WithContext().WithId($"{@base}archive").WithLabel("Archives: " + whole);
+            all.WithName("Archives: " + whole, n => n.AsPrimaryName());
+            all.WithClassifiedAs(Aat.Collection);
+            await WriteAsync(folder, "archive", all, ct);
         }
         return new(read, sets, items, levels, placed, leftOut, notPlaced, noParent, aboutOwn, aboutAbove, datesRead, datesNot, texts, related);
     }

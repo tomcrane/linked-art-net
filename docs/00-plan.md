@@ -519,8 +519,12 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   (c) the level's own word ("Series") is a Type at an address of the project's. URL placed later the same day:
   1,796 are links to a library record's document (the address searches the catalogue for its number; 1,748 of
   1,780 distinct terms are record numbers), 677 web pages; and a sort value. pmc-2026 HAS NO SAVED OUTPUT PROFILE
-  (pmc-families has "library"), so the command is told `--links-to library --works library/work/`: the profile is
-  to be saved on pmc-2026 on the owner's word. Not checked: that each linked record is one the library profile
+  (pmc-families had "library"): copied onto pmc-2026 on the owner's word, 2026-12-20, by `output-profile --take`
+  then `--put` (69 rows, 5 undecided). Added after: one set for the whole archive named for its keeper (the
+  Repository field), the tops its members; CreatorName said as written under "Creator" (to be a link, the collector
+  must put those 19 names on the desk). THUMBNAILS: bare file names of the archive's own scans (1,594, all .jpg),
+  not addresses: the 2024 output built addresses on a catalogue host; the owner has no picture server's address,
+  so they stay counted and unplaced until there is somewhere they are served. Not checked: that each linked record is one the library profile
   writes. Not placed yet, counted by the run: Thumbnail and its caption UserText1 (1,594; 2024 made a representation, which needs
   the picture server's address in the manifest), CreatorName (19, never put on the desk), RelatedRecord (31),
   Preservica (7). Not done: one set for the whole archive with the Centre as its keeper (2024 had it); a sort

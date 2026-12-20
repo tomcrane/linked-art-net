@@ -524,7 +524,11 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   Repository field), the tops its members; CreatorName said as written under "Creator" (to be a link, the collector
   must put those 19 names on the desk). THUMBNAILS: bare file names of the archive's own scans (1,594, all .jpg),
   not addresses: the 2024 output built addresses on a catalogue host; the owner has no picture server's address,
-  so they stay counted and unplaced until there is somewhere they are served. Not checked: that each linked record is one the library profile
+  so they stay counted and unplaced until there is somewhere they are served.
+  THE WHOLE of pmc-2026 written into one folder (`reports/out-pmc-2026-full`, 2026-12-20): 55,847 works and 58,130
+  copies, 70,204 entities, the archive: 195,442 documents, all valid against the local schema. TO MEND: 7 of the
+  1,796 archive links (4 records) point at library records the profile leaves out (journals, "missing"), so at no
+  document: the writer should offer only records that are written. Not checked: that each linked record is one the library profile
   writes. Not placed yet, counted by the run: Thumbnail and its caption UserText1 (1,594; 2024 made a representation, which needs
   the picture server's address in the manifest), CreatorName (19, never put on the desk), RelatedRecord (31),
   Preservica (7). Not done: one set for the whole archive with the Centre as its keeper (2024 had it); a sort

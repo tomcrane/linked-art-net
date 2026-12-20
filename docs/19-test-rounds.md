@@ -347,3 +347,8 @@ mistake, "the aim is a sensible minimum"; and the UI must serve other collection
   candidate's own sources cite a book; West is of that grade by its heading and wrong, so the grade is not clean.
   The stratified draw overstates how selective it is: of 5,573 waiting people only 209 are of the strong grade.
   What the six share is rather: no candidate is right, or two people under one string.
+- THE OWNER'S CHECK, Clark, Jane (2026-12-20): the key is right (the harpsichordist, 1928-), and HER HEADING IS IN
+  THE STORE, "Clark, Jane Osborn" (n2011034048), but was not among the card's six candidates, all "Clark, Jane":
+  a fuller form of the name is not found by the match. He accepted the card to it after about ten minutes with a
+  web search whose first answer was wrong. So "no candidate is right" may mean "the right one was not offered":
+  a fault of the candidate list, not of the card. To check for McKeown, Schneider and Boyd (on his word).

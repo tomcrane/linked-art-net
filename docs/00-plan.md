@@ -406,6 +406,12 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
 - Remote sources and a wider Wikidata for what no authority holds (A 8734, A 8777).
 
 ### Collecting, and someone else's project
+- AN ARCHIVE AS A PROJECT (the owner, 2026-12-20): a collection known to be an archive might do without the work
+  lookups altogether (an item is "letter", not a title a library also holds), so the desk must read sensibly with
+  no work's record; a project says which evidence it has (the manifest). For the output: an item's own description
+  is scant and the detail sits further up the hierarchy, so the item's HumanMadeObject or LinguisticObject must
+  draw on its parents. Not designed. The desk's findings sorted by what is general and what is this catalogue's:
+  doc 19 section D and the reply of that day.
 
 - **The vanilla project** (owner, 2026-11-30): someone else's project starts as a dump of records with no special
   rules. Built: an export profiled, a proposal made, MARC by rule, the helper for the rest, a general reader measured

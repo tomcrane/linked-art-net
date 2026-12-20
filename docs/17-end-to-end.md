@@ -270,6 +270,12 @@ an auction house under five names over two centuries; "National Gallery" meaning
   versions are compared: what was added, what is gone (and, from the store, which of those were merged into
   another), what changed, and which entities gained their first identifier. Terminal. Not yet: a change log
   in a form a harvester follows, and showing what changed inside a document.
+- `PART` What is said of an entity in plain words, fit to print as it stands on a public page, with its source kept
+  beside it as a note on the statement and not inside it: what the archive's own authority file says of a person
+  ("English painter"), and how bodies followed one another. Not worded as alignment work. What an authority the
+  entity is identified with says (a biography in Wikidata, a picture) is NOT copied: the document links there and a
+  page fetches it when it draws. Not yet: what an AI helper learned at the desk, which it is not yet asked for in
+  such words.
 - `PART` An archive's descriptions as Linked Art (one archive system so far; terminal): every level above an item
   is a set, an item is an object, each a member of the level above. Names decided in the tool are what a level is
   about. An item whose own description is scant carries a note of the names given at the nearest level above; it

@@ -82,6 +82,9 @@ public interface IAlignmentStore
     /// </summary>
     Task<IReadOnlyDictionary<string, int>> WaitingEntitiesAsync(string dataset, CancellationToken ct = default);
 
+    /// <summary>The records of one system that name each entity: the entity (what it was merged into, if it was), the record's number and its fields as JSON. For an authority file of the project's own, whose records are each about one entity.</summary>
+    Task<IReadOnlyList<(string EntityId, string RecordId, string FieldsJson)>> RecordsNamingEntitiesAsync(string dataset, string system, CancellationToken ct = default);
+
     Task<IReadOnlyList<Output.RecordName>> RecordNamesAsync(string dataset, string system, string recordId, CancellationToken ct = default);
 
     /// <summary>Strings of the dataset whose normalised text contains the word.</summary>

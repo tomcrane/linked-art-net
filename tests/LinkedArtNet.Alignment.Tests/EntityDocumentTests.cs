@@ -100,8 +100,10 @@ public class EntityDocumentTests
         Assert.Equal(earlier.Id + "/dissolution", formed.GetProperty("caused_by")[0].GetProperty("id").GetString());
         var said = doc.GetProperty("referred_to_by").EnumerateArray().Select(x => x.GetProperty("content").GetString()!).ToList();
         Assert.Equal(2, said.Count);                                                                 // one statement for each source and standing
-        Assert.Contains(said, x => x.Contains("Christie & Ansell (1859)") && x.Contains("Christie's International (1973)") && x.EndsWith("Said by a-model, not checked against a source."));
-        Assert.Contains(said, x => x.Contains("took over Edmiston's") && x.EndsWith("checked against a source."));
+        Assert.Contains(said, x => x.Contains("Christie & Ansell (1859)") && x.Contains("Christie's International (1973)") && x.EndsWith("Christie's International (1973)."));
+        Assert.Contains(said, x => x.Contains("took over Edmiston's") && !x.Contains("checked"));
+        // where each came from is a note on the statement, not words in it
+        Assert.Contains(doc.GetProperty("referred_to_by").EnumerateArray(), x => x.GetProperty("referred_to_by")[0].GetProperty("content").GetString() == "Suggested by an AI helper (a-model); not checked against a published source.");
 
         // a merger is written as a succession: the body that came of it is formed because the one that went into it ended
         var merger = R("merged_into", "Christie & Ansell", "Christie, Manson & Woods", "1859");
@@ -131,10 +133,24 @@ public class EntityDocumentTests
     }
 
     [Fact]
+    public void What_is_said_of_an_entity_is_printable_as_it_stands_and_its_source_is_beside_it()
+    {
+        var doc = Json(EntityDocument.Of(An(EntityClass.Person, "person/n", "Duncan Robinson"), notes:
+            [new("Art Historian and Museum Director", "The archive's authority file"), new("Wrote on Stanley Spencer", "An AI helper", Unchecked: true)]));
+        var said = doc.GetProperty("referred_to_by").EnumerateArray().ToList();
+        Assert.Equal("Art Historian and Museum Director", said[0].GetProperty("content").GetString());
+        Assert.Equal("http://vocab.getty.edu/aat/300435422", said[0].GetProperty("classified_as")[0].GetProperty("id").GetString());
+        Assert.Equal("The archive's authority file.", said[0].GetProperty("referred_to_by")[0].GetProperty("content").GetString());
+        Assert.Equal("An AI helper; not checked against a published source.", said[1].GetProperty("referred_to_by")[0].GetProperty("content").GetString());
+        Assert.Equal("Art Historian", LinkedArtNet.Alignment.Import.DScribeArchiveCollector.SaidOf("""{"name":["X"],"activity":["Art Historian"]}"""));
+        Assert.Null(LinkedArtNet.Alignment.Import.DScribeArchiveCollector.SaidOf("""{"name":["X"]}"""));
+    }
+
+    [Fact]
     public void An_entity_that_waits_for_a_person_says_so_when_asked_to()
     {
         var doc = Json(EntityDocument.Of(An(EntityClass.Person, "person/w", "Michael Curtiz"), waiting: 2));
-        Assert.Contains("2 candidate records were found", doc.GetProperty("referred_to_by")[0].GetProperty("content").GetString());
+        Assert.Equal("Not yet identified in an authority file: 2 possible matches are under review.", doc.GetProperty("referred_to_by")[0].GetProperty("content").GetString());
         Assert.False(Json(EntityDocument.Of(An(EntityClass.Person, "person/w", "Michael Curtiz"))).TryGetProperty("referred_to_by", out _));
     }
 }

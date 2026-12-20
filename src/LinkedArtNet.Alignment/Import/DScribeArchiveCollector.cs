@@ -45,6 +45,19 @@ public sealed class DScribeArchiveCollector(IAlignmentStore store)
         return JsonSerializer.Serialize(kept);
     }
 
+    /// <summary>
+    /// What an authority record of this system says of its person, family or body in plain words, from the fields kept of it:
+    /// what they did ("Art Historian and Museum Director: ...") and any epithet. Null when it says nothing.
+    /// </summary>
+    public static string? SaidOf(string fieldsJson)
+    {
+        using var doc = JsonDocument.Parse(fieldsJson);
+        IEnumerable<string> Of(string field) => doc.RootElement.TryGetProperty(field, out var v) && v.ValueKind == JsonValueKind.Array
+            ? v.EnumerateArray().Select(x => x.GetString()?.Trim() ?? "").Where(x => x.Length > 0) : [];
+        var said = Of("activity").Concat(Of("epithet")).Distinct(StringComparer.Ordinal).ToList();
+        return said.Count == 0 ? null : string.Join("; ", said);
+    }
+
     /// <summary>The records of an export of this system, one element each.</summary>
     public static async IAsyncEnumerable<XElement> RecordsAsync(string path, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
     {

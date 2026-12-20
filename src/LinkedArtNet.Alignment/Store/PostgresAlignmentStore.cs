@@ -207,6 +207,26 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return parts;
     }
 
+    public async Task<IReadOnlyList<(string EntityId, string RecordId, string FieldsJson)>> RecordsNamingEntitiesAsync(string dataset, string system, CancellationToken ct = default)
+    {
+        var rows = new List<(string, string, string)>();
+        await using var cmd = _db.CreateCommand(
+            """
+            select distinct coalesce(m.id, e.id), r.record_id, r.fields::text
+              from occurrences o
+              join decisions d on d.source_string_id = o.string_id and d.valid and d.entity_id is not null
+              join entities e on e.id = d.entity_id
+              left join entities m on m.id = e.merged_into
+              join records r on r.dataset = o.dataset and r.system = o.system and r.record_id = o.record_id
+             where o.dataset = @dataset and o.system = @system
+             order by 1, 2
+            """);
+        Add(cmd, "dataset", dataset); Add(cmd, "system", system);
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) rows.Add((r.GetString(0), r.GetString(1), r.GetString(2)));
+        return rows;
+    }
+
     public async Task<IReadOnlyDictionary<string, int>> WaitingEntitiesAsync(string dataset, CancellationToken ct = default)
     {
         var waiting = new Dictionary<string, int>(StringComparer.Ordinal);

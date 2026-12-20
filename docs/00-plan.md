@@ -494,6 +494,17 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
 - 16 of 185,525 PMC documents fail the 1.0 schema (10 Periods, 6 Groups; A 4375). Since 2026-12-20 both shapes are
   kept as written and admitted by a LOCAL SCHEMA (`schemas/linked-art/local/changes.json`, two changes, each with
   its reason; `Align validate-output --folder F [--schema local|1.0]`). For the owner to raise with Rob Sanderson.
+- WHAT THE TOOL LEARNED, IN THE DOCUMENTS (the owner, 2026-12-20): written to "make sense if repeated verbatim on
+  an eventual web page", "not framed in terms of alignment activity but as general information"; what AI gave at
+  alignment time goes into the store in that neutral form, to be reused. And a balance: no copying of short strings
+  that are linkable (ULAN, Wikidata lines; a page pulls those in when it draws, "That's linked data!"); our own
+  knowledge, like chains of succession, "is genuinely new, not linkable in that form anywhere". BUILT same day:
+  `EntityNote` (text, source beside it); the archive's authority notes on 1,840 entities; the relation and
+  "not yet identified" statements reworded. NOT BUILT, to discuss first (it changes what a paid call asks): the
+  desk helper and the family helper asked for ONE plain sentence about the entity, kept in the store apart from
+  their reasons, written out only where a person took the answer. Also: a relation's words are the workbench's
+  kind labels ("followed, as a different body, ...; is a branch, subsidiary, department or publishing arm of"):
+  page prose for each kind is wanted. The decision behind an equivalent belongs in a change log, not here.
 - THE ARCHIVE written, first form (2026-12-20; `Align write-archive`, `Output/ArchiveDocuments.cs`): 9,421
   descriptions as 8,083 sets and 1,338 objects, all valid against the published schema. The owner, same day:
   a file stays a SET; not everything is about what the level above is generally about, so nothing is copied down

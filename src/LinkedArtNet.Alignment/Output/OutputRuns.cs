@@ -75,7 +75,15 @@ public static class OutputRuns
         var dataset = project.Dataset;
         var kept = await FamilyRelations.ForProjectAsync(store, dataset, ProjectManifest.FromJson(project.ManifestJson));
         var waiting = sayWaiting ? await store.WaitingEntitiesAsync(dataset) : null;
-        var report = await new EntityOutput(store).WriteAsync(dataset, project.IdentifierBase, folder, limit, progress, ct, only, kept.ByEntity, waiting);
+        // what the project's own authority file says of an entity, in its words
+        var said = new Dictionary<string, List<EntityNote>>(StringComparer.Ordinal);
+        foreach (var (entity, _, fields) in await store.RecordsNamingEntitiesAsync(dataset, Import.DScribeArchiveCollector.AuthoritySystem, ct))
+            if (Import.DScribeArchiveCollector.SaidOf(fields) is { } text)
+            {
+                if (!said.TryGetValue(entity, out var notes)) said[entity] = notes = [];
+                notes.Add(new(text, "The archive's authority file"));
+            }
+        var report = await new EntityOutput(store).WriteAsync(dataset, project.IdentifierBase, folder, limit, progress, ct, only, kept.ByEntity, waiting, said);
         var lines = new List<string>
         {
             $"entities \"{which}\"{(only is null ? "" : $" ({only.Count:N0} named by the records)")}; relations kept of the families: {kept.Relations:N0}, said in {report.Related:N0} documents (neither end an entity {kept.NoEntity:N0}; one end only a name {kept.OtherHasNone:N0}; both ends one entity {kept.OneEntity:N0}); said to be waiting for a person: {(waiting is null ? "not said" : report.Waiting.ToString("N0"))}",

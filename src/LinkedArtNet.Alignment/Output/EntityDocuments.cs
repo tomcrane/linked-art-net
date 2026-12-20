@@ -13,6 +13,19 @@ namespace LinkedArtNet.Alignment.Output;
 public sealed record PlaceFacts(string From, double? Latitude, double? Longitude, string? PlaceType, string? PlaceTypeLabel, (string Id, string? Label)? Within);
 
 /// <summary>
+/// Something said of an entity in plain words, fit to be printed as it stands on a public page about it ("Art historian and
+/// museum director"), with where it came from kept beside it and not inside it. The owner, 2026-12-20: what the tool learned
+/// is written "not framed in terms of alignment activity but as general information".
+/// </summary>
+/// Only for what can be had nowhere else: the project's own sources and what was worked out in it. What an authority the
+/// entity is identified with says of it (a line of biography in ULAN or Wikidata, a picture) is NOT copied: the document links
+/// to that record (<c>equivalent</c>) and a page fetches it when it draws ("That's linked data!", the owner, same day).
+/// <param name="Source">Where it came from, as a reader would be told ("The archive's authority file").</param>
+/// <param name="SourceUri">The record it came from, where there is one.</param>
+/// <param name="Unchecked">True when nobody checked it against a published source (a helper's recall): said with the source.</param>
+public sealed record EntityNote(string Text, string Source, string? SourceUri = null, bool Unchecked = false);
+
+/// <summary>
 /// A project's entity as a Linked Art document: step 4 of the agreed order, its first kind of document. The owner's rule for the
 /// output (2026-12-05): lose nothing, and ADD what the tool learned. So the document carries the name the project uses and every
 /// other name it was found under; the dates; every identifier a decision gave it (<c>equivalent</c>); for a place, the
@@ -27,8 +40,8 @@ public static class EntityDocument
     public static readonly string[] NotYetPlaced =
     [
         "roles (the parts an entity played in the records it is named in: they belong on the records' documents)",
-        "the decision behind each equivalent (who or which rule, and when)",
-        "what a desk help call learned (not built)",
+        "the decision behind each equivalent (who or which rule, and when): the project's own record of its work, not information about the entity; it belongs in a change log",
+        "what a desk helper learned of the entity, in plain words (the helper is not yet asked for it)",
     ];
 
     private static LinkedArtObject Empty(EntityClass cls) => cls switch
@@ -42,6 +55,14 @@ public static class EntityDocument
         EntityClass.Event => new Event(),
         _ => new LinkedArtNet.Type(),
     };
+
+    // who recorded something, as a reader would be told: a model's identifier means an AI helper said it
+    private static string By(string source) => source.StartsWith("claude", StringComparison.OrdinalIgnoreCase) || source.Contains("-model", StringComparison.OrdinalIgnoreCase)
+        ? $"Suggested by an AI helper ({source})" : $"Recorded by {source}";
+
+    // where a statement came from: a note on the statement, named "Source", so a page can print the statement and credit it
+    private static void Sourced(LinguisticObject statement, string source) =>
+        statement.WithStatement(Aat.Note, source, s => s.WithName("Source", n => n.WithClassifiedAs(Aat.DisplayName)));
 
     /// <summary>A reference to an entity: its address, class and name, no more.</summary>
     public static LinkedArtObject Reference(string id, EntityClass cls, string? label) => Empty(cls).WithId(id).WithLabel(label);
@@ -63,7 +84,8 @@ public static class EntityDocument
     /// it was and who said it: the kinds Linked Art has no shape for, the dates, and a helper's unchecked word are lost otherwise.
     /// <paramref name="waiting"/>: the candidates found for an entity that waits for a person, said in a statement.
     /// </summary>
-    public static LinkedArtObject Of(Entity e, PlaceFacts? place = null, IReadOnlyList<Entity>? parts = null, IReadOnlyList<ConnectedBody>? relations = null, int? waiting = null)
+    public static LinkedArtObject Of(Entity e, PlaceFacts? place = null, IReadOnlyList<Entity>? parts = null, IReadOnlyList<ConnectedBody>? relations = null, int? waiting = null,
+        IReadOnlyList<EntityNote>? notes = null)
     {
         var name = e.Label ?? e.Labels.FirstOrDefault() ?? e.Id;
         var doc = Empty(e.Class).WithContext().WithId(e.Id).WithLabel(name);
@@ -134,13 +156,19 @@ public static class EntityDocument
             if (doc is LinkedArtEntity told)
                 foreach (var said in relations.GroupBy(c => (c.Relation.Source, c.Relation.Checked)))
                     told.WithStatement(Aat.Note, name + " " + string.Join("; ", said.GroupBy(c => c.Says).Select(kind => kind.Key + " " + string.Join(", ", kind.Select(c => $"{c.OtherLabel}{(c.Relation.When.Length > 0 ? $" ({c.Relation.When})" : "")}").Distinct(StringComparer.Ordinal))))
-                        + $". Said by {said.Key.Source}{(said.Key.Checked ? ", checked against a source" : ", not checked against a source")}.");
+                        + ".", s => Sourced(s, $"{By(said.Key.Source)}; {(said.Key.Checked ? "checked" : "not checked")} against a published source."));
         }
 
         if (waiting is { } candidates && doc is LinkedArtEntity held)
             held.WithStatement(Aat.Note, candidates > 0
-                ? $"Waiting for a person's decision: {candidates} candidate record{(candidates == 1 ? " was" : "s were")} found in the authorities and none accepted yet."
-                : "Waiting for a person's decision: no identifier accepted yet.");
+                ? $"Not yet identified in an authority file: {candidates} possible match{(candidates == 1 ? " is" : "es are")} under review."
+                : "Not yet identified in an authority file.");
+
+        // what is said of it in plain words: the text as it would be printed, where it came from beside it
+        if (notes is { Count: > 0 } && doc is LinkedArtEntity described)
+            foreach (var note in notes.DistinctBy(n => (n.Text, n.Source)))
+                described.WithStatement(doc is Actor ? Aat.BiographyStatement : Aat.Description, note.Text,
+                    s => Sourced(s, $"{note.Source}{(note.SourceUri is null ? "" : $" ({note.SourceUri})")}{(note.Unchecked ? "; not checked against a published source" : "")}."));
 
         var equivalents = e.Equivalents.Select(q => q.Uri).Distinct(StringComparer.Ordinal).Select(uri => Empty(e.Class).WithId(uri)).ToList();
         if (equivalents.Count > 0)
@@ -161,7 +189,7 @@ public sealed class EntityOutput(IAlignmentStore store)
     /// <param name="Compounds">Subdivided headings written with their parts.</param>
     /// <param name="Related">Documents that say a kept relation of a family.</param>
     /// <param name="Waiting">Documents that say the entity waits for a person's decision.</param>
-    public sealed record Report(int Written, int WithEquivalents, int Places, int Compounds, IReadOnlyDictionary<string, int> ByClass, int Related = 0, int Waiting = 0);
+    public sealed record Report(int Written, int WithEquivalents, int Places, int Compounds, IReadOnlyDictionary<string, int> ByClass, int Related = 0, int Waiting = 0, int Described = 0);
 
     private readonly Dictionary<string, (string Id, string? Label)?> _within = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string?> _labels = new(StringComparer.Ordinal);
@@ -199,11 +227,12 @@ public sealed class EntityOutput(IAlignmentStore store)
     /// <param name="relations">The kept relations of the project's families by entity (<see cref="FamilyRelations.ForProjectAsync"/>); null: none said.</param>
     /// <param name="waiting">The entities waiting at the desk and their candidates (<see cref="IAlignmentStore.WaitingEntitiesAsync"/>); null: not said in the documents.</param>
     public async Task<Report> WriteAsync(string dataset, string identifierBase, string folder, int? limit = null, IProgress<string>? progress = null, CancellationToken ct = default,
-        IReadOnlyCollection<string>? only = null, IReadOnlyDictionary<string, List<ConnectedBody>>? relations = null, IReadOnlyDictionary<string, int>? waiting = null)
+        IReadOnlyCollection<string>? only = null, IReadOnlyDictionary<string, List<ConnectedBody>>? relations = null, IReadOnlyDictionary<string, int>? waiting = null,
+        IReadOnlyDictionary<string, List<EntityNote>>? said = null)
     {
-        int written = 0, withEquivalents = 0, places = 0, compounds = 0, related = 0, saidWaiting = 0;
+        int written = 0, withEquivalents = 0, places = 0, compounds = 0, related = 0, saidWaiting = 0, described = 0;
         var byClass = new SortedDictionary<string, int>(StringComparer.Ordinal);
-        Report Done() => new(written, withEquivalents, places, compounds, byClass, related, saidWaiting);
+        Report Done() => new(written, withEquivalents, places, compounds, byClass, related, saidWaiting, described);
 
         // writes one; says which of the project's entities its document points at
         async Task<List<string>> WriteOneAsync(Entity e, bool composite)
@@ -214,7 +243,9 @@ public sealed class EntityOutput(IAlignmentStore store)
             int? waits = e.Equivalents.Count == 0 && waiting is not null && waiting.TryGetValue(e.Id, out var candidates) ? candidates : null;
             var path = Path.Combine(folder, PathOf(e.Id, identifierBase).Replace('/', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            await File.WriteAllTextAsync(path, LinkedArtJson.Serialize(EntityDocument.Of(e, place, parts, its, waits)), ct);
+            var notes = new List<EntityNote>(said?.GetValueOrDefault(e.Id) ?? []);
+            if (notes.Count > 0) described++;
+            await File.WriteAllTextAsync(path, LinkedArtJson.Serialize(EntityDocument.Of(e, place, parts, its, waits, notes)), ct);
             written++;
             if (e.Equivalents.Count > 0) withEquivalents++;
             if (place is not null) places++;

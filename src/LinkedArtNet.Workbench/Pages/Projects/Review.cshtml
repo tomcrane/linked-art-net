@@ -1279,6 +1279,7 @@ else
         var onCard = item.Evidence.Groups.SelectMany(g => g.Members).Select(m => m.Uri).ToHashSet(StringComparer.Ordinal);
         var held = item.Entities.Values.SelectMany(f => f.Entity.Equivalents.Select(q => q.Uri)).ToHashSet(StringComparer.Ordinal);
         var may = Model.WorksSay.Where(x => x.MayBe).ToList();
+        var decidedAs = decidedCard && item.Entity is not null ? item.Entity.Equivalents.Select(q => q.Uri).ToHashSet(StringComparer.Ordinal) : null;
         var others = Model.WorksSay.Where(x => !x.MayBe).ToList();
         <div class="card" id="works-say" style="margin-top:1.25rem">
             <p class="small" style="margin-top:0"><strong>What the Library of Congress's record of the work says</strong> <span class="muted">· a record's title is looked for among its works, and a work names who made it. Shown for you to weigh; it decides nothing.</span></p>
@@ -1292,7 +1293,8 @@ else
                         <div class="small muted">named as a contributor of <a href="@x.WorkUri" target="_blank" rel="noopener">@(x.WorkTitle ?? x.WorkUri)</a>, found by the title of this string's record "@x.RecordTitle"</div>
                         <a class="small" href="@x.AgentUri" target="_blank" rel="noopener">@x.AgentUri</a>
                         @if (x.CatchAll) { <div class="notice small"><strong>This heading stands for several people of one name</strong> whom the library could not tell apart (its sources list each one's work in square brackets). The work's record says that someone of this name made it, not which: look for a dated or qualified heading of the right person before taking this one.</div> }
-                        @if (onCard.Contains(x.AgentUri)) { <div class="small">@if (noTag) { <strong>This is a candidate above.</strong> } else { <strong>This is <a href="#named-@x.AgentUri.Split('/')[^1]">a candidate above</a></strong><text>, marked there as named by a work's record</text> }: the work's record is evidence for it among the others.</div> }
+                        @if (decidedAs is not null && !decidedAs.Contains(x.AgentUri)) { <div class="notice small" data-works-disagree><strong>This record and the decision disagree.</strong> The library's record credits the work to this heading; this string was decided as @(item.Entity?.Label ?? "someone else"), which does not hold it. Nothing follows from that by itself: a library's record of a work sometimes names the wrong person of a name. If the decision is right, it is the library's record that is mistaken.</div> }
+                        else if (onCard.Contains(x.AgentUri)) { <div class="small">@if (noTag) { <strong>This is a candidate above.</strong> } else { <strong>This is <a href="#named-@x.AgentUri.Split('/')[^1]">a candidate above</a></strong><text>, marked there as named by a work's record</text> }: the work's record is evidence for it among the others.</div> }
                         else if (isCandidate) { <div class="small"><strong>The entity this string is decided as holds this record</strong>: the work's record is evidence for it.</div> }</div>
                         @if (!isCandidate) { <form method="post" asp-page-handler="Accept" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="inline"><input type="hidden" name="id" value="@item.String.Id" /><input type="hidden" name="target" value="@x.AgentUri" /><button type="submit" title="Accepts this string as the person the work's record names">Accept @(x.AgentLabel ?? "this")</button></form> }</div>
                 }

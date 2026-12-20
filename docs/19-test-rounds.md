@@ -293,3 +293,27 @@ presses what the card points to. The answer is sought in the interface, so desig
   under C), so the name gets one identifier where two were on offer.
 - "Skip for now" is missing on five of the 56 cards (2745240, 2749273, 2738802, 2733561, 2720484): not looked into.
 - Found on the way and mended: Undo left the entity an accept had made, which the same card then offered as "Same as".
+
+## D. The second set (2026-12-20)
+
+Why: the seeded 56 shaped designs C to F and are a tuning set now. The owner, the same day: no design removes every
+mistake, "the aim is a sensible minimum"; and the UI must serve other collections, so no long tuning for one.
+
+- THE DRAW (reports/q-newset.sql; ids in reports/set2/ids.txt): 50 waiting cards of people never opened, in a fixed
+  pseudo-random order, one to six records each: A 20 "a library's word alone, nothing a program can read against
+  it" (of about 670 such); B 10 "something against" (dates, or a rival's sources cite a title); C 10 "the named
+  one's own sources cite a title"; D 10 "a library names no candidate".
+- THE KEY (reports/set2/key/NUMBER.json; two fresh agents, 25 cards each, the card as text without the helper's
+  instructions, web lookups of names and titles only, blind to the designs; 435,000 tokens). LIMITS: id.loc.gov
+  refused them (403), so no heading was read at source and no identifier is given: a heading is tied to a person by
+  the "made from" notes on the card; most evidence is a search result's summary with its address, few pages opened;
+  some biography is from the model's own knowledge and says so. One PDF was saved by the fetch tool unasked (not
+  opened). NOT YET CHECKED BY THE OWNER: reports/set2/to-check.md lists the 16 that want it.
+  | drawn as | a candidate is right | none of them | cannot tell | several people under one name | THE LIBRARY'S RECORD NAMES THE WRONG ONE |
+  | A, word alone (20) | 17 | 2 | 1 | 0 | 4 (McKeown, Langford, Clark, Marks) |
+  | B, something against (10) | 7 | 0 | 0 | 3 | 3 (Beattie, Maclean, West) |
+  | C, sources cite (10) | 8 | 0 | 0 | 2 | 0 |
+  | D, names none (10) | 7 | 2 | 1 | 0 | none named |
+  So, by this key: where a library's word stands alone with nothing against it, it is wrong about ONE TIME IN FIVE
+  (4 of 20; of about 670 such cards that would be about 130, a rough figure from a small draw); where the heading's
+  own sources cite a title, never in ten. Five cards of fifty are two or three people under one string.

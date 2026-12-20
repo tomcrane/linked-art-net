@@ -33,6 +33,12 @@ public sealed record DeskAdvice(long StringId, string QuestionHash, string Step,
     public long InputTokens { get; init; }
     public long OutputTokens { get; init; }
     public double Seconds { get; init; }
+    /// <summary>
+    /// One plain sentence saying who or what the text names, as it could be printed on a public page about them: no word of the
+    /// card, the candidates or the choice. Kept apart from the reasons so that, where a person takes the answer, it can be written
+    /// into the output as information about the entity (marked as a helper's and not checked). Empty when the helper did not say.
+    /// </summary>
+    public string About { get; init; } = "";
 }
 
 public sealed class DeskAdvisor(string? model = null, Store.IAlignmentStore? store = null)
@@ -79,6 +85,12 @@ public sealed class DeskAdvisor(string? model = null, Store.IAlignmentStore? sto
 
         Write plainly and briefly for a cataloguer: one sentence of recommendation, then a few reasons, each tied to something
         specific on the card.
+
+        Separately, in "about", say in one plain sentence who or what the text names, as a reference work would: "English painter
+        and writer on art, 1903-1992." This sentence may be printed as it stands on a public page about them, far from this desk,
+        so it must not mention the card, the candidates, the catalogue records, the program or your choice, and must not hedge
+        about the match. Give it only for "choose" or "local", and only what you are confident is true of them; otherwise leave
+        it empty.
         """;
 
     // ---- the question ------------------------------------------------------------------------------------------------
@@ -197,7 +209,7 @@ public sealed class DeskAdvisor(string? model = null, Store.IAlignmentStore? sto
         var schema = new
         {
             type = "object", additionalProperties = false,
-            required = new[] { "step", "candidate", "recommendation", "reasons", "from_general_knowledge", "confidence", "to_check" },
+            required = new[] { "step", "candidate", "recommendation", "reasons", "from_general_knowledge", "confidence", "to_check", "about" },
             properties = new
             {
                 step = new { type = "string", @enum = Steps, description = "choose, local, not-a-name or unsure." },
@@ -207,6 +219,7 @@ public sealed class DeskAdvisor(string? model = null, Store.IAlignmentStore? sto
                 from_general_knowledge = new { type = "string", description = "What you are recalling that the card does not show, if it bears on the answer. Empty if nothing." },
                 confidence = new { type = "string", @enum = new[] { "high", "medium", "low" } },
                 to_check = new { type = "array", items = new { type = "string" }, description = "What a person should look at before acting, if anything." },
+                about = new { type = "string", description = "One plain sentence saying who or what the text names, fit to print on a public page about them; nothing of the card or the choice. Empty unless the step is choose or local and you are confident." },
             },
         };
         return JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(JsonSerializer.Serialize(schema))!;
@@ -240,7 +253,8 @@ public sealed class DeskAdvisor(string? model = null, Store.IAlignmentStore? sto
             }
             var confidence = Text("confidence") is "high" or "medium" or "low" ? Text("confidence") : "low";
             return new DeskAdvice(question.StringId, question.Hash, step, chosen?.Number, chosen?.Uris ?? [], chosen?.Label, Text("recommendation"), Lines("reasons"),
-                Text("from_general_knowledge"), confidence, Lines("to_check"), model, DateTimeOffset.UtcNow, by);
+                Text("from_general_knowledge"), confidence, Lines("to_check"), model, DateTimeOffset.UtcNow, by)
+                { About = step is Choose or Local ? Text("about") : "" };
         }
     }
 

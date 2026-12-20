@@ -317,6 +317,7 @@ An answer is one object:
 | `candidate` | for `choose`, the candidate's number in the question; otherwise 0 |
 | `recommendation`, `reasons` | a sentence, and a few reasons tied to what the card shows |
 | `from_general_knowledge` | what the model recalled that the card does not show. Not checked, and said apart on the card |
+| `about` | one plain sentence saying who or what the text names, as it could be printed on a public page about them ("English painter and writer on art, 1903-1992."): nothing of the card, the candidates or the choice. Only for `choose` and `local`; else empty. Kept apart from the reasons: where a person then takes the answer, the output writes it on the entity as a statement, with a source note that an AI helper suggested it and nobody checked it |
 | `confidence` | `high`, `medium` or `low` |
 | `to_check` | what a person should look at before acting |
 

@@ -500,11 +500,15 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   that are linkable (ULAN, Wikidata lines; a page pulls those in when it draws, "That's linked data!"); our own
   knowledge, like chains of succession, "is genuinely new, not linkable in that form anywhere". BUILT same day:
   `EntityNote` (text, source beside it); the archive's authority notes on 1,840 entities; the relation and
-  "not yet identified" statements reworded. NOT BUILT, to discuss first (it changes what a paid call asks): the
-  desk helper and the family helper asked for ONE plain sentence about the entity, kept in the store apart from
-  their reasons, written out only where a person took the answer. Also: a relation's words are the workbench's
-  kind labels ("followed, as a different body, ...; is a branch, subsidiary, department or publishing arm of"):
-  page prose for each kind is wanted. The decision behind an equivalent belongs in a change log, not here.
+  "not yet identified" statements reworded; a relation is a sentence naming both bodies (`FamilyRelation.Sentence`);
+  on his word, BOTH HELPERS ARE ASKED FOR A PLAIN SENTENCE (and any later helper where it applies; the fit question
+  judges a decision and has none): the desk helper's `about` (kept in desk_advice, shown on the card, written on the
+  entity only where a person took that answer, marked a helper's and unchecked), the family helper's `in_words` on
+  each relation (used in place of the made sentence). NO ANSWER HOLDS EITHER YET: the stored answers predate the
+  fields, and no paid call was made; the first file of answers by his own agent will be the test. Relations of kind
+  `published_with` and `other` with no sentence are not printed (desk notes; e.g. the V&A and the South Kensington
+  Museum, 1899, is kept as "other" and so unsaid: a kind to mend at the Families page). Not checked: that keeping a
+  family's answer carries `InWords` into the manifest. The decision behind an equivalent belongs in a change log.
 - THE ARCHIVE written, first form (2026-12-20; `Align write-archive`, `Output/ArchiveDocuments.cs`): 9,421
   descriptions as 8,083 sets and 1,338 objects, all valid against the published schema. The owner, same day:
   a file stays a SET; not everything is about what the level above is generally about, so nothing is copied down

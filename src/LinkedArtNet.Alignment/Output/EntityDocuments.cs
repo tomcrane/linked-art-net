@@ -41,7 +41,7 @@ public static class EntityDocument
     [
         "roles (the parts an entity played in the records it is named in: they belong on the records' documents)",
         "the decision behind each equivalent (who or which rule, and when): the project's own record of its work, not information about the entity; it belongs in a change log",
-        "what a desk helper learned of the entity, in plain words (the helper is not yet asked for it)",
+
     ];
 
     private static LinkedArtObject Empty(EntityClass cls) => cls switch
@@ -154,9 +154,14 @@ public static class EntityDocument
                 }
             }
             if (doc is LinkedArtEntity told)
-                foreach (var said in relations.GroupBy(c => (c.Relation.Source, c.Relation.Checked)))
-                    told.WithStatement(Aat.Note, name + " " + string.Join("; ", said.GroupBy(c => c.Says).Select(kind => kind.Key + " " + string.Join(", ", kind.Select(c => $"{c.OtherLabel}{(c.Relation.When.Length > 0 ? $" ({c.Relation.When})" : "")}").Distinct(StringComparer.Ordinal))))
-                        + ".", s => Sourced(s, $"{By(said.Key.Source)}; {(said.Key.Checked ? "checked" : "not checked")} against a published source."));
+                // "published together with" and "connected to" with no sentence given are the desk's own working notes (a
+                // name that is two publishers' names run together, tied to each of them): they tell a reader nothing, and are
+                // not printed. The first seen read "Published for X by Y published together with Y."
+                foreach (var said in relations.Where(c => c.Relation.InWords.Length > 0 || c.Relation.Kind is not ("published_with" or "other")).GroupBy(c => (c.Relation.Source, c.Relation.Checked)))
+                    // each relation a sentence that names both bodies, by the names their entities go by where they have them
+                    told.WithStatement(Aat.Note, string.Join(" ", said.Select(c => c.Outgoing
+                            ? c.Relation.Sentence(name, c.Other?.Label ?? c.OtherLabel)
+                            : c.Relation.Sentence(c.Other?.Label ?? c.OtherLabel, name)).Distinct(StringComparer.Ordinal)), s => Sourced(s, $"{By(said.Key.Source)}; {(said.Key.Checked ? "checked" : "not checked")} against a published source."));
         }
 
         if (waiting is { } candidates && doc is LinkedArtEntity held)

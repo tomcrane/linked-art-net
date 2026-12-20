@@ -245,7 +245,7 @@ public class DeskApiTests(ApiFixture fixture)
         Assert.Equal(q.Hash, Assert.Single((await api.DeskQuestionsAsync("rita", key)).Questions).Hash);
 
         static System.Text.Json.JsonElement Answer(string step, int candidate = 0) => System.Text.Json.JsonSerializer.SerializeToElement(new
-            { step, candidate, recommendation = "Keep it as the project's own.", reasons = new[] { "No candidate is offered." }, from_general_knowledge = "", confidence = "high", to_check = new[] { "The title page." } });
+            { step, candidate, recommendation = "Keep it as the project's own.", reasons = new[] { "No candidate is offered." }, from_general_knowledge = "", confidence = "high", to_check = new[] { "The title page." }, about = "English portrait painter, 1723-1792." });
         // the paid call and the taking in of answers are an operator's
         Assert.Equal(HttpStatusCode.Forbidden, (await Assert.ThrowsAsync<AlignmentApiException>(() => api.AskDeskHelperAsync("rita", key, s.Id))).Status);
         Assert.Equal(HttpStatusCode.Forbidden, (await Assert.ThrowsAsync<AlignmentApiException>(() => api.TakeDeskAnswersAsync("rita", key, new("m", [new(s.Id, q.Hash, Answer("local"))])))).Status);
@@ -265,6 +265,8 @@ public class DeskApiTests(ApiFixture fixture)
         Assert.Equal(("local", "file some-model", "owner", true, "high"), (said.Step, said.Model, said.By, said.Current, said.Confidence));
         Assert.Equal("Keep it as the project's own.", said.Recommendation);
         Assert.Equal(["The title page."], said.ToCheck);
+        Assert.Equal("English portrait painter, 1723-1792.", said.About);                           // kept apart from the reasons, for the output
+        Assert.Contains("\"about\"", asked.Schema);
         Assert.Equal("queued", helped.Item!.Decision.Method);                                        // nothing was decided
         // answered, it is passed over by the next file of questions unless asked for
         var again = await api.DeskQuestionsAsync("rita", key);

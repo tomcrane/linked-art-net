@@ -83,6 +83,12 @@ public interface IAlignmentStore
     Task<IReadOnlyDictionary<string, int>> WaitingEntitiesAsync(string dataset, CancellationToken ct = default);
 
     /// <summary>The records of one system that name each entity: the entity (what it was merged into, if it was), the record's number and its fields as JSON. For an authority file of the project's own, whose records are each about one entity.</summary>
+    /// <summary>
+    /// What a desk helper said in plain words of what a text names (its answer's "About"), for each text a PERSON then decided:
+    /// the entity decided on (what it was merged into, if it was), the answer as JSON, and the identifiers the entity has.
+    /// </summary>
+    Task<IReadOnlyList<(string EntityId, string AdviceJson, IReadOnlyList<string> Equivalents)>> DeskAboutAsync(string dataset, CancellationToken ct = default);
+
     Task<IReadOnlyList<(string EntityId, string RecordId, string FieldsJson)>> RecordsNamingEntitiesAsync(string dataset, string system, CancellationToken ct = default);
 
     Task<IReadOnlyList<Output.RecordName>> RecordNamesAsync(string dataset, string system, string recordId, CancellationToken ct = default);

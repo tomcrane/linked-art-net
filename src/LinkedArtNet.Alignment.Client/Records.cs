@@ -1435,11 +1435,14 @@ public sealed record CardHelp(bool HasKey, bool MayAsk, string Model, string Que
 /// would accept: record addresses, or one entity's id), "local" (real, and none of the candidates), "not-a-name" or "unsure".
 /// <c>GeneralKnowledge</c> is what the model recalled that the card does not show: not checked. <c>Model</c> begins "file " when the
 /// answer was made elsewhere and sent in. <c>Current</c>: the card is still the one the answer was given; false when it has changed
-/// since. <c>Failed</c>: why there is no answer (the other fields are then empty).
+/// since. <c>Failed</c>: why there is no answer (the other fields are then empty). <c>About</c>: one plain sentence saying who or
+/// what the text names, with no word of the card or the choice; where a person takes the answer it is written into the output
+/// as information about the entity, marked as a helper's and not checked. Empty when the helper gave none.
 /// </summary>
 public sealed record DeskAdvice(string Step, int? Candidate, string? CandidateLabel, IReadOnlyList<string> Uris, string Recommendation, IReadOnlyList<string> Reasons, string GeneralKnowledge,
     string Confidence, IReadOnlyList<string> ToCheck, string Model, DateTimeOffset At, string? By, bool Current, string? Failed)
 {
+    public string About { get; init; } = "";
     public long InputTokens { get; init; }
     public long OutputTokens { get; init; }
     public double Seconds { get; init; }

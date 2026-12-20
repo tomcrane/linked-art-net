@@ -342,7 +342,7 @@ public sealed class FamilyAdvisor(string? firstModel = null, string? secondModel
                         // the names as written: a name of the family by its own text, a body outside it by the name the helper gave
                         .Select(r => new FamilyRelation(r.From!, FamilyRelation.Kinds.Any(k => k.Kind == Text(r.x, "kind")) ? Text(r.x, "kind") : "other",
                             r.To, r.To is not null ? family.Names.First(n => n.Folded == r.To).Raw : Text(r.x, "to_label"), Text(r.x, "when"), Text(r.x, "reason"), model)
-                            { FromLabel = family.Names.First(n => n.Folded == r.From).Raw })
+                            { FromLabel = family.Names.First(n => n.Folded == r.From).Raw, InWords = Text(r.x, "in_words") })
                         .Where(r => r.ToLabel.Length > 0 || r.To is not null).Where(r => r.To != r.From).DistinctBy(r => r.Same).ToList(),
                     Records = Items("records_to_check").Select(x => (Name: x.TryGetProperty("name", out var n) ? Name(n) : null, x)).Where(r => r.Name is not null)
                         .Select(r => new AdvisedRecords(r.Name!, Text(r.x, "place"), Text(r.x, "probably"), Text(r.x, "reason"))).ToList(),
@@ -386,7 +386,7 @@ public sealed class FamilyAdvisor(string? firstModel = null, string? secondModel
                     description = "How the bodies are connected: one entry for each connection between two bodies. Empty when you know of none.",
                     items = new
                     {
-                        type = "object", additionalProperties = false, required = new[] { "from", "kind", "to", "to_label", "when", "reason" },
+                        type = "object", additionalProperties = false, required = new[] { "from", "kind", "to", "to_label", "when", "reason", "in_words" },
                         properties = new
                         {
                             from = new { type = "integer", description = "The number of a name of the body the relation starts from." },
@@ -395,6 +395,7 @@ public sealed class FamilyAdvisor(string? firstModel = null, string? secondModel
                             to_label = new { type = "string", description = "The other body's usual name." },
                             when = new { type = "string", description = "The year or years, with 'about' or 'uncertain' where not known exactly; empty when unknown." },
                             reason = new { type = "string", description = "What you know of it, briefly, and whether it rests on general knowledge." },
+                            in_words = new { type = "string", description = "The connection as one plain sentence of fact naming both bodies, as a reference work would put it and as it could be printed on a public page about either: \"Christie & Ansell became Christie, Manson & Woods in 1859.\" Nothing of the list, the numbers or your reasoning; no hedging beyond 'about' on a date." },
                         },
                     },
                 },

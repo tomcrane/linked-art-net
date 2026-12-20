@@ -416,6 +416,32 @@ public sealed record FamilyRelation(string From, string Kind, string? To, string
         ("published_with", "published together with", "published together with"),
         ("other", "is connected to", "is connected to"),
     ];
+    /// <summary>
+    /// The relation as a plain sentence about the two bodies, fit to print on a public page about either: {0} the body it starts
+    /// from, {1} the other. The words of <see cref="Kinds"/> are a desk's (they tell kinds apart for whoever is choosing one).
+    /// </summary>
+    private static readonly Dictionary<string, string> Sentences = new(StringComparer.Ordinal)
+    {
+        ["renamed_to"] = "{0} was later called {1}", ["succeeded_by"] = "{0} was succeeded by {1}", ["merged_into"] = "{0} merged into {1}",
+        ["absorbed"] = "{0} took over {1}", ["part_of"] = "{0} is or was a part of {1}", ["joint_venture_of"] = "{0} is or was a joint venture of {1}",
+        ["published_with"] = "{0} published together with {1}",
+    };
+
+    /// <summary>
+    /// The relation in words for a reader: the sentence a helper or a person gave for it where there is one, else one made from
+    /// its kind, with when it was. The same sentence serves at both ends: it names both bodies.
+    /// </summary>
+    public string Sentence(string? fromLabel = null, string? toLabel = null)
+    {
+        if (InWords.Trim() is { Length: > 0 } given) return given.TrimEnd('.') + ".";
+        var said = string.Format(System.Globalization.CultureInfo.InvariantCulture, Sentences.GetValueOrDefault(Kind, "{0} is connected with {1}"),
+            fromLabel ?? (FromLabel.Length > 0 ? FromLabel : From), toLabel ?? ToLabel);
+        return said + (When.Trim().Length > 0 ? $" ({When.Trim()})" : "") + ".";
+    }
+
+    /// <summary>The relation as one plain sentence naming both bodies, where whoever told it gave one. Empty: made from the kind.</summary>
+    public string InWords { get; init; } = "";
+
     public static string Says(string kind) => Kinds.FirstOrDefault(k => k.Kind == kind).Says ?? "is connected to";
     /// <summary>The relation read from its other end ("has as a branch ..." for "is a branch of").</summary>
     public static string SaysBack(string kind) => Kinds.FirstOrDefault(k => k.Kind == kind).SaysBack ?? "is connected to";

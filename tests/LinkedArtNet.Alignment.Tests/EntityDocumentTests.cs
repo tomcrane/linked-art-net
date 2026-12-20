@@ -100,8 +100,11 @@ public class EntityDocumentTests
         Assert.Equal(earlier.Id + "/dissolution", formed.GetProperty("caused_by")[0].GetProperty("id").GetString());
         var said = doc.GetProperty("referred_to_by").EnumerateArray().Select(x => x.GetProperty("content").GetString()!).ToList();
         Assert.Equal(2, said.Count);                                                                 // one statement for each source and standing
-        Assert.Contains(said, x => x.Contains("Christie & Ansell (1859)") && x.Contains("Christie's International (1973)") && x.EndsWith("Christie's International (1973)."));
+        Assert.Contains(said, x => x.Contains("Christie & Ansell") && x.Contains("(1859).") && x.Contains("Christie's International") && !x.Contains("as a different body"));
         Assert.Contains(said, x => x.Contains("took over Edmiston's") && !x.Contains("checked"));
+        // a sentence whoever told the relation gave for it is used as it stands
+        Assert.Equal("Christie & Ansell became Christie, Manson & Woods in 1859.", (R("renamed_to", "Christie & Ansell", "Christie, Manson & Woods", "1859") with { InWords = "Christie & Ansell became Christie, Manson & Woods in 1859" }).Sentence());
+        Assert.Equal("A was succeeded by B (about 1900).", R("succeeded_by", "A", "B", "about 1900").Sentence("A", "B"));
         // where each came from is a note on the statement, not words in it
         Assert.Contains(doc.GetProperty("referred_to_by").EnumerateArray(), x => x.GetProperty("referred_to_by")[0].GetProperty("content").GetString() == "Suggested by an AI helper (a-model); not checked against a published source.");
 

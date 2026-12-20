@@ -12373,6 +12373,9 @@
               "string"
             ]
           },
+          "about": {
+            "type": "string"
+          },
           "inputTokens": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -12398,7 +12401,7 @@
             "format": "double"
           }
         },
-        "description": "What a helper said of a card. IT DECIDES NOTHING. \u0060Step\u0060: \u0022choose\u0022 (with \u0060Candidate\u0060, its label and what choosing it\r\nwould accept: record addresses, or one entity\u0027s id), \u0022local\u0022 (real, and none of the candidates), \u0022not-a-name\u0022 or \u0022unsure\u0022.\r\n\u0060GeneralKnowledge\u0060 is what the model recalled that the card does not show: not checked. \u0060Model\u0060 begins \u0022file \u0022 when the\r\nanswer was made elsewhere and sent in. \u0060Current\u0060: the card is still the one the answer was given; false when it has changed\r\nsince. \u0060Failed\u0060: why there is no answer (the other fields are then empty)."
+        "description": "What a helper said of a card. IT DECIDES NOTHING. \u0060Step\u0060: \u0022choose\u0022 (with \u0060Candidate\u0060, its label and what choosing it\r\nwould accept: record addresses, or one entity\u0027s id), \u0022local\u0022 (real, and none of the candidates), \u0022not-a-name\u0022 or \u0022unsure\u0022.\r\n\u0060GeneralKnowledge\u0060 is what the model recalled that the card does not show: not checked. \u0060Model\u0060 begins \u0022file \u0022 when the\r\nanswer was made elsewhere and sent in. \u0060Current\u0060: the card is still the one the answer was given; false when it has changed\r\nsince. \u0060Failed\u0060: why there is no answer (the other fields are then empty). \u0060About\u0060: one plain sentence saying who or\r\nwhat the text names, with no word of the card or the choice; where a person takes the answer it is written into the output\r\nas information about the entity, marked as a helper\u0027s and not checked. Empty when the helper gave none."
       },
       "DeskAnswer": {
         "required": [

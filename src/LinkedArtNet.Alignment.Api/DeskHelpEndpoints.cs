@@ -38,7 +38,7 @@ public static class DeskHelpEndpoints
 
     internal static Wire.DeskAdvice Of(DeskAdvice a, string? hashNow) =>
         new(a.Step, a.Candidate, a.CandidateLabel, a.Uris, a.Recommendation, a.Reasons, a.GeneralKnowledge, a.Confidence, a.ToCheck, a.Model, a.At, a.By, hashNow is not null && a.QuestionHash == hashNow, a.Failed)
-        { InputTokens = a.InputTokens, OutputTokens = a.OutputTokens, Seconds = a.Seconds };
+        { InputTokens = a.InputTokens, OutputTokens = a.OutputTokens, Seconds = a.Seconds, About = a.About };
 
     public static void Map(RouteGroupBuilder v1)
     {

@@ -234,6 +234,7 @@ else
                 }
                 @if (hs.Reasons.Count > 0) { <ul>@foreach (var reason in hs.Reasons) { <li>@reason</li> }</ul> }
                 @if (hs.GeneralKnowledge.Length > 0) { <p><strong>From its general knowledge, not checked:</strong> @hs.GeneralKnowledge</p> }
+                @if (hs.About.Length > 0) { <p data-helper-about><strong>What it would say of them on a public page, if you take this answer (not checked):</strong> @hs.About</p> }
                 @if (hs.ToCheck.Count > 0) { <p>It would have you check:</p> <ul>@foreach (var c in hs.ToCheck) { <li>@c</li> }</ul> }
             }
             <form method="post" asp-page-handler="AskHelper" asp-route-method="@Model.Method" asp-route-context="@Model.Context" style="margin:0">

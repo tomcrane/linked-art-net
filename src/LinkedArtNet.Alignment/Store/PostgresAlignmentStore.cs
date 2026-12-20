@@ -207,6 +207,26 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return parts;
     }
 
+    public async Task<IReadOnlyList<(string EntityId, string AdviceJson, IReadOnlyList<string> Equivalents)>> DeskAboutAsync(string dataset, CancellationToken ct = default)
+    {
+        var rows = new List<(string, string, IReadOnlyList<string>)>();
+        await using var cmd = _db.CreateCommand(
+            """
+            select coalesce(m.id, e.id), a.advice::text,
+                   array(select q.uri from entity_equivalents q where q.entity_id = coalesce(m.id, e.id))
+              from desk_advice a
+              join decisions d on d.source_string_id = a.string_id and d.valid and d.method = 'human' and d.entity_id is not null
+              join entities e on e.id = d.entity_id
+              left join entities m on m.id = e.merged_into
+             where a.dataset = @dataset and coalesce(a.advice ->> 'About', '') <> ''
+             order by 1
+            """);
+        Add(cmd, "dataset", dataset);
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) rows.Add((r.GetString(0), r.GetString(1), r.GetFieldValue<string[]>(2)));
+        return rows;
+    }
+
     public async Task<IReadOnlyList<(string EntityId, string RecordId, string FieldsJson)>> RecordsNamingEntitiesAsync(string dataset, string system, CancellationToken ct = default)
     {
         var rows = new List<(string, string, string)>();

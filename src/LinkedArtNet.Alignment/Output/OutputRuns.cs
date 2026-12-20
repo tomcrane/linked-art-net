@@ -83,6 +83,18 @@ public static class OutputRuns
                 if (!said.TryGetValue(entity, out var notes)) said[entity] = notes = [];
                 notes.Add(new(text, "The archive's authority file"));
             }
+        // what a desk helper said of it in plain words, where a person then took that answer: the entity decided on is the
+        // one the helper pointed at (or, for "real, and none of these", one the project keeps as its own)
+        foreach (var (entity, json, equivalents) in await store.DeskAboutAsync(dataset, ct))
+        {
+            DeskAdvice? advice;
+            try { advice = System.Text.Json.JsonSerializer.Deserialize<DeskAdvice>(json); } catch (System.Text.Json.JsonException) { continue; }
+            if (advice is not { Failed: null, About.Length: > 0 }) continue;
+            var taken = advice.Step == DeskAdvisor.Choose ? advice.Uris.Any(u => u == entity || equivalents.Contains(u)) : advice.Step == DeskAdvisor.Local && equivalents.Count == 0;
+            if (!taken) continue;
+            if (!said.TryGetValue(entity, out var notes)) said[entity] = notes = [];
+            notes.Add(new(advice.About, $"Suggested by an AI helper ({advice.Model.Replace("file ", "")})", Unchecked: true));
+        }
         var report = await new EntityOutput(store).WriteAsync(dataset, project.IdentifierBase, folder, limit, progress, ct, only, kept.ByEntity, waiting, said);
         var lines = new List<string>
         {

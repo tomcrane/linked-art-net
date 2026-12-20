@@ -45,6 +45,15 @@ asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in
    several candidates of one name the back end asks for more by itself, since a tired user presses nothing optional.
 2. DONE 2026-12-19 (doc 19 section C: right one first on 47 of 50; local line speaks on 3 of 6 traps). A FREE CHECK: read the 56 seeded cards under E WITHOUT asking outside (`&hold=1`) and count on how many the local
    line alone tells the right candidate from the wrong; if few of the six traps, asking must be the default.
+3f. THE SECOND SET, begun 2026-12-20 (the owner: no design removes every mistake, "the aim is a sensible minimum").
+   50 waiting cards of people never opened before, drawn by reports/q-newset.sql in a fixed pseudo-random order:
+   20 "a library's word alone, nothing against", 10 "something against" (dates, or a rival's sources), 10 "the named
+   one's sources cite a title", 10 "a library names no candidate". Ids in reports/set2/ids.txt; cards as text in
+   reports/set2/cards/; the KEY by two fresh agents with web lookups, blind to the designs, in reports/set2/key/.
+   RULES: the set is FROZEN: not opened under any design, no design changed after looking at it; the owner checks
+   the cards the key says a library got wrong; then ONE run of the design as it stands (F with the button; the
+   helper's answers for the 50 made first, from the question text alone), and a second brief (another temper) if
+   wanted. The seeded 56 are a tuning set now, not a test.
 3e. RUN 2026-12-19 (the 18, F as changed, with the button): unchanged, Williamson taken again, no control lost
    (doc 19 section C). NEXT, on the owner's word, in this order: (a) DONE 2026-12-20, one repeat, every card decided alike, so a repeat is no second sample (doc 19): the same 18 run two or three times more,
    unchanged, for the run-to-run spread; (b) DONE 2026-12-20, about 670 of Williamson's kind, doc 19: the count of library-word-only cards mended (it read the kept works

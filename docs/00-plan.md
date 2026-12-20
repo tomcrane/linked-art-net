@@ -87,6 +87,14 @@ asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in
    For succession use ROB SANDERSON'S PATTERN (docs/upstream-issues.md section 7) though it breaks the published
    schema; keep a LOCAL SCHEMA of our own, more permissive for that case, which also gives him something to look at.
    Held as designs: the varying caution (3g), the fuller helper, the fuller-name match (count in doc 19 D).
+3j. THE AFTER-LIST, COUNTED 2026-12-20 (reports/q-after-list*.sql; people of pmc-2026, decisions standing): joined
+   to a heading that a library's record of the work names, where that heading's own sources cite none of the
+   titles: 272 by the RULE "work" (of its 334) and 97 by a PERSON (of 221 human decisions): 369. Read 24: most look
+   right (many are a fuller form of an unusual name, not level namesakes, so the one-in-five rate does not carry
+   over). SHAPE PUT TO THE OWNER, not built: a check page listing them (name, heading, the book, who or what
+   decided, open the card, take back); a FIT question per row ("does this book fit this heading's other works?")
+   asked in batch, by a file of questions out and a file of answers in (the user's own agent, as desk-help does) and
+   later by the server's helper; the list then sorts "does not fit" first. A fit answer is a flag, never a change.
 3h. THE SECOND SET RUN, 2026-12-20 (doc 19 section D): 46 decided, 38 right, 6 WRONG, 4 rightly left. Five of the
    six are cards where no single candidate is the answer (none is right, or two people). OPEN, each on his word:
    (a) the owner checks reports/set2/to-check.md (16 cards; Clark, Jane first); (b) MEND: the helper's candidate

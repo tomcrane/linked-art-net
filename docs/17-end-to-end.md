@@ -181,7 +181,13 @@ an auction house under five names over two centuries; "National Gallery" meaning
   records first, so that a decision settles the most.
 - `BUILT` Where a name's records divide by date (a publisher's initials that mean one body to a year and its successor
   after), the records before or from a year are ticked together and decided as one.
-- `GAP` The AI helper for a single piece of text (it exists for groups of organisations only).
+- `BUILT` The desk's card (settled 2026-12-20 after comparison runs with a simulated tired user): each candidate with
+  the records it would be joined to and what its heading was made from; a candidate is put first only where its own
+  sources name a book of these records, and the card says so, or says that the order means nothing. What a library's
+  record of the work names is shown as a claim, never as the card's choice. In a test on 50 unseen names a tired user
+  still decided about one card in eight wrongly, mostly where the right person was not among the candidates.
+- `PART` An AI helper can be asked about a single card (by the back end, or by a file of answers sent in); it
+  decides nothing. Its button is not yet placed on the card for everyone, and asking in batches is not built.
 - `PART` A view of progress on the project's front page: every name as matched by the rules, decided by people, nothing
   found, or waiting; records fully identified; the ways in to the open work (families, the desk, the checks) with what
   waits at each; who decided how much, by day. Not yet: progress over time, or what one person's work changed in the output.

@@ -107,7 +107,7 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
     /// </summary>
     public bool DesignB => Design == "b";
 
-    /// <summary>The design this browser asked for: "b", "c" (the records set beside each candidate, 2026-12-19), "d" (the work's tag gone, the same day), "e" (C with more to go on, and a button to ask for more), "f" (E without the card's endorsement of the one a library's record names), or null for the card as it is.</summary>
+    /// <summary>The design this browser asked for: "b", "c" (the records set beside each candidate, 2026-12-19), "d" (the work's tag gone, the same day), "e" (C with more to go on, and a button to ask for more), "f" (E without the card's endorsement of the one a library's record names), or null for the card as it was before them (asked for with "a"). F is the default since 2026-12-20.</summary>
     public string? Design { get; private set; }
 
     private const string DesignCookie = "desk-design";
@@ -116,11 +116,13 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
     {
         if (Request.Query["design"].ToString() is { Length: > 0 } asked)
         {
-            if (asked is "b" or "c" or "d" or "e" or "f") Response.Cookies.Append(DesignCookie, asked, new CookieOptions { HttpOnly = true, SameSite = SameSiteMode.Lax, MaxAge = TimeSpan.FromDays(30) });
+            // F is the desk's card since 2026-12-20 (the owner, after the second set's run): an earlier design is asked for by its
+            // letter ("a" is the card as it was before the comparison runs) and kept in a cookie; anything else is F
+            if (asked is "a" or "b" or "c" or "d" or "e") Response.Cookies.Append(DesignCookie, asked, new CookieOptions { HttpOnly = true, SameSite = SameSiteMode.Lax, MaxAge = TimeSpan.FromDays(30) });
             else Response.Cookies.Delete(DesignCookie);
-            Design = asked is "b" or "c" or "d" or "e" or "f" ? asked : null;
+            Design = asked is "b" or "c" or "d" or "e" ? asked : asked == "a" ? null : "f";
         }
-        else Design = Request.Cookies[DesignCookie] is "b" or "c" or "d" or "e" or "f" ? Request.Cookies[DesignCookie] : null;
+        else Design = Request.Cookies[DesignCookie] switch { "b" or "c" or "d" or "e" => Request.Cookies[DesignCookie], "a" => null, _ => "f" };
     }
 
     /// <summary>

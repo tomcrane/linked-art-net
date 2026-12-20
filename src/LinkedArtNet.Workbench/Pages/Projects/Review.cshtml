@@ -227,9 +227,10 @@ else
                 <p>@hs.Recommendation
                     <span class="tag" data-helper-step="@hs.Step">@(hs.Step switch { "choose" => $"it points to: {hs.CandidateLabel}", "local" => "it says: real, and none of these (keep as local authority)", "not-a-name" => "it says: not a name", _ => "it could not say" })</span>
                     <span class="muted">confidence: @hs.Confidence</span></p>
+                @if (hs is { Step: "choose", Current: true }) { <p class="small" data-helper-numbers><strong>Any number in its words is its own</strong>, from the list it was sent, and is not the order of this card: go by the name it points to, and by the tag "the AI helper points here" beside that one's button.</p> }
                 @if (hs is { Step: "choose", Current: true } && Model.WorksSay.Any(x => x.MayBe && hs.Uris.Contains(x.AgentUri)) && !ReviewModel.MoreUris(item).Any(hs.Uris.Contains))
                 {
-                    <p data-helper-elsewhere><strong>That is not one of the numbered candidates</strong> (the number it gives is its own): it is the heading a library's record of the work names, <a href="#helper-points">marked further down the card</a>, with its own Accept button.</p>
+                    <p data-helper-elsewhere><strong>That is not one of the numbered candidates</strong>: it is the heading a library's record of the work names, <a href="#helper-points">marked further down the card</a>, with its own Accept button.</p>
                 }
                 @if (hs.Reasons.Count > 0) { <ul>@foreach (var reason in hs.Reasons) { <li>@reason</li> }</ul> }
                 @if (hs.GeneralKnowledge.Length > 0) { <p><strong>From its general knowledge, not checked:</strong> @hs.GeneralKnowledge</p> }

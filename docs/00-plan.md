@@ -74,8 +74,8 @@ asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in
    machine, paid on his key: a standing word needed); (3) the narrow FIT question over the after-list. Proposed:
    3 as the sweep, 1 and 2 only for what 3 flags; always a proposal with its pages shown, never a silent change.
    AND McKeown, William (doc 19 D): the right heading "McKeown, William C." was in the store and not offered,
-   while bracketed fuller forms were, at 0.85: TO LOOK INTO why a trailing initial or second forename is not
-   matched (read-only), before deciding anything about widening.
+   while bracketed fuller forms were, at 0.85. COUNTED 2026-12-20 (doc 19 D): matching a further forename
+   would add about 8 headings a card on average, over 20 on one card in fourteen: NOT as a default; on demand only.
 3i. MOVING ON FROM THE CARD, agreed 2026-12-20 (the owner: "we could be here forever"; "we can always circle
    back"). No further usability run until something substantial changes, then once, on the frozen set. IN THIS ORDER:
    (1) DESIGN F IS THE DESK'S CARD: make it the default, mend the helper's numbering (its sentence's number is not

@@ -357,3 +357,10 @@ mistake, "the aim is a sensible minimum"; and the UI must serve other collection
   Memphis), and was not offered, though the card did offer two looser ones at 0.85 ("McKeown, William (William
   Thomas)", "McKeown, William (Presbyterian minister)"). So a trailing initial or second forename is not matched
   where a bracketed qualifier is. Two of two looked at. WHY it is not matched is not yet looked into.
+- THE FULLER-NAME MATCH, COUNTED (2026-12-20, reports/q-fuller-name-300.sql): why it is missed: with no initial
+  on the shorter side, "Clark, Jane" against "Clark, Jane Osborn" scores by token overlap, about 0.53, below any
+  card. Offering every Library of Congress personal heading that is the string's name plus a further forename or
+  initial, on a fixed sample of 300 waiting people written "surname, forenames" without initials: 172 cards (57%)
+  would gain at least one, 2,347 headings in all, about 8 a card on average; 55 gain one, 54 two to five, 41 six
+  to twenty, 22 more than twenty ("Smith, John" 328, "Miller, John" 215). THE OWNER'S CONCERN HOLDS: too many as a
+  default. If ever, only on demand ("others of this name in the store"), or for a helper's tool.

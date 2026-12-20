@@ -30,7 +30,7 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
     public ArchiveOutput(IAlignmentStore store) : this(store.RecordNamesAsync) { }
 
     public sealed record Report(int Read, int Sets, int Items, IReadOnlyDictionary<string, int> Levels, IReadOnlyDictionary<string, int> Placed,
-        IReadOnlyDictionary<string, int> LeftOut, IReadOnlyDictionary<string, (int Count, string Example)> NotPlaced, int NoParent, int AboutOwn, int AboutFromAbove, int DatesRead, int DatesNotRead, int Texts = 0)
+        IReadOnlyDictionary<string, int> LeftOut, IReadOnlyDictionary<string, (int Count, string Example)> NotPlaced, int NoParent, int AboutOwn, int AboutFromAbove, int DatesRead, int DatesNotRead, int Texts = 0, int Related = 0)
     {
         public IEnumerable<string> Summary()
         {
@@ -38,6 +38,7 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
             yield return "  by the archive's level: " + string.Join(", ", Levels.OrderByDescending(l => l.Value).Select(l => $"{l.Key} {l.Value:N0}"));
             yield return $"  {NoParent:N0} with no level above them (the tops, and any whose parent the export does not hold).";
             yield return $"  names: {AboutOwn:N0} descriptions say who or what they are about themselves; {AboutFromAbove:N0} more carry a note of the names of a level above.";
+            yield return $"  links to the project's other records (a library's): {Related:N0}.";
             yield return $"  dates: {DatesRead:N0} read as a span of time, {DatesNotRead:N0} kept as written only.";
             yield return "Placed (a field, how many values):";
             foreach (var (k, v) in Placed.OrderByDescending(p => p.Value)) yield return $"  {v,7:N0}  {k}";
@@ -81,7 +82,19 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
         "MgtSubGroup", "Location", "DescDate", "AccNo", "ConservationPriority",
     };
 
-    private static readonly HashSet<string> Handled = new(StringComparer.OrdinalIgnoreCase) { "RefNo", "AltRefNo", "Title", "Date", "Level", "RecordID", "RelatedNameCode" };
+    private static readonly HashSet<string> Handled = new(StringComparer.OrdinalIgnoreCase) { "RefNo", "AltRefNo", "Title", "Date", "Level", "RecordID", "RelatedNameCode", "URL" };
+
+    /// <summary>
+    /// The records of the project's OTHER systems (a library's) by their number in capitals, each with the address of its document
+    /// and its title: an address in a description that searches a catalogue for one of these numbers is a link to that record,
+    /// and is written as one between the two documents. Null: every address is written as a web page.
+    /// </summary>
+    public IReadOnlyDictionary<string, (string Address, string? Title)>? OtherRecords { get; init; }
+
+    private static readonly System.Text.RegularExpressions.Regex Web = new(@"https?://[^\s""'<>|]+", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>The order of a reference number among its fellows as text that sorts: each run of digits made six long ("APO/1/000004/000007").</summary>
+    public static string SortValue(string refNo) => System.Text.RegularExpressions.Regex.Replace(refNo, "[0-9]+", m => m.Value.PadLeft(6, '0'));
 
     private readonly TimeSpanParser _dates = new();
 
@@ -119,7 +132,7 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
         var notPlaced = new SortedDictionary<string, (int, string)>(StringComparer.Ordinal);
         void Did(string what) => placed[what] = placed.GetValueOrDefault(what) + 1;
         void Not(string what, string example) => notPlaced[what] = notPlaced.TryGetValue(what, out var seen) ? (seen.Item1 + 1, seen.Item2) : (1, example.Length > 80 ? example[..80] : example);
-        int read = 0, sets = 0, items = 0, texts = 0, noParent = 0, aboutOwn = 0, aboutAbove = 0, datesRead = 0, datesNot = 0;
+        int read = 0, sets = 0, items = 0, texts = 0, related = 0, noParent = 0, aboutOwn = 0, aboutAbove = 0, datesRead = 0, datesNot = 0;
 
         foreach (var refNo in order)
         {
@@ -140,6 +153,32 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
             doc.WithIdentifier(refNo, i => i.WithClassifiedAs(Aat.LocalNumber).WithName("Reference number", n => n.WithClassifiedAs(Aat.DisplayName))); Did("RefNo");
             foreach (var alt in Values(record, "AltRefNo")) { doc.WithIdentifier(alt, i => i.WithClassifiedAs(Aat.LocalNumber).WithName("Alternative reference number", n => n.WithClassifiedAs(Aat.DisplayName))); Did("AltRefNo"); }
             foreach (var id in Values(record, "RecordID")) { doc.WithIdentifier(id, i => i.AsSystemAssignedNumber()); Did("RecordID"); }
+            // its place among its fellows: the reference number as text that sorts (the first converter's way)
+            doc.WithIdentifier(SortValue(refNo), i => i.WithClassifiedAs(Aat.SortValue));
+
+            // the addresses it gives: one that looks a record of the project's up by its number is a link to that record's
+            // document; any other is a web page about it
+            foreach (var address in Values(record, "URL").SelectMany(v => Web.Matches(v).Select(m => m.Value)).Distinct(StringComparer.Ordinal))
+            {
+                (string Address, string? Title)? other = null;
+                if (OtherRecords is not null && Uri.TryCreate(address, UriKind.Absolute, out var parsed))
+                    foreach (var value in System.Web.HttpUtility.ParseQueryString(parsed.Query) is var query ? query.AllKeys.SelectMany(k => query.GetValues(k) ?? []) : [])
+                        if (OtherRecords.TryGetValue(value.Trim().ToUpperInvariant(), out var found)) { other = found; break; }
+                if (other is { } there)
+                {
+                    var assignment = new AttributeAssignment { Assigned = [new LinguisticObject().WithId(there.Address).WithLabel(there.Title)] };
+                    assignment.WithName("Related library record", n => n.WithClassifiedAs(Aat.DisplayName));
+                    (doc.AttributedBy ??= []).Add(assignment);
+                    related++; Did("URL (a record of the library's)");
+                }
+                else
+                {
+                    var page = new DigitalObject { AccessPoint = [new DigitalObject().WithId(address)] };
+                    page.WithClassifiedAs(Aat.WebPage);
+                    (doc.SubjectOf ??= []).Add(new LinguisticObject { DigitallyCarriedBy = [page] });
+                    Did("URL (a web page)");
+                }
+            }
 
             // the level: the model's two terms, and the archive's own word for it
             var levelType = new LinkedArtNet.Type($"{@base}archive/level/{Key(level.ToLowerInvariant().Replace(' ', '-'))}", level);
@@ -222,7 +261,7 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
             if (item) items++; else sets++;
             if (read % 2000 == 0) progress?.Report($"{read:N0} descriptions written");
         }
-        return new(read, sets, items, levels, placed, leftOut, notPlaced, noParent, aboutOwn, aboutAbove, datesRead, datesNot, texts);
+        return new(read, sets, items, levels, placed, leftOut, notPlaced, noParent, aboutOwn, aboutAbove, datesRead, datesNot, texts, related);
     }
 
     private static async Task WriteAsync(string folder, string relative, LinkedArtObject doc, CancellationToken ct)

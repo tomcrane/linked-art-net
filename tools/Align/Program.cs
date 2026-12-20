@@ -442,7 +442,8 @@ switch (args[0])
         catch (LinkedArtNet.Alignment.Jobs.JobRefusalException refused) { Console.Error.WriteLine(refused.Message); return 2; }
     }
 
-    // write-archive --dataset X --file <archive descriptions export> --out <folder> [--limit N] [--under <reference number>]: the
+    // write-archive --dataset X --file <archive descriptions export> --out <folder> [--limit N] [--under <reference number>]
+    // [--links-to <system> --works <path>]: the
     // descriptions of an ARCHIVE as Linked Art: every level above an item a Set, an item an object, each a member of the level
     // above it; the names the store decided as what a level is about. Says what it placed, what it left out and what it could
     // not place. Reads only.
@@ -451,7 +452,26 @@ switch (args[0])
         await store.InitialiseAsync();
         if (await store.GetProjectAsync(dataset) is not { } archiveProject) { Console.Error.WriteLine($"No project {dataset}."); return 2; }
         if (Option("--file") is not { } descriptions || Option("--out") is not { } archiveFolder) { Console.Error.WriteLine("Give --file <archive descriptions export> --out <folder>."); return 2; }
-        var archive = await new LinkedArtNet.Alignment.Output.ArchiveOutput(store).WriteAsync(dataset, archiveProject.IdentifierBase, descriptions, archiveFolder,
+        // the library's records by number, with the address their documents have by the project's saved profile: a description's
+        // address that searches the catalogue for one of them becomes a link between the two documents
+        Dictionary<string, (string, string?)>? others = null;
+        // (--links-to <system> --works <path below the project's address>: said here when the project has no saved profile to say it)
+        string? otherSystem = Option("--links-to"), workPath = Option("--works");
+        if (otherSystem is null || workPath is null)
+            try
+            {
+                var libraryProfile = LinkedArtNet.Alignment.Output.OutputRuns.SavedProfile(archiveProject, Option("--system"));
+                (otherSystem, workPath) = (libraryProfile.System, libraryProfile.WorkPath);
+            }
+            catch (LinkedArtNet.Alignment.Jobs.JobRefusalException) { Console.Error.WriteLine("  the project has no saved output profile for other records (and none was named with --links-to and --works): every address is written as a web page"); }
+        if (otherSystem is not null && workPath is not null)
+        {
+            others = new(StringComparer.Ordinal);
+            foreach (var (id, title) in await store.RecordTitlesAsync(dataset, otherSystem))
+                others[id.ToUpperInvariant()] = ($"{archiveProject.IdentifierBase.TrimEnd('/')}/{workPath.Trim('/')}/{id}", title);
+            Console.Error.WriteLine($"  {others.Count:N0} records of \"{otherSystem}\" a description may point at");
+        }
+        var archive = await new LinkedArtNet.Alignment.Output.ArchiveOutput(store) { OtherRecords = others }.WriteAsync(dataset, archiveProject.IdentifierBase, descriptions, archiveFolder,
             int.TryParse(Option("--limit"), out var some) ? some : null, Option("--under"), new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
         foreach (var line in archive.Summary()) Console.WriteLine(line);
         return 0;

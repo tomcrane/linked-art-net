@@ -280,8 +280,10 @@ an auction house under five names over two centuries; "National Gallery" meaning
 - `PART` An archive's descriptions as Linked Art (one archive system so far; terminal): every level above an item
   is a set, an item is an object, each a member of the level above. Names decided in the tool are what a level is
   about. An item whose own description is scant carries a note of the names given at the nearest level above; it
-  claims nothing itself. The run says what it placed, left out, and could not place. Not yet: pictures, links to
-  web pages and to the library's records, the collection's creator, the archive as one set of all its collections.
+  claims nothing itself. An address in a description that looks one of the project's library records up by its
+  number becomes a link between the two documents; any other address is a web page about it. Each has a value
+  that sorts it among its fellows. The run says what it placed, left out, and could not place. Not yet: pictures,
+  the collection's creator, the archive as one set of all its collections.
 - `BUILT` Checking the output against Linked Art's own schemas: every document of an output folder, with a count
   by type and the kinds of failure. Terminal. It can be checked against the schemas as published, or against a
   **local schema**: the published one with a short list of changes of our own, each with its reason

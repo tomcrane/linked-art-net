@@ -89,6 +89,9 @@ public interface IAlignmentStore
     /// </summary>
     Task<IReadOnlyList<(string EntityId, string AdviceJson, IReadOnlyList<string> Equivalents)>> DeskAboutAsync(string dataset, CancellationToken ct = default);
 
+    /// <summary>The records of one system that are still in its export: each one's number and title.</summary>
+    Task<IReadOnlyList<(string RecordId, string? Title)>> RecordTitlesAsync(string dataset, string system, CancellationToken ct = default);
+
     Task<IReadOnlyList<(string EntityId, string RecordId, string FieldsJson)>> RecordsNamingEntitiesAsync(string dataset, string system, CancellationToken ct = default);
 
     Task<IReadOnlyList<Output.RecordName>> RecordNamesAsync(string dataset, string system, string recordId, CancellationToken ct = default);

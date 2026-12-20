@@ -227,6 +227,16 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return rows;
     }
 
+    public async Task<IReadOnlyList<(string RecordId, string? Title)>> RecordTitlesAsync(string dataset, string system, CancellationToken ct = default)
+    {
+        var rows = new List<(string, string?)>();
+        await using var cmd = _db.CreateCommand("select record_id, title from records where dataset = @dataset and system = @system order by record_id");
+        Add(cmd, "dataset", dataset); Add(cmd, "system", system);
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) rows.Add((r.GetString(0), r.IsDBNull(1) ? null : r.GetString(1)));
+        return rows;
+    }
+
     public async Task<IReadOnlyList<(string EntityId, string RecordId, string FieldsJson)>> RecordsNamingEntitiesAsync(string dataset, string system, CancellationToken ct = default)
     {
         var rows = new List<(string, string, string)>();

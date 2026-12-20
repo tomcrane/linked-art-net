@@ -516,9 +516,12 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   word stays a project type until upstream settles terms (docs/upstream-issues.md section 8). Was open:
   (a) a FILE is a set here and was an object in the 2024 output (`C:\pmc\full_output\archive`): which? (b) what an
   item inherits: now a note of the names of the nearest level above (970 descriptions), not an `about` of its own;
-  (c) the level's own word ("Series") is a Type at an address of the project's. Not placed yet, counted by the run:
-  URL (2,473: about 1,800 point into the library catalogue, the rest at subject guides; the 2024 output made some
-  a "Related Library Record"), Thumbnail and its caption UserText1 (1,594; 2024 made a representation, which needs
+  (c) the level's own word ("Series") is a Type at an address of the project's. URL placed later the same day:
+  1,796 are links to a library record's document (the address searches the catalogue for its number; 1,748 of
+  1,780 distinct terms are record numbers), 677 web pages; and a sort value. pmc-2026 HAS NO SAVED OUTPUT PROFILE
+  (pmc-families has "library"), so the command is told `--links-to library --works library/work/`: the profile is
+  to be saved on pmc-2026 on the owner's word. Not checked: that each linked record is one the library profile
+  writes. Not placed yet, counted by the run: Thumbnail and its caption UserText1 (1,594; 2024 made a representation, which needs
   the picture server's address in the manifest), CreatorName (19, never put on the desk), RelatedRecord (31),
   Preservica (7). Not done: one set for the whole archive with the Centre as its keeper (2024 had it); a sort
   value; `write-output` and the workbench do not run it; field names are one system's, not a profile's.

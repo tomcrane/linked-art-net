@@ -20,7 +20,7 @@ public sealed class ArchiveOutputTests : IDisposable
         File.WriteAllText(path, "<?xml version=\"1.0\"?><DScribeDatabase>"
             + R("AB", "Collection", "The papers of A. B&eacute;", "<Date>1900-1950</Date><Extent>3 boxes</Extent><Modifier>someone</Modifier><Thumbnail>AB.jpg</Thumbnail>")
             + R("AB/1", "Series", "Letters about a painter", "<RelatedNameCode>P1</RelatedNameCode><Description>Letters.</Description>")
-            + R("AB/1/1", "File", "Letters, first bundle", "<Date>some time</Date>")
+            + R("AB/1/1", "File", "Letters, first bundle", "<Date>some time</Date><URL>http://catalogue.example.org/search?searchterm=d12&amp;Fields=%40</URL><URL>https://example.org/guides/a-painter</URL>")
             + R("AB/1/1/1", "Item", "Letter", "<Date>3 May 1921</Date>")
             + R("AB/1/1/2", "Item", "Letter to a friend", "<RelatedNameCode>P2</RelatedNameCode>")
             + "</DScribeDatabase>");
@@ -77,6 +77,22 @@ public sealed class ArchiveOutputTests : IDisposable
         Assert.Equal("https://data.example.org/x/archive/text/AB_1_1_2", named.GetProperty("carries")[0].GetProperty("id").GetString());
         Assert.Equal("https://data.example.org/x/person/p2", Read("text/AB_1_1_2.json").GetProperty("about")[0].GetProperty("id").GetString());
         Assert.Equal(1, report.Texts);
+    }
+
+    [Fact]
+    public async Task An_address_that_looks_up_a_record_of_the_project_is_a_link_to_it_and_any_other_is_a_web_page()
+    {
+        var others = new Dictionary<string, (string, string?)> { ["D12"] = ("https://data.example.org/x/library/work/D12", "A book about a painter") };
+        var report = await new ArchiveOutput(Names) { OtherRecords = others }.WriteAsync("x", "https://data.example.org/x/", Export(), Path.Combine(_folder, "out"));
+        Assert.Equal(1, report.Related);
+        var file = Read("set/AB_1_1.json");
+        var link = Assert.Single(file.GetProperty("attributed_by").EnumerateArray());
+        Assert.Equal("https://data.example.org/x/library/work/D12", link.GetProperty("assigned")[0].GetProperty("id").GetString());
+        Assert.Equal("A book about a painter", link.GetProperty("assigned")[0].GetProperty("_label").GetString());
+        Assert.Equal("https://example.org/guides/a-painter", Assert.Single(file.GetProperty("subject_of").EnumerateArray()).GetProperty("digitally_carried_by")[0].GetProperty("access_point")[0].GetProperty("id").GetString());
+        // its place among its fellows, as text that sorts
+        Assert.Equal("AB/000001/000010", ArchiveOutput.SortValue("AB/1/10"));
+        Assert.Contains(file.GetProperty("identified_by").EnumerateArray(), i => i.GetProperty("content").GetString() == "AB/000001/000001");
     }
 
     [Fact]

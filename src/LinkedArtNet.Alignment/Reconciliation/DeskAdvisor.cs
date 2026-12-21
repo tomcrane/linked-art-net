@@ -123,7 +123,9 @@ public sealed class DeskAdvisor(string? model = null, Store.IAlignmentStore? sto
         sb.AppendLine(item.Examples.Count == 0 ? "THE CATALOGUE RECORDS IT COMES FROM: none are held." : item.Examples.Count <= 8 ? "CATALOGUE RECORDS IT COMES FROM:" : $"CATALOGUE RECORDS IT COMES FROM (8 of the {item.Examples.Count} held for the card):");
         foreach (var x in item.Examples.Take(8))
         {
-            sb.AppendLine($"- {Short(x.Title ?? "(no title)", 200)}" + (string.IsNullOrWhiteSpace(x.Date) ? "" : $" ({x.Date})"));
+            // a record that names the string as who created what it describes says so: it is evidence of another kind than a subject
+            sb.AppendLine($"- {Short(x.Title ?? "(no title)", 200)}" + (string.IsNullOrWhiteSpace(x.Date) ? "" : $" ({x.Date})")
+                + (x.Field == LinkedArtNet.Alignment.Import.DScribeArchiveCollector.CreatorField ? " [this record names the string as its CREATOR: who made or gathered what it describes]" : ""));
             foreach (var (name, values) in x.NamingFields().Take(8))
                 sb.AppendLine($"    {fieldName(name)}: {Short(string.Join(" · ", values.Take(8)), 300)}");
         }

@@ -308,7 +308,7 @@
                 <p class="small muted" style="margin-bottom:.2rem">as "@s.Text", @s.Field</p>
                 @foreach (var x in s.Records)
                 {
-                    <p class="small"><strong>@(x.Title ?? "(no title)")</strong>@(x.Date is null ? "" : $" ({x.Date})") <span class="muted">· @x.Id · from &lt;@x.Element&gt;</span>
+                    <p class="small"><strong>@(x.Title ?? "(no title)")</strong>@(x.Date is null ? "" : $" ({x.Date})") <span class="muted">· @x.Id · @if (x.Element == "creator") { <strong class="tag" title="The record names this as who created or gathered what it describes, not as someone it is about">named as its creator</strong> } else { <text>from &lt;@x.Element&gt;</text> }</span>
                     @foreach (var f in x.Fields) { <br /><span class="muted">@f.Name:</span> @string.Join(" · ", f.Values) }
                     </p>
                 }

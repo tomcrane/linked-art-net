@@ -280,7 +280,8 @@ an auction house under five names over two centuries; "National Gallery" meaning
   page fetches it when it draws. Both AI helpers are now asked for such a sentence apart from their reasons (the
   desk's about who a name is, the families' about each connection); it is written out only where a person took the
   answer, marked as a helper's and unchecked. No stored answer has one yet.
-- `PART` An archive's descriptions as Linked Art (one archive system so far; terminal): every level above an item
+- `PART` An archive's descriptions as Linked Art (one archive system so far; written with the records when the
+  output job is given the archive's export, or alone from a terminal): every level above an item
   is a set, an item is an object, each a member of the level above. Names decided in the tool are what a level is
   about. An item whose own description is scant carries a note of the names given at the nearest level above; it
   claims nothing itself. An address in a description that looks one of the project's library records up by its

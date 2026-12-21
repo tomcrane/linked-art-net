@@ -90,7 +90,7 @@ public class JobsApiTests(ApiFixture fixture)
         Assert.Equal("reads", output.Nature);
         Assert.Equal(ProjectRole.Operator, output.Role);
         Assert.True(output.NeedsProject);
-        Assert.Equal(["records", "entities", "index", "keep"], output.Steps);
+        Assert.Equal(["records", "archive", "entities", "index", "keep"], output.Steps);
         Assert.True(output.Arguments.Single(a => a.Name == "export").Required);
         Assert.Equal("integer", output.Arguments.Single(a => a.Name == "limit").Type);
         Assert.All(output.Arguments, a => Assert.False(string.IsNullOrWhiteSpace(a.About)));
@@ -168,8 +168,32 @@ public class JobsApiTests(ApiFixture fixture)
         Assert.NotNull(page.Next);
         var next = await client.JobsAsync("olga", project, before: page.Next, limit: 1);
         Assert.Equal(asked.Id, Assert.Single(next.Items).Id);
+
+        // an archive's descriptions written with the records, as sets and objects: a description whose address looks up a record
+        // that was WRITTEN is linked to its document; one for a record the profile left out stays a web page
+        var descriptions = $"archive-{Guid.NewGuid():N}.xml";
+        static string R(string refNo, string level, string title, string more = "") =>
+            $"<DScribeRecord><RecordType>Component</RecordType><RefNo>{refNo}</RefNo><Title>{title}</Title><Level>{level}</Level>{more}</DScribeRecord>";
+        File.WriteAllText(Path.Combine(fixture.Exports, descriptions), "<?xml version=\"1.0\"?><DScribeDatabase>"
+            + R("AB", "Collection", "The papers of A. B.")
+            + R("AB/1", "File", "Letters", "<URL>http://catalogue.example.org/search?searchterm=A1</URL>")
+            + R("AB/2", "File", "Bills", "<URL>http://catalogue.example.org/search?searchterm=A2</URL>")
+            + R("AB/1/1", "Item", "A letter")
+            + "</DScribeDatabase>");
+        var withArchive = await client.AskAsync("olga", new JobRequest("write-output", project, Args(new { export, archive = descriptions, folder = "third" })));
+        var third = await fixture.EndedAsync(client, "olga", withArchive.Id);
+        Assert.True(third.State == "done", third.Error);
+        Assert.Equal(4, third.Result!.Value.GetProperty("archive").GetProperty("read").GetInt32());
+        Assert.Equal(["records", "archive", "entities", "index"], (await client.LinesAsync("olga", withArchive.Id)).Where(l => l.Step is not null).Select(l => l.Step!));
+        var thirdFolder = Path.Combine(fixture.Output, project, "third");
+        Assert.Contains("/library/work/A1\"", File.ReadAllText(Path.Combine(thirdFolder, "archive", "set", "AB_1.json")));
+        Assert.DoesNotContain("/library/work/A2\"", File.ReadAllText(Path.Combine(thirdFolder, "archive", "set", "AB_2.json")));
+        Assert.True(File.Exists(Path.Combine(thirdFolder, "archive", "item", "AB_1_1.json")));
+        // and the output page's index holds both sides: the record is pointed at by the file of letters
+        var pointed = await client.OutputDocumentAsync("olga", project, "third", "library/work/A1");
+        Assert.Contains(pointed.Inbound, i => i.Type == "Set");
         Assert.Null(next.Next);
-        Assert.Equal(2, (await client.JobsAsync("olga", project, state: "done")).Items.Count);
+        Assert.Equal(3, (await client.JobsAsync("olga", project, state: "done")).Items.Count);
         Assert.Empty((await client.JobsAsync("olga", project, state: "failed")).Items);
 
         // someone with no role in the project does not see that it has jobs at all

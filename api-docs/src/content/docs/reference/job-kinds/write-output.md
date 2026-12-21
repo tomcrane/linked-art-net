@@ -14,7 +14,7 @@ later one can be compared with.
 | Nature | `reads`: it reads the store and changes nothing in it |
 | Role | `operator` |
 | Of a project | yes |
-| Steps | `records`, `entities`, `index` (the links between the documents, for [looking through them](../../output/)), `keep` (only with `keep`) |
+| Steps | `records`, `archive` (only with `archive`: an archive's descriptions as sets and objects, written after the records so that a description links only to a record that was written), `entities`, `index` (the links between the documents, for [looking through them](../../output/)), `keep` (only with `keep`) |
 
 A guide: [Write a project's output](../../../guides/write-an-output/).
 
@@ -23,6 +23,7 @@ A guide: [Write a project's output](../../../guides/write-an-output/).
 | Name | Type | | |
 | --- | --- | --- | --- |
 | `export` | string | needed | the export file to read, by its name below the back end's folder of exports |
+| `archive` | string | no | an export of an archive's descriptions to write too, as sets and objects, by its name below the same folder; a description that points at one of the records just written is linked to it |
 | `folder` | string | needed | the folder to write into: a name of letters, digits, dots, hyphens and underscores. It is made below the project's own folder of output, and what a run finds there it writes over |
 | `system` | string | | which of the project's saved output profiles to write by, when it has more than one (`library`) |
 | `use` | string | | `full` (the default) or `discovery` |
@@ -53,6 +54,7 @@ A guide: [Write a project's output](../../../guides/write-an-output/).
 | `records.copies` | copies written (on a shelf, or online) |
 | `records.leftOut` | records left out whole by a rule of the profile |
 | `records.notPlaced` | values the profile has no decided place for; listed by kind in the lines |
+| `archive.read`, `archive.sets`, `archive.items` | with `archive`: descriptions read, and written as sets and as objects; otherwise null |
 | `entities.written` | entity documents written |
 | `entities.withIdentifier` | of them, those with at least one shared identifier |
 | `entities.byClass` | how many of each class |

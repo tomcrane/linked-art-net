@@ -466,7 +466,6 @@ switch (args[0])
         if (Option("--file") is not { } descriptions || Option("--out") is not { } archiveFolder) { Console.Error.WriteLine("Give --file <archive descriptions export> --out <folder>."); return 2; }
         // the library's records by number, with the address their documents have by the project's saved profile: a description's
         // address that searches the catalogue for one of them becomes a link between the two documents
-        Dictionary<string, (string, string?)>? others = null;
         // (--links-to <system> --works <path below the project's address>: said here when the project has no saved profile to say it)
         string? otherSystem = Option("--links-to"), workPath = Option("--works");
         if (otherSystem is null || workPath is null)
@@ -476,27 +475,9 @@ switch (args[0])
                 (otherSystem, workPath) = (libraryProfile.System, libraryProfile.WorkPath);
             }
             catch (LinkedArtNet.Alignment.Jobs.JobRefusalException) { Console.Error.WriteLine("  the project has no saved output profile for other records (and none was named with --links-to and --works): every address is written as a web page"); }
-        if (otherSystem is not null && workPath is not null)
-        {
-            others = new(StringComparer.Ordinal);
-            foreach (var (id, title) in await store.RecordTitlesAsync(dataset, otherSystem))
-                others[id.ToUpperInvariant()] = ($"{archiveProject.IdentifierBase.TrimEnd('/')}/{workPath.Trim('/')}/{id}", title);
-            Console.Error.WriteLine($"  {others.Count:N0} records of \"{otherSystem}\" a description may point at");
-            // only a record that was WRITTEN has a document to link to (a profile leaves some out whole): the folder of the
-            // written works is --written, or where this output folder already holds them
-            var writtenFolder = Option("--written") ?? Path.Combine(archiveFolder, workPath.Trim('/').Replace('/', Path.DirectorySeparatorChar));
-            if (Directory.Exists(writtenFolder))
-            {
-                var written = Directory.EnumerateFiles(writtenFolder, "*.json").Select(f => Path.GetFileNameWithoutExtension(f).ToUpperInvariant()).ToHashSet(StringComparer.Ordinal);
-                var before = others.Count;
-                foreach (var id in others.Keys.Where(k => !written.Contains(k)).ToList()) others.Remove(id);
-                Console.Error.WriteLine($"  {others.Count:N0} of them have a written document in {writtenFolder} ({before - others.Count:N0} left out by the profile are not offered: an address for one stays a web page)");
-            }
-            else Console.Error.WriteLine($"  NOT CHECKED which of them are written (no folder {writtenFolder}; write the records first, or name their folder with --written): a link may point at a record the profile leaves out");
-        }
-        var archive = await new LinkedArtNet.Alignment.Output.ArchiveOutput(store) { OtherRecords = others }.WriteAsync(dataset, archiveProject.IdentifierBase, descriptions, archiveFolder,
+        var archive = await LinkedArtNet.Alignment.Output.OutputRuns.WriteArchiveAsync(store, archiveProject, descriptions, archiveFolder, otherSystem, workPath, Option("--written"),
             int.TryParse(Option("--limit"), out var some) ? some : null, Option("--under"), new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
-        foreach (var line in archive.Summary()) Console.WriteLine(line);
+        foreach (var line in archive.Summary) Console.WriteLine(line);
         return 0;
     }
 

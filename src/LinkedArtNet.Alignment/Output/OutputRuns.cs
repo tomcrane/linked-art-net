@@ -18,6 +18,50 @@ public static class OutputRuns
     public sealed record Records(string Use, string System, RecordOutput.Report Report, IReadOnlyList<string> Summary);
     public sealed record Entities(string Which, int? Named, EntityOutput.Report Report, int RelationsKept, IReadOnlyList<string> Summary);
     public sealed record Kept(string File, OutputVersion Version, IReadOnlyList<string> Summary);
+    public sealed record Archive(ArchiveOutput.Report Report, IReadOnlyList<string> Summary);
+
+    /// <summary>
+    /// An archive's descriptions as sets and objects, into the folder. A description's address that searches the catalogue for one
+    /// of the project's other records (<paramref name="otherSystem"/>, whose documents are at <paramref name="workPath"/> below the
+    /// project's address) becomes a link between the two documents, but only to a record that was WRITTEN: a profile leaves some
+    /// out whole, and a link to one of those would lead nowhere, so the folder of the written works is looked in
+    /// (<paramref name="writtenFolder"/>, or where this folder already holds them). Write the records first.
+    /// </summary>
+    public static async Task<Archive> WriteArchiveAsync(IAlignmentStore store, Project project, string exportFile, string folder, string? otherSystem, string? workPath,
+        string? writtenFolder = null, int? limit = null, string? under = null, IProgress<string>? progress = null, CancellationToken ct = default)
+    {
+        var lines = new List<string>();
+        Dictionary<string, (string, string?)>? others = null;
+        if (otherSystem is not null && workPath is not null)
+        {
+            others = new(StringComparer.Ordinal);
+            foreach (var (id, title) in await store.RecordTitlesAsync(project.Dataset, otherSystem, ct))
+                others[id.ToUpperInvariant()] = ($"{project.IdentifierBase.TrimEnd('/')}/{workPath.Trim('/')}/{id}", title);
+            var known = others.Count;
+            writtenFolder ??= Path.Combine(folder, workPath.Trim('/').Replace('/', Path.DirectorySeparatorChar));
+            if (Directory.Exists(writtenFolder))
+            {
+                var written = Directory.EnumerateFiles(writtenFolder, "*.json").ToDictionary(f => Path.GetFileNameWithoutExtension(f).ToUpperInvariant(), f => f, StringComparer.Ordinal);
+                foreach (var id in others.Keys.Where(k => !written.ContainsKey(k)).ToList()) others.Remove(id);
+                // a written record the store does not hold (the export was written without being collected) is offered too, named by its document
+                foreach (var (id, file) in written.Where(w => !others.ContainsKey(w.Key)))
+                {
+                    string? label = null;
+                    try { using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(file)); label = doc.RootElement.TryGetProperty("_label", out var l) ? l.GetString() : null; }
+                    catch (Exception e) when (e is IOException or System.Text.Json.JsonException) { }
+                    others[id] = ($"{project.IdentifierBase.TrimEnd('/')}/{workPath.Trim('/')}/{Path.GetFileNameWithoutExtension(file)}", label);
+                    known++;
+                }
+                lines.Add($"archive: of {known:N0} records of \"{otherSystem}\" a description may point at, {others.Count:N0} have a written document ({known - others.Count:N0} left out by the profile are not offered: an address for one stays a web page)");
+            }
+            else lines.Add($"archive: NOT CHECKED which of the {known:N0} records of \"{otherSystem}\" are written (no folder of them; write the records first): a link may point at a record the profile leaves out");
+        }
+        else lines.Add("archive: the project has no saved output profile for other records: every address is written as a web page");
+        foreach (var line in lines) progress?.Report(line);
+        var report = await new ArchiveOutput(store) { OtherRecords = others }.WriteAsync(project.Dataset, project.IdentifierBase, exportFile, folder, limit, under, progress, ct);
+        lines.AddRange(report.Summary());
+        return new Archive(report, lines);
+    }
 
     /// <summary>The project's saved output profile for a system: the only one when none is named.</summary>
     public static OutputProfile SavedProfile(Project project, string? system)
@@ -136,15 +180,16 @@ public static class OutputRuns
 public sealed class WriteOutputOperation : IJobOperation
 {
     public string Kind => "write-output";
-    public string About => "Writes a project's Linked Art output into a folder: the records of an export as works and their copies by the project's saved output profile, then the project's entities. With \"keep\", the folder is then kept as a version that a later one can be compared with. Reads the store and changes nothing in it.";
+    public string About => "Writes a project's Linked Art output into a folder: the records of an export as works and their copies by the project's saved output profile, an archive's descriptions as sets and objects when an export of them is named, then the project's entities. With \"keep\", the folder is then kept as a version that a later one can be compared with. Reads the store and changes nothing in it.";
     public JobNature Nature => JobNature.Reads;
     public string RequiredRole => ProjectRole.Operator;
     public bool NeedsProject => true;
-    public IReadOnlyList<string> Steps { get; } = ["records", "entities", "index", "keep"];
+    public IReadOnlyList<string> Steps { get; } = ["records", "archive", "entities", "index", "keep"];
     public IReadOnlyList<JobArgument> Arguments { get; } =
     [
         new("export", "string", true, "the export file to read, by its name below the back end's folder of exports"),
         new("folder", "string", true, "the folder to write into, a name of letters, digits, dots and hyphens; it is made below the project's own folder of output, and what a run finds there it writes over"),
+        new("archive", "string", false, "an export of an archive's descriptions to write too, as sets and objects, by its name below the back end's folder of exports; a description that points at one of the records just written is linked to it"),
         new("system", "string", false, "which of the project's saved output profiles to write by, when it has more than one (\"library\")"),
         new("use", "string", false, "\"full\" (everything the profile places; the default) or \"discovery\" (what is administrative left out, only the entities the records name, no notes of what waits for a person)"),
         new("limit", "integer", false, "write only this many records and entities: a run to look at, which cannot be kept as a version"),
@@ -166,6 +211,7 @@ public sealed class WriteOutputOperation : IJobOperation
         var folder = JobFolders.Below(JobFolders.Below(run.Folders.Output, "output", dataset), "output", name);
         var versions = keep ? JobFolders.Below(run.Folders.Versions, "kept versions", dataset) : null;
         var profile = OutputRuns.SavedProfile(project, run.Text("system"));
+        var archiveExport = run.Text("archive") is { } named ? JobFolders.Below(run.Folders.Exports, "exports", named) : null;
         Directory.CreateDirectory(folder);
 
         // a job's lines are read by clients elsewhere: they name the folder as it was asked for, never a path of this machine
@@ -179,6 +225,15 @@ public sealed class WriteOutputOperation : IJobOperation
         run.Step("records");
         var records = await OutputRuns.WriteRecordsAsync(run.Store, project, profile, export, folder, use, limit, 40, run.Progress, ct);
         foreach (var line in records.Summary) Tell(line);
+
+        // the archive after the records, so that it links only to a record that was written
+        OutputRuns.Archive? archive = null;
+        if (archiveExport is not null)
+        {
+            run.Step("archive");
+            archive = await OutputRuns.WriteArchiveAsync(run.Store, project, archiveExport, folder, profile.System, profile.WorkPath, null, limit, null, run.Progress, ct);
+            foreach (var line in archive.Summary) Tell(line);
+        }
 
         run.Step("entities");
         var entities = await OutputRuns.WriteEntitiesAsync(run.Store, project, folder, use == "discovery" ? "named" : "all", sayWaiting: use != "discovery", limit, run.Progress, ct);
@@ -201,6 +256,7 @@ public sealed class WriteOutputOperation : IJobOperation
         {
             folder = name, use, system = records.System,
             records = new { read = records.Report.Read, written = records.Report.Written, copies = records.Report.Copies, leftOut = records.Report.LeftOut.Values.Sum(), notPlaced = records.Report.NotPlaced.Values.Sum(v => v.Count) },
+            archive = archive is null ? null : new { read = archive.Report.Read, sets = archive.Report.Sets, items = archive.Report.Items },
             entities = new { written = entities.Report.Written, withIdentifier = entities.Report.WithEquivalents, byClass = entities.Report.ByClass, relations = entities.Report.Related, waiting = entities.Report.Waiting },
             version,
         };

@@ -64,7 +64,7 @@ and hold the 'read it with you' session for later when I can devote my attention
    every table's row count with the store and drops it (the dump of 11:03 that day: 29 of 29 tables, 6,341,741
    rows, four and a half minutes). Worth running again after any change to `tools/backup.sh`.
 2. THE OUTPUT TO VERSION 1 (theme 1), a few days. Read it with him on the Output page and settle what the reading
-   shows (HELD until he can give it his attention; the rest of this step does not wait for it); put the archive into `write-output` and a profile; make the creator and related names links; then KEEP a
+   shows (HELD until he can give it his attention; the rest of this step does not wait for it); put the archive into `write-output` (DONE 2026-12-21) and a profile (open); make the creator and related names links; then KEEP a
    version, so that `compare-output` and a change log have something real to stand on. Then stop on the output:
    sale, provenance and delivery wait for someone who wants them.
 3. THE TRAINING PROJECT (themes 2 and 3 together), the next large piece. His note makes it the right vehicle: a
@@ -473,8 +473,9 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   one set for the whole archive; a file is a SET; nothing copied down as `about` (the note "Names given at a level
   above this one" STAYS, his word); each level's word a Type of the project's with a document (upstream:
   docs/upstream-issues.md section 8; his to post PMC's words to linked.art #783); 1,789 links to library records
-  that are written, 684 web pages. OPEN: `write-output` and the workbench do not run it; its field names are one
-  system's, not a profile's; not placed: Thumbnail and its caption (1,594: no address where the scans are
+  that are written, 684 web pages. The job `write-output` writes it when given `archive` (2026-12-21: a step after
+  the records, so its links go only to written records; the command and the job share `WriteArchiveAsync`). OPEN:
+  the workbench has no page that asks for the job; its field names are one system's, not a profile's; not placed: Thumbnail and its caption (1,594: no address where the scans are
   served), CreatorName as links (19, never put on the desk: a re-collect, his word), RelatedRecord (31),
   Preservica (7), 3 RelatedNameCode undecided.
 - LOOKING THROUGH WHAT WAS WRITTEN (the page "Output", `/p/{project}/output`; built and usability-run 2026-12-21;

@@ -19,6 +19,8 @@ public sealed class EntityModel(IAlignmentApi api) : BackendProjectPageModel(api
     [BindProperty(SupportsGet = true)] public string? Find { get; set; }
 
     public EntityDetail View { get; private set; } = null!;
+    /// <summary>What the entity's identifiers link to at one step, from the store alone; null when it has no identifier or the back end could not say.</summary>
+    public EntityPulled? Linked { get; private set; }
     public IReadOnlyList<EntitySummary> MergeCandidates { get; private set; } = [];
     public IReadOnlyList<AuthorityFound> Found { get; private set; } = [];
     /// <summary>The entity's identifiers, out of their sets.</summary>
@@ -42,6 +44,8 @@ public sealed class EntityModel(IAlignmentApi api) : BackendProjectPageModel(api
         Message = message ?? TakeFlash();
         try { View = await Api.EntityAsync(Reviewer, Dataset, Id, ct); }
         catch (AlignmentApiException said) when (said.Status is HttpStatusCode.NotFound or HttpStatusCode.BadRequest) { return NotFound(); }
+        if (Identifiers.Any() && !View.Compound)
+            try { Linked = await Api.EntityPulledAsync(Reviewer, Dataset, View.Id, ct); } catch (AlignmentApiException) { }
         if (!string.IsNullOrWhiteSpace(Held) && await HolderAsync(Held, ct) is { } holder && holder.Id != View.Id)
             MergeCandidates = [holder];
         else if (!string.IsNullOrWhiteSpace(Merge))

@@ -182,6 +182,21 @@ public static class EntityDetailEndpoints
         .WithDescription("The entity named by \"id\": what it stands for (its strings and the records they were seen in), what it is aligned to (its identifiers, in sets), what waits at the desk under its name, the checks it is on, what its sources said when last pulled, and what people have done to it. Nothing is fetched from outside to answer.")
         .Produces<Wire.EntityDetail>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
 
+        v1.MapGet("/projects/{project}/entity/pulled", async (string project, string? id, HttpContext http, Access access, IAlignmentStore store, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+            if (refused is not null) return refused;
+            if (string.IsNullOrWhiteSpace(id) || await store.ResolveEntityAsync(id, ct) is not { } e || e.Dataset != p!.Dataset)
+                return ProjectEndpoints.Refuse(StatusCodes.Status404NotFound, "No such entity", $"The project has no entity \"{id}\".");
+            var pulled = await new EntityPull(store).ForAsync(e, ct);
+            static Wire.PulledValue V(PulledValue v) => new(v.Label, v.Uri, v.EntityId, v.EntityLabel);
+            return Results.Ok(new Wire.EntityPulled([.. pulled.From.Select(V)], [.. pulled.Facts.Select(f => new Wire.PulledFact(f.Kind, f.Says, [.. f.Values.Select(V)]))],
+                pulled.Latitude, pulled.Longitude, pulled.PlaceKind, pulled.Within is { } w ? V(w) : null, pulled.Credit));
+        })
+        .WithName("GetEntityPulled").WithTags("Entities").WithSummary("What an entity's identifiers link to")
+        .WithDescription("More about the entity named by \"id\", from what its identifiers link to at one step: the statements a Wikidata record holds of it (occupation, where born and died, who it worked for, what it is part of, and so on: the kinds whose value is another item), found through any identifier the entity holds; each value given as the project's own entity where the project has one. For a place: its latitude and longitude, kind and broader place, from its gazetteer record. Read from the store alone: nothing is asked of an outside service and nothing is written. A check as much as a view: a wrong identifier shows in what it brings.")
+        .Produces<Wire.EntityPulled>().ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
+
         v1.MapGet("/projects/{project}/authority-search", async (string project, string? q, int? limit, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
         {
             var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);

@@ -90,7 +90,11 @@ public static class EntityDocument
         var name = e.Label ?? e.Labels.FirstOrDefault() ?? e.Id;
         var doc = Empty(e.Class).WithContext().WithId(e.Id).WithLabel(name);
         doc.WithName(name, n => n.AsPrimaryName());
-        foreach (var other in e.Labels.Where(l => l != name && !e.SetAsideLabels.Contains(l)).Distinct(StringComparer.Ordinal))
+        // a name an authority gives this body that is the usual name of ANOTHER body a person has connected it to is that body's
+        // name here, and is said by the link to it (the owner at "Tate Gallery", 2026-12-21: "Tate Britain" was both another name of
+        // it and a part of it)
+        var others = relations?.Where(c => c.Other is { } o && o.Id != e.Id).Select(c => StringKey.Normalise(c.Other!.Label ?? c.OtherLabel)).ToHashSet(StringComparer.Ordinal) ?? [];
+        foreach (var other in e.Labels.Where(l => l != name && !e.SetAsideLabels.Contains(l) && !others.Contains(StringKey.Normalise(l))).Distinct(StringComparer.Ordinal))
             doc.WithName(other, n => n.WithClassifiedAs(Aat.AlternateName));
 
         if (e.Lifespan is { IsEmpty: false } life)
@@ -194,7 +198,11 @@ public sealed class EntityOutput(IAlignmentStore store)
     /// <param name="Compounds">Subdivided headings written with their parts.</param>
     /// <param name="Related">Documents that say a kept relation of a family.</param>
     /// <param name="Waiting">Documents that say the entity waits for a person's decision.</param>
-    public sealed record Report(int Written, int WithEquivalents, int Places, int Compounds, IReadOnlyDictionary<string, int> ByClass, int Related = 0, int Waiting = 0, int Described = 0);
+    public sealed record Report(int Written, int WithEquivalents, int Places, int Compounds, IReadOnlyDictionary<string, int> ByClass, int Related = 0, int Waiting = 0, int Described = 0)
+    {
+        /// <summary>Entities of the project's own that nothing stands on any more, and that no document points at: not written.</summary>
+        public int Unstood { get; init; }
+    }
 
     private readonly Dictionary<string, (string Id, string? Label)?> _within = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string?> _labels = new(StringComparer.Ordinal);
@@ -281,6 +289,10 @@ public sealed class EntityOutput(IAlignmentStore store)
             return Done();
         }
 
+        // an entity nothing stands on any more is not written, unless a written document points at it (a kept relation's other end)
+        var unstood = await store.UnstoodEntityIdsAsync(dataset, ct);
+        var held = new Dictionary<string, Entity>(StringComparer.Ordinal);
+        var pointedAt = new HashSet<string>(StringComparer.Ordinal);
         string? after = null;
         while (true)
         {
@@ -290,11 +302,15 @@ public sealed class EntityOutput(IAlignmentStore store)
             var composite = await store.CompositeEntityIdsAsync([.. page.Where(e => e.Class == EntityClass.Type).Select(e => e.Id)], ct);
             foreach (var e in page)
             {
-                await WriteOneAsync(e, composite.Contains(e.Id));
+                if (unstood.Contains(e.Id)) { held[e.Id] = e; continue; }
+                pointedAt.UnionWith(await WriteOneAsync(e, composite.Contains(e.Id)));
                 if (limit is { } most && written >= most) return Done();
             }
             progress?.Report($"{written:N0} entities written");
         }
-        return Done();
+        var wanted = new Queue<string>(pointedAt.Where(held.ContainsKey));
+        while (wanted.TryDequeue(out var id))
+            if (held.Remove(id, out var e)) foreach (var next in await WriteOneAsync(e, false)) if (held.ContainsKey(next)) wanted.Enqueue(next);
+        return Done() with { Unstood = held.Count };
     }
 }

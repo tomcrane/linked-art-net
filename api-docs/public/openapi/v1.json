@@ -1202,6 +1202,65 @@
         }
       }
     },
+    "/v1/projects/{project}/entity/pulled": {
+      "get": {
+        "tags": [
+          "Entities"
+        ],
+        "summary": "What an entity\u0027s identifiers link to",
+        "description": "More about the entity named by \u0022id\u0022, from what its identifiers link to at one step: the statements a Wikidata record holds of it (occupation, where born and died, who it worked for, what it is part of, and so on: the kinds whose value is another item), found through any identifier the entity holds; each value given as the project\u0027s own entity where the project has one. For a place: its latitude and longitude, kind and broader place, from its gazetteer record. Read from the store alone: nothing is asked of an outside service and nothing is written. A check as much as a view: a wrong identifier shows in what it brings.",
+        "operationId": "GetEntityPulled",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityPulled"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project}/authority-search": {
       "get": {
         "tags": [
@@ -14222,6 +14281,70 @@
           }
         }
       },
+      "EntityPulled": {
+        "required": [
+          "from",
+          "facts",
+          "latitude",
+          "longitude",
+          "placeKind",
+          "within",
+          "credit"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PulledValue"
+            }
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PulledFact"
+            }
+          },
+          "latitude": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "longitude": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "placeKind": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "within": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PulledValue"
+              }
+            ]
+          },
+          "credit": {
+            "type": "string"
+          }
+        },
+        "description": "What an entity\u0027s identifiers link to at one step, read from the store alone: the records read (\u0060from\u0060), the statements, and for a place its position, kind and the broader place. \u0060credit\u0060 says whose the statements are."
+      },
       "EntityRef": {
         "required": [
           "id",
@@ -18901,6 +19024,29 @@
         },
         "description": "A project the person acted for may see, with their role in it."
       },
+      "PulledFact": {
+        "required": [
+          "kind",
+          "says",
+          "values"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "says": {
+            "type": "string"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PulledValue"
+            }
+          }
+        },
+        "description": "One kind of statement, in words that read before its values (\u0022born in\u0022), and what is stated."
+      },
       "PulledRecord": {
         "required": [
           "at",
@@ -19022,6 +19168,36 @@
           }
         },
         "description": "What a source said of a record when it was pulled. Every fact is the source\u0027s own."
+      },
+      "PulledValue": {
+        "required": [
+          "label",
+          "uri",
+          "entityId",
+          "entityLabel"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "entityLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "One thing a record says an entity is linked to: its name and address there, and the project\u0027s own entity for it where the project has one."
       },
       "PullFrom": {
         "required": [

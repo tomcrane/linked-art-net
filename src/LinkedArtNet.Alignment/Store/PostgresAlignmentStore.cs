@@ -740,6 +740,22 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return list;
     }
 
+    public async Task<IReadOnlySet<string>> UnstoodEntityIdsAsync(string dataset, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            """
+            select e.id from entities e where e.dataset = @dataset and e.status = 'provisional' and e.merged_into is null
+              and not exists (select 1 from decisions d where d.entity_id = e.id and d.valid)
+              and not exists (select 1 from entities m where m.merged_into = e.id)
+              and not exists (select 1 from entity_equivalents q where q.entity_id = e.id)
+            """);
+        Add(cmd, "dataset", dataset);
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct)) ids.Add(reader.GetString(0));
+        return ids;
+    }
+
     public async Task<int> RemoveOrphanProvisionalsAsync(string dataset, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand(

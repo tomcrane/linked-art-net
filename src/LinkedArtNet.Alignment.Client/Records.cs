@@ -1003,6 +1003,15 @@ public sealed record TextOfString(long Id, string Text);
 /// <summary>An entity's strings decided as not names, for the reason given: "nothing-known" or "record-wants-fixing".</summary>
 public sealed record NotANameDecision(string Id, string Reason);
 
+/// <summary>One thing a record says an entity is linked to: its name and address there, and the project's own entity for it where the project has one.</summary>
+public sealed record PulledValue(string Label, string Uri, string? EntityId, string? EntityLabel);
+
+/// <summary>One kind of statement, in words that read before its values ("born in"), and what is stated.</summary>
+public sealed record PulledFact(string Kind, string Says, IReadOnlyList<PulledValue> Values);
+
+/// <summary>What an entity's identifiers link to at one step, read from the store alone: the records read (<c>from</c>), the statements, and for a place its position, kind and the broader place. <c>credit</c> says whose the statements are.</summary>
+public sealed record EntityPulled(IReadOnlyList<PulledValue> From, IReadOnlyList<PulledFact> Facts, double? Latitude, double? Longitude, string? PlaceKind, PulledValue? Within, string Credit);
+
 /// <summary>One name a string decided as a list holds: the string's id and the name as written.</summary>
 public sealed record CardNamed(long Id, string Raw);
 

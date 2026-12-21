@@ -79,6 +79,17 @@ public class EntityDocumentTests
         Assert.Equal("person/abc12345.json", EntityOutput.PathOf("https://data.example.org/x/person/abc12345", "https://data.example.org/x/"));
 
     [Fact]
+    public void The_name_of_another_body_it_is_connected_to_is_not_written_as_another_name_of_this_one()
+    {
+        var gallery = An(EntityClass.Group, "group/gallery", "A Gallery", ["A Gallery", "A Gallery North", "The Gallery"]);
+        var north = An(EntityClass.Group, "group/north", "A Gallery North");
+        var branch = new FamilyRelation("a gallery north", "part_of", "a gallery", "A Gallery", "since 2000", "", "a-model") { FromLabel = "A Gallery North" };
+        string[] Names(JsonElement d) => [.. d.GetProperty("identified_by").EnumerateArray().Where(n => n.GetProperty("type").GetString() == "Name").Select(n => n.GetProperty("content").GetString()!)];
+        Assert.Equal(["A Gallery", "A Gallery North", "The Gallery"], Names(Json(EntityDocument.Of(gallery))));
+        Assert.Equal(["A Gallery", "The Gallery"], Names(Json(EntityDocument.Of(gallery, relations: [new("gallery", branch, false, FamilyRelation.SaysBack("part_of"), "A Gallery North", north)]))));
+    }
+
+    [Fact]
     public void The_kept_relations_of_a_family_are_said_between_the_groups_and_in_words_with_who_said_them()
     {
         var (later, earlier, larger) = (An(EntityClass.Group, "group/later", "Christie, Manson & Woods"), An(EntityClass.Group, "group/earlier", "Christie & Ansell"), An(EntityClass.Group, "group/larger", "Christie's International"));

@@ -353,6 +353,9 @@ do, another application will be able to do through the same API. The API has its
   its history), a search of the authority files by name, and each thing a person may do to it by hand (label,
   class, a name set aside, identifiers added and removed, confirm, note, strings taken off or decided as it,
   merge, pull from the sources, a report dealt with).
+- `BUILT` An entity's page shows what its identifiers link to at one step (occupation, where born and died, what
+  it is part of, and so on), read from the Wikidata statements the workbench already holds; a value that is an
+  entity of the project links to it. A place can be opened on a map. Both show a wrong identifier sooner.
 - `BUILT` The families of names through the API: the families listed, one read whole (its names thing by thing,
   what was said, the relations, the AI helper's answer and whether two models agree), what a person says of it
   kept in the project's rules, and the AI helper asked. The helper is now asked by the back end, with a key of the

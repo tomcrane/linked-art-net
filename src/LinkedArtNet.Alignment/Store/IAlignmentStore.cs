@@ -106,6 +106,13 @@ public interface IAlignmentStore
     Task<int> RemoveOrphanProvisionalsAsync(string dataset, CancellationToken ct = default);
 
     /// <summary>
+    /// The project's own entities that nothing stands on any more: provisional, with no identifier, nothing merged into them and no
+    /// string decided onto them now (a one-off body whose value is read today as the bodies it names; a placeholder whose string
+    /// went elsewhere). They are kept, since an undo may bring a string back, but they are not information: the output leaves them out.
+    /// </summary>
+    Task<IReadOnlySet<string>> UnstoodEntityIdsAsync(string dataset, CancellationToken ct = default);
+
+    /// <summary>
     /// The entities of the dataset made at or after <paramref name="since"/> that NOTHING refers to: no valid decision of a string or
     /// of a record, nothing merged into them or they into anything, nothing published, no note, no rule, no check's row. An accept
     /// makes an entity for the record chosen; when the accept is taken back the entity stood on, with its identifiers and no name,

@@ -14,6 +14,7 @@ has no role in is answered `404`.
 | Method | Address | |
 | --- | --- | --- |
 | `GET` | [`/v1/projects/{project}/entity?id=…`](#read-an-entity) | the entity, whole |
+| `GET` | [`/v1/projects/{project}/entity/pulled?id=…`](#what-its-identifiers-link-to) | what its identifiers link to at one step |
 | `GET` | [`/v1/projects/{project}/authority-search?q=…`](#search-the-authority-files) | records of the authority files, by name |
 | `POST` | [`/v1/projects/{project}/entity/{act}`](#change-an-entity) | one change, by hand |
 
@@ -155,6 +156,34 @@ string they are of (four strings, three records each, at most). Each record: `id
 | `sources[].pulled` | object | `at`, `label`, `description`, `aliases`, `facts[]` (`key`, `value`, `url`), `extract` with `extractFrom` and `extractUrl`, `picture`, `lat`, `long`, `selfEcho` (the source only repeats what this project gave it; `note` says so), `note`, `hasAnything` |
 | `sources[].pulled.picture` | object or `null` | `fileName`, `filePage`, `thumbUrl`, `attribution`. **Show `attribution` wherever the picture is shown**: its licence requires it |
 | `history[]` | array | what people have done to it and to its strings, and their notes, newest first: `at`, `who`, `text`, and `string` when it was a string's decision |
+
+## What its identifiers link to
+
+### `GET /v1/projects/{project}/entity/pulled?id=…`
+
+More about an entity from what its identifiers link to at one step, read from the store alone: nothing is asked of an
+outside service and nothing is written. It is a check as much as a view: a wrong identifier shows in what it brings.
+
+- `from`: the Wikidata records the statements were read in: one the entity holds, or one that gives an identifier it
+  holds.
+- `facts`: each kind of statement whose value is another item (`occupation`, `bornIn`, `diedIn`, `workedIn`,
+  `educatedAt`, `employer`, `memberOf`, `parent`, `replaces`, `replacedBy`, `within`, `country` and others), with
+  `says`, the words that read before its values, and `values`. A value has its `label` and `uri` at the source, and
+  `entityId` and `entityLabel` where the project has an entity of its own for it.
+- `latitude`, `longitude`, `placeKind`, `within`: for a place, from its gazetteer record.
+- `credit`: whose the statements are. The identifiers in the example are made up.
+
+```json
+{
+  "from": [{ "label": "Thomas Example", "uri": "http://www.wikidata.org/entity/Q00000001" }],
+  "facts": [
+    { "kind": "occupation", "says": "occupation", "values": [{ "label": "painter", "uri": "http://www.wikidata.org/entity/Q00000002" }] },
+    { "kind": "bornIn", "says": "born in", "values": [{ "label": "Sudbury", "uri": "http://www.wikidata.org/entity/Q00000003",
+      "entityId": "https://data.example.org/library/place/k3m9x2aa", "entityLabel": "Sudbury (Suffolk)" }] }
+  ],
+  "credit": "Statements as Wikidata gives them (CC0), read from the copy this workbench holds; a place's position from the Getty Thesaurus of Geographic Names."
+}
+```
 
 ## Search the authority files
 

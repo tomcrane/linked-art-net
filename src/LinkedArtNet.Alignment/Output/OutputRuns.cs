@@ -174,6 +174,7 @@ public static class OutputRuns
             $"  with at least one identifier (equivalent): {report.WithEquivalents:N0}; places given coordinates, a kind or a broader place: {report.Places:N0}; subdivided headings written with their parts: {report.Compounds:N0}",
             "  not yet in these documents:",
         };
+        if (report.Unstood > 0) lines.Insert(3, $"  not written: {report.Unstood:N0} of the project's own entities that no name stands on any more (a value now read as the bodies it names, a placeholder whose name went elsewhere)");
         foreach (var gap in EntityDocument.NotYetPlaced) lines.Add($"    - {gap}");
         OutputVersion.RecordRun(folder, "_entities", new
         {

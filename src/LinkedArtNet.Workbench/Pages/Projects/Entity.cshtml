@@ -256,6 +256,50 @@
         {
             @* From the sources, on demand (the owner, 2026-11-08): what Wikidata (and through it Wikipedia and Commons), ULAN, the Library
                of Congress and LUX say about this entity, fetched when asked and kept on the records; nothing is fetched to show the page *@
+            @* what the identifiers link to at one step (the owner, 2026-12-21: "pull" more from known and understood immediate links,
+               and a map on a place; both show a mistake sooner). From the store alone, so it is simply shown; the map is asked of
+               OpenStreetMap only when it is opened *@
+            @if (Model.Linked is { } linked && (linked.Facts.Count > 0 || linked.Latitude is not null || linked.Within is not null))
+            {
+                var inv = System.Globalization.CultureInfo.InvariantCulture;
+                <h2 id="linked">What its identifiers link to</h2>
+                <div class="card" data-linked>
+                    @if (linked.Facts.Count > 0 || linked.Within is not null || linked.PlaceKind is not null)
+                    {
+                        <dl class="facts small">
+                        @if (linked.PlaceKind is { } placeKind) { <dt>kind of place</dt><dd>@placeKind</dd> }
+                        @if (linked.Within is { } broader)
+                        {
+                            <dt>lies within</dt>
+                            <dd>@if (broader.EntityId is { } be) { <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(be)" data-own>@broader.Label</a> } else { <a href="@broader.Uri" target="_blank" rel="noopener">@broader.Label</a> } <span class="muted">(its gazetteer record)</span></dd>
+                        }
+                        @foreach (var f in linked.Facts)
+                        {
+                            <dt>@f.Says</dt>
+                            <dd>
+                                @foreach (var (val, vi) in f.Values.Select((val, vi) => (val, vi)))
+                                {
+                                    @(vi == 0 ? "" : " · ")
+                                    @if (val.EntityId is { } own) { <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(own)" data-own title="In this project: @val.EntityLabel">@val.Label</a> }
+                                    else { <a href="@val.Uri" target="_blank" rel="noopener" class="muted">@val.Label</a> }
+                                }
+                            </dd>
+                        }
+                        </dl>
+                    }
+                    @if (linked.Latitude is { } mapLat && linked.Longitude is { } mapLon)
+                    {
+                        var box = string.Join(",", new[] { mapLon - 0.6, mapLat - 0.35, mapLon + 0.6, mapLat + 0.35 }.Select(n => n.ToString("0.####", inv)));
+                        var mapAt = mapLat.ToString("0.####", inv) + "," + mapLon.ToString("0.####", inv);
+                        <details data-map>
+                            <summary>On a map <span class="small muted">(@mapLat.ToString("0.0000", inv), @mapLon.ToString("0.0000", inv); the map is asked of OpenStreetMap when this is opened)</span></summary>
+                            <iframe title="Where this place is, on OpenStreetMap" loading="lazy" style="width:100%; height:340px; border:1px solid #ccc; margin-top:.5rem" src="https://www.openstreetmap.org/export/embed.html?bbox=@box&amp;layer=mapnik&amp;marker=@mapAt"></iframe>
+                            <p class="small muted"><a href="https://www.openstreetmap.org/?mlat=@mapLat.ToString("0.####", inv)&amp;mlon=@mapLon.ToString("0.####", inv)#map=9/@mapLat.ToString("0.####", inv)/@mapLon.ToString("0.####", inv)" target="_blank" rel="noopener">A larger map</a>. Map © OpenStreetMap contributors.</p>
+                        </details>
+                    }
+                    <p class="small muted" style="margin-bottom:0">A name that is a link in the usual colour is an entity of this project; a grey one is only the source's. @linked.Credit @if (linked.From.Count > 0) { <text>Read in: </text>@foreach (var (src, si) in linked.From.Select((src, si) => (src, si))) { @(si == 0 ? "" : ", ")<a href="@src.Uri" target="_blank" rel="noopener">@src.Label</a> } }</p>
+                </div>
+            }
             <h2 id="sources">From the sources</h2>
             @if (v.Sources.Count == 0) { <p class="small muted">Nothing to pull: none of the identifiers is in Wikidata, ULAN, the Library of Congress or LUX.</p> }
             else

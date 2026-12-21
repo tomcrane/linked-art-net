@@ -38,7 +38,7 @@ count: [archive/00-plan-to-2026-12-19.md](archive/00-plan-to-2026-12-19.md) and
 documents, all valid against the local schema, at `reports/output/pmc-2026/full`) and can be looked through in the
 workbench (the page "Output", built and usability-run that day). The owner then asked for the plan reviewed and what
 comes next considered ("lots of things have been noted in the plan for later but I am beginning to lose track of
-them"): THE MAP is that review; THE PROPOSED ORDER is Fable's and WAITS FOR HIS WORD. The plan as it stood before:
+them"): THE MAP is that review; THE ORDER below he AGREED the same day, with three changes written into it. The plan as it stood before:
 [archive/00-plan-to-2026-12-21.md](archive/00-plan-to-2026-12-21.md).
 
 **THE MAP: everything open, in eleven themes.** A line each; the lines themselves are in the section named.
@@ -54,15 +54,15 @@ them"): THE MAP is that review; THE PROPOSED ORDER is Fable's and WAITS FOR HIS 
 | 7 | Sources and loads | `load-getty` must be rewritten BEFORE the next Getty load; two faults in the LoC loader; FAST's genre links; a Wikidata reload with more fields | 3, "Sources and loads" |
 | 8 | The parsers and the public site | the agent parser has a library and nothing else; his three notes on it; dates leftovers | 3, "Parsers, the public site, release" |
 | 9 | Publication and delivery | the change log; nothing published is ever deleted (agreed, not built); LUX, QLever, Laertes | 3, "The Linked Art output"; section 1 |
-| 10 | Risk and housekeeping | ABOUT 195 COMMITS UNPUSHED, on one machine; a backup has never been restored; `main` far behind; doc 16's pictures and the API docs site stale; `tools/Browse` to retire? | below; 3, "The back end" |
+| 10 | Risk and housekeeping | a backup has never been restored (he pushes regularly, so the code is not on one disk); `main` far behind; doc 16's pictures and the API docs site stale; `tools/Browse` to retire? | below; 3, "The back end" |
 | 11 | Waiting for the owner | section 1 holds about 30 questions, the oldest from November; several are overtaken | section 1 |
 
-**THE PROPOSED ORDER** (Fable, 2026-12-21; nothing here is agreed):
-1. SAFETY, an hour. He pushes (the work of three weeks is on one disk; the Dropbox dumps are of the database, not
-   the code). I restore the latest dump into a scratch database, once, to know a backup is one (his word: it makes
-   a database).
+**THE ORDER** (Fable's proposal, AGREED by the owner 2026-12-21: "Yes ... continue with what you can of this list
+and hold the 'read it with you' session for later when I can devote my attention to it"):
+1. SAFETY. He pushes regularly (I had it wrong: only the day's commits are ever unpushed). Still to do: restore the
+   latest dump into a scratch database, once, to know a backup is one (it makes and drops a database on his server).
 2. THE OUTPUT TO VERSION 1 (theme 1), a few days. Read it with him on the Output page and settle what the reading
-   shows; put the archive into `write-output` and a profile; make the creator and related names links; then KEEP a
+   shows (HELD until he can give it his attention; the rest of this step does not wait for it); put the archive into `write-output` and a profile; make the creator and related names links; then KEEP a
    version, so that `compare-output` and a change log have something real to stand on. Then stop on the output:
    sale, provenance and delivery wait for someone who wants them.
 3. THE TRAINING PROJECT (themes 2 and 3 together), the next large piece. His note makes it the right vehicle: a
@@ -72,15 +72,17 @@ them"): THE MAP is that review; THE PROPOSED ORDER is Fable's and WAITS FOR HIS 
    set for usability runs, the source of doc 16's pictures, and what another institution is shown.
 4. MATCHING AGAIN (theme 4): the second pass and the publisher phrases, counted first, measured on `pmc-families`.
    Its effect is visible in the output (the one-off publishers), which is why it follows a kept version.
-5. THE AGENT PARSER (theme 8) with his three notes: small, self-contained, on the public site; good Opus work.
-NOT NOW, each for a reason: the desk's held designs (agreed; circle back after 4); sources (theme 7) until a load is
+5. THE PARSERS ON THE PUBLIC SITE (theme 8), RAISED by him the same day: "I would like the public 'small' site
+   (non-bench) to have a really cool timespan and agent parser (it already does, but even better) that people will
+   want to come to and play around with." Begun 2026-12-21, see "Parsers, the public site, release".
+ALSO HIS, the same day, so no longer "not now": MORE FROM WIKIDATA for the local set ("weren't we also going to be
+pulling more info from wikidata for our local set? I have plugged the drive in"): see "Sources and loads".
+NOT NOW, each for a reason: the desk's held designs (agreed; circle back after 4); the other sources until a load is
 needed, but the Getty loader before that day; publication and delivery (theme 9) until a first consumer.
-THE ORDER AGREED BEFORE THIS REVIEW, which stands until he says otherwise: after the output, the open desk findings
-of the usability runs; the front page's open points; a second matching pass. The proposal differs in putting the
-training project before them and the desk last.
 AND ONE SITTING, twenty minutes: section 1 read down with him, each question answered, dropped or dated.
 
-**Nothing is pushed since `45a126e`.** A push is the owner's. `main` is what is deployed and is far behind.
+**A push is the owner's, and he pushes regularly**; only the commits since his last push are on this disk alone
+(`git log origin/de-pmc..HEAD`). `main` is what is deployed and is far behind.
 
 **Projects in the store:** `pmc-2026` (the project going forward, built from the exports with no 2024 import;
 address `https://data.paul-mellon-centre.ac.uk/pmc-2026/`), `pmc-families` (THE REFERENCE BUILD: from the exports and
@@ -413,6 +415,16 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
 - VIAF: follow merged clusters, or a table of VIAF's links, for the archive's numbers no index reaches (A 598, A 6478).
 - A reload should list the equivalents whose record is gone or redirects (A 8887).
 - An authority load as seen by the job rules only when it is a job: an `Align` command run directly is not seen.
+- WHAT WIKIDATA SAYS OF EACH ITEM (2026-12-21, the owner's asking): `load-wikidata-facts <latest-truthy.nt.gz>` adds
+  to each Wikidata record already loaded, as `facts` in its data, twenty kinds of statement whose value is another
+  item (occupation, field, employer, born in, died in, worked in, citizen of, member of, educated at, movement,
+  notable work; a body's seat, country, parent, what it replaced and was replaced by, industry, founder; a place's
+  country and what it lies within), each value the item's number and its English label. It replaces no record, so
+  no write made outside the loader is lost; doc 11 section 8.11. RUN that day against the dump of 2026-10-23 (the
+  count is in the log, docs/15-log.md). NOT YET USED BY ANYTHING: next, show them on a candidate at the desk and in
+  the candidate's line to the AI helpers ("painter, born in Sudbury" tells two John Smiths apart where a one-line
+  description does not), and consider them as evidence in matching (an occupation that fits the record's role),
+  counted first. The dump is two months old; a fresh one is a download and so his word.
 - Remote sources and a wider Wikidata for what no authority holds (A 8734, A 8777).
 
 ### Collecting, and someone else's project
@@ -505,7 +517,18 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
 - The agent (name) parser: a first version exists, none of it deployed: the endpoint, the playground, the corpus;
   the owner wants it taken up again, and a playground for authorities in two flavours, by rules and by a model
   (A 8790, A 821).
-- The owner's notes of 2026-12-21, none built ("the other app" is the public site with its playgrounds):
+- THE PLAYGROUNDS MADE MORE TO PLAY WITH (2026-12-21, on `de-pmc`, not deployed; doc 05 section 1).
+  Both read as you type. Both have "Ask an AI of your own": the prompt to copy, the JSON answer pasted back, the
+  two readings compared (his note 3, BUILT; a date's answer is a canonical expression realised here, an agent's date
+  words go through the dates parser). The agent page marks the string itself with what each part was read as,
+  draws the life, says "Who is this?" plainly (the parser knows no one) with searches of LoC, Wikidata and ULAN
+  filled in, and has a page for a whole column (`/agents/many`, up to 500 lines, copied out as a table). OPEN:
+  (a) his note 1's SECOND KIND, candidates from our own authority set on the public page: the public site has no
+  database, so it needs either the back end reachable from it or a small read-only service; A DESIGN FOR HIM, not
+  begun; (b) the same for dates wants nothing more; (c) the parser does not read MARC's fuller form of a name
+  ("Turner, J. M. W. (Joseph Mallord William), 1775-1851": the words in brackets come out "not placed"); (d) a
+  usability run of both pages by someone who has never seen them; (e) the corpus of agent strings is 60 entries.
+- The owner's notes of 2026-12-21 (1 and 2 not built; 3 built, above; "the other app" is the public site):
   (1) TWO KINDS OF AGENT PARSING: "one that is purely based on strings, identifies the agent, role, dates etc but
   can't align them because it has no knowledge; and another that does the same thing but has access to the
   database" with its LoC, Wikidata and other identifiers. "Even then, as a service, this is less powerful than an

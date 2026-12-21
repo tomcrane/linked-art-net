@@ -196,3 +196,32 @@ form.stack .row { display: flex; flex-wrap: wrap; gap: 0.9rem; align-items: flex
   .hero { margin: -1.75rem -1rem 2rem; padding: 2.25rem 1rem 2rem; }
   pre { font-size: 0.85rem; }
 }
+
+/* the playgrounds: the string marked with its parts, a life line, and the reading of an assistant of the visitor's own */
+.anatomy { font-size: 1.35rem; line-height: 2.1; margin: 0.75rem 0 0.25rem; overflow-wrap: anywhere; }
+.anatomy mark, .anatomy-key mark { color: inherit; padding: 0.15rem 0.3rem; border-radius: 3px; border-bottom: 3px solid; }
+.anatomy-key { font-size: 0.8rem; display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 0 0 1.25rem; }
+.anatomy-key mark { padding: 0 0.35rem; border-bottom-width: 2px; }
+.part-family { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: var(--accent); }
+.part-given { background: color-mix(in srgb, var(--accent) 7%, transparent); border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.part-name { background: color-mix(in srgb, var(--accent) 13%, transparent); border-color: var(--accent); }
+.part-dates { background: color-mix(in srgb, var(--ok) 16%, transparent); border-color: var(--ok); }
+.part-honorific { background: color-mix(in srgb, #8a5cc7 16%, transparent); border-color: #8a5cc7; }
+.part-role { background: color-mix(in srgb, #c7862b 18%, transparent); border-color: #c7862b; }
+.part-nationality { background: color-mix(in srgb, #2b9fc7 16%, transparent); border-color: #2b9fc7; }
+.part-unplaced { background: color-mix(in srgb, var(--bad) 14%, transparent); border-color: var(--bad); }
+.timeline .bar.life { top: 2.2rem; height: 0.2rem; background: var(--muted); opacity: 0.5; }
+.who { border-left: 3px solid var(--tint); padding: 0.1rem 0 0.1rem 1rem; margin: 1.5rem 0; }
+.who h3 { margin-top: 0; }
+.own-ai { margin: 1.75rem 0; padding: 0.75rem 1rem; background: var(--panel); }
+.own-ai summary { cursor: pointer; font-weight: 700; }
+.own-prompt { max-height: 11rem; overflow: auto; font-size: 0.78rem; white-space: pre-wrap; border: 1px solid var(--tint); padding: 0.6rem; }
+.own-answer { display: grid; gap: 0.4rem; margin: 1rem 0; }
+.own-answer textarea, form.many textarea { width: 100%; box-sizing: border-box; font: inherit; font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; padding: 0.5rem; }
+.own-answer button { justify-self: start; }
+.own-verdict { font-weight: 700; padding: 0.5rem 0.75rem; border-left: 4px solid; }
+.own-verdict.agree { border-color: var(--ok); }
+.own-verdict.differ { border-color: var(--bad); }
+tr.differs td { background: color-mix(in srgb, var(--bad) 8%, transparent); }
+.many-results td { vertical-align: top; }
+.who .pill { margin-right: 0.4rem; }

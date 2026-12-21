@@ -1,0 +1,54 @@
+@page "/agents/many"
+@using LinkedArtNet.Agents
+@model LinkedArtNet.ExamplesSite.Pages.Agents.ManyModel
+@{
+    ViewData["Title"] = "A column of agent strings";
+}
+<h1>A column of agent strings</h1>
+<p class="lede">
+    Paste a column of names from a spreadsheet or an export, one to a line, and see every one taken apart: where the parser is
+    sure, where it is not, and what it could not place. Up to @ManyModel.MostLines lines; nothing pasted here is kept.
+    For one string in detail, use the <a href="/agents">playground</a>.
+</p>
+<form action="/agents/many" method="post" class="many">
+    <textarea name="lines" rows="10" maxlength="120000" aria-label="Agent strings, one to a line" placeholder="Smith, John, 1900-1980, ill.&#10;Royal Academy of Arts [1768-] (publisher)">@Model.Lines</textarea>
+    <p>
+        <select name="profile" aria-label="Profile">
+            @foreach (var p in Model.Profiles)
+            {
+                <option value="@p.Name" selected="@(Model.Profile == p.Name)" title="@p.Description">@p.Name</option>
+            }
+        </select>
+        <button type="submit">Read them</button>
+        <a class="more" href="/agents/many?sample=1">or try a sample</a>
+    </p>
+</form>
+@if (Model.Results.Count > 0)
+{
+    var unsure = Model.Results.Count(r => r.Confidence < 0.7 || r.Unconsumed is not null);
+    <section class="result">
+        <h2>@Model.Results.Count.ToString("N0") read
+            <span class="muted">@Model.Results.Count(r => r.Kind == AgentKind.Person) people · @Model.Results.Count(r => r.Kind == AgentKind.Group) bodies · @Model.Results.Count(r => r.HasDates) with dates · @unsure to look at</span>
+            <button type="button" class="copy" data-copy="many-tsv">Copy as a table</button></h2>
+        @if (Model.Dropped > 0) { <p class="notes">@Model.Dropped.ToString("N0") lines past the first @ManyModel.MostLines were not read.</p> }
+        <table class="examples many-results">
+            <thead><tr><th>As written</th><th>Kind</th><th>Name</th><th>Dates</th><th>Roles</th><th>Other</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var a in Model.Results)
+            {
+                var doubt = a.Confidence < 0.7 || a.Unconsumed is not null;
+                <tr class="@(doubt ? "differs" : "")">
+                    <td><a href="/agents?s=@Uri.EscapeDataString(a.Input)&amp;profile=@Model.Profile">@a.Input</a></td>
+                    <td>@a.Kind.ToString().ToLowerInvariant()</td>
+                    <td>@(a.DisplayName ?? a.Name)</td>
+                    <td>@if (a.DateText is not null) { <code>@(ManyModel.DatesOf(a) is { Length: > 0 } c ? c : "?")</code> }</td>
+                    <td>@ManyModel.RolesOf(a)</td>
+                    <td>@string.Join("; ", a.Honorifics.Concat(a.Nationalities.Select(n => n.Label)).Concat(a.Qualifiers.Select(q => q.ToString())))@if (a.Unconsumed is not null) { <span class="muted"> not placed: <q>@a.Unconsumed</q></span> }</td>
+                    <td class="muted">@a.Confidence.ToString("0.00")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <pre id="many-tsv" hidden>@Model.Tsv()</pre>
+    </section>
+}

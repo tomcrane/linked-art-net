@@ -140,4 +140,32 @@ public class WikidataLoaderTests(PostgresFixture pg)
         // the index finds them by label, folded
         Assert.Contains(await pg.Store.FindAuthoritiesByLabelAsync(StringKey.Normalise("Albrecht Durer"), "wikidata"), r => r.Uri.EndsWith("Q5580"));
     }
+    [Fact]
+    public async Task What_an_item_is_said_to_be_is_added_to_its_record_with_the_other_item_named()
+    {
+        // the painter is said to be a painter and a printmaker and to be born somewhere; the item for "painter" comes AFTER him in
+        // the dump, the birthplace has no English label, and the last item has no identifier, so no record to add to
+        const string Said = """
+            <http://www.wikidata.org/entity/Q5580> <http://www.wikidata.org/prop/direct/P214> "54146999" .
+            <http://www.wikidata.org/entity/Q5580> <http://www.wikidata.org/prop/direct/P106> <http://www.wikidata.org/entity/Q1028181> .
+            <http://www.wikidata.org/entity/Q5580> <http://www.wikidata.org/prop/direct/P106> <http://www.wikidata.org/entity/Q11569986> .
+            <http://www.wikidata.org/entity/Q5580> <http://www.wikidata.org/prop/direct/P19> <http://www.wikidata.org/entity/Q2090> .
+            <http://www.wikidata.org/entity/Q5580> <http://www.w3.org/2000/01/rdf-schema#label> "Albrecht Dürer"@en .
+            <http://www.wikidata.org/entity/Q2090> <http://www.w3.org/2000/01/rdf-schema#label> "Nürnberg"@de .
+            <http://www.wikidata.org/entity/Q1028181> <http://www.w3.org/2000/01/rdf-schema#label> "painter"@en .
+            <http://www.wikidata.org/entity/Q11569986> <http://www.w3.org/2000/01/rdf-schema#label> "printmaker"@en .
+            <http://www.wikidata.org/entity/Q99999902> <http://www.wikidata.org/prop/direct/P106> <http://www.wikidata.org/entity/Q1028181> .
+            """;
+        var loader = new WikidataLoader(pg.Store);
+        await loader.LoadAsync(NTriples.ReadText(Sample), null, "test");
+        var result = await loader.LoadFactsAsync(NTriples.ReadText(Said));
+        Assert.Equal((1, 1, 1), (result.WithFacts, result.Patched, result.ValuesUnnamed));
+        var durer = (await pg.Store.GetAuthorityAsync("http://www.wikidata.org/entity/Q5580"))!;
+        using var data = System.Text.Json.JsonDocument.Parse(durer.DataJson!);
+        var occupations = data.RootElement.GetProperty("facts").GetProperty("occupation").EnumerateArray().Select(o => (o.GetProperty("q").GetString(), o.GetProperty("l").GetString())).ToList();
+        Assert.Equal([("Q1028181", "painter"), ("Q11569986", "printmaker")], occupations);
+        // the place has no English label: left out, and counted; what the load itself wrote is still there
+        Assert.False(data.RootElement.GetProperty("facts").TryGetProperty("bornIn", out _));
+        Assert.Contains("German painter", durer.DataJson);
+    }
 }

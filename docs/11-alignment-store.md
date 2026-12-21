@@ -335,6 +335,18 @@ after the records are written, its rows are counted per kept item and merged int
 (`MergeAuthorityDataAsync`). The command is `load-wikidata <dump> [--sitelinks <table>] [--version v]`; the shapes were
 checked against the dump on 2026-10-23 and the test fixture is a sliver in those shapes. Credit: Wikidata, CC0.
 
+**What an item is said to be or do (2026-12-21).** A second command, `load-wikidata-facts <dump>`, reads the same
+dump once more and ADDS to each record already loaded the statements whose value is another item, under `facts` in
+the record's data: `occupation` (P106), `field` (P101), `employer` (P108), `bornIn` (P19), `diedIn` (P20),
+`workedIn` (P937), `citizenOf` (P27), `memberOf` (P463), `educatedAt` (P69), `movement` (P135), `notableWork`
+(P800), `seat` (P159), `country` (P17), `within` (P131), `parent` (P749), `replaces` (P1365), `replacedBy` (P1366),
+`industry` (P452), `foundedBy` (P112), `genre` (P136); the choice of properties is the assistant's own. Each value
+is `{"q": "Q1028181", "l": "painter"}`: the other item's number and its English label, at most eight of a kind. The
+label of an item may come after the item that names it, so the pass holds the English label of every item of the
+dump in memory (forty characters at most; about 4 GB) and writes when it is done; a value whose item has no English
+label is left out and counted. It replaces, retires and retypes nothing (`MergeAuthorityDataAsync`, as the sitelink
+counts are written), so it can follow a load at any time and be run again. Credit: Wikidata, CC0.
+
 The first full load (2026-10-23, dump of that date): 8,268,876,335 triples and 126,893,299 items read in 3 h 13 min,
 5,004,911 records kept, 100,625,067 sitelink rows counted. By class: Person 4,221,300 (3,506,027 dated), untyped
 519,152, Group 152,373, Place 105,829 (22,097 dated), Type 4,040, Event 2,217. By identifier: VIAF 4,722,574, GND

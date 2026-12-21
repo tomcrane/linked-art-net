@@ -31,6 +31,7 @@
 </form>
 <p class="samples">Try: @foreach (var s in IndexModel.Samples) { <a href="/dates?s=@Uri.EscapeDataString(s)&amp;profile=@Model.Profile">@s</a> } <a class="more" href="/dates/samples">hundreds more &rsaquo;</a></p>
 
+<div id="result">
 @if (Model.Result is { } r)
 {
     <section class="result">
@@ -94,7 +95,53 @@
             <h3>Other readings</h3>
             <ul>@foreach (var a in r.Alternatives) { <li><code>@a.Canonical</code> (@a.Confidence.ToString("0.00")): @a.Note</li> }</ul>
         }
+        <details class="own-ai" open="@(Model.Own is not null)">
+            <summary>Ask an AI of your own about this date</summary>
+            <p>
+                This page calls no AI. If you have an assistant to hand, give it the same task: copy the prompt (the parser's own
+                grammar and rules, then this text), paste it to the assistant, and paste its answer back here. The answer is a
+                <a class="term" href="/about#canonical">canonical expression</a>, never a date range: the bounds are worked out
+                here, under the same profile, so the two readings can be compared like for like.
+            </p>
+            <p><button type="button" class="copy" data-copy="own-prompt">Copy the prompt</button> <span class="muted">@Model.Prompt!.Length.ToString("N0") characters</span></p>
+            <pre class="own-prompt" id="own-prompt" tabindex="0">@Model.Prompt</pre>
+            <form action="/dates" method="get" class="own-answer">
+                <input type="hidden" name="s" value="@Model.S" /><input type="hidden" name="intent" value="@Model.Intent" /><input type="hidden" name="profile" value="@Model.Profile" />
+                <label for="own-answer">The assistant's answer</label>
+                <textarea id="own-answer" name="answer" rows="4" maxlength="4000" placeholder='{ "canonical": "…", "confidence": 0.9, "rationale": "…", "intent": "single" }'>@Model.Answer</textarea>
+                <button type="submit">Compare with the parser</button>
+            </form>
+            @if (Model.Own is { } own)
+            {
+                <div class="own-reading">
+                    @if (own.Error is not null) { <p class="own-verdict differ">@own.Error</p> }
+                    else
+                    {
+                        <p class="own-verdict @(own.Agrees == true ? "agree" : "differ")">
+                            @if (own.Agrees == true) { <text>The assistant and the parser agree.</text> }
+                            else if (own.Canonical is null) { <text>The assistant found no date here; the parser read <code>@(r.Canonical ?? r.Status)</code>.</text> }
+                            else { <text>The assistant reads it differently: <code>@own.Canonical</code> where the parser has <code>@(r.Canonical ?? r.Status)</code>.</text> }
+                        </p>
+                        <dl class="kv">
+                            @if (own.Canonical is not null) { <dt>Its expression</dt><dd><code>@own.Canonical</code></dd> }
+                            @if (own.Confidence is { } c) { <dt>Its confidence</dt><dd>@c.ToString("0.00")</dd> }
+                            @if (own.Rationale is not null) { <dt>Its reason</dt><dd>@own.Rationale</dd> }
+                        </dl>
+                        @if (own.Agrees != true && (own.TimeSpanJson ?? own.BeginJson ?? own.EndJson) is not null)
+                        {
+                            <div class="json-pair">
+                                @if (own.TimeSpanJson is not null) { <div><h3>TimeSpan, as the assistant has it</h3><pre><code class="language-json">@own.TimeSpanJson</code></pre></div> }
+                                @if (own.BeginJson is not null) { <div><h3>Begin</h3><pre><code class="language-json">@own.BeginJson</code></pre></div> }
+                                @if (own.EndJson is not null) { <div><h3>End</h3><pre><code class="language-json">@own.EndJson</code></pre></div> }
+                            </div>
+                            <p class="muted">If the assistant is right and the parser wrong, that is worth an <a href="https://github.com/tomcrane/linked-art-net/issues/new?title=@Uri.EscapeDataString("Date parse: " + r.Input)">issue</a>: the corpus grows from exactly these.</p>
+                        }
+                    }
+                </div>
+            }
+        </details>
         <p class="muted">Source: @r.Source. Wrong? Reviewers can <a href="/dates/train">correct it in the trainer</a>; anyone can
             <a href="https://github.com/tomcrane/linked-art-net/issues/new?title=@Uri.EscapeDataString("Date parse: " + r.Input)">open an issue</a> with the input and what it should mean.</p>
     </section>
 }
+</div>

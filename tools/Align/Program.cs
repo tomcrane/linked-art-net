@@ -600,6 +600,19 @@ switch (args[0])
         return 0;
     }
 
+    // load-wikidata-facts <latest-truthy.nt.gz>: one pass over the same dump that ADDS to the Wikidata records already loaded what each
+    // item is said to be or do (occupation, field, employer, places, a body's seat, what it replaced), as "facts" in the record's
+    // data. Replaces no record. An authority load: nothing else heavy beside it.
+    case "load-wikidata-facts":
+    {
+        var dump = args.Length > 1 && !args[1].StartsWith("--", StringComparison.Ordinal) ? args[1] : null;
+        if (dump is null || !File.Exists(dump)) { Console.Error.WriteLine("Give the Wikidata truthy N-Triples dump (latest-truthy.nt.gz)."); return 2; }
+        await store.InitialiseAsync();
+        var facts = await new WikidataLoader(store).LoadFactsAsync(dump, new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
+        Console.WriteLine($"Wikidata facts: {facts.TriplesRead:N0} triples read, {facts.ItemsSeen:N0} items seen, {facts.WithFacts:N0} records with something said of them, {facts.Patched:N0} patches written, {facts.LabelsHeld:N0} labels held, {facts.ValuesUnnamed:N0} values left out for want of an English label, in {facts.Elapsed:hh\\:mm\\:ss}; run vacuum next");
+        return 0;
+    }
+
     case "load-wikidata":
     {
         var optionValues = new HashSet<string>(new[] { Option("--sitelinks"), Option("--version") }.OfType<string>(), StringComparer.Ordinal);

@@ -25,10 +25,21 @@ for Linked Art (C# reads more easily than JSON-LD) and a living coverage dashboa
 | `/dates` | Parser playground: input box, intent and profile selectors, "allow LLM" when configured; result panel with the TimeSpan JSON, a timeline bar (log-scaled for deep time), flags, confidence, notes, alternatives; "copy as C#"; "this is wrong" -> opens the trainer form pre-filled. Calls the public service over HTTP (configurable base URL) so the demo exercises the real API. |
 | `/dates/corpus` | Browse the corpus by tag and status; per-entry pass/fail against the current parser version. |
 | `/agents` | Agent-string playground (2026-10-17): a library or archive agent string under a profile, its parts (name, dates via the dates parser, honorifics, roles, nationality, qualifiers) and the Linked Art Person or Group with C#. |
+| `/agents/many` | A column of agent strings (2026-12-21): up to 500 lines pasted, each read under one profile, a table with the doubtful rows marked, copied out as tab-separated text. Nothing is kept. |
 | `/dates/samples` | Date samples (2026-10-17): every verified authored corpus entry by theme, plus one example per shape of reading from each imported collection, each linking to the playground; built from the corpus index so it cannot drift from the parser. |
 | `/dates/advise` | Profile advisor (2026-10-17): paste a column of dates or pick a corpus sample; the conventions found (with example strings), recommendations and a suggested profile to save under `profiles/`. Calls `POST /v1/advise` when the service is configured, else in-process. |
 | `/dates/train` (auth) | Trainer: queue of captured unparsed/low-confidence inputs and uploaded lists; shows the parser's answer; reviewer accepts, edits the canonical expression (live re-realised), sets intent/profile, tags, and submits. Submissions become `proposed` corpus entries in a pull request branch (via GitHub API) or a downloadable JSON when not configured. Since 2026-10-17, with `Interpreter:ApiKey` set, the reviewer can ask Claude for a proposed reading, per item or a batch for the inputs the parser cannot read; the proposal pre-fills the form and the reviewer confirms or corrects it (08-corpus-contributions.md section 7). |
 | `/about` | What Linked Art is, what this library is, how to use the NuGet packages, licence, attribution for imported corpora. |
+
+**The playgrounds, 2026-12-21** (the owner: "a really cool timespan and agent parser ... that people will want to come to and
+play around with"). Both `/dates` and `/agents` read as you type (`site.js` asks the page again 300 ms after the last key and
+puts its `#result` in place; without scripts the button still works). Both have "Ask an AI of your own" (`Services/OwnAi.cs`):
+the page calls no model, so it shows the prompt to copy and takes the JSON answer pasted back (the query `answer`). A date's
+answer is a canonical expression, realised here under the same profile and compared by its bounds; an agent's answer is its
+parts, with the date words read by the dates parser and the roles looked up in the same table, shown beside the parser's part
+by part. `/agents` also marks the string itself with what each part was read as (`AgentAnatomy`: the parser reports text, not
+positions, so each part is found again in the string), draws the life or working years, and says "Who is this?" plainly: the
+parser knows no one, and the page links searches of LoC names, Wikidata and ULAN with the name filled in.
 
 ## 2. How the C# source is shown
 

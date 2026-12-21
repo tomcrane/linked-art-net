@@ -22,13 +22,19 @@
     </select>
     <button type="submit">Parse</button>
 </form>
-<p class="samples">Try: @foreach (var (text, profile) in IndexModel.Samples) { <a href="/agents?s=@Uri.EscapeDataString(text)&amp;profile=@profile">@text</a> }</p>
+<p class="samples">Try: @foreach (var (text, profile) in IndexModel.Samples) { <a href="/agents?s=@Uri.EscapeDataString(text)&amp;profile=@profile">@text</a> } <a class="more" href="/agents/many">a whole column at once &rsaquo;</a></p>
 
+<div id="result">
 @if (Model.Result is { } r)
 {
     <section class="result">
         <h2><q>@r.Input</q> <span class="status status-@(r.Kind == AgentKind.Unknown ? "unparsed" : "parsed")">@r.Kind.ToString().ToLowerInvariant()</span>
             <span class="muted">confidence @r.Confidence.ToString("0.00") · profile @r.Profile</span></h2>
+        @if (Model.Anatomy.Any(a => a.Part is not null))
+        {
+            <p class="anatomy" aria-label="The string, marked with what each part was read as">@foreach (var a in Model.Anatomy) { if (a.Part is null) { <span>@a.Text</span> } else { <mark class="part-@a.Part" title="@AgentAnatomy.Key.First(k => k.Part == a.Part).Word">@a.Text</mark> } }</p>
+            <p class="anatomy-key muted">@foreach (var (part, word) in AgentAnatomy.Key.Where(k => Model.Anatomy.Any(a => a.Part == k.Part))) { <span><mark class="part-@part">&nbsp;</mark> @word</span> }</p>
+        }
         <dl class="kv agent-parts">
             @if (r.Name is not null) { <dt>Name</dt><dd>@r.Name</dd> }
             @if (r.FamilyName is not null) { <dt>Family name</dt><dd>@r.FamilyName</dd> }
@@ -42,7 +48,42 @@
             @if (r.Unconsumed is not null) { <dt>Not placed</dt><dd><q>@r.Unconsumed</q></dd> }
         </dl>
         @if (r.Notes.Count > 0) { <ul class="notes">@foreach (var n in r.Notes) { <li>@n</li> }</ul> }
+        @if (Model.Bars.Count > 0)
+        {
+            var (axisStart, axisEnd) = Model.Axis();
+            <div class="timeline" aria-label="Timeline">
+                @foreach (var bar in Model.Bars)
+                {
+                    var (left, width) = Model.Place(bar.StartYear, bar.EndYear);
+                    var open = (bar.OpenStart ? " open-start" : "") + (bar.OpenEnd ? " open-end" : "");
+                    <div class="bar bar-@bar.Label@open" style="left:@left.ToString("0.##")%;width:@width.ToString("0.##")%" title="@bar.Label: @bar.StartYear to @bar.EndYear"></div>
+                }
+                @if (Model.Bars.Count(b => b.Label != "span") == 2)
+                {
+                    var b = Model.Bars.First(x => x.Label == "begin"); var e = Model.Bars.First(x => x.Label == "end");
+                    if (e.StartYear > b.EndYear)
+                    {
+                        var (left, width) = Model.Place(b.EndYear, e.StartYear);
+                        <div class="bar life" style="left:@left.ToString("0.##")%;width:@width.ToString("0.##")%"></div>
+                    }
+                }
+                <span class="axis-start">@axisStart</span><span class="axis-end">@axisEnd</span>
+            </div>
+            <p class="timeline-key muted">@Model.LifeWords()</p>
+        }
         <p class="muted">Wrong? Reviewers can <a href="/dates/train">correct it in the trainer</a>, which takes agent strings too; the date part then feeds the dates corpus as well.</p>
+        @if (Model.Lookups() is { Count: > 0 } lookups)
+        {
+            <aside class="who">
+                <h3>Who is this?</h3>
+                <p>
+                    The parser cannot say. It reads what the string says (a name, dates, a role) and knows no one: two strings may
+                    name one person, and one string may name two. Putting an identity to the name is a second job, done against the
+                    authority files, and the dates and the role just read are what tell the candidates apart. Look for this name in:
+                    @foreach (var (where, url) in lookups) { <a class="pill" href="@url" rel="noopener">@where</a> }
+                </p>
+            </aside>
+        }
 
         @if (Model.AgentJson is not null)
         {
@@ -58,8 +99,52 @@
                 <div data-form="agent-csharp" hidden><pre><code class="language-csharp" id="agent-csharp">@Model.CSharp()</code></pre></div>
             </section>
         }
+        <details class="own-ai" open="@(Model.Own is not null)">
+            <summary>Ask an AI of your own about this string</summary>
+            <p>
+                This page calls no AI. If you have an assistant to hand, give it the same task: copy the prompt, paste it to the
+                assistant, and paste its answer back here to see the two readings side by side. Its date words are read by the
+                <a href="/dates">dates parser</a> and its roles looked up in the same table, exactly as the parser's own are.
+            </p>
+            <p><button type="button" class="copy" data-copy="own-prompt">Copy the prompt</button> <span class="muted">@Model.Prompt!.Length.ToString("N0") characters</span></p>
+            <pre class="own-prompt" id="own-prompt" tabindex="0">@Model.Prompt</pre>
+            <form action="/agents" method="get" class="own-answer">
+                <input type="hidden" name="s" value="@Model.S" /><input type="hidden" name="profile" value="@Model.Profile" />
+                <label for="own-answer">The assistant's answer</label>
+                <textarea id="own-answer" name="answer" rows="6" maxlength="4000" placeholder='{ "kind": "person", "name": "…", "dates": "…", "roles": [ … ] }'>@Model.Answer</textarea>
+                <button type="submit">Compare with the parser</button>
+            </form>
+            @if (Model.Own is { } own)
+            {
+                <div class="own-reading">
+                    @if (own.Error is not null) { <p class="own-verdict differ">@own.Error</p> }
+                    else
+                    {
+                        <p class="own-verdict @(own.Differences == 0 ? "agree" : "differ")">
+                            @(own.Differences == 0 ? "The assistant and the parser read it the same way." : own.Differences == 1 ? "The two readings differ in one part." : $"The two readings differ in {own.Differences} parts.")
+                        </p>
+                        <table class="examples own-compare">
+                            <thead><tr><th>Part</th><th>The parser</th><th>The assistant</th></tr></thead>
+                            <tbody>
+                            @foreach (var row in own.Rows)
+                            {
+                                <tr class="@(row.Same ? "" : "differs")"><td>@row.Part</td><td>@row.Parser</td><td>@row.Ai</td></tr>
+                            }
+                            </tbody>
+                        </table>
+                        @if (own.Rationale is not null) { <p class="muted">Its reason: @own.Rationale @if (own.Confidence is { } c) { <text>(confidence @c.ToString("0.00"))</text> }</p> }
+                        @if (own.AgentJson is not null)
+                        {
+                            <h3>As Linked Art, on the assistant's reading</h3>
+                            <pre><code class="language-json">@own.AgentJson</code></pre>
+                        }
+                    }
+                </div>
+            }
+        </details>
     </section>
 }
+</div>
 
 <h2>Profiles</h2>
 <table class="examples">

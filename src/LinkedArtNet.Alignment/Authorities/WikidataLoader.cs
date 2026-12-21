@@ -115,6 +115,129 @@ public sealed partial class WikidataLoader(PostgresAlignmentStore store)
         ["Q214609"] = nameof(EntityClass.Material), ["Q11514315"] = nameof(EntityClass.Period),
     };
 
+    /// <summary>
+    /// WHAT AN ITEM IS SAID TO BE OR DO (the owner, 2026-12-19 and 21: more to go on at the desk than a name, dates and a line of
+    /// description): the statements whose value is another item, by the word the record's data keeps them under. The assistant's
+    /// own choice of Wikidata's properties (2026-12-21), for people, bodies and places.
+    /// </summary>
+    internal static readonly string[] FactKeys =
+        ["occupation", "field", "employer", "bornIn", "diedIn", "workedIn", "citizenOf", "memberOf", "educatedAt", "movement", "notableWork",
+         "seat", "country", "within", "parent", "replaces", "replacedBy", "industry", "foundedBy", "genre"];
+
+    private static readonly Dictionary<string, byte> FactProperties = new(StringComparer.Ordinal)
+    {
+        ["P106"] = 0, ["P101"] = 1, ["P108"] = 2, ["P19"] = 3, ["P20"] = 4, ["P937"] = 5, ["P27"] = 6, ["P463"] = 7, ["P69"] = 8, ["P135"] = 9, ["P800"] = 10,
+        ["P159"] = 11, ["P17"] = 12, ["P131"] = 13, ["P749"] = 14, ["P1365"] = 15, ["P1366"] = 16, ["P452"] = 17, ["P112"] = 18, ["P136"] = 19,
+    };
+
+    /// <summary>How many values of one fact a record keeps: a person of twenty occupations is told by the first few.</summary>
+    private const int FactsOfOneKind = 8;
+
+    /// <summary>
+    /// The English label of every item of the dump, held while it is read: a label asked for may be of an item that comes after the
+    /// one that names it, so none can be looked up until the pass is done. Bytes in large blocks and an offset for each item's
+    /// number; a label longer than forty characters is cut (a paper's title is not a label anyone here asks for).
+    /// </summary>
+    internal sealed class LabelStore
+    {
+        private const int Block = 1 << 28;
+        private long[] _at = new long[150_000_000];
+        private readonly List<byte[]> _blocks = [new byte[Block]];
+        private int _used;
+        public long Held { get; private set; }
+
+        public void Put(long q, string label)
+        {
+            if (q < 0 || label.Length == 0) return;
+            if (q >= _at.Length) Array.Resize(ref _at, (int)Math.Min(int.MaxValue - 64, Math.Max(q + 1, _at.Length + 50_000_000L)));
+            if (q >= _at.Length) return;
+            var cut = label.Length > 40 ? label[..40] : label;
+            var bytes = System.Text.Encoding.UTF8.GetBytes(cut);
+            if (bytes.Length > 250) return;
+            if (_used + bytes.Length + 1 > Block) { _blocks.Add(new byte[Block]); _used = 0; }
+            var block = _blocks[^1];
+            block[_used] = (byte)bytes.Length;
+            bytes.CopyTo(block, _used + 1);
+            _at[q] = ((long)(_blocks.Count - 1) << 28 | (uint)_used) + 1;
+            _used += bytes.Length + 1;
+            Held++;
+        }
+
+        public string? Get(long q)
+        {
+            if (q < 0 || q >= _at.Length || _at[q] == 0) return null;
+            var at = _at[q] - 1;
+            var block = _blocks[(int)(at >> 28)];
+            var offset = (int)(at & (Block - 1));
+            return System.Text.Encoding.UTF8.GetString(block, offset + 1, block[offset]);
+        }
+    }
+
+    public sealed record FactsResult(long TriplesRead, long ItemsSeen, int WithFacts, int Patched, long LabelsHeld, int ValuesUnnamed, TimeSpan Elapsed);
+
+    public Task<FactsResult> LoadFactsAsync(string path, IProgress<string>? progress = null, CancellationToken ct = default) => LoadFactsAsync(NTriples.Read(path), progress, ct);
+
+    /// <summary>
+    /// ADDS to the records already loaded what each item is said to be or do (<see cref="FactKeys"/>), as <c>facts</c> in the record's
+    /// data: each value the other item's number and its English label. One pass over the same dump; no record is replaced, retired or
+    /// retyped, so it may be run after a load at any time, and run again. An item is given facts when it carries one of the identifiers
+    /// that make a record (the load's own test), so the two agree on which items there are.
+    /// </summary>
+    public async Task<FactsResult> LoadFactsAsync(IEnumerable<Triple> triples, IProgress<string>? progress = null, CancellationToken ct = default)
+    {
+        var started = DateTimeOffset.UtcNow;
+        var labels = new LabelStore();
+        var held = new List<(long Item, (byte Fact, long Q)[] Facts)>();
+        long read = 0, seen = 0;
+        Item? current = null;
+        void Finish(Item item)
+        {
+            var label = LabelLanguages.Select(l => item.Labels.FirstOrDefault(x => x.Lang == l).Text).FirstOrDefault(x => x is not null) ?? item.Labels.FirstOrDefault().Text;
+            if (label is not null) labels.Put(item.Number, label);
+            if (item.Ids.Count > 0 && item.Number >= 0 && item.Facts.Count > 0) held.Add((item.Number, [.. item.Facts]));
+        }
+        foreach (var t in triples)
+        {
+            read++;
+            if (read % 100_000_000 == 0) progress?.Report($"{read:N0} triples, {seen:N0} items, {held.Count:N0} with something said of them, {labels.Held:N0} labels held, {DateTimeOffset.UtcNow - started:hh\\:mm\\:ss}");
+            if (read % 1_000_000 == 0) ct.ThrowIfCancellationRequested();
+            if (!t.Subject.StartsWith(Entity, StringComparison.Ordinal) || t.Subject.Length <= Entity.Length || t.Subject[Entity.Length] != 'Q') continue;
+            var id = t.Subject[Entity.Length..];
+            if (current is null || !string.Equals(current.Id, id, StringComparison.Ordinal))
+            {
+                if (current is not null) Finish(current);
+                current = new Item(id); seen++;
+            }
+            current.Take(t);
+        }
+        if (current is not null) Finish(current);
+        progress?.Report($"read: {read:N0} triples, {seen:N0} items; {held.Count:N0} records to give facts; writing");
+        var missing = new int[1];
+        var patched = await store.MergeAuthorityDataAsync(Patches(), ct);
+        return new FactsResult(read, seen, held.Count, patched, labels.Held, missing[0], DateTimeOffset.UtcNow - started);
+
+        async IAsyncEnumerable<(string Uri, string DataJson)> Patches()
+        {
+            await Task.CompletedTask;
+            foreach (var (item, facts) in held)
+                if (FactsJson(facts, labels.Get, missing) is { } json) yield return (Entity + "Q" + item.ToString(CultureInfo.InvariantCulture), json);
+        }
+    }
+
+    /// <summary>The patch for one record: <c>{"facts":{"occupation":[{"q":"Q1028181","l":"painter"}]}}</c>; a value whose item has no English label is left out and counted.</summary>
+    internal static string? FactsJson((byte Fact, long Q)[] facts, Func<long, string?> labelOf, int[] unnamed)
+    {
+        var byKey = new SortedDictionary<string, List<Dictionary<string, string>>>(StringComparer.Ordinal);
+        foreach (var (fact, q) in facts.Distinct())
+        {
+            if (labelOf(q) is not { } label) { unnamed[0]++; continue; }
+            var key = FactKeys[fact];
+            if (!byKey.TryGetValue(key, out var list)) byKey[key] = list = [];
+            if (list.Count < FactsOfOneKind) list.Add(new() { ["q"] = "Q" + q.ToString(CultureInfo.InvariantCulture), ["l"] = label });
+        }
+        return byKey.Count == 0 ? null : JsonSerializer.Serialize(new Dictionary<string, object> { ["facts"] = byKey });
+    }
+
     /// <summary>The record's class: the first instance-of value the table knows, else none (the record is kept untyped until the subclass walk).</summary>
     internal static string? ClassOf(IEnumerable<string> instanceOf) => instanceOf.Select(q => Classes.GetValueOrDefault(q)).FirstOrDefault(c => c is not null);
 
@@ -239,6 +362,8 @@ public sealed partial class WikidataLoader(PostgresAlignmentStore store)
         public readonly List<string> InstanceOf = [];
         public readonly List<string> SubclassOf = [];
         public string? Description, Birth, Death, Inception, Dissolution, WorkFrom, WorkTo;
+        /// <summary>What the item is said to be or do, as other items: which fact (an index into <see cref="FactKeys"/>) and the item's number.</summary>
+        public readonly List<(byte Fact, long Q)> Facts = [];
 
         public void Take(Triple t)
         {
@@ -255,7 +380,11 @@ public sealed partial class WikidataLoader(PostgresAlignmentStore store)
                     case "P576": Dissolution ??= t.Object; break;
                     case "P2031": WorkFrom ??= t.Object; break;
                     case "P2032": WorkTo ??= t.Object; break;
-                    default: if (t.IsLiteral && Identifiers.TryGetValue(p, out var identifier)) Ids.TryAdd(identifier.Key, t.Object); break;
+                    default:
+                        if (t.IsLiteral) { if (Identifiers.TryGetValue(p, out var identifier)) Ids.TryAdd(identifier.Key, t.Object); }
+                        else if (FactProperties.TryGetValue(p, out var fact) && Facts.Count < 60 && t.Object.StartsWith(Entity, StringComparison.Ordinal)
+                            && long.TryParse(t.Object.AsSpan(Entity.Length + 1), NumberStyles.None, CultureInfo.InvariantCulture, out var q)) Facts.Add((fact, q));
+                        break;
                 }
                 return;
             }

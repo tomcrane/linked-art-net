@@ -80,6 +80,8 @@ public sealed class OutputIndexes(ApiOptions options, ILogger<OutputIndexes> log
 public static class OutputEndpoints
 {
     private const int FirstOfGroup = 12;
+    /// <summary>What a document holds (its members, its parts) is given further than other groups: it is read as a list of contents.</summary>
+    private const int FirstOfContents = 200;
 
     private static Wire.OutputDocRef Ref(OutputIndex.Doc d) => new(d.Address, d.File, d.Type, d.Label);
 
@@ -127,10 +129,10 @@ public static class OutputEndpoints
             }
             catch (Exception gone) when (gone is IOException or JsonException or JobRefusalException)
             { return ProjectEndpoints.Refuse(StatusCodes.Status404NotFound, "No such document", $"The document \"{id}\" is in the index and cannot be read: the folder was written since."); }
-            var inbound = index.Inbound(doc).Select(g => new Wire.OutputInbound(g.By, g.Type, g.Count, [.. index.Inbound(doc, g.By, g.Type, 0, FirstOfGroup).Select(Ref)])).ToList();
+            var inbound = index.Inbound(doc).Select(g => new Wire.OutputInbound(g.By, g.Type, g.Count, [.. index.Inbound(doc, g.By, g.Type, 0, g.By is "member_of" or "part_of" ? FirstOfContents : FirstOfGroup).Select(Ref)])).ToList();
             return Results.Ok(new Wire.OutputDocument(folder, index.IdentifierBase, Ref(doc), json, [.. index.Trail(doc).Select(Ref)], inbound, index.MissingOf(doc)));
         })
-        .Shown<Wire.OutputDocument>("GetOutputDocument", "One document of an output, with what points at it", "The document named by \"id\" (its address, or its path below the folder) exactly as it was written (\"json\"); what it is in and what that is in, nearest first (\"trail\", by member_of or part_of); the documents that point at it, in groups by the property and the kind of the pointing document, each with its first twelve in order (\"inbound\"); and the addresses of the project's it points to that have no document (\"missing\"). 409 while the folder's index is being made.")
+        .Shown<Wire.OutputDocument>("GetOutputDocument", "One document of an output, with what points at it", "The document named by \"id\" (its address, or its path below the folder) exactly as it was written (\"json\"); what it is in and what that is in, nearest first (\"trail\", by member_of or part_of); the documents that point at it, in groups by the property and the kind of the pointing document, each with its first twelve in order, or its first 200 where they are what the document holds (by member_of or part_of) (\"inbound\"); and the addresses of the project's it points to that have no document (\"missing\"). 409 while the folder's index is being made.")
         .ProducesProblem(StatusCodes.Status409Conflict);
 
         v1.MapGet("/projects/{project}/output/{folder}/pointing", async (string project, string folder, string? id, string? by, string? type, int? offset, int? limit, HttpContext http, Access access, IAlignmentStore store, OutputIndexes indexes, CancellationToken ct) =>

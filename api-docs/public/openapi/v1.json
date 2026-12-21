@@ -3694,7 +3694,7 @@
           "Output"
         ],
         "summary": "One document of an output, with what points at it",
-        "description": "The document named by \u0022id\u0022 (its address, or its path below the folder) exactly as it was written (\u0022json\u0022); what it is in and what that is in, nearest first (\u0022trail\u0022, by member_of or part_of); the documents that point at it, in groups by the property and the kind of the pointing document, each with its first twelve in order (\u0022inbound\u0022); and the addresses of the project\u0027s it points to that have no document (\u0022missing\u0022). 409 while the folder\u0027s index is being made.",
+        "description": "The document named by \u0022id\u0022 (its address, or its path below the folder) exactly as it was written (\u0022json\u0022); what it is in and what that is in, nearest first (\u0022trail\u0022, by member_of or part_of); the documents that point at it, in groups by the property and the kind of the pointing document, each with its first twelve in order, or its first 200 where they are what the document holds (by member_of or part_of) (\u0022inbound\u0022); and the addresses of the project\u0027s it points to that have no document (\u0022missing\u0022). 409 while the folder\u0027s index is being made.",
         "operationId": "GetOutputDocument",
         "parameters": [
           {

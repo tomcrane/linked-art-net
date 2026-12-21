@@ -88,15 +88,31 @@ else if (Model.Document is { } doc && Model.Shows is { } shows)
 {
     var d = doc.Document;
     var self = Model.PageOf(d.Address, doc.IdentifierBase);
-    @if (doc.Trail.Count > 0)
+    // what a document is in and what it holds is a tree to walk, not a list of what points at it
+    var holds = doc.Inbound.Where(g => g.By is "member_of" or "part_of").ToList();
+    var pointing = doc.Inbound.Where(g => g.By is not ("member_of" or "part_of")).ToList();
+    var tree = doc.Trail.Count > 0 || holds.Count > 0;
+    var view = Model.AsJson ? "json" : null;
+    @if (tree)
     {
-        <p class="la-trail">
+        @:<div class="la-split"><nav class="la-tree" aria-label="Where this is">
+        <h2>Where this is</h2>
+        <ul>
+        @{ var depth = 0; }
         @foreach (var up in doc.Trail.Reverse())
         {
-            <a href="@Model.PageOf(up.Address, doc.IdentifierBase, Model.AsJson ? "json" : null)">@(up.Label.Length > 0 ? up.Label : up.Path)</a><span class="muted"> › </span>
+            <li style="--d:@depth"><a href="@Model.PageOf(up.Address, doc.IdentifierBase, view)">@(up.Label.Length > 0 ? up.Label : up.Path)</a></li>
+            depth++;
         }
-        <span>@(d.Label.Length > 0 ? d.Label : d.Path)</span>
-        </p>
+        <li style="--d:@depth" class="la-here" aria-current="page">@(d.Label.Length > 0 ? d.Label : d.Path) <span class="muted">(this @LinkedArtView.KindWord(d.Type).ToLowerInvariant())</span></li>
+        @foreach (var g in holds)
+        {
+            @foreach (var p in g.First) { <li style="--d:@(depth + 1)"><a href="@Model.PageOf(p.Address, doc.IdentifierBase, view)">@(p.Label.Length > 0 ? p.Label : p.Path)</a> <span class="muted small">@Apart(g.First, p)</span></li> }
+            @if (g.Count > g.First.Count) { <li style="--d:@(depth + 1)" class="small"><a href="@(self)&by=@Uri.EscapeDataString(g.By)&of=@Uri.EscapeDataString(g.Type)">all @N(g.Count) @LinkedArtView.KindWord(g.Type).ToLowerInvariant()s, in order</a></li> }
+        }
+        </ul>
+        @if (holds.Count > 0) { <p class="muted small">Holds @string.Join(" and ", holds.Select(g => $"{N(g.Count)} {LinkedArtView.KindWord(g.Type).ToLowerInvariant()}{(g.Count == 1 ? "" : "s")}")).</p> }
+        @:</nav><div class="la-doc">
     }
     <h1>@(d.Label.Length > 0 ? d.Label : d.Path)</h1>
     <p><span class="tag" title="@d.Type: @LinkedArtView.KindGloss(d.Type)">@LinkedArtView.KindWord(d.Type)</span> @shows.KindsOf(doc.Json)
@@ -107,12 +123,12 @@ else if (Model.Document is { } doc && Model.Shows is { } shows)
         @if (Model.AsJson) { <strong>As it was written (JSON)</strong> } else { <a href="@(self)&view=json">As it was written (JSON)</a> }
     </p>
 
-    @if (Model.Pointing is null && doc.Inbound.Count > 0)
+    @if (Model.Pointing is null && pointing.Count > 0)
     {
         <p class="small la-below">Below:
-        @for (var i = 0; i < doc.Inbound.Count; i++)
+        @for (var i = 0; i < pointing.Count; i++)
         {
-            var g = doc.Inbound[i];
+            var g = pointing[i];
             <a href="#points-@i" style="margin-right:.9rem">@LinkedArtView.PointingWord(g.By) · @N(g.Count) @LinkedArtView.KindWord(g.Type)@(g.Count == 1 ? "" : "s")</a>
         }
         </p>
@@ -145,11 +161,11 @@ else if (Model.Document is { } doc && Model.Shows is { } shows)
 
     @if (Model.Pointing is null)
     {
-        <h2>What points here</h2>
+        @if (pointing.Count > 0 || !tree) { <h2>@(tree ? "What else points here" : "What points here")</h2> }
         @if (doc.Inbound.Count == 0) { <p class="muted">No other document of this output points at this one.</p> }
-        @for (var i = 0; i < doc.Inbound.Count; i++)
+        @for (var i = 0; i < pointing.Count; i++)
         {
-            var g = doc.Inbound[i];
+            var g = pointing[i];
             <div class="la-pointing" id="points-@i">
                 <h3 title="@g.By">@LinkedArtView.PointingWord(g.By) <span class="muted">· @N(g.Count) @LinkedArtView.KindWord(g.Type)@(g.Count == 1 ? "" : "s")</span></h3>
                 <ul class="la-docs">
@@ -166,5 +182,7 @@ else if (Model.Document is { } doc && Model.Shows is { } shows)
             @foreach (var m in doc.Missing) { <li class="la-missing">@m</li> }
             </ul>
         }
+    }
+    @if (tree) { @:</div></div>
     }
 }

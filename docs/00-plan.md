@@ -54,13 +54,15 @@ them"): THE MAP is that review; THE ORDER below he AGREED the same day, with thr
 | 7 | Sources and loads | `load-getty` must be rewritten BEFORE the next Getty load; two faults in the LoC loader; FAST's genre links; a Wikidata reload with more fields | 3, "Sources and loads" |
 | 8 | The parsers and the public site | the agent parser has a library and nothing else; his three notes on it; dates leftovers | 3, "Parsers, the public site, release" |
 | 9 | Publication and delivery | the change log; nothing published is ever deleted (agreed, not built); LUX, QLever, Laertes | 3, "The Linked Art output"; section 1 |
-| 10 | Risk and housekeeping | a backup has never been restored (he pushes regularly, so the code is not on one disk); `main` far behind; doc 16's pictures and the API docs site stale; `tools/Browse` to retire? | below; 3, "The back end" |
+| 10 | Risk and housekeeping | (a backup was restored and compared 2026-12-21; he pushes regularly); `main` far behind; doc 16's pictures and the API docs site stale; `tools/Browse` to retire? | below; 3, "The back end" |
 | 11 | Waiting for the owner | section 1 holds about 30 questions, the oldest from November; several are overtaken | section 1 |
 
 **THE ORDER** (Fable's proposal, AGREED by the owner 2026-12-21: "Yes ... continue with what you can of this list
 and hold the 'read it with you' session for later when I can devote my attention to it"):
-1. SAFETY. He pushes regularly (I had it wrong: only the day's commits are ever unpushed). Still to do: restore the
-   latest dump into a scratch database, once, to know a backup is one (it makes and drops a database on his server).
+1. SAFETY: DONE 2026-12-21. He pushes regularly (I had it wrong: only the day's commits are ever unpushed). A
+   backup is proven: `tools/restore-check.sh <folder>` restores the newest dump into a scratch database, compares
+   every table's row count with the store and drops it (the dump of 11:03 that day: 29 of 29 tables, 6,341,741
+   rows, four and a half minutes). Worth running again after any change to `tools/backup.sh`.
 2. THE OUTPUT TO VERSION 1 (theme 1), a few days. Read it with him on the Output page and settle what the reading
    shows (HELD until he can give it his attention; the rest of this step does not wait for it); put the archive into `write-output` and a profile; make the creator and related names links; then KEEP a
    version, so that `compare-output` and a change log have something real to stand on. Then stop on the output:

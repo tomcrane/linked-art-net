@@ -280,10 +280,10 @@ else
                 else if (item.Decision.Method == "not-a-name") { <text>: <strong>it is not a name</strong>, @(notNameWhy == DeskWords.RecordWantsFixing ? "and its record wants fixing" : "the cataloguer's way of saying that nothing is known"). No entity stands for it.</text> }
                 else if (item.Decision.Method == "list" && Model.Card.MembersNow.Count > 0)
                 {
-                    <text>: <strong>it names @Model.Card.MembersNow.Count things</strong>, each decided on its own: </text>
+                    <text>: <strong>it names @Model.Card.MembersNow.Count things</strong>, each a name of its own: </text>
                     @foreach (var (m, mi) in Model.Card.MembersNow.Select((m, mi) => (m, mi)))
                     {
-                        @(mi == 0 ? "" : "; ")<a href="/p/@Model.Dataset/review?id=@m.Id" data-member>@m.Raw</a>
+                        @(mi == 0 ? "" : "; ")<a href="/p/@Model.Dataset/review?id=@m.Id" data-member>@m.Raw</a>@* *@
                     }
                     <text>.</text>
                 }

@@ -95,6 +95,7 @@ public class ArchiveCollectorTests(PostgresFixture pg)
                 <DScribeDatabase Name="descriptions">
                 <DScribeRecord><RecordType>Component</RecordType><RefNo>ABC/1/2</RefNo><Title>Notes on Abbott</Title><Date>1970</Date><Level>File</Level><RelatedNameCode>DS/UK/1</RelatedNameCode><RelatedNameCode>DS/UK/99</RelatedNameCode></DScribeRecord>
                 <DScribeRecord><RecordType>Component</RecordType><RefNo>ABC/1/3</RefNo><Title>Unrelated file</Title><Date>1971</Date><Level>File</Level></DScribeRecord>
+                <DScribeRecord><RecordType>Component</RecordType><RefNo>ABC</RefNo><Title>Papers</Title><Level>Collection</Level><CreatorName>A. Collector of Papers</CreatorName></DScribeRecord>
                 </DScribeDatabase>
                 """);
             // the records the identifiers name: LoC's Abbott, which says it is in that VIAF cluster; ULAN's Rooker; and a LoC record of
@@ -107,7 +108,9 @@ public class ArchiveCollectorTests(PostgresFixture pg)
                 GettyVocabLoader.LifespanFromYears("1602", "1692"), [AuthorityUris.Viaf + viafOdd], null, DateTimeOffset.UtcNow, "test"));
 
             var report = await new DScribeArchiveCollector(pg.Store).CollectAsync(ds, authorities, descriptions, "test");
-            Assert.Equal((6, 6, 2, 1, 1), (report.Authorities, report.NewStrings, report.Descriptions, report.Related, report.UnknownCodes));
+            Assert.Equal((6, 7, 3, 1, 1, 1), (report.Authorities, report.NewStrings, report.Descriptions, report.Related, report.UnknownCodes, report.Creators));
+            // a creator written out is a string of its own, with the collection as its record under the field "creator"
+            Assert.Contains((DScribeArchiveCollector.NameContext, StringKey.Normalise("A. Collector of Papers")), (await pg.Store.StringKeysAsync(ds)).Keys);
             Assert.Contains((DScribeArchiveCollector.NameContext, StringKey.Normalise($"Haldin{tag}; Daphne Louise (1899–1973)")), (await pg.Store.StringKeysAsync(ds)).Keys);   // a named character of HTML, which the export uses
             var keys = await pg.Store.StringKeysAsync(ds);
             long Id(string context, string raw) => keys[(context, StringKey.Normalise(raw))];

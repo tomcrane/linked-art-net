@@ -59,6 +59,7 @@ public sealed class ArchiveOutputTests : IDisposable
 
     private static Task<IReadOnlyList<RecordName>> Names(string dataset, string system, string record, CancellationToken ct) => Task.FromResult<IReadOnlyList<RecordName>>(record switch
     {
+        "AB" => [new("creator", 1, "A. Bé", "https://data.example.org/x/person/p9", EntityClass.Person, "Bé, A.", false)],
         "AB/1" => [new("names", 1, "Painter; A", "https://data.example.org/x/person/p1", EntityClass.Person, "A Painter", false)],
         "AB/1/1/2" => [new("names", 1, "Friend; B", "https://data.example.org/x/person/p2", EntityClass.Person, "B Friend", false)],
         _ => [],
@@ -125,6 +126,9 @@ public sealed class ArchiveOutputTests : IDisposable
         File.WriteAllText(export, File.ReadAllText(export).Replace("<Extent>3 boxes</Extent>", "<Extent>3 boxes</Extent><Repository>A Centre</Repository><CreatorName>A. Bé</CreatorName>"));
         await new ArchiveOutput(Names).WriteAsync("x", "https://data.example.org/x/", export, Path.Combine(_folder, "out"));
         Assert.Equal("https://data.example.org/x/archive", Read("set/AB.json").GetProperty("member_of")[0].GetProperty("id").GetString());
+        // its creator, decided, is a link; it is not what the collection is about, and the name as written stays
+        Assert.Equal("https://data.example.org/x/person/p9", Read("set/AB.json").GetProperty("created_by").GetProperty("carried_out_by")[0].GetProperty("id").GetString());
+        Assert.False(Read("set/AB.json").TryGetProperty("about", out _));
         Assert.Equal("Archives: A Centre", JsonDocument.Parse(File.ReadAllText(Path.Combine(_folder, "out", "archive.json"))).RootElement.GetProperty("_label").GetString());
         Assert.Contains(Read("set/AB.json").GetProperty("referred_to_by").EnumerateArray(), s => s.GetProperty("content").GetString() == "A. Bé" && s.GetProperty("identified_by")[0].GetProperty("content").GetString() == "Creator");
         // its place among its fellows, as text that sorts

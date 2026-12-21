@@ -898,7 +898,7 @@ switch (args[0])
         var cleared = await store.ClearExamplesAsync(dataset, LinkedArtNet.Alignment.Import.DScribeArchiveCollector.AuthoritySystem) + await store.ClearExamplesAsync(dataset, LinkedArtNet.Alignment.Import.DScribeArchiveCollector.DescriptionSystem);
         var progress = new Progress<string>(m => Console.Error.WriteLine($"  {m}"));
         var report = await new LinkedArtNet.Alignment.Import.DScribeArchiveCollector(store).CollectAsync(dataset, authorities, descriptions, collect, progress);
-        Console.WriteLine($"archive, collect {collect}: {report.Authorities:N0} authority records ({report.NewStrings:N0} new strings), {report.Descriptions:N0} descriptions, {report.Related:N0} of them related to an authority ({report.UnknownCodes:N0} codes the authority file does not have); {report.Occurrences:N0} occurrences written" + (cleared > 0 ? $" ({cleared:N0} earlier ones replaced)" : "") + $"; gone since the last collect: {report.GoneAuthorities} authorities, {report.GoneDescriptions} descriptions");
+        Console.WriteLine($"archive, collect {collect}: {report.Creators:N0} creators named; {report.Authorities:N0} authority records ({report.NewStrings:N0} new strings), {report.Descriptions:N0} descriptions, {report.Related:N0} of them related to an authority ({report.UnknownCodes:N0} codes the authority file does not have); {report.Occurrences:N0} occurrences written" + (cleared > 0 ? $" ({cleared:N0} earlier ones replaced)" : "") + $"; gone since the last collect: {report.GoneAuthorities} authorities, {report.GoneDescriptions} descriptions");
         return 0;
     }
 

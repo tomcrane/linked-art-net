@@ -268,7 +268,12 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
                 }
 
             // who or what it is about: its own names; else, as a note only, those of the nearest level above that has any
-            var own = await Names(refNo);
+            var allNames = await Names(refNo);
+            // who created it (a collection's creator): a link where the name is decided; the name as written stays as a statement
+            var makers = allNames.Where(n => n.Field == DScribeArchiveCollector.CreatorField).DistinctBy(n => n.EntityId)
+                .Select(n => EntityDocument.Reference(n.EntityId!, n.Class!.Value, n.Label)).OfType<Actor>().ToList();
+            if (makers.Count > 0 && doc is Set created) { created.CreatedBy = new Creation { CarriedOutBy = makers }; foreach (var _ in makers) Did("CreatorName, as a link"); }
+            var own = allNames.Where(n => n.Field != DScribeArchiveCollector.CreatorField).ToList();
             var pointed = Values(record, "RelatedNameCode").SelectMany(c => c.Split(['|', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).Distinct(StringComparer.OrdinalIgnoreCase).Count();
             if (pointed > own.Count) Not("RelatedNameCode: a name not decided yet, or not in the authority file", refNo);
             if (own.Count > 0)
@@ -293,7 +298,7 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
             {
                 for (var up = parent; up is not null; up = ParentOf(up))
                 {
-                    var theirs = await Names(up);
+                    var theirs = (await Names(up)).Where(n => n.Field != DScribeArchiveCollector.CreatorField).ToList();
                     if (theirs.Count == 0) continue;
                     aboutAbove++;
                     doc.WithStatement(Aat.Note, $"{string.Join("; ", theirs.DistinctBy(n => n.EntityId).Select(n => n.Label ?? n.Raw))} (from {up}, {First(records[up], "Title") ?? up})",

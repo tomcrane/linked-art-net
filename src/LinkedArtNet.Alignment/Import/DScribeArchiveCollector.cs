@@ -26,8 +26,10 @@ public sealed class DScribeArchiveCollector(IAlignmentStore store)
     public const string AuthoritySystem = "archive-authority", DescriptionSystem = "archive";
     public const string NameContext = "archive.name", FamilyContext = "archive.family";
     public const string IdentifierField = "identifier";
+    /// <summary>The field of an occurrence that names who created what a description describes (its <c>CreatorName</c>), as against who it is about ("names").</summary>
+    public const string CreatorField = "creator";
 
-    public sealed record Report(int Authorities, int NewStrings, int Descriptions, int Occurrences, int Related, int UnknownCodes, int GoneAuthorities, int GoneDescriptions);
+    public sealed record Report(int Authorities, int NewStrings, int Descriptions, int Occurrences, int Related, int UnknownCodes, int GoneAuthorities, int GoneDescriptions, int Creators = 0);
 
     private static readonly System.Text.RegularExpressions.Regex NamedCharacter = new(@"&([A-Za-z][A-Za-z0-9]{1,10});", System.Text.RegularExpressions.RegexOptions.Compiled);
 
@@ -88,6 +90,8 @@ public sealed class DScribeArchiveCollector(IAlignmentStore store)
     {
         var known = await store.StringKeysAsync(dataset, ct);
         var byCode = new Dictionary<string, (long StringId, string Name)>(StringComparer.OrdinalIgnoreCase);
+        var byName = new Dictionary<string, long>(StringComparer.Ordinal);
+        var creators = 0;
         var rows = new List<SourceRecord>();
         var examples = new List<StringExample>();
         int authorities = 0, created = 0, occurrences = 0;
@@ -103,6 +107,7 @@ public sealed class DScribeArchiveCollector(IAlignmentStore store)
             var s = await store.CollectAsync(dataset, context, name, ct: ct, count: isNew);
             if (isNew) created++;
             byCode[code] = (s.Id, name);
+            byName.TryAdd(name, s.Id);
             var json = Json(("name", [name]), ("dates", Values(record, "Dates")), ("activity", Values(record, "Activity")), ("epithet", Values(record, "Epithet")),
                 ("title", Values(record, "PreTitle").Concat(Values(record, "Title"))), ("otherforms", Values(record, "ParallelEntry").Concat(Values(record, "NonPreferredTerm"))),
                 ("nationality", Values(record, "Nationality")), (IdentifierField, Values(record, "Text")), ("kind", [type]), ("recordid", Values(record, "RecordID")));
@@ -141,6 +146,20 @@ public sealed class DScribeArchiveCollector(IAlignmentStore store)
                     examples.Add(new StringExample(byCode[code].StringId, refNo, DescriptionSystem, title, date, "names", json, null, ++position));
                     related++; occurrences++;
                 }
+                // who created it: a name written out, with no code. Written exactly as the authority file has a name, it is that
+                // name's string; else a string of its own, to be decided like any other
+                foreach (var creator in Values(record, "CreatorName").Distinct(StringComparer.Ordinal))
+                {
+                    if (!byName.TryGetValue(creator, out var stringId))
+                    {
+                        var isNew = !known.ContainsKey((NameContext, StringKey.Normalise(creator)));
+                        stringId = (await store.CollectAsync(dataset, NameContext, creator, ct: ct, count: isNew)).Id;
+                        if (isNew) created++;
+                        byName[creator] = stringId;
+                    }
+                    examples.Add(new StringExample(stringId, refNo, DescriptionSystem, title, date, CreatorField, json, null, ++position));
+                    creators++; occurrences++;
+                }
                 if (rows.Count >= 500)
                 {
                     await store.PutRecordsAsync(dataset, collect, Once(rows), ct); rows.Clear();
@@ -152,6 +171,6 @@ public sealed class DScribeArchiveCollector(IAlignmentStore store)
             if (examples.Count > 0) await store.PutExamplesAsync(Once(examples), ct);
             goneDescriptions = await store.MarkRecordsGoneAsync(dataset, DescriptionSystem, collect, ct);
         }
-        return new Report(authorities, created, descriptions, occurrences, related, unknown, goneAuthorities, goneDescriptions);
+        return new Report(authorities, created, descriptions, occurrences, related, unknown, goneAuthorities, goneDescriptions, creators);
     }
 }

@@ -12,6 +12,35 @@ public sealed class ArchiveOutputTests : IDisposable
     public ArchiveOutputTests() => Directory.CreateDirectory(_folder);
     public void Dispose() { try { Directory.Delete(_folder, true); } catch (IOException) { } }
 
+    [Fact]
+    public async Task What_the_projects_rules_leave_out_is_no_document_and_no_level_above_another()
+    {
+        var export = Export();
+        File.WriteAllText(export, File.ReadAllText(export)
+            .Replace("<RefNo>AB/1</RefNo>", "<RefNo>AB/1</RefNo><CatalogueStatus>Draft</CatalogueStatus>")
+            .Replace("<RefNo>AB/1/1</RefNo>", "<RefNo>AB/1/1</RefNo><CatalogueStatus>Catalogued</CatalogueStatus>")
+            .Replace("<RefNo>AB/1/1/1</RefNo>", "<RefNo>AB/1/1/1</RefNo><CatalogueStatus>Catalogued</CatalogueStatus><Group>OWN RECORDS</Group>")
+            .Replace("<RefNo>AB/1/1/2</RefNo>", "<RefNo>AB/1/1/2</RefNo><CatalogueStatus>Catalogued</CatalogueStatus>")
+            .Replace("<RefNo>AB</RefNo>", "<RefNo>AB</RefNo><CatalogueStatus>Catalogued</CatalogueStatus>")
+            .Replace("</DScribeDatabase>", "<DScribeRecord><RefNo>T1</RefNo><Title>A test</Title><CatalogueStatus>Catalogued</CatalogueStatus></DScribeRecord></DScribeDatabase>"));
+        LeaveOut[] rules =
+        [
+            new("CatalogueStatus", IsNot: "Catalogued", Reason: "not finished"),
+            new("Level", Blank: true, Reason: "no level"),
+            new("Group", Is: "OWN RECORDS", Reason: "the keeper's own records"),
+        ];
+        var report = await new ArchiveOutput(Names) { LeaveOut = rules }.WriteAsync("x", "https://data.example.org/x/", export, Path.Combine(_folder, "out"));
+
+        Assert.Equal(3, report.Read);
+        Assert.Equal(new Dictionary<string, int> { ["no level"] = 1, ["not finished"] = 1, ["the keeper's own records"] = 1 }, report.LeftOutWhole);
+        Assert.Equal(2, report.AboveLeftOut);
+        foreach (var gone in new[] { "set/AB_1.json", "set/T1.json", "item/AB_1_1_1.json" })
+            Assert.False(File.Exists(Path.Combine(_folder, "out", "archive", gone.Replace('/', Path.DirectorySeparatorChar))), gone);
+        // the file under the draft series hangs from the collection, the nearest level above that is written
+        Assert.Equal("https://data.example.org/x/archive/set/AB", Read("set/AB_1_1.json").GetProperty("member_of")[0].GetProperty("id").GetString());
+        Assert.Contains("descriptions left out whole by the project's rules: 3", report.Summary());
+    }
+
     private string Export()
     {
         static string R(string refNo, string level, string title, string more = "") =>

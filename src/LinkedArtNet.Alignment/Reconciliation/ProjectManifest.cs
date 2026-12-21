@@ -160,6 +160,13 @@ public sealed record ProjectManifest
 
     public Dictionary<string, LinkedArtNet.Alignment.Output.OutputProfile> Output { get; init; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// The archive descriptions that are not written in the output: a field of the description decides (a draft, one not open, a
+    /// class of records the project does not publish). A person's decision, counted at every run; the descriptions stay in the
+    /// export and in the store. Empty, every description is written.
+    /// </summary>
+    public List<LinkedArtNet.Alignment.Output.LeaveOut> ArchiveLeaveOut { get; init; } = [];
+
     /// <summary>A source system named to a person: the manifest's name for it, or its key.</summary>
     public string SystemName(string system) => Systems.TryGetValue(system, out var s) && !string.IsNullOrWhiteSpace(s.Name) ? s.Name : system;
 

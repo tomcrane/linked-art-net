@@ -23,7 +23,7 @@ A guide: [Write a project's output](../../../guides/write-an-output/).
 | Name | Type | | |
 | --- | --- | --- | --- |
 | `export` | string | needed | the export file to read, by its name below the back end's folder of exports |
-| `archive` | string | no | an export of an archive's descriptions to write too, as sets and objects, by its name below the same folder; a description that points at one of the records just written is linked to it |
+| `archive` | string | no | an export of an archive's descriptions to write too, as sets and objects, by its name below the same folder; a description that points at one of the records just written is linked to it; a description the project's rules leave out (a draft, one not open: the rules' `archiveLeaveOut`) is not written and is no level above another |
 | `folder` | string | needed | the folder to write into: a name of letters, digits, dots, hyphens and underscores. It is made below the project's own folder of output, and what a run finds there it writes over |
 | `system` | string | | which of the project's saved output profiles to write by, when it has more than one (`library`) |
 | `use` | string | | `full` (the default) or `discovery` |
@@ -54,7 +54,7 @@ A guide: [Write a project's output](../../../guides/write-an-output/).
 | `records.copies` | copies written (on a shelf, or online) |
 | `records.leftOut` | records left out whole by a rule of the profile |
 | `records.notPlaced` | values the profile has no decided place for; listed by kind in the lines |
-| `archive.read`, `archive.sets`, `archive.items` | with `archive`: descriptions read, and written as sets and as objects; otherwise null |
+| `archive.read`, `archive.sets`, `archive.items`, `archive.leftOut` | with `archive`: descriptions written, as sets and as objects, and how many the project's rules left out; otherwise null |
 | `entities.written` | entity documents written |
 | `entities.withIdentifier` | of them, those with at least one shared identifier |
 | `entities.byClass` | how many of each class |

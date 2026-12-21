@@ -39,11 +39,35 @@ public sealed record OutputRow(string Field, string? Code = null, int Records = 
 /// <param name="Pattern">A regular expression with two groups: the code, and the text.</param>
 public sealed record CodedField(string Field, string Separator, string Pattern);
 
-/// <summary>Records that are not written at all: a field's value decides. Exactly one of <see cref="Is"/> and <see cref="StartsWith"/>.</summary>
+/// <summary>Records that are not written at all: a field's value decides. Exactly one of <see cref="Is"/>, <see cref="StartsWith"/>,
+/// <see cref="IsNot"/> and <see cref="Blank"/>.</summary>
+/// <param name="IsNot">The rule holds when no value of the field is this one: a record without the field is left out too ("status" is not "Catalogued").</param>
+/// <param name="Blank">The rule holds when the record has no value of the field.</param>
 /// <param name="Loosely">Compared in capitals with brackets taken off, as the first converter compared a class.</param>
 /// <param name="AndField">A second field that must also have a value starting <paramref name="AndStartsWith"/> for the rule to hold.</param>
 public sealed record LeaveOut(string Field, string? Is = null, string? StartsWith = null, bool Loosely = false, string Reason = "",
-    string? AndField = null, string? AndStartsWith = null);
+    string? AndField = null, string? AndStartsWith = null, string? IsNot = null, bool Blank = false)
+{
+    private static string Loose(string v) => v.ToUpperInvariant().Replace("(", "").Replace(")", "");
+
+    /// <summary>The reason a record is not written, by the first of the rules that holds; null when none does. <paramref name="valuesOf"/> gives the record's values of a field.</summary>
+    public static string? ReasonOf(IReadOnlyList<LeaveOut> rules, Func<string, IEnumerable<string>> valuesOf)
+    {
+        foreach (var rule in rules)
+        {
+            var values = valuesOf(rule.Field).Select(v => rule.Loosely ? Loose(v.Trim()) : v.Trim()).Where(v => v.Length > 0).ToList();
+            var holds = rule.Blank ? values.Count == 0
+                : rule.IsNot is { } not ? !values.Contains(not, StringComparer.Ordinal)
+                : values.Any(v => rule.Is is { } exactly ? v == exactly : rule.StartsWith is { } start && v.StartsWith(start, StringComparison.Ordinal));
+            if (!holds) continue;
+            if (rule.AndField is null || valuesOf(rule.AndField).Any(v => v.Trim().StartsWith(rule.AndStartsWith ?? "", StringComparison.Ordinal))) return rule.Reason;
+        }
+        return null;
+    }
+
+    /// <summary>The rule in words: "CatalogueStatus is not "Catalogued": a draft".</summary>
+    public string Text() => $"{Field} {(Blank ? "has no value" : IsNot is not null ? $"is not \"{IsNot}\"" : Is is not null ? $"is \"{Is}\"" : $"starts \"{StartsWith}\"")}{(AndField is null ? "" : $" and {AndField} starts \"{AndStartsWith}\"")}: {Reason}";
+}
 
 /// <summary>What a medium says of the work and of the copy ("Exhibition catalogue": an exhibition catalogue, a book).</summary>
 public sealed record MediumPair(Concept? Work = null, Concept? Copy = null);
@@ -263,7 +287,7 @@ public static class OutputProfiles
         var w = new StringWriter();
         w.WriteLine($"OUTPUT PROFILE of {Path.GetFileName(p.Export)} ({p.Records:N0} records)");
         w.WriteLine($"records left out whole: {(p.LeaveOut.Count == 0 ? "none" : "")}");
-        foreach (var l in p.LeaveOut) w.WriteLine($"  {l.Field} {(l.Is is not null ? $"is \"{l.Is}\"" : $"starts \"{l.StartsWith}\"")}{(l.AndField is null ? "" : $" and {l.AndField} starts \"{l.AndStartsWith}\"")}: {l.Reason}");
+        foreach (var l in p.LeaveOut) w.WriteLine($"  {l.Text()}");
         string Line(OutputRow r) => $"  {r.Field + (r.Code is null ? "" : $" ({(r.Code.Length == 0 ? "no code" : r.Code)})") + (r.Matches is null ? "" : $" ~ {r.Matches}"),-22} {(r.Code is null ? r.Records : r.Values),8:N0}  " +
             (r.As is null ? "UNDECIDED" : r.As == OutputKinds.Nothing ? $"left out: {r.Reason}" : $"{r.As}{(r.Kind is null ? "" : $" [{r.Kind.Label ?? r.Kind.Id}]")} on the {r.On}{(r.Administrative ? " (administrative)" : "")}{(r.Label is null ? "" : $" as \"{r.Label}\"")}{(r.Reason is null ? "" : $"  ({r.Reason})")}") +
             (r.As is null && r.Sample is not null ? $"   e.g. {r.Sample}" : "");

@@ -58,7 +58,9 @@ public static class OutputRuns
         }
         else lines.Add("archive: the project has no saved output profile for other records: every address is written as a web page");
         foreach (var line in lines) progress?.Report(line);
-        var report = await new ArchiveOutput(store) { OtherRecords = others }.WriteAsync(project.Dataset, project.IdentifierBase, exportFile, folder, limit, under, progress, ct);
+        // what the project has decided is not written (a draft, one not open): its saved rules
+        var leaveOut = project.ManifestJson is null ? [] : ProjectManifest.FromJson(project.ManifestJson).ArchiveLeaveOut;
+        var report = await new ArchiveOutput(store) { OtherRecords = others, LeaveOut = leaveOut }.WriteAsync(project.Dataset, project.IdentifierBase, exportFile, folder, limit, under, progress, ct);
         lines.AddRange(report.Summary());
         return new Archive(report, lines);
     }
@@ -281,7 +283,7 @@ public sealed class WriteOutputOperation : IJobOperation
         {
             folder = name, use, system = records.System,
             records = new { read = records.Report.Read, written = records.Report.Written, copies = records.Report.Copies, leftOut = records.Report.LeftOut.Values.Sum(), notPlaced = records.Report.NotPlaced.Values.Sum(v => v.Count) },
-            archive = archive is null ? null : new { read = archive.Report.Read, sets = archive.Report.Sets, items = archive.Report.Items },
+            archive = archive is null ? null : new { read = archive.Report.Read, sets = archive.Report.Sets, items = archive.Report.Items, leftOut = archive.Report.LeftOutWhole?.Values.Sum() ?? 0 },
             entities = new { written = entities.Report.Written, withIdentifier = entities.Report.WithEquivalents, byClass = entities.Report.ByClass, relations = entities.Report.Related, waiting = entities.Report.Waiting },
             version,
         };

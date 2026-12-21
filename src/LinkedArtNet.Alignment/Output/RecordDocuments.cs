@@ -46,16 +46,8 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
     /// <summary>The reason a record is not written, by the profile's rules; null when it is.</summary>
     public static string? LeftOut(OutputProfile profile, IReadOnlyList<(string Path, string Text)> record)
     {
-        foreach (var rule in profile.LeaveOut)
-            foreach (var (path, text) in record)
-            {
-                if (!string.Equals(path, rule.Field, StringComparison.OrdinalIgnoreCase)) continue;
-                var value = rule.Loosely ? Loose(text.Trim()) : text.Trim();
-                if (!(rule.Is is { } exactly ? value == exactly : rule.StartsWith is { } start && value.StartsWith(start, StringComparison.Ordinal))) continue;
-                if (rule.AndField is null || record.Any(f => string.Equals(f.Path, rule.AndField, StringComparison.OrdinalIgnoreCase) && f.Text.Trim().StartsWith(rule.AndStartsWith ?? "", StringComparison.Ordinal)))
-                    return rule.Reason;
-            }
-        return null;
+        return profile.LeaveOut.Count == 0 ? null
+            : LeaveOut.ReasonOf(profile.LeaveOut, field => record.Where(f => string.Equals(f.Path, field, StringComparison.OrdinalIgnoreCase)).Select(f => f.Text));
     }
 
     /// <summary>

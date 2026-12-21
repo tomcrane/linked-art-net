@@ -30,10 +30,17 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
     public ArchiveOutput(IAlignmentStore store) : this(store.RecordNamesAsync) { }
 
     public sealed record Report(int Read, int Sets, int Items, IReadOnlyDictionary<string, int> Levels, IReadOnlyDictionary<string, int> Placed,
-        IReadOnlyDictionary<string, int> LeftOut, IReadOnlyDictionary<string, (int Count, string Example)> NotPlaced, int NoParent, int AboutOwn, int AboutFromAbove, int DatesRead, int DatesNotRead, int Texts = 0, int Related = 0)
+        IReadOnlyDictionary<string, int> LeftOut, IReadOnlyDictionary<string, (int Count, string Example)> NotPlaced, int NoParent, int AboutOwn, int AboutFromAbove, int DatesRead, int DatesNotRead, int Texts = 0, int Related = 0,
+        IReadOnlyDictionary<string, int>? LeftOutWhole = null, int AboveLeftOut = 0)
     {
         public IEnumerable<string> Summary()
         {
+            if (LeftOutWhole is { Count: > 0 })
+            {
+                yield return $"descriptions left out whole by the project's rules: {LeftOutWhole.Values.Sum():N0}";
+                foreach (var (k, v) in LeftOutWhole.OrderByDescending(p => p.Value)) yield return $"  {v,7:N0}  {k}";
+                if (AboveLeftOut > 0) yield return $"  written descriptions under one that is left out: {AboveLeftOut:N0} (each hangs from the nearest level above that is written, or stands at the top).";
+            }
             yield return $"{Read:N0} descriptions read: {Sets:N0} written as sets, {Items:N0} as objects{(Texts > 0 ? $" ({Texts:N0} of them with a document for their text, which is what says who it is about)" : "")}.";
             yield return "  by the archive's level: " + string.Join(", ", Levels.OrderByDescending(l => l.Value).Select(l => $"{l.Key} {l.Value:N0}"));
             yield return $"  {NoParent:N0} with no level above them (the tops, and any whose parent the export does not hold).";
@@ -93,6 +100,9 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
     /// </summary>
     public IReadOnlyDictionary<string, (string Address, string? Title)>? OtherRecords { get; init; }
 
+    /// <summary>The project's rules for descriptions that are not written (a draft, one not open): a field of the description decides. None, every description is written.</summary>
+    public IReadOnlyList<LeaveOut> LeaveOut { get; init; } = [];
+
     private static readonly System.Text.RegularExpressions.Regex Web = new(@"https?://[^\s""'<>|]+", System.Text.RegularExpressions.RegexOptions.Compiled);
 
     /// <summary>The order of a reference number among its fellows as text that sorts: each run of digits made six long ("APO/1/000004/000007").</summary>
@@ -110,6 +120,26 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
         var order = new List<string>();
         await foreach (var record in DScribeArchiveCollector.RecordsAsync(exportPath, ct))
             if (First(record, "RefNo") is { } refNo) { if (!records.ContainsKey(refNo)) order.Add(refNo); records[refNo] = record; }
+
+        // what the project leaves out is as if the export did not hold it: it is no document and no level above another
+        var leftOutWhole = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var aboveLeftOut = 0;
+        if (LeaveOut.Count > 0)
+        {
+            var gone = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var refNo in order)
+                if (Output.LeaveOut.ReasonOf(LeaveOut, field => Values(records[refNo], field)) is { } why)
+                {
+                    gone.Add(refNo);
+                    var reason = why.Length == 0 ? "(no reason given)" : why;
+                    leftOutWhole[reason] = leftOutWhole.GetValueOrDefault(reason) + 1;
+                }
+            foreach (var refNo in order.Where(r => !gone.Contains(r)))
+                for (var cut = refNo.LastIndexOf('/'); cut > 0; cut = refNo.LastIndexOf('/', cut - 1))
+                    if (gone.Contains(refNo[..cut])) { aboveLeftOut++; break; }
+            foreach (var refNo in gone) records.Remove(refNo);
+            order.RemoveAll(gone.Contains);
+        }
 
         bool IsItem(XElement r) => string.Equals(First(r, "Level"), "Item", StringComparison.OrdinalIgnoreCase);
         string Address(string refNo) => $"{@base}{(IsItem(records[refNo]) ? "archive/item/" : "archive/set/")}{Key(refNo)}";
@@ -295,7 +325,7 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
             all.WithClassifiedAs(Aat.Collection);
             await WriteAsync(folder, "archive", all, ct);
         }
-        return new(read, sets, items, levels, placed, leftOut, notPlaced, noParent, aboutOwn, aboutAbove, datesRead, datesNot, texts, related);
+        return new(read, sets, items, levels, placed, leftOut, notPlaced, noParent, aboutOwn, aboutAbove, datesRead, datesNot, texts, related, leftOutWhole, aboveLeftOut);
     }
 
     private static async Task WriteAsync(string folder, string relative, LinkedArtObject doc, CancellationToken ct)

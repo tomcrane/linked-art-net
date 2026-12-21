@@ -493,9 +493,17 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   here; ways in from an entity's page and a desk card; one entity's document made on demand from the store; no
   picture in doc 16; the back end's folder of output is its own setting (my runs point it at `reports/output`);
   `tools/Browse`, its first form in a terminal, still runs: RETIRE IT? (his word).
-  SEEN IN THE DATA, for the owner to read: the top of the archive holds 56 sets and many are not archives ("Annual
-  Reports", "Minutes and papers of meeting, 27 Jan 2022": a parent the export does not hold, or a reference with
-  no level above: PMC3 beside "Institutional Records"); "Dave test record"; publishers as one-off strings ("Yale
+  READ WITH THE OWNER, 2026-12-21, stop 1 (the top of the archive): 33 of the 56 tops were not collections; his
+  2024 converter (`ShouldSkipRecord`, branch `pmc-2`) left them out, and on his word the archive writer now has
+  LEAVE-OUT RULES kept in the project's rules (`archiveLeaveOut`; `Align archive-leave-out --dataset X [--put
+  rules.json]`; kinds is, isNot, startsWith, blank). Set on `pmc-2026`: the Centre's institutional records
+  (`MgtSubGroup`, and `RefNo` starting "PMC" for the two files that lack the group), not open, not "Catalogued",
+  no level: 317 left out (237, 78 drafts, 2), 9,104 written, 24 tops (22 collections, `WR556`, and `XAPO/2/2/15`,
+  a catalogued file under a draft: his view wanted). OPEN from it: (a) the institutional records are left out
+  "for now": gather them under one set later? (b) the names of the 317 are still aligned and written as entities
+  (a collect rule would stop that: a re-collect, his word); (c) no workbench page sets these rules (the archive
+  still has no profile page); (d) the whole output is to be written again with the rules (`full-3`). Stops 2 to 7
+  not yet read. Earlier seen: publishers as one-off strings ("Yale
   University Press in association with ...", about twenty under "Tate Gallery", one misspelt); "Tate Britain" both
   another name of the Tate Gallery and a part of it; "System-Assigned Number 0300104723" looks like an ISBN;
   "Class" on the text, not the copy; two accession numbers on one copy; "Archivist's note: P"; a work's language

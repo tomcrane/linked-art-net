@@ -459,6 +459,28 @@ switch (args[0])
     // descriptions of an ARCHIVE as Linked Art: every level above an item a Set, an item an object, each a member of the level
     // above it; the names the store decided as what a level is about. Says what it placed, what it left out and what it could
     // not place. Reads only.
+    // archive-leave-out --dataset X [--put <rules.json>]: the project's rules for archive descriptions that are not written in the
+    // output (a JSON list of {field, is | isNot | startsWith | blank, reason}); with no --put, the saved rules are shown
+    case "archive-leave-out":
+    {
+        await store.InitialiseAsync();
+        if (await store.GetProjectAsync(dataset) is not { ManifestJson: not null } ruled) { Console.Error.WriteLine($"No project {dataset} with saved rules."); return 2; }
+        var manifestNow = ProjectManifest.FromJson(ruled.ManifestJson);
+        if (Option("--put") is { } rulesFile)
+        {
+            var given = System.Text.Json.JsonSerializer.Deserialize<List<LinkedArtNet.Alignment.Output.LeaveOut>>(File.ReadAllText(rulesFile), new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)) ?? [];
+            foreach (var rule in given)
+                if (string.IsNullOrWhiteSpace(rule.Field) || new[] { rule.Is is not null, rule.IsNot is not null, rule.StartsWith is not null, rule.Blank }.Count(b => b) != 1 || string.IsNullOrWhiteSpace(rule.Reason))
+                { Console.Error.WriteLine($"Not a rule: {System.Text.Json.JsonSerializer.Serialize(rule)}. A rule has a field, a reason, and exactly one of is, isNot, startsWith, blank."); return 2; }
+            Console.WriteLine($"{dataset}: {manifestNow.ArchiveLeaveOut.Count} rules before, {given.Count} now.");
+            await store.UpsertProjectAsync(ruled with { ManifestJson = (manifestNow with { ArchiveLeaveOut = given }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow });
+            manifestNow = manifestNow with { ArchiveLeaveOut = given };
+        }
+        Console.WriteLine($"archive descriptions left out of the output: {(manifestNow.ArchiveLeaveOut.Count == 0 ? "none" : "")}");
+        foreach (var rule in manifestNow.ArchiveLeaveOut) Console.WriteLine($"  {rule.Text()}");
+        return 0;
+    }
+
     case "write-archive":
     {
         await store.InitialiseAsync();

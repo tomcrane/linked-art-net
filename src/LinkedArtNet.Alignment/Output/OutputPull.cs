@@ -17,20 +17,25 @@ public static class OutputPull
     /// <summary>What a document says of itself, briefly; and where it is, if it is a place with a point.</summary>
     public sealed record Said(IReadOnlyList<string> Lines, double? Latitude, double? Longitude);
 
-    /// <summary>Every address the document points at other than its own and its context, each once, in the order met.</summary>
+    /// <summary>
+    /// Every address the document points at other than its own and its context, each once, in the order met. Not the words that
+    /// only say what kind a name or a statement is, or its language ("preferred terms", "brief texts"): they are the model's
+    /// furniture, the same on every document, and tell a reader nothing of this one.
+    /// </summary>
     public static IReadOnlyList<Link> Links(JsonElement root, string own)
     {
         var found = new List<Link>();
         var seen = new HashSet<string>(StringComparer.Ordinal) { own };
-        void Walk(JsonElement e, string? by)
+        void Walk(JsonElement e, string? by, string? last = null)
         {
-            if (e.ValueKind == JsonValueKind.Array) { foreach (var x in e.EnumerateArray()) Walk(x, by); return; }
+            if (by is "identified_by" or "referred_to_by" && last is "classified_as" or "language") return;
+            if (e.ValueKind == JsonValueKind.Array) { foreach (var x in e.EnumerateArray()) Walk(x, by, last); return; }
             if (e.ValueKind != JsonValueKind.Object) return;
             if (e.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String && id.GetString() is { } address
                 && address.StartsWith("http", StringComparison.Ordinal) && by is not null && seen.Add(address))
                 found.Add(new(by, address, Text(e, "_label"), Text(e, "type")));
             foreach (var p in e.EnumerateObject())
-                if (p.Name != "@context" && p.Value.ValueKind is JsonValueKind.Object or JsonValueKind.Array) Walk(p.Value, by ?? p.Name);
+                if (p.Name != "@context" && p.Value.ValueKind is JsonValueKind.Object or JsonValueKind.Array) Walk(p.Value, by ?? p.Name, by is null ? null : p.Name);
         }
         Walk(root, null);
         return found;

@@ -12,6 +12,8 @@ public class OutputPullTests
     {
         var doc = J("""
         {"@context":"https://linked.art/ns/v1/linked-art.json","id":"https://x.org/p/person/a","type":"Person","_label":"A Painter",
+         "identified_by":[{"type":"Name","content":"A Painter","classified_as":[{"id":"http://vocab.getty.edu/aat/300404670","type":"Type","_label":"preferred terms"}],
+            "language":[{"id":"http://vocab.getty.edu/aat/300388277","type":"Language","_label":"English"}]}],
          "classified_as":[{"id":"http://vocab.getty.edu/aat/300025103","type":"Type","_label":"artists"}],
          "born":{"type":"Birth","took_place_at":[{"id":"https://x.org/p/place/v","type":"Place","_label":"A Village"}]},
          "died":{"type":"Death","took_place_at":[{"id":"https://x.org/p/place/v","type":"Place","_label":"A Village"}]},

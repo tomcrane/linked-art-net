@@ -87,3 +87,20 @@ public sealed class OutputIndexTests : IDisposable
         Assert.Equal((true, true), OutputIndex.StateOf(_folder));
     }
 }
+
+[Collection("postgres")]
+public class OutputLanguageTests(PostgresFixture pg)
+{
+    [Fact]
+    public async Task A_language_the_profile_gives_no_label_is_named_by_the_authority_without_its_qualifier()
+    {
+        var term = "http://vocab.getty.edu/aat/3003-test-" + Guid.NewGuid().ToString("N")[..8];
+        await pg.Store.PutAuthorityAsync(new LinkedArtNet.Alignment.AuthorityRecord(term, "aat", "Welsh (language)", ["Welsh (language)"], "Language", null, [], null, DateTimeOffset.UtcNow, "test"));
+        var profile = new LinkedArtNet.Alignment.Output.OutputProfile { Languages = new() { ["CYM"] = new(term), ["WEL"] = new(term), ["ENG"] = new("http://vocab.example.org/english", "English, as said"), ["XXX"] = new("http://vocab.example.org/unknown") } };
+        var named = await LinkedArtNet.Alignment.Output.OutputRuns.NamedLanguagesAsync(pg.Store, profile);
+        Assert.Equal("Welsh", named.LanguageOf("cym")!.Label);
+        Assert.Equal("Welsh", named.LanguageOf("WEL")!.Label);
+        Assert.Equal("English, as said", named.LanguageOf("eng")!.Label);
+        Assert.Null(named.LanguageOf("xxx")!.Label);   // not in the index: a link with no label, as before
+    }
+}

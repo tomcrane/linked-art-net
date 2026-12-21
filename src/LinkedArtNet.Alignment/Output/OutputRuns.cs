@@ -73,6 +73,30 @@ public static class OutputRuns
         return profile;
     }
 
+    /// <summary>
+    /// A profile's languages each with a name to show. A table of languages is codes and the terms they mean; where it gives a term
+    /// no label, the label is the authority's own for that term, from the index loaded here ("English (language)" is written
+    /// "English": the words in brackets tell terms apart in a thesaurus and say nothing on a work). A term the index does not hold
+    /// stays as it is: a link with no label.
+    /// </summary>
+    internal static async Task<OutputProfile> NamedLanguagesAsync(IAlignmentStore store, OutputProfile profile, CancellationToken ct = default)
+    {
+        if (profile.Languages.Values.All(l => l.Label is not null)) return profile;
+        var named = new Dictionary<string, Concept>(StringComparer.OrdinalIgnoreCase);
+        var labels = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var (code, language) in profile.Languages)
+        {
+            if (language.Label is null && !labels.ContainsKey(language.Id))
+            {
+                var label = (await store.GetAuthorityAsync(language.Id, ct))?.Label;
+                if (label is not null && label.EndsWith(')') && label.LastIndexOf(" (", StringComparison.Ordinal) is > 0 and var at) label = label[..at];
+                labels[language.Id] = label;
+            }
+            named[code] = language.Label is null && labels[language.Id] is { } found ? language with { Label = found } : language;
+        }
+        return profile with { Languages = named };
+    }
+
     /// <summary>The export's records as Linked Art documents by the profile: a work and its copies a record, the names each the entity the store decided. Reads the store; writes nothing to it.</summary>
     /// <param name="top">How many kinds of value not placed are listed in the summary.</param>
     public static async Task<Records> WriteRecordsAsync(IAlignmentStore store, Project project, OutputProfile profile, string exportFile, string folder, string use = "full",
@@ -80,6 +104,7 @@ public static class OutputRuns
     {
         if (use is not ("full" or "discovery")) throw new JobRefusalException("The use is \"full\" or \"discovery\".");
         if (!File.Exists(exportFile)) throw new JobRefusalException($"No export file {Path.GetFileName(exportFile)}.");
+        profile = await NamedLanguagesAsync(store, profile, ct);
         var records = new RecordOutput(store);
         var report = await records.WriteAsync(project.Dataset, project.IdentifierBase, profile, exportFile, folder, use, limit, progress, ct);
         var lines = new List<string>

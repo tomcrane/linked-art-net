@@ -45,7 +45,7 @@ them"): THE MAP is that review; THE ORDER below he AGREED the same day, with thr
 
 | # | Theme | What is open | Where |
 |---|---|---|---|
-| 1 | The output, to a first KEPT version | read it with the owner (the 56 "top" sets, names that are words and not links, a language with no label); the archive is not in `write-output` nor a profile; sale, provenance, roles | 3, "The Linked Art output" |
+| 1 | The output, to a first KEPT version | read it with the owner (the 56 "top" sets, names that are words and not links); a work's language is named from the authority index since 2026-12-21 (in the next writing); the archive is in `write-output` but has no profile; sale, provenance, roles | 3, "The Linked Art output" |
 | 2 | Someone else's project, end to end | the vanilla path never run whole; a person confirming a proposal; CSV and JSON; a fresh export as routine; an archive as a project; A TRAINING PROJECT (his note) | 3, "Collecting" |
 | 3 | The tool without a terminal | loading, matching and writing are commands only I run; no jobs page; the project's rules are JSON; the front page's rail points at nothing pressable | 3, "The workbench as a whole", "The desk" (older), section 1 |
 | 4 | Matching again | no second pass; five rule changes of 13 to 15 December never run over the store; publisher phrases ("in association with": seen again in the output as one-off groups); the families finder's faults | 3, "Matching and the rules" |

@@ -425,7 +425,7 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
 - VIAF: follow merged clusters, or a table of VIAF's links, for the archive's numbers no index reaches (A 598, A 6478).
 - A reload should list the equivalents whose record is gone or redirects (A 8887).
 - An authority load as seen by the job rules only when it is a job: an `Align` command run directly is not seen.
-- WHAT WIKIDATA SAYS OF EACH ITEM (2026-12-21, the owner's asking): `load-wikidata-facts <latest-truthy.nt.gz>` adds
+- WHAT WIKIDATA SAYS OF EACH ITEM (2026-12-21, the owner's asking): DONE the same day: 8,268,876,335 triples read, 4,348,928 records given facts, 75,044 values left out for want of an English label, 4 h 27 min (2 h 17 reading, 2 h 10 in the one write); vacuum run after. Still to see at the desk (both programs want a restart). `load-wikidata-facts <latest-truthy.nt.gz>` adds
   to each Wikidata record already loaded, as `facts` in its data, twenty kinds of statement whose value is another
   item (occupation, field, employer, born in, died in, worked in, citizen of, member of, educated at, movement,
   notable work; a body's seat, country, parent, what it replaced and was replaced by, industry, founder; a place's

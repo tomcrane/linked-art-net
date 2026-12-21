@@ -17,7 +17,7 @@
   parts, NOT reconciled against each other: an item there may have been done later). Section 3 below is the selection
   that matters now. Before building something from the past, search that file.
 
-## 0. Where things stand (2026-12-20)
+## 0. Where things stand (2026-12-21)
 
 **What this is.** A .NET library for Linked Art (model, dates parser, examples site: released, deployed at
 linkedart.net) and, on the branch `de-pmc`, a tool that aligns the names in a collection's catalogue records to
@@ -34,85 +34,51 @@ output of pmc-2026 written, the archive with it (2026-12-20). The plan as it sto
 count: [archive/00-plan-to-2026-12-19.md](archive/00-plan-to-2026-12-19.md) and
 [archive/00-plan-to-2026-12-20.md](archive/00-plan-to-2026-12-20.md) ("step 3g" and the like below are in the latter).
 
-**WHERE TO RESUME (end of 2026-12-20).** THE LINKED ART OUTPUT is the main line; all of it is in section 3, "The
-Linked Art output". The whole of pmc-2026 is written into `reports/out-pmc-2026-full` (195,442 documents, all valid
-against the local schema; that folder predates the set for the whole archive and the "Creator" statements, which are
-built and tested). NEXT, in this order:
-1. DONE 2026-12-21: the archive writer offers as link targets only library records with a WRITTEN document
-   (`--written <folder>`, or the works already in the output folder): 1,789 links, 684 web pages; the archive
-   rewritten into `reports/out-pmc-2026-full` with the set for the whole archive, 9,593 documents valid.
-2. LOOKING THROUGH WHAT WAS WRITTEN: BUILT 2026-12-21 on the owner's word ("some way of exploring what the
-   platform has just created"; "we can usability-test it too"). The workbench page "Output" (`/p/{project}/output`),
-   answered by the back end from an index of the links between a folder's documents (`Output/OutputIndex.cs`,
-   `_index.tsv` beside the documents; `write-output` makes it as a step, `Align index-output` for a folder written
-   in a terminal; the back end makes one that is missing or stale). A document as a reading or as its JSON with
-   links, its trail to the top, what points at it in groups and in order; find by label; where to begin.
-   I WAS WRONG to say this had not been discussed: `tools/Browse` (a terminal program, fb14e78) already did a
-   first form of it; it still runs; RETIRE IT? (his word). OPEN: (a) see the run below; (b) the
-   archive is not written by `write-output`, so it is in a folder only when `Align write-archive --out` wrote it
-   there; (c) the back end's folder of output is its own setting: the whole of pmc-2026 is at
-   `reports/output/pmc-2026/full`, and my runs point the back end there (`Api__Folders__Output`); under his own
-   start it shows only what is below his configured folder; (d) ways in from an entity's page and a desk card;
-   one entity's document made on demand from the store; (e) no picture of the page in doc 16.
-   SEEN ON THE FIRST LOOK, in the output itself: a work's language is written with no label (the address alone);
-   "Dave test record" is one of the 56 top archives (a test record in the export: leave out by a rule?); MENDED
-   the same day: each level's word ("Series") now has a document (7), a description with no level carries none.
-   USABILITY RUN OF THE PAGE, 2026-12-21 (Fable as a cataloguer who has never read Linked Art; nine tasks):
-   could explore unaided, the archive side best. MENDED the same day: a search takes words in any order ("John
-   Constable" found nothing); a line under the title jumps to the contents and the other groups; group headings
-   in plain words (published by, written by, formed following, headings that include this); a set's dates said
-   as "dates of what it holds"; whole years as years; like-named rows told apart by the end of their address;
-   kinds glossed (text: the work; object: a copy or an item); earlier/later at the foot too; the top set named
-   one way. OPEN ON THE PAGE: no next or previous sibling; "What it holds" rows are not links, so the library is
-   reached only by search; a search says "the first 60" with no total; no jump in a list of thousands; "System-
-   Assigned Number" and "Sort Value" are noise to a cataloguer; "the same as, elsewhere" lists bare addresses;
-   the front page's journey says "Linked Art produced" and does not link here.
-   SEEN IN THE DATA, for the owner to read: the top of the archive holds 56 sets and many are not archives
-   ("Annual Reports", "Minutes and papers of meeting, 27 Jan 2022": descriptions whose parent the export does not
-   hold, or whose reference has no level above: PMC3 beside "Institutional Records"); "Dave test record";
-   publishers as one-off strings ("Yale University Press in association with ..." a group of one book, about
-   twenty such under "Tate Gallery", one misspelt); Tate Gallery's other names include "Tate Britain", which is
-   also listed as a part of it; a book's "System-Assigned Number 0300104723" looks like an ISBN; "Class" is on
-   the text, not the copy; two accession numbers on one copy; "Archivist's note: P"; a letter's writer and
-   recipient, the creator, and the names from a level above are words, not links; "Constable at Petworth" is
-   listed as made by Constable (to check).
-   THE NOTE "Names given at a level above this one" STAYS (the owner, 2026-12-21: "keep it"). Still to read with
-   him: how the hierarchy comes out; what more of the tool's knowledge to add. His to post, if he wishes: PMC's
-   level words to linked.art #783, the two schema points to Rob Sanderson.
-3. THE HELPERS' PLAIN SENTENCES have no answer yet (`about`, `in_words`): the first test is a file of answers by
-   his own agent, no paid call by me. Not checked: that keeping a family's answer carries `InWords` into the
-   manifest. The card's `about` line shows after the next start of both programs.
-4. The rest of the output section: the archive in `write-output` and the workbench; its field names in a profile;
-   the 19 creators on the desk (a re-collect, his word); then sale, provenance, roles, the change log, delivery.
+**WHERE TO RESUME (2026-12-21).** The Linked Art output is the main line. The whole of pmc-2026 is written (195,450
+documents, all valid against the local schema, at `reports/output/pmc-2026/full`) and can be looked through in the
+workbench (the page "Output", built and usability-run that day). The owner then asked for the plan reviewed and what
+comes next considered ("lots of things have been noted in the plan for later but I am beginning to lose track of
+them"): THE MAP is that review; THE PROPOSED ORDER is Fable's and WAITS FOR HIS WORD. The plan as it stood before:
+[archive/00-plan-to-2026-12-21.md](archive/00-plan-to-2026-12-21.md).
 
-**The card is left where it stands** (agreed 2026-12-20: "we could be here forever", "we can always circle back").
-Design F is the desk's card and the helper's numbering is mended. No further usability run until something
-substantial changes, then once, on the frozen second set. Results: [19-test-rounds.md](19-test-rounds.md) sections
-C and D (second set: 46 decided, 38 right, 6 wrong, five of them where no single candidate is the answer). HELD AS
-DESIGNS, none built; the full text of each is in the archived plan of 2026-12-20, section 0:
-- VARYING CAUTION BY THE CARD'S GROUND (step 3g; the owner: "the key is the UI conveying a varying sense of caution
-  each type"): the card states what its answer would rest on, with the rate, not a warning; the grade drives the
-  helper's button, the queue's order and a check afterwards. Test first on the second set's wrong cards.
-- NO WIDER MATCH BY DEFAULT (Clark, Jane; McKeown, William: a further forename adds about 8 headings a card). On
-  demand only: "others of this name in the store", one press, folded.
-- A FULLER HELPER (three shapes: one tool over the store's fuller forms; one that looks things up outside, a batch
-  and a standing word; the narrow fit question over the after-list). Proposed: the third as the sweep.
-- THE AFTER-LIST is BUILT (checks?check=work, `alone=true`: 638 names, 573 on a library's word alone; questions
-  out as a file, answers in, table fit_advice). NOT BUILT: the back end's own paid helper asking them at a press.
-  Small: no notice after a fit upload; no way to remove the 30 test fit answers.
-- THE SECOND SET, open on his word (step 3h): he checks `reports/set2/to-check.md` (16 cards); "Same as NAME" and
-  the bold "listed first" line are taken without a look; "none of these" and "two people" cost several presses
-  where taking one costs a single press.
-- PUT TO HIM 2026-12-19, unanswered (step 3c): the works line where it only repeats the library's word; a
-  placeholder labelled by a surname alone taking joins; the date line read as "reprint"; where the button stands
-  outside the test switch and its cost; one-at-a-time answers against a batch's.
-- HELD until a run shows more information changes what a tired user does: a Wikidata reload with occupation,
-  field, employer and places; other outside sources.
-- Stale: doc 16's pictures (the card changed to F); the API docs site not rebuilt since `about` was added.
+**THE MAP: everything open, in eleven themes.** A line each; the lines themselves are in the section named.
 
-**After the output, in the agreed order:** the open desk findings of the usability runs (section 3, "The desk");
-the front page's open points (section 3, "The workbench as a whole"); a second matching pass (section 3, "Matching
-and the rules").
+| # | Theme | What is open | Where |
+|---|---|---|---|
+| 1 | The output, to a first KEPT version | read it with the owner (the 56 "top" sets, names that are words and not links, a language with no label); the archive is not in `write-output` nor a profile; sale, provenance, roles | 3, "The Linked Art output" |
+| 2 | Someone else's project, end to end | the vanilla path never run whole; a person confirming a proposal; CSV and JSON; a fresh export as routine; an archive as a project; A TRAINING PROJECT (his note) | 3, "Collecting" |
+| 3 | The tool without a terminal | loading, matching and writing are commands only I run; no jobs page; the project's rules are JSON; the front page's rail points at nothing pressable | 3, "The workbench as a whole", "The desk" (older), section 1 |
+| 4 | Matching again | no second pass; five rule changes of 13 to 15 December never run over the store; publisher phrases ("in association with": seen again in the output as one-off groups); the families finder's faults | 3, "Matching and the rules" |
+| 5 | The desk | LEFT WHERE IT STANDS by agreement; four held designs; open findings of three usability runs; about 30 small things | 3, "The desk" |
+| 6 | The AI helpers | the plain sentences have no answer yet; no paid route ever pressed; the helper by the user's own agent (basket, copy a card's question); never measured against a person's decisions | 3, "The desk" (works, older), "The Linked Art output" |
+| 7 | Sources and loads | `load-getty` must be rewritten BEFORE the next Getty load; two faults in the LoC loader; FAST's genre links; a Wikidata reload with more fields | 3, "Sources and loads" |
+| 8 | The parsers and the public site | the agent parser has a library and nothing else; his three notes on it; dates leftovers | 3, "Parsers, the public site, release" |
+| 9 | Publication and delivery | the change log; nothing published is ever deleted (agreed, not built); LUX, QLever, Laertes | 3, "The Linked Art output"; section 1 |
+| 10 | Risk and housekeeping | ABOUT 195 COMMITS UNPUSHED, on one machine; a backup has never been restored; `main` far behind; doc 16's pictures and the API docs site stale; `tools/Browse` to retire? | below; 3, "The back end" |
+| 11 | Waiting for the owner | section 1 holds about 30 questions, the oldest from November; several are overtaken | section 1 |
+
+**THE PROPOSED ORDER** (Fable, 2026-12-21; nothing here is agreed):
+1. SAFETY, an hour. He pushes (the work of three weeks is on one disk; the Dropbox dumps are of the database, not
+   the code). I restore the latest dump into a scratch database, once, to know a backup is one (his word: it makes
+   a database).
+2. THE OUTPUT TO VERSION 1 (theme 1), a few days. Read it with him on the Output page and settle what the reading
+   shows; put the archive into `write-output` and a profile; make the creator and related names links; then KEEP a
+   version, so that `compare-output` and a change log have something real to stand on. Then stop on the output:
+   sale, provenance and delivery wait for someone who wants them.
+3. THE TRAINING PROJECT (themes 2 and 3 together), the next large piece. His note makes it the right vehicle: a
+   small made-up catalogue that exercises every feature can only be built by running the path a stranger would
+   take, so it FORCES the vanilla path whole and shows which steps still need a terminal (build those as it meets
+   them: a jobs page, the rules as a page). It then serves as the teaching set, the fixture for tests, the frozen
+   set for usability runs, the source of doc 16's pictures, and what another institution is shown.
+4. MATCHING AGAIN (theme 4): the second pass and the publisher phrases, counted first, measured on `pmc-families`.
+   Its effect is visible in the output (the one-off publishers), which is why it follows a kept version.
+5. THE AGENT PARSER (theme 8) with his three notes: small, self-contained, on the public site; good Opus work.
+NOT NOW, each for a reason: the desk's held designs (agreed; circle back after 4); sources (theme 7) until a load is
+needed, but the Getty loader before that day; publication and delivery (theme 9) until a first consumer.
+THE ORDER AGREED BEFORE THIS REVIEW, which stands until he says otherwise: after the output, the open desk findings
+of the usability runs; the front page's open points; a second matching pass. The proposal differs in putting the
+training project before them and the desk last.
+AND ONE SITTING, twenty minutes: section 1 read down with him, each question answered, dropped or dated.
 
 **Nothing is pushed since `45a126e`.** A push is the owner's. `main` is what is deployed and is far behind.
 
@@ -239,6 +205,30 @@ the project front page already has figures. Hold it against a vanilla project.
 What was built, counted and read at the desk from 2026-12-12 to 15 (three usability runs, the owner's sessions, the
 Opus reads) is in [archive/00-plan-desk-to-2026-12-18.md](archive/00-plan-desk-to-2026-12-18.md), word for word, with
 every count and example. What of it is OPEN, a line each (ids are strings on `pmc-2026`):
+
+*Left where it stands (agreed 2026-12-20: "we could be here forever", "we can always circle back").* Design F is
+the desk's card. No further usability run until something substantial changes, then once, on the frozen second set
+([19-test-rounds.md](19-test-rounds.md) sections C and D: 46 decided, 38 right, 6 wrong, five of them where no single
+candidate is the answer). HELD AS DESIGNS, none built; the full text of each is in the archived plan of 2026-12-20:
+- VARYING CAUTION BY THE CARD'S GROUND (step 3g; the owner: "the key is the UI conveying a varying sense of caution
+  each type"): the card states what its answer would rest on, with the rate, not a warning; the grade drives the
+  helper's button, the queue's order and a check afterwards. Test first on the second set's wrong cards.
+- NO WIDER MATCH BY DEFAULT (Clark, Jane; McKeown, William: a further forename adds about 8 headings a card). On
+  demand only: "others of this name in the store", one press, folded.
+- A FULLER HELPER (three shapes: one tool over the store's fuller forms; one that looks things up outside, a batch
+  and a standing word; the narrow fit question over the after-list). Proposed: the third as the sweep.
+- THE AFTER-LIST is BUILT (checks?check=work, `alone=true`: 638 names, 573 on a library's word alone; questions
+  out as a file, answers in, table fit_advice). NOT BUILT: the back end's own paid helper asking them at a press.
+  Small: no notice after a fit upload; no way to remove the 30 test fit answers.
+- THE SECOND SET, open on his word (step 3h): he checks `reports/set2/to-check.md` (16 cards); "Same as NAME" and
+  the bold "listed first" line are taken without a look; "none of these" and "two people" cost several presses
+  where taking one costs a single press.
+- PUT TO HIM 2026-12-19, unanswered (step 3c): the works line where it only repeats the library's word; a
+  placeholder labelled by a surname alone taking joins; the date line read as "reprint"; where the button stands
+  outside the test switch and its cost; one-at-a-time answers against a batch's.
+- HELD until a run shows more information changes what a tired user does: a Wikidata reload with occupation,
+  field, employer and places; other outside sources.
+- Stale: doc 16's pictures (the card changed to F); the API docs site not rebuilt since `about` was added.
 
 *Before the next reconcile.* The rules changed on 2026-12-13 to 15 (the place join by a heading's own name, the lone
 ULAN record, work before twelve, the bracketed place label, another heading of a held source) have NOT been run over
@@ -433,6 +423,13 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   draw on its parents. Not designed. The desk's findings sorted by what is general and what is this catalogue's:
   doc 19 section D and the reply of that day.
 
+- A TRAINING PROJECT (the owner's note, 2026-12-21): "A training dataset of fake MARC (and/or Dublin Core) that
+  teaches you how to use the bench by exercising all its features." NOT BUILT, not designed. Fable's reading: a
+  few hundred made-up records, each planted to meet one thing (a namesake, a firm that changed its name, a place
+  abroad, a subdivided heading, a family, a work a library also holds, a name no authority has, a small archive
+  hierarchy), with a guide that walks them and the right answers known. It needs a small authority set to match
+  against (real records of the real authorities, credited; or the loaded files). It doubles as the fixture for
+  tests, a frozen set for usability runs, the pictures of doc 16, and the vanilla path run whole.
 - **The vanilla project** (owner, 2026-11-30): someone else's project starts as a dump of records with no special
   rules. Built: an export profiled, a proposal made, MARC by rule, the helper for the rest, a general reader measured
   against the hand-written one. NOT built: a person confirming the proposal in the workbench; `build-project
@@ -451,43 +448,36 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   kept as written and admitted by a LOCAL SCHEMA (`schemas/linked-art/local/changes.json`, two changes, each with
   its reason; `Align validate-output --folder F [--schema local|1.0]`). For the owner to raise with Rob Sanderson.
 - WHAT THE TOOL LEARNED, IN THE DOCUMENTS (the owner, 2026-12-20): written to "make sense if repeated verbatim on
-  an eventual web page", "not framed in terms of alignment activity but as general information"; what AI gave at
-  alignment time goes into the store in that neutral form, to be reused. And a balance: no copying of short strings
-  that are linkable (ULAN, Wikidata lines; a page pulls those in when it draws, "That's linked data!"); our own
-  knowledge, like chains of succession, "is genuinely new, not linkable in that form anywhere". BUILT same day:
-  `EntityNote` (text, source beside it); the archive's authority notes on 1,840 entities; the relation and
-  "not yet identified" statements reworded; a relation is a sentence naming both bodies (`FamilyRelation.Sentence`);
-  on his word, BOTH HELPERS ARE ASKED FOR A PLAIN SENTENCE (and any later helper where it applies; the fit question
-  judges a decision and has none): the desk helper's `about` (kept in desk_advice, shown on the card, written on the
-  entity only where a person took that answer, marked a helper's and unchecked), the family helper's `in_words` on
-  each relation (used in place of the made sentence). NO ANSWER HOLDS EITHER YET: the stored answers predate the
-  fields, and no paid call was made; the first file of answers by his own agent will be the test. Relations of kind
-  `published_with` and `other` with no sentence are not printed (desk notes; e.g. the V&A and the South Kensington
-  Museum, 1899, is kept as "other" and so unsaid: a kind to mend at the Families page). Not checked: that keeping a
-  family's answer carries `InWords` into the manifest. The decision behind an equivalent belongs in a change log.
-- THE ARCHIVE written, first form (2026-12-20; `Align write-archive`, `Output/ArchiveDocuments.cs`): 9,421
-  descriptions as 8,083 sets and 1,338 objects, all valid against the published schema. The owner, same day:
-  a file stays a SET; not everything is about what the level above is generally about, so nothing is copied down
-  as `about` (archival context on landing at one thing is for a page to show, from the hierarchy); the level's
-  word stays a project type until upstream settles terms (docs/upstream-issues.md section 8). Was open:
-  (a) a FILE is a set here and was an object in the 2024 output (`C:\pmc\full_output\archive`): which? (b) what an
-  item inherits: now a note of the names of the nearest level above (970 descriptions), not an `about` of its own;
-  (c) the level's own word ("Series") is a Type at an address of the project's. URL placed later the same day:
-  1,796 are links to a library record's document (the address searches the catalogue for its number; 1,748 of
-  1,780 distinct terms are record numbers), 677 web pages; and a sort value. pmc-2026 HAS NO SAVED OUTPUT PROFILE
-  (pmc-families had "library"): copied onto pmc-2026 on the owner's word, 2026-12-20, by `output-profile --take`
-  then `--put` (69 rows, 5 undecided). Added after: one set for the whole archive named for its keeper (the
-  Repository field), the tops its members; CreatorName said as written under "Creator" (to be a link, the collector
-  must put those 19 names on the desk). THUMBNAILS: bare file names of the archive's own scans (1,594, all .jpg),
-  not addresses: the 2024 output built addresses on a catalogue host; the owner has no picture server's address,
-  so they stay counted and unplaced until there is somewhere they are served.
-  THE WHOLE of pmc-2026 written into one folder (`reports/out-pmc-2026-full`, 2026-12-20): 55,847 works and 58,130
-  copies, 70,204 entities, the archive: 195,442 documents, all valid against the local schema. MENDED 2026-12-21: 7 of the
-  1,796 archive links pointed at library records the profile leaves out; the writer now offers only records with a
-  written document (1,789 links). Not placed, counted by the run: Thumbnail and
-  its caption UserText1 (1,594), CreatorName as links (19, never put on the desk), RelatedRecord (31), Preservica
-  (7), 3 RelatedNameCode undecided. `write-output` and the workbench do not run the archive writer; its field names
-  are one system's, not a profile's.
+  an eventual web page", "not framed in terms of alignment activity but as general information"; nothing linkable
+  is copied (a page pulls ULAN and Wikidata lines in when it draws); our own knowledge, like chains of succession,
+  "is genuinely new". BUILT: a note with its source beside it; the archive's authority notes (1,840 entities); a
+  relation as a sentence naming both bodies; both helpers asked for a plain sentence (`about`, `in_words`). OPEN:
+  NO ANSWER HOLDS EITHER YET (the first test is a file of answers by his own agent; no paid call by me); not
+  checked that keeping a family's answer carries `InWords` into the manifest; relations of kind `published_with`
+  and `other` with no sentence are unsaid (the V&A and the South Kensington Museum: mend at the Families page).
+- THE ARCHIVE (`Align write-archive`; 2026-12-20 and 21): 9,421 descriptions as 8,083 sets and 1,338 objects under
+  one set for the whole archive; a file is a SET; nothing copied down as `about` (the note "Names given at a level
+  above this one" STAYS, his word); each level's word a Type of the project's with a document (upstream:
+  docs/upstream-issues.md section 8; his to post PMC's words to linked.art #783); 1,789 links to library records
+  that are written, 684 web pages. OPEN: `write-output` and the workbench do not run it; its field names are one
+  system's, not a profile's; not placed: Thumbnail and its caption (1,594: no address where the scans are
+  served), CreatorName as links (19, never put on the desk: a re-collect, his word), RelatedRecord (31),
+  Preservica (7), 3 RelatedNameCode undecided.
+- LOOKING THROUGH WHAT WAS WRITTEN (the page "Output", `/p/{project}/output`; built and usability-run 2026-12-21;
+  the back end answers from an index of the links between a folder's documents, `Output/OutputIndex.cs`). OPEN ON
+  THE PAGE: no next or previous sibling; "What it holds" rows are not links, so the library is reached only by
+  search; "the first 60" with no total; no jump in a list of thousands; "System-Assigned Number" and "Sort Value"
+  are noise to a cataloguer; "the same as, elsewhere" lists bare addresses; the front page's journey does not link
+  here; ways in from an entity's page and a desk card; one entity's document made on demand from the store; no
+  picture in doc 16; the back end's folder of output is its own setting (my runs point it at `reports/output`);
+  `tools/Browse`, its first form in a terminal, still runs: RETIRE IT? (his word).
+  SEEN IN THE DATA, for the owner to read: the top of the archive holds 56 sets and many are not archives ("Annual
+  Reports", "Minutes and papers of meeting, 27 Jan 2022": a parent the export does not hold, or a reference with
+  no level above: PMC3 beside "Institutional Records"); "Dave test record"; publishers as one-off strings ("Yale
+  University Press in association with ...", about twenty under "Tate Gallery", one misspelt); "Tate Britain" both
+  another name of the Tate Gallery and a part of it; "System-Assigned Number 0300104723" looks like an ISBN;
+  "Class" on the text, not the copy; two accession numbers on one copy; "Archivist's note: P"; a work's language
+  with no label; a letter's writer and recipient as words; "Constable at Petworth" as made by Constable (to check).
 - Not written: the sale as an Activity with its sellers and date; provenance (a former owner
   is a statement and `about`); the library as a Set and a Group; roles of the kinds printer, bookseller, binder;
   `renamed_to` across two entities, `published_with`, a relation's date (A 4505 to 4526, A 4688).
@@ -515,6 +505,19 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
 - The agent (name) parser: a first version exists, none of it deployed: the endpoint, the playground, the corpus;
   the owner wants it taken up again, and a playground for authorities in two flavours, by rules and by a model
   (A 8790, A 821).
+- The owner's notes of 2026-12-21, none built ("the other app" is the public site with its playgrounds):
+  (1) TWO KINDS OF AGENT PARSING: "one that is purely based on strings, identifies the agent, role, dates etc but
+  can't align them because it has no knowledge; and another that does the same thing but has access to the
+  database" with its LoC, Wikidata and other identifiers. "Even then, as a service, this is less powerful than an
+  alignment in the context of a project, which has both records, and instance counts to help influence the
+  alignment decision." (These are the three tiers of objective 6, said from the user's side: read only; read and
+  look up; a project.) (2) "Agent parsed to authority should then be available to other projects, with the caveat
+  that the agent might not be the same agent. But the same string might not be the same agent even in one project,
+  in different records, so that's OK": what one project decided for a string is offered to another as evidence, a
+  candidate with its source said, never a decision. Today a store's decisions are a project's own; nothing crosses.
+  (3) "Both timespan and agent parser playgrounds offer a prompt to cut and paste. If 'ask AI' is not available
+  there ... you can still ask your agent of choice and get a JSON response and paste it back": the same shape as
+  the desk's file route (the question with the answer's JSON shape; the pasted answer checked and shown).
 - Dates parser: "active 1784-1789, died 1795", "born 1525-1526", working dates open at one end, a century alone
   (A 2123); the Phase 2 leftovers (A 8832).
 - `main` is behind by the whole alignment toolkit. 1.0 of the two packages; NuGet is DEFERRED by the owner. Weekly

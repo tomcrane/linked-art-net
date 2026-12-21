@@ -266,6 +266,8 @@ an auction house under five names over two centuries; "National Gallery" meaning
   in groups and in order (a set's members, the records about a person, the firm that followed a firm). The back
   end answers from an index of the links between a folder's documents, made when the output is written
   (`Align index-output` for a folder written in a terminal). Links that lead to no document are counted.
+  A place's document opens on a map, and "Pull in what this links to" lists everything a document points at,
+  one step out, each said in a few lines (from the output, or from the authority files the workbench holds).
   The first form of this was a program of its own in a terminal (`tools/Browse`), which still runs.
 - `GAP` Subject headings read more closely: what each part is to the heading (topic, place, period, form of
   the work), a place written as "Scotland--Shetland" as one place within another, and headings the rules

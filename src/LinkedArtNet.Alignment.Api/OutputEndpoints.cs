@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
+using LinkedArtNet.Alignment.Authorities;
 using LinkedArtNet.Alignment.Jobs;
 using LinkedArtNet.Alignment.Output;
 using LinkedArtNet.Alignment.Store;
@@ -82,6 +83,8 @@ public static class OutputEndpoints
     private const int FirstOfGroup = 12;
     /// <summary>What a document holds (its members, its parts) is given further than other groups: it is read as a list of contents.</summary>
     private const int FirstOfContents = 200;
+    /// <summary>The links of one document that a pull reads: each is a file or a record read.</summary>
+    private const int PulledAtMost = 60;
 
     private static Wire.OutputDocRef Ref(OutputIndex.Doc d) => new(d.Address, d.File, d.Type, d.Label);
 
@@ -133,6 +136,49 @@ public static class OutputEndpoints
             return Results.Ok(new Wire.OutputDocument(folder, index.IdentifierBase, Ref(doc), json, [.. index.Trail(doc).Select(Ref)], inbound, index.MissingOf(doc)));
         })
         .Shown<Wire.OutputDocument>("GetOutputDocument", "One document of an output, with what points at it", "The document named by \"id\" (its address, or its path below the folder) exactly as it was written (\"json\"); what it is in and what that is in, nearest first (\"trail\", by member_of or part_of); the documents that point at it, in groups by the property and the kind of the pointing document, each with its first twelve in order, or its first 200 where they are what the document holds (by member_of or part_of) (\"inbound\"); and the addresses of the project's it points to that have no document (\"missing\"). 409 while the folder's index is being made.")
+        .ProducesProblem(StatusCodes.Status409Conflict);
+
+        v1.MapGet("/projects/{project}/output/{folder}/pulled", async (string project, string folder, string? id, HttpContext http, Access access, IAlignmentStore store, OutputIndexes indexes, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+            if (refused is not null) return refused;
+            if (string.IsNullOrWhiteSpace(id)) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "No document named", "Give \"id\": the document's address, or its path below the folder.");
+            if (indexes.FolderOf(p!.Dataset, folder) is not { } path) return NoFolder(folder);
+            if (indexes.Get(path, p.IdentifierBase) is not { } index) return BeingMade();
+            if (index.Find(id.Trim()) is not { } doc) return ProjectEndpoints.Refuse(StatusCodes.Status404NotFound, "No such document", $"The folder has no document \"{id}\".");
+            async Task<JsonElement?> ReadAsync(OutputIndex.Doc d)
+            {
+                try { using var read = JsonDocument.Parse(await File.ReadAllBytesAsync(JobFolders.Below(path, "documents", d.File), ct)); return read.RootElement.Clone(); }
+                catch (Exception gone) when (gone is IOException or JsonException or JobRefusalException) { return null; }
+            }
+            if (await ReadAsync(doc) is not { } json) return ProjectEndpoints.Refuse(StatusCodes.Status404NotFound, "No such document", $"The document \"{id}\" is in the index and cannot be read: the folder was written since.");
+            var all = OutputPull.Links(json, doc.Address);
+            var links = new List<Wire.OutputPulledLink>();
+            foreach (var link in all.Take(PulledAtMost))
+            {
+                if (index.IsOwn(link.Address))
+                {
+                    var there = index.Find(link.Address);
+                    var said = there is not null && await ReadAsync(there) is { } other ? OutputPull.Says(other) : null;
+                    links.Add(new(link.By, link.Address, there?.Label ?? link.Label, there?.Type ?? link.Type, true, null, said is not null, said?.Lines ?? [], said?.Latitude, said?.Longitude));
+                }
+                else
+                {
+                    var record = await store.GetAuthorityAsync(link.Address, ct);
+                    var lines = new List<string>();
+                    if (record is not null)
+                    {
+                        if (RecordSummary.Says(record) is { } says && says != record.Label) lines.Add(says);
+                        if (RecordSummary.Told(record) is { } told) lines.Add(told);
+                        if (record.Lifespan is { IsEmpty: false, Text: { Length: > 0 } dates }) lines.Add(dates);
+                    }
+                    links.Add(new(link.By, link.Address, record?.Label ?? link.Label, record?.Type ?? link.Type, false, record?.Source, record is not null, lines, null, null));
+                }
+            }
+            return Results.Ok(new Wire.OutputPulled(Ref(doc), links, Math.Max(0, all.Count - PulledAtMost),
+                "A document of this output is said from what it holds. A record of an authority file (the Getty vocabularies, the Library of Congress, Wikidata) is said from the copy the workbench holds, in that source's words."));
+        })
+        .Shown<Wire.OutputPulled>("GetOutputPulled", "What a document of an output links to, one step out", "Every address the document named by \"id\" points at (sixty at most; \"more\" says how many were left), each under the property that first reaches it (\"by\"), with what is known of it here in a few lines: a document of this output from what it holds (its other names, its dates, what it is part of, what it is the same as, the first thing said of it, and a place's latitude and longitude), a record of an authority file from the copy the store holds. Nothing is asked of an outside service. For reading a document with the people, places and concepts around it, and for seeing a mistake: a link that brings the wrong thing.")
         .ProducesProblem(StatusCodes.Status409Conflict);
 
         v1.MapGet("/projects/{project}/output/{folder}/pointing", async (string project, string folder, string? id, string? by, string? type, int? offset, int? limit, HttpContext http, Access access, IAlignmentStore store, OutputIndexes indexes, CancellationToken ct) =>

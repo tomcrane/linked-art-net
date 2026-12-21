@@ -157,6 +157,56 @@ else if (Model.Document is { } doc && Model.Shows is { } shows)
         @shows.Names(doc.Json)
         @shows.Statements(doc.Json)
         @shows.Rest(doc.Json)
+
+        @* a place on a map, and "pull" (the owner, 2026-12-21): what the document links to, one step out, each said in a few lines,
+           so a reader sees the people, places and concepts around it, and a link that brings the wrong thing shows. The map is
+           asked of OpenStreetMap only when its fold is opened *@
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        Func<double, double, string> mapFrame = (lat, lon) =>
+            "https://www.openstreetmap.org/export/embed.html?bbox=" + string.Join(",", new[] { lon - 0.6, lat - 0.35, lon + 0.6, lat + 0.35 }.Select(n => n.ToString("0.####", inv)))
+            + "&layer=mapnik&marker=" + lat.ToString("0.####", inv) + "," + lon.ToString("0.####", inv);
+        @if (LinkedArtView.Point(doc.Json) is { } spot)
+        {
+            <details class="la-map" data-map>
+                <summary>On a map <span class="small muted">(@spot.Latitude.ToString("0.0000", inv), @spot.Longitude.ToString("0.0000", inv); the map is asked of OpenStreetMap when this is opened)</span></summary>
+                <iframe title="Where this place is, on OpenStreetMap" loading="lazy" src="@mapFrame(spot.Latitude, spot.Longitude)"></iframe>
+                <p class="small muted">Map © OpenStreetMap contributors.</p>
+            </details>
+        }
+        @if (Model.Pulled is null)
+        {
+            <p class="la-pull"><a class="button secondary" href="@(self)&pull=1#pulled" data-pull>Pull in what this links to</a> <span class="small muted">Each thing this document points at, said in a few lines, from this output and from the authority files the workbench holds. Nothing is asked of an outside service.</span></p>
+        }
+        else
+        {
+            var pulled = Model.Pulled;
+            <h2 id="pulled">What this links to, one step out</h2>
+            @if (pulled.Links.Count == 0) { <p class="muted">This document points at nothing but itself.</p> }
+            @foreach (var by in pulled.Links.GroupBy(l => l.By))
+            {
+                <h3 title="@by.Key">@LinkedArtView.PropertyWord(by.Key)</h3>
+                <ul class="la-pulled">
+                @foreach (var l in by)
+                {
+                    <li data-pulled="@(l.Own ? "own" : l.Known ? "held" : "address")">
+                        @if (l.Own) { <a href="@Model.PageOf(l.Address, doc.IdentifierBase)">@(string.IsNullOrEmpty(l.Label) ? Model.Short(l.Address, doc.IdentifierBase) : l.Label)</a> }
+                        else { <a href="@l.Address" target="_blank" rel="noopener">@(string.IsNullOrEmpty(l.Label) ? l.Address : l.Label)</a> }
+                        <span class="muted small">@(l.Own ? LinkedArtView.KindWord(l.Type ?? "").ToLowerInvariant() + ", in this output" : l.Known ? l.Source : "not held here: the address only")</span>
+                        @foreach (var line in l.Says) { <div class="small">@line</div> }
+                        @if (l.Latitude is { } plat && l.Longitude is { } plon)
+                        {
+                            <details class="la-map small" data-map>
+                                <summary>on a map <span class="muted">(@plat.ToString("0.0000", inv), @plon.ToString("0.0000", inv))</span></summary>
+                                <iframe title="Where @l.Label is, on OpenStreetMap" loading="lazy" src="@mapFrame(plat, plon)"></iframe>
+                            </details>
+                        }
+                    </li>
+                }
+                </ul>
+            }
+            @if (pulled.More > 0) { <p class="small muted">@N(pulled.More) more addresses were not pulled: the first @N(pulled.Links.Count) are shown.</p> }
+            <p class="small muted">@pulled.Credit <a href="@self">Without what it links to</a></p>
+        }
     }
 
     @if (Model.Pointing is null)

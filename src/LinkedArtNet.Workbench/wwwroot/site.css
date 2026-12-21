@@ -347,3 +347,10 @@ button:disabled, button:disabled:hover, .button[aria-disabled="true"] { opacity:
 .la-out::after { content: " ↗"; font-size: 0.8em; }
 .la-json { background: var(--panel); padding: 1rem; overflow-x: auto; font-size: 0.82rem; line-height: 1.45; }
 .la-json .la-k { color: var(--muted); }
+
+/* the Output page: a place on a map, and what a document links to pulled in */
+.la-map iframe { width: 100%; height: 320px; border: 1px solid #ccc; margin-top: .5rem; }
+.la-map summary { cursor: pointer; }
+.la-pull { margin: 1.2rem 0; }
+.la-pulled { list-style: none; padding: 0; }
+.la-pulled li { padding: .45rem 0; border-top: 1px solid #e4e4e4; }

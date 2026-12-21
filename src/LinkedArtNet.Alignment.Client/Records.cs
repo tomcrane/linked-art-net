@@ -1522,5 +1522,15 @@ public sealed record OutputInbound(string By, string Type, int Count, IReadOnlyL
 public sealed record OutputDocument(string Folder, string IdentifierBase, OutputDocRef Document, System.Text.Json.JsonElement Json, IReadOnlyList<OutputDocRef> Trail,
     IReadOnlyList<OutputInbound> Inbound, IReadOnlyList<string> Missing);
 
+/// <summary>
+/// One address a written document points at, pulled in: the property that first reaches it (<c>by</c>); its label and kind; whether
+/// it is a document of this output (<c>own</c>) or a record of an authority file the store holds (<c>source</c>: which); what it
+/// says of itself in a few lines; and where it is, if it is a place with a point. <c>known</c> false: only the address is known here.
+/// </summary>
+public sealed record OutputPulledLink(string By, string Address, string? Label, string? Type, bool Own, string? Source, bool Known, IReadOnlyList<string> Says, double? Latitude, double? Longitude);
+
+/// <summary>What a written document links to, one step out. <c>more</c>: how many further addresses were not pulled (a document that points at very many).</summary>
+public sealed record OutputPulled(OutputDocRef Document, IReadOnlyList<OutputPulledLink> Links, int More, string Credit);
+
 /// <summary>A page of the documents of one group that point at a document.</summary>
 public sealed record OutputPointing(OutputDocRef Document, string By, string Type, int Count, int Offset, IReadOnlyList<OutputDocRef> Items);

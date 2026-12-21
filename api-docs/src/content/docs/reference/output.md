@@ -85,3 +85,20 @@ order**: by a sort value where they have one (an identifier classified as AAT 30
 is 100 unless said, 500 at most. Answers `document`, `by`, `type`, `count`, `offset` and `items`.
 
 `409` while the folder's index is being made.
+
+## What a document links to
+
+```http
+GET /v1/projects/{project}/output/{folder}/pulled?id=
+```
+
+Every address the document points at, one step out (sixty at most; `more` says how many were left), so that a document
+is read with the people, places and concepts around it, and a link that brings the wrong thing shows. Each of `links`
+has `by` (the property that first reaches it), `address`, `label`, `type`, and:
+
+- `own` true: a document of this output, said from what it holds in `says` (its other names, its dates, what it is part
+  of, what it is the same as, the first thing said of it), with `latitude` and `longitude` for a place that has a point;
+- `own` false: a record of an authority file, said from the copy the store holds (`source` names the file); `known`
+  false where the store does not hold it, and only the address is given.
+
+Nothing is asked of an outside service. `409` while the folder's index is being made.

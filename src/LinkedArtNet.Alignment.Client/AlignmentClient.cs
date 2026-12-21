@@ -38,6 +38,8 @@ public interface IAlignmentApi
     Task<OutputOverview> OutputAsync(string actingFor, string project, string folder, string? q = null, string? type = null, CancellationToken ct = default);
     /// <summary>One document of an output as it was written, with what it is in and what points at it.</summary>
     Task<OutputDocument> OutputDocumentAsync(string actingFor, string project, string folder, string id, CancellationToken ct = default);
+    /// <summary>What a written document links to, one step out, each in a few lines.</summary>
+    Task<OutputPulled> OutputPulledAsync(string actingFor, string project, string folder, string id, CancellationToken ct = default);
     /// <summary>A page of the documents of one kind that point at a document by one property.</summary>
     Task<OutputPointing> OutputPointingAsync(string actingFor, string project, string folder, string id, string by, string type, int offset = 0, int? limit = null, CancellationToken ct = default);
     Task<IReadOnlyList<Change>> ChangesAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default);
@@ -200,6 +202,9 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<OutputOverview> OutputAsync(string actingFor, string project, string folder, string? q = null, string? type = null, CancellationToken ct = default) =>
         SendAsync<OutputOverview>(HttpMethod.Get, O(project, folder) + "?q=" + Uri.EscapeDataString(q ?? "") + (type is null ? "" : "&type=" + Uri.EscapeDataString(type)), actingFor, null, ct);
+
+    public Task<OutputPulled> OutputPulledAsync(string actingFor, string project, string folder, string id, CancellationToken ct = default) =>
+        SendAsync<OutputPulled>(HttpMethod.Get, O(project, folder) + "/pulled?id=" + Uri.EscapeDataString(id), actingFor, null, ct);
 
     public Task<OutputDocument> OutputDocumentAsync(string actingFor, string project, string folder, string id, CancellationToken ct = default) =>
         SendAsync<OutputDocument>(HttpMethod.Get, O(project, folder) + "/document?id=" + Uri.EscapeDataString(id), actingFor, null, ct);

@@ -15,6 +15,17 @@ public sealed class LinkedArtView(string identifierBase, string own, Func<string
 {
     private static string E(string? text) => WebUtility.HtmlEncode(text ?? "");
 
+    /// <summary>The point of a place: Linked Art's <c>defined_by</c>, "POINT(longitude latitude)". Null for any other shape.</summary>
+    public static (double Latitude, double Longitude)? Point(JsonElement root)
+    {
+        if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("defined_by", out var v) || v.ValueKind != JsonValueKind.String || v.GetString() is not { } wkt
+            || !wkt.StartsWith("POINT", StringComparison.OrdinalIgnoreCase) || wkt.IndexOf('(') < 0) return null;
+        var numbers = wkt[(wkt.IndexOf('(') + 1)..].TrimEnd(')', ' ').Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        return numbers.Length == 2 && double.TryParse(numbers[0], System.Globalization.NumberStyles.Float, inv, out var lng) && double.TryParse(numbers[1], System.Globalization.NumberStyles.Float, inv, out var lat)
+            && lat is >= -90 and <= 90 && lng is >= -180 and <= 180 ? (lat, lng) : null;
+    }
+
     /// <summary>The kinds of the model in plain words; the model's own word is kept beside it where shown.</summary>
     public static string KindWord(string type) => type switch
     {

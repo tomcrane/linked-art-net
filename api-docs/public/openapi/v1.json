@@ -3834,6 +3834,93 @@
         }
       }
     },
+    "/v1/projects/{project}/output/{folder}/pulled": {
+      "get": {
+        "tags": [
+          "Output"
+        ],
+        "summary": "What a document of an output links to, one step out",
+        "description": "Every address the document named by \u0022id\u0022 points at (sixty at most; \u0022more\u0022 says how many were left), each under the property that first reaches it (\u0022by\u0022), with what is known of it here in a few lines: a document of this output from what it holds (its other names, its dates, what it is part of, what it is the same as, the first thing said of it, and a place\u0027s latitude and longitude), a record of an authority file from the copy the store holds. Nothing is asked of an outside service. For reading a document with the people, places and concepts around it, and for seeing a mistake: a link that brings the wrong thing.",
+        "operationId": "GetOutputPulled",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "folder",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputPulled"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project}/output/{folder}/pointing": {
       "get": {
         "tags": [
@@ -18216,6 +18303,110 @@
           }
         },
         "description": "A page of the documents of one group that point at a document."
+      },
+      "OutputPulled": {
+        "required": [
+          "document",
+          "links",
+          "more",
+          "credit"
+        ],
+        "type": "object",
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/OutputDocRef"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutputPulledLink"
+            }
+          },
+          "more": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "credit": {
+            "type": "string"
+          }
+        },
+        "description": "What a written document links to, one step out. \u0060more\u0060: how many further addresses were not pulled (a document that points at very many)."
+      },
+      "OutputPulledLink": {
+        "required": [
+          "by",
+          "address",
+          "label",
+          "type",
+          "own",
+          "source",
+          "known",
+          "says",
+          "latitude",
+          "longitude"
+        ],
+        "type": "object",
+        "properties": {
+          "by": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "type": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "own": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "known": {
+            "type": "boolean"
+          },
+          "says": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "latitude": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "longitude": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          }
+        },
+        "description": "One address a written document points at, pulled in: the property that first reaches it (\u0060by\u0060); its label and kind; whether\r\nit is a document of this output (\u0060own\u0060) or a record of an authority file the store holds (\u0060source\u0060: which); what it\r\nsays of itself in a few lines; and where it is, if it is a place with a point. \u0060known\u0060 false: only the address is known here."
       },
       "PageOfEntitySummary": {
         "required": [

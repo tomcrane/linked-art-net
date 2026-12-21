@@ -24,6 +24,9 @@ public sealed class OutputModel(IAlignmentApi api) : BackendProjectPageModel(api
     [BindProperty(SupportsGet = true)] public string? By { get; set; }
     [BindProperty(SupportsGet = true)] public string? Of { get; set; }
     [BindProperty(SupportsGet = true)] public int Offset { get; set; }
+    /// <summary>"1": with what the document links to, one step out, each in a few lines.</summary>
+    [BindProperty(SupportsGet = true)] public string? Pull { get; set; }
+    public OutputPulled? Pulled { get; private set; }
 
     public IReadOnlyList<OutputFolder> Folders { get; private set; } = [];
     public OutputOverview? Overview { get; private set; }
@@ -55,6 +58,7 @@ public sealed class OutputModel(IAlignmentApi api) : BackendProjectPageModel(api
             Document = await Api.OutputDocumentAsync(Reviewer, Dataset, Folder, Id, ct);
             var (identifierBase, view) = (Document.IdentifierBase, AsJson ? "json" : null);
             Shows = new LinkedArtView(identifierBase, Document.Document.Address, address => PageOf(address, identifierBase, view), Document.Missing.ToHashSet(StringComparer.Ordinal));
+            if (Pull == "1") Pulled = await Api.OutputPulledAsync(Reviewer, Dataset, Folder, Id, ct);
             if (!string.IsNullOrWhiteSpace(By) && !string.IsNullOrWhiteSpace(Of))
                 Pointing = await Api.OutputPointingAsync(Reviewer, Dataset, Folder, Id, By, Of, Math.Max(0, Offset), PageSize, ct);
         }

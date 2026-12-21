@@ -574,6 +574,36 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
         return said;
     }
 
+    /// <summary>
+    /// A person says how ONE entity named in a role is written in the output (the owner, 2026-12-21: "decided per entity, with a
+    /// profile-governed default"): "Creation", it made the works that name it so; "Other", those works are about it; null, the
+    /// word is taken back and the profile's table and rule decide again. Kept in the project's rules, in every output profile
+    /// that knows the role as one of those two. Returns how many profiles it was set in.
+    /// </summary>
+    public async Task<int> SetRoleWrittenAsync(string dataset, string entityId, string role, string? activity, CancellationToken ct = default)
+    {
+        if (activity is not (null or "Creation" or "Other")) throw new ArgumentException("Say which: a maker of the work, or what the work is about.");
+        var entity = await store.ResolveEntityAsync(entityId, ct) ?? throw new KeyNotFoundException($"No entity {entityId}.");
+        if (!string.Equals(entity.Dataset, dataset, StringComparison.Ordinal)) throw new InvalidOperationException("The entity belongs to another project.");
+        var project = await store.GetProjectAsync(dataset, ct) ?? throw new KeyNotFoundException($"No project {dataset}.");
+        var manifest = ProjectManifest.FromJson(project.ManifestJson);
+        var profiles = new Dictionary<string, Output.OutputProfile>(manifest.Output, StringComparer.OrdinalIgnoreCase);
+        var set = 0;
+        foreach (var (system, profile) in manifest.Output)
+        {
+            if (profile.RoleOf(role) is not { Activity: "Creation" or "Other" }) continue;
+            var all = profile.RolesOfEntities.ToDictionary(kv => kv.Key, kv => new Dictionary<string, string>(kv.Value, StringComparer.OrdinalIgnoreCase), StringComparer.Ordinal);
+            var its = all.GetValueOrDefault(entity.Id) ?? new(StringComparer.OrdinalIgnoreCase);
+            if (activity is null) its.Remove(role); else its[role.ToLowerInvariant()] = activity;
+            if (its.Count == 0) all.Remove(entity.Id); else all[entity.Id] = its;
+            profiles[system] = profile with { RolesOfEntities = all };
+            set++;
+        }
+        if (set == 0) throw new InvalidOperationException($"No output profile of the project has \"{role}\" as a role of someone who made a work or is its subject.");
+        await store.UpsertProjectAsync(project with { ManifestJson = (manifest with { Output = profiles }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow }, ct);
+        return set;
+    }
+
     /// <summary>After an undo: a value no longer decided as a list loses the parts a person stated of it. True when there were some.</summary>
     public async Task<bool> ForgetMembersAsync(string dataset, long stringId, CancellationToken ct = default)
     {

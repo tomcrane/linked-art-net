@@ -224,6 +224,7 @@ Every change is kept in the entity's `history` under the person's name.
 | --- | --- | --- |
 | <a id="label"></a>`label` | `label` | a new label; the present one is kept as another name |
 | <a id="class"></a>`class` | `class` | what kind of thing it is. Its identifier keeps its path |
+| <a id="role-as"></a>`role-as` | `role`, `as` | say how this entity is written where a record names it in a role (`"artist"`): `as` is `"maker"` (it made the works that name it so), `"subject"` (those works are about it), or nothing to take the word back. It is over the output profile's table of roles and its rule that one who died before a work was published is its subject, for this entity alone; used at the next writing of the output. The entity's `rolesWritten` lists the roles this applies to, each with `records`, `default`, `rule`, `died` and `said` |
 | <a id="name-aside"></a>`name-aside` | `name`, `aside` | set one of its names aside (`true`) or restore it (`false`). A name set aside is kept, nothing is matched on it, and a pull does not bring it back; strings a rule had matched by it are reopened |
 | <a id="identifiers"></a>`identifiers` | `uri` | add an identifier: the address of an authority record it is the same as. See [held by another](#held-by-another) |
 | `identifiers/remove` | `uris` | remove one or several identifiers as one act |

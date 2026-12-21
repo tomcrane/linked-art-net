@@ -10,7 +10,8 @@ namespace LinkedArtNet.Alignment.Output;
 /// <summary>A name the store holds of a record: the field it stood in, as written, and the entity it was decided to be (null: none yet).</summary>
 /// <param name="Under">True for a part of a longer value that itself has an entity (a subdivision of a heading that is a concept whole): the whole is what the record is about, and its document points at the parts.</param>
 /// <param name="Method">How it was decided ("list": its members carry the entities; "not-a-name": a person said it names nothing); null when nothing has been decided.</param>
-public sealed record RecordName(string Field, int Position, string Raw, string? EntityId, EntityClass? Class, string? Label, bool Under, string? Method = null);
+/// <param name="Died">The year the entity's life ended, where the store holds an end of a life (not of years of work).</param>
+public sealed record RecordName(string Field, int Position, string Raw, string? EntityId, EntityClass? Class, string? Label, bool Under, string? Method = null, int? Died = null);
 
 /// <summary>
 /// The records of an export as Linked Art documents, by the project's OUTPUT PROFILE: the export is read again, a record at a
@@ -36,6 +37,10 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
     public HashSet<string> Named { get; } = new(StringComparer.Ordinal);
 
     private static readonly Regex TrailingRole = new(@"\(([^()]+)\)\s*$", RegexOptions.Compiled);
+    private static readonly Regex FourDigits = new(@"\d{4}", RegexOptions.Compiled);
+
+    /// <summary>The role a name ends with, in brackets ("Hawkes, Dean (editor)"); null when it ends with none.</summary>
+    public static string? RoleIn(string raw) => TrailingRole.Match(raw) is { Success: true } m ? m.Groups[1].Value.Trim() : null;
     private static readonly LinkedArtNet.Type Publishing = new("http://vocab.getty.edu/aat/300054686", "Publishing");
     private readonly TimeSpanParser _dates = new();
 
@@ -70,6 +75,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
         var placed = new SortedDictionary<string, int>(StringComparer.Ordinal);
         var notPlaced = new SortedDictionary<string, (int, string)>(StringComparer.Ordinal);
         void Not(string what, string example) => notPlaced[what] = notPlaced.TryGetValue(what, out var seen) ? (seen.Item1 + 1, seen.Item2) : (1, example.Length > 90 ? example[..90] : example);
+        void Counted(string what) => placed[what] = placed.GetValueOrDefault(what) + 1;
         void Did(OutputRow row) { var key = row.Field + (row.Code is null ? "" : $" ({row.Code})"); placed[key] = placed.GetValueOrDefault(key) + 1; }
         var coded = profile.Coded.ToDictionary(c => c.Field, c => (c.Separator, Regex: new Regex(c.Pattern, RegexOptions.Compiled | RegexOptions.Singleline)), StringComparer.OrdinalIgnoreCase);
         var idField = profile.Rows.FirstOrDefault(r => r.As == OutputKinds.Id)?.Field ?? throw new InvalidOperationException("The profile has no row \"as\": \"id\": nothing says which field names a record.");
@@ -255,12 +261,20 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                         var role = said is null ? null : profile.RoleOf(said);
                         // (a bracket after a body's name is mostly a qualifier, "Bonhams (Firm)": only a field said to carry roles reports one it does not know)
                         if (said is not null && role is null && row.RoleInBrackets) Not($"{name.Field}: a role not in the table: {said.ToLowerInvariant()}", name.Raw);
-                        if (role is not null && role.Activity != "Creation")
+                        var activity = role?.Activity;
+                        if (role is not null)
+                        {
+                            var published = year is not null && FourDigits.Match(year) is { Success: true } y4 ? int.Parse(y4.Value, System.Globalization.CultureInfo.InvariantCulture) : (int?)null;
+                            (activity, var by) = profile.ActivityOf(role, said!, name.EntityId, name.Died, published);
+                            if (by == "entity") Counted($"{name.Field}: a role written as a person said of that entity ({said!.ToLowerInvariant()}: {(activity == "Other" ? "what the work is about" : "a maker")})");
+                            else if (by == "rule") Counted($"{name.Field}: a role written as what the work is about, the one named having died before it was published ({said!.ToLowerInvariant()})");
+                        }
+                        if (role is not null && activity != "Creation")
                         {
                             // a role that is not a part in making the WORK goes where it belongs (the first converter's notes: "binder and
                             // printer are Production on HMO", "former owner, donor ... to Provenance Statement", "addressee becomes a subject")
                             var kind = new LinkedArtNet.Type(role.Id, role.Label);
-                            switch (role.Activity)
+                            switch (activity)
                             {
                                 case "Production":      // made the copy: a part of each copy's production, with the role
                                     onCopies.Add(c => { if (c is HumanMadeObject made) ((made.ProducedBy ??= new Production()).Part ??= []).Add(new Production { CarriedOutBy = [maker], ClassifiedAs = [kind] }); });
@@ -279,7 +293,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                                 case "Other":           // written to, not written by: what the work is about
                                     (work.About ??= []).Add(maker);
                                     break;
-                                default: Not($"{name.Field}: a role of the kind {role.Activity} ({said!.ToLowerInvariant()}): not written yet", name.Raw); break;
+                                default: Not($"{name.Field}: a role of the kind {activity} ({said!.ToLowerInvariant()}): not written yet", name.Raw); break;
                             }
                             break;
                         }

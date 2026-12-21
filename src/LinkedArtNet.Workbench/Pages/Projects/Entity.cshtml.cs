@@ -68,6 +68,8 @@ public sealed class EntityModel(IAlignmentApi api) : BackendProjectPageModel(api
 
     public Task<IActionResult> OnPostLabelAsync(string id, string label) => Act(id, "label", new LabelChange(id, label ?? ""));
     public Task<IActionResult> OnPostNameAsideAsync(string id, string name, bool aside) => Act(id, "name-aside", new NameAside(id, name ?? "", aside));
+    /// <summary>How this entity named in a role is written in the output: "maker", "subject", or empty to leave it to the profile.</summary>
+    public Task<IActionResult> OnPostRoleAsAsync(string id, string role, string? written) => Act(id, "role-as", new RoleAs(id, role ?? "", string.IsNullOrEmpty(written) ? null : written));
     public Task<IActionResult> OnPostClassAsync(string id, string cls) => Act(id, "class", new ClassChange(id, cls ?? ""));
     /// <summary>The queued strings ticked on the page are this entity: each decided as the same, as its own card's "Same as" does.</summary>
     public Task<IActionResult> OnPostTheseTooAsync(string id, long[]? strings) => Act(id, "same-as", new StringsOfEntity(id, strings ?? []));

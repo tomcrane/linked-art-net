@@ -102,7 +102,13 @@ public sealed record OutputPlace(string Path, string Label);
 /// "Activity" the publishing itself (a publisher said among the makers); "Publication" a part of the publishing (bookseller);
 /// "Other" what the work is about (addressee). The names are the first converter's.)</summary>
 /// <summary>A role a name plays, and the kind of activity it is a part of: Creation (of the work), Production (of the copy), Provenance, Publication, Subject.</summary>
-public sealed record OutputRole(string Id, string? Label, string Activity);
+/// <param name="AboutIfDiedBefore">
+/// For a role of the activity Creation: one named in it who had died before the year the work was published is what the work is
+/// ABOUT, not one of its makers (the owner, 2026-12-21: "Constable, John (artist)" in an exhibition catalogue of 2014; the
+/// pictures are his and the catalogue is not). A project turns it on role by role: it suits "artist" in a library of books on
+/// art, and never "author", whose book may be printed after their death.
+/// </param>
+public sealed record OutputRole(string Id, string? Label, string Activity, bool AboutIfDiedBefore = false);
 
 /// <summary>
 /// A project's own knowledge of what its export becomes in Linked Art: a table a person reads and mends, made first from the
@@ -135,6 +141,13 @@ public sealed record OutputProfile
     public Dictionary<string, Concept> Languages { get; init; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, MediumPair> Media { get; init; } = new(StringComparer.Ordinal);
     public Dictionary<string, OutputRole> Roles { get; init; } = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>
+    /// What a person has said of ONE entity in a role, over the table and its rule: by the entity's address, then the role as the
+    /// records write it, the activity ("Creation": it made the work; "Other": the work is about it). The third layer of three: the
+    /// role's activity in <see cref="Roles"/> is the default, <see cref="OutputRole.AboutIfDiedBefore"/> the rule, and this the word
+    /// of someone who knows (a living artist's own book; a dead artist whose letters were edited into one).
+    /// </summary>
+    public Dictionary<string, Dictionary<string, string>> RolesOfEntities { get; init; } = new(StringComparer.Ordinal);
     /// <summary>The places copies are kept, by the export's code ("LS1"): a copy's current location. A code not here is counted.</summary>
     public Dictionary<string, OutputPlace> Locations { get; init; } = new(StringComparer.Ordinal);
     /// <summary>The place all of those lie within (the institution's building), if said.</summary>
@@ -156,6 +169,21 @@ public sealed record OutputProfile
     // (a table read back from JSON does not keep its way of comparing: these look up without regard to case whatever made it)
     public Concept? LanguageOf(string code) => Languages.FirstOrDefault(kv => string.Equals(kv.Key, code, StringComparison.OrdinalIgnoreCase)).Value;
     public OutputRole? RoleOf(string said) => Roles.FirstOrDefault(kv => string.Equals(kv.Key, said, StringComparison.OrdinalIgnoreCase)).Value;
+
+    /// <summary>What a person said of this entity in this role, if anything.</summary>
+    public string? SaidOf(string entityId, string role) =>
+        RolesOfEntities.TryGetValue(entityId, out var roles) ? roles.FirstOrDefault(kv => string.Equals(kv.Key, role, StringComparison.OrdinalIgnoreCase)).Value : null;
+
+    /// <summary>
+    /// How one entity named in a role is written on one work, and which of the three layers said so ("entity", "rule", "table"):
+    /// what a person said of the entity; else the rule of a maker dead before the work's year; else the role's own activity.
+    /// </summary>
+    public (string Activity, string By) ActivityOf(OutputRole role, string said, string entityId, int? died, int? published)
+    {
+        if (SaidOf(entityId, said) is { } set) return (set, "entity");
+        if (role is { Activity: "Creation", AboutIfDiedBefore: true } && died is { } d && published is { } y && d < y) return ("Other", "rule");
+        return (role.Activity, "table");
+    }
 
     private static readonly global::System.Collections.Concurrent.ConcurrentDictionary<string, Regex> Expressions = new();
 

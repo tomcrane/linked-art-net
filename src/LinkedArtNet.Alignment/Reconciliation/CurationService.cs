@@ -546,6 +546,49 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
     /// when nothing else points at it. Undo puts the string back in the queue.
     /// </summary>
     /// <returns>True when the entity the string stood on was removed with it.</returns>
+    /// <summary>
+    /// A person says a value names several things, and which (the owner, 2026-12-21, of "Sir John Soane's Museum and the Bank of
+    /// England": no rule cuts at "and"). The members are kept in the project's rules as that value's stated parts, so that every later
+    /// reading and collect agrees, and the value is decided as the list, each member a string of the field. Only in a field the rules
+    /// read as a list. Undo takes both back (<see cref="ForgetMembersAsync"/>).
+    /// </summary>
+    public async Task<IReadOnlyList<string>> NamesSeveralAsync(string dataset, long stringId, string reviewer, IReadOnlyList<string> members, CancellationToken ct = default)
+    {
+        var s = await store.GetSourceStringAsync(stringId, ct) ?? throw new KeyNotFoundException($"No string {stringId}.");
+        if (!string.Equals(s.Dataset, dataset, StringComparison.Ordinal)) throw new InvalidOperationException("The string belongs to another project.");
+        var said = members.Select(m => m.Trim()).Where(m => m.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (said.Count < 2) throw new ArgumentException("Give the names it holds, one to a line: two or more.");
+        if (said.Any(m => StringKey.Normalise(m) == StringKey.Normalise(s.Raw))) throw new ArgumentException("A name it holds cannot be the whole of it.");
+        var project = await store.GetProjectAsync(dataset, ct) ?? throw new KeyNotFoundException($"No project {dataset}.");
+        var manifest = ProjectManifest.FromJson(project.ManifestJson);
+        if (!manifest.Contexts.TryGetValue(s.Context, out var field) || field.Parts is not { Shape: PartsShape.List } parts)
+            throw new InvalidOperationException($"The project's rules do not read {s.Context} as a field that can name several.");
+        var stated = new Dictionary<string, List<string>>(parts.Stated ?? [], StringComparer.Ordinal) { [s.Raw.Trim()] = said };
+        var contexts = new Dictionary<string, ContextRuleJson>(manifest.Contexts, StringComparer.OrdinalIgnoreCase) { [s.Context] = field with { Parts = parts with { Stated = stated } } };
+        await store.UpsertProjectAsync(project with { ManifestJson = (manifest with { Contexts = contexts }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow }, ct);
+        await reconciler.DecideAsMembersAsync(dataset, s, said, reviewer, ct);
+        // the records of the value are the records of each name it holds, now and not only after the next collect
+        var records = await store.ExamplesForAsync(s.Id, int.MaxValue, ct);
+        if (records.Count > 0)
+            await store.PutExamplesAsync([.. (await store.PartsAsync(s.Id, ct)).SelectMany(part => records.Select(r => r with { StringId = part.Id, ParentStringId = s.Id }))], ct);
+        return said;
+    }
+
+    /// <summary>After an undo: a value no longer decided as a list loses the parts a person stated of it. True when there were some.</summary>
+    public async Task<bool> ForgetMembersAsync(string dataset, long stringId, CancellationToken ct = default)
+    {
+        if (await store.GetSourceStringAsync(stringId, ct) is not { } s || await store.DecisionForAsync(stringId, ct) is { Method: DecisionMethod.List }) return false;
+        if (await store.GetProjectAsync(dataset, ct) is not { ManifestJson: not null } project) return false;
+        var manifest = ProjectManifest.FromJson(project.ManifestJson);
+        if (!manifest.Contexts.TryGetValue(s.Context, out var field) || field.Parts?.Stated is not { } was || !was.ContainsKey(s.Raw.Trim())) return false;
+        var stated = new Dictionary<string, List<string>>(was, StringComparer.Ordinal);
+        stated.Remove(s.Raw.Trim());
+        var contexts = new Dictionary<string, ContextRuleJson>(manifest.Contexts, StringComparer.OrdinalIgnoreCase) { [s.Context] = field with { Parts = field.Parts with { Stated = stated.Count > 0 ? stated : null } } };
+        await store.UpsertProjectAsync(project with { ManifestJson = (manifest with { Contexts = contexts }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow }, ct);
+        await store.ClearPartsAsync(stringId, ct);
+        return true;
+    }
+
     public async Task<bool> NotANameAsync(string dataset, long stringId, string reviewer, string reason, string? note = null, CancellationToken ct = default)
     {
         if (reason is not (NothingKnown or RecordWantsFixing)) throw new ArgumentException("Say which: nothing is known, or the record wants fixing.");

@@ -43,8 +43,10 @@ public sealed record PartsRule(PartsShape Shape, string Separator, string? Conte
     {
         if (Stated is not null && Stated.TryGetValue(raw.Trim(), out var said)) return said;
         var pieces = raw.Split(Separator, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-        if (Shape != PartsShape.List || (Joining is not { Count: > 0 } && !ForBy)) return pieces;
-        return [.. pieces.SelectMany(Joined)];
+        if (Shape != PartsShape.List) return pieces;
+        IEnumerable<string> cut = Joining is { Count: > 0 } || ForBy ? pieces.SelectMany(Joined) : pieces;
+        // a member a person has said the parts of is those parts here too ("X in association with A and B", where "A and B" was stated)
+        return Stated is null ? [.. cut] : [.. cut.SelectMany(p => Stated.TryGetValue(p, out var within) ? within : [p])];
     }
 
     private IEnumerable<string> Joined(string piece)

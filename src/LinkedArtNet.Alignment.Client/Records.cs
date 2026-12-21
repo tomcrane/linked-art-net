@@ -1003,6 +1003,9 @@ public sealed record TextOfString(long Id, string Text);
 /// <summary>An entity's strings decided as not names, for the reason given: "nothing-known" or "record-wants-fixing".</summary>
 public sealed record NotANameDecision(string Id, string Reason);
 
+/// <summary>One name a string decided as a list holds: the string's id and the name as written.</summary>
+public sealed record CardNamed(long Id, string Raw);
+
 /// <summary>The fifth check's list: people aligned to a namesake. <c>YearsBefore</c>: the fewest years a person is born before the first record that names them.</summary>
 public sealed record NamesakeList(int YearsBefore, IReadOnlyList<Namesake> Items);
 
@@ -1287,6 +1290,10 @@ public sealed record DeskCard
     public IReadOnlyList<StringRef> Mates { get; init; } = [];
     /// <summary>For a part of a compound heading: the names it would make were the mark a hyphen.</summary>
     public IReadOnlyList<CardJoin> HyphenJoins { get; init; } = [];
+    /// <summary>In a field that can name several: the names this string would be cut into, offered to a person to correct (the string alone when nothing suggests a cut). Null where the act "members" does not apply.</summary>
+    public IReadOnlyList<string>? Members { get; init; }
+    /// <summary>For a string decided as a list: the names it holds, each a string of its own.</summary>
+    public IReadOnlyList<CardNamed> MembersNow { get; init; } = [];
     /// <summary>What has been logged for the cataloguers from this string.</summary>
     public IReadOnlyList<CardLogged> Logged { get; init; } = [];
     /// <summary>The decisions single records of the string have.</summary>

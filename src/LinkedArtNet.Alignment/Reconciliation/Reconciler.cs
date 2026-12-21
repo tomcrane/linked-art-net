@@ -226,10 +226,11 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
     /// entity, which the entity's name would otherwise claim again at once (2026-11-25: "Wood, Christopher, 1901-1930" reopened from the
     /// wrong Christopher Wood and back on it a minute later by exact name). An accepted record still lands on the entity that holds it.
     /// </summary>
-    public async Task<Evaluation> ReconcileOneAfreshAsync(string dataset, SourceString s, string? runId = null, CancellationToken ct = default)
+    /// <param name="decideParts">False to leave the parts no one has decided as they are, to wait for a reconcile: the string is still decided as its parts.</param>
+    public async Task<Evaluation> ReconcileOneAfreshAsync(string dataset, SourceString s, string? runId = null, CancellationToken ct = default, bool decideParts = true)
     {
         var evaluation = await EvaluateAsync(dataset, s, includeStore: false, ct);
-        if (evaluation.Outcome == Outcome.Decomposed) return await DecomposeAsync(dataset, s, evaluation, runId, ct);
+        if (evaluation.Outcome == Outcome.Decomposed) return await DecomposeAsync(dataset, s, evaluation, runId, ct, decideParts);
         await CommitAsync(dataset, s, evaluation, runId, ct);
         return evaluation;
     }
@@ -264,7 +265,7 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
     /// the parts context), linked in order, and reconciled when it has no decision yet. A list's decision is the list,
     /// with no entity; a compound heading's is composite, with the heading's own Type entity (doc 10, section 7.5).
     /// </summary>
-    private async Task<Evaluation> DecomposeAsync(string dataset, SourceString s, Evaluation e, string? runId, CancellationToken ct)
+    private async Task<Evaluation> DecomposeAsync(string dataset, SourceString s, Evaluation e, string? runId, CancellationToken ct, bool decideParts = true, string? reviewer = null)
     {
         var reading = e.Reading;
         var compound = reading.Shape == PartsShape.Compound;
@@ -275,7 +276,7 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             var part = await store.CollectAsync(dataset, reading.PartContext(i, s.Context), reading.Parts[i], ct: ct, count: false);
             await store.LinkPartAsync(s.Id, i, part.Id, compound ? (i == 0 ? "head" : "sub") : "member", ct);
             ids.Add(part.Id);
-            if (await store.DecisionForAsync(part.Id, ct) is null) decided.Add(await ReconcileOneDetailedAsync(dataset, part, runId, ct));
+            if (decideParts && await store.DecisionForAsync(part.Id, ct) is null) decided.Add(await ReconcileOneDetailedAsync(dataset, part, runId, ct));
         }
         if (compound)
         {
@@ -283,8 +284,22 @@ public sealed class Reconciler(IAlignmentStore store, IdentifierScheme scheme, I
             await store.DecideAsync(s.Id, entity.Id, DecisionMethod.Composite, Evidence("composite", reading, e.Groups, new { parts = ids, texts = reading.Parts }), runId: runId, ct: ct);
         }
         else
-            await store.DecideAsync(s.Id, null, DecisionMethod.List, Evidence("list", reading, [], new { parts = ids, texts = reading.Parts }), runId: runId, ct: ct);
+            await store.DecideAsync(s.Id, null, DecisionMethod.List, Evidence("list", reading, [], new { parts = ids, texts = reading.Parts, stated = reviewer is null ? (bool?)null : true }), reviewer, runId: runId, ct: ct);
         return e with { Parts = decided };
+    }
+
+    /// <summary>
+    /// A person says a value names several things, and which (the desk, 2026-12-21: "Sir John Soane's Museum and the Bank of England"
+    /// is two bodies, and no rule can know it): the value is decided as that list, each member a string of the field that is decided
+    /// now if no one has decided it. The caller keeps the members in the project's rules (<see cref="PartsRule.Stated"/>), so that a
+    /// later reading agrees.
+    /// </summary>
+    public async Task<Evaluation> DecideAsMembersAsync(string dataset, SourceString s, IReadOnlyList<string> members, string reviewer, CancellationToken ct = default)
+    {
+        var read = Read(s);
+        var reading = read with { Parts = members, PartsRule = read.PartsRule is { Shape: PartsShape.List } rule ? rule : new PartsRule(PartsShape.List, ";") };
+        await store.ClearPartsAsync(s.Id, ct);
+        return await DecomposeAsync(dataset, s, new Evaluation(Outcome.Decomposed, reading, []), null, ct, reviewer: reviewer);
     }
 
     /// <summary>The heading's own concept: the project's existing Type entity under that label when it has one (the imported headings keep their identifiers), else a new one under the identifier the earlier pipeline gave the string, else under a fresh one. Its parts are the decisions of its part strings, read at export.</summary>

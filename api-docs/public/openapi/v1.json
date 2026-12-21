@@ -8671,6 +8671,114 @@
         }
       }
     },
+    "/v1/projects/{project}/desk/{id}/members": {
+      "post": {
+        "tags": [
+          "Desk"
+        ],
+        "summary": "The string names several things",
+        "description": "\u0060text\u0060: the names it holds, one to a line, two or more. The string is decided as that list; each name is a string of the field, decided now if no one has decided it; the value\u0027s records count for each; and the project\u0027s rules keep the names as this value\u0027s stated parts, so a later collect agrees. Only in a field the rules read as a list. Undo takes it back. Answers what was done, and where the desk goes next. Refused with 503 while the back end is in maintenance.",
+        "operationId": "desk-members",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "#/components/schemas/DeskAct"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeskDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project}/desk/{id}/record-wrong": {
       "post": {
         "tags": [
@@ -10890,6 +10998,27 @@
         },
         "description": "A candidate: a record of an authority file, or (\u0060IsStore\u0060) an entity of the project. \u0060Veto\u0060: ruled out, for the \u0060Reason\u0060 given."
       },
+      "CardNamed": {
+        "required": [
+          "id",
+          "raw"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "raw": {
+            "type": "string"
+          }
+        },
+        "description": "One name a string decided as a list holds: the string\u0027s id and the name as written."
+      },
       "CardNear": {
         "required": [
           "id",
@@ -13041,6 +13170,23 @@
               "$ref": "#/components/schemas/CardJoin"
             },
             "description": "For a part of a compound heading: the names it would make were the mark a hyphen."
+          },
+          "members": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "In a field that can name several: the names this string would be cut into, offered to a person to correct (the string alone when nothing suggests a cut). Null where the act \u0022members\u0022 does not apply."
+          },
+          "membersNow": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardNamed"
+            },
+            "description": "For a string decided as a list: the names it holds, each a string of its own."
           },
           "logged": {
             "type": "array",

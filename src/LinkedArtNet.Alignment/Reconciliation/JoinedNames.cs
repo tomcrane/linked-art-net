@@ -64,6 +64,10 @@ public sealed class JoinedNames(IAlignmentStore store)
         return [side];
     }
 
+    /// <summary>What a person is first offered when they say a value names several: the rule's cut, else a cut at "and"; the value alone when neither cuts it.</summary>
+    public static IReadOnlyList<string> Suggested(string raw, PartsRule rule) =>
+        rule.Pieces(raw) is { Count: >= 2 } pieces ? pieces : CutAtAnd(raw.Trim(), n => !string.Equals(n, raw.Trim(), StringComparison.Ordinal));
+
     public async Task<JoinedNamesReport> DryRunAsync(string dataset, string context, ProjectManifest manifest, IProgress<string>? progress = null, CancellationToken ct = default)
     {
         var rule = Proposed(manifest, context);

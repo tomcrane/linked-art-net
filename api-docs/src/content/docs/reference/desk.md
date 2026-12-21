@@ -221,6 +221,7 @@ An act may carry `context` too: the field the desk was narrowed to. `skip` uses 
 | `share` | give each record its own | `picks`, `local`, `note` |
 | `record-undo` | take back one record's own decision | `decision` |
 | `not-a-name` | the string is not a name; no entity stands for it | `reason`, `note`, `also` |
+| `members` | the string names several things: decided as the names given, each a string of the field with this value's records; kept in the project's rules as the value's stated parts. Only in a field the rules read as a list; the card's `members` proposes the names (null where the act does not apply), `membersNow` lists them once decided | `text` (one name to a line) |
 | `record-wrong` | the record is wrong: a finding for [the cataloguers](../lists/#for-the-cataloguers) | `kind`, `shouldRead`, `note` |
 | `join-hyphen` | the string is half of a hyphenated name | `name` |
 | `set-aside` | [set aside](../lists/#set-aside), still undecided | `mixed`, `text`, `also` |

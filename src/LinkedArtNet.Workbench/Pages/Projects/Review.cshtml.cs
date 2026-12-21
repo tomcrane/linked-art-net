@@ -271,6 +271,9 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
     public Task<IActionResult> OnPostLocalAsync(long id, string? label, string? note, string? url, string? cls, string[]? records, long[]? also) =>
         DoAsync(id, "local", new DeskAct(Label: label, Note: note, Url: url, Class: cls, Records: records, Also: also));
 
+    /// <summary>The string names several things (the owner, 2026-12-21): decided as the names given, one to a line.</summary>
+    public Task<IActionResult> OnPostMembersAsync(long id, string? members) => DoAsync(id, "members", new DeskAct(Text: members));
+
     /// <summary>The string is not a name (the owner, 2026-11-22): no entity, and it leaves the queue.</summary>
     public Task<IActionResult> OnPostNotANameAsync(long id, string? reason, string? note, long[]? also) => DoAsync(id, "not-a-name", new DeskAct(Reason: reason, Note: note, Also: also));
 

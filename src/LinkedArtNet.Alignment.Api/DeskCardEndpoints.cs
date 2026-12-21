@@ -77,6 +77,8 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
     private readonly List<DecidedString> Mates = [];
     private IReadOnlyList<(string Id, string Label, int Records)> NearSpellings = [];
     private IReadOnlyList<(string Name, IReadOnlyList<string> Headings)> HyphenJoins = [];
+    private IReadOnlyList<string>? Members;
+    private IReadOnlyList<SourceString> MembersNow = [];
 
     private static int? YearOf(string? date) => date is not null && Regex.Match(date, @"(1[4-9][0-9]{2}|20[0-2][0-9])") is { Success: true } m ? int.Parse(m.Value, CultureInfo.InvariantCulture) : null;
 
@@ -454,6 +456,11 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             foreach (var d in await store.RecordDecisionsForStringAsync(Item.String.Id, ct)) RecordDecisions[d.System + "|" + d.RecordId] = d;
             Logged = await store.FindingsForStringAsync(Item.String.Id, ct);
             if (Item.Decision.Method is DecisionMethod.Queued or DecisionMethod.Minted) EarlierCopies = await store.EarlierCopiesAsync(Item.String.Id, ct);
+            if (p.Reconciler.Options.Contexts.TryGetValue(Item.String.Context, out var listRule) && listRule.Parts is { Shape: PartsShape.List } listParts)
+            {
+                if (Item.Decision.Method == DecisionMethod.List) MembersNow = await store.PartsAsync(Item.String.Id, ct);
+                else Members = JoinedNames.Suggested(Item.String.Raw, listParts);
+            }
             if (HeadingResplit.PartContexts(p.Reconciler.Options).Contains(Item.String.Context)) HyphenJoins = await new HeadingResplit(store).ProposedJoinsAsync(Item.String, ct);
             if (Item.Decision.Method == DecisionMethod.Queued)
             {
@@ -668,6 +675,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             NearSpellings = [.. NearSpellings.Select(n => new Wire.CardNear(n.Id, n.Label, n.Records))],
             Mates = [.. Mates.Select(m => Ref(m.String))],
             HyphenJoins = [.. HyphenJoins.Select(j => new Wire.CardJoin(j.Name, j.Headings))],
+            Members = Members, MembersNow = [.. MembersNow.Select(m => new Wire.CardNamed(m.Id, m.Raw))],
             Logged = [.. Logged.Select(f => new Wire.CardLogged(f.Kind, f.Suggestion, f.Why, f.RaisedBy, f.RaisedAt, f.Status))],
             RecordDecisions = [.. RecordDecisions.Values.Select(Of)],
             Just = JustEntity is null ? null : new(JustEntity.Id, JustEntity.Label),

@@ -278,6 +278,15 @@ else
                 }
                 @if (item.Entity is not null) { <text>: it is </text><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(item.Entity.Id)" target="_blank" rel="noopener">@item.Entity.Label</a>@if (tookWhere is not null) { <text> (@string.Join(", ", tookWhere.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0 && x != "World").Take(3)))</text> } <span class="tag">@item.Entity.Class</span> <span class="tag">@item.Entity.Status</span>@(item.Entity.Equivalents.Count == 0 ? ", a local authority with no identifier elsewhere" : $", with {item.Entity.Equivalents.Count} identifier{(item.Entity.Equivalents.Count == 1 ? "" : "s")}")<text>.</text> }
                 else if (item.Decision.Method == "not-a-name") { <text>: <strong>it is not a name</strong>, @(notNameWhy == DeskWords.RecordWantsFixing ? "and its record wants fixing" : "the cataloguer's way of saying that nothing is known"). No entity stands for it.</text> }
+                else if (item.Decision.Method == "list" && Model.Card.MembersNow.Count > 0)
+                {
+                    <text>: <strong>it names @Model.Card.MembersNow.Count things</strong>, each decided on its own: </text>
+                    @foreach (var (m, mi) in Model.Card.MembersNow.Select((m, mi) => (m, mi)))
+                    {
+                        @(mi == 0 ? "" : "; ")<a href="/p/@Model.Dataset/review?id=@m.Id" data-member>@m.Raw</a>
+                    }
+                    <text>.</text>
+                }
                 else { <text>: left unresolved.</text> }
             </p>
             @if (tookWhy is not null) { <p class="small"><strong>Why:</strong> @tookWhy.</p> }
@@ -1443,6 +1452,18 @@ else
             <input type="text" id="nnote" name="note" placeholder="what is left of “S.l.”, by the look of it" />
             <div class="actions"><button type="submit">Not a name</button></div>
         </form>
+        @* the fourth answer (the owner, 2026-12-21): it is more than one name. No rule cuts at "and", so a person says so here *@
+        @if (Model.Card.Members is { } members)
+        {
+            <form method="post" asp-page-handler="Members" asp-route-method="@Model.Method" asp-route-context="@Model.Context" class="card" data-members>
+                <input type="hidden" name="id" value="@item.String.Id" />
+                <h3 style="margin-top:0">It is more than one name</h3>
+                <p class="small muted">Two bodies or people written as one value. Put each name on a line of its own, as it should read. Each becomes a name in its own right, matched or left waiting like any other, and the records of this value count for every one of them. Undo takes it back.</p>
+                <label for="mnames">The names it holds, one to a line</label>
+                <textarea id="mnames" name="members" rows="@Math.Max(3, members.Count + 1)" required style="width:100%">@string.Join("\n", members)</textarea>
+                <div class="actions"><button type="submit">Decide as these names</button></div>
+            </form>
+        }
     </div>
     </details>
     @if (decidedCard) { @Html.Raw("</details>") }

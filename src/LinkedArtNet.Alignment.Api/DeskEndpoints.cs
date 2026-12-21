@@ -221,6 +221,13 @@ public static class DeskEndpoints
                     : "Decided: not a name, and its record wants fixing. No entity stands for it.") + (with == 0 ? "" : $" {with} more string{(with == 1 ? "" : "s")} decided with it."));
             }),
 
+        ["members"] = ("The string names several things", "`text`: the names it holds, one to a line, two or more. The string is decided as that list; each name is a string of the field, decided now if no one has decided it; the value's records count for each; and the project's rules keep the names as this value's stated parts, so a later collect agrees. Only in a field the rules read as a list. Undo takes it back.",
+            async (p, _, login, id, a, ct) =>
+            {
+                var said = await p.Curation.NamesSeveralAsync(p.Project.Dataset, id, login, (a.Text ?? "").Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries), ct);
+                return GoesOn(id, $"Decided: it names {said.Count} things, {string.Join("; ", said)}. Each is a name of its own now, with this value's records, matched or waiting like any other.");
+            }),
+
         ["record-wrong"] = ("The record is wrong", "A finding is raised for the cataloguers on the string's records: `kind` of fault, `shouldRead` what the text should have said, `note`. The string is still to decide.",
             async (p, _, login, id, a, ct) =>
             {
@@ -314,7 +321,7 @@ public static class DeskEndpoints
             async (p, _, _, id, _, _) => { await p.Desk.UnskipAsync(p.Project.Dataset, id); return Stays(id, "Back in its place."); }),
 
         ["undo"] = ("Undo the string's last decision", "The decision before it stands again. A merge made with the decision is not undone. A string no one has decided is left as it is.",
-            async (p, _, _, id, _, _) => Stays(id, await p.Desk.UndoAsync(p.Project.Dataset, id) is { } restored ? $"Undone. What stood before stands again: {(restored.Reviewer is { } who ? $"{who}'s decision of {restored.DecidedAt:yyyy-MM-dd}" : restored.RunId is not null ? $"the decision of the run of {restored.DecidedAt:yyyy-MM-dd}" : $"what the rules settled on {restored.DecidedAt:yyyy-MM-dd}")} ({restored.Method}), shown below." : "Nothing to undo: no one has decided this string at the desk, and it is as the last run left it.")),
+            async (p, _, _, id, _, _) => Stays(id, await p.Desk.UndoAsync(p.Project.Dataset, id) is { } restored && (await p.Curation.ForgetMembersAsync(p.Project.Dataset, id) || true) ? $"Undone. What stood before stands again: {(restored.Reviewer is { } who ? $"{who}'s decision of {restored.DecidedAt:yyyy-MM-dd}" : restored.RunId is not null ? $"the decision of the run of {restored.DecidedAt:yyyy-MM-dd}" : $"what the rules settled on {restored.DecidedAt:yyyy-MM-dd}")} ({restored.Method}), shown below." : "Nothing to undo: no one has decided this string at the desk, and it is as the last run left it.")),
     };
 
     private const int MoreAtMost = 12, MoreAsksAtMost = 6;

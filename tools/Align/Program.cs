@@ -844,7 +844,7 @@ switch (args[0])
         var progress = new Progress<string>(m => Console.Error.WriteLine($"  {m}"));
         var cleaned = Option("--keywords") is { } keywordsPath ? LinkedArtNet.Alignment.Import.HeritageExampleCollector.ReadCleanedKeywords(keywordsPath) : null;
         if (cleaned is not null) Console.Error.WriteLine($"  {cleaned.Count:N0} cleaned keywords read");
-        var collector = new LinkedArtNet.Alignment.Import.HeritageExampleCollector(store, cleaned, args.Contains("--create") ? await ManifestAsync(store, dataset) : null);
+        var collector = new LinkedArtNet.Alignment.Import.HeritageExampleCollector(store, cleaned, await ManifestAsync(store, dataset));
         var report = await collector.CollectAsync(dataset, file, system, perString, progress, collect: collect, create: args.Contains("--create"));
         if (args.Contains("--create")) Console.WriteLine($"system {system}: {collector.Created:N0} strings made that the project did not have"
             + (collector.LeftOut.Count == 0 ? "" : "; records the manifest leaves out: " + string.Join(", ", collector.LeftOut.OrderByDescending(kv => kv.Value).Select(kv => $"{kv.Value:N0} {kv.Key}")))
@@ -1866,11 +1866,12 @@ switch (args[0])
         if (byHand > 0) Console.WriteLine($"{byHand:N0} values a person decided are left as they are.");
         foreach (var name in joined.Names.Where(n => n.Method is not (DecisionMethod.List or DecisionMethod.Human)))
         {
-            await again.ReconcileOneAfreshAsync(dataset, name.String, joinedRun.Id);
+            // the members no one has decided wait for a reconcile, on the owner's word (2026-12-21)
+            await again.ReconcileOneAfreshAsync(dataset, name.String, joinedRun.Id, decideParts: false);
             if (++done % 100 == 0) Console.Error.WriteLine($"  {done:N0} decided afresh");
         }
         await store.FinishRunAsync(joinedRun.Id, null, $"joined names in {joinedField}: {done} values decided afresh as their members");
-        Console.WriteLine($"run {joinedRun.Id}: the rule saved on {joinedField}, {done:N0} values decided afresh as their members. Collect the records again for the members to have their records; `undo-run --run {joinedRun.Id}` takes the decisions back.");
+        Console.WriteLine($"run {joinedRun.Id}: the rule saved on {joinedField}, {done:N0} values decided afresh as their members; the members not seen before wait undecided for a reconcile. Collect the records again for the members to have their records; `undo-run --run {joinedRun.Id}` takes the decisions back.");
         return 0;
     }
 

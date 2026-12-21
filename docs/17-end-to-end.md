@@ -113,8 +113,11 @@ identifiers.
   read as its members, so that gathering by one of them reaches the record: a rule a project turns on for a
   field, with a dry run that lists what every such value would become. "and" is never cut by rule ("Thames and
   Hudson" is one body): a cut there is proposed only where both sides are names the field already has, and is
-  written down value by value. Terminal only (`Align joined-names`); not yet turned on for any project; the desk
-  has no action yet for saying "this names two bodies".
+  written down value by value. The rule is turned on from the terminal (`Align joined-names`); no workbench page
+  does it yet.
+- `BUILT` At the desk a person can say "it is more than one name" of a value in such a field and give the names,
+  one to a line: each becomes a name of its own with the value's records, the project's rules remember it, and
+  Undo takes it back.
 - `PART` Identifiers already in the records are gathered with the name they belong to. Built for an archive's
   authority file where cataloguers wrote VIAF or ULAN numbers into a text field, and for MARC records (subfields
   `$0` and `$1`).

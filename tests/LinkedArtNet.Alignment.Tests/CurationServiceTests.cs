@@ -748,4 +748,48 @@ public class CurationServiceTests(PostgresFixture pg)
         await curation.NotANamesakeAsync(ds, again.Id, "tester", "a child's book of verse");
         Assert.Empty(await curation.NamesakePeopleAsync(ds));
     }
+
+    [PostgresFact]
+    public async Task A_person_says_a_value_names_several_and_the_rules_keep_it_until_undone()
+    {
+        var ds = "cu-" + IdMinter.Generate(6);
+        var scheme = new IdentifierScheme("https://data.example.org/" + ds);
+        var now = DateTimeOffset.UtcNow;
+        await pg.Store.UpsertProjectAsync(new Project(ds, ds, null, "https://example.org/", ProjectManifest.PmcDefault.ToJson(), now, now));
+        var reconciler = new Reconciler(pg.Store, scheme, [], ProjectManifest.PmcDefault.ToOptions());
+        var curation = new CurationService(pg.Store, scheme, reconciler);
+        var desk = new ReviewService(pg.Store, scheme, reconciler);
+        var whole = await pg.Store.CollectAsync(ds, "publisher", "A Museum and the Bank of Somewhere");
+        await reconciler.ReconcileOneAsync(ds, whole);
+        Assert.Equal(DecisionMethod.Minted, (await pg.Store.DecisionForAsync(whole.Id))!.Method);
+        await pg.Store.PutExamplesAsync([new StringExample(whole.Id, "B1", "library", "A catalogue", "1999", "publisher", "{\"publisher\":[\"A Museum and the Bank of Somewhere\"]}")]);
+
+        // one name is no list, and a field the rules read as one thing cannot name several
+        await Assert.ThrowsAsync<ArgumentException>(() => curation.NamesSeveralAsync(ds, whole.Id, "tester", ["A Museum", " "]));
+        var person = await pg.Store.CollectAsync(ds, "persauthorfull", "Smith, A. and Jones, B.");
+        await Assert.ThrowsAsync<InvalidOperationException>(() => curation.NamesSeveralAsync(ds, person.Id, "tester", ["Smith, A.", "Jones, B."]));
+
+        Assert.Equal(["A Museum", "Bank of Somewhere"], await curation.NamesSeveralAsync(ds, whole.Id, "tester", ["A Museum", "Bank of Somewhere", ""]));
+        var decision = (await pg.Store.DecisionForAsync(whole.Id))!;
+        Assert.Equal((DecisionMethod.List, (string?)null, "tester"), (decision.Method, decision.EntityId, decision.Reviewer));
+        var parts = await pg.Store.PartsAsync(whole.Id);
+        Assert.Equal(["A Museum", "Bank of Somewhere"], parts.Select(p => p.Raw));
+        Assert.All(parts, p => Assert.Equal("publisher", p.Context));
+        foreach (var p in parts) Assert.NotNull(await pg.Store.DecisionForAsync(p.Id));
+        foreach (var p in parts) Assert.Equal("B1", Assert.Single(await pg.Store.ExamplesForAsync(p.Id)).RecordId);
+        // and a value that holds this one as a member is read as the names within it
+        Assert.Equal(["A Press", "A Museum", "Bank of Somewhere"], (new PartsRuleJson(PartsShape.List, ";", Joined: true, Stated: ProjectManifest.FromJson((await pg.Store.GetProjectAsync(ds))!.ManifestJson).Contexts["publisher"].Parts!.Stated)
+            .ToRule(new ProjectManifest().Joiners)).Pieces("A Press in association with A Museum and the Bank of Somewhere"));
+        // the rules keep it: a reading under them agrees, and a collect would
+        var kept = ProjectManifest.FromJson((await pg.Store.GetProjectAsync(ds))!.ManifestJson);
+        Assert.Equal(["A Museum", "Bank of Somewhere"], kept.ToOptions().Contexts["publisher"].Parts!.Pieces("A Museum and the Bank of Somewhere"));
+
+        // undone: what stood before stands, and the rules forget it
+        Assert.NotNull(await desk.UndoAsync(ds, whole.Id));
+        Assert.True(await curation.ForgetMembersAsync(ds, whole.Id));
+        Assert.Equal(DecisionMethod.Minted, (await pg.Store.DecisionForAsync(whole.Id))!.Method);
+        Assert.Empty(await pg.Store.PartsAsync(whole.Id));
+        var after = ProjectManifest.FromJson((await pg.Store.GetProjectAsync(ds))!.ManifestJson);
+        Assert.Equal(["A Museum and the Bank of Somewhere"], after.ToOptions().Contexts["publisher"].Parts!.Pieces("A Museum and the Bank of Somewhere"));
+    }
 }

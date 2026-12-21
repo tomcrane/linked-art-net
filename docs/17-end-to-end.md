@@ -280,6 +280,9 @@ an auction house under five names over two centuries; "National Gallery" meaning
   page fetches it when it draws. Both AI helpers are now asked for such a sentence apart from their reasons (the
   desk's about who a name is, the families' about each connection); it is written out only where a person took the
   answer, marked as a helper's and unchecked. No stored answer has one yet.
+- `BUILT` Where a catalogue used a book's ISBN as its record number, the output says it is an ISBN too: only where
+  the number passes the ISBN check digit, and only where the project's profile says the catalogue did so. Each run
+  counts those written, those already stated, and those that fail the check.
 - `PART` Descriptions a project does not publish (a draft, one not open, a class of records) are left out of the
   archive's output by rules kept with the project, with whatever sits under them, counted by reason at every run; set from a terminal today
   (`Align archive-leave-out`), no page for it yet.

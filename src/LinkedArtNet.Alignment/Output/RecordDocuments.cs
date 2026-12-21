@@ -335,6 +335,24 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                 else if (numbers.Count > 0) Not($"accession numbers in a note: {(numbers.Count > copies.Count ? "more" : "fewer")} numbers than copies, not shared out", accessionNotes[0]);
             }
 
+            // a record number that is the book's ISBN (the profile says the catalogue did so): said as an ISBN too, where the check digit agrees
+            if (profile.RecordNumberMayBeIsbn && (Isbn.HasForm10(id) || (id.Length == 13 && id.All(char.IsAsciiDigit))))
+            {
+                void Count(string what) => placed[what] = placed.GetValueOrDefault(what) + 1;
+                if (!(Isbn.Valid10(id) || Isbn.Valid13(id))) Count("record number: has an ISBN's form and fails its check digit (not written as an ISBN)");
+                else
+                {
+                    var stated = (work.IdentifiedBy ?? []).OfType<Identifier>().Where(i => i.ClassifiedAs?.Any(c => c.Id?.EndsWith("/300417443", StringComparison.Ordinal) == true) == true)
+                        .Select(i => Isbn.Plain(i.Content ?? "")).ToHashSet(StringComparer.Ordinal);
+                    if (stated.Contains(id) || (id.Length == 10 && stated.Contains(Isbn.To13(id)))) Count("record number: the ISBN the record already states");
+                    else
+                    {
+                        work.WithIdentifier(id, i => i.WithClassifiedAs(Aat.Isbn));
+                        Count(stated.Count == 0 ? "record number: written as an ISBN too" : "record number: written as an ISBN too, where the record states another ISBN");
+                    }
+                }
+            }
+
             await WriteAsync(folder, $"{profile.WorkPath}{id}", work, ct);
             foreach (var (copy, key) in copies.Zip(keys)) await WriteAsync(folder, $"{profile.CopyPath}{id}/{key}", copy, ct);
             // the online copies: each a digital object that carries the work, read at its address

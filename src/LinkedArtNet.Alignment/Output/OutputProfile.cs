@@ -9,6 +9,28 @@ namespace LinkedArtNet.Alignment.Output;
 /// <summary>A concept by its address and name: the kind of a statement, an identifier or a name; a language; a role.</summary>
 public sealed record Concept(string Id, string? Label = null);
 
+/// <summary>An ISBN told by its form and its check digit, with nothing looked up.</summary>
+public static class Isbn
+{
+    /// <summary>The digits (and a final X) of a number written with hyphens or spaces.</summary>
+    public static string Plain(string text) => new string([.. text.Where(c => char.IsAsciiDigit(c) || c is 'X' or 'x')]).ToUpperInvariant();
+
+    /// <summary>Ten characters, nine digits and a digit or X: the form of an ISBN-10, whether or not the check digit agrees.</summary>
+    public static bool HasForm10(string s) => s.Length == 10 && s[..9].All(char.IsAsciiDigit) && (char.IsAsciiDigit(s[9]) || s[9] == 'X');
+
+    public static bool Valid10(string s) => HasForm10(s) && s.Select((c, i) => (10 - i) * (c == 'X' ? 10 : c - '0')).Sum() % 11 == 0;
+
+    public static bool Valid13(string s) => s.Length == 13 && s.All(char.IsAsciiDigit) && (s.StartsWith("978", StringComparison.Ordinal) || s.StartsWith("979", StringComparison.Ordinal))
+        && s.Select((c, i) => (c - '0') * (i % 2 == 0 ? 1 : 3)).Sum() % 10 == 0;
+
+    /// <summary>The 13-digit form of a valid ISBN-10.</summary>
+    public static string To13(string ten)
+    {
+        var body = "978" + ten[..9];
+        return body + (10 - body.Select((c, i) => (c - '0') * (i % 2 == 0 ? 1 : 3)).Sum() % 10) % 10;
+    }
+}
+
 /// <summary>
 /// One row of a project's output profile: one field of its export (or one code within a coded field), what the description of
 /// the export counted of it, and WHAT IT BECOMES in the Linked Art. The owner, 2026-12-05: nothing is lost by accident; what is
@@ -101,6 +123,13 @@ public sealed record OutputProfile
     /// <summary>The address of a record's online copies below the project's.</summary>
     public string DigitalPath { get; init; } = "digital/";
     public List<CodedField> Coded { get; init; } = [];
+    /// <summary>
+    /// The catalogue used a book's ISBN as its record number where it had one: a record number that has an ISBN's form AND passes
+    /// its check digit is written as an ISBN too (beside the record number, which stays), unless the record states that ISBN
+    /// already. The check digit is what makes it safe: one number in eleven passes by chance. Each run counts those written,
+    /// those that have the form and fail the check, and those whose record states another ISBN.
+    /// </summary>
+    public bool RecordNumberMayBeIsbn { get; init; }
     public List<LeaveOut> LeaveOut { get; init; } = [];
     public List<OutputRow> Rows { get; init; } = [];
     public Dictionary<string, Concept> Languages { get; init; } = new(StringComparer.OrdinalIgnoreCase);
@@ -286,6 +315,7 @@ public static class OutputProfiles
     {
         var w = new StringWriter();
         w.WriteLine($"OUTPUT PROFILE of {Path.GetFileName(p.Export)} ({p.Records:N0} records)");
+        if (p.RecordNumberMayBeIsbn) w.WriteLine("a record number that has an ISBN's form and passes its check digit is written as an ISBN too");
         w.WriteLine($"records left out whole: {(p.LeaveOut.Count == 0 ? "none" : "")}");
         foreach (var l in p.LeaveOut) w.WriteLine($"  {l.Text()}");
         string Line(OutputRow r) => $"  {r.Field + (r.Code is null ? "" : $" ({(r.Code.Length == 0 ? "no code" : r.Code)})") + (r.Matches is null ? "" : $" ~ {r.Matches}"),-22} {(r.Code is null ? r.Records : r.Values),8:N0}  " +

@@ -153,6 +153,37 @@ public class RecordOutputTests : IDisposable
     }
 
     [Fact]
+    public async Task A_record_number_that_passes_an_ISBNs_check_is_written_as_an_ISBN_too_where_the_profile_says_the_catalogue_did_so()
+    {
+        var export = Path.Combine(_folder, "isbn.xml");
+        File.WriteAllText(export, """
+            <?xml version="1.0" encoding="utf-8"?>
+            <records>
+              <record ID="0300104723"><title>Passes the check</title></record>
+              <record ID="0300104724"><title>Has the form, fails the check</title></record>
+              <record ID="0713437707"><title>States its 13-digit form</title><isbn>978-0-7134-3770-6</isbn></record>
+              <record ID="D10686"><title>The catalogue's own number</title></record>
+            </records>
+            """);
+        var rows = new List<OutputRow> { new("@ID", As: OutputKinds.Id), new("title", As: OutputKinds.Title), new("isbn", As: OutputKinds.Identifier, Kind: new("http://vocab.getty.edu/aat/300417443", "ISBN")) };
+        Task<IReadOnlyList<RecordName>> None(string d, string s, string r, CancellationToken ct) => Task.FromResult<IReadOnlyList<RecordName>>([]);
+        int Isbns(string file) => Read(file).GetProperty("identified_by").EnumerateArray().Count(i => i.TryGetProperty("classified_as", out var c) && c.EnumerateArray().Any(k => k.GetProperty("id").GetString()!.EndsWith("300417443")));
+
+        var report = await new RecordOutput(None).WriteAsync("x", "https://data.example.org/x/", new OutputProfile { Rows = rows, RecordNumberMayBeIsbn = true }, export, Path.Combine(_folder, "out"));
+        Assert.Equal(1, Isbns("work/0300104723.json"));
+        Assert.Equal(0, Isbns("work/0300104724.json"));
+        Assert.Equal(1, Isbns("work/0713437707.json"));          // its own, not a second
+        Assert.Equal(0, Isbns("work/D10686.json"));
+        Assert.Equal(1, report.Placed["record number: written as an ISBN too"]);
+        Assert.Equal(1, report.Placed["record number: has an ISBN's form and fails its check digit (not written as an ISBN)"]);
+        Assert.Equal(1, report.Placed["record number: the ISBN the record already states"]);
+
+        // a profile that does not say so writes no ISBN from a record number
+        await new RecordOutput(None).WriteAsync("x", "https://data.example.org/x/", new OutputProfile { Rows = rows }, export, Path.Combine(_folder, "out"));
+        Assert.Equal(0, Isbns("work/0300104723.json"));
+    }
+
+    [Fact]
     public async Task Accession_numbers_in_a_note_go_to_the_copies_only_where_it_can_be_told_which()
     {
         var export = Path.Combine(_folder, "acn.xml");

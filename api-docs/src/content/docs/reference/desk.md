@@ -141,7 +141,7 @@ its list at once.
 | `evidence.groups` | the candidates, best first. A group is one record, or several that say they are one thing. A member is a record of an authority file or, with `isStore`, an entity of the project. `veto`: ruled out, for the `reason` given |
 | `evidence.hidden` | candidates level with the first that the card does not carry (it keeps twelve) |
 | `entity` | what the string stands on now: for a waiting string usually a placeholder (`provisional`, no identifier) |
-| `records` | by address, each authority record on the card: what it `says` it is, where (`parents`), what kind of place the gazetteer calls it (`placeKind`: "inhabited place", "unitary authority"), and what a pull from its source added (`pulled.madeFrom`: the works its heading was made from) |
+| `records` | by address, each authority record on the card: what it `says` it is, where (`parents`), what kind of place the gazetteer calls it (`placeKind`: "inhabited place", "unitary authority"), what Wikidata states of it in a phrase (`told`: "painter, printmaker; born in Nuremberg; worked in Venice"; null for a record with no such statements), and what a pull from its source added (`pulled.madeFrom`: the works its heading was made from) |
 An entity among the candidates (`entities`) carries `checks` where a check lists it: `check`, `title`, `says`. The page says so on its row and does not mark its group out.
 
 `longDead` and `aliveAtRecords` list, in a field that names who made the record, the candidates whose life ended more than 25 years before the string's first record and those alive at its records' dates. Among level candidates, where one of the second is level, the layout puts it first and the first last.

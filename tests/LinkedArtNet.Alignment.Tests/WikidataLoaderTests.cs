@@ -169,3 +169,22 @@ public class WikidataLoaderTests(PostgresFixture pg)
         Assert.Contains("German painter", durer.DataJson);
     }
 }
+
+public class RecordToldTests
+{
+    private static LinkedArtNet.Alignment.AuthorityRecord Record(string facts) =>
+        new("http://www.wikidata.org/entity/Q1", "wikidata", "X", ["X"], null, null, [], "{\"description\":\"d\",\"facts\":" + facts + "}", DateTimeOffset.UtcNow, "test");
+    private static string V(params string[] labels) => "[" + string.Join(",", labels.Select((l, i) => $"{{\"q\":\"Q{i + 2}\",\"l\":\"{l}\"}}")) + "]";
+
+    [Fact]
+    public void A_person_is_told_by_occupation_and_places_a_body_by_its_seat_and_succession_a_place_by_what_it_lies_in()
+    {
+        Assert.Equal("painter, printmaker; born in Nuremberg; died in Nuremberg; worked in Venice, Basel; member of Sodalitas Staupitziana",
+            LinkedArtNet.Alignment.Authorities.RecordSummary.Told(Record($"{{\"occupation\":{V("painter", "printmaker")},\"bornIn\":{V("Nuremberg")},\"diedIn\":{V("Nuremberg")},\"workedIn\":{V("Venice", "Basel")},\"citizenOf\":{V("Holy Roman Empire")},\"memberOf\":{V("Sodalitas Staupitziana")}}}")));
+        Assert.Equal("based in London; part of Department for Culture; formerly British Institution; founded by A Founder",
+            LinkedArtNet.Alignment.Authorities.RecordSummary.Told(Record($"{{\"seat\":{V("London")},\"country\":{V("United Kingdom")},\"parent\":{V("Department for Culture")},\"replaces\":{V("British Institution")},\"foundedBy\":{V("A Founder")}}}")));
+        Assert.Equal("in Suffolk, United Kingdom", LinkedArtNet.Alignment.Authorities.RecordSummary.Told(Record($"{{\"within\":{V("Suffolk")},\"country\":{V("United Kingdom")}}}")));
+        Assert.Equal("writer; citizen of France", LinkedArtNet.Alignment.Authorities.RecordSummary.Told(Record($"{{\"occupation\":{V("writer")},\"citizenOf\":{V("France")}}}")));
+        Assert.Null(LinkedArtNet.Alignment.Authorities.RecordSummary.Told(new("http://www.wikidata.org/entity/Q1", "wikidata", "X", ["X"], null, null, [], "{\"description\":\"d\"}", DateTimeOffset.UtcNow, "test")));
+    }
+}

@@ -1148,6 +1148,7 @@ else
                         <a class="small" href="@m.Uri" target="_blank" rel="noopener">@m.Uri</a>
                         @if (record is not null && record.Labels.Count > 1) { <div class="small muted">also: @string.Join(" · ", record.Labels.Where(l => l != record.Label).Take(6))</div> }
                         @if (record?.Description is { } desc) { <div class="small">@desc</div> }
+                        @if (record?.Told is { } told) { <div class="small" data-told>@told</div> }
                         @if (Model.Pictures && record?.Pulled is { } pulled)
                         {
                             @if (pulled.Picture is { ThumbUrl: { } th } pic) { <figure class="picture small"><a href="@pic.FilePage" target="_blank" rel="noopener"><img src="@th" alt="@pic.FileName" loading="lazy" /></a><figcaption class="small muted">@pic.Attribution</figcaption></figure> }

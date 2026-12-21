@@ -431,9 +431,10 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   notable work; a body's seat, country, parent, what it replaced and was replaced by, industry, founder; a place's
   country and what it lies within), each value the item's number and its English label. It replaces no record, so
   no write made outside the loader is lost; doc 11 section 8.11. RUN that day against the dump of 2026-10-23 (the
-  count is in the log, docs/15-log.md). NOT YET USED BY ANYTHING: next, show them on a candidate at the desk and in
-  the candidate's line to the AI helpers ("painter, born in Sudbury" tells two John Smiths apart where a one-line
-  description does not), and consider them as evidence in matching (an occupation that fits the record's role),
+  count is in the log, docs/15-log.md). SHOWN at the desk since the same day: a line under a Wikidata candidate's
+  description (`RecordSummary.Told`, the card's `records[].told`). NOT YET: in the "beside" comparison of design F,
+  on the entity page, in the candidate's line to the AI helpers (that changes what a paid question says: his word) ("painter, born in Sudbury" tells two John Smiths apart where a one-line
+  description does not), ; and consider them as evidence in matching (an occupation that fits the record's role),
   counted first. The dump is two months old; a fresh one is a download and so his word.
 - Remote sources and a wider Wikidata for what no authority holds (A 8734, A 8777).
 

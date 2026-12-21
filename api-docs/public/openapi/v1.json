@@ -11402,6 +11402,12 @@
               "null",
               "string"
             ]
+          },
+          "told": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "description": "A record of an authority file as the card needs it: what it says it is (\u0060Says\u0060), where (\u0060Parents\u0060), and what a pull from its source has added."

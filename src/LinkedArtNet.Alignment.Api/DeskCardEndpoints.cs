@@ -527,7 +527,7 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         var pulled = SourcePull.Read(r);
         return new(r.Uri, r.Source, r.Label, r.Labels, r.Type, r.Lifespan?.Display, RecordSummary.Says(r), Coordinates.Parents(r), description, parentString, IsAuctionHouse(r),
             pulled is null ? null : new(pulled.Source, pulled.At, pulled.Description, [.. pulled.Facts.Where(f => f.Key is "Found in" or "Occupation").Select(f => f.Value)],
-                pulled.Picture is { } pic ? new(pic.ThumbUrl, pic.FilePage, pic.FileName, pic.Attribution) : null));
+                pulled.Picture is { } pic ? new(pic.ThumbUrl, pic.FilePage, pic.FileName, pic.Attribution) : null), Told: RecordSummary.Told(r));
     }
 
     private static Wire.CardRecordDecision Of(RecordDecision d) => new(d.Id, d.System + "|" + d.RecordId, d.EntityId, d.EntityLabel, d.Reviewer, d.DecidedAt);

@@ -49,6 +49,7 @@ builder.Services.AddSingleton(sp =>
 builder.Services.AddSingleton<IAlignmentStore>(sp => sp.GetRequiredService<PostgresAlignmentStore>());
 builder.Services.AddSingleton<IJobStore>(sp => new PostgresJobStore(sp.GetRequiredService<PostgresAlignmentStore>().DataSource));
 builder.Services.AddSingleton<Access>();
+builder.Services.AddSingleton<OutputIndexes>();
 // a project's own services, built from its rules (its desk searches by name as the reconciler matches); the live sources, one HttpClient for the process
 builder.Services.AddSingleton<LinkedArtNet.Alignment.Authorities.IWebFetch>(_ => new LinkedArtNet.Alignment.Authorities.HttpWebFetch(new HttpClient()));
 builder.Services.AddSingleton<LinkedArtNet.Alignment.Reconciliation.ProjectServices>();
@@ -168,6 +169,7 @@ ListEndpoints.Map(v1);
 DeskEndpoints.Map(v1);
 DeskCardEndpoints.Map(v1);
 DeskHelpEndpoints.Map(v1);
+OutputEndpoints.Map(v1);
 
 // ---- jobs ---------------------------------------------------------------------------------------------------------------
 v1.MapGet("/job-kinds", (JobRunner runner) =>

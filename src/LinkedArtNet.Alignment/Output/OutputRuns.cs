@@ -140,7 +140,7 @@ public sealed class WriteOutputOperation : IJobOperation
     public JobNature Nature => JobNature.Reads;
     public string RequiredRole => ProjectRole.Operator;
     public bool NeedsProject => true;
-    public IReadOnlyList<string> Steps { get; } = ["records", "entities", "keep"];
+    public IReadOnlyList<string> Steps { get; } = ["records", "entities", "index", "keep"];
     public IReadOnlyList<JobArgument> Arguments { get; } =
     [
         new("export", "string", true, "the export file to read, by its name below the back end's folder of exports"),
@@ -183,6 +183,11 @@ public sealed class WriteOutputOperation : IJobOperation
         run.Step("entities");
         var entities = await OutputRuns.WriteEntitiesAsync(run.Store, project, folder, use == "discovery" ? "named" : "all", sayWaiting: use != "discovery", limit, run.Progress, ct);
         foreach (var line in entities.Summary) Tell(line);
+
+        // the index of the links between the documents, for whoever looks through what was written
+        run.Step("index");
+        var index = OutputIndex.Build(folder, project.IdentifierBase, run.Progress, ct);
+        Tell($"index: {index.Documents:N0} documents, {index.Links:N0} links between them, {index.Missing:N0} links to an address of the project's with no document");
 
         string? version = null;
         if (keep)

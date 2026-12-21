@@ -41,16 +41,22 @@ built and tested). NEXT, in this order:
 1. DONE 2026-12-21: the archive writer offers as link targets only library records with a WRITTEN document
    (`--written <folder>`, or the works already in the output folder): 1,789 links, 684 web pages; the archive
    rewritten into `reports/out-pmc-2026-full` with the set for the whole archive, 9,593 documents valid.
-2. A WAY TO EXPLORE WHAT WAS WRITTEN (the owner, 2026-12-21: "some way of exploring what the platform has just
-   created", which "implies the export location is accessible to the running web app"; a raw proxy over the JSON
-   "re-writing links in and out", or "something a bit nicer for the cataloguers"). Not discussed before; NOT BUILT.
-   PROPOSED: the back end serves a document of the latest written output by its address (it wrote the folder; the
-   workbench stays a front end); a workbench page shows it two ways: (a) the JSON as written, each address of the
-   project's a link to its page here, each outside address a link out; (b) a READING: label, kind, names,
-   statements with their sources, links by kind, and WHAT POINTS HERE (a set's members in order, the records about
-   a person), from an index of inbound links made when the output is written; for the archive, the levels above
-   as a trail and the members below. Ways in: an entity's page, a desk card, the front page. Later: one entity's
-   document made on demand from the store, so a decision shows without writing the whole.
+2. LOOKING THROUGH WHAT WAS WRITTEN: BUILT 2026-12-21 on the owner's word ("some way of exploring what the
+   platform has just created"; "we can usability-test it too"). The workbench page "Output" (`/p/{project}/output`),
+   answered by the back end from an index of the links between a folder's documents (`Output/OutputIndex.cs`,
+   `_index.tsv` beside the documents; `write-output` makes it as a step, `Align index-output` for a folder written
+   in a terminal; the back end makes one that is missing or stale). A document as a reading or as its JSON with
+   links, its trail to the top, what points at it in groups and in order; find by label; where to begin.
+   I WAS WRONG to say this had not been discussed: `tools/Browse` (a terminal program, fb14e78) already did a
+   first form of it; it still runs; RETIRE IT? (his word). OPEN: (a) THE USABILITY RUN of the page; (b) the
+   archive is not written by `write-output`, so it is in a folder only when `Align write-archive --out` wrote it
+   there; (c) the back end's folder of output is its own setting: the whole of pmc-2026 is at
+   `reports/output/pmc-2026/full`, and my runs point the back end there (`Api__Folders__Output`); under his own
+   start it shows only what is below his configured folder; (d) ways in from an entity's page and a desk card;
+   one entity's document made on demand from the store; (e) no picture of the page in doc 16.
+   SEEN ON THE FIRST LOOK, in the output itself: a work's language is written with no label (the address alone);
+   "Dave test record" is one of the 56 top archives (a test record in the export: leave out by a rule?); MENDED
+   the same day: each level's word ("Series") now has a document (7), a description with no level carries none.
    THE NOTE "Names given at a level above this one" STAYS (the owner, 2026-12-21: "keep it"). Still to read with
    him: how the hierarchy comes out; what more of the tool's knowledge to add. His to post, if he wishes: PMC's
    level words to linked.art #783, the two schema points to Rob Sanderson.

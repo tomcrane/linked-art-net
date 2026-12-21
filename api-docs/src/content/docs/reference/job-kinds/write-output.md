@@ -14,7 +14,7 @@ later one can be compared with.
 | Nature | `reads`: it reads the store and changes nothing in it |
 | Role | `operator` |
 | Of a project | yes |
-| Steps | `records`, `entities`, `keep` (the last only with `keep`) |
+| Steps | `records`, `entities`, `index` (the links between the documents, for [looking through them](../../output/)), `keep` (only with `keep`) |
 
 A guide: [Write a project's output](../../../guides/write-an-output/).
 

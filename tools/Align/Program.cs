@@ -294,6 +294,18 @@ switch (args[0])
     // the LOCAL schema: those with the changes of schemas/linked-art/local/changes.json applied, which admit the shapes this
     // toolkit writes that the published schema refuses. Says how many documents of each type pass and fail, and the kinds of
     // failure with an example of each. Reads only.
+    // index-output --dataset X --folder <output folder>: reads every document of a written output and writes the index of the
+    // links between them beside them (_index.tsv), which the back end answers the workbench's "Output" page from. Reads only.
+    case "index-output":
+    {
+        await store.InitialiseAsync();
+        if (await store.GetProjectAsync(dataset) is not { } indexed) { Console.Error.WriteLine($"No project {dataset}."); return 2; }
+        if (Option("--folder") is not { } indexFolder || !Directory.Exists(indexFolder)) { Console.Error.WriteLine("Give --folder <a written output folder>."); return 2; }
+        var made = LinkedArtNet.Alignment.Output.OutputIndex.Build(indexFolder, indexed.IdentifierBase, new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
+        Console.WriteLine($"{made.Documents:N0} documents indexed, {made.Links:N0} links between them; {made.Missing:N0} links to an address of the project's with no document; {made.NotDocuments:N0} files passed over.");
+        return 0;
+    }
+
     case "validate-output":
     {
         if (Option("--folder") is not { } checkedFolder || !Directory.Exists(checkedFolder)) { Console.Error.WriteLine("Give --folder <output folder>."); return 2; }

@@ -1476,3 +1476,35 @@ public sealed record CardLayout(IReadOnlyList<int> Order, int? Chosen, IReadOnly
 
 /// <summary>A marker: <c>Chosen</c> when it is of the leading candidate; <c>Approximate</c> when the coordinates are borrowed (a parent's, or a namesake's nearby); <c>Focus</c> when the map should open on it (the home place).</summary>
 public sealed record MapPoint(double Lat, double Lng, string Label, bool Chosen, bool Approximate, string? Source, string Pin, bool Focus);
+
+// ---- what was written, to look through ---------------------------------------------------------------------------------
+
+/// <summary>
+/// A folder a run wrote a project's output into. <c>Written</c>: when a writer last wrote there; null when none recorded a run.
+/// <c>Indexed</c>: the index of the links between its documents is made. <c>Stale</c>: the index is older than the documents (it
+/// is made again when the folder is next asked for). <c>Making</c>: the index is being made now.
+/// </summary>
+public sealed record OutputFolder(string Name, DateTimeOffset? Written, bool Indexed, bool Stale, bool Making);
+
+/// <summary>A document of an output: its address, its file below the folder, its kind and its label.</summary>
+public sealed record OutputDocRef(string Address, string Path, string Type, string Label);
+
+public sealed record OutputKind(string Type, int Count);
+
+/// <summary>
+/// One output folder. <c>State</c>: "ready", or "making" while its index is being made (everything else then empty).
+/// <c>MissingLinks</c>: links to an address of the project's that no document of the folder has. <c>Tops</c>: the sets that
+/// have members and are in nothing themselves, as places to begin. <c>Found</c>: the documents whose label holds the words asked for.
+/// </summary>
+public sealed record OutputOverview(string Folder, string State, string IdentifierBase, DateTimeOffset? Made, int Documents, int Links, int MissingLinks,
+    IReadOnlyList<OutputKind> Kinds, IReadOnlyList<OutputDocRef> Tops, IReadOnlyList<OutputDocRef> Found);
+
+/// <summary>The documents of one kind that point at a document by one property: how many, and the first of them in order. <c>By</c>: the properties from the pointing document's top to the link, as "produced_by/carried_out_by".</summary>
+public sealed record OutputInbound(string By, string Type, int Count, IReadOnlyList<OutputDocRef> First);
+
+/// <summary>One document as it was written, with what it is in (nearest first), what points at it, and the addresses of the project's it points to that have no document.</summary>
+public sealed record OutputDocument(string Folder, string IdentifierBase, OutputDocRef Document, System.Text.Json.JsonElement Json, IReadOnlyList<OutputDocRef> Trail,
+    IReadOnlyList<OutputInbound> Inbound, IReadOnlyList<string> Missing);
+
+/// <summary>A page of the documents of one group that point at a document.</summary>
+public sealed record OutputPointing(OutputDocRef Document, string By, string Type, int Count, int Offset, IReadOnlyList<OutputDocRef> Items);

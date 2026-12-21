@@ -129,6 +129,7 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
         }
 
         var levels = new SortedDictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var levelWords = new SortedDictionary<string, string>(StringComparer.Ordinal);
         var placed = new SortedDictionary<string, int>(StringComparer.Ordinal);
         var leftOut = new SortedDictionary<string, int>(StringComparer.Ordinal);
         var notPlaced = new SortedDictionary<string, (int, string)>(StringComparer.Ordinal);
@@ -184,9 +185,13 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
             }
 
             // the level: the model's two terms, and the archive's own word for it
-            var levelType = new LinkedArtNet.Type($"{@base}archive/level/{Key(level.ToLowerInvariant().Replace(' ', '-'))}", level);
-            if (item) doc.WithClassifiedAs(levelType);
-            else { doc.WithClassifiedAs(parent is null ? Aat.ArchivalGrouping : Aat.ArchivalSubGrouping); (doc.ClassifiedAs ??= []).Add(levelType); }
+            var levelKey = Key(level.ToLowerInvariant().Replace(' ', '-'));
+            var levelType = new LinkedArtNet.Type($"{@base}archive/level/{levelKey}", level);
+            // a description that names no level has no word of the archive's to carry: only the model's term
+            var named = First(record, "Level") is not null;
+            if (named) levelWords[levelKey] = level;
+            if (item) { if (named) doc.WithClassifiedAs(levelType); }
+            else { doc.WithClassifiedAs(parent is null ? Aat.ArchivalGrouping : Aat.ArchivalSubGrouping); if (named) (doc.ClassifiedAs ??= []).Add(levelType); }
             Did("Level");
 
             if (parent is null)
@@ -273,6 +278,15 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
             await WriteAsync(folder, (item ? "archive/item/" : "archive/set/") + Key(refNo), doc, ct);
             if (item) items++; else sets++;
             if (read % 2000 == 0) progress?.Report($"{read:N0} descriptions written");
+        }
+        // each level's own word is a Type at an address of the project's: it has a document, so that the address leads somewhere
+        // and everything of that level can be found from it
+        foreach (var (key, word) in levelWords)
+        {
+            var type = new LinkedArtNet.Type($"{@base}archive/level/{key}", word).WithContext();
+            type.WithName(word, n => n.AsPrimaryName());
+            type.WithStatement(Aat.Description, "A level of description, as the catalogue of this archive names it.");
+            await WriteAsync(folder, "archive/level/" + key, type, ct);
         }
         if (whole is not null && under is null)
         {

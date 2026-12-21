@@ -250,11 +250,14 @@ an auction house under five names over two centuries; "National Gallery" meaning
   given its address, so it is a choice for a project's start; entities a project already has are not
   re-addressed. Set in the rules file (terminal); no page for it. Tried on a small collection: every entity
   under one path.
-- `BUILT` A thin browser over a folder of the output (`tools/Browse`), for looking at what was written before
-  it is served anywhere: each document as a readable page with the JSON a click away; every address that
-  belongs to the project opens the local page for it, any other is a link out; a document lists what points
-  at it (the records that name a person or a firm); documents can be found by name. Not part of the
-  workbench; it only reads the folder.
+- `BUILT` **Looking through what was written**, in the workbench (the page "Output", 2026-12-21): the project's
+  written outputs; one of them by kind, by label, and from the sets at its top; each document as a reading
+  (names, statements with their sources, what it leads to) or as its JSON with every address a link (one of
+  the project's to its page here, any other out); what it is in, as a trail to the top; and WHAT POINTS AT IT,
+  in groups and in order (a set's members, the records about a person, the firm that followed a firm). The back
+  end answers from an index of the links between a folder's documents, made when the output is written
+  (`Align index-output` for a folder written in a terminal). Links that lead to no document are counted.
+  The first form of this was a program of its own in a terminal (`tools/Browse`), which still runs.
 - `GAP` Subject headings read more closely: what each part is to the heading (topic, place, period, form of
   the work), a place written as "Scotland--Shetland" as one place within another, and headings the rules
   divide badly given to the AI helper beside the Library of Congress's own breakdown of its headings.
@@ -388,7 +391,7 @@ do, another application will be able to do through the same API. The API has its
   to a model. It needs the back end's address and a key, and can run on a small server apart from the data. How to
   set the two up is written in the API documentation ("Run the back end"). `GAP`: it has not yet been run on two
   machines; both have only been run on one.
-- `GAP` Fetching the written output through the API. It is read from the back end's disk.
+- `PART` Fetching the written output through the API: one document at a time, with what points at it (the "Output" requests); not yet a whole output as a file to take away.
 
 ## Where it stands
 

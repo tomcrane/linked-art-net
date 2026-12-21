@@ -316,3 +316,25 @@ header.top nav form.nav-search { display: inline-flex; margin: 0; }
 header.top nav form.nav-search input { width: 13rem; padding: .25rem .5rem; font-size: .9rem; }
 /* a button that cannot be pressed looks it (the owner, 2026-12-01: a button still looking active while the helper worked added to the uncertainty) */
 button:disabled, button:disabled:hover, .button[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; background: transparent; color: var(--muted); border-color: var(--rule); border-style: dashed; }
+
+/* the Output page: a written document to read (2026-12-21) */
+.la-trail { font-size: 0.9rem; margin-bottom: 0.2rem; }
+.la-facts { max-width: 60rem; margin: 0.8rem 0; }
+.la-facts td { vertical-align: top; padding: 0.3rem 0.6rem 0.3rem 0; }
+.la-facts td.la-what { width: 13rem; color: var(--muted); }
+.la-statement { max-width: 46rem; margin: 0.9rem 0; }
+.la-statement h3 { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.2rem; border: 0; padding: 0; }
+.la-statement p { margin: 0.2rem 0; }
+.la-source { padding-left: 0.6rem; border-left: 2px solid var(--rule-strong); }
+.la-list { margin: 0; padding-left: 1.1rem; }
+.la-in { margin: 0.2rem 0 0.2rem 0.3rem; padding-left: 0.7rem; border-left: 2px solid var(--rule-strong); display: grid; grid-template-columns: max-content 1fr; gap: 0.15rem 0.7rem; }
+.la-in dt { color: var(--muted); font-size: 0.85rem; }
+.la-in dd { margin: 0; }
+.la-docs { list-style: none; padding: 0; margin: 0.3rem 0; columns: 2 24rem; }
+.la-docs li { padding: 0.12rem 0; break-inside: avoid; }
+.la-pointing { margin: 1rem 0; }
+.la-pointing h3 { font-size: 1rem; margin: 0 0 0.2rem; border: 0; padding: 0; }
+.la-missing { text-decoration: line-through; color: var(--muted); }
+.la-out::after { content: " ↗"; font-size: 0.8em; }
+.la-json { background: var(--panel); padding: 1rem; overflow-x: auto; font-size: 0.82rem; line-height: 1.45; }
+.la-json .la-k { color: var(--muted); }

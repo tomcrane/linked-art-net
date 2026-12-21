@@ -1,0 +1,151 @@
+using System.Collections.Concurrent;
+using System.Text.Json;
+using LinkedArtNet.Alignment.Jobs;
+using LinkedArtNet.Alignment.Output;
+using LinkedArtNet.Alignment.Store;
+using Wire = LinkedArtNet.Alignment.Client;
+
+namespace LinkedArtNet.Alignment.Api;
+
+/// <summary>
+/// The indexes of the output folders, held while the back end is up: read from the file beside the documents when first asked
+/// for, read again when that file changes, and MADE (in the background, once) when a folder has none or was written since.
+/// </summary>
+public sealed class OutputIndexes(ApiOptions options, ILogger<OutputIndexes> log)
+{
+    private readonly ConcurrentDictionary<string, (DateTime Stamp, OutputIndex Index)> _loaded = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, Task> _making = new(StringComparer.OrdinalIgnoreCase);
+    private readonly object _reading = new();
+
+    private static bool Named(string name) => name is not ("." or "..") && name.Length > 0 && name.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_');
+
+    /// <summary>The project's folder of outputs, or null when the back end has not been told where output is kept.</summary>
+    private string? Root(string dataset)
+    {
+        try { return JobFolders.Below(options.Folders.Output, "output", dataset); }
+        catch (JobRefusalException) { return null; }
+    }
+
+    /// <summary>The folder of that name among the project's outputs, when there is one.</summary>
+    public string? FolderOf(string dataset, string name) =>
+        Named(name) && Root(dataset) is { } root && Path.Combine(root, name) is var folder && Directory.Exists(folder) ? folder : null;
+
+    public bool Making(string folder) => _making.TryGetValue(folder, out var task) && !task.IsCompleted;
+
+    /// <summary>The project's output folders, the latest written first.</summary>
+    public IReadOnlyList<Wire.OutputFolder> Folders(string dataset)
+    {
+        if (Root(dataset) is not { } root || !Directory.Exists(root)) return [];
+        var folders = new List<Wire.OutputFolder>();
+        foreach (var folder in Directory.EnumerateDirectories(root))
+        {
+            var runs = Directory.EnumerateFiles(folder, "*.run").Select(File.GetLastWriteTimeUtc).ToList();
+            var (exists, stale) = OutputIndex.StateOf(folder);
+            folders.Add(new(Path.GetFileName(folder), runs.Count == 0 ? null : new DateTimeOffset(runs.Max(), TimeSpan.Zero), exists, stale, Making(folder)));
+        }
+        return [.. folders.OrderByDescending(f => f.Written ?? DateTimeOffset.MinValue).ThenBy(f => f.Name, StringComparer.Ordinal)];
+    }
+
+    /// <summary>The folder's index, or null while it is being made: the making is begun here when there is none, or the folder was written since.</summary>
+    public OutputIndex? Get(string folder, string identifierBase)
+    {
+        if (Making(folder)) return null;
+        var (exists, stale) = OutputIndex.StateOf(folder);
+        if (!exists || stale)
+        {
+            _making[folder] = Task.Run(() =>
+            {
+                try { OutputIndex.Build(folder, identifierBase); }
+                catch (Exception fault) { log.LogError(fault, "the index of an output folder could not be made"); }
+            });
+            return null;
+        }
+        var stamp = File.GetLastWriteTimeUtc(Path.Combine(folder, OutputIndex.FileName));
+        if (_loaded.TryGetValue(folder, out var held) && held.Stamp == stamp) return held.Index;
+        lock (_reading)
+        {
+            if (_loaded.TryGetValue(folder, out held) && held.Stamp == stamp) return held.Index;
+            var index = OutputIndex.Load(folder);
+            _loaded[folder] = (stamp, index);
+            return index;
+        }
+    }
+}
+
+/// <summary>
+/// WHAT WAS WRITTEN, TO LOOK THROUGH (the owner, 2026-12-21): a project's output folders, a folder's documents by kind and by
+/// label, one document as it was written with what it is in and what points at it. What the workbench's Output page shows.
+/// It reads the folders of the back end and nothing of the store but the project.
+/// </summary>
+public static class OutputEndpoints
+{
+    private const int FirstOfGroup = 12;
+
+    private static Wire.OutputDocRef Ref(OutputIndex.Doc d) => new(d.Address, d.File, d.Type, d.Label);
+
+    private static RouteHandlerBuilder Shown<T>(this RouteHandlerBuilder route, string name, string summary, string description) =>
+        route.WithName(name).WithTags("Output").WithSummary(summary).WithDescription(description)
+            .Produces<T>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
+
+    private static IResult NoFolder(string folder) => ProjectEndpoints.Refuse(StatusCodes.Status404NotFound, "No such output", $"The project has no output folder \"{folder}\".");
+    private static IResult BeingMade() => ProjectEndpoints.Refuse(StatusCodes.Status409Conflict, "The index is being made", "The folder's documents are being read for the links between them; ask again shortly.");
+
+    public static void Map(RouteGroupBuilder v1)
+    {
+        v1.MapGet("/projects/{project}/output", async (string project, HttpContext http, Access access, IAlignmentStore store, OutputIndexes indexes, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+            return refused ?? Results.Ok(indexes.Folders(p!.Dataset));
+        })
+        .Shown<List<Wire.OutputFolder>>("GetOutputFolders", "The project's written outputs", "Each folder a run wrote the project's Linked Art into, the latest first: when it was last written, and whether the index of the links between its documents is made, is older than the documents (\"stale\"), or is being made now.");
+
+        v1.MapGet("/projects/{project}/output/{folder}", async (string project, string folder, string? q, string? type, HttpContext http, Access access, IAlignmentStore store, OutputIndexes indexes, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+            if (refused is not null) return refused;
+            if (indexes.FolderOf(p!.Dataset, folder) is not { } path) return NoFolder(folder);
+            if (indexes.Get(path, p.IdentifierBase) is not { } index) return Results.Ok(new Wire.OutputOverview(folder, "making", p.IdentifierBase, null, 0, 0, 0, [], [], []));
+            return Results.Ok(new Wire.OutputOverview(folder, "ready", index.IdentifierBase, index.Made, index.Documents.Count, index.Links, index.MissingLinks,
+                [.. index.ByType().Select(k => new Wire.OutputKind(k.Type, k.Count))], [.. index.Tops(40).Select(Ref)],
+                string.IsNullOrWhiteSpace(q) ? [] : [.. index.Search(q, string.IsNullOrWhiteSpace(type) ? null : type, 60).Select(Ref)]));
+        })
+        .Shown<Wire.OutputOverview>("GetOutput", "One written output: what it holds, and a search of it", "How many documents the folder holds of each kind, how many links there are between them and how many point at an address of the project's that has no document; the sets that are in nothing themselves, as places to begin; and, with \"q\", the documents whose label holds those words (of one kind with \"type\"), 60 at most. \"state\" is \"making\" while the folder's index is being made (begun by this request when there was none, or the folder was written since): everything else is then empty; ask again shortly.");
+
+        v1.MapGet("/projects/{project}/output/{folder}/document", async (string project, string folder, string? id, HttpContext http, Access access, IAlignmentStore store, OutputIndexes indexes, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+            if (refused is not null) return refused;
+            if (string.IsNullOrWhiteSpace(id)) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "No document named", "Give \"id\": the document's address, or its path below the folder.");
+            if (indexes.FolderOf(p!.Dataset, folder) is not { } path) return NoFolder(folder);
+            if (indexes.Get(path, p.IdentifierBase) is not { } index) return BeingMade();
+            if (index.Find(id.Trim()) is not { } doc) return ProjectEndpoints.Refuse(StatusCodes.Status404NotFound, "No such document", $"The folder has no document \"{id}\".");
+            JsonElement json;
+            try
+            {
+                using var read = JsonDocument.Parse(await File.ReadAllBytesAsync(JobFolders.Below(path, "documents", doc.File), ct));
+                json = read.RootElement.Clone();
+            }
+            catch (Exception gone) when (gone is IOException or JsonException or JobRefusalException)
+            { return ProjectEndpoints.Refuse(StatusCodes.Status404NotFound, "No such document", $"The document \"{id}\" is in the index and cannot be read: the folder was written since."); }
+            var inbound = index.Inbound(doc).Select(g => new Wire.OutputInbound(g.By, g.Type, g.Count, [.. index.Inbound(doc, g.By, g.Type, 0, FirstOfGroup).Select(Ref)])).ToList();
+            return Results.Ok(new Wire.OutputDocument(folder, index.IdentifierBase, Ref(doc), json, [.. index.Trail(doc).Select(Ref)], inbound, index.MissingOf(doc)));
+        })
+        .Shown<Wire.OutputDocument>("GetOutputDocument", "One document of an output, with what points at it", "The document named by \"id\" (its address, or its path below the folder) exactly as it was written (\"json\"); what it is in and what that is in, nearest first (\"trail\", by member_of or part_of); the documents that point at it, in groups by the property and the kind of the pointing document, each with its first twelve in order (\"inbound\"); and the addresses of the project's it points to that have no document (\"missing\"). 409 while the folder's index is being made.")
+        .ProducesProblem(StatusCodes.Status409Conflict);
+
+        v1.MapGet("/projects/{project}/output/{folder}/pointing", async (string project, string folder, string? id, string? by, string? type, int? offset, int? limit, HttpContext http, Access access, IAlignmentStore store, OutputIndexes indexes, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+            if (refused is not null) return refused;
+            if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(by) || string.IsNullOrWhiteSpace(type)) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "Not enough said", "Give \"id\" (the document pointed at), \"by\" (the property) and \"type\" (the kind of the pointing documents), as a group of the document's \"inbound\" names them.");
+            if (indexes.FolderOf(p!.Dataset, folder) is not { } path) return NoFolder(folder);
+            if (indexes.Get(path, p.IdentifierBase) is not { } index) return BeingMade();
+            if (index.Find(id.Trim()) is not { } doc) return ProjectEndpoints.Refuse(StatusCodes.Status404NotFound, "No such document", $"The folder has no document \"{id}\".");
+            var from = Math.Max(0, offset ?? 0);
+            var count = index.Inbound(doc).FirstOrDefault(g => g.By == by && g.Type == type)?.Count ?? 0;
+            return Results.Ok(new Wire.OutputPointing(Ref(doc), by, type, count, from, [.. index.Inbound(doc, by, type, from, Math.Clamp(limit ?? 100, 1, 500)).Select(Ref)]));
+        })
+        .Shown<Wire.OutputPointing>("GetOutputPointing", "The documents that point at one, a page of one group", "The documents of kind \"type\" that point at the document \"id\" by the property \"by\", in order (by a sort value where they have one, else by label), from \"offset\"; \"limit\" is 100 unless said, 500 at most. 409 while the folder's index is being made.")
+        .ProducesProblem(StatusCodes.Status409Conflict);
+    }
+}

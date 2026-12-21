@@ -32,6 +32,14 @@ public interface IAlignmentApi
     Task<Member> SetMemberAsync(string actingFor, string project, string login, string role, CancellationToken ct = default);
     Task RemoveMemberAsync(string actingFor, string project, string login, CancellationToken ct = default);
     Task<IReadOnlyList<Run>> RunsAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default);
+    /// <summary>The folders the project's output was written into, the latest first.</summary>
+    Task<IReadOnlyList<OutputFolder>> OutputFoldersAsync(string actingFor, string project, CancellationToken ct = default);
+    /// <summary>One output folder: what it holds, where to begin, and the documents whose label holds <paramref name="q"/>.</summary>
+    Task<OutputOverview> OutputAsync(string actingFor, string project, string folder, string? q = null, string? type = null, CancellationToken ct = default);
+    /// <summary>One document of an output as it was written, with what it is in and what points at it.</summary>
+    Task<OutputDocument> OutputDocumentAsync(string actingFor, string project, string folder, string id, CancellationToken ct = default);
+    /// <summary>A page of the documents of one kind that point at a document by one property.</summary>
+    Task<OutputPointing> OutputPointingAsync(string actingFor, string project, string folder, string id, string by, string type, int offset = 0, int? limit = null, CancellationToken ct = default);
     Task<IReadOnlyList<Change>> ChangesAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default);
     Task<Standing> StandingAsync(string actingFor, string project, CancellationToken ct = default);
     Task<Page<EntitySummary>> EntitiesAsync(string actingFor, string project, string? q = null, string? status = null, string? @class = null, string? after = null, int? limit = null, bool clues = false, CancellationToken ct = default);
@@ -182,6 +190,20 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<IReadOnlyList<Run>> RunsAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default) =>
         SendAsync<IReadOnlyList<Run>>(HttpMethod.Get, P(project) + "/runs" + (limit is null ? "" : "?limit=" + limit), actingFor, null, ct);
+
+    private static string O(string project, string folder) => P(project) + "/output/" + Uri.EscapeDataString(folder);
+
+    public Task<IReadOnlyList<OutputFolder>> OutputFoldersAsync(string actingFor, string project, CancellationToken ct = default) =>
+        SendAsync<IReadOnlyList<OutputFolder>>(HttpMethod.Get, P(project) + "/output", actingFor, null, ct);
+
+    public Task<OutputOverview> OutputAsync(string actingFor, string project, string folder, string? q = null, string? type = null, CancellationToken ct = default) =>
+        SendAsync<OutputOverview>(HttpMethod.Get, O(project, folder) + "?q=" + Uri.EscapeDataString(q ?? "") + (type is null ? "" : "&type=" + Uri.EscapeDataString(type)), actingFor, null, ct);
+
+    public Task<OutputDocument> OutputDocumentAsync(string actingFor, string project, string folder, string id, CancellationToken ct = default) =>
+        SendAsync<OutputDocument>(HttpMethod.Get, O(project, folder) + "/document?id=" + Uri.EscapeDataString(id), actingFor, null, ct);
+
+    public Task<OutputPointing> OutputPointingAsync(string actingFor, string project, string folder, string id, string by, string type, int offset = 0, int? limit = null, CancellationToken ct = default) =>
+        SendAsync<OutputPointing>(HttpMethod.Get, O(project, folder) + "/pointing?id=" + Uri.EscapeDataString(id) + "&by=" + Uri.EscapeDataString(by) + "&type=" + Uri.EscapeDataString(type) + "&offset=" + offset + (limit is null ? "" : "&limit=" + limit), actingFor, null, ct);
 
     public Task<Standing> StandingAsync(string actingFor, string project, CancellationToken ct = default) =>
         SendAsync<Standing>(HttpMethod.Get, P(project) + "/standing", actingFor, null, ct);

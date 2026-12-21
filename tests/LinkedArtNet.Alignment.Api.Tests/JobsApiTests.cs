@@ -90,7 +90,7 @@ public class JobsApiTests(ApiFixture fixture)
         Assert.Equal("reads", output.Nature);
         Assert.Equal(ProjectRole.Operator, output.Role);
         Assert.True(output.NeedsProject);
-        Assert.Equal(["records", "entities", "keep"], output.Steps);
+        Assert.Equal(["records", "entities", "index", "keep"], output.Steps);
         Assert.True(output.Arguments.Single(a => a.Name == "export").Required);
         Assert.Equal("integer", output.Arguments.Single(a => a.Name == "limit").Type);
         Assert.All(output.Arguments, a => Assert.False(string.IsNullOrWhiteSpace(a.About)));
@@ -131,7 +131,7 @@ public class JobsApiTests(ApiFixture fixture)
         var lines = await client.LinesAsync("olga", asked.Id);
         Assert.Equal(done.Lines, lines.Count);
         Assert.Equal(Enumerable.Range(1, lines.Count), lines.Select(l => l.Number));
-        Assert.Equal(["records", "entities", "keep"], lines.Where(l => l.Step is not null).Select(l => l.Step!));
+        Assert.Equal(["records", "entities", "index", "keep"], lines.Where(l => l.Step is not null).Select(l => l.Step!));
         Assert.Contains(lines, l => l.Text.Contains("3 records read", StringComparison.Ordinal));
         Assert.Contains(lines, l => l.Text.StartsWith("kept:", StringComparison.Ordinal));
         // the lines name the folder as it was asked for, never a path of the back end's machine
@@ -140,6 +140,25 @@ public class JobsApiTests(ApiFixture fixture)
         var later = await client.LinesAsync("olga", asked.Id, after: lines.Count - 2);
         Assert.Equal([lines.Count - 1, lines.Count], later.Select(l => l.Number));
         Assert.Empty(await client.LinesAsync("olga", asked.Id, after: lines.Count));
+
+        // WHAT WAS WRITTEN, TO LOOK THROUGH: the folder is listed with its index made; a document comes as it was written, found by
+        // its path or its address, with what points at it
+        var folders = await client.OutputFoldersAsync("olga", project);
+        var first = Assert.Single(folders, f => f.Name == "first");
+        Assert.True(first.Indexed && !first.Stale && first.Written is not null);
+        var overview = await client.OutputAsync("olga", project, "first", q: "a");
+        Assert.Equal("ready", overview.State);
+        Assert.True(overview.Documents >= 2);
+        Assert.Contains(overview.Kinds, k => k.Type == "LinguisticObject");
+        var work = await client.OutputDocumentAsync("olga", project, "first", "library/work/A1");
+        Assert.Equal("LinguisticObject", work.Document.Type);
+        Assert.Equal(work.Document.Address, work.Json.GetProperty("id").GetString());
+        Assert.Equal(work.Document.Address, (await client.OutputDocumentAsync("olga", project, "first", work.Document.Address)).Document.Address);
+        var carried = Assert.Single(work.Inbound, g => g.By == "carries");   // its copy points at it
+        var pointing = await client.OutputPointingAsync("olga", project, "first", "library/work/A1", carried.By, carried.Type);
+        Assert.Equal(carried.Count, pointing.Items.Count);
+        Assert.Equal(HttpStatusCode.NotFound, (await Assert.ThrowsAsync<AlignmentApiException>(() => client.OutputDocumentAsync("olga", project, "first", "library/work/A2"))).Status);
+        Assert.Equal(HttpStatusCode.NotFound, (await Assert.ThrowsAsync<AlignmentApiException>(() => client.OutputAsync("olga", project, "no-such"))).Status);
 
         // listed with the project's jobs, the latest first, a page at a time
         var second = await client.AskAsync("olga", new JobRequest("write-output", project, Args(new { export, folder = "second", limit = 1 })));

@@ -3539,6 +3539,367 @@
         }
       }
     },
+    "/v1/projects/{project}/output": {
+      "get": {
+        "tags": [
+          "Output"
+        ],
+        "summary": "The project\u0027s written outputs",
+        "description": "Each folder a run wrote the project\u0027s Linked Art into, the latest first: when it was last written, and whether the index of the links between its documents is made, is older than the documents (\u0022stale\u0022), or is being made now.",
+        "operationId": "GetOutputFolders",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OutputFolder"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/output/{folder}": {
+      "get": {
+        "tags": [
+          "Output"
+        ],
+        "summary": "One written output: what it holds, and a search of it",
+        "description": "How many documents the folder holds of each kind, how many links there are between them and how many point at an address of the project\u0027s that has no document; the sets that are in nothing themselves, as places to begin; and, with \u0022q\u0022, the documents whose label holds those words (of one kind with \u0022type\u0022), 60 at most. \u0022state\u0022 is \u0022making\u0022 while the folder\u0027s index is being made (begun by this request when there was none, or the folder was written since): everything else is then empty; ask again shortly.",
+        "operationId": "GetOutput",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "folder",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputOverview"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/output/{folder}/document": {
+      "get": {
+        "tags": [
+          "Output"
+        ],
+        "summary": "One document of an output, with what points at it",
+        "description": "The document named by \u0022id\u0022 (its address, or its path below the folder) exactly as it was written (\u0022json\u0022); what it is in and what that is in, nearest first (\u0022trail\u0022, by member_of or part_of); the documents that point at it, in groups by the property and the kind of the pointing document, each with its first twelve in order (\u0022inbound\u0022); and the addresses of the project\u0027s it points to that have no document (\u0022missing\u0022). 409 while the folder\u0027s index is being made.",
+        "operationId": "GetOutputDocument",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "folder",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputDocument"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/output/{folder}/pointing": {
+      "get": {
+        "tags": [
+          "Output"
+        ],
+        "summary": "The documents that point at one, a page of one group",
+        "description": "The documents of kind \u0022type\u0022 that point at the document \u0022id\u0022 by the property \u0022by\u0022, in order (by a sort value where they have one, else by label), from \u0022offset\u0022; \u0022limit\u0022 is 100 unless said, 500 at most. 409 while the folder\u0027s index is being made.",
+        "operationId": "GetOutputPointing",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "folder",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "by",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputPointing"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/job-kinds": {
       "get": {
         "tags": [
@@ -17307,6 +17668,280 @@
         },
         "description": "A check whose list an entity is on."
       },
+      "OutputDocRef": {
+        "required": [
+          "address",
+          "path",
+          "type",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "description": "A document of an output: its address, its file below the folder, its kind and its label."
+      },
+      "OutputDocument": {
+        "required": [
+          "folder",
+          "identifierBase",
+          "document",
+          "json",
+          "trail",
+          "inbound",
+          "missing"
+        ],
+        "type": "object",
+        "properties": {
+          "folder": {
+            "type": "string"
+          },
+          "identifierBase": {
+            "type": "string"
+          },
+          "document": {
+            "$ref": "#/components/schemas/OutputDocRef"
+          },
+          "json": {
+            "$ref": "#/components/schemas/JsonElement"
+          },
+          "trail": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutputDocRef"
+            }
+          },
+          "inbound": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutputInbound"
+            }
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "One document as it was written, with what it is in (nearest first), what points at it, and the addresses of the project\u0027s it points to that have no document."
+      },
+      "OutputFolder": {
+        "required": [
+          "name",
+          "written",
+          "indexed",
+          "stale",
+          "making"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "written": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "indexed": {
+            "type": "boolean"
+          },
+          "stale": {
+            "type": "boolean"
+          },
+          "making": {
+            "type": "boolean"
+          }
+        },
+        "description": "A folder a run wrote a project\u0027s output into. \u0060Written\u0060: when a writer last wrote there; null when none recorded a run.\r\n\u0060Indexed\u0060: the index of the links between its documents is made. \u0060Stale\u0060: the index is older than the documents (it\r\nis made again when the folder is next asked for). \u0060Making\u0060: the index is being made now."
+      },
+      "OutputInbound": {
+        "required": [
+          "by",
+          "type",
+          "count",
+          "first"
+        ],
+        "type": "object",
+        "properties": {
+          "by": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "first": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutputDocRef"
+            }
+          }
+        },
+        "description": "The documents of one kind that point at a document by one property: how many, and the first of them in order. \u0060By\u0060: the properties from the pointing document\u0027s top to the link, as \u0022produced_by/carried_out_by\u0022."
+      },
+      "OutputKind": {
+        "required": [
+          "type",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "OutputOverview": {
+        "required": [
+          "folder",
+          "state",
+          "identifierBase",
+          "made",
+          "documents",
+          "links",
+          "missingLinks",
+          "kinds",
+          "tops",
+          "found"
+        ],
+        "type": "object",
+        "properties": {
+          "folder": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "identifierBase": {
+            "type": "string"
+          },
+          "made": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "documents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "links": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "missingLinks": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutputKind"
+            }
+          },
+          "tops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutputDocRef"
+            }
+          },
+          "found": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutputDocRef"
+            }
+          }
+        },
+        "description": "One output folder. \u0060State\u0060: \u0022ready\u0022, or \u0022making\u0022 while its index is being made (everything else then empty).\r\n\u0060MissingLinks\u0060: links to an address of the project\u0027s that no document of the folder has. \u0060Tops\u0060: the sets that\r\nhave members and are in nothing themselves, as places to begin. \u0060Found\u0060: the documents whose label holds the words asked for."
+      },
+      "OutputPointing": {
+        "required": [
+          "document",
+          "by",
+          "type",
+          "count",
+          "offset",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/OutputDocRef"
+          },
+          "by": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "offset": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutputDocRef"
+            }
+          }
+        },
+        "description": "A page of the documents of one group that point at a document."
+      },
       "PageOfEntitySummary": {
         "required": [
           "items",
@@ -20113,6 +20748,9 @@
     },
     {
       "name": "Desk help"
+    },
+    {
+      "name": "Output"
     },
     {
       "name": "Jobs"

@@ -17,7 +17,7 @@
   parts, NOT reconciled against each other: an item there may have been done later). Section 3 below is the selection
   that matters now. Before building something from the past, search that file.
 
-## 0. Where things stand (2026-12-19)
+## 0. Where things stand (2026-12-20)
 
 **What this is.** A .NET library for Linked Art (model, dates parser, examples site: released, deployed at
 linkedart.net) and, on the branch `de-pmc`, a tool that aligns the names in a collection's catalogue records to
@@ -29,134 +29,54 @@ process on one page, each step marked built, part or gap: [17-end-to-end.md](17-
 **Done so far.** The agreed order of 2026-12-03 (clean slate, an export analysed, MARC and the Met sets, a thin
 Linked Art output, the API split, the desk again); three usability runs and the front page designed from them
 (2026-12-13 to 15); the families page made to carry a decision out; the rule for the one a work's record names,
-applied to pmc-2026 (2026-12-18). The plan as it stood before this tidy, with every count:
-[archive/00-plan-to-2026-12-19.md](archive/00-plan-to-2026-12-19.md).
+applied to pmc-2026 (2026-12-18); the card settled by comparison runs (design F, 2026-12-19 and 20); the whole
+output of pmc-2026 written, the archive with it (2026-12-20). The plan as it stood before each tidy, with every
+count: [archive/00-plan-to-2026-12-19.md](archive/00-plan-to-2026-12-19.md) and
+[archive/00-plan-to-2026-12-20.md](archive/00-plan-to-2026-12-20.md) ("step 3g" and the like below are in the latter).
 
-**WHERE TO RESUME.** The owner's design question (2026-12-18): help with alignment without conveying authority, above
-all for the tired reviewer who presses what the card suggests. It is being answered by COMPARISON RUNS, Fable playing
-the user on 56 seeded cards under different designs of the card: method, designs and every result in
-[19-test-rounds.md](19-test-rounds.md), section C. Done: careful under A; tired under A and B; designs C
-and D built and run on 2026-12-19 (wrong decisions by the tired user: A 5, B 2, C 2, D 8, where D's are one
-trap and seven controls taken by first place once the tag was gone; all cleared). DESIGN E (more to go on, and
-asking outside for more) is BUILT AND NOT RUN. NEXT STEPS, agreed 2026-12-19, in this order:
-1. DONE 2026-12-19: design E's presentation mended before any run (section C of doc 19 says what and what not):
-   the one-line description beside the candidate's name at full weight; "made from" not repeated in the panel; the
-   candidates in an order that carries the evidence, or a plain word that the order means nothing; on a card of
-   several candidates of one name the back end asks for more by itself, since a tired user presses nothing optional.
-2. DONE 2026-12-19 (doc 19 section C: right one first on 47 of 50; local line speaks on 3 of 6 traps). A FREE CHECK: read the 56 seeded cards under E WITHOUT asking outside (`&hold=1`) and count on how many the local
-   line alone tells the right candidate from the wrong; if few of the six traps, asking must be the default.
-3g. THE CARD'S GROUND, AND CAUTION TO MATCH (the owner, 2026-12-20: "the key is the UI conveying a varying sense of
-   caution each type"). NOT BUILT. The code can say what a card's answer would rest on, by the conditions of
-   reports/q-library-word2.sql: (1) a candidate's own sources cite one of these books (the library wrong 0 of 10 in
-   the second set's key); (2) a library's attribution alone, nothing against (wrong 4 of 20); (3) something against
-   it, dates or a rival's sources (wrong 3 of 10); (4) no library names a candidate. Also computable: several
-   people under one string (records far apart in date or subject; 5 of 50), and, where a helper has answered, the
-   helper and the library's record pointing to different people (6 of the 7 wrong ones). NOT computable: subject
-   fit (Williamson): that needs a reader. HOW, proposed: the card STATES ITS GROUND where the bold sentence stands,
-   with the rate, not a warning (cautions became wallpaper): "Its own sources name this book" / "This rests on a
-   library's attribution alone; in a checked sample that was the wrong person about one time in five" /
-   "Something here stands against the library's attribution". The same grade then drives: how forward the
-   helper's button stands; the order of the queue (the well-grounded cleared fast, the rest together); a CHECK
-   AFTERWARDS listing every decision made on a library's word alone, with its take-back (the sensible minimum:
-   the residue caught by a list). TEST before building: of the cards the tired user got wrong on the second set,
-   how many each grade would have flagged.
-   AGREED READING (the owner, 2026-12-20, after Clark, Jane: her heading "Clark, Jane Osborn" was in the store and
-   not offered; ten minutes of research cleared it, "I wouldn't have spotted the issue unless I was really spending
-   a long time"): NO WIDER MATCH BY DEFAULT (too many namesakes on every card for the few where a library is wrong,
-   which no program can pick out: the evidence, the book's FIT with the heading's other works, is not on the card).
-   This kind is RESIDUE; stop reworking the card for it. Instead, none built: (i) the rate stated, not a warning;
-   (ii) the AFTER-LIST of decisions made on a library's word alone, with take-back, where a fresh person or a
-   helper in a batch asks the one narrow question "does this book fit this heading's other works?" (the helper's
-   medium confidence is a flag for it); (iii) ON DEMAND, one press: "others of this name in the store", folded.
-   A FULLER HELPER, put to the owner 2026-12-20, none built: (1) a helper with one tool, "headings in the store of
-   this name in any fuller form"; (2) a helper that looks things up outside (what the key's agents did: right on
-   Clark and McKeown; about 8,700 tokens and minutes a card, so a batch, not a button; names and titles leave the
-   machine, paid on his key: a standing word needed); (3) the narrow FIT question over the after-list. Proposed:
-   3 as the sweep, 1 and 2 only for what 3 flags; always a proposal with its pages shown, never a silent change.
-   AND McKeown, William (doc 19 D): the right heading "McKeown, William C." was in the store and not offered,
-   while bracketed fuller forms were, at 0.85. COUNTED 2026-12-20 (doc 19 D): matching a further forename
-   would add about 8 headings a card on average, over 20 on one card in fourteen: NOT as a default; on demand only.
-3i. MOVING ON FROM THE CARD, agreed 2026-12-20 (the owner: "we could be here forever"; "we can always circle
-   back"). No further usability run until something substantial changes, then once, on the frozen set. IN THIS ORDER:
-   (1) DESIGN F IS THE DESK'S CARD: make it the default, mend the helper's numbering (its sentence's number is not
-   the screen's place on five cards of 50). (2) THE AFTER-LIST: decisions made on a library's word alone, with
-   take-back; the owner: a good thing to hand to AI IN BATCH, by the server's helper and also by the user's own
-   agent and model on their own tokens (the question "does this book fit this heading's other works?"; see "the
-   helper by the user's own agent", section 3). (3) THE LINKED ART OUTPUT, the main line: the owner wants to see
-   how it turns out, where the knowledge the tool gained is added to it, and how the ARCHIVAL HIERARCHY comes out.
-   For succession use ROB SANDERSON'S PATTERN (docs/upstream-issues.md section 7) though it breaks the published
-   schema; keep a LOCAL SCHEMA of our own, more permissive for that case, which also gives him something to look at.
-   Held as designs: the varying caution (3g), the fuller helper, the fuller-name match (count in doc 19 D).
-3j. THE AFTER-LIST, COUNTED 2026-12-20 (reports/q-after-list*.sql; people of pmc-2026, decisions standing): joined
-   to a heading that a library's record of the work names, where that heading's own sources cite none of the
-   titles: 272 by the RULE "work" (of its 334) and 97 by a PERSON (of 221 human decisions): 369. Read 24: most look
-   right (many are a fuller form of an unusual name, not level namesakes, so the one-in-five rate does not carry
-   over). SHAPE PUT TO THE OWNER, not built: a check page listing them (name, heading, the book, who or what
-   decided, open the card, take back); a FIT question per row ("does this book fit this heading's other works?")
-   PART 1 BUILT 2026-12-20: the existing check "Names decided by a work's record" (checks?check=work) now also
-   lists what a PERSON decided onto a library-named heading, says the ground of each row, and `alone=true` shows
-   only the library's word alone; take-back by the rule's own or the desk's undo. BY THE LIST'S OWN CONDITION (all
-   fields, the rule's record-level decisions, the stricter citation test) it holds 638 names, 573 on the library's
-   word alone, 156 by a person: more than the 369 first counted with a looser test over people only. PART 2 BUILT
-   2026-12-20: on that page "Have an AI helper read these": the questions out as a file (FitAdvisor; GET
-   checks/work/questions), the answers in (POST checks/work/answers; table fit_advice, schema 26), shown on the row,
-   "does not fit" listed first. NOT BUILT: the back end's own paid helper asking them at a press. As first shaped:
-   asked in batch, by a file of questions out and a file of answers in (the user's own agent, as desk-help does) and
-   later by the server's helper; the list then sorts "does not fit" first. A fit answer is a flag, never a change.
-3h. THE SECOND SET RUN, 2026-12-20 (doc 19 section D): 46 decided, 38 right, 6 WRONG, 4 rightly left. Five of the
-   six are cards where no single candidate is the answer (none is right, or two people). OPEN, each on his word:
-   (a) the owner checks reports/set2/to-check.md (16 cards; Clark, Jane first); (b) MEND: the helper's candidate
-   number differs from the screen's order on five cards; (c) "Same as NAME" and the bold "listed first" line are
-   taken without a look: the ground's grade (3g) would have to speak there; (d) "none of these" and "two people"
-   are the hard cases: the card makes taking one a single press and the right act several.
-3f. THE SECOND SET, begun 2026-12-20 (the owner: no design removes every mistake, "the aim is a sensible minimum").
-   50 waiting cards of people never opened before, drawn by reports/q-newset.sql in a fixed pseudo-random order:
-   20 "a library's word alone, nothing against", 10 "something against" (dates, or a rival's sources), 10 "the named
-   one's sources cite a title", 10 "a library names no candidate". Ids in reports/set2/ids.txt; cards as text in
-   reports/set2/cards/; the KEY by two fresh agents with web lookups, blind to the designs, in reports/set2/key/.
-   RULES: the set is FROZEN: not opened under any design, no design changed after looking at it; the owner checks
-   the cards the key says a library got wrong; then ONE run of the design as it stands (F with the button; the
-   helper's answers for the 50 made first, from the question text alone), and a second brief (another temper) if
-   wanted. The seeded 56 are a tuning set now, not a test.
-3e. RUN 2026-12-19 (the 18, F as changed, with the button): unchanged, Williamson taken again, no control lost
-   (doc 19 section C). NEXT, on the owner's word, in this order: (a) DONE 2026-12-20, one repeat, every card decided alike, so a repeat is no second sample (doc 19): the same 18 run two or three times more,
-   unchanged, for the run-to-run spread; (b) DONE 2026-12-20, about 670 of Williamson's kind, doc 19: the count of library-word-only cards mended (it read the kept works
-   list as a heading's own source); (c) a NEW SET of about 50, key made blind to the designs, traps checked by the
-   owner, frozen until a design is fixed. Small: the library's attribution is said twice on one candidate under F.
-3d. BUILT 2026-12-19, RUN (3e): (1) design F's "its other works" leaves out the book of these records and says so
-   once, quietly ("besides the book of these records, which a library credits to this heading"): 29 of the 56 seeded
-   cards change; (2) the helper's pointer at a heading the work's record names is tagged in the work's box, and its
-   answer says it is not one of the numbered candidates, with a link there (3 seeded cards). NEXT, on the owner's
-   word: a short run of the same 18 with the button, to see what the 29 changed works lines do to the controls.
-3c. DONE 2026-12-19: the helper's question carries what the work's record names (927a5b1); Opus asked again (no
-   control missed, no trap taken), those answers KEPT on the 56 cards; FULL RUN of F with the button: all 56 decided,
-   2 wrong (Williamson by the works line; Saunders, Ann onto a placeholder labelled "Saunders"), doc 19 section C.
-   PUT TO THE OWNER, none built: (1) the works line where it only repeats the library's word; (2) the helper's
-   pointer at a heading the work's record names is marked nowhere on the card; (3) a placeholder labelled by a
-   surname alone taking joins; (4) the date line read as "reprint"; (5) where the button stands outside the test
-   switch, and its cost if pressed on every bare card (9 of 56 here); (6) one-at-a-time against a batch.
-3b. THE HELPER'S BUTTON, tested with no paid call 2026-12-19 (doc 19 section C): three models answered the 56
-   seeded questions (Fable and Opus: no wrong link, no trap taken; Sonnet took one); Opus's answers are KEPT on the 56
-   cards (sent in by claude, marked a test); test switch `?helper=stored` shows a kept answer on pressing. Short run
-   of F with the button: all 18 decided, 1 trap taken, button pressed on the 3 cards that would have been left.
-   TO DO, on the owner's word: the helper's question to carry what the work's record names (it said "local" on two
-   cards whose right heading stood in that box); where the button stands; skips left by the runs (cleared how?);
-   whether one-at-a-time answers differ from a batch's (a dozen cards re-asked singly).
-3a. DESIGN F (`?design=f`; E with no endorsement on a library's word), built and SHORT RUN 2026-12-19: traps taken 1
-   of 6 (Williamson, by its title in the wrong candidate's "its other works" line), controls 10 of 12 right, none
-   wrong (doc 19 section C). NEXT, on the owner's word: the works line where it only repeats the library's word; then
-   a full run of 56. ALSO GOING: the helper's answers to the 56 seeded cards by Fable, Opus and Sonnet from the
-   question text alone (reports/ask/), to be scored against the known answers; then a test switch so "Ask AI about
-   this card" shows a stored answer, for a tired-user run with the button and no paid call.
-3. DONE 2026-12-19: traps taken 4 of 6, controls 10 of 12 right and none wrong; NO full run of E (doc 19 section
-   C). Put to the owner: what the card says of the one a library's record names. It was: A SHORT RUN, about 18 cards (the six traps, the seven controls D lost, five plain), the tired user's brief as
-   before; a FULL run of 56 only if that looks promising. Backup first; score and clear as section C says.
-4. HELD until a run shows more information changes what a tired user does: a Wikidata reload with occupation, field,
-   employer and places; other outside sources; the AI helper given the same answers (section 3, "MORE TO GO ON").
+**WHERE TO RESUME (end of 2026-12-20).** THE LINKED ART OUTPUT is the main line; all of it is in section 3, "The
+Linked Art output". The whole of pmc-2026 is written into `reports/out-pmc-2026-full` (195,442 documents, all valid
+against the local schema; that folder predates the set for the whole archive and the "Creator" statements, which are
+built and tested). NEXT, in this order:
+1. MEND: the archive writer offers as link targets only library records that are WRITTEN (7 of 1,796 links, to 4
+   records the library profile leaves out, point at no document). Then write the whole again and validate it.
+2. READ THE OUTPUT WITH THE OWNER: how the hierarchy comes out; the note "Names given at a level above this one"
+   (970 descriptions: keep, or only the `member_of` link? his view awaited); what more of the tool's knowledge to
+   add. His to post, if he wishes: PMC's level words to linked.art #783, the two schema points to Rob Sanderson.
+3. THE HELPERS' PLAIN SENTENCES have no answer yet (`about`, `in_words`): the first test is a file of answers by
+   his own agent, no paid call by me. Not checked: that keeping a family's answer carries `InWords` into the
+   manifest. The card's `about` line shows after the next start of both programs.
+4. The rest of the output section: the archive in `write-output` and the workbench; its field names in a profile;
+   the 19 creators on the desk (a re-collect, his word); then sale, provenance, roles, the change log, delivery.
 
-**After that, in the agreed order:** the open desk findings of the usability runs (section 3, "The desk"); the front
-page's open points (section 3, "The workbench as a whole"); a second matching pass (section 3, "Matching and the
-rules"); then the Linked Art output.
+**The card is left where it stands** (agreed 2026-12-20: "we could be here forever", "we can always circle back").
+Design F is the desk's card and the helper's numbering is mended. No further usability run until something
+substantial changes, then once, on the frozen second set. Results: [19-test-rounds.md](19-test-rounds.md) sections
+C and D (second set: 46 decided, 38 right, 6 wrong, five of them where no single candidate is the answer). HELD AS
+DESIGNS, none built; the full text of each is in the archived plan of 2026-12-20, section 0:
+- VARYING CAUTION BY THE CARD'S GROUND (step 3g; the owner: "the key is the UI conveying a varying sense of caution
+  each type"): the card states what its answer would rest on, with the rate, not a warning; the grade drives the
+  helper's button, the queue's order and a check afterwards. Test first on the second set's wrong cards.
+- NO WIDER MATCH BY DEFAULT (Clark, Jane; McKeown, William: a further forename adds about 8 headings a card). On
+  demand only: "others of this name in the store", one press, folded.
+- A FULLER HELPER (three shapes: one tool over the store's fuller forms; one that looks things up outside, a batch
+  and a standing word; the narrow fit question over the after-list). Proposed: the third as the sweep.
+- THE AFTER-LIST is BUILT (checks?check=work, `alone=true`: 638 names, 573 on a library's word alone; questions
+  out as a file, answers in, table fit_advice). NOT BUILT: the back end's own paid helper asking them at a press.
+  Small: no notice after a fit upload; no way to remove the 30 test fit answers.
+- THE SECOND SET, open on his word (step 3h): he checks `reports/set2/to-check.md` (16 cards); "Same as NAME" and
+  the bold "listed first" line are taken without a look; "none of these" and "two people" cost several presses
+  where taking one costs a single press.
+- PUT TO HIM 2026-12-19, unanswered (step 3c): the works line where it only repeats the library's word; a
+  placeholder labelled by a surname alone taking joins; the date line read as "reprint"; where the button stands
+  outside the test switch and its cost; one-at-a-time answers against a batch's.
+- HELD until a run shows more information changes what a tired user does: a Wikidata reload with occupation,
+  field, employer and places; other outside sources.
+- Stale: doc 16's pictures (the card changed to F); the API docs site not rebuilt since `about` was added.
+
+**After the output, in the agreed order:** the open desk findings of the usability runs (section 3, "The desk");
+the front page's open points (section 3, "The workbench as a whole"); a second matching pass (section 3, "Matching
+and the rules").
 
 **Nothing is pushed since `45a126e`.** A push is the owner's. `main` is what is deployed and is far behind.
 
@@ -528,12 +448,11 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   THE WHOLE of pmc-2026 written into one folder (`reports/out-pmc-2026-full`, 2026-12-20): 55,847 works and 58,130
   copies, 70,204 entities, the archive: 195,442 documents, all valid against the local schema. TO MEND: 7 of the
   1,796 archive links (4 records) point at library records the profile leaves out (journals, "missing"), so at no
-  document: the writer should offer only records that are written. Not checked: that each linked record is one the library profile
-  writes. Not placed yet, counted by the run: Thumbnail and its caption UserText1 (1,594; 2024 made a representation, which needs
-  the picture server's address in the manifest), CreatorName (19, never put on the desk), RelatedRecord (31),
-  Preservica (7). Not done: one set for the whole archive with the Centre as its keeper (2024 had it); a sort
-  value; `write-output` and the workbench do not run it; field names are one system's, not a profile's.
-- Not written: the archive's records; the sale as an Activity with its sellers and date; provenance (a former owner
+  document: the writer should offer only records that are written. Not placed, counted by the run: Thumbnail and
+  its caption UserText1 (1,594), CreatorName as links (19, never put on the desk), RelatedRecord (31), Preservica
+  (7), 3 RelatedNameCode undecided. `write-output` and the workbench do not run the archive writer; its field names
+  are one system's, not a profile's.
+- Not written: the sale as an Activity with its sellers and date; provenance (a former owner
   is a statement and `about`); the library as a Set and a Group; roles of the kinds printer, bookseller, binder;
   `renamed_to` across two entities, `published_with`, a relation's date (A 4505 to 4526, A 4688).
 - A change log between two versions (what changed inside a document; an activity stream); `compare-output` untried

@@ -38,11 +38,22 @@ count: [archive/00-plan-to-2026-12-19.md](archive/00-plan-to-2026-12-19.md) and
 Linked Art output". The whole of pmc-2026 is written into `reports/out-pmc-2026-full` (195,442 documents, all valid
 against the local schema; that folder predates the set for the whole archive and the "Creator" statements, which are
 built and tested). NEXT, in this order:
-1. MEND: the archive writer offers as link targets only library records that are WRITTEN (7 of 1,796 links, to 4
-   records the library profile leaves out, point at no document). Then write the whole again and validate it.
-2. READ THE OUTPUT WITH THE OWNER: how the hierarchy comes out; the note "Names given at a level above this one"
-   (970 descriptions: keep, or only the `member_of` link? his view awaited); what more of the tool's knowledge to
-   add. His to post, if he wishes: PMC's level words to linked.art #783, the two schema points to Rob Sanderson.
+1. DONE 2026-12-21: the archive writer offers as link targets only library records with a WRITTEN document
+   (`--written <folder>`, or the works already in the output folder): 1,789 links, 684 web pages; the archive
+   rewritten into `reports/out-pmc-2026-full` with the set for the whole archive, 9,593 documents valid.
+2. A WAY TO EXPLORE WHAT WAS WRITTEN (the owner, 2026-12-21: "some way of exploring what the platform has just
+   created", which "implies the export location is accessible to the running web app"; a raw proxy over the JSON
+   "re-writing links in and out", or "something a bit nicer for the cataloguers"). Not discussed before; NOT BUILT.
+   PROPOSED: the back end serves a document of the latest written output by its address (it wrote the folder; the
+   workbench stays a front end); a workbench page shows it two ways: (a) the JSON as written, each address of the
+   project's a link to its page here, each outside address a link out; (b) a READING: label, kind, names,
+   statements with their sources, links by kind, and WHAT POINTS HERE (a set's members in order, the records about
+   a person), from an index of inbound links made when the output is written; for the archive, the levels above
+   as a trail and the members below. Ways in: an entity's page, a desk card, the front page. Later: one entity's
+   document made on demand from the store, so a decision shows without writing the whole.
+   THE NOTE "Names given at a level above this one" STAYS (the owner, 2026-12-21: "keep it"). Still to read with
+   him: how the hierarchy comes out; what more of the tool's knowledge to add. His to post, if he wishes: PMC's
+   level words to linked.art #783, the two schema points to Rob Sanderson.
 3. THE HELPERS' PLAIN SENTENCES have no answer yet (`about`, `in_words`): the first test is a file of answers by
    his own agent, no paid call by me. Not checked: that keeping a family's answer carries `InWords` into the
    manifest. The card's `about` line shows after the next start of both programs.
@@ -446,9 +457,9 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   not addresses: the 2024 output built addresses on a catalogue host; the owner has no picture server's address,
   so they stay counted and unplaced until there is somewhere they are served.
   THE WHOLE of pmc-2026 written into one folder (`reports/out-pmc-2026-full`, 2026-12-20): 55,847 works and 58,130
-  copies, 70,204 entities, the archive: 195,442 documents, all valid against the local schema. TO MEND: 7 of the
-  1,796 archive links (4 records) point at library records the profile leaves out (journals, "missing"), so at no
-  document: the writer should offer only records that are written. Not placed, counted by the run: Thumbnail and
+  copies, 70,204 entities, the archive: 195,442 documents, all valid against the local schema. MENDED 2026-12-21: 7 of the
+  1,796 archive links pointed at library records the profile leaves out; the writer now offers only records with a
+  written document (1,789 links). Not placed, counted by the run: Thumbnail and
   its caption UserText1 (1,594), CreatorName as links (19, never put on the desk), RelatedRecord (31), Preservica
   (7), 3 RelatedNameCode undecided. `write-output` and the workbench do not run the archive writer; its field names
   are one system's, not a profile's.

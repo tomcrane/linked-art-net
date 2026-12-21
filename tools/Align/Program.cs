@@ -443,7 +443,7 @@ switch (args[0])
     }
 
     // write-archive --dataset X --file <archive descriptions export> --out <folder> [--limit N] [--under <reference number>]
-    // [--links-to <system> --works <path>]: the
+    // [--links-to <system> --works <path>] [--written <folder of the written work documents>]: the
     // descriptions of an ARCHIVE as Linked Art: every level above an item a Set, an item an object, each a member of the level
     // above it; the names the store decided as what a level is about. Says what it placed, what it left out and what it could
     // not place. Reads only.
@@ -470,6 +470,17 @@ switch (args[0])
             foreach (var (id, title) in await store.RecordTitlesAsync(dataset, otherSystem))
                 others[id.ToUpperInvariant()] = ($"{archiveProject.IdentifierBase.TrimEnd('/')}/{workPath.Trim('/')}/{id}", title);
             Console.Error.WriteLine($"  {others.Count:N0} records of \"{otherSystem}\" a description may point at");
+            // only a record that was WRITTEN has a document to link to (a profile leaves some out whole): the folder of the
+            // written works is --written, or where this output folder already holds them
+            var writtenFolder = Option("--written") ?? Path.Combine(archiveFolder, workPath.Trim('/').Replace('/', Path.DirectorySeparatorChar));
+            if (Directory.Exists(writtenFolder))
+            {
+                var written = Directory.EnumerateFiles(writtenFolder, "*.json").Select(f => Path.GetFileNameWithoutExtension(f).ToUpperInvariant()).ToHashSet(StringComparer.Ordinal);
+                var before = others.Count;
+                foreach (var id in others.Keys.Where(k => !written.Contains(k)).ToList()) others.Remove(id);
+                Console.Error.WriteLine($"  {others.Count:N0} of them have a written document in {writtenFolder} ({before - others.Count:N0} left out by the profile are not offered: an address for one stays a web page)");
+            }
+            else Console.Error.WriteLine($"  NOT CHECKED which of them are written (no folder {writtenFolder}; write the records first, or name their folder with --written): a link may point at a record the profile leaves out");
         }
         var archive = await new LinkedArtNet.Alignment.Output.ArchiveOutput(store) { OtherRecords = others }.WriteAsync(dataset, archiveProject.IdentifierBase, descriptions, archiveFolder,
             int.TryParse(Option("--limit"), out var some) ? some : null, Option("--under"), new Progress<string>(m => Console.Error.WriteLine($"  {m}")));

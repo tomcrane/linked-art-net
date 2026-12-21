@@ -23,7 +23,7 @@ public static class FamilyFields
         foreach (var (id, field, raw, records) in strings)
         {
             IEnumerable<string> parts = [raw];
-            if (rules.TryGetValue(field, out var rule) && rule.Parts is { Shape: PartsShape.List, Separator.Length: > 0 } list) parts = raw.Split(list.Separator);
+            if (rules.TryGetValue(field, out var rule) && rule.Parts is { Shape: PartsShape.List, Separator.Length: > 0 } list) parts = list.Pieces(raw);
             foreach (var joiner in joiners)
                 parts = parts.SelectMany(p => System.Text.RegularExpressions.Regex.Split(p, @"\s+" + System.Text.RegularExpressions.Regex.Escape(joiner) + @"\s+", System.Text.RegularExpressions.RegexOptions.IgnoreCase)).ToList();
             foreach (var part in parts.Select(p => p.Trim(' ', ',', ';', ':', '.')).Where(p => p.Length > 0).Distinct(StringComparer.Ordinal))

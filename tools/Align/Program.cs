@@ -1831,6 +1831,49 @@ switch (args[0])
         return 0;
     }
 
+    // joined-names --dataset X [--context publisher] [--out list.tsv] [--apply]: the values of a list field that name several bodies
+    // in a phrase ("X in association with Y", "Published for X by Y"). A dry run unless --apply: what each would become, nothing
+    // written. --apply saves the rule on the field, states each cut at "and", and decides those values afresh in one run (undo-run
+    // takes the decisions back; --take-back takes the rule off the field). The owner's word first.
+    case "joined-names":
+    {
+        await store.InitialiseAsync();
+        if (await store.GetProjectAsync(dataset) is not { ManifestJson: not null } joinedProject) { Console.Error.WriteLine($"No project {dataset} with saved rules."); return 2; }
+        var joinedRules = ProjectManifest.FromJson(joinedProject.ManifestJson);
+        var joinedField = Option("--context") ?? "publisher";
+        if (!joinedRules.Contexts.ContainsKey(joinedField)) { Console.Error.WriteLine($"The project's rules have no field \"{joinedField}\"."); return 2; }
+        if (args.Contains("--take-back"))
+        {
+            var field = joinedRules.Contexts[joinedField];
+            if (field.Parts is not { Joined: true } on) { Console.WriteLine($"{joinedField}: the rule is not on."); return 0; }
+            var off = new Dictionary<string, ContextRuleJson>(joinedRules.Contexts, StringComparer.OrdinalIgnoreCase) { [joinedField] = field with { Parts = on with { Joined = null, ForBy = null, Stated = null } } };
+            await store.UpsertProjectAsync(joinedProject with { ManifestJson = (joinedRules with { Contexts = off }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow });
+            Console.WriteLine($"{joinedField}: the rule taken off the field ({on.Stated?.Count ?? 0} stated values with it). The decisions made under it stand until their run is undone (undo-run).");
+            return 0;
+        }
+        var joinedProgress = new Progress<string>(m => Console.Error.WriteLine($"  {m}"));
+        var joined = await new JoinedNames(store).DryRunAsync(dataset, joinedField, joinedRules, joinedProgress);
+        foreach (var line in joined.Summary()) Console.WriteLine(line);
+        if (Option("--out") is { } joinedOut) { await File.WriteAllLinesAsync(joinedOut, joined.Lines()); Console.WriteLine($"the list: {joinedOut}"); }
+        if (!args.Contains("--apply")) { Console.WriteLine("a dry run: nothing is written (--apply writes)."); return 0; }
+        var ruled = JoinedNames.WithRule(joinedRules, joinedField, joined);
+        await store.UpsertProjectAsync(joinedProject with { ManifestJson = ruled.ToJson(), UpdatedAt = DateTimeOffset.UtcNow });
+        var joinedRun = await store.StartRunAsync(dataset, null, System.Text.Json.JsonSerializer.Serialize(new { pass = "joined-names", field = joinedField }));
+        var again = new Reconciler(store, scheme, await SourcesAsync(store, dataset), ruled.ToOptions());
+        var done = 0;
+        // what a person decided stands: it is listed, and theirs to decide again at the desk
+        var byHand = joined.Names.Count(n => n.Method == DecisionMethod.Human);
+        if (byHand > 0) Console.WriteLine($"{byHand:N0} values a person decided are left as they are.");
+        foreach (var name in joined.Names.Where(n => n.Method is not (DecisionMethod.List or DecisionMethod.Human)))
+        {
+            await again.ReconcileOneAfreshAsync(dataset, name.String, joinedRun.Id);
+            if (++done % 100 == 0) Console.Error.WriteLine($"  {done:N0} decided afresh");
+        }
+        await store.FinishRunAsync(joinedRun.Id, null, $"joined names in {joinedField}: {done} values decided afresh as their members");
+        Console.WriteLine($"run {joinedRun.Id}: the rule saved on {joinedField}, {done:N0} values decided afresh as their members. Collect the records again for the members to have their records; `undo-run --run {joinedRun.Id}` takes the decisions back.");
+        return 0;
+    }
+
     case "undo-run":
     {
         var runId = Option("--run");

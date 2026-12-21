@@ -203,7 +203,7 @@ public sealed record ProjectManifest
         BodyWords = BodyWords,
         Families = Families,
         NotNames = NotNames,
-        Contexts = Contexts.ToDictionary(kv => kv.Key, kv => kv.Value.ToRule(), StringComparer.OrdinalIgnoreCase),
+        Contexts = Contexts.ToDictionary(kv => kv.Key, kv => kv.Value.ToRule(Joiners), StringComparer.OrdinalIgnoreCase),
     };
 
     /// <summary>How the PMC library's fields are read: the old source_string_map sources. Sale catalogues name auctioneers and dealers in corpauthor and publisher, some of them people.</summary>
@@ -326,7 +326,7 @@ public sealed record ProjectManifest
 /// <param name="GroupBy">The record field a string's records are grouped by at the desk (design doc 12 section 14.6): the field that most often tells two things of one name apart.</param>
 public sealed record ContextRuleJson(List<EntityClass> Classes, string? AgentProfile = null, bool? Qualified = null, PartsRuleJson? Parts = null, string? Home = null, bool? ParseDatedOnly = null, List<string>? Collections = null, string? Label = null, string? About = null, string? GroupBy = null, bool? NamesMakers = null, string? AssertedField = null, bool? NamesAgents = null)
 {
-    public ContextRule ToRule() => new(Classes, AgentProfile, Qualified ?? false, Parts?.ToRule(), Home, ParseDatedOnly ?? false, Collections, NamesMakers ?? false, AssertedField, NamesAgents ?? false);
+    public ContextRule ToRule(IReadOnlyList<string>? joiners = null) => new(Classes, AgentProfile, Qualified ?? false, Parts?.ToRule(joiners), Home, ParseDatedOnly ?? false, Collections, NamesMakers ?? false, AssertedField, NamesAgents ?? false);
 }
 
 /// <summary>A source system as the manifest describes it (design doc 12 section 14.1).</summary>
@@ -336,9 +336,15 @@ public sealed record ContextRuleJson(List<EntityClass> Classes, string? AgentPro
 public sealed record SourceSystemJson(string? Name = null, string? Identifier = null, string? RecordUrl = null);
 
 /// <summary>A <see cref="PartsRule"/> as the manifest writes it: <c>{ "shape": "list", "separator": ";" }</c> or <c>{ "shape": "compound", "separator": "--", "context": "keywords:sub", "headContext": "keywords:head" }</c>.</summary>
-public sealed record PartsRuleJson(PartsShape Shape, string Separator, string? Context = null, string? HeadContext = null)
+/// <param name="Joined">For a list: the project's joining phrases (<see cref="ProjectManifest.Joiners"/>) separate members too ("X in association with Y" names X and Y).</param>
+/// <param name="ForBy">For a list: "(Published) for X by Y" names Y and X.</param>
+/// <param name="Stated">Values whose parts a person has said, as written: <c>{ "A and B": ["A", "B"] }</c>; one part keeps a value whole.</param>
+public sealed record PartsRuleJson(PartsShape Shape, string Separator, string? Context = null, string? HeadContext = null,
+    bool? Joined = null, bool? ForBy = null, Dictionary<string, List<string>>? Stated = null)
 {
-    public PartsRule ToRule() => new(Shape, Separator, Context, HeadContext);
+    public PartsRule ToRule(IReadOnlyList<string>? joiners = null) => new(Shape, Separator, Context, HeadContext,
+        Joined == true ? joiners : null, ForBy ?? false,
+        Stated is { Count: > 0 } ? Stated.ToDictionary(kv => kv.Key.Trim(), kv => (IReadOnlyList<string>)kv.Value, StringComparer.Ordinal) : null);
 }
 
 /// <summary>

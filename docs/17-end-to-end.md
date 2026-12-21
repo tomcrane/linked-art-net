@@ -109,6 +109,12 @@ identifiers.
 - `BUILT` Every name, place and subject is collected once, with the records and field it came from. A decision
   about a piece of text then applies to all its records at once.
 - `BUILT` Lists and compound subject headings are split into their parts.
+- `PART` A value that names several bodies in a phrase ("X in association with Y", "Published for X by Y") can be
+  read as its members, so that gathering by one of them reaches the record: a rule a project turns on for a
+  field, with a dry run that lists what every such value would become. "and" is never cut by rule ("Thames and
+  Hudson" is one body): a cut there is proposed only where both sides are names the field already has, and is
+  written down value by value. Terminal only (`Align joined-names`); not yet turned on for any project; the desk
+  has no action yet for saying "this names two bodies".
 - `PART` Identifiers already in the records are gathered with the name they belong to. Built for an archive's
   authority file where cataloguers wrote VIAF or ULAN numbers into a text field, and for MARC records (subfields
   `$0` and `$1`).

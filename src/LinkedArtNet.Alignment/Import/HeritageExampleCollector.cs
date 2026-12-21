@@ -61,6 +61,9 @@ public sealed class HeritageExampleCollector(IAlignmentStore store, IReadOnlyDic
     {
         collect ??= Path.GetFileNameWithoutExtension(path);
         var rows = new List<SourceRecord>();
+        // the members of a list as the project's rules cut it, so that a member has the records of every value it is named in
+        var listRules = manifest?.ToOptions().Contexts.Where(c => c.Value.Parts is { Shape: LinkedArtNet.Alignment.Reconciliation.PartsShape.List }).ToDictionary(c => c.Key, c => c.Value.Parts!, StringComparer.OrdinalIgnoreCase);
+        Func<string, string, IReadOnlyList<string>>? members = listRules is null ? null : (context, value) => listRules.TryGetValue(context, out var rule) ? rule.Pieces(value) : null!;
         var keys = new Dictionary<(string Context, string Normalised), long>(await store.StringKeysAsync(dataset, ct));
         var taken = new Dictionary<long, int>();
         var covered = new HashSet<long>();
@@ -91,7 +94,7 @@ public sealed class HeritageExampleCollector(IAlignmentStore store, IReadOnlyDic
                     { keys[(context, key)] = (await store.CollectAsync(dataset, context, value, ct: ct, count: false)).Id; Created++; }
             var seen = new HashSet<long>();
             var position = 0;
-            foreach (var (context, value, field, whole) in Candidates(record, cleanedKeywords))
+            foreach (var (context, value, field, whole) in Candidates(record, cleanedKeywords, members))
             {
                 position++;
                 if (!keys.TryGetValue((context, StringKey.Normalise(value)), out var stringId) || !seen.Add(stringId)) continue;
@@ -171,8 +174,11 @@ public sealed class HeritageExampleCollector(IAlignmentStore store, IReadOnlyDic
 
     /// <summary>The strings a record would have yielded, each with the context it belongs to and the element it came from.</summary>
     /// <remarks>A part (a keyword's head or subdivision, one place of a list) carries the whole value it is a part of, and its context.</remarks>
-    public static IEnumerable<(string Context, string Value, string Field, (string Context, string Value)? Whole)> Candidates(XElement record, IReadOnlyDictionary<string, string>? cleanedKeywords = null)
+    /// <param name="members">The members of a value that names several, by the project's rule for the field (a list's separator, its joining phrases, what a person stated): semicolons alone when not given.</param>
+    public static IEnumerable<(string Context, string Value, string Field, (string Context, string Value)? Whole)> Candidates(XElement record, IReadOnlyDictionary<string, string>? cleanedKeywords = null,
+        Func<string, string, IReadOnlyList<string>>? members = null)
     {
+        IReadOnlyList<string> ListParts(string context, string value) => members?.Invoke(context, value) is { } said ? (said.Count >= 2 ? said : []) : HeritageExampleCollector.ListParts(value);
         foreach (var v in Values(record, "persauthorfull"))
         {
             yield return ("persauthorfull", v, "persauthorfull", null);
@@ -185,7 +191,7 @@ public sealed class HeritageExampleCollector(IAlignmentStore store, IReadOnlyDic
         foreach (var v in Values(record, "corpauthor"))
         {
             yield return ("corpauthor", v, "corpauthor", null);
-            foreach (var part in ListParts(v)) yield return ("corpauthor", part, "corpauthor", ("corpauthor", v));
+            foreach (var part in ListParts("corpauthor", v)) yield return ("corpauthor", part, "corpauthor", ("corpauthor", v));
             if (Role(v) == "publisher") yield return ("publisher", v, "corpauthor", null);
         }
         // a publisher the cataloguer supplied stands in square brackets in the export ("[Osterley Park]", "[Agnew?]") and without them in
@@ -197,7 +203,7 @@ public sealed class HeritageExampleCollector(IAlignmentStore store, IReadOnlyDic
             if (TrimOuterBrackets(v) is var bare && bare != v) yield return ("publisher", bare, "publisher", null);
             // several publishers in one field, parted by semicolons ("Tate ; Ipswich Borough Council"): each is a string of its own,
             // carrying the whole value (2026-11-27: 275 such strings had each been minted as one body)
-            foreach (var part in ListParts(TrimOuterBrackets(v))) yield return ("publisher", part, "publisher", ("publisher", TrimOuterBrackets(v)));
+            foreach (var part in ListParts("publisher", TrimOuterBrackets(v))) yield return ("publisher", part, "publisher", ("publisher", TrimOuterBrackets(v)));
         }
         foreach (var raw in Values(record, "keywords"))
         {

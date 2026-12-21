@@ -24,7 +24,52 @@ public sealed record ContextRule(IReadOnlyList<EntityClass> Classes, string? Age
 public enum PartsShape { List, Compound }
 
 /// <summary>How strings in a context split into parts: the shape, the separator, the context the parts are collected in (the same context when null), and for a compound the context of its first part when that differs (keywords:head against keywords:sub).</summary>
-public sealed record PartsRule(PartsShape Shape, string Separator, string? Context = null, string? HeadContext = null);
+/// <param name="Joining">For a list: phrases that join two bodies named together ("in association with"): each side is a member, as if a separator stood there.</param>
+/// <param name="ForBy">For a list: "(Published) for X by Y" names two bodies, Y and X.</param>
+/// <param name="Stated">Values a person has said the parts of, as written: these parts stand whatever the rule would do (one part: the value names one thing, and is not split).</param>
+public sealed record PartsRule(PartsShape Shape, string Separator, string? Context = null, string? HeadContext = null,
+    IReadOnlyList<string>? Joining = null, bool ForBy = false, IReadOnlyDictionary<string, IReadOnlyList<string>>? Stated = null)
+{
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, System.Text.RegularExpressions.Regex> Joiners = new(StringComparer.Ordinal);
+    private static readonly System.Text.RegularExpressions.Regex ForByPattern = new(
+        @"^(?:(?:published|printed|issued|distributed)\s+)?for\s+(?<x>.+?),?\s+by\s+(?<y>.+)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// The members of a value under this rule: what a person stated of it; else the value cut at the separator, and each piece at a
+    /// joining phrase or as "for X by Y". "and" is never cut here: "Thames and Hudson" is one body, and only a person, or the pass
+    /// that proposes it where both sides are known, says that "A and B" is two (<see cref="Stated"/>).
+    /// </summary>
+    public IReadOnlyList<string> Pieces(string raw)
+    {
+        if (Stated is not null && Stated.TryGetValue(raw.Trim(), out var said)) return said;
+        var pieces = raw.Split(Separator, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (Shape != PartsShape.List || (Joining is not { Count: > 0 } && !ForBy)) return pieces;
+        return [.. pieces.SelectMany(Joined)];
+    }
+
+    private IEnumerable<string> Joined(string piece)
+    {
+        static string Bare(string half)
+        {
+            half = half.Trim(' ', ',', ';', ':', '.');
+            return half.StartsWith("the ", StringComparison.Ordinal) ? half[4..].TrimStart() : half;   // an article in mid-sentence, not a name's own "The"
+        }
+        if (ForBy && ForByPattern.Match(piece) is { Success: true } m && Bare(m.Groups["x"].Value).Length > 0 && Bare(m.Groups["y"].Value).Length > 0)
+            return Halves(m.Groups["y"].Value, true).Concat(Halves(m.Groups["x"].Value, true));
+        return Halves(piece, false);
+
+        IEnumerable<string> Halves(string text, bool side)
+        {
+            if (Joining is not { Count: > 0 }) return [side ? Bare(text) : text.Trim()];
+            var pattern = Joiners.GetOrAdd(string.Join("|", Joining), _ => new System.Text.RegularExpressions.Regex(
+                @"\s*[,;]?\s*\b(?:(?:published|issued|produced|distributed)\s+)?(?:" + string.Join("|", Joining.OrderByDescending(j => j.Length).Select(j => System.Text.RegularExpressions.Regex.Escape(j).Replace("\\ ", "\\s+"))) + @")\s+",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant));
+            var halves = pattern.Split(text).Select(Bare).Where(h => h.Length > 0).ToList();
+            // a phrase with nothing before it ("published in association with X") names one body in a sentence: left as written
+            return halves.Count >= 2 ? halves : [side ? Bare(text) : text.Trim()];
+        }
+    }
+}
 
 /// <summary>
 /// What the reconciler understood of a source string before looking anywhere: the name part, its lookup keys, the
@@ -150,7 +195,7 @@ public sealed record StringReading(
         var whole = s.Raw;
         if (rule.Parts is { } pr)
         {
-            var pieces = s.Raw.Split(pr.Separator, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            var pieces = pr.Shape == PartsShape.List ? [.. pr.Pieces(s.Raw)] : s.Raw.Split(pr.Separator, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
             if (pr.Shape == PartsShape.Compound && pieces.Length >= 2)
             {
                 // a subdivision begins with a capital (LCSH's own rule), so a part in lower case is the tail of a hyphenated heading

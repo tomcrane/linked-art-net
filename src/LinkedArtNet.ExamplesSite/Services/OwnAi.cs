@@ -129,6 +129,7 @@ public static class AgentAnatomy
         foreach (var role in a.Roles) Want(role.Text, "role");
         foreach (var n in a.Nationalities) Want(n.Text, "nationality");
         foreach (var h in a.Honorifics) Want(h, "honorific");
+        Want(a.FullerForm, "given");
         if (a.FamilyName is not null || a.GivenNames is not null) { Want(a.FamilyName, "family"); Want(a.GivenNames, "given"); }
         else Want(a.Name, "name");
         Want(a.Unconsumed, "unplaced");

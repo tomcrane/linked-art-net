@@ -352,4 +352,23 @@ public class DoubtfulNameTests
         Assert.True(AgentStringParser.Default.Parse("Smith, John, 1900-1980").Confidence >= 0.9);
         Assert.DoesNotContain(AgentStringParser.Default.Parse("Smith, John, 1900-1980").Notes, n => n.Contains("digits"));
     }
+
+    [Theory]
+    [InlineData("Turner, J. M. W. (Joseph Mallord William), 1775-1851", "marc", "Joseph Mallord William")]
+    [InlineData("Eliot, T. S. (Thomas Stearns), 1888-1965", "default", "Thomas Stearns")]
+    [InlineData("Moore, T. Sturge (Thomas Sturge), 1870-1944", "marc", "Thomas Sturge")]
+    public void Words_in_brackets_that_spell_out_the_initials_are_a_fuller_form_and_not_a_role(string text, string profile, string fuller)
+    {
+        var parsed = new AgentStringParser(AgentProfileCatalog.BuiltIn.Get(profile)).Parse(text);
+        Assert.Equal(fuller, parsed.FullerForm);
+        Assert.Empty(parsed.Roles);
+        Assert.Null(parsed.Unconsumed);
+        Assert.True(parsed.HasDates);
+    }
+
+    [Theory]
+    [InlineData("Smith, John (editor)")]
+    [InlineData("Newman Ltd, M. (London)")]
+    [InlineData("Smith, J. (Joseph Mallord)")]
+    public void Other_words_in_brackets_are_not_a_fuller_form(string text) => Assert.Null(AgentStringParser.Default.Parse(text).FullerForm);
 }

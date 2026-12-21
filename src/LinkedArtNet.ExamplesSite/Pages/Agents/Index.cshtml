@@ -39,6 +39,7 @@
             @if (r.Name is not null) { <dt>Name</dt><dd>@r.Name</dd> }
             @if (r.FamilyName is not null) { <dt>Family name</dt><dd>@r.FamilyName</dd> }
             @if (r.GivenNames is not null) { <dt>Given names</dt><dd>@r.GivenNames</dd> }
+            @if (r.FullerForm is not null) { <dt>Fuller form</dt><dd>@r.FullerForm <span class="muted">(the initials spelt out@(r.FamilyName is null ? "" : $": {r.FullerForm} {r.FamilyName}"))</span></dd> }
             @if (r.DisplayName is not null && r.DisplayName != r.Name) { <dt>Display</dt><dd>@r.DisplayName</dd> }
             @if (r.Honorifics.Count > 0) { <dt>Honorifics</dt><dd>@string.Join(", ", r.Honorifics)</dd> }
             @if (r.DateText is not null) { <dt>Date part</dt><dd><q>@r.DateText</q> @if (r.Dates is { } d) { <text>→ <code>@(d.Canonical ?? d.Status.ToString().ToLowerInvariant())</code> <span class="muted">@IndexModel.Words(d.Kind.ToString()) · @d.Confidence.ToString("0.00")</span> · <a class="term" href="/dates?s=@Uri.EscapeDataString(r.DateText)&amp;intent=pair">in the dates playground</a></text> }</dd> }

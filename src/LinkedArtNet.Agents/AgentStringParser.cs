@@ -81,8 +81,17 @@ public sealed partial class AgentStringParser
 
         // 1. Bracketed groups, classified by what the profile lets each kind of bracket hold.
         var (core, groups) = ExtractGroups(text);
+        string? fullerForm = null;
         foreach (var group in groups)
         {
+            // "Turner, J. M. W. (Joseph Mallord William)": the words in brackets spell the initials out, as a library heading gives
+            // a fuller form of the name; they are neither a role nor a qualifier
+            if (group.Open == '(' && fullerForm is null && SpellsOutInitials(core, group.Content))
+            {
+                fullerForm = group.Content.Trim();
+                notes.Add("The words in brackets spell out the initials: a fuller form of the name.");
+                continue;
+            }
             var allowed = group.Open switch { '[' => _profile.Brackets, '(' => _profile.Parentheses, _ => _profile.Braces };
             foreach (var segment in ClassifyGroup(group.Content, allowed)) Take(segment, fromGroup: true);
         }
@@ -190,7 +199,7 @@ public sealed partial class AgentStringParser
             return Empty(original, "Nothing recognisable in the text.");
 
         return new ParsedAgent(original, _profile.Name, kind, name, family, given, sortName, displayName, honorifics, dateText, dates,
-            roles, nationalities, qualifiers, unconsumed.Count == 0 ? null : string.Join("; ", unconsumed), Math.Clamp(confidence, 0.1, 1), notes) { TitleOnly = titleOnly };
+            roles, nationalities, qualifiers, unconsumed.Count == 0 ? null : string.Join("; ", unconsumed), Math.Clamp(confidence, 0.1, 1), notes) { TitleOnly = titleOnly, FullerForm = fullerForm };
     }
 
     private ParsedAgent Empty(string input, string note) =>
@@ -379,6 +388,27 @@ public sealed partial class AgentStringParser
     // ---- text mechanics ---------------------------------------------------------------------------------------
 
     private sealed record Group(char Open, string Content);
+
+    /// <summary>
+    /// True when the bracketed words expand the forenames of an inverted name one for one: each forename is an initial the word begins
+    /// with, or the word itself, and at least one is an initial ("J. M. W." and "Joseph Mallord William"; "T. Sturge" and "Thomas Sturge").
+    /// </summary>
+    internal static bool SpellsOutInitials(string core, string content)
+    {
+        var words = content.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (words.Length is 0 or > 5 || words.Any(w => !char.IsUpper(w[0]) || w.Length < 2 || !w.All(c => char.IsLetter(c) || c is '-' or '\''))) return false;
+        var parts = core.Split(',');
+        if (parts.Length < 2) return false;
+        var forenames = parts[1].Split([' ', '.'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (forenames.Length != words.Length) return false;
+        var initials = 0;
+        for (var i = 0; i < words.Length; i++)
+        {
+            if (forenames[i].Length == 1 && char.ToUpperInvariant(forenames[i][0]) == words[i][0]) initials++;
+            else if (!string.Equals(forenames[i], words[i], StringComparison.OrdinalIgnoreCase)) return false;
+        }
+        return initials > 0;
+    }
 
     /// <summary>Takes the top-level bracketed groups out of the text and returns what is left, tidied.</summary>
     private static (string Core, List<Group> Groups) ExtractGroups(string text)

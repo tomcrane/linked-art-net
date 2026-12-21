@@ -542,16 +542,14 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   profile advisor does not say what to do next; `/dates/samples` has a column headed PROFILE that holds intents.
   THE PARSERS (each a rule change, so counted before it is made; the agent parser is the reconciler's too):
   every row scores 0.95, so the confidence says little (garbage no longer does: a name mostly of signs and digits is marked down, 2026-12-21; nothing but the pages reads that confidence);
-  a fuller form in brackets is read as a role under `default` ("Eliot, T. S. (Thomas Stearns)") and not placed
-  under `marc`; "Lord Leighton (President of the Royal Academy)"; "Leighton, Frederic Leighton, Baron, 1830-1896"
+  a fuller form in brackets ("Eliot, T. S. (Thomas Stearns)") is read as one since 2026-12-21 (`ParsedAgent.FullerForm`, only where the words spell the initials out one for one; 61 of `pmc-2026`'s strings have the shape, all subject headings; it removes a false role from them at the next build, nothing in the store changes until then; not yet used in matching, where "J. M. W." against "Joseph Mallord William" is evidence); "Lord Leighton (President of the Royal Academy)"; "Leighton, Frederic Leighton, Baron, 1830-1896"
   gives "Frederic Leighton Leighton"; "Brueghel, Pieter, the Elder" stays inverted; "Mrs. Henry Wood"; "workshop
   of X" is X with a qualifier (right in the data, unclear on the page); a birth and a death both labelled with the
   whole "1775-1851"; under `default`, "fin du XVIIe siècle" is the whole century at 0.85 with "fin du" passed
   over. OPEN:
   (a) his note 1's SECOND KIND, candidates from our own authority set on the public page: the public site has no
   database, so it needs either the back end reachable from it or a small read-only service; A DESIGN FOR HIM, not
-  begun; (b) the same for dates wants nothing more; (c) the parser does not read MARC's fuller form of a name
-  ("Turner, J. M. W. (Joseph Mallord William), 1775-1851": the words in brackets come out "not placed"); (d) a
+  begun; (b) the same for dates wants nothing more; (c) done, below; (d) a
   usability run of both pages by someone who has never seen them; (e) the corpus of agent strings is 60 entries.
 - The owner's notes of 2026-12-21 (1 and 2 not built; 3 built, above; "the other app" is the public site):
   (1) TWO KINDS OF AGENT PARSING: "one that is purely based on strings, identifies the agent, role, dates etc but

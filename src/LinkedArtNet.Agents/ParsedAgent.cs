@@ -46,4 +46,6 @@ public sealed record ParsedAgent(
     public bool HasDates => Dates is { Status: ParseStatus.Parsed or ParseStatus.Partial };
     /// <summary>The given names are a rank and its particle and nothing else ("Yarmouth, Earl of", "Hertford, Marquess of", "Earl of Yarmouth"): a title, which several people may have borne, not a personal name. The rank stays in the name.</summary>
     public bool TitleOnly { get; init; }
+    /// <summary>The forenames spelt out, where the string gives them in brackets after initials ("Turner, J. M. W. (Joseph Mallord William)"): the fuller form of a library heading. <see cref="GivenNames"/> stays as written.</summary>
+    public string? FullerForm { get; init; }
 }

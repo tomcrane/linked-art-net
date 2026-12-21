@@ -13,7 +13,7 @@ public sealed class ArchiveOutputTests : IDisposable
     public void Dispose() { try { Directory.Delete(_folder, true); } catch (IOException) { } }
 
     [Fact]
-    public async Task What_the_projects_rules_leave_out_is_no_document_and_no_level_above_another()
+    public async Task What_the_projects_rules_leave_out_is_no_document_and_what_sits_under_it_goes_with_it()
     {
         var export = Export();
         File.WriteAllText(export, File.ReadAllText(export)
@@ -31,14 +31,15 @@ public sealed class ArchiveOutputTests : IDisposable
         ];
         var report = await new ArchiveOutput(Names) { LeaveOut = rules }.WriteAsync("x", "https://data.example.org/x/", export, Path.Combine(_folder, "out"));
 
-        Assert.Equal(3, report.Read);
+        Assert.Equal(1, report.Read);
         Assert.Equal(new Dictionary<string, int> { ["no level"] = 1, ["not finished"] = 1, ["the keeper's own records"] = 1 }, report.LeftOutWhole);
         Assert.Equal(2, report.AboveLeftOut);
-        foreach (var gone in new[] { "set/AB_1.json", "set/T1.json", "item/AB_1_1_1.json" })
+        Assert.Equal(5, report.LeftOutCount);
+        foreach (var gone in new[] { "set/AB_1.json", "set/T1.json", "item/AB_1_1_1.json", "set/AB_1_1.json", "item/AB_1_1_2.json" })
             Assert.False(File.Exists(Path.Combine(_folder, "out", "archive", gone.Replace('/', Path.DirectorySeparatorChar))), gone);
-        // the file under the draft series hangs from the collection, the nearest level above that is written
-        Assert.Equal("https://data.example.org/x/archive/set/AB", Read("set/AB_1_1.json").GetProperty("member_of")[0].GetProperty("id").GetString());
-        Assert.Contains("descriptions left out whole by the project's rules: 3", report.Summary());
+        // what sits under the draft series goes with it
+        Assert.True(File.Exists(Path.Combine(_folder, "out", "archive", "set", "AB.json")));
+        Assert.Contains("descriptions left out whole by the project's rules: 5", report.Summary());
     }
 
     private string Export()

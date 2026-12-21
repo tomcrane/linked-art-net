@@ -281,7 +281,7 @@ an auction house under five names over two centuries; "National Gallery" meaning
   desk's about who a name is, the families' about each connection); it is written out only where a person took the
   answer, marked as a helper's and unchecked. No stored answer has one yet.
 - `PART` Descriptions a project does not publish (a draft, one not open, a class of records) are left out of the
-  archive's output by rules kept with the project, counted by reason at every run; set from a terminal today
+  archive's output by rules kept with the project, with whatever sits under them, counted by reason at every run; set from a terminal today
   (`Align archive-leave-out`), no page for it yet.
 - `PART` An archive's descriptions as Linked Art (one archive system so far; written with the records when the
   output job is given the archive's export, or alone from a terminal): every level above an item

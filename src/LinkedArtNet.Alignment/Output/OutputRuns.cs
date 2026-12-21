@@ -283,7 +283,7 @@ public sealed class WriteOutputOperation : IJobOperation
         {
             folder = name, use, system = records.System,
             records = new { read = records.Report.Read, written = records.Report.Written, copies = records.Report.Copies, leftOut = records.Report.LeftOut.Values.Sum(), notPlaced = records.Report.NotPlaced.Values.Sum(v => v.Count) },
-            archive = archive is null ? null : new { read = archive.Report.Read, sets = archive.Report.Sets, items = archive.Report.Items, leftOut = archive.Report.LeftOutWhole?.Values.Sum() ?? 0 },
+            archive = archive is null ? null : new { read = archive.Report.Read, sets = archive.Report.Sets, items = archive.Report.Items, leftOut = archive.Report.LeftOutCount },
             entities = new { written = entities.Report.Written, withIdentifier = entities.Report.WithEquivalents, byClass = entities.Report.ByClass, relations = entities.Report.Related, waiting = entities.Report.Waiting },
             version,
         };

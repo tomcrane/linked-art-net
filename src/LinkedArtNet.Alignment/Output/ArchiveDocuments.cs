@@ -33,13 +33,16 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
         IReadOnlyDictionary<string, int> LeftOut, IReadOnlyDictionary<string, (int Count, string Example)> NotPlaced, int NoParent, int AboutOwn, int AboutFromAbove, int DatesRead, int DatesNotRead, int Texts = 0, int Related = 0,
         IReadOnlyDictionary<string, int>? LeftOutWhole = null, int AboveLeftOut = 0)
     {
+        /// <summary>Descriptions not written: by a rule of the project's, or because they sit under one a rule leaves out.</summary>
+        public int LeftOutCount => (LeftOutWhole?.Values.Sum() ?? 0) + AboveLeftOut;
+
         public IEnumerable<string> Summary()
         {
             if (LeftOutWhole is { Count: > 0 })
             {
-                yield return $"descriptions left out whole by the project's rules: {LeftOutWhole.Values.Sum():N0}";
+                yield return $"descriptions left out whole by the project's rules: {LeftOutWhole.Values.Sum() + AboveLeftOut:N0}";
                 foreach (var (k, v) in LeftOutWhole.OrderByDescending(p => p.Value)) yield return $"  {v,7:N0}  {k}";
-                if (AboveLeftOut > 0) yield return $"  written descriptions under one that is left out: {AboveLeftOut:N0} (each hangs from the nearest level above that is written, or stands at the top).";
+                if (AboveLeftOut > 0) yield return $"  {AboveLeftOut,7:N0}  under a description that is left out, and left out with it";
             }
             yield return $"{Read:N0} descriptions read: {Sets:N0} written as sets, {Items:N0} as objects{(Texts > 0 ? $" ({Texts:N0} of them with a document for their text, which is what says who it is about)" : "")}.";
             yield return "  by the archive's level: " + string.Join(", ", Levels.OrderByDescending(l => l.Value).Select(l => $"{l.Key} {l.Value:N0}"));
@@ -134,9 +137,10 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
                     var reason = why.Length == 0 ? "(no reason given)" : why;
                     leftOutWhole[reason] = leftOutWhole.GetValueOrDefault(reason) + 1;
                 }
-            foreach (var refNo in order.Where(r => !gone.Contains(r)))
+            // what sits under a description that is left out goes with it (the owner, 2026-12-21, of a catalogued file under a draft)
+            foreach (var refNo in order.Where(r => !gone.Contains(r)).ToList())
                 for (var cut = refNo.LastIndexOf('/'); cut > 0; cut = refNo.LastIndexOf('/', cut - 1))
-                    if (gone.Contains(refNo[..cut])) { aboveLeftOut++; break; }
+                    if (gone.Contains(refNo[..cut])) { aboveLeftOut++; gone.Add(refNo); break; }
             foreach (var refNo in gone) records.Remove(refNo);
             order.RemoveAll(gone.Contains);
         }

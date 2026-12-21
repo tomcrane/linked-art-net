@@ -498,10 +498,10 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   LEAVE-OUT RULES kept in the project's rules (`archiveLeaveOut`; `Align archive-leave-out --dataset X [--put
   rules.json]`; kinds is, isNot, startsWith, blank). Set on `pmc-2026`: the Centre's institutional records
   (`MgtSubGroup`, and `RefNo` starting "PMC" for the two files that lack the group), not open, not "Catalogued",
-  no level: 317 left out (237, 78 drafts, 2), 9,104 written, 24 tops (22 collections, `WR556`, and `XAPO/2/2/15`,
-  a catalogued file under a draft: his view wanted). OPEN from it: (a) the institutional records are left out
-  "for now": gather them under one set later? (b) the names of the 317 are still aligned and written as entities
-  (a collect rule would stop that: a re-collect, his word); (c) no workbench page sets these rules (the archive
+  no level: 317 left out (237, 78 drafts, 2), and what sits under a left-out description goes with it (his word, of
+  `XAPO/2/2/15`, a catalogued file under a draft): 318 in all, 9,103 written, 23 tops (22 collections, `WR556`). OPEN from it: (a) the institutional records are left out
+  "for now": gather them under one set later? (b) the names of the left-out: counted, 11 entities are named in them, NONE only there (one is otherwise only in
+  the archive's authority file); the 2024 converter wrote every authority of the file whatever was skipped; (c) no workbench page sets these rules (the archive
   still has no profile page); (d) the whole output is to be written again with the rules (`full-3`). Stops 2 to 7
   not yet read. Earlier seen: publishers as one-off strings ("Yale
   University Press in association with ...", about twenty under "Tate Gallery", one misspelt); "Tate Britain" both

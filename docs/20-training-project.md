@@ -1,0 +1,88 @@
+# 20. A training project: a design for the owner
+
+Status (2026-12-21): A PROPOSAL, nothing built. The owner's note of that day: "A training dataset of fake MARC (and/or
+Dublin Core) that teaches you how to use the bench by exercising all its features." Written by Fable for him to change;
+the questions at the end are his.
+
+## What it is for
+
+One small made-up catalogue that does four jobs at once:
+
+1. **It teaches.** A person new to the workbench walks it in an afternoon and meets every kind of decision the tool
+   asks for, each on a record planted to show it, with the right answer known.
+2. **It forces the stranger's path.** It can only be made by doing what another institution would do: a dump of
+   records, no special rules, a project made from it. Every step that still needs a terminal shows itself, and is
+   built as it is met (a person confirming the proposal in the workbench; `build-project --export` as a job; a page
+   of jobs).
+3. **It is the fixture.** The same records are what the tests build, what a usability run is given (a frozen set
+   nobody has tuned a screen for), and what doc 16's pictures are taken of.
+4. **It is what is shown.** Another institution sees a catalogue that is not PMC's, so no screen can lean on PMC.
+
+## What is in it
+
+A made-up institution with a library and a small archive. The records are invented; **the people, bodies and places
+in them are mostly real**, because matching can only be taught against the real authority files (a made-up painter
+has no record to find). A few names are invented on purpose: they are the lesson "no authority has this one".
+
+About 300 library records as MARC (binary and MARCXML: the reader is built) and one archive of about 40
+descriptions. Each record is planted for a lesson; a record may serve two.
+
+| # | Lesson | Planted |
+|---|---|---|
+| 1 | A name that simply matches | a heading with dates that one authority record fits |
+| 2 | Namesakes | two people of one name, told apart by dates; a third with no dates, for the desk |
+| 3 | One person, several spellings | initials, a fuller form, a misspelling, a title added: a family of strings |
+| 4 | A name no authority holds | invented people and a local society: made as the project's own |
+| 5 | A wrong match to take back | a heading the rules match with confidence, wrongly: found, undone, the rule's list read |
+| 6 | A body that changed its name | an earlier and a later name, the succession said once |
+| 7 | A part of a body | a library of an academy, a department of a museum: the subordinate heading |
+| 8 | Places | a town with a namesake abroad; a place inside a publisher's statement |
+| 9 | A family | a family as a body, its members as people |
+| 10 | Publishers as written | "Printed for ...", "in association with ...", a firm under three forms |
+| 11 | Subjects that subdivide | a heading with a period and a place hung on it |
+| 12 | A work another library holds | a title found as a work, and one that is not |
+| 13 | Roles | relator terms and codes, one unknown to the table |
+| 14 | Dates of every awkward kind | circa, ranges, centuries, "active", open-ended: what the dates parser is for |
+| 15 | An archive | a collection, series, files and items; names given at a level above; an item that points at a library record |
+| 16 | The helper | cards where a second opinion helps, with stored answers (no paid call to learn the screen) |
+| 17 | The output | written, looked through, checked, kept as a version; one decision changed and the two versions compared |
+
+## How it is made, and kept right
+
+- **One table makes everything.** A hand-written file of lessons (each: the records' fields, and for every name in
+  them the right answer: this authority record, or "the project's own", or "these two are one") is turned by a small
+  generator into the MARC file, the archive file, and the ANSWER KEY. Records and key cannot drift apart. It lives in
+  the repository (`training/`), credited: invented by us, the authority records' numbers from the authorities.
+- **A learner's own copy.** "Start the training project" makes `training-<login>` from the files (a job), so two
+  learners do not undo each other, and one can be thrown away and begun again.
+- **"How am I doing" is a list, not a score.** A page compares the learner's decisions with the key and says, by
+  lesson, which records are as the key has them and which differ, with the key's reason for each. No points. A
+  difference is not always the learner's mistake, and the page says so (the key is one cataloguer's reading).
+- **The guide is the walk.** One page per lesson: what to open, what to notice, what to do, what should then be
+  true. In the docs site beside the API reference, linked from the workbench's front page for a training project.
+- **Without the authority files.** The tests and anyone without the 36 GB of authority records need a sliver: the
+  few hundred real records the lessons name, exported once from the store, credited (LoC: public domain; Getty:
+  ODC-By; Wikidata: CC0), loaded into an empty store in seconds.
+- **Dublin Core second.** The note says "and/or Dublin Core". MARC first because its reader is built; then the same
+  lessons' archive or a third small set as Dublin Core (CSV or XML), which is how the general reader, CSV and JSON
+  (all open under "the vanilla project") get built against something real.
+
+## The order of building, each a stopping place
+
+1. The lessons table, the generator, the MARC file, the key (lessons 1 to 5 first: enough to prove the shape).
+2. The stranger's path run on it whole, from a terminal; a list of every step that needed one.
+3. Those steps as jobs and pages, in the order the list gives; the learner's own copy.
+4. The rest of the lessons; the archive; the "how am I doing" page.
+5. The guide; the sliver of authorities; the tests moved onto it.
+6. A usability run with someone who has seen neither the tool nor the data; doc 16's pictures retaken from it.
+
+## Questions for the owner
+
+1. Real people and bodies in invented records: agreed? (The alternative, an invented authority file, teaches the
+   screens but not the judgement.)
+2. MARC first and Dublin Core second, or both from the start?
+3. A copy for each learner, or one shared project that is reset?
+4. Does the guide live in the docs site, in the workbench, or both?
+5. Is the answer key shown on request ("why does the key say this?") or only after a decision is made?
+6. A name for the made-up institution (page text names no real project; mine would be plain: "the Example Library").
+7. Lesson 16 uses stored helper answers. Should a training project ever make a paid call?

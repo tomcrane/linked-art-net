@@ -438,12 +438,10 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   doc 19 section D and the reply of that day.
 
 - A TRAINING PROJECT (the owner's note, 2026-12-21): "A training dataset of fake MARC (and/or Dublin Core) that
-  teaches you how to use the bench by exercising all its features." NOT BUILT, not designed. Fable's reading: a
-  few hundred made-up records, each planted to meet one thing (a namesake, a firm that changed its name, a place
-  abroad, a subdivided heading, a family, a work a library also holds, a name no authority has, a small archive
-  hierarchy), with a guide that walks them and the right answers known. It needs a small authority set to match
-  against (real records of the real authorities, credited; or the loaded files). It doubles as the fixture for
-  tests, a frozen set for usability runs, the pictures of doc 16, and the vanilla path run whole.
+  teaches you how to use the bench by exercising all its features." NOT BUILT. A DESIGN AWAITS HIS WORD:
+  [20-training-project.md](20-training-project.md) (seventeen lessons, one table that makes the records and the
+  answer key, a learner's own copy, a list not a score, a sliver of real authority records for tests; seven
+  questions for him at its end).
 - **The vanilla project** (owner, 2026-11-30): someone else's project starts as a dump of records with no special
   rules. Built: an export profiled, a proposal made, MARC by rule, the helper for the rest, a general reader measured
   against the hand-written one. NOT built: a person confirming the proposal in the workbench; `build-project

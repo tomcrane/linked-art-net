@@ -168,6 +168,12 @@ public sealed partial class AgentStringParser
         if (qualifiers.Contains(AgentQualifier.Anonymous) || qualifiers.Contains(AgentQualifier.Unknown)) kind = name is null ? AgentKind.Unknown : kind;
         if (name is not null && IsCorporate(name)) { kind = AgentKind.Group; notes.Add("A corporate body, by the words in its name."); }
         else if (name is null && _profile.NameRequired) { confidence -= 0.2; notes.Add("No name was found."); }
+        // a name is letters. What is left when nothing else was recognised is called the name for want of anything better; when it is
+        // mostly signs and digits the reading says so (a visitor's "xx??--zzz 12 ;;;" came back a person at 0.95, 2026-12-21)
+        if (name is not null && name.Count(char.IsLetter) * 2 < name.Count(c => !char.IsWhiteSpace(c)))
+        { confidence -= 0.5; notes.Add("What is left as the name is mostly signs and digits: this may not be a name at all."); }
+        else if (name is not null && kind == AgentKind.Person && name.Any(char.IsDigit))
+        { confidence -= 0.2; notes.Add("The name has digits in it that were not read as dates."); }
 
         // 8. Dates.
         string? dateText = dateParts.Count == 0 ? null : string.Join("; ", dateParts);

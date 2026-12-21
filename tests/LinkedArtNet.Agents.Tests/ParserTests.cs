@@ -339,3 +339,17 @@ public class ParserTests
         Assert.True(t.TryQualifier("et al.", out var q) && q == AgentQualifier.AndOthers);
     }
 }
+
+public class DoubtfulNameTests
+{
+    [Fact]
+    public void What_is_mostly_signs_and_digits_is_not_called_a_name_with_confidence()
+    {
+        var garbage = AgentStringParser.Default.Parse("xx??--zzz 12 ;;;");
+        Assert.True(garbage.Confidence < 0.6, garbage.Confidence.ToString());
+        Assert.Contains(garbage.Notes, n => n.Contains("may not be a name"));
+        // a firm may have a number in its name; a person with letters only is as sure as before
+        Assert.True(AgentStringParser.Default.Parse("Smith, John, 1900-1980").Confidence >= 0.9);
+        Assert.DoesNotContain(AgentStringParser.Default.Parse("Smith, John, 1900-1980").Notes, n => n.Contains("digits"));
+    }
+}

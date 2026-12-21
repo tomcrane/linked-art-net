@@ -541,7 +541,7 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   in the heading reads as AI agents; the date prompt says "consulted only when a parser could not read"; the
   profile advisor does not say what to do next; `/dates/samples` has a column headed PROFILE that holds intents.
   THE PARSERS (each a rule change, so counted before it is made; the agent parser is the reconciler's too):
-  garbage ("xx??--zzz 12 ;;;") is a person at 0.95, and every row scores 0.95, so the confidence says nothing;
+  every row scores 0.95, so the confidence says little (garbage no longer does: a name mostly of signs and digits is marked down, 2026-12-21; nothing but the pages reads that confidence);
   a fuller form in brackets is read as a role under `default` ("Eliot, T. S. (Thomas Stearns)") and not placed
   under `marc`; "Lord Leighton (President of the Royal Academy)"; "Leighton, Frederic Leighton, Baron, 1830-1896"
   gives "Frederic Leighton Leighton"; "Brueghel, Pieter, the Elder" stays inverted; "Mrs. Henry Wood"; "workshop

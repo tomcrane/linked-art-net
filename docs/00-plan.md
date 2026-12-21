@@ -48,7 +48,7 @@ built and tested). NEXT, in this order:
    in a terminal; the back end makes one that is missing or stale). A document as a reading or as its JSON with
    links, its trail to the top, what points at it in groups and in order; find by label; where to begin.
    I WAS WRONG to say this had not been discussed: `tools/Browse` (a terminal program, fb14e78) already did a
-   first form of it; it still runs; RETIRE IT? (his word). OPEN: (a) THE USABILITY RUN of the page; (b) the
+   first form of it; it still runs; RETIRE IT? (his word). OPEN: (a) see the run below; (b) the
    archive is not written by `write-output`, so it is in a folder only when `Align write-archive --out` wrote it
    there; (c) the back end's folder of output is its own setting: the whole of pmc-2026 is at
    `reports/output/pmc-2026/full`, and my runs point the back end there (`Api__Folders__Output`); under his own
@@ -57,6 +57,25 @@ built and tested). NEXT, in this order:
    SEEN ON THE FIRST LOOK, in the output itself: a work's language is written with no label (the address alone);
    "Dave test record" is one of the 56 top archives (a test record in the export: leave out by a rule?); MENDED
    the same day: each level's word ("Series") now has a document (7), a description with no level carries none.
+   USABILITY RUN OF THE PAGE, 2026-12-21 (Fable as a cataloguer who has never read Linked Art; nine tasks):
+   could explore unaided, the archive side best. MENDED the same day: a search takes words in any order ("John
+   Constable" found nothing); a line under the title jumps to the contents and the other groups; group headings
+   in plain words (published by, written by, formed following, headings that include this); a set's dates said
+   as "dates of what it holds"; whole years as years; like-named rows told apart by the end of their address;
+   kinds glossed (text: the work; object: a copy or an item); earlier/later at the foot too; the top set named
+   one way. OPEN ON THE PAGE: no next or previous sibling; "What it holds" rows are not links, so the library is
+   reached only by search; a search says "the first 60" with no total; no jump in a list of thousands; "System-
+   Assigned Number" and "Sort Value" are noise to a cataloguer; "the same as, elsewhere" lists bare addresses;
+   the front page's journey says "Linked Art produced" and does not link here.
+   SEEN IN THE DATA, for the owner to read: the top of the archive holds 56 sets and many are not archives
+   ("Annual Reports", "Minutes and papers of meeting, 27 Jan 2022": descriptions whose parent the export does not
+   hold, or whose reference has no level above: PMC3 beside "Institutional Records"); "Dave test record";
+   publishers as one-off strings ("Yale University Press in association with ..." a group of one book, about
+   twenty such under "Tate Gallery", one misspelt); Tate Gallery's other names include "Tate Britain", which is
+   also listed as a part of it; a book's "System-Assigned Number 0300104723" looks like an ISBN; "Class" is on
+   the text, not the copy; two accession numbers on one copy; "Archivist's note: P"; a letter's writer and
+   recipient, the creator, and the names from a level above are words, not links; "Constable at Petworth" is
+   listed as made by Constable (to check).
    THE NOTE "Names given at a level above this one" STAYS (the owner, 2026-12-21: "keep it"). Still to read with
    him: how the hierarchy comes out; what more of the tool's knowledge to add. His to post, if he wishes: PMC's
    level words to linked.art #783, the two schema points to Rob Sanderson.

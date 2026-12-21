@@ -47,7 +47,7 @@ GET /v1/projects/{project}/output/{folder}?q=&type=
 | `missingLinks` | links to an address of the project's that no document of the folder has |
 | `kinds` | how many documents of each Linked Art class: `type`, `count` |
 | `tops` | the sets that have members and are in nothing themselves: places to begin (40 at most) |
-| `found` | with `q`: the documents whose label holds those words, those that begin with them first; of one class with `type`; 60 at most |
+| `found` | with `q`: the documents whose label holds every one of those words, in any order ("John Constable" finds "Constable, John"), those that begin with what was asked first; of one class with `type`; 60 at most |
 
 A document is named throughout by `address`, `path` (its file below the folder), `type` and `label`.
 

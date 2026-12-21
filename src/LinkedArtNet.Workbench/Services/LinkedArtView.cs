@@ -38,7 +38,12 @@ public sealed class LinkedArtView(string identifierBase, string own, Func<string
     /// <summary>What a group of pointing documents is to the one pointed at, by the path of properties that points.</summary>
     public static string PointingWord(string by) => by switch
     {
-        "member_of" => "In this", "part_of" => "Parts of this", "about" => "About this", "carries" => "Carried by", "classified_as" => "Of this kind",
+        "member_of" => "Contents: in this", "part_of" => "Parts of this",
+        "used_for/carried_out_by" => "Published or issued by this", "used_for/took_place_at" => "Published or issued here",
+        "created_by/carried_out_by" or "created_by/part/carried_out_by" => "Written or created by this",
+        "produced_by/carried_out_by" or "produced_by/part/carried_out_by" => "Made by this",
+        "formed_by/caused_by" => "Formed following this", "created_by/influenced_by" => "Headings that include this",
+        "attributed_by/assigned" => "Said to be related to this", "current_location" => "Kept here", "about" => "About this", "carries" => "Carried by", "classified_as" => "Of this kind",
         "subject_of" => "This is written of them", "equivalent" => "Said to be the same as this",
         _ when by.EndsWith("carried_out_by", StringComparison.Ordinal) => "Made or done by this (" + Words(by) + ")",
         _ when by.EndsWith("took_place_at", StringComparison.Ordinal) => "Happened here (" + Words(by) + ")",
@@ -47,6 +52,18 @@ public sealed class LinkedArtView(string identifierBase, string own, Func<string
         _ when by.EndsWith("caused_by", StringComparison.Ordinal) => "Came about from this (" + Words(by) + ")",
         _ when by.EndsWith("assigned", StringComparison.Ordinal) => "Said to be related to this (" + Words(by) + ")",
         _ => "Pointing here by: " + Words(by),
+    };
+
+    /// <summary>A kind, said a little more fully for someone who does not know the model.</summary>
+    public static string KindGloss(string type) => type switch
+    {
+        "LinguisticObject" => "a work as a text: what a book or a letter says, apart from any one copy of it",
+        "HumanMadeObject" => "a physical thing: a copy of a book, an item of an archive",
+        "Set" => "a gathering of things: a level of an archive, a collection",
+        "Type" => "a subject, a kind, or another term things are classified by",
+        "Group" => "a body of people: a firm, an institution, a family",
+        "DigitalObject" => "something digital: a web page, a file",
+        _ => "",
     };
 
     private static string Words(string path) => string.Join(" › ", path.Split('/').Select(p => p.Replace('_', ' ')));
@@ -187,6 +204,14 @@ public sealed class LinkedArtView(string identifierBase, string own, Func<string
         foreach (var p in root.EnumerateObject())
         {
             if (Shown.Contains(p.Name)) continue;
+            // the model says when a set's contents were made by an example of them: here, simply the dates of what it holds
+            if (p.Name == "members_exemplified_by" && Items(root, p.Name).SelectMany(m => Items(m, "produced_by").Concat(Items(m, "created_by"))).SelectMany(m => Items(m, "timespan")).ToList() is { Count: > 0 } spans)
+            {
+                b.Append("<tr><td class=\"la-what\" title=\"members_exemplified_by\">dates of what it holds</td><td>");
+                foreach (var span in spans) Value(b, span, 0);
+                b.Append("</td></tr>");
+                continue;
+            }
             b.Append("<tr><td class=\"la-what\" title=\"").Append(E(p.Name)).Append("\">").Append(E(PropertyWord(p.Name))).Append("</td><td>");
             Value(b, p.Value, 0);
             b.Append("</td></tr>");
@@ -213,6 +238,8 @@ public sealed class LinkedArtView(string identifierBase, string own, Func<string
                 else if (Text(e, "type") == "TimeSpan")
                 {
                     var (from, to) = (Day(Text(e, "begin_of_the_begin")), Day(Text(e, "end_of_the_end")));
+                    // whole years are said as years
+                    if (from.EndsWith("-01-01", StringComparison.Ordinal) && to.EndsWith("-12-31", StringComparison.Ordinal)) (from, to) = (from[..^6], to[..^6]);
                     b.Append(E(Heading(e) ?? (from == to ? from : $"{from} to {to}")));
                     if (Heading(e) is not null && (from.Length > 0 || to.Length > 0)) b.Append(" <span class=\"muted small\">(").Append(E(from)).Append(" to ").Append(E(to)).Append(")</span>");
                 }

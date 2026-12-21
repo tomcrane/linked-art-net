@@ -201,7 +201,7 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
                 if (First(record, "Repository") is { } keeper && doc is Set top)
                 {
                     whole ??= keeper;
-                    top.MemberOf = [new Set().WithId($"{@base}archive").WithLabel("Archives: " + keeper)];
+                    top.MemberOf = [new Set().WithId($"{@base}archive").WithLabel("Archives: " + whole)];
                     Did("Repository");
                 }
             }

@@ -227,12 +227,14 @@ public sealed class OutputIndex
         [.. _docs.Where(d => d.Type == "Set" && _in.TryGetValue(d.N, out var i) && i.Any(l => _paths[l.By] == "member_of") && Trail(d).Count == 0)
             .OrderBy(d => d.Sort, StringComparer.OrdinalIgnoreCase).Take(limit)];
 
-    /// <summary>Documents whose label holds the words asked for, those that begin with them first; of one kind when a kind is given.</summary>
+    /// <summary>Documents whose label holds every word asked for, in any order ("John Constable" finds "Constable, John"), those that begin with what was asked first; of one kind when a kind is given.</summary>
     public IReadOnlyList<Doc> Search(string q, string? type, int limit)
     {
         q = q.Trim();
         if (q.Length == 0) return [];
-        return [.. _docs.Where(d => (type is null || d.Type == type) && d.Label.Contains(q, StringComparison.OrdinalIgnoreCase))
+        var words = q.Split((char[])[' ', ',', ';', '.', ':', '(', ')'], StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0) return [];
+        return [.. _docs.Where(d => (type is null || d.Type == type) && words.All(w => d.Label.Contains(w, StringComparison.OrdinalIgnoreCase)))
             .OrderBy(d => d.Label.StartsWith(q, StringComparison.OrdinalIgnoreCase) ? 0 : 1).ThenBy(d => d.Label.Length).ThenBy(d => d.Label, StringComparer.OrdinalIgnoreCase).Take(limit)];
     }
 }

@@ -5,6 +5,9 @@
     ViewData["Title"] = (Model.Document?.Document.Label ?? "Output") + " · " + Model.Project.Name;
     var here = $"/p/{Model.Dataset}/output/{Model.Folder}";
     string N(int n) => n.ToString("N0");
+    // in a list where two documents have one label, the end of each one's address tells them apart
+    Func<IReadOnlyList<LinkedArtNet.Alignment.Client.OutputDocRef>, LinkedArtNet.Alignment.Client.OutputDocRef, string> Apart = (list, r) =>
+        list.Count(x => string.Equals(x.Label, r.Label, StringComparison.OrdinalIgnoreCase)) > 1 ? r.Path[(r.Path.LastIndexOf('/') + 1)..].Replace(".json", "").Replace('_', '/') : "";
 }
 @* WHAT WAS WRITTEN, TO LOOK THROUGH (the owner, 2026-12-21). The page knows the model's general shapes and nothing of one project's data. *@
 <p class="small"><a href="/p/@Model.Dataset">← @Model.Project.Name</a>@if (Model.Folder is not null && (Model.Document is not null || Model.Problem is not null)) { <text> · <a href="@here">the output</a></text> }</p>
@@ -43,7 +46,7 @@ else if (Model.Overview is { } o)
             @if (o.MissingLinks > 0) { <span title="A link to an address of this project's that no document of this output has">@N(o.MissingLinks) links lead to an address with no document.</span> }</p>
 
         <form method="get" action="@here" style="margin:1rem 0">
-            <input type="search" name="q" value="@Model.Q" placeholder="Words of a label" style="min-width:22rem" aria-label="Find a document by its label">
+            <input type="search" name="q" value="@Model.Q" placeholder="Words of a name or title, in any order" style="min-width:22rem" aria-label="Find a document by its label">
             <select name="kind" aria-label="Of the kind">
                 <option value="">of any kind</option>
                 @foreach (var k in o.Kinds) { <option value="@k.Type" selected="@(k.Type == Model.Kind)">@LinkedArtView.KindWord(k.Type) (@N(k.Count))</option> }
@@ -58,7 +61,7 @@ else if (Model.Overview is { } o)
             else
             {
                 <ul class="la-docs">
-                @foreach (var d in o.Found) { <li><a href="@Model.PageOf(d.Address, o.IdentifierBase)">@(d.Label.Length > 0 ? d.Label : d.Path)</a> <span class="tag" title="@d.Type">@LinkedArtView.KindWord(d.Type)</span></li> }
+                @foreach (var d in o.Found) { <li><a href="@Model.PageOf(d.Address, o.IdentifierBase)">@(d.Label.Length > 0 ? d.Label : d.Path)</a> <span class="tag" title="@LinkedArtView.KindGloss(d.Type)">@LinkedArtView.KindWord(d.Type)</span> <span class="muted small">@Apart(o.Found, d)</span></li> }
                 </ul>
                 @if (o.Found.Count >= 60) { <p class="muted small">The first 60; more words narrow it.</p> }
             }
@@ -74,9 +77,9 @@ else if (Model.Overview is { } o)
         }
 
         <h2>What it holds</h2>
-        <table style="max-width:28rem">
+        <table style="max-width:46rem">
             <tbody>
-            @foreach (var k in o.Kinds) { <tr><td>@LinkedArtView.KindWord(k.Type) <span class="muted small">@k.Type</span></td><td style="text-align:right">@N(k.Count)</td></tr> }
+            @foreach (var k in o.Kinds) { <tr><td>@LinkedArtView.KindWord(k.Type) <span class="muted small">@k.Type@(LinkedArtView.KindGloss(k.Type) is { Length: > 0 } gloss ? " · " + gloss : "")</span></td><td style="text-align:right">@N(k.Count)</td></tr> }
             </tbody>
         </table>
     }
@@ -96,7 +99,7 @@ else if (Model.Document is { } doc && Model.Shows is { } shows)
         </p>
     }
     <h1>@(d.Label.Length > 0 ? d.Label : d.Path)</h1>
-    <p><span class="tag" title="@d.Type">@LinkedArtView.KindWord(d.Type)</span> @shows.KindsOf(doc.Json)
+    <p><span class="tag" title="@d.Type: @LinkedArtView.KindGloss(d.Type)">@LinkedArtView.KindWord(d.Type)</span> @shows.KindsOf(doc.Json)
        <span class="muted small" style="margin-left:.6rem">@d.Address</span></p>
     <p class="small la-views">
         @if (Model.AsJson) { <a href="@self">As a reading</a> } else { <strong>As a reading</strong> }
@@ -104,6 +107,16 @@ else if (Model.Document is { } doc && Model.Shows is { } shows)
         @if (Model.AsJson) { <strong>As it was written (JSON)</strong> } else { <a href="@(self)&view=json">As it was written (JSON)</a> }
     </p>
 
+    @if (Model.Pointing is null && doc.Inbound.Count > 0)
+    {
+        <p class="small la-below">Below:
+        @for (var i = 0; i < doc.Inbound.Count; i++)
+        {
+            var g = doc.Inbound[i];
+            <a href="#points-@i" style="margin-right:.9rem">@LinkedArtView.PointingWord(g.By) · @N(g.Count) @LinkedArtView.KindWord(g.Type)@(g.Count == 1 ? "" : "s")</a>
+        }
+        </p>
+    }
     @if (Model.Pointing is { } page)
     {
         <h2>@LinkedArtView.PointingWord(page.By): @N(page.Count) @LinkedArtView.KindWord(page.Type) documents</h2>
@@ -112,8 +125,12 @@ else if (Model.Document is { } doc && Model.Shows is { } shows)
             @if (page.Offset + page.Items.Count < page.Count) { <text> · <a href="@(self)&by=@Uri.EscapeDataString(page.By)&of=@Uri.EscapeDataString(page.Type)&offset=@(page.Offset + OutputModel.PageSize)">later</a></text> }
         </p>
         <ul class="la-docs">
-        @foreach (var p in page.Items) { <li><a href="@Model.PageOf(p.Address, doc.IdentifierBase)">@(p.Label.Length > 0 ? p.Label : p.Path)</a></li> }
+        @foreach (var p in page.Items) { <li><a href="@Model.PageOf(p.Address, doc.IdentifierBase)">@(p.Label.Length > 0 ? p.Label : p.Path)</a> <span class="muted small">@Apart(page.Items, p)</span></li> }
         </ul>
+        <p class="small">
+            @if (page.Offset > 0) { <a href="@(self)&by=@Uri.EscapeDataString(page.By)&of=@Uri.EscapeDataString(page.Type)&offset=@Math.Max(0, page.Offset - OutputModel.PageSize)" style="margin-right:.9rem">earlier</a> }
+            @if (page.Offset + page.Items.Count < page.Count) { <a href="@(self)&by=@Uri.EscapeDataString(page.By)&of=@Uri.EscapeDataString(page.Type)&offset=@(page.Offset + OutputModel.PageSize)">later</a> }
+        </p>
     }
     else if (Model.AsJson)
     {
@@ -130,12 +147,13 @@ else if (Model.Document is { } doc && Model.Shows is { } shows)
     {
         <h2>What points here</h2>
         @if (doc.Inbound.Count == 0) { <p class="muted">No other document of this output points at this one.</p> }
-        @foreach (var g in doc.Inbound)
+        @for (var i = 0; i < doc.Inbound.Count; i++)
         {
-            <div class="la-pointing">
+            var g = doc.Inbound[i];
+            <div class="la-pointing" id="points-@i">
                 <h3 title="@g.By">@LinkedArtView.PointingWord(g.By) <span class="muted">· @N(g.Count) @LinkedArtView.KindWord(g.Type)@(g.Count == 1 ? "" : "s")</span></h3>
                 <ul class="la-docs">
-                @foreach (var p in g.First) { <li><a href="@Model.PageOf(p.Address, doc.IdentifierBase, Model.AsJson ? "json" : null)">@(p.Label.Length > 0 ? p.Label : p.Path)</a></li> }
+                @foreach (var p in g.First) { <li><a href="@Model.PageOf(p.Address, doc.IdentifierBase, Model.AsJson ? "json" : null)">@(p.Label.Length > 0 ? p.Label : p.Path)</a> <span class="muted small">@Apart(g.First, p)</span></li> }
                 </ul>
                 @if (g.Count > g.First.Count) { <p class="small"><a href="@(self)&by=@Uri.EscapeDataString(g.By)&of=@Uri.EscapeDataString(g.Type)">all @N(g.Count), in order</a></p> }
             </div>

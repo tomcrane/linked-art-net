@@ -75,6 +75,7 @@ public sealed class OutputIndexTests : IDisposable
 
         Assert.Equal(["Painter, A"], index.Search("paint", null, 10).Select(d => d.Label));
         Assert.Empty(index.Search("paint", "Set", 10));
+        Assert.Equal(["Painter, A"], index.Search("a painter", "Person", 10).Select(d => d.Label));   // the words in any order
         Assert.Contains(("HumanMadeObject", 2), index.ByType());
     }
 

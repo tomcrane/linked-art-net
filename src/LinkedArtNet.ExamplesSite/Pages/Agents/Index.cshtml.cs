@@ -217,6 +217,13 @@ public class IndexModel(ExampleIndex index) : PageModel
         return new OwnAgentReading(null, rows, OwnAi.Number(j, "confidence"), rationale, differs && (ai.HasName || ai.HasDates) ? LinkedArtJson.Serialize(ai.ToActor()) : null);
     }
 
+    /// <summary>A name the code uses, as words: "WorkshopOf" is "workshop of", "BirthDeath" is "birth and death".</summary>
+    public static string Words(string name) => name switch
+    {
+        "BirthDeath" => "birth and death", "FormationDissolution" => "formed and dissolved", "Floruit" => "active", "Single" => "one date",
+        _ => System.Text.RegularExpressions.Regex.Replace(name, "(?<=[a-z])(?=[A-Z])", " ").ToLowerInvariant(),
+    };
+
     public string CSharp()
     {
         var profile = Profile == "default" ? "" : $"AgentProfileCatalog.BuiltIn.Get(\"{Profile}\")";

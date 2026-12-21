@@ -51,6 +51,22 @@ public class IndexModel(DateClient client, Trainer trainer) : PageModel
         }
     }
 
+    /// <summary>The reading in a sentence, for someone who does not read the JSON: the outer bounds in words, and what a flag does and does not do.</summary>
+    public string? Plain()
+    {
+        if (Result is not { } r || r.Bars.Count == 0) return null;
+        static string Range(TimelineBar b) => b.OpenStart ? $"up to {YearLabel(b.EndYear)}" : b.OpenEnd ? $"from {YearLabel(b.StartYear)} on" : b.StartYear == b.EndYear ? $"in {YearLabel(b.StartYear)}" : $"between {YearLabel(b.StartYear)} and {YearLabel(b.EndYear)}";
+        var begin = r.Bars.FirstOrDefault(b => b.Label == "begin"); var end = r.Bars.FirstOrDefault(b => b.Label == "end"); var span = r.Bars.FirstOrDefault(b => b.Label == "span");
+        var said = begin is not null && end is not null && r.Kind == "floruit" ? $"Active from some time {Range(begin)} until some time {Range(end)}: when someone worked, not when they lived."
+            : begin is not null && end is not null ? $"Two dates: a beginning some time {Range(begin)}, and an end some time {Range(end)}."
+            : begin is not null ? $"A beginning some time {Range(begin)}; no end is given."
+            : end is not null ? $"An end some time {Range(end)}; no beginning is given."
+            : $"Some time {Range(span!)}.";
+        if (r.Flags.Contains("Approximate")) said += " The record says it is approximate: that is kept as a mark on the date, and the range is not widened for it.";
+        else if (r.Flags.Contains("Uncertain")) said += " The record marks it uncertain: that is kept as a mark on the date, and the range is not changed for it.";
+        return said;
+    }
+
     /// <summary>
     /// The pasted answer as a reading: its canonical expression is realised under the same profile, never its own idea of the
     /// bounds, and it agrees with the parser when the bounds come out the same (two expressions may say one thing).

@@ -225,3 +225,11 @@ form.stack .row { display: flex; flex-wrap: wrap; gap: 0.9rem; align-items: flex
 tr.differs td { background: color-mix(in srgb, var(--bad) 8%, transparent); }
 .many-results td { vertical-align: top; }
 .who .pill { margin-right: 0.4rem; }
+.part-family, .part-name { background: color-mix(in srgb, var(--info) 22%, transparent); border-color: var(--info); }
+.part-given { background: color-mix(in srgb, var(--info) 9%, transparent); border-color: color-mix(in srgb, var(--info) 55%, transparent); border-bottom-style: dashed; }
+.part-role { background: color-mix(in srgb, var(--warn) 24%, transparent); border-color: var(--warn); }
+.part-nationality { background: color-mix(in srgb, #c7388f 14%, transparent); border-color: #c7388f; }
+label.choice { font-size: 0.8rem; color: var(--muted); display: inline-flex; flex-direction: column; gap: 0.15rem; }
+.hint { font-size: 0.85rem; margin-top: -0.25rem; }
+.plain { font-size: 1.1rem; margin: 0.75rem 0; }
+.timeline .axis-start, .timeline .axis-end { white-space: nowrap; }

@@ -400,6 +400,14 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
 - The families finder's faults: stray-word families, two houses joined by a shared name, "X and Y" not split,
   abbreviations not found (A 2192). Publishing phrases ("Published for X by Y", 823 "in association with") to
   become two bodies and a relation (A 2917). House rules for Sotheby's, Phillips, Foster, Agnew, the Arts Council.
+- PUBLISHERS, COUNTED 2026-12-21 on `pmc-2026` (11,770 publisher strings, 52,095 uses): 5,968 strings (11,141
+  uses) are decided to a body of the project's own that no other string shares, a one-off. "In association with":
+  819 strings, 768 of them one-offs; cut at the phrase, 582 first halves and 526 second halves are already
+  publisher strings in their own right, 401 and 442 of those matched to an authority (the commonest partners: Lund
+  Humphries 29, Yale University Press 26, the V&A 15, the National Trust 14). "Published for X by Y" and the like:
+  276 strings, 248 one-offs. Two names joined by "and", "&", ";" or "/": 2,326, of which 830 are matched as ONE body
+  (a firm's own name), so a join is no rule. THE PROPOSAL, his word and a dry run first: the phrase rule for "in
+  association with" and "for X by Y" only, each half decided as its own string, the relation kept.
 - `redecide --method exact-name` as a step of the build; the 72 name matches that come out otherwise (A 1797).
 
 ### Sources and loads
@@ -523,7 +531,22 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   two readings compared (his note 3, BUILT; a date's answer is a canonical expression realised here, an agent's date
   words go through the dates parser). The agent page marks the string itself with what each part was read as,
   draws the life, says "Who is this?" plainly (the parser knows no one) with searches of LoC, Wikidata and ULAN
-  filled in, and has a page for a whole column (`/agents/many`, up to 500 lines, copied out as a table). OPEN:
+  filled in, and has a page for a whole column (`/agents/many`, up to 500 lines, copied out as a table; the same
+  for dates, `/dates/many`). A USABILITY RUN the same day (a Fable subagent as a museum data person, no
+  programmer): both read as you type and the marked string is "the best thing on the site"; mended from it: the
+  verdict is where "Compare" lands, a timeline and a sentence in words on every date, the two choices labelled, a
+  hint to choose `multilingual`, code names as words, rows to look at marked for real, years as columns. ITS
+  FINDINGS LEFT OPEN, the page: two-thirds of a date's result is C# a visitor cannot use (a plain view?); "agent"
+  in the heading reads as AI agents; the date prompt says "consulted only when a parser could not read"; the
+  profile advisor does not say what to do next; `/dates/samples` has a column headed PROFILE that holds intents.
+  THE PARSERS (each a rule change, so counted before it is made; the agent parser is the reconciler's too):
+  garbage ("xx??--zzz 12 ;;;") is a person at 0.95, and every row scores 0.95, so the confidence says nothing;
+  a fuller form in brackets is read as a role under `default` ("Eliot, T. S. (Thomas Stearns)") and not placed
+  under `marc`; "Lord Leighton (President of the Royal Academy)"; "Leighton, Frederic Leighton, Baron, 1830-1896"
+  gives "Frederic Leighton Leighton"; "Brueghel, Pieter, the Elder" stays inverted; "Mrs. Henry Wood"; "workshop
+  of X" is X with a qualifier (right in the data, unclear on the page); a birth and a death both labelled with the
+  whole "1775-1851"; under `default`, "fin du XVIIe siècle" is the whole century at 0.85 with "fin du" passed
+  over. OPEN:
   (a) his note 1's SECOND KIND, candidates from our own authority set on the public page: the public site has no
   database, so it needs either the back end reachable from it or a small read-only service; A DESIGN FOR HIM, not
   begun; (b) the same for dates wants nothing more; (c) the parser does not read MARC's fuller form of a name

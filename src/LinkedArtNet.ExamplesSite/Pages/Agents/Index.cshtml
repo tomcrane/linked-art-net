@@ -41,10 +41,10 @@
             @if (r.GivenNames is not null) { <dt>Given names</dt><dd>@r.GivenNames</dd> }
             @if (r.DisplayName is not null && r.DisplayName != r.Name) { <dt>Display</dt><dd>@r.DisplayName</dd> }
             @if (r.Honorifics.Count > 0) { <dt>Honorifics</dt><dd>@string.Join(", ", r.Honorifics)</dd> }
-            @if (r.DateText is not null) { <dt>Date part</dt><dd><q>@r.DateText</q> @if (r.Dates is { } d) { <text>→ <code>@(d.Canonical ?? d.Status.ToString().ToLowerInvariant())</code> <span class="muted">@d.Kind.ToString() · @d.Confidence.ToString("0.00")</span> · <a class="term" href="/dates?s=@Uri.EscapeDataString(r.DateText)&amp;intent=pair">in the dates playground</a></text> }</dd> }
+            @if (r.DateText is not null) { <dt>Date part</dt><dd><q>@r.DateText</q> @if (r.Dates is { } d) { <text>→ <code>@(d.Canonical ?? d.Status.ToString().ToLowerInvariant())</code> <span class="muted">@IndexModel.Words(d.Kind.ToString()) · @d.Confidence.ToString("0.00")</span> · <a class="term" href="/dates?s=@Uri.EscapeDataString(r.DateText)&amp;intent=pair">in the dates playground</a></text> }</dd> }
             @if (r.Roles.Count > 0) { <dt>Roles</dt><dd>@foreach (var role in r.Roles) { <span class="pill" title="@role.Text">@role.Label@(role.IsOccupation ? "" : " (for this record)")@if (role.AatUri is not null) { <text> · <a class="term" href="@role.AatUri">AAT</a></text> }</span> }</dd> }
             @if (r.Nationalities.Count > 0) { <dt>Nationality</dt><dd>@foreach (var n in r.Nationalities) { <span class="pill">@n.Label@if (n.AatUri is not null) { <text> · <a class="term" href="@n.AatUri">AAT</a></text> }</span> }</dd> }
-            @if (r.Qualifiers.Count > 0) { <dt>Qualifiers</dt><dd>@string.Join(", ", r.Qualifiers)</dd> }
+            @if (r.Qualifiers.Count > 0) { <dt>Qualifiers</dt><dd>@string.Join(", ", r.Qualifiers.Select(q => IndexModel.Words(q.ToString())))</dd> }
             @if (r.Unconsumed is not null) { <dt>Not placed</dt><dd><q>@r.Unconsumed</q></dd> }
         </dl>
         @if (r.Notes.Count > 0) { <ul class="notes">@foreach (var n in r.Notes) { <li>@n</li> }</ul> }
@@ -97,9 +97,13 @@
                 </h3>
                 <div data-form="agent-json"><pre><code class="language-json" id="agent-json">@Model.AgentJson</code></pre></div>
                 <div data-form="agent-csharp" hidden><pre><code class="language-csharp" id="agent-csharp">@Model.CSharp()</code></pre></div>
+                @if (r.Roles.Count > 0)
+                {
+                    <p class="muted">A role is in this document only when it is what the person is (an occupation) and the table has a term for it. What someone did for one record (edited it, wrote its preface) belongs to that record's making, not to the person.</p>
+                }
             </section>
         }
-        <details class="own-ai" open="@(Model.Own is not null)">
+        <details class="own-ai" id="own" open="@(Model.Own is not null)">
             <summary>Ask an AI of your own about this string</summary>
             <p>
                 This page calls no AI. If you have an assistant to hand, give it the same task: copy the prompt, paste it to the
@@ -108,7 +112,7 @@
             </p>
             <p><button type="button" class="copy" data-copy="own-prompt">Copy the prompt</button> <span class="muted">@Model.Prompt!.Length.ToString("N0") characters</span></p>
             <pre class="own-prompt" id="own-prompt" tabindex="0">@Model.Prompt</pre>
-            <form action="/agents" method="get" class="own-answer">
+            <form action="/agents#own" method="get" class="own-answer">
                 <input type="hidden" name="s" value="@Model.S" /><input type="hidden" name="profile" value="@Model.Profile" />
                 <label for="own-answer">The assistant's answer</label>
                 <textarea id="own-answer" name="answer" rows="6" maxlength="4000" placeholder='{ "kind": "person", "name": "…", "dates": "…", "roles": [ … ] }'>@Model.Answer</textarea>

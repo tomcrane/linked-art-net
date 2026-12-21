@@ -1,0 +1,50 @@
+@page "/dates/many"
+@model LinkedArtNet.ExamplesSite.Pages.Dates.ManyModel
+@{
+    ViewData["Title"] = "A column of dates";
+}
+<h1>A column of dates</h1>
+<p class="lede">
+    Paste a column of dates from a spreadsheet or an export, one to a line, and get the earliest and latest year each could
+    mean, with the rows to look at marked. Up to @ManyModel.MostLines lines; nothing pasted here is kept. For one date in
+    detail, use the <a href="/dates">playground</a>; to learn which conventions suit a column, the <a href="/dates/advise">profile advisor</a>.
+</p>
+<form action="/dates/many" method="post" class="many">
+    <textarea name="lines" rows="10" maxlength="120000" aria-label="Dates, one to a line" placeholder="c. 1850&#10;1606-1669&#10;2nd quarter of the 14th century">@Model.Lines</textarea>
+    <p>
+        <label class="choice">Conventions <select name="profile">
+            @foreach (var p in Model.Profiles)
+            {
+                <option value="@p.Name" selected="@(Model.Profile == p.Name)" title="@p.Description">@p.Name</option>
+            }
+        </select></label>
+        <button type="submit">Read them</button>
+        <a class="more" href="/dates/many?sample=1">or try a sample</a>
+    </p>
+</form>
+@if (Model.Results.Count > 0)
+{
+    <section class="result">
+        <h2>@Model.Results.Count.ToString("N0") read
+            <span class="muted">@Model.Results.Count(r => r.Status == "parsed") dated · @Model.Results.Count(r => r.Status == "undated") say there is no date · @Model.Results.Count(ManyModel.Doubtful) to look at</span>
+            <button type="button" class="copy" data-copy="many-tsv">Copy as a table</button></h2>
+        @if (Model.Dropped > 0) { <p class="notes">@Model.Dropped.ToString("N0") lines past the first @ManyModel.MostLines were not read.</p> }
+        <table class="examples many-results">
+            <thead><tr><th>As written</th><th>Earliest</th><th>Latest</th><th>Read as</th><th>Notes</th><th title="The parser's own confidence in its reading">Sure?</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.Results)
+            {
+                <tr class="@(ManyModel.Doubtful(r) ? "differs" : "")">
+                    <td><a href="/dates?s=@Uri.EscapeDataString(r.Input)&amp;profile=@Model.Profile">@r.Input</a></td>
+                    <td>@ManyModel.From(r)</td>
+                    <td>@ManyModel.To(r)</td>
+                    <td>@if (r.Canonical is not null) { <code>@r.Canonical</code> } else { <span class="muted">@r.Status</span> }</td>
+                    <td>@string.Join(", ", r.Flags.Select(f => LinkedArtNet.ExamplesSite.Pages.Agents.IndexModel.Words(f)))@if (r.Unconsumed is not null) { <span class="muted"> not understood: <q>@r.Unconsumed</q></span> }</td>
+                    <td class="muted">@r.Confidence.ToString("0.00")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <pre id="many-tsv" hidden>@Model.Tsv()</pre>
+    </section>
+}

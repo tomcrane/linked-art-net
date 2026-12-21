@@ -25,25 +25,25 @@
 </form>
 @if (Model.Results.Count > 0)
 {
-    var unsure = Model.Results.Count(r => r.Confidence < 0.7 || r.Unconsumed is not null);
+    var unsure = Model.Results.Count(ManyModel.Doubtful);
     <section class="result">
         <h2>@Model.Results.Count.ToString("N0") read
             <span class="muted">@Model.Results.Count(r => r.Kind == AgentKind.Person) people · @Model.Results.Count(r => r.Kind == AgentKind.Group) bodies · @Model.Results.Count(r => r.HasDates) with dates · @unsure to look at</span>
             <button type="button" class="copy" data-copy="many-tsv">Copy as a table</button></h2>
         @if (Model.Dropped > 0) { <p class="notes">@Model.Dropped.ToString("N0") lines past the first @ManyModel.MostLines were not read.</p> }
         <table class="examples many-results">
-            <thead><tr><th>As written</th><th>Kind</th><th>Name</th><th>Dates</th><th>Roles</th><th>Other</th><th></th></tr></thead>
+            <thead><tr><th>As written</th><th>Kind</th><th>Name</th><th>Dates</th><th>Roles</th><th>Other</th><th title="The parser's own confidence in its reading">Sure?</th></tr></thead>
             <tbody>
             @foreach (var a in Model.Results)
             {
-                var doubt = a.Confidence < 0.7 || a.Unconsumed is not null;
+                var doubt = ManyModel.Doubtful(a);
                 <tr class="@(doubt ? "differs" : "")">
                     <td><a href="/agents?s=@Uri.EscapeDataString(a.Input)&amp;profile=@Model.Profile">@a.Input</a></td>
                     <td>@a.Kind.ToString().ToLowerInvariant()</td>
                     <td>@(a.DisplayName ?? a.Name)</td>
                     <td>@if (a.DateText is not null) { <code>@(ManyModel.DatesOf(a) is { Length: > 0 } c ? c : "?")</code> }</td>
                     <td>@ManyModel.RolesOf(a)</td>
-                    <td>@string.Join("; ", a.Honorifics.Concat(a.Nationalities.Select(n => n.Label)).Concat(a.Qualifiers.Select(q => q.ToString())))@if (a.Unconsumed is not null) { <span class="muted"> not placed: <q>@a.Unconsumed</q></span> }</td>
+                    <td>@string.Join("; ", a.Honorifics.Concat(a.Nationalities.Select(n => n.Label)).Concat(a.Qualifiers.Select(q => IndexModel.Words(q.ToString()))))@if (a.Unconsumed is not null) { <span class="muted"> not placed: <q>@a.Unconsumed</q></span> }</td>
                     <td class="muted">@a.Confidence.ToString("0.00")</td>
                 </tr>
             }

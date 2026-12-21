@@ -15,21 +15,22 @@
 </p>
 <form action="/dates" method="get" class="playground">
     <input type="text" name="s" value="@Model.S" maxlength="500" aria-label="Date string" placeholder="e.g. late 1950s, c. 1850, fl. 1480-1510, 2nd quarter of the 14th century" autofocus />
-    <select name="intent" aria-label="Intent">
+    <label class="choice">Read as <select name="intent" title="One span of time, or two dates such as a birth and a death; auto lets the parser decide">
         @foreach (var i in new[] { ("auto", "auto"), ("single", "one span"), ("pair", "two dates (birth/death)") })
         {
             <option value="@i.Item1" selected="@(Model.Intent == i.Item1)">@i.Item2</option>
         }
-    </select>
-    <select name="profile" aria-label="Profile">
+    </select></label>
+    <label class="choice">Conventions <select name="profile" title="The source's habits: which languages, whether 12/03 is March or December, how a century is counted">
         @foreach (var p in Model.Profiles)
         {
             <option value="@p.Name" selected="@(Model.Profile == p.Name)" title="@p.Description">@p.Name</option>
         }
-    </select>
+    </select></label>
     <button type="submit">Parse</button>
 </form>
-<p class="samples">Try: @foreach (var s in IndexModel.Samples) { <a href="/dates?s=@Uri.EscapeDataString(s)&amp;profile=@Model.Profile">@s</a> } <a class="more" href="/dates/samples">hundreds more &rsaquo;</a></p>
+<p class="samples">Try: @foreach (var s in IndexModel.Samples) { <a href="/dates?s=@Uri.EscapeDataString(s)&amp;profile=@Model.Profile">@s</a> } <a class="more" href="/dates/samples">hundreds more &rsaquo;</a> <a class="more" href="/dates/many">a whole column at once &rsaquo;</a></p>
+<p class="muted hint">Dates in French, German, Italian, Spanish, Dutch or Latin? Choose the conventions <code>multilingual</code>: <code>default</code> reads English and passes over words it does not know. <a href="/dates/api#profiles">What the conventions are</a>.</p>
 
 <div id="result">
 @if (Model.Result is { } r)
@@ -42,7 +43,8 @@
             @if (r.Flags.Count > 0) { <dt>Flags</dt><dd>@string.Join(", ", r.Flags)</dd> }
             @if (r.Unconsumed is not null) { <dt>Not understood</dt><dd><q>@r.Unconsumed</q></dd> }
         </dl>
-        @if (r.TimelineInformative)
+        @if (Model.Plain() is { } plain) { <p class="plain">@plain</p> }
+        @if (r.Bars.Count > 0)
         {
             <div class="timeline" aria-label="Timeline">
                 @foreach (var bar in r.Bars)
@@ -58,7 +60,14 @@
                              title="@bar.Label, certainly: @IndexModel.YearLabel(bar.CoreStartYear ?? bar.StartYear) to @IndexModel.YearLabel(bar.CoreEndYear ?? bar.EndYear)"></div>
                     }
                 }
-                @if (!r.Bars.Any(b => b.OpenStart)) { <span class="axis-start">@IndexModel.YearLabel(Model.AxisStart)</span> }@if (!r.Bars.Any(b => b.OpenEnd)) { <span class="axis-end">@IndexModel.YearLabel(Model.AxisEnd)</span> }
+                @{
+                    // the years under the bar are the reading's own outer bounds, each under its end of the bar
+                    var first = r.Bars.MinBy(b => b.StartYear)!; var last = r.Bars.MaxBy(b => b.EndYear)!;
+                    var (firstLeft, _) = Model.Place(first.StartYear, first.EndYear);
+                    var (lastLeft, lastWidth) = Model.Place(last.StartYear, last.EndYear);
+                }
+                @if (!first.OpenStart) { <span class="axis-start" style="left:@firstLeft.ToString("0.##")%">@IndexModel.YearLabel(first.StartYear)</span> }
+                @if (!last.OpenEnd && (last.EndYear != first.StartYear || first.OpenStart)) { <span class="axis-end" style="right:@((100 - lastLeft - lastWidth).ToString("0.##"))%">@IndexModel.YearLabel(last.EndYear)</span> }
             </div>
             <p class="timeline-key muted">
                 @if (r.Bars.Count > 1) { <span><i class="swatch begin"></i> begin</span> <span><i class="swatch end"></i> end</span> }
@@ -95,8 +104,12 @@
             <h3>Other readings</h3>
             <ul>@foreach (var a in r.Alternatives) { <li><code>@a.Canonical</code> (@a.Confidence.ToString("0.00")): @a.Note</li> }</ul>
         }
-        <details class="own-ai" open="@(Model.Own is not null)">
+        <details class="own-ai" id="own" open="@(Model.Own is not null)">
             <summary>Ask an AI of your own about this date</summary>
+            <p>
+                Does an AI assistant read this date the same way? Where the two differ, one of them is wrong, and a case the
+                parser gets wrong is exactly what its test set grows from.
+            </p>
             <p>
                 This page calls no AI. If you have an assistant to hand, give it the same task: copy the prompt (the parser's own
                 grammar and rules, then this text), paste it to the assistant, and paste its answer back here. The answer is a
@@ -105,7 +118,7 @@
             </p>
             <p><button type="button" class="copy" data-copy="own-prompt">Copy the prompt</button> <span class="muted">@Model.Prompt!.Length.ToString("N0") characters</span></p>
             <pre class="own-prompt" id="own-prompt" tabindex="0">@Model.Prompt</pre>
-            <form action="/dates" method="get" class="own-answer">
+            <form action="/dates#own" method="get" class="own-answer">
                 <input type="hidden" name="s" value="@Model.S" /><input type="hidden" name="intent" value="@Model.Intent" /><input type="hidden" name="profile" value="@Model.Profile" />
                 <label for="own-answer">The assistant's answer</label>
                 <textarea id="own-answer" name="answer" rows="4" maxlength="4000" placeholder='{ "canonical": "…", "confidence": 0.9, "rationale": "…", "intent": "single" }'>@Model.Answer</textarea>

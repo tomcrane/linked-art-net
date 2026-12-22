@@ -260,3 +260,13 @@ TWO FINDINGS ABOUT THE TOOL ON A SMALL PROJECT (his to decide; nothing changed):
    (73 records) and Macmillan (43) wait at the desk. True, and it tells a learner not to bother with Families.
    Once those cards are decided the line falls; the guide could say so, or the lesson order put the desk first.
 NOT DONE: no family opened and decided, the AI helper not asked (his money), the checks still count 0.
+
+FINDING 1 MENDED (the owner, 2026-12-22: "yes I think so. Some proportion that still leaves meaningful work"): a
+word is common when it is in more than ONE NAME IN EIGHT of a small project (never fewer than ten names); the
+floor of forty is met at 320 names, so a large project is as it was (pmc-2026 has 14,531 names: unchanged).
+On `training-try4` (100 names, so twelve): "and" (23 names), "royal", "society", "institute" and "of" are no
+longer seeds. Thirteen families still, now: horticultural (11 names), architects (8), veitch (8), marrowfield
+(9), museum (8), thackwray (8), and Longman's as TWO, "longman" (9) and "green + longmans" (9), which a learner
+has to see are one house; with five gatherings of nothing to pass over (press, sons, architectural, britain +
+great, for + printed). The proportion is my choice from this one project's counts, not measured on others.
+Finding 2 (every family under the line) stands.

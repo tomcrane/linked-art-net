@@ -29,10 +29,19 @@ public sealed record Family(IReadOnlyList<string> Seeds, IReadOnlyList<FamilyNam
 public static partial class Families
 {
     /// <param name="CommonShare">A word in more than this share of the names is common.</param>
+    /// <param name="CommonFloor">On a large project a word is never common for being in this many names or fewer.</param>
+    /// <param name="SmallShare">On a small project the floor is this share of the names instead, where that is less: with a hundred
+    /// names "and" is in a quarter of them and was a seed under a floor of forty (the owner, 2026-12-22: the threshold should scale
+    /// down, by "some proportion that still leaves meaningful work"). One name in eight; the floor of forty is met at 320 names.</param>
+    /// <param name="SmallFloor">The least the scaled floor falls to, so that a seed's few names are never all it takes to be common.</param>
     /// <param name="MinNames">A seed is in at least this many names.</param>
     /// <param name="ElsewhereTimes">A word met this many times as often in the other fields as in the names is not a seed.</param>
     /// <param name="PhraseRecords">A whole name is a seed only when it is in at least this many records.</param>
-    public sealed record Options(double CommonShare = 0.004, int CommonFloor = 40, int MinNames = 5, int ElsewhereTimes = 4, int PhraseRecords = 10);
+    public sealed record Options(double CommonShare = 0.004, int CommonFloor = 40, int MinNames = 5, int ElsewhereTimes = 4, int PhraseRecords = 10, double SmallShare = 0.125, int SmallFloor = 10)
+    {
+        /// <summary>A word in more names than this is common, among <paramref name="names"/> distinct names.</summary>
+        public int Common(int names) => Math.Max(Math.Min(CommonFloor, Math.Max(SmallFloor, (int)(names * SmallShare))), (int)(names * CommonShare));
+    }
 
     public static IReadOnlyList<string> Fold(string raw)
     {
@@ -68,7 +77,7 @@ public static partial class Families
         foreach (var raw in elsewhere)
             foreach (var w in Fold(raw).Distinct(StringComparer.Ordinal)) other[w] = other.GetValueOrDefault(w) + 1;
 
-        var common = Math.Max(o.CommonFloor, (int)(texts.Count * o.CommonShare));
+        var common = o.Common(texts.Count);
         int RecordsOf(IEnumerable<string> members) => members.Sum(m => texts[m].Records);
 
         var seeds = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);

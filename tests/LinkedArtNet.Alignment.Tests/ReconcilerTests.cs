@@ -2216,6 +2216,17 @@ public class ReconcilerStoreTests(PostgresFixture pg)
     }
 
     [Fact]
+    public void A_word_is_common_by_a_share_of_the_names_on_a_small_project_and_by_the_floor_on_a_large_one()
+    {
+        var o = new Families.Options();
+        Assert.Equal(10, o.Common(40));        // never under the small floor
+        Assert.Equal(12, o.Common(100));       // one name in eight: "and", in 23 of a hundred names, is no seed
+        Assert.Equal(40, o.Common(320));       // the floor is met
+        Assert.Equal(40, o.Common(9_000));     // and holds as it did
+        Assert.Equal(58, o.Common(14_531));    // until the large project's share passes it
+    }
+
+    [Fact]
     public void Families_are_found_from_the_names_alone()
     {
         var names = new List<(long, string, string, int)>();

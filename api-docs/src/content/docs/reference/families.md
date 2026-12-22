@@ -56,7 +56,7 @@ seconds.
 | `items[].topNames[]` | array | its names of most records, four at most |
 | `items[].said` | string or `null` | `kept` when a person has said which names are one thing; `left` when it was looked at and nothing said; `null` when not yet spoken of |
 
-Some families are gatherings of nothing (a common word that is no body's name): a person leaves those.
+Some families are gatherings of nothing (a common word that is no body's name): a person leaves those. A word in very many names is passed over as common: more than forty names on a large project (or, past ten thousand names, more than four in a thousand), and on a project of fewer than 320 names more than one name in eight, so that a small project's "and" gathers nothing.
 
 ## A family
 

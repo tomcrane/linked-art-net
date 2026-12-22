@@ -515,6 +515,16 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   7. The Output page has "Pull in what this links to" (`?pull=1`) and a place's "On a map" fold; the entity page
      has "What its identifiers link to" and a map too. Entities no name stands on are not written (1,842).
   OPEN FROM IT, each a line:
+  - STOP 3, HIS LOOK (2026-12-22): (a) a LIFETIME exhibition catalogue should be about the artist too, "but this
+    seems quite collection specific, how would a rule determine it?"; (b) the card "Named in a role" is "very
+    confusing": an entity's page has no work in view; (c) an entity's page could link to the output's documents,
+    with care: not too many links, and the last writing may be old. COUNTED for (a), from `full-4` (surname match,
+    approximate): of the 239 "artist" records 228 have a subject heading of the record's own naming the same
+    person (all 72 the death rule moved are among them); the 11 without look like true makers (Cotman's tour,
+    Lucas's mezzotints). 141 are exhibition catalogues; 226 name another maker. MY PROPOSAL, awaiting his word,
+    NOTHING BUILT: replace the death rule by "one named in the role whom the record's own subjects also name is
+    what the work is about" (the cataloguer said it; no dates); take the card off the entity page, the exception
+    said where a work is in view; ONE dated link from an entity's page to its document in the newest writing.
   - 82 names queued at the desk from the reconcile (publisher members and archive creators).
   - The 167 "artist" records left as makers have no list in the workbench; no page turns the role rule on; the
     rule goes by the latest end the store holds, whatever source gave it.

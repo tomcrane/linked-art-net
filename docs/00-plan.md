@@ -33,13 +33,28 @@ applied to pmc-2026 (2026-12-18); the card settled by comparison runs (design F,
 output of pmc-2026 written, the archive with it (2026-12-20). The plan as it stood before each tidy, with every
 count: [archive/00-plan-to-2026-12-19.md](archive/00-plan-to-2026-12-19.md) and
 [archive/00-plan-to-2026-12-20.md](archive/00-plan-to-2026-12-20.md) ("step 3g" and the like below are in the latter),
-[archive/00-plan-to-2026-12-22.md](archive/00-plan-to-2026-12-22.md) (the read-through of 2026-12-21 in full).
+[archive/00-plan-to-2026-12-22.md](archive/00-plan-to-2026-12-22.md) (the read-through of 2026-12-21 in full), and
+[archive/00-plan-to-2026-12-22-evening.md](archive/00-plan-to-2026-12-22-evening.md) (the desk's open items in full).
 
-**WHERE TO RESUME (2026-12-22).** The Linked Art output is the main line. The whole of pmc-2026 is written
-(`reports/output/pmc-2026/full-4`: 193,753 documents, all valid against the local schema) and was READ THROUGH WITH
-THE OWNER on 2026-12-21, seven stops (section 3, "The Linked Art output"): six are settled and built; stop 3 (one
-named in a role as a maker or a subject) he looked at on 2026-12-22 and it was rebuilt on his word. VERSION 1 of the output was KEPT that day, which ends step 2.
-STEP 3, THE TRAINING PROJECT, IS NEXT (he answered its seven questions 2026-12-22, in doc 20; the subject agreed: gardens, architecture and design; its invented history is `training/history.md`, for him to read; my other replies in doc 20 stand unless he says otherwise; doc 20's step 1 BEGUN: `training/`, `Align make-training`, 400 ordinary records of real headings, 98 in 100 settled alone and rightly on the trial project `training-try`; lessons 2 to 4 planted (34 records) and one cataloguer's habit; on `training-try3` 48 of 551 names are a person's and 4 were settled wrongly, which is lesson 5 found; his look, 2026-12-22 ("there are no families and checks here", then "we need to invent some that require work"): the catalogue is planted FROM THE WORKBENCH'S PAGES, a table in doc 20; FAMILIES DONE (`training/houses.json`, seven houses, 135 records; `training-try4`); the common-word threshold now scales down on a small project, on his word (one name in eight; large projects unchanged); one finding still his in doc 20 (every family falls under the page's line while big publishers wait at the desk); THE CHECKS planted (23 records of lesson 7) and counted on `training-try6`: one has work, most are silent on a plain project, and why is in doc 20's table, and on his word the duplicates check now pairs the project's OWN decided entities of one label (54 more pairs on pmc-2026, counted first) and the import's place check is left out where no identifiers were imported; NEXT: read where the planted towns were matched, plant the two checks that need cited books, then Variants, By hand, Set aside and the Output; DONE on his word (2026-12-22): the AI helpers ask Opus 5.6 first by default (a deployment that names a model in its settings keeps it); 5.6 is costed at 5.5's price on his understanding ("the same cost as 5.5 afaik"), not from a price list; then doc 20's step 2, the stranger's path run whole; the trial project is `training-try6`, and `Align remove-project --dataset X --remove --confirm X` removes the one before each new trial): it begins with his seven questions ([20-training-project.md](20-training-project.md)).
+**WHERE TO RESUME (2026-12-22, evening).** Steps 1 and 2 of the order below are done: the whole of pmc-2026 is
+written (`reports/output/pmc-2026/full-4`, 193,753 documents, all valid against the local schema), was read through
+with the owner, and was KEPT as VERSION 1 on 2026-12-22. `full-4` is not written into again.
+STEP 3, THE TRAINING PROJECT, IS UNDER WAY ([20-training-project.md](20-training-project.md): his seven answers, the
+table of every workbench page and what it needs, what each trial measured). Built: `training/` (the sources, an
+invented history for him to read, `lessons.json` of 57 records, `houses.json` of seven planted houses), `Align
+make-training` (400 ordinary records and the planted ones: 592 records, a key of 1,921 names), `Align member`. The
+trial project is `training-try6`; each new trial removes the one before (`Align remove-project --dataset X --remove
+--confirm X`). Planted and counted so far: the ordinary bulk (98 in 100 settled alone and rightly), lessons 2 to 5,
+the families, the checks. On his word that day: the families' common-word threshold scales down on a small project;
+the duplicates check pairs the project's own decided entities of one label; the import's place check is left out
+where nothing was imported; the AI helpers ask Opus 5.6 first (costed at 5.5's price on his understanding).
+NEXT, in order: read where the planted towns were matched (Richmond, Perth, Kingston, Boston); plant the two checks
+that need cited books (joined, cited); Variants, By hand, Set aside and the Output; the key's `alone` set from a
+measured run; then the archive and the Dublin Core set, the guide, and doc 20's step 2, the stranger's path run
+whole. ONE FINDING STILL HIS (doc 20): every family falls under the page's "the desk does as well" line on a small
+project while big publishers wait at the desk.
+RAISED BY HIM 2026-12-22, placed after step 3 unless he says otherwise: Wellcome as a bench project, and names
+recognised in archival description (section 3, "Collecting").
 THE MAP below is the review of 2026-12-21; THE ORDER he agreed the same day. The plan before that review:
 [archive/00-plan-to-2026-12-21.md](archive/00-plan-to-2026-12-21.md).
 
@@ -101,9 +116,6 @@ Claude session starts the back end with `env -u ANTHROPIC_API_KEY` (its shell ha
 ## 1. Waiting for the owner
 
 Things only he can say. Newest first; each is asked once here and not raised again as a next step.
-
-From his desk session (2026-12-12):
-
 
 From step 6 and step 5 (2026-12-11):
 
@@ -242,144 +254,44 @@ ULAN record, work before twelve, the bracketed place label, another heading of a
 the store. READ what each of these takes first: Southampton (two strings), Wickford, Santa Barbara, Bethlehem; and
 "Webb, William James, fl 1853-1878", which would be minted where it waits now.
 
-*The card: order and what is marked.*
-- The records still stand above the candidates (the owner: "the better clues may be later"; grouping by place makes
-  the first group look like THE evidence). A field's count in the profile does not open just those records.
-- Place order: better by the publisher's place, which the card already works out as hints, than by the home place
-  (wrong for a place abroad, Launceston; the first British one wrong for Hatfield, Whitby, Nelson, Compton). The
-  county before the town (Lincoln, Northampton, Stafford): count.
-- A date near miss is still ruled out: 21 strings within two years (some 19 the same person, 2760688), 93 at three to
-  five. A rule change, to propose with the count.
-- Long dead: should such a candidate stand below an UNDATED one of the name? How many cards carry the words: not counted.
-- A group: say on what "N records agree they are one thing" rests; untick one member; show what each record SAYS
-  side by side and say when they disagree (nationality, trade).
-- A group holding a live project entity at 1.00 beside a ruled-out record shows 0.00 and "why it waits" repeats it;
-  "dates agree" where the entity's dates came from a string of the same wording (2729367). Count both.
-- Project entities with no letter or map marker; one listed twice; one of the same name and dates at 0.00 (2772560);
-  a one-source candidate whose dates agree waits and nothing says why (2753975 "Isabey").
-- "Different in different records?" is overwhelming and he has never used it; the tray he uses little. Does each earn
-  its place?
-- Record by record at scale: the undated are decided by hand; no split by a field's value other than the date.
-- From the second run, not looked at since: no Undo on some banners; "the desk goes to
-  those under the name next" and did not; the profile leads with the shelfmark and omits the string's own field on a
-  subject card; field names in the system's words; the words (its finding 10); place and publisher acts of 8 to 20 s;
-  the manifest editor on the front page. From the first: no label on the two drop-downs; "decided queued"; "Next"
-  did nothing on 2759291.
-
-*From the third usability run (2026-12-15), still open.* (The report: `reports/fable-usability-20261215.md`.)
-- A part-decided card still says PROVISIONAL and has no undo of the lot; no automated test of it.
-- Suggestions cross kinds: a person under a gallery, a publisher under a town of its name, "Stafford" as Stamford.
-- A sibling shown and left unticked was decided by the rules after the decision (Vicenza, Antwerp: three to look at).
-- "Always, in this field" at equal weight beside Accept; the split at a year trusts the records' dates; no word at
-  the desk on policy for a body that changed its name.
-- A heading that names a country: the caution's list of countries is short and from my own knowledge; a place not
-  yet matched counts for nothing; "St. Michael and All Angels (Church : Berwick, England)" still matches the Great
-  Witley church (2767972).
-- Families: whether ten desk cards is the right line (my estimate, unmeasured); the page not yet seen by a run.
-- Smaller: "Tray" looks like a label; "load again"/"run again" as plain links; Checks "being counted" for long.
-
-*The works (a library's record of the book).*
-- THE RULE FOR THE ONE A WORK'S RECORD NAMES (`WorkRule`; built and APPLIED 2026-12-18 on the owner's word): a
-  waiting name is decided, record by record, where the works name one heading, the name agrees by a forename in full,
-  the title is one a namesake would not share, the string's dates do not contradict, and the heading is cited or
-  dated. On pmc-2026's personal authors: 483 names (335 whole), 574 records. What it decided is the list "Names decided
-  by a work's record" (`checks?check=work`), each row taken back there; `Align works-rule --take-back` gives all
-  back, with no flag it is a dry run. The build's step `work-records` runs it only where the manifest's `byWorkRecord`
-  names fields (pmc-2026's names none). It goes by a library's cataloguing, which was wrong once in the read sample
-  ("Kemp, Brian", mended by the owner): about one in forty of the dated ones.
-  OPEN: a name decided whole leaves its placeholder entity standing (sweep once the decisions are accepted);
-  `byWorkRecord` has no workbench page; the front page does not say how many it decided; the title and name guards
-  turn away many right answers (389 and 134 names: not tuned).
-- THE OWNER'S DESIGN QUESTION (2026-12-18, after Kemp): help as much as possible without conveying authority; no
-  apparently well-aligned set with doubtful cases lurking in it; easy to build the large set and easy to clean it. To
-  be found in the interface and its workflows, not in the rules; the hardest part is FATIGUE. Being answered by
-  comparison runs: [19-test-rounds.md](19-test-rounds.md), section C. The designs are behind a switch on the card
-  (`review?design=b` or `c` for that browser, `?design=a` off). Not yet looked at: the same question for names the
-  rules ALREADY decided (about 63,000 on pmc-2026 on seven grounds, none sampled, none with a list to read).
-- MORE TO GO ON (the owner, 2026-12-19). BUILT as design E and `desk/{id}/more`: local Wikidata descriptions (on
-  3,836 of 5,532 waiting cards of people) and a candidate's other records in the project, always; on a press, the
-  heading's own record, its other works at the Library of Congress, Wikipedia. OPEN: the Wikidata load keeps only
-  names, dates, description and identifiers (occupation, field, employer, places, notable works are in the dump and
-  dropped: a reload would add them); the bare heading "Read, Peter" (n 2753646's fourth candidate) keeps a works list
-  with a namesake's titles from before a fix ("Pull in" on it asks again); the AI helper could be given the same
-  answers (his thought); what is kept is a few lines on each record asked about, no more. OTHER SOURCES OF EVIDENCE,
-  from my own knowledge, none checked for terms or endpoints: VIAF, live Wikidata, ORCID and Crossref, ISNI, SNAC and
-  Archives Hub, Art UK, RKD, the German, French and British national libraries, Library Hub Discover, Open Library,
-  Companies House and the Charity Commission for bodies.
-- THE HELPER BY THE USER'S OWN AGENT (the owner, 2026-12-19): whatever AI a person has on tap, at any scale, with no
-  strong coupling. BUILT already: the file route (`desk-help`: download a list's questions as text, each with the
-  answer's JSON shape and a hash; "Take in the answers"; the answer shown on its card, deciding nothing; `GET
-  desk/questions`, `POST desk/answers`, 200 at most). NOT BUILT, put to him: (1) "Copy this card's question" on a
-  card, and paste the answer back there; (2) a BASKET: "add to my questions" on cards as one goes, then one download;
-  (3) the questions carrying what design E's "more" holds, so an agent without the web is not blind; (4) an agent
-  that posts answers itself: only ever to `desk/answers` (advice, never a decision), with a key that can do nothing
-  else, expiring, per person; not before the tool is on the web. Never an agent that presses the desk's buttons.
-- The lookup asks for the title to its colon and keeps the first four works: the right book crowded out, 5,554 of
-  11,288 works found name nobody the record names. Small: leave those out of "What the work says", or say so. A right
-  person named by a DIFFERENT book is no longer shown ("Glenn Brown, 1966-").
-- The works lists fall behind the card (2706591, 2708977). An undated bare heading without bracketed lines is not
-  caught as a catch-all (2706662, 2708811, 2708851, 2708063). Offer both together where the work names someone absent
-  and a top candidate is the same person in another source (Visscher: ULAN 500015243, LoC n80024100).
-
-*Matching, found at the desk.*
-- The right heading in the index and not offered: middle-initial headings (2745240, 2777509, 2749273, 2720484);
-  day-dated headings (2708977); 2733561 (every candidate surname only); a bracketed qualifier at 0.85 under wrong
-  1.00s (2756183, 2755162; "Göttingen (Niedersachsen)", "Brooklyn (borough)").
-- Joined by a name alone: ULAN "active 1794" beside a bookseller is still joined (Bell, John); the other direction
-  (LoC's one record joined to ULAN's dated one, 3,446 strings) is unguarded by the role test.
-- Why the rule "cited" had not taken "Jenkins, David" (2705467): trace the next such with `Align evaluate --string`
-  BEFORE it is decided; count the waiting strings with a citing candidate.
-- An unfound card takes 3 to 6.5 s (timed 2026-12-18 with nothing else running; 9 to 21 s was measured beside my own list
-  counting), a waiting one about 3: the search made unasked under its name. MENDED the part that tried every shorter
-  form of a long name; the search's stages are timed apart at the card's foot. OPEN: the search of the project's
-  entities, about 1 s.
-- Reading a waiting string again takes 5.0 s on "Nelson" (0.05 s on most): find what grows with the candidates.
-
-*For the owner's eye (data, not building).*
-- The check "Identifiers joined by a name alone": 33 listed; the Flynn entity (uhhzajpa) still holds the designer.
-- Entities the usability runs made or doubted: Munich (Germany), Gerard, Bangor for Gwynedd, "Temple, Philip, 1957-"
-  (perhaps a duplicate of nb2010031434); "Thomas, Sarah, 1965-" (n96080422), "Martin, Simon, 1965-" (nb2015001136);
-  Christopher Wood the painter for a writer (2708283). LoC duplicates to report: Bowett n95113506 / nb2003049513; Niven.
-- Person decisions that lost identifiers, the same label on both sides: "Mr Colchester" 2713252, "Mr Richards"
-  2716962, "Mr Shuttleworth" 2714239, "Mr Smallbone" 2725609, "Brockley".
-- Backups: run at day end and before a reconcile (no schedule); a restore into a scratch database never tried.
-- For the output: the succession of His Majesty's by Her Majesty's Stationery Office asserted, so a query for "HMSO"
-  need not know to ask for both (the families' relations; upstream-issues section 7).
-
-*Older, still open.*
-- The helper: measured against cards a person decided (before anyone relies on it); a spend ceiling; "do this for
-  me"; a follow-up exchange; the teaching manner; speaking unasked before a merge; what the works say put in its
-  question; read-only lookups as its tools (A 3815, A 7776 the design).
-- Lists not built: entities no record names; a name in the other order ("Brian Sewell" for "Sewell, Brian", by the
-  name parser's reading); the 246 minted strings a work names; "two sources, the same years" (66) and "one candidate
-  with the name exact" (426) as filters.
-- The `/help` guide says nothing of step 6; doc 16's pictures are stale (the table at its end says which).
-- Decisions for a group of a string's records: BUILT another way (tick the records, the buttons say "for the N
-  ticked"; the split at a year). To check that it answers these, which waited on it: "Athens", "Viking", "St. Ives", "San Marino",
-  "Kingston" (A 8460, A 7761 the design).
-- Taking a merge back: a merge keeps no account of what it moved; needs a journal written at the merge (A 7760).
-- A split of an entity, the opposite of a merge (A 8857).
-- Small things on the card, noted by the Opus rounds and never built; the next round is to say which still cost
-  time (A 5616 to 5640, A 6443 to 6460): a button that names no target on a search row; "Same as" from a search row
-  not carrying the card's own identifier or a note; three banners for one act; the search needing every word, not
-  finding "Surname; Forename" or a title between forename and dates; Keep as local defaulting to Person in a body's
-  field; an archive card showing only what the cataloguers' identifier reaches; "seen 1 time" for a string in many
-  records.
-- The user run's twelve patterns (a fresh agent as a user, 2026-12-01), most not built: words not understood
-  ("prominence", ALIGNED and CONFIRMED), the deciding fact not on the page, long cards, the "none of these" form
-  (A 2076). Its 18 unsure decisions are unchecked (A 2037).
-- An entity emptied of its strings stays "aligned" and is offered by search: wants "remove it, nothing uses it", or
-  back to provisional (A 7474, A 6576).
-- The cataloguers' list: raising a finding from a record on a card or an entity; kinds beyond "not a name"
-  ("the identifier is wrong", "the dates are wrong"); filters; what a collect does with a mended row (A 7493).
-- The scroll place: only a form that asks should keep its place (A 2386).
-- A workbench page for the project's own rules (the manifest: readings, exclusions, body words, houses, the output
-  profile). All are JSON and commands now; the vanilla principle says they must be makeable through the workbench.
-- A workbench button to remove a project; a project built by `build-project` has no members until `Align member --dataset X --login L --role R` names one (2026-12-22): the build should ask who.
-- The Checks page: a third answer "this string is someone else"; the lists made behind it as the card's are (A 3960, A 6609).
-- Rows of data waiting at the desk or the checks, not building: the wrong publisher alignments (Pilgrim Press, John
-  Donald, Merrell and others; A 5642); the duplicates (A 5646); topics classed as places (some 28; A 5650); the
-  fifth check (62 rows) and sixth check (12) on `pmc`; the 28 family things of `pmc-families`, one decision each.
+*Open at the desk, in digest.* Each group below is word for word, with its strings, counts and examples, under the
+same heading in [archive/00-plan-to-2026-12-22-evening.md](archive/00-plan-to-2026-12-22-evening.md). READ IT THERE
+before building any of these.
+- **The card: order and what is marked.** The records still stand above the candidates; place order by the
+  publisher's place, not the home place; a date near miss is still ruled out (21 strings within two years, 93 at
+  three to five: a rule change, to propose with the count); long dead below an undated namesake?; a group says
+  nothing of what "N records agree" rests on and cannot lose one member; project entities with no letter or marker;
+  "Different in different records?" and the tray: does each earn its place; record by record at scale; leftovers of
+  the first two usability runs.
+- **From the third usability run** (`reports/fable-usability-20261215.md`). A part-decided card says PROVISIONAL
+  and has no undo of the lot; suggestions cross kinds; a sibling left unticked was decided by the rules afterwards;
+  "Always, in this field" at equal weight beside Accept; the short list of countries; "St. Michael and All Angels"
+  (2767972); whether ten desk cards a family is the right line (unmeasured).
+- **The works.** The rule for the one a work's record names (`WorkRule`, applied 2026-12-18: 483 names, 574
+  records; the list `checks?check=work`, each row taken back; about one in forty of the dated wrong in the read
+  sample). OPEN: placeholders of names decided whole; `byWorkRecord` has no page; the guards untuned. THE OWNER'S
+  DESIGN QUESTION (help without authority; fatigue): answered for the card by doc 19; NOT looked at for the about
+  63,000 names the rules already decided. "More to go on" (design E): a Wikidata reload would add occupation,
+  field, employer, places; other sources named from my own knowledge, none checked. THE HELPER BY THE USER'S OWN
+  AGENT: the file route is built (`desk-help`); not built: copy one card's question, a basket, questions carrying
+  the "more", an agent posting only to `desk/answers`. The lookup's first four works crowd out the right book
+  (5,554 of 11,288 found name nobody the record names); works lists fall behind the card.
+- **Matching, found at the desk.** Right headings in the index and not offered (middle initials, day dates,
+  bracketed qualifiers); joined by a name alone (Bell, John; 3,446 strings unguarded by the role test); trace why
+  "cited" passed a string with `Align evaluate --string` before deciding it; an unfound card takes 3 to 6.5 s;
+  "Nelson" takes 5 s to read again.
+- **For the owner's eye (data, not building).** "Identifiers joined by a name alone" (33); entities the usability
+  runs made or doubted; five person decisions that lost identifiers; the succession of the Stationery Office.
+- **Older.** The helper measured against a person's decisions, a spend ceiling; lists not built (entities no record
+  names, a name in the other order, the 246 minted strings a work names); `/help` says nothing of step 6; group
+  decisions to check on "Athens", "Viking", "St. Ives", "San Marino", "Kingston"; taking a merge back (needs a
+  journal); a split of an entity; small things on the card from the Opus rounds; the user run's twelve patterns; an
+  entity emptied of its strings stays "aligned"; the cataloguers' list; the scroll place; a third answer on Checks;
+  rows of data waiting (wrong publisher alignments, duplicates, topics classed as places).
+- **The tool without a terminal.** A workbench page for the project's own rules (the manifest is JSON and commands
+  now; the vanilla principle says it must be makeable through the workbench); a button to remove a project; a
+  project built by `build-project` has no members until `Align member --dataset X --login L --role R` names one:
+  the build should ask.
 
 ### Matching and the rules
 
@@ -450,38 +362,11 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   read from the records' own "part of"; (3) in the OUTPUT, the patterns that link a record to its IIIF manifest or
   image service, which pmc never exercised; (4) most archive creators, every genre and every place and publisher
   there are bare strings, which is the bench's work and a fair test of it away from pmc.
-- **Names recognised in bare archival description** (the owner, 2026-12-22: "entity recognition in bare archival
-  description will be really important. And eventually, entity recognition in OCR/HTR text"). An archive's
-  description is mostly prose: in pmc's archive no node has a subject heading and under a third of the lowest
-  levels carry a name, yet the scope notes are full of people, bodies and places. TO DESIGN, with him, before any
-  building: where recognition runs (here, as a kind of collecting, so that what it finds comes to the desk like any
-  other string and is aligned by the same rules); how a recognised name is kept apart from a catalogued one (it
-  is a reading of prose, with its place in the text and who or what read it; false authority is the risk:
-  [help without false authority]); what the output says of it; and the error rate over a read sample before
-  anything is offered. Full text from OCR or handwriting recognition is the same question at a much larger size
-  and worse quality, later.
-  HIS VIEW (2026-12-22): unlike AI reading every MARC record, this is reasonable to do with "informed AI
-  processes, especially if it can be offloaded to users' own subscriptions", because there is not as much text,
-  and AI "can build a reasonable linked art representation of what an entity is actually doing in the archive"
-  (the ROLE, not only the name: who wrote, who received, who is written about). SIZE, from pmc's output: 9,103
-  archive nodes, 6.7 million characters of description (one access statement repeated on every node to leave
-  out), so of the order of two million tokens to read once: tens of dollars at the helpers' prices, an ESTIMATE
-  of mine, not a measured run. TO SETTLE in the design: a node is read with its ancestors' titles and the
-  project's own people as candidates; "the user's own subscription" means either their own key in the back end
-  (as the helpers work today) or THEIR OWN AGENT driving the back end's API (read a node, post a reading), which
-  wants the API to carry it and the terms of such use checked, not assumed.
-  A THIRD WAY, his (2026-12-22), and the one to design first: the mechanism the bench already has for reading an
-  export, "download a prompt to run", grown up: "download a zip file that Claude will turn into a project", worked
-  over perhaps several sessions on the user's own subscription, "and then they upload the eventual results". For a
-  more specialist user. He wants to try it himself on Wellcome within a few sessions of his own subscription.
-  WHAT THE PACKAGE WOULD HOLD (my sketch, to discuss): the instructions; the nodes in numbered batches, each with
-  its ancestors' titles; the project's own people, bodies and places as candidates; the form an answer takes
-  (the name as written, where in the text, what it is doing there, which candidate if any, how sure); a checker
-  the user's session runs on its own output; and a ledger of batches done, so a session picks up where the last
-  stopped. WHAT COMES BACK is a file of readings, uploaded like any other source: checked, shown as a dry run with
-  a readable list, taken back whole if wrong, and coming to the desk as readings of prose, not as catalogued
-  names. FIRST MEASURE before promising anything: one whole archive of about 9,000 nodes, counted in sessions and
-  in errors over a read sample.
+- **Names recognised in archival description** (the owner, 2026-12-22: "really important"; later in OCR and
+  handwriting text). TO DESIGN WITH HIM, nothing built: [21-archival-description.md](21-archival-description.md).
+  In short: read by AI on the user's own subscription, first as a DOWNLOADED PACKAGE worked over several sessions
+  whose readings are uploaded like a source; a reading says what the one named is DOING in the archive; it comes
+  to the desk as a reading of prose, never as a catalogued name; first measure one archive of about 9,000 nodes.
 - AN ARCHIVE AS A PROJECT (the owner, 2026-12-20): a collection known to be an archive might do without the work
   lookups altogether (an item is "letter", not a title a library also holds), so the desk must read sensibly with
   no work's record; a project says which evidence it has (the manifest). For the output: an item's own description
@@ -489,11 +374,8 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   draw on its parents. Not designed. The desk's findings sorted by what is general and what is this catalogue's:
   doc 19 section D and the reply of that day.
 
-- A TRAINING PROJECT (the owner's note, 2026-12-21): "A training dataset of fake MARC (and/or Dublin Core) that
-  teaches you how to use the bench by exercising all its features." NOT BUILT. A DESIGN AWAITS HIS WORD:
-  [20-training-project.md](20-training-project.md) (seventeen lessons, one table that makes the records and the
-  answer key, a learner's own copy, a list not a score, a sliver of real authority records for tests; seven
-  questions for him at its end).
+- A TRAINING PROJECT (the owner's note, 2026-12-21): UNDER WAY, step 3 of the order; where it stands is in section
+  0 and [20-training-project.md](20-training-project.md).
 - **The vanilla project** (owner, 2026-11-30): someone else's project starts as a dump of records with no special
   rules. Built: an export profiled, a proposal made, MARC by rule, the helper for the rest, a general reader measured
   against the hand-written one. NOT built: a person confirming the proposal in the workbench; `build-project
@@ -536,25 +418,10 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   here; ways in from an entity's page and a desk card; one entity's document made on demand from the store; no
   picture in doc 16; the back end's folder of output is its own setting (my runs point it at `reports/output`);
   `tools/Browse`, its first form in a terminal, still runs: RETIRE IT? (his word).
-  THE READ-THROUGH WITH THE OWNER (2026-12-21), seven stops; every count, run and backup of it is in
-  [archive/00-plan-to-2026-12-22.md](archive/00-plan-to-2026-12-22.md) and the log. What stands, in `full-4`
-  (193,753 documents, none dangling, all pass the local schema):
-  1. The archive's tops: LEAVE-OUT RULES in the project's rules (`archiveLeaveOut`, `Align archive-leave-out`);
-     pmc-2026 leaves out the institutional records, drafts, not open, no level, and what sits under them (318).
-  2. A document in a tree has "Where this is" beside it; an archive's creators are links (`created_by`).
-  3. ONE NAMED IN A ROLE is a maker or what the work is about: the profile's role table, and a rule per role,
-     `aboutIfAlsoSubject`: one whom the record's OWN subjects also name is what the work is about (his word,
-     2026-12-22; it took the place of a death-date rule built the evening before, and the entity page's card
-     "Named in a role" came off as confusing). An exception for one entity is a line of the profile file
-     (`rolesOfEntities`). On for "artist" in pmc-2026: 187 of 239 written as subjects.
-  4. A record number that passes an ISBN's check is written as an ISBN too (`recordNumberMayBeIsbn`; 12,577).
-  5. Publisher phrases ("in association with", "for X by Y") are lists by rule (`joined`, `forBy`, `stated`;
-     `Align joined-names`, dry run, `--apply`, `--take-back`); applied (1,031 values) and reconciled; the desk
-     has "It is more than one name" under "Something else" (act `members`).
-  6. Tate: the family he kept on 2026-12-02 already says it; the output no longer gives a body the usual name
-     of a connected body as another name.
-  7. The Output page has "Pull in what this links to" (`?pull=1`) and a place's "On a map" fold; the entity page
-     has "What its identifiers link to" and a map too. Entities no name stands on are not written (1,842).
+  THE READ-THROUGH WITH THE OWNER (2026-12-21 and 22), seven stops, ALL SETTLED AND BUILT: leave-out rules for the
+  archive; "Where this is" and creators as links; one named in a role as maker or subject (`aboutIfAlsoSubject`);
+  a record number that is an ISBN; publisher phrases as lists (`joined-names`); Tate; "Pull in what this links
+  to". What each is, with its counts: [archive/00-plan-to-2026-12-22-evening.md](archive/00-plan-to-2026-12-22-evening.md).
   VERSION 1 KEPT, 2026-12-22, on his word: `full-4` as `reports/versions/pmc-2026-20261222-111452.version.json`
   (193,753 documents; code at commit `1b5c533`; the exports of 2024-03-11). Beside the database backups, in
   Dropbox `linkedart/output-versions/`: the documents as one archive (`pmc-2026-v1-20261222.tar.gz`), the version

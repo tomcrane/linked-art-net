@@ -80,9 +80,18 @@ descriptions. Each record is planted for a lesson; a record may serve two.
 
 1. Real people and bodies in invented records: agreed? (The alternative, an invented authority file, teaches the
    screens but not the judgement.)
+   (owner) - yes, agreed; user needs to be able to research them for real
 2. MARC first and Dublin Core second, or both from the start?
+   (owner) - maybe two distinct datasets, one MARC one DC, to show that a project can be built from multiple sources (is the archive a third?)
 3. A copy for each learner, or one shared project that is reset?
+   (owner) - not sure. What do you recommend? The documentation for the bench can use these sets, starting from the user starting a new project, uploading data, etc. That might influence the answer to this question.
 4. Does the guide live in the docs site, in the workbench, or both?
+   (owner) - in the docs site I think
 5. Is the answer key shown on request ("why does the key say this?") or only after a decision is made?
+   (owner) - not sure, we will need to usability-test the instructions
 6. A name for the made-up institution (page text names no real project; mine would be plain: "the Example Library").
+   (owner) - "The Example Library and Archive"
 7. Lesson 16 uses stored helper answers. Should a training project ever make a paid call?
+   (owner) - Configurable I think. The AI calls are a real part of the process so serious training should include them.
+
+   

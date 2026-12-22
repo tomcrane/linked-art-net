@@ -38,8 +38,8 @@ count: [archive/00-plan-to-2026-12-19.md](archive/00-plan-to-2026-12-19.md) and
 **WHERE TO RESUME (2026-12-22).** The Linked Art output is the main line. The whole of pmc-2026 is written
 (`reports/output/pmc-2026/full-4`: 193,753 documents, all valid against the local schema) and was READ THROUGH WITH
 THE OWNER on 2026-12-21, seven stops (section 3, "The Linked Art output"): six are settled and built; stop 3 (one
-named in a role as a maker or a subject) he looked at on 2026-12-22 and it was rebuilt on his word. Step 2 ends with KEEPING a version, and
-step 3, the training project, begins with his seven questions ([20-training-project.md](20-training-project.md)).
+named in a role as a maker or a subject) he looked at on 2026-12-22 and it was rebuilt on his word. VERSION 1 of the output was KEPT that day, which ends step 2.
+STEP 3, THE TRAINING PROJECT, IS NEXT: it begins with his seven questions ([20-training-project.md](20-training-project.md)).
 THE MAP below is the review of 2026-12-21; THE ORDER he agreed the same day. The plan before that review:
 [archive/00-plan-to-2026-12-21.md](archive/00-plan-to-2026-12-21.md).
 
@@ -47,7 +47,7 @@ THE MAP below is the review of 2026-12-21; THE ORDER he agreed the same day. The
 
 | # | Theme | What is open | Where |
 |---|---|---|---|
-| 1 | The output, to a first KEPT version | READ with the owner 2026-12-21 and 22; NEXT: KEEP a version; the archive is in `write-output` but has no profile; sale, provenance | 3, "The Linked Art output" |
+| 1 | The output, to a first KEPT version | READ with the owner; VERSION 1 KEPT 2026-12-22; the archive is in `write-output` but has no profile; sale, provenance | 3, "The Linked Art output" |
 | 2 | Someone else's project, end to end | the vanilla path never run whole; a person confirming a proposal; CSV and JSON; a fresh export as routine; an archive as a project; A TRAINING PROJECT (his note) | 3, "Collecting" |
 | 3 | The tool without a terminal | loading, matching and writing are commands only I run; no jobs page; the project's rules are JSON; the front page's rail points at nothing pressable | 3, "The workbench as a whole", "The desk" (older), section 1 |
 | 4 | Matching again | no second pass; five rule changes of 13 to 15 December never run over the store; publisher phrases ("in association with": seen again in the output as one-off groups); the families finder's faults | 3, "Matching and the rules" |
@@ -66,8 +66,8 @@ and hold the 'read it with you' session for later when I can devote my attention
    every table's row count with the store and drops it (the dump of 11:03 that day: 29 of 29 tables, 6,341,741
    rows, four and a half minutes). Worth running again after any change to `tools/backup.sh`.
 2. THE OUTPUT TO VERSION 1 (theme 1). The reading with him: DONE 2026-12-22; the
-   archive in `write-output` and the creators as links: DONE; a profile for the archive: open. NEXT: KEEP a
-   version, so that `compare-output` and a change log have something real to stand on. Then stop on the output:
+   archive in `write-output` and the creators as links: DONE; a profile for the archive: open. VERSION 1 KEPT
+   2026-12-22, so that `compare-output` and a change log have something real to stand on. STOP on the output now:
    sale, provenance and delivery wait for someone who wants them.
 3. THE TRAINING PROJECT (themes 2 and 3 together), the next large piece. His note makes it the right vehicle: a
    small made-up catalogue that exercises every feature can only be built by running the path a stranger would
@@ -515,6 +515,13 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
      of a connected body as another name.
   7. The Output page has "Pull in what this links to" (`?pull=1`) and a place's "On a map" fold; the entity page
      has "What its identifiers link to" and a map too. Entities no name stands on are not written (1,842).
+  VERSION 1 KEPT, 2026-12-22, on his word: `full-4` as `reports/versions/pmc-2026-20261222-111452.version.json`
+  (193,753 documents; code at commit `1b5c533`; the exports of 2024-03-11). Beside the database backups, in
+  Dropbox `linkedart/output-versions/`: the documents as one archive (`pmc-2026-v1-20261222.tar.gz`), the version
+  file, and the store as it was (`pmc-2026-v1-store-*.dump`, a copy the backup script never removes).
+  `full-4` IS NOT WRITTEN INTO AGAIN: the next writing goes to a new folder. A marker for our own comparisons,
+  not a publication. Not there: the Output page does not say which folder is the kept one; `compare-output`
+  gets its first real test when a second version exists.
   OPEN FROM IT, each a line:
   - Of the 52 "artist" records still makers, 36 have a subject heading with the same surname that is NOT the
     same entity ("Epstein, Jacob" beside "Epstein, Jacob, Sir, 1880-1959--Exhibitions"; Agar, Glenn Brown):

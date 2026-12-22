@@ -356,9 +356,11 @@ do, another application will be able to do through the same API. The API has its
   class, a name set aside, identifiers added and removed, confirm, note, strings taken off or decided as it,
   merge, pull from the sources, a report dealt with).
 - `BUILT` Someone named in a role ("Constable, John (artist)") is written as a maker of the work or as what the
-  work is about, by three layers: the output profile's table of roles; a rule the profile can turn on for a role,
-  that one who died before the work was published is its subject; and a person's word on the entity's page for
-  that entity alone. Each run counts what the rule and a person's word decided.
+  work is about: by the output profile's table of roles, and by a rule the profile can turn on for a role, that
+  one whom the record's own subject headings also name is its subject. Each run counts what the rule decided.
+  `GAP` the exception for one entity is a line of the profile file; no page sets it or turns the rule on.
+- `BUILT` An entity's page has one dated link to its document in the newest written output, and says when the
+  entity has changed since that writing.
 - `BUILT` An entity's page shows what its identifiers link to at one step (occupation, where born and died, what
   it is part of, and so on), read from the Wikidata statements the workbench already holds; a value that is an
   entity of the project links to it. A place can be opened on a map. Both show a wrong identifier sooner.

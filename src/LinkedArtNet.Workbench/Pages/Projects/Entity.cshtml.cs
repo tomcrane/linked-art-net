@@ -21,6 +21,8 @@ public sealed class EntityModel(IAlignmentApi api) : BackendProjectPageModel(api
     public EntityDetail View { get; private set; } = null!;
     /// <summary>What the entity's identifiers link to at one step, from the store alone; null when it has no identifier or the back end could not say.</summary>
     public EntityPulled? Linked { get; private set; }
+    /// <summary>The entity's document in the newest written output; null when there is none.</summary>
+    public EntityWritten? Written { get; private set; }
     public IReadOnlyList<EntitySummary> MergeCandidates { get; private set; } = [];
     public IReadOnlyList<AuthorityFound> Found { get; private set; } = [];
     /// <summary>The entity's identifiers, out of their sets.</summary>
@@ -46,6 +48,7 @@ public sealed class EntityModel(IAlignmentApi api) : BackendProjectPageModel(api
         catch (AlignmentApiException said) when (said.Status is HttpStatusCode.NotFound or HttpStatusCode.BadRequest) { return NotFound(); }
         if (Identifiers.Any() && !View.Compound)
             try { Linked = await Api.EntityPulledAsync(Reviewer, Dataset, View.Id, ct); } catch (AlignmentApiException) { }
+            try { Written = await Api.EntityWrittenAsync(Reviewer, Dataset, View.Id, ct); } catch (AlignmentApiException) { }
         if (!string.IsNullOrWhiteSpace(Held) && await HolderAsync(Held, ct) is { } holder && holder.Id != View.Id)
             MergeCandidates = [holder];
         else if (!string.IsNullOrWhiteSpace(Merge))
@@ -68,8 +71,6 @@ public sealed class EntityModel(IAlignmentApi api) : BackendProjectPageModel(api
 
     public Task<IActionResult> OnPostLabelAsync(string id, string label) => Act(id, "label", new LabelChange(id, label ?? ""));
     public Task<IActionResult> OnPostNameAsideAsync(string id, string name, bool aside) => Act(id, "name-aside", new NameAside(id, name ?? "", aside));
-    /// <summary>How this entity named in a role is written in the output: "maker", "subject", or empty to leave it to the profile.</summary>
-    public Task<IActionResult> OnPostRoleAsAsync(string id, string role, string? written) => Act(id, "role-as", new RoleAs(id, role ?? "", string.IsNullOrEmpty(written) ? null : written));
     public Task<IActionResult> OnPostClassAsync(string id, string cls) => Act(id, "class", new ClassChange(id, cls ?? ""));
     /// <summary>The queued strings ticked on the page are this entity: each decided as the same, as its own card's "Same as" does.</summary>
     public Task<IActionResult> OnPostTheseTooAsync(string id, long[]? strings) => Act(id, "same-as", new StringsOfEntity(id, strings ?? []));

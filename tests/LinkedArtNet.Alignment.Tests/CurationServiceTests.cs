@@ -792,30 +792,4 @@ public class CurationServiceTests(PostgresFixture pg)
         var after = ProjectManifest.FromJson((await pg.Store.GetProjectAsync(ds))!.ManifestJson);
         Assert.Equal(["A Museum and the Bank of Somewhere"], after.ToOptions().Contexts["publisher"].Parts!.Pieces("A Museum and the Bank of Somewhere"));
     }
-
-    [PostgresFact]
-    public async Task A_persons_word_on_how_one_entity_is_written_in_a_role_is_kept_in_the_output_profile_and_taken_back()
-    {
-        var ds = "cu-" + IdMinter.Generate(6);
-        var scheme = new IdentifierScheme("https://data.example.org/" + ds);
-        var now = DateTimeOffset.UtcNow;
-        var profile = new LinkedArtNet.Alignment.Output.OutputProfile { System = "library", Roles = new() { ["artist"] = new("http://vocab.getty.edu/aat/300025103", "artist", "Creation", true), ["printer"] = new("http://vocab.getty.edu/aat/300025732", "printer", "Production") } };
-        await pg.Store.UpsertProjectAsync(new Project(ds, ds, null, "https://data.example.org/" + ds, (ProjectManifest.PmcDefault with { Output = new() { ["library"] = profile } }).ToJson(), now, now));
-        var curation = new CurationService(pg.Store, scheme, new Reconciler(pg.Store, scheme, [], ProjectManifest.PmcDefault.ToOptions()));
-        var painter = await pg.Store.AddEntityAsync(ds, new NewEntity(EntityClass.Person, "Painter, A."), scheme);
-        async Task<LinkedArtNet.Alignment.Output.OutputProfile> SavedAsync() => ProjectManifest.FromJson((await pg.Store.GetProjectAsync(ds))!.ManifestJson).Output["library"];
-
-        Assert.Equal(1, await curation.SetRoleWrittenAsync(ds, painter.Id, "Artist", "Other"));
-        var saved = await SavedAsync();
-        Assert.Equal("Other", saved.SaidOf(painter.Id, "artist"));
-        Assert.Equal(("Other", "entity"), saved.ActivityOf(saved.RoleOf("artist")!, "artist", painter.Id, died: null, published: 2014));
-        // a role that is neither is not one a person chooses between, and the word can be taken back
-        await Assert.ThrowsAsync<InvalidOperationException>(() => curation.SetRoleWrittenAsync(ds, painter.Id, "printer", "Other"));
-        await Assert.ThrowsAsync<ArgumentException>(() => curation.SetRoleWrittenAsync(ds, painter.Id, "artist", "Production"));
-        await curation.SetRoleWrittenAsync(ds, painter.Id, "artist", null);
-        saved = await SavedAsync();
-        Assert.Empty(saved.RolesOfEntities);
-        Assert.Equal(("Other", "rule"), saved.ActivityOf(saved.RoleOf("artist")!, "artist", painter.Id, died: 1837, published: 2014));
-        Assert.Equal(("Creation", "table"), saved.ActivityOf(saved.RoleOf("artist")!, "artist", painter.Id, died: 1837, published: 1820));
-    }
 }

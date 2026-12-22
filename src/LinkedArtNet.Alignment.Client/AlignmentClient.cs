@@ -48,6 +48,8 @@ public interface IAlignmentApi
     Task<EntityDetail> EntityAsync(string actingFor, string project, string id, CancellationToken ct = default);
     /// <summary>What the entity's identifiers link to at one step, from the store alone.</summary>
     Task<EntityPulled> EntityPulledAsync(string actingFor, string project, string id, CancellationToken ct = default);
+    /// <summary>The entity's document in the newest written output, if there is one.</summary>
+    Task<EntityWritten> EntityWrittenAsync(string actingFor, string project, string id, CancellationToken ct = default);
     Task<Comparison> CompareAsync(string actingFor, string project, IEnumerable<string> ids, CancellationToken ct = default);
     /// <summary>What the desk could not decide as it stood.</summary>
     /// <summary>
@@ -220,6 +222,9 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<EntityPulled> EntityPulledAsync(string actingFor, string project, string id, CancellationToken ct = default) =>
         SendAsync<EntityPulled>(HttpMethod.Get, P(project) + "/entity/pulled?id=" + Uri.EscapeDataString(id), actingFor, null, ct);
+
+    public Task<EntityWritten> EntityWrittenAsync(string actingFor, string project, string id, CancellationToken ct = default) =>
+        SendAsync<EntityWritten>(HttpMethod.Get, P(project) + "/entity/written?id=" + Uri.EscapeDataString(id), actingFor, null, ct);
 
     public Task<EntityDetail> EntityAsync(string actingFor, string project, string id, CancellationToken ct = default) =>
         SendAsync<EntityDetail>(HttpMethod.Get, P(project) + "/entity?id=" + Uri.EscapeDataString(id), actingFor, null, ct);

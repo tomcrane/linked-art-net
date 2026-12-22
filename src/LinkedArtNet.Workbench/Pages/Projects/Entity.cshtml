@@ -22,6 +22,23 @@
         var firstAtDesk = v.WaitingUnderName.Count > 0 ? v.WaitingUnderName[0] : v.OwnWaiting[0];
         <a class="tag src" href="/p/@Model.Dataset/review?id=@firstAtDesk.Id" title="Opens the desk at &quot;@firstAtDesk.Text&quot;@(atDesk == 1 ? "" : $", the first of {atDesk} strings waiting under this name; the desk goes on to the others, and they are listed further down this page")">@atDesk waiting at the desk</a>
     }</h1>
+@* its document in the newest written output: ONE link, dated, since that writing may be older than what this page shows
+   (the owner, 2026-12-22: "quite nice to be able to see the output from the entities", without a link for every record) *@
+@if (Model.Written is { Folder: { } inFolder, Written: { } writtenAt } written && e.Status != "merged")
+{
+    var changedSince = v.History.Any(h => h.At > writtenAt);
+    <p class="small muted" data-written>
+        @if (written.Path is not null)
+        {
+            <text>In the output written @writtenAt.ToLocalTime().ToString("d MMMM yyyy") (<code>@inFolder</code>): <a href="/p/@Model.Dataset/output/@Uri.EscapeDataString(inFolder)?id=@Uri.EscapeDataString(e.Id)">its Linked Art document</a>@(written.PointedAt == 0 ? "" : $", which {written.PointedAt:N0} other document{(written.PointedAt == 1 ? " points" : "s point")} at").</text>
+        }
+        else
+        {
+            <text>The output written @writtenAt.ToLocalTime().ToString("d MMMM yyyy") (<code>@inFolder</code>) has no document of this entity.</text>
+        }
+        @if (changedSince) { <strong data-written-stale>Changed here since that writing: the document does not show it until the output is written again.</strong> }
+    </p>
+}
 @if (v.Report is not null)
 {
     <form method="post" asp-page-handler="ReportDealt" class="notice small">
@@ -360,33 +377,6 @@
             </div>
         }
 
-        @* how the output writes this entity where a record names it in a role (the owner, 2026-12-21): the profile's table, its rule
-           of a maker dead before the work was published, and over both a person's word here for this entity alone *@
-        @if (v.RolesWritten.Count > 0)
-        {
-            <h2 id="roles">Named in a role</h2>
-            <div class="card" data-roles>
-                <p class="small muted" style="margin-top:0">Where a record names this @v.Class with a role, the output says either that it made the work or that the work is about it. The project's output profile decides for everyone named in the role; say otherwise here for this one alone. It shows at the next writing of the output.</p>
-                @foreach (var r in v.RolesWritten)
-                {
-                    var byProfile = r.Rule && r.Died is { } diedIn
-                        ? $"what a work published after {diedIn} is about (the year of death held here), a maker of anything earlier"
-                        : r.Rule ? $"a {r.Default} (the profile's rule, that one who died before a work was published is its subject, has no year of death to go by here)"
-                        : r.Default == "subject" ? "what the work is about" : "a maker of the work";
-                    <form method="post" asp-page-handler="RoleAs" class="row" style="gap:.8rem; align-items:baseline; flex-wrap:wrap; margin:.4rem 0" data-role="@r.Role">
-                        <input type="hidden" name="id" value="@e.Id" /><input type="hidden" name="role" value="@r.Role" />
-                        <strong>@r.Role</strong> <span class="small muted">in @r.Records.ToString("N0") record@(r.Records == 1 ? "" : "s")</span>
-                        <select name="written" aria-label="How it is written as @r.Role">
-                            <option value="" selected="@(r.Said is null)">as the profile decides</option>
-                            <option value="maker" selected="@(r.Said == "maker")">always a maker of the work</option>
-                            <option value="subject" selected="@(r.Said == "subject")">always what the work is about</option>
-                        </select>
-                        <button type="submit" class="secondary">Write it so</button>
-                        <span class="small muted" data-by-profile>The profile decides: @byProfile.</span>
-                    </form>
-                }
-            </div>
-        }
         @if (v.Connected.Count > 0)
         {
             <h2 id="connected">Connected bodies (@v.Connected.Count)</h2>

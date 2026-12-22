@@ -10,8 +10,7 @@ namespace LinkedArtNet.Alignment.Output;
 /// <summary>A name the store holds of a record: the field it stood in, as written, and the entity it was decided to be (null: none yet).</summary>
 /// <param name="Under">True for a part of a longer value that itself has an entity (a subdivision of a heading that is a concept whole): the whole is what the record is about, and its document points at the parts.</param>
 /// <param name="Method">How it was decided ("list": its members carry the entities; "not-a-name": a person said it names nothing); null when nothing has been decided.</param>
-/// <param name="Died">The year the entity's life ended, where the store holds an end of a life (not of years of work).</param>
-public sealed record RecordName(string Field, int Position, string Raw, string? EntityId, EntityClass? Class, string? Label, bool Under, string? Method = null, int? Died = null);
+public sealed record RecordName(string Field, int Position, string Raw, string? EntityId, EntityClass? Class, string? Label, bool Under, string? Method = null);
 
 /// <summary>
 /// The records of an export as Linked Art documents, by the project's OUTPUT PROFILE: the export is read again, a record at a
@@ -37,10 +36,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
     public HashSet<string> Named { get; } = new(StringComparer.Ordinal);
 
     private static readonly Regex TrailingRole = new(@"\(([^()]+)\)\s*$", RegexOptions.Compiled);
-    private static readonly Regex FourDigits = new(@"\d{4}", RegexOptions.Compiled);
 
-    /// <summary>The role a name ends with, in brackets ("Hawkes, Dean (editor)"); null when it ends with none.</summary>
-    public static string? RoleIn(string raw) => TrailingRole.Match(raw) is { Success: true } m ? m.Groups[1].Value.Trim() : null;
     private static readonly LinkedArtNet.Type Publishing = new("http://vocab.getty.edu/aat/300054686", "Publishing");
     private readonly TimeSpanParser _dates = new();
 
@@ -235,7 +231,11 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
             Activity? publishing = null;
             Activity Published() => publishing ??= new Activity { ClassifiedAs = [Publishing] };
             var otherUses = new List<Activity>();
-            foreach (var name in await namesOf(dataset, profile.System, id, ct))
+            var names = await namesOf(dataset, profile.System, id, ct);
+            // whom the record's own subjects name: the entity of each subject, and of each part of a heading ("Constable, John--Exhibitions")
+            var subjects = names.Where(n => n.EntityId is not null && profile.Row(n.Field)?.As == OutputKinds.Subject).Select(n => n.EntityId!).ToHashSet(StringComparer.Ordinal);
+            void About(LinkedArtObject what) { if (!(work.About ??= []).Any(a => a.Id == what.Id)) work.About.Add(what); }
+            foreach (var name in names)
             {
                 var row = profile.Row(name.Field);
                 if (row?.As is null) { Not($"{name.Field}: names with no row of the profile saying what they are to the record", name.Raw); continue; }
@@ -252,7 +252,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                 Named.Add(name.EntityId);
                 switch (row.As)
                 {
-                    case OutputKinds.Subject: (work.About ??= []).Add(entity); break;
+                    case OutputKinds.Subject: About(entity); break;
                     case OutputKinds.Genre when entity is LinkedArtNet.Type kind: work.WithClassifiedAs(kind); break;
                     case OutputKinds.Place when entity is Place at: (Published().TookPlaceAt ??= []).Add(at); hasPublishing = true; break;
                     case OutputKinds.Publisher when entity is Actor who: (Published().CarriedOutBy ??= []).Add(who); hasPublishing = true; break;
@@ -264,10 +264,9 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                         var activity = role?.Activity;
                         if (role is not null)
                         {
-                            var published = year is not null && FourDigits.Match(year) is { Success: true } y4 ? int.Parse(y4.Value, System.Globalization.CultureInfo.InvariantCulture) : (int?)null;
-                            (activity, var by) = profile.ActivityOf(role, said!, name.EntityId, name.Died, published);
+                            (activity, var by) = profile.ActivityOf(role, said!, name.EntityId, subjects.Contains(name.EntityId));
                             if (by == "entity") Counted($"{name.Field}: a role written as a person said of that entity ({said!.ToLowerInvariant()}: {(activity == "Other" ? "what the work is about" : "a maker")})");
-                            else if (by == "rule") Counted($"{name.Field}: a role written as what the work is about, the one named having died before it was published ({said!.ToLowerInvariant()})");
+                            else if (by == "rule") Counted($"{name.Field}: a role written as what the work is about, the record's subjects naming them too ({said!.ToLowerInvariant()})");
                         }
                         if (role is not null && activity != "Creation")
                         {
@@ -291,7 +290,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                                     otherUses.Add(new Activity { ClassifiedAs = [kind], CarriedOutBy = [maker] });
                                     break;
                                 case "Other":           // written to, not written by: what the work is about
-                                    (work.About ??= []).Add(maker);
+                                    About(maker);
                                     break;
                                 default: Not($"{name.Field}: a role of the kind {activity} ({said!.ToLowerInvariant()}): not written yet", name.Raw); break;
                             }

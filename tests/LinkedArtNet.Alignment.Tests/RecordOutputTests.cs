@@ -153,25 +153,27 @@ public class RecordOutputTests : IDisposable
     }
 
     [Fact]
-    public async Task One_named_in_a_role_is_a_maker_or_what_the_work_is_about_by_the_table_then_a_rule_then_a_persons_word()
+    public async Task One_named_in_a_role_is_a_maker_or_what_the_work_is_about_by_the_table_then_the_records_own_subjects_then_a_persons_word()
     {
         var export = Path.Combine(_folder, "roles.xml");
         File.WriteAllText(export, """
             <?xml version="1.0" encoding="utf-8"?>
             <records>
-              <record ID="A1"><title>A catalogue of a dead painter</title><year>2014</year><persauthorfull>Old, Painter (artist)</persauthorfull><persauthorfull>Writer, A. (author)</persauthorfull></record>
-              <record ID="A2"><title>A living artist's own book</title><year>2014</year><persauthorfull>Young, Painter (artist)</persauthorfull></record>
-              <record ID="A3"><title>Printed in the painter's lifetime</title><year>1820</year><persauthorfull>Old, Painter (artist)</persauthorfull></record>
+              <record ID="A1"><title>A catalogue of a painter's show</title><persauthorfull>Old, Painter (artist)</persauthorfull><persauthorfull>Writer, A. (author)</persauthorfull><keywords>Old, Painter--Exhibitions</keywords></record>
+              <record ID="A2"><title>A book the painter drew for</title><persauthorfull>Old, Painter (artist)</persauthorfull><keywords>Normandy</keywords></record>
+              <record ID="A3"><title>An author who is also the subject</title><persauthorfull>Writer, A. (author)</persauthorfull><keywords>Writer, A.</keywords></record>
             </records>
             """);
-        const string old = "https://data.example.org/x/person/old", young = "https://data.example.org/x/person/young", writer = "https://data.example.org/x/person/writer";
+        const string old = "https://data.example.org/x/person/old", writer = "https://data.example.org/x/person/writer", heading = "https://data.example.org/x/concept/h", normandy = "https://data.example.org/x/place/n";
         Task<IReadOnlyList<RecordName>> Named(string d, string s, string r, CancellationToken ct) => Task.FromResult<IReadOnlyList<RecordName>>(r switch
         {
-            "A1" => [new("persauthorfull", 1, "Old, Painter (artist)", old, EntityClass.Person, "Old, Painter", false, Died: 1837), new("persauthorfull", 2, "Writer, A. (author)", writer, EntityClass.Person, "Writer, A.", false, Died: 1900)],
-            "A2" => [new("persauthorfull", 1, "Young, Painter (artist)", young, EntityClass.Person, "Young, Painter", false)],
-            _ => [new("persauthorfull", 1, "Old, Painter (artist)", old, EntityClass.Person, "Old, Painter", false, Died: 1837)],
+            // the heading is a concept whole; its part, the person, is a name of the record too, under it
+            "A1" => [new("persauthorfull", 1, "Old, Painter (artist)", old, EntityClass.Person, "Old, Painter", false), new("persauthorfull", 2, "Writer, A. (author)", writer, EntityClass.Person, "Writer, A.", false),
+                     new("keywords", 3, "Old, Painter--Exhibitions", heading, EntityClass.Type, "Old, Painter--Exhibitions", false), new("keywords", 3, "Old, Painter", old, EntityClass.Person, "Old, Painter", true)],
+            "A2" => [new("persauthorfull", 1, "Old, Painter (artist)", old, EntityClass.Person, "Old, Painter", false), new("keywords", 2, "Normandy", normandy, EntityClass.Place, "Normandy", false)],
+            _ => [new("persauthorfull", 1, "Writer, A. (author)", writer, EntityClass.Person, "Writer, A.", false), new("keywords", 2, "Writer, A.", writer, EntityClass.Person, "Writer, A.", false)],
         });
-        var rows = new List<OutputRow> { new("@ID", As: OutputKinds.Id), new("title", As: OutputKinds.Title), new("year", As: OutputKinds.Year), new("persauthorfull", As: OutputKinds.Maker, RoleInBrackets: true) };
+        var rows = new List<OutputRow> { new("@ID", As: OutputKinds.Id), new("title", As: OutputKinds.Title), new("keywords", As: OutputKinds.Subject), new("persauthorfull", As: OutputKinds.Maker, RoleInBrackets: true) };
         OutputProfile P(bool rule, Dictionary<string, Dictionary<string, string>>? said = null) => new()
         {
             Rows = rows, RolesOfEntities = said ?? [],
@@ -184,18 +186,20 @@ public class RecordOutputTests : IDisposable
         // the table alone: everyone named as an artist made the work
         await new RecordOutput(Named).WriteAsync("x", "https://data.example.org/x/", P(rule: false), export, folder);
         Assert.Equal([old, writer], Makers("work/A1.json"));
+        Assert.Equal([heading], About("work/A1.json"));
 
-        // the rule: dead before the work was published, so what it is about; an author dead before it is still its author; the living and the lifetime printing stay makers
+        // the rule: the record's own subject heading names the artist, so the work is about them; with no such heading they made it;
+        // a role the rule is not on for is untouched, and a subject is never written twice
         var report = await new RecordOutput(Named).WriteAsync("x", "https://data.example.org/x/", P(rule: true), export, folder);
         Assert.Equal([writer], Makers("work/A1.json"));
-        Assert.Equal([old], About("work/A1.json"));
-        Assert.Equal([young], Makers("work/A2.json"));
-        Assert.Equal([old], Makers("work/A3.json"));
-        Assert.Equal(1, report.Placed["persauthorfull: a role written as what the work is about, the one named having died before it was published (artist)"]);
+        Assert.Equal([old, heading], About("work/A1.json"));
+        Assert.Equal([old], Makers("work/A2.json"));
+        Assert.Equal([writer], Makers("work/A3.json"));
+        Assert.Equal([writer], About("work/A3.json"));
+        Assert.Equal(1, report.Placed["persauthorfull: a role written as what the work is about, the record's subjects naming them too (artist)"]);
 
-        // a person's word of one entity is over both: the living artist is the subject of that book, the dead one a maker everywhere
-        await new RecordOutput(Named).WriteAsync("x", "https://data.example.org/x/", P(rule: true, new() { [young] = new() { ["Artist"] = "Other" }, [old] = new() { ["artist"] = "Creation" } }), export, folder);
-        Assert.Equal([young], About("work/A2.json"));
+        // a word in the profile on one entity is over both
+        await new RecordOutput(Named).WriteAsync("x", "https://data.example.org/x/", P(rule: true, new() { [old] = new() { ["artist"] = "Creation" } }), export, folder);
         Assert.Equal([old, writer], Makers("work/A1.json"));
     }
 

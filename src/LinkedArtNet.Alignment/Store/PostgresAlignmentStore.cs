@@ -284,9 +284,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
             """
             select o.field, o.position, s.raw, coalesce(rm.id, re.id, m.id, e.id), coalesce(rm.class, re.class, m.class, e.class), coalesce(rm.label, re.label, m.label, e.label),
                    o.parent_string_id is not null and exists (select 1 from decisions pd where pd.source_string_id = o.parent_string_id and pd.valid and pd.entity_id is not null),
-                   coalesce(rd.method, d.method),
-                   -- the latest its life can have ended (years of work, as against a life, are held with no latest end)
-                   (select extract(year from c.end_latest)::int from entities c where c.id = coalesce(rm.id, re.id, m.id, e.id) and c.end_latest is not null)
+                   coalesce(rd.method, d.method)
               from occurrences o
               join source_strings s on s.id = o.string_id
               left join decisions d on d.source_string_id = s.id and d.valid
@@ -303,7 +301,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         Add(cmd, "dataset", dataset); Add(cmd, "system", system); Add(cmd, "record", recordId);
         await using var r = await cmd.ExecuteReaderAsync(ct);
         while (await r.ReadAsync(ct))
-            names.Add(new(r.GetString(0), r.GetInt32(1), r.GetString(2), Str(r, 3), Str(r, 4) is { } cls ? Enum.Parse<EntityClass>(cls) : null, Str(r, 5), r.GetBoolean(6), Str(r, 7), r.IsDBNull(8) ? null : r.GetInt32(8)));
+            names.Add(new(r.GetString(0), r.GetInt32(1), r.GetString(2), Str(r, 3), Str(r, 4) is { } cls ? Enum.Parse<EntityClass>(cls) : null, Str(r, 5), r.GetBoolean(6), Str(r, 7)));
         return names;
     }
 

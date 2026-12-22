@@ -3663,6 +3663,75 @@
         }
       }
     },
+    "/v1/projects/{project}/entity/written": {
+      "get": {
+        "tags": [
+          "Output"
+        ],
+        "summary": "An entity\u0027s document in the newest written output",
+        "description": "Where the entity named by \u0022id\u0022 stands in the newest folder of the project\u0027s output whose index is made: the folder and when it was written, the document\u0027s path below it (null when that writing has no document of the entity), and how many documents point at it. Every field is null when no output is written or none is indexed; asking never sets an index to be made. The writing may be older than the entity\u0027s last change: compare \u0022written\u0022 with the entity\u0027s history.",
+        "operationId": "GetEntityWritten",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntityWritten"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project}/output/{folder}": {
       "get": {
         "tags": [
@@ -4586,98 +4655,6 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ClassChange"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Done"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem\u002Bjson": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/problem\u002Bjson": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/problem\u002Bjson": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/problem\u002Bjson": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Service Unavailable",
-            "content": {
-              "application/problem\u002Bjson": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/projects/{project}/entity/role-as": {
-      "post": {
-        "tags": [
-          "Entities"
-        ],
-        "summary": "Say how an entity named in a role is written",
-        "description": "For one entity and one role its names carry in the records (\u0022artist\u0022): \u0022as\u0022: \u0022maker\u0022 (it made the works that name it so), \u0022subject\u0022 (those works are about it), or nothing, to take the word back. It is over the output profile\u0027s table of roles and its rule (one who died before a work was published is its subject), for this entity alone; kept in the project\u0027s rules and used at the next writing of the output. Refused with 503 while the back end is in maintenance.",
-        "operationId": "SetEntityRoleWritten",
-        "parameters": [
-          {
-            "name": "project",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RoleAs"
               }
             }
           },
@@ -14408,13 +14385,6 @@
               "$ref": "#/components/schemas/HistoryEntry"
             },
             "description": "What people have done to it and to its strings, and their notes, newest first."
-          },
-          "rolesWritten": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RoleWritten"
-            },
-            "description": "The roles its names end with in the records (\u0022(artist)\u0022) that the output writes as a maker or as a subject, and which it is for this entity."
           }
         },
         "description": "An entity of a project with everything known of it: what it stands for, what it is aligned to, what waits under its name, and what people have done to it."
@@ -14716,6 +14686,45 @@
           }
         },
         "description": "An entity of a project, as a list shows it."
+      },
+      "EntityWritten": {
+        "required": [
+          "folder",
+          "written",
+          "path",
+          "pointedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "folder": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "written": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "path": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pointedAt": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "An entity in the newest written output whose index is made. \u0060folder\u0060 and \u0060written\u0060: that writing (null: none);\r\n\u0060path\u0060: the entity\u0027s document below the folder (null: that writing has none of it); \u0060pointedAt\u0060: how many documents point at it."
       },
       "FamiliesHeld": {
         "required": [
@@ -19818,75 +19827,6 @@
           }
         },
         "description": "The entity is right as it is, and why."
-      },
-      "RoleAs": {
-        "required": [
-          "id",
-          "role",
-          "as"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "role": {
-            "type": "string"
-          },
-          "as": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        },
-        "description": "How one entity named in a role is to be written in the output: \u0060as\u0060 \u0022maker\u0022 (it made the works that name it so), \u0022subject\u0022 (those works are about it), or null to take the word back."
-      },
-      "RoleWritten": {
-        "required": [
-          "role",
-          "records",
-          "default",
-          "rule",
-          "died",
-          "said"
-        ],
-        "type": "object",
-        "properties": {
-          "role": {
-            "type": "string"
-          },
-          "records": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "default": {
-            "type": "string"
-          },
-          "rule": {
-            "type": "boolean"
-          },
-          "died": {
-            "pattern": "^-?(?:0|[1-9]\\d*)$",
-            "type": [
-              "null",
-              "integer",
-              "string"
-            ],
-            "format": "int32"
-          },
-          "said": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        },
-        "description": "A role the records name an entity in, and how the output writes it. \u0060default\u0060: what the output profile\u0027s table says of\r\nthe role, \u0022maker\u0022 or \u0022subject\u0022. \u0060rule\u0060: whether the profile\u0027s rule is on for it (one who died before a work was\r\npublished is its subject); \u0060died\u0060: the year the rule goes by, where the entity has one. \u0060said\u0060: what a person\r\nsaid of this entity in this role, which is over both."
       },
       "RulesChange": {
         "type": "object",

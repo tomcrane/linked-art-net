@@ -125,15 +125,6 @@ public static class EntityDetailEndpoints
             .Concat(view.Strings.Where(s => s.Decision.Reviewer is not null).Select(s => new Wire.HistoryEntry(s.Decision.DecidedAt, s.Decision.Reviewer!, $"\"{s.String.Raw}\" ({s.String.Context}) decided here, {s.Decision.Method}", s.String.Id)))
             .OrderByDescending(h => h.At).ToList();
 
-        // the roles its names end with, where the output writes the role as a maker or as a subject: which, and by which layer
-        var died = e.Lifespan?.EndLatest?.Year;
-        var rolesWritten = view.Strings.Select(s => (Role: Output.RecordOutput.RoleIn(s.String.Raw), s.String.Occurrences)).Where(x => x.Role is not null)
-            .GroupBy(x => x.Role!, StringComparer.OrdinalIgnoreCase)
-            .Select(g => (Role: g.Key.ToLowerInvariant(), Records: g.Sum(x => x.Occurrences), Profile: manifest.Output.Values.FirstOrDefault(o => o.RoleOf(g.Key) is { Activity: "Creation" or "Other" })))
-            .Where(x => x.Profile is not null)
-            .Select(x => { var role = x.Profile!.RoleOf(x.Role)!; return new Wire.RoleWritten(x.Role, x.Records, role.Activity == "Other" ? "subject" : "maker", role is { Activity: "Creation", AboutIfDiedBefore: true }, died,
-                x.Profile.SaidOf(e.Id, x.Role) switch { "Other" => "subject", "Creation" => "maker", _ => null }); })
-            .OrderByDescending(r => r.Records).ToList();
         return new Wire.EntityDetail(e.Id, e.Label, EntityEndpoints.Word(e.Class), EntityEndpoints.Word(e.Status), [.. e.Labels.Where(l => l != e.Label)], e.SetAsideLabels, e.Lifespan?.Display,
             e.Nationalities, e.Roles, e.CreatedAt, e.RunId, e.MergedInto, view.IsCompound, e.Status == EntityStatus.Provisional && e.Equivalents.Count == 0,
             sets,
@@ -149,7 +140,7 @@ public static class EntityDetailEndpoints
             (await project.Desk.ReportedEntitiesAsync(dataset, ct)).Where(r => r.Entity.Id == e.Id).Select(r => r.Report).FirstOrDefault(),
             at is null ? null : new(at.Lat, at.Long, at.Near, at.Approximate),
             [.. e.Equivalents.Where(q => SourcePull.CanPull(q.Uri)).Select(q => new Wire.SourceRecord(q.Source, q.Uri, SourcePull.Read(view.Records.GetValueOrDefault(q.Uri)) is { } pulled ? Of(pulled) : null))],
-            history) { RolesWritten = rolesWritten };
+            history);
     }
 
     /// <summary>Does one thing to an entity for a person, and says what was done; what the library refuses is answered in its own words.</summary>
@@ -233,20 +224,6 @@ public static class EntityDetailEndpoints
                 return new(id, $"Class: {EntityEndpoints.Word(e.Class)}.");
             }, ct))
         .Described("SetEntityClass", "Say what kind of thing an entity is", "The change is noted on the entity. Its identifier keeps its path.");
-
-        entity.MapPost("/role-as", (string project, Wire.RoleAs body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
-            ActAsync(http, access, store, projects, jobs, runner, project, body.Id, async (p, id, who) =>
-            {
-                var activity = body.As switch { null or "" => null, "maker" => "Creation", "subject" => "Other", _ => throw new ArgumentException("\"as\" is \"maker\", \"subject\", or nothing to take the word back.") };
-                await p.Curation.SetRoleWrittenAsync(p.Project.Dataset, id, body.Role, activity, ct);
-                return new(id, activity switch
-                {
-                    null => $"As {body.Role}: the output profile decides again.",
-                    "Creation" => $"As {body.Role}: written as a maker of the works that name it so, whatever the profile's rule says. The next writing of the output shows it.",
-                    _ => $"As {body.Role}: written as what those works are about, not as their maker. The next writing of the output shows it.",
-                });
-            }, ct))
-        .Described("SetEntityRoleWritten", "Say how an entity named in a role is written", "For one entity and one role its names carry in the records (\"artist\"): \"as\": \"maker\" (it made the works that name it so), \"subject\" (those works are about it), or nothing, to take the word back. It is over the output profile's table of roles and its rule (one who died before a work was published is its subject), for this entity alone; kept in the project's rules and used at the next writing of the output.");
 
         entity.MapPost("/name-aside", (string project, Wire.NameAside body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
             ActAsync(http, access, store, projects, jobs, runner, project, body.Id, async (p, id, who) =>

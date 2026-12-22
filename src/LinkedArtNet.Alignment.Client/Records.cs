@@ -282,11 +282,7 @@ public sealed record EntityDetail(string Id, string? Label, string Class, string
     IReadOnlyList<string> Nationalities, IReadOnlyList<string> Roles, DateTimeOffset CreatedAt, string? Run, string? MergedInto, bool Compound, bool Placeholder,
     IReadOnlyList<IdentifierSet> IdentifierSets, IReadOnlyList<EntityString> Strings, IReadOnlyList<HeadingPart> Parts, IReadOnlyList<RecordDecided> ByRecord,
     IReadOnlyList<StringRecords> InRecords, IReadOnlyList<StringRef> WaitingUnderName, IReadOnlyList<StringRef> OwnWaiting, IReadOnlyList<WaitingString> WaitingToDecide,
-    IReadOnlyList<Connection> Connected, IReadOnlyList<OnCheck> Checks, string? Report, Position? Position, IReadOnlyList<SourceRecord> Sources, IReadOnlyList<HistoryEntry> History)
-{
-    /// <summary>The roles its names end with in the records ("(artist)") that the output writes as a maker or as a subject, and which it is for this entity.</summary>
-    public IReadOnlyList<RoleWritten> RolesWritten { get; init; } = [];
-}
+    IReadOnlyList<Connection> Connected, IReadOnlyList<OnCheck> Checks, string? Report, Position? Position, IReadOnlyList<SourceRecord> Sources, IReadOnlyList<HistoryEntry> History);
 
 /// <summary>Identifiers of an entity that cite one another.</summary>
 /// <param name="About">What the set describes, in a few words, where one of its records says.</param>
@@ -478,16 +474,6 @@ public sealed record ClassChange(string Id, string Class);
 /// <summary>A name of an entity set aside (no string is matched on it), or restored.</summary>
 public sealed record NameAside(string Id, string Name, bool Aside);
 
-/// <summary>How one entity named in a role is to be written in the output: <c>as</c> "maker" (it made the works that name it so), "subject" (those works are about it), or null to take the word back.</summary>
-public sealed record RoleAs(string Id, string Role, string? As);
-
-/// <summary>
-/// A role the records name an entity in, and how the output writes it. <c>default</c>: what the output profile's table says of
-/// the role, "maker" or "subject". <c>rule</c>: whether the profile's rule is on for it (one who died before a work was
-/// published is its subject); <c>died</c>: the year the rule goes by, where the entity has one. <c>said</c>: what a person
-/// said of this entity in this role, which is over both.
-/// </summary>
-public sealed record RoleWritten(string Role, int Records, string Default, bool Rule, int? Died, string? Said);
 /// <summary>An identifier to add to an entity.</summary>
 public sealed record IdentifierToAdd(string Id, string Uri);
 /// <summary>Identifiers to remove from an entity, as one act.</summary>
@@ -1516,6 +1502,12 @@ public sealed record MapPoint(double Lat, double Lng, string Label, bool Chosen,
 /// is made again when the folder is next asked for). <c>Making</c>: the index is being made now.
 /// </summary>
 public sealed record OutputFolder(string Name, DateTimeOffset? Written, bool Indexed, bool Stale, bool Making);
+
+/// <summary>
+/// An entity in the newest written output whose index is made. <c>folder</c> and <c>written</c>: that writing (null: none);
+/// <c>path</c>: the entity's document below the folder (null: that writing has none of it); <c>pointedAt</c>: how many documents point at it.
+/// </summary>
+public sealed record EntityWritten(string? Folder, DateTimeOffset? Written, string? Path, int PointedAt);
 
 /// <summary>A document of an output: its address, its file below the folder, its kind and its label.</summary>
 public sealed record OutputDocRef(string Address, string Path, string Type, string Label);

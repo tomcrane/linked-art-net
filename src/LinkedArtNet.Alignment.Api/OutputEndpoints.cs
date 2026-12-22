@@ -104,6 +104,20 @@ public static class OutputEndpoints
         })
         .Shown<List<Wire.OutputFolder>>("GetOutputFolders", "The project's written outputs", "Each folder a run wrote the project's Linked Art into, the latest first: when it was last written, and whether the index of the links between its documents is made, is older than the documents (\"stale\"), or is being made now.");
 
+        v1.MapGet("/projects/{project}/entity/written", async (string project, string? id, HttpContext http, Access access, IAlignmentStore store, OutputIndexes indexes, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+            if (refused is not null) return refused;
+            if (string.IsNullOrWhiteSpace(id)) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "No entity named", "Give \"id\": the entity's identifier.");
+            // the newest writing whose index stands: asking never sets an index to be made
+            var none = new Wire.EntityWritten(null, null, null, 0);
+            if (indexes.Folders(p!.Dataset).FirstOrDefault(f => f is { Written: not null, Indexed: true, Stale: false, Making: false }) is not { } newest
+                || indexes.FolderOf(p.Dataset, newest.Name) is not { } path || indexes.Get(path, p.IdentifierBase) is not { } index) return Results.Ok(none);
+            if (index.Find(id.Trim()) is not { } doc) return Results.Ok(none with { Folder = newest.Name, Written = newest.Written });
+            return Results.Ok(new Wire.EntityWritten(newest.Name, newest.Written, doc.File, index.Inbound(doc).Sum(g => g.Count)));
+        })
+        .Shown<Wire.EntityWritten>("GetEntityWritten", "An entity's document in the newest written output", "Where the entity named by \"id\" stands in the newest folder of the project's output whose index is made: the folder and when it was written, the document's path below it (null when that writing has no document of the entity), and how many documents point at it. Every field is null when no output is written or none is indexed; asking never sets an index to be made. The writing may be older than the entity's last change: compare \"written\" with the entity's history.");
+
         v1.MapGet("/projects/{project}/output/{folder}", async (string project, string folder, string? q, string? type, HttpContext http, Access access, IAlignmentStore store, OutputIndexes indexes, CancellationToken ct) =>
         {
             var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);

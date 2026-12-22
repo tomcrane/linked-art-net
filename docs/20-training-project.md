@@ -144,3 +144,27 @@ _automatically_ resolved and they are typically dealing with the residue." SO, f
   that is 600 to 750 distinct names, so the library set grows as far as it must (perhaps 400 to 500 records, not
   300) and the ordinary records are made in bulk by the generator from real, plainly written headings. Both
   figures are counted on the first reconcile and the table adjusted, never the screens.
+
+## Step 1 begun, 2026-12-22: the ordinary records, measured
+
+BUILT: `training/` (its README credits every source), `Align make-training --folder training [--ordinary N]
+[--seed N]`, the generator (`TrainingSet`): 400 ordinary records as MARCXML and a key of 1,400-odd lines, from 695
+real people (ULAN's architects, landscape architects and gardeners that the Library of Congress holds with both
+dates; the 604 written of in English make the shelf), 33 real bodies and subject headings, 13 real publishers
+each in its own years and town. Titles invented. `lessons.json` is not written yet.
+
+MEASURED on a trial project (`training-try`, built by `build-project --marc ... --no-families`; 30 seconds for
+the reconcile): 536 strings, ALL decided, 522 with no person. Against the key, of 520 distinct headings: 510
+settled alone AND as the key has them, none settled wrongly, 10 left for a person. So plain headings are about
+98 in 100 automatic, and THE RESIDUE HAS TO BE PLANTED: the lessons, and the cataloguers' habits of the history.
+What was left by itself, each a real thing to keep or to mend:
+- five people with a TITLE in the heading made as the project's own, not matched ("Grimthorpe, Edmund Beckett,
+  Baron, 1816-1905", "Wyatt, M. Digby (Matthew Digby), Sir, 1820-1877"): a finding for MATCHING AGAIN, and a
+  lesson as it stands;
+- "Casson, Hugh, 1910-1999", "Earle, C. W., Mrs., 1836-1925" queued; "Victoria and Albert Museum" and the subject
+  "Landscape architecture" queued (two records of that name);
+- five of thirteen publishers queued (the imprint is not the heading: "John Murray", "Constable").
+The build STOPS for the Families page before the reconcile, as it should for a stranger: a step of the walk.
+NOT YET: places and publishers in the key; the lessons; the archive and the Dublin Core set; a body that fits
+its book (a nursery firm on an architect's memoir). The trial project is of an earlier draw of the generator
+and is scratch: no command removes a project.

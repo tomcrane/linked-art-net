@@ -1,0 +1,47 @@
+kind	of	uri	heading
+body	any	http://id.loc.gov/authorities/names/n50066108	Institute of Landscape Architects (Great Britain)
+body	any	http://id.loc.gov/authorities/names/n50075189	Society for the Protection of Ancient Buildings (London, England)
+body	any	http://id.loc.gov/authorities/names/n78002844	Landscape Institute
+body	any	http://id.loc.gov/authorities/names/n79066252	Victoria and Albert Museum
+body	any	http://id.loc.gov/authorities/names/n79128005	Royal Botanic Gardens, Kew
+body	any	http://id.loc.gov/authorities/names/n80002921	Royal Horticultural Society (Great Britain)
+body	any	http://id.loc.gov/authorities/names/n80085261	National Trust (Great Britain)
+body	any	http://id.loc.gov/authorities/names/n80089971	Architectural Association (Great Britain)
+body	any	http://id.loc.gov/authorities/names/n80125844	Royal Institute of British Architects
+body	any	http://id.loc.gov/authorities/names/n85134457	Garden History Society (Great Britain)
+body	any	http://id.loc.gov/authorities/names/n85322572	Horticultural Society of London
+body	any	http://id.loc.gov/authorities/names/no2001073790	James Veitch & Sons
+subject	building	http://id.loc.gov/authorities/subjects/sh2001003032	Brickwork
+subject	building	http://id.loc.gov/authorities/subjects/sh2007101300	Architecture, Domestic--Great Britain
+subject	building	http://id.loc.gov/authorities/subjects/sh2009115341	Architects--Great Britain
+subject	building	http://id.loc.gov/authorities/subjects/sh85006587	Architectural drawing
+subject	building	http://id.loc.gov/authorities/subjects/sh85006626	Architecture--Details
+subject	building	http://id.loc.gov/authorities/subjects/sh85006650	Architecture--England
+subject	building	http://id.loc.gov/authorities/subjects/sh85006653	Architecture--Great Britain
+subject	building	http://id.loc.gov/authorities/subjects/sh85006722	Architecture, Domestic
+subject	building	http://id.loc.gov/authorities/subjects/sh85006738	Architecture, Domestic--England
+subject	building	http://id.loc.gov/authorities/subjects/sh85006788	Architecture, Georgian
+subject	building	http://id.loc.gov/authorities/subjects/sh85006792	Architecture, Gothic
+subject	building	http://id.loc.gov/authorities/subjects/sh85006877	Architecture, Victorian
+subject	building	http://id.loc.gov/authorities/subjects/sh85008473	Arts and crafts movement
+subject	building	http://id.loc.gov/authorities/subjects/sh85025572	Church architecture--England
+subject	building	http://id.loc.gov/authorities/subjects/sh85033295	Cottages
+subject	building	http://id.loc.gov/authorities/subjects/sh85033460	Country homes--England
+subject	building	http://id.loc.gov/authorities/subjects/sh85036275	Decoration and ornament, Architectural
+subject	building	http://id.loc.gov/authorities/subjects/sh85047200	Farm buildings
+subject	building	http://id.loc.gov/authorities/subjects/sh85127265	Staircases
+subject	building	http://id.loc.gov/authorities/subjects/sh85142845	Vernacular architecture
+subject	building	http://id.loc.gov/authorities/subjects/sh91001613	Architecture--Scotland
+subject	garden	http://id.loc.gov/authorities/subjects/sh85015970	Botanical illustration
+subject	garden	http://id.loc.gov/authorities/subjects/sh85053102	Gardens--Design
+subject	garden	http://id.loc.gov/authorities/subjects/sh85053103	Gardens--History
+subject	garden	http://id.loc.gov/authorities/subjects/sh85053109	Gardens--England
+subject	garden	http://id.loc.gov/authorities/subjects/sh85053128	Gardens, English
+subject	garden	http://id.loc.gov/authorities/subjects/sh85057244	Greenhouses
+subject	garden	http://id.loc.gov/authorities/subjects/sh85074398	Landscape architecture
+subject	garden	http://id.loc.gov/authorities/subjects/sh85074420	Landscape gardening
+subject	garden	http://id.loc.gov/authorities/subjects/sh85103022	Plants, Ornamental
+subject	garden	http://id.loc.gov/authorities/subjects/sh85114667	Rock gardens
+subject	garden	http://id.loc.gov/authorities/subjects/sh85115443	Roses
+subject	garden	http://id.loc.gov/authorities/subjects/sh85137241	Trees
+subject	garden	http://id.loc.gov/authorities/subjects/sh98000270	Kitchen gardens

@@ -229,7 +229,7 @@ await using var store = new PostgresAlignmentStore(connection);
 store.SlowLookupReported = m => Console.Error.WriteLine("  " + m);
 // a project's entities are minted under the project's own address: its saved one where none is given, and for a project other than
 // the first none is assumed (two projects in one store that minted under one address would take each other's entities for their own)
-if (Option("--base") is null && args[0] is not ("init" or "stats" or "vacuum" or "load-getty" or "load-loc" or "load-wikidata" or "load-loc-citations" or "date-loc-through-wikidata"))
+if (Option("--base") is null && args[0] is not ("init" or "stats" or "vacuum" or "make-training" or "load-getty" or "load-loc" or "load-wikidata" or "load-loc-citations" or "date-loc-through-wikidata"))
 {
     Project? saved = null;
     try { saved = await store.GetProjectAsync(dataset); } catch (Npgsql.PostgresException) { }
@@ -238,7 +238,7 @@ if (Option("--base") is null && args[0] is not ("init" or "stats" or "vacuum" or
 }
 // an address given on the line is still shaped by the project's own rules where it has saved them (build-project gives --base to
 // every step: without this a project's "addresses" held only for a step run by hand)
-else if (Option("--base") is { } given && args[0] is not ("init" or "stats" or "vacuum" or "load-getty" or "load-loc" or "load-wikidata" or "load-loc-citations" or "date-loc-through-wikidata"))
+else if (Option("--base") is { } given && args[0] is not ("init" or "stats" or "vacuum" or "make-training" or "load-getty" or "load-loc" or "load-wikidata" or "load-loc-citations" or "date-loc-through-wikidata"))
 {
     try { if (await store.GetProjectAsync(dataset) is { ManifestJson: not null } saved) scheme = ProjectManifest.FromJson(saved.ManifestJson).Scheme(given); } catch (Npgsql.PostgresException) { }
 }
@@ -278,6 +278,16 @@ switch (args[0])
     // the folder was of a part only (a look). The folder itself is not copied. Reads only.
     // compare-output --from <version file> --to <version file> [--dataset X]: what was added, gone and changed between two
     // kept versions, and which entities gained their first identifier; with --dataset, what the store says became of those gone.
+    // make-training --folder training [--ordinary 400] [--seed 1894]: the training catalogue's files (docs/20) made from the
+    // sources and lessons in the folder: library.marcxml and key.json. Reads no store; the same seed makes the same files.
+    case "make-training":
+    {
+        var training = Option("--folder") ?? "training";
+        var made = LinkedArtNet.Alignment.Training.TrainingSet.Make(training, int.Parse(Option("--ordinary") ?? "400"), int.Parse(Option("--seed") ?? "1894"));
+        Console.WriteLine($"{training}: {made.Ordinary:N0} ordinary records and {made.Planted:N0} planted; {made.Names:N0} names in the key, {made.Alone:N0} expected to be settled with no person.");
+        return 0;
+    }
+
     case "keep-output":
     {
         if (Option("--folder") is not { } kept || Option("--keep") is not { } versions) { Console.Error.WriteLine("Give --folder <output folder> --keep <folder of versions>."); return 2; }

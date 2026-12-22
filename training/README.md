@@ -1,0 +1,33 @@
+# The training catalogue
+
+The records of **The Example Library and Archive**, a made-up institution ([its history](history.md)), for learning
+the alignment workbench on a catalogue that belongs to nobody. The design is [docs/20](../docs/20-training-project.md).
+
+| File | What it is |
+|---|---|
+| `history.md` | The institution's invented history: the introduction a learner reads first. |
+| `sources/people.tsv` | Real people of gardens and architecture: the headings an ordinary record is made of. |
+| `sources/names.tsv` | Real bodies and subject headings. |
+| `sources/publishers.tsv` | Real publishers, with the name an imprint gives, a town and years. |
+| `lessons.json` | The planted records, written by hand: each shows one kind of decision, with the answer for every name. |
+| `library.marcxml` | MADE: the library's catalogue. |
+| `key.json` | MADE: the answer key, a line for every name in every record. |
+
+The two made files come from the others by `Align make-training --folder training` (the same seed makes the same
+files); they are kept here so that a learner needs no tool to get them. Change a source or a lesson, make them again,
+and commit both.
+
+## Credit
+
+- **The records are invented.** Every title, every imprint and every pairing of a person with a book was made up
+  for this project (December 2026). No such books exist, and nothing here says a real person wrote or published
+  anything.
+- **The people** (`sources/people.tsv`): headings and identifiers from the Library of Congress Name Authority File
+  (public domain) and the Getty Union List of Artist Names (ODC-By 1.0, © J. Paul Getty Trust), as loaded into this
+  project's store in 2026: those ULAN describes as architects, landscape architects or gardeners that the Library
+  of Congress also holds with both dates.
+- **Bodies and subjects** (`sources/names.tsv`): headings and identifiers from the Library of Congress Name
+  Authority File and Subject Headings (public domain), each checked in the store.
+- **Publishers** (`sources/publishers.tsv`): the heading and identifier from the Library of Congress Name Authority
+  File; the form of the imprint, the town and the years are from general knowledge (Claude Fable 5.2) and are
+  approximate: good enough to keep a book of 1831 from a publisher founded in 1949, not a source for either.

@@ -1,0 +1,171 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+
+namespace LinkedArtNet.Alignment.Training;
+
+/// <summary>One field of a training record: a MARC tag, its indicators and its subfields in order.</summary>
+/// <param name="Answer">For a field that holds a name: what the name is. An authority record's address; "own" for one no authority holds (the project's own); null where the field is no name.</param>
+/// <param name="Alone">Whether the rules are expected to settle it with no person: the walk's "most of it is done before you sit down".</param>
+/// <param name="Why">The key's reason, in a sentence a learner reads when their decision differs.</param>
+public sealed record TrainingField(string Tag, string Ind, List<string[]> Sub, string? Answer = null, bool Alone = true, string? Why = null)
+{
+    /// <summary>The field as the collector reads a heading: its subfields joined by a space.</summary>
+    [JsonIgnore] public string Written => string.Join(' ', Sub.Select(s => s[1]));
+}
+
+/// <summary>A record of the training catalogue. <c>lesson</c> 0 is an ordinary record: nothing planted in it.</summary>
+public sealed record TrainingRecord(string Id, int Lesson, string? Year, List<TrainingField> Fields, string? About = null);
+
+/// <summary>One line of the answer key: a name in a record, and what it is.</summary>
+public sealed record KeyLine(string Record, int Lesson, string Tag, string Written, string Answer, bool Alone, string? Why);
+
+/// <summary>
+/// THE TRAINING CATALOGUE (docs/20): the records of a made-up library whose people, bodies, publishers and subjects are real,
+/// made by one generator from two things, so that records and key cannot drift apart: the LESSONS, a hand-written table of
+/// records each planted to show one kind of decision, with the right answer for every name in them; and the ORDINARY records,
+/// made in bulk from real headings written plainly, which the rules settle alone (the owner, 2026-12-22: "many of the strings
+/// are automatically resolved and they are typically dealing with the residue"). The same seed makes the same catalogue.
+/// The headings are from the authority files (training/sources, credited there); every title is invented.
+/// </summary>
+public static class TrainingSet
+{
+    public sealed record Person(string Loc, string Heading, string Described)
+    {
+        public string Uri => "http://id.loc.gov/authorities/names/" + Loc;
+        private static readonly Regex Parts = new(@"^(?<name>.+), (?<born>\d{4})-(?<died>\d{4})$", RegexOptions.Compiled);
+        public string Name => Parts.Match(Heading).Groups["name"].Value;
+        public int Born => int.Parse(Parts.Match(Heading).Groups["born"].Value, CultureInfo.InvariantCulture);
+        public int Died => int.Parse(Parts.Match(Heading).Groups["died"].Value, CultureInfo.InvariantCulture);
+        /// <summary>"Jekyll, Gertrude" as "Gertrude Jekyll"; a name with no comma as it stands.</summary>
+        public string Direct => Regex.Replace(Name, @"\s*\([^)]*\)", "").Split(", ", 2) is [var last, var first] ? $"{first.TrimEnd(',')} {last}" : Name;
+        /// <summary>Whether an ordinary record is made of them: those who wrote and were written of in English.</summary>
+        public bool OfTheShelf => Regex.IsMatch(Described, "^(British|English|Scottish|Welsh|Irish|American) ");
+        public string Surname => Name.Split(',')[0];
+        public bool OfGardens => Regex.IsMatch(Described, "landscape|garden|horticultur|nursery|botanical", RegexOptions.IgnoreCase);
+    }
+
+    public sealed record Named(string Kind, string Of, string Uri, string Heading);
+
+    /// <summary>A publisher: its heading, the name as an imprint gives it, its town, and the years it published under that name (the last two from general knowledge: see training/README.md).</summary>
+    public sealed record Publisher(string Uri, string Heading, string Imprint, string Town, int From, int To);
+
+    public static List<Publisher> Publishers(string path) =>
+        [.. File.ReadLines(path).Skip(1).Select(l => l.Split('\t')).Where(p => p.Length >= 6)
+            .Select(p => new Publisher(p[0], p[1], p[2], p[3], int.Parse(p[4], CultureInfo.InvariantCulture), int.Parse(p[5], CultureInfo.InvariantCulture)))];
+
+    public static readonly JsonSerializerOptions Json = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        Encoder = global::System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping, PropertyNameCaseInsensitive = true,
+    };
+
+    public static List<Person> People(string path) =>
+        [.. File.ReadLines(path).Skip(1).Select(l => l.Split('\t')).Where(p => p.Length >= 4).Select(p => new Person(p[0], p[2], p[3]))];
+
+    public static List<Named> Names(string path) =>
+        [.. File.ReadLines(path).Skip(1).Select(l => l.Split('\t')).Where(p => p.Length >= 4).Select(p => new Named(p[0], p[1], p[2], p[3]))];
+
+    public static List<TrainingRecord> Lessons(string path) =>
+        File.Exists(path) ? JsonSerializer.Deserialize<List<TrainingRecord>>(File.ReadAllText(path), Json) ?? [] : [];
+
+    // every title is invented; the words are only there to make a shelf that reads like one
+    private static readonly string[] GardenThings = ["the herbaceous border", "walled gardens", "the rock garden", "orchard and kitchen garden", "water in the garden", "the woodland walk", "hardy perennials", "terraces and steps", "the rose garden", "hedges and topiary", "the wild garden", "bulbs for naturalising", "the small town garden", "garden ornament", "the cottage garden", "flowering shrubs"];
+    private static readonly string[] BuildingThings = ["the smaller country house", "farm buildings", "cottages for rural labourers", "the English parish church", "town halls and market houses", "staircases and chimneypieces", "lodges and gateways", "almshouses", "village schools", "the timber roof", "brickwork", "the garden front", "stables and coach-houses", "shopfronts", "bridges", "the plaster ceiling"];
+    private static readonly string[] ByGarden = ["Notes on {0}", "{0}: a practical treatise", "On the making of {0}", "Some remarks upon {0}", "{0}, with plans and planting lists", "A gardener's book of {0}", "{0} for amateurs", "Thirty years among {0}"];
+    private static readonly string[] ByBuilding = ["Designs for {0}", "{0}: measured drawings and details", "An essay on {0}", "{0}, with plans and elevations", "Lectures on {0}", "{0}: a handbook for students", "Observations on {0}", "Examples of {0}"];
+    private static readonly string[] AboutOne = ["{0}: a memoir", "The work of {0}", "{0} and his circle", "{0}, {1}-{2}: an exhibition", "The gardens and buildings of {0}", "{0}: drawings from the collection", "A catalogue of the designs of {0}", "{0}: a centenary appreciation", "Letters of {0}"];
+
+    /// <summary>The ordinary records: <paramref name="count"/> of them, the same for the same seed.</summary>
+    public static List<TrainingRecord> Ordinary(IReadOnlyList<Person> people, IReadOnlyList<Named> names, IReadOnlyList<Publisher> publishers, int count, int seed)
+    {
+        var random = new Random(seed);
+        T Pick<T>(IReadOnlyList<T> from) => from[random.Next(from.Count)];
+        var bodies = names.Where(n => n.Kind == "body").ToList();
+        var subjects = names.Where(n => n.Kind == "subject").ToList();
+        var shelf = people.Where(p => p.OfTheShelf).OrderBy(_ => random.Next()).ToList();
+        var records = new List<TrainingRecord>();
+        string Sentence(string s) => char.ToUpperInvariant(s[0]) + s[1..];
+        TrainingField Heading(string tag, Person p) => new(tag, "1 ", [["a", p.Name + ","], ["d", $"{p.Born}-{p.Died}"]], p.Uri);
+        for (var i = 0; i < count; i++)
+        {
+            var one = shelf[i % shelf.Count];
+            // four in ten are books about someone, by someone who outlived them (where the shelf has one); the rest are by them
+            var writers = shelf.Where(w => w.Loc != one.Loc && w.Died >= one.Died + 4 && w.Born + 30 <= Math.Min(w.Died, 2015)).ToList();
+            var about = random.Next(10) < 4 && writers.Count > 0;
+            var fields = new List<TrainingField>();
+            string title; int year;
+            if (about)
+            {
+                var writer = Pick(writers);
+                year = random.Next(Math.Max(one.Died + 3, writer.Born + 30), Math.Max(one.Died + 4, Math.Min(writer.Died, 2015)) + 1);
+                title = string.Format(CultureInfo.InvariantCulture, Pick(AboutOne), one.Direct, one.Born, one.Died);
+                fields.Add(Heading("100", writer));
+                fields.Add(new("245", "10", [["a", title + " /"], ["c", $"by {writer.Direct}."]]));
+                fields.Add(Heading("600", one) with { Ind = "10" });
+            }
+            else
+            {
+                year = random.Next(one.Born + 28, Math.Max(one.Born + 29, Math.Min(one.Died, one.Born + 72)) + 1);
+                title = Sentence(string.Format(CultureInfo.InvariantCulture, Pick(one.OfGardens ? ByGarden : ByBuilding), Pick(one.OfGardens ? GardenThings : BuildingThings)));
+                fields.Add(Heading("100", one));
+                fields.Add(new("245", "10", [["a", title + " /"], ["c", $"by {one.Direct}."]]));
+            }
+            // a publisher that was publishing that year, in its own town (before any of them: the eldest)
+            var inPrint = publishers.Where(p => p.From <= year && year <= p.To).ToList();
+            var publisher = inPrint.Count > 0 ? Pick(inPrint) : publishers.OrderBy(p => p.From).First();
+            fields.Add(new("260", "  ", [["a", publisher.Town + " :"], ["b", publisher.Imprint + ","], ["c", year.ToString(CultureInfo.InvariantCulture) + "."]]));
+            var ofGardens = one.OfGardens;
+            if (about) fields.Add(Subject(names.First(n => n.Heading == (ofGardens ? "Landscape architecture" : "Architecture--Great Britain"))));
+            foreach (var subject in subjects.Where(s => s.Of == (ofGardens ? "garden" : "building")).OrderBy(_ => random.Next()).Take(1 + random.Next(2)))
+            {
+                if (fields.Any(f => f.Answer == subject.Uri)) continue;
+                fields.Add(Subject(subject));
+            }
+            if (random.Next(4) == 0) { var body = Pick(bodies); fields.Add(new("710", "2 ", [["a", body.Heading]], body.Uri)); }
+            records.Add(new($"ELA{i + 1:D5}", 0, year.ToString(CultureInfo.InvariantCulture), fields));
+        }
+        return records;
+
+        static TrainingField Subject(Named subject)
+        {
+                var pieces = subject.Heading.Split("--");
+                var sub = new List<string[]> { new[] { "a", pieces[0] } };
+                foreach (var piece in pieces.Skip(1)) sub.Add([piece is "England" or "Great Britain" or "Scotland" ? "z" : "x", piece]);
+                return new("650", " 0", sub, subject.Uri);
+        }
+    }
+
+    private static readonly XNamespace Slim = "http://www.loc.gov/MARC21/slim";
+
+    /// <summary>The records as MARCXML, in order of their numbers.</summary>
+    public static XDocument MarcXml(IEnumerable<TrainingRecord> records) => new(new XElement(Slim + "collection", records.OrderBy(r => r.Id, StringComparer.Ordinal).Select(r =>
+        new XElement(Slim + "record",
+            new XElement(Slim + "leader", "00000nam a2200000 a 4500"),
+            new XElement(Slim + "controlfield", new XAttribute("tag", "001"), r.Id),
+            new XElement(Slim + "controlfield", new XAttribute("tag", "008"), $"900101s{(r.Year is { Length: 4 } y ? y : "    ")}    enk           000 0 eng d"),
+            r.Fields.OrderBy(f => f.Tag, StringComparer.Ordinal).Select(f => new XElement(Slim + "datafield", new XAttribute("tag", f.Tag),
+                new XAttribute("ind1", f.Ind.PadRight(2)[0]), new XAttribute("ind2", f.Ind.PadRight(2)[1]),
+                f.Sub.Select(s => new XElement(Slim + "subfield", new XAttribute("code", s[0]), s[1]))))))));
+
+    /// <summary>The answer key: a line for every field that holds a name.</summary>
+    public static List<KeyLine> Key(IEnumerable<TrainingRecord> records) =>
+        [.. records.OrderBy(r => r.Id, StringComparer.Ordinal).SelectMany(r => r.Fields.Where(f => f.Answer is not null)
+            .Select(f => new KeyLine(r.Id, r.Lesson, f.Tag, f.Written, f.Answer!, f.Alone, f.Why)))];
+
+    /// <summary>Makes the catalogue's files in <paramref name="folder"/> from the sources and lessons beside them: <c>library.marcxml</c> and <c>key.json</c>.</summary>
+    public static (int Ordinary, int Planted, int Names, int Alone) Make(string folder, int ordinary, int seed)
+    {
+        var people = People(Path.Combine(folder, "sources", "people.tsv"));
+        var names = Names(Path.Combine(folder, "sources", "names.tsv"));
+        var planted = Lessons(Path.Combine(folder, "lessons.json"));
+        var records = Ordinary(people, names, Publishers(Path.Combine(folder, "sources", "publishers.tsv")), ordinary, seed).Concat(planted).ToList();
+        if (records.GroupBy(r => r.Id).FirstOrDefault(g => g.Count() > 1) is { } twice) throw new InvalidOperationException($"Two records are numbered {twice.Key}.");
+        MarcXml(records).Save(Path.Combine(folder, "library.marcxml"));
+        var key = Key(records);
+        File.WriteAllText(Path.Combine(folder, "key.json"), JsonSerializer.Serialize(key, Json));
+        return (ordinary, planted.Count, key.Count, key.Count(k => k.Alone));
+    }
+}

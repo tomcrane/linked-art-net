@@ -90,6 +90,9 @@ identifiers.
   joined that we have found. `GAP` For other exports
   the two hand-written readers still do the gathering, and a person cannot yet confirm or change a proposal
   and have it become the project's rules.
+- `PART` A training catalogue of a made-up library (`training/`): invented records of real people, bodies and
+  subjects, made by one generator with an answer key for every name; 400 ordinary records so far, which the rules
+  settle alone. Not yet: the planted lessons, the archive, a second source, the guide.
 - `PART` Sample exports from another library to try all this against: two small MARC sets from an art library are
   in hand (an auction catalogue set and a museum's publications), looked at and not yet read by the tool.
 - `GAP` A check that an export is complete before work starts.

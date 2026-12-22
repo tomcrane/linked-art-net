@@ -11,7 +11,7 @@ public class FamilyAdvisorTests
         var family = new Family(["national gallery"], [Name("national gallery", "National Gallery", 181), Name("national gallery great britain", "National Gallery (Great Britain)", 30),
             Name("national gallery of art", "National Gallery of Art", 67), Name("national gallery of art washington", "National Gallery of Art, Washington", 16), Name("gallery national of nowhere", "Gallery National", 1)]);
         var advisor = new FamilyAdvisor();
-        Assert.Equal("claude-opus-5-5", advisor.Model);
+        Assert.Equal("claude-opus-5-6", advisor.Model);
         var advice = advisor.Parse(family,
             """
             {"summary":"Two galleries.","things":[{"label":"National Gallery (London)","names":[1,2],"reason":"The London gallery, with LoC's qualifier."},
@@ -28,7 +28,7 @@ public class FamilyAdvisorTests
         Assert.NotNull(advisor.Parse(family, "not json").Failed);
         // one model checks the other: the second answer says where it differs
         Assert.Equal("claude-fable-5-2", advisor.Other(advice.Model));
-        Assert.Equal("claude-opus-5-5", advisor.Other("claude-fable-5-2"));
+        Assert.Equal("claude-opus-5-6", advisor.Other("claude-fable-5-2"));
         var second = advisor.Parse(family, """{"summary":"s","things":[],"apart":[],"not_of_family":[],"also_look_for":[],"by_place":"","changes":["Name 2 is the same body as name 1, not apart."]}""", "claude-fable-5-2") with { Checked = advice };
         Assert.Equal("claude-fable-5-2", second.Model);
         Assert.Single(second.Changes);

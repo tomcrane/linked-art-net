@@ -117,6 +117,6 @@ public class ClaudeInterpreterTests
         var claude = new ScriptedClaude(_ => null, new ClaudeInterpreterOptions { Model = "claude-sonnet-5-5", MaxConfidence = 0.5 });
         Assert.Equal("claude-sonnet-5-5", claude.Model);
         Assert.Equal(0.5, claude.MaxConfidence);
-        Assert.Equal("claude-opus-5-5", new ClaudeInterpreterOptions().Model);
+        Assert.Equal("claude-opus-5-6", new ClaudeInterpreterOptions().Model);
     }
 }

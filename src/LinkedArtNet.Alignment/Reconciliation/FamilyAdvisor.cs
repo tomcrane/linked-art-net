@@ -65,7 +65,7 @@ public sealed record FamilyAdvice(string Key, IReadOnlyList<AdvisedThing> Things
     public double Seconds { get; init; }
     /// <summary>
     /// Roughly what the call cost in US dollars, at the list prices for a million tokens known when this was written (2026-11:
-    /// claude-opus-5-5 4 in and 20 out, claude-fable-5-2 8 and 40); null for a model whose price is not known here.
+    /// claude-opus-5-5 4 in and 20 out, claude-fable-5-2 8 and 40); null for a model whose price is not known here (claude-opus-5-6, asked first by default since 2026-12-22, is one: its price is not written here until the owner gives it).
     /// </summary>
     public double? Dollars => Model switch
     {
@@ -104,7 +104,7 @@ public sealed class FamilyAdvisor(string? firstModel = null, string? secondModel
     private readonly ConcurrentDictionary<string, FamilyAdvice> _latest = new(StringComparer.Ordinal);
     private readonly Lazy<AnthropicClient> _client = new(() => new AnthropicClient());
 
-    public string Model => firstModel is { Length: > 0 } m ? m : "claude-opus-5-5";
+    public string Model => firstModel is { Length: > 0 } m ? m : "claude-opus-5-6";
     /// <summary>The second model, which checks the first's answer or is asked first and checked by it.</summary>
     public string CheckModel => secondModel is { Length: > 0 } m ? m : "claude-fable-5-2";
     /// <summary>The model that is not the one given: the one to check its answer.</summary>

@@ -12,7 +12,7 @@ namespace Align;
 /// </summary>
 public static class ExportAdviser
 {
-    public const string DefaultModel = "claude-opus-5-5";
+    public const string DefaultModel = "claude-opus-5-6";
     /// <summary>The second model, which checks the first's answer: the pair the workbench's family helper uses.</summary>
     public const string CheckModel = "claude-fable-5-2";
     public static string Other(string model) => model == DefaultModel ? CheckModel : DefaultModel;

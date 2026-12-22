@@ -45,7 +45,7 @@ public sealed class DeskAdvisor(string? model = null, Store.IAlignmentStore? sto
 {
     private readonly Lazy<AnthropicClient> _client = new(() => new AnthropicClient());
 
-    public string Model => model is { Length: > 0 } m ? m : "claude-opus-5-5";
+    public string Model => model is { Length: > 0 } m ? m : "claude-opus-5-6";
     public bool HasKey => !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY"));
 
     public const string Choose = "choose", Local = "local", NotAName = "not-a-name", Unsure = "unsure";

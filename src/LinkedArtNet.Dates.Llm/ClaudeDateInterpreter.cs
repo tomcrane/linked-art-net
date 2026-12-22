@@ -10,7 +10,7 @@ public sealed class ClaudeInterpreterOptions
 {
     /// <summary>Read from the ANTHROPIC_API_KEY environment variable when null.</summary>
     public string? ApiKey { get; set; }
-    public string Model { get; set; } = "claude-opus-5-5";
+    public string Model { get; set; } = "claude-opus-5-6";
     /// <summary>Reasoning effort; a date string is a small task, so low is the default.</summary>
     public string Effort { get; set; } = "low";
     public int MaxTokens { get; set; } = 600;

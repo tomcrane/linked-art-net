@@ -109,7 +109,7 @@ A family found from the strings is given; failing that, every name that holds th
   "relations": [],
   "relationKinds": [{ "kind": "renamed_to", "says": "is the same body, later called" }],
   "helper": {
-    "hasKey": true, "model": "claude-opus-5-5", "checkModel": "claude-fable-5-2",
+    "hasKey": true, "model": "claude-opus-5-6", "checkModel": "claude-fable-5-2",
     "asking": null, "failed": null, "answer": null
   }
 }

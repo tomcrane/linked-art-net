@@ -44,6 +44,9 @@ public static class TrainingSet
         /// <summary>Whether an ordinary record is made of them: those who wrote and were written of in English.</summary>
         public bool OfTheShelf => Regex.IsMatch(Described, "^(British|English|Scottish|Welsh|Irish|American) ");
         public string Surname => Name.Split(',')[0];
+        /// <summary>The name as a card of the 1950s has it: the surname and the initials of the forenames ("Bunning, J. B."), no title and no dates.</summary>
+        public string OnACard => Regex.Replace(Name, @"\s*\([^)]*\)", "").Split(", ") is [var last, var first, ..]
+            ? $"{last}, {string.Join(' ', first.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(w => char.ToUpperInvariant(w[0]) + "."))}" : Name;
         public bool OfGardens => Regex.IsMatch(Described, "landscape|garden|horticultur|nursery|botanical", RegexOptions.IgnoreCase);
     }
 
@@ -68,8 +71,42 @@ public static class TrainingSet
     public static List<Named> Names(string path) =>
         [.. File.ReadLines(path).Skip(1).Select(l => l.Split('\t')).Where(p => p.Length >= 4).Select(p => new Named(p[0], p[1], p[2], p[3]))];
 
-    public static List<TrainingRecord> Lessons(string path) =>
-        File.Exists(path) ? JsonSerializer.Deserialize<List<TrainingRecord>>(File.ReadAllText(path), Json) ?? [] : [];
+    /// <summary>A name of a planted record as the table writes it: the tag, the name ($a), dates ($d) and role ($e), and the key's line for it.</summary>
+    /// <param name="Answer">An authority record by its short number ("n82020050", "sh85053109"), or "own".</param>
+    public sealed record PlantedName(string Tag, string A, string? D, string? E, string Answer, bool Alone, string Why);
+
+    /// <summary>A planted record as the table writes it (training/lessons.json): short, for a person to write and read.</summary>
+    /// <param name="Imprint">Place and publisher as the card has them.</param>
+    /// <param name="Subjects">Subject headings by their heading in sources/names.tsv.</param>
+    /// <param name="About">What makes this one harder than the lesson's example, for the guide.</param>
+    public sealed record Planted(string Id, int Lesson, string Year, string Title, string? By, List<string> Imprint, List<PlantedName> Names, List<string>? Subjects = null, string? About = null);
+
+    public static string Address(string answer) => answer == "own" ? "own"
+        : answer.StartsWith("sh", StringComparison.Ordinal) ? "http://id.loc.gov/authorities/subjects/" + answer : "http://id.loc.gov/authorities/names/" + answer;
+
+    /// <summary>The planted records, each made into the fields of a record; a subject the sources do not have is refused by name.</summary>
+    public static List<TrainingRecord> Lessons(string path, IReadOnlyList<Named> names)
+    {
+        if (!File.Exists(path)) return [];
+        var planted = JsonSerializer.Deserialize<List<Planted>>(File.ReadAllText(path), Json) ?? [];
+        return [.. planted.Select(p =>
+        {
+            var fields = new List<TrainingField>();
+            foreach (var n in p.Names)
+            {
+                var person = n.Tag is "100" or "600" or "700";
+                var sub = new List<string[]> { new[] { "a", n.A + (n.D is null ? "" : ",") } };
+                if (n.D is not null) sub.Add(["d", n.D]);
+                if (n.E is not null) sub.Add(["e", n.E]);
+                fields.Add(new(n.Tag, person ? "1 " : "2 ", sub, Address(n.Answer), n.Alone, n.Why));
+            }
+            fields.Add(new("245", "10", p.By is null ? [["a", p.Title + "."]] : [["a", p.Title + " /"], ["c", p.By + "."]]));
+            fields.Add(new("260", "  ", [["a", p.Imprint[0] + " :"], ["b", p.Imprint[1] + ","], ["c", p.Year + "."]]));
+            foreach (var heading in p.Subjects ?? [])
+                fields.Add(Subject(names.FirstOrDefault(s => s.Kind == "subject" && s.Heading == heading) ?? throw new InvalidOperationException($"{p.Id}: the sources have no subject \"{heading}\".")));
+            return new TrainingRecord(p.Id, p.Lesson, p.Year, fields, p.About);
+        })];
+    }
 
     // every title is invented; the words are only there to make a shelf that reads like one
     private static readonly string[] GardenThings = ["the herbaceous border", "walled gardens", "the rock garden", "orchard and kitchen garden", "water in the garden", "the woodland walk", "hardy perennials", "terraces and steps", "the rose garden", "hedges and topiary", "the wild garden", "bulbs for naturalising", "the small town garden", "garden ornament", "the cottage garden", "flowering shrubs"];
@@ -96,7 +133,7 @@ public static class TrainingSet
             var writers = shelf.Where(w => w.Loc != one.Loc && w.Died >= one.Died + 4 && w.Born + 30 <= Math.Min(w.Died, 2015)).ToList();
             var about = random.Next(10) < 4 && writers.Count > 0;
             var fields = new List<TrainingField>();
-            string title; int year;
+            string title; int year; var card = false;
             if (about)
             {
                 var writer = Pick(writers);
@@ -110,13 +147,18 @@ public static class TrainingSet
             {
                 year = random.Next(one.Born + 28, Math.Max(one.Born + 29, Math.Min(one.Died, one.Born + 72)) + 1);
                 title = Sentence(string.Format(CultureInfo.InvariantCulture, Pick(one.OfGardens ? ByGarden : ByBuilding), Pick(one.OfGardens ? GardenThings : BuildingThings)));
-                fields.Add(Heading("100", one));
-                fields.Add(new("245", "10", [["a", title + " /"], ["c", $"by {one.Direct}."]]));
+                // one book in seven is on a card of Miss Calloway's (the history, 1951 to 1958): surname and initials, no dates,
+                // and the title page not copied. The work of the residue: the key knows who it is, the rules may not.
+                card = random.Next(7) == 0;
+                fields.Add(card
+                    ? new("100", "1 ", [["a", one.OnACard]], one.Uri, false, $"Miss Calloway's card: a surname and initials, no dates. A book on {(one.OfGardens ? "gardens" : "building")} of {year} by that name is {one.Heading}.")
+                    : Heading("100", one));
+                fields.Add(card ? new("245", "10", [["a", title + "."]]) : new("245", "10", [["a", title + " /"], ["c", $"by {one.Direct}."]]));
             }
             // a publisher that was publishing that year, in its own town (before any of them: the eldest)
             var inPrint = publishers.Where(p => p.From <= year && year <= p.To).ToList();
             var publisher = inPrint.Count > 0 ? Pick(inPrint) : publishers.OrderBy(p => p.From).First();
-            fields.Add(new("260", "  ", [["a", publisher.Town + " :"], ["b", publisher.Imprint + ","], ["c", year.ToString(CultureInfo.InvariantCulture) + "."]]));
+            fields.Add(new("260", "  ", [["a", (card && publisher.Town == "London" ? "Lond." : publisher.Town) + " :"], ["b", publisher.Imprint + ","], ["c", year.ToString(CultureInfo.InvariantCulture) + "."]]));
             var ofGardens = one.OfGardens;
             if (about) fields.Add(Subject(names.First(n => n.Heading == (ofGardens ? "Landscape architecture" : "Architecture--Great Britain"))));
             foreach (var subject in subjects.Where(s => s.Of == (ofGardens ? "garden" : "building")).OrderBy(_ => random.Next()).Take(1 + random.Next(2)))
@@ -128,14 +170,14 @@ public static class TrainingSet
             records.Add(new($"ELA{i + 1:D5}", 0, year.ToString(CultureInfo.InvariantCulture), fields));
         }
         return records;
+    }
 
-        static TrainingField Subject(Named subject)
-        {
-                var pieces = subject.Heading.Split("--");
-                var sub = new List<string[]> { new[] { "a", pieces[0] } };
-                foreach (var piece in pieces.Skip(1)) sub.Add([piece is "England" or "Great Britain" or "Scotland" ? "z" : "x", piece]);
-                return new("650", " 0", sub, subject.Uri);
-        }
+    private static TrainingField Subject(Named subject)
+    {
+        var pieces = subject.Heading.Split("--");
+        var sub = new List<string[]> { new[] { "a", pieces[0] } };
+        foreach (var piece in pieces.Skip(1)) sub.Add([piece is "England" or "Great Britain" or "Scotland" ? "z" : "x", piece]);
+        return new("650", " 0", sub, subject.Uri);
     }
 
     private static readonly XNamespace Slim = "http://www.loc.gov/MARC21/slim";
@@ -160,7 +202,7 @@ public static class TrainingSet
     {
         var people = People(Path.Combine(folder, "sources", "people.tsv"));
         var names = Names(Path.Combine(folder, "sources", "names.tsv"));
-        var planted = Lessons(Path.Combine(folder, "lessons.json"));
+        var planted = Lessons(Path.Combine(folder, "lessons.json"), names);
         var records = Ordinary(people, names, Publishers(Path.Combine(folder, "sources", "publishers.tsv")), ordinary, seed).Concat(planted).ToList();
         if (records.GroupBy(r => r.Id).FirstOrDefault(g => g.Count() > 1) is { } twice) throw new InvalidOperationException($"Two records are numbered {twice.Key}.");
         MarcXml(records).Save(Path.Combine(folder, "library.marcxml"));

@@ -168,3 +168,29 @@ The build STOPS for the Families page before the reconcile, as it should for a s
 NOT YET: places and publishers in the key; the lessons; the archive and the Dublin Core set; a body that fits
 its book (a nursery firm on an architect's memoir). The trial project is of an earlier draw of the generator
 and is scratch: no command removes a project.
+
+## Lessons 2 to 4 planted, and a cataloguer's habit, measured (2026-12-22, later)
+
+BUILT: `training/lessons.json`, 34 records written by hand in a short form the generator expands (lesson 2,
+namesakes: the two John Nashes, the two Charles Barrys, the two Voyseys, the two Uvedale Prices; lesson 3, one
+person in several spellings: Jekyll, Lutyens, the two Loudons, Robinson, Repton; lesson 4, the institution's own
+people and bodies). Several of these are real books, so that a learner can look them up: the README says which
+kind of record is which. And ONE HABIT of the history made a lever: one ordinary book in seven is on a card of
+Miss Calloway's (surname and initials, no dates), with the key knowing who it is.
+
+MEASURED on `training-try3` (434 records, 589 strings, 551 distinct names in the key):
+- 503 settled alone and as the key has them; 8 invented names made the project's own, as the key has them;
+- **48 for a person** (about 1 in 11): 18 nothing found, 20 queued for the desk, 6 of the ordinary shelf, and
+- **4 settled alone and WRONGLY**, none of them contrived, which is lesson 5 found and not planted:
+  "Nash, John" with no dates is ONE string in three records, two the architect's and one the painter's, and the
+  rules gave all three to the architect (the answer is a decision record by record); "Earle, C. W." went to a
+  Charles Warrington Earle (1845-1893) and is Mrs C. W. Earle the garden writer; two cards more.
+- Of 35 cards in Miss Calloway's hand: 4 settled alone and rightly, 28 left for a person, 3 wrong. So the size
+  of the residue is turned by how many books she catalogued, without a line of hand-written lessons.
+STILL SHORT of the 120 to 150: lessons 6 to 14 (bodies renamed and parts of bodies, places, a family, publishers
+as written, subjects that subdivide, works, roles, dates), the archive and the photographs will bring it there;
+the card rate is the fine adjustment. The key's "alone" for the planted names is my expectation and was wrong
+for 9 of them (7 the rules settled rightly that I had left to a person): it should be SET FROM A MEASURE, not
+guessed, once the lessons are all in.
+HOUSEKEEPING: three trial projects are in the store (`training-try`, `-try2`, `-try3`, about 600 strings each);
+no command removes a project. Either one is built ("remove a project" is an open line of the plan) or they stay.

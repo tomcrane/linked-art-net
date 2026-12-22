@@ -19,9 +19,14 @@ and commit both.
 
 ## Credit
 
-- **The records are invented.** Every title, every imprint and every pairing of a person with a book was made up
-  for this project (December 2026). No such books exist, and nothing here says a real person wrote or published
-  anything.
+- **The ordinary records are invented.** Every title, every imprint and every pairing of a person with a book in
+  the records numbered `ELA` and five digits was made up for this project (December 2026). No such books exist,
+  and nothing there says a real person wrote or published anything.
+- **The planted records** (`lessons.json`, numbered `ELA-L`) mix invented books with REAL ones where a lesson
+  needs a book a learner can look up (Gertrude Jekyll's *Wood and garden*, Repton's *Observations*). Those titles,
+  dates and imprints are from general knowledge (Claude Fable 5.2), abbreviated and misspelt on purpose where the
+  lesson is a cataloguer's habit; they are not a bibliography. The institution's own people and bodies in them
+  (Thackwray, Wynter, Calloway, the Institute) are invented, as [the history](history.md) says.
 - **The people** (`sources/people.tsv`): headings and identifiers from the Library of Congress Name Authority File
   (public domain) and the Getty Union List of Artist Names (ODC-By 1.0, © J. Paul Getty Trust), as loaded into this
   project's store in 2026: those ULAN describes as architects, landscape architects or gardeners that the Library

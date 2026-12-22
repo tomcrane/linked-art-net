@@ -1,0 +1,840 @@
+[
+ {
+  "id": "ELA-L0201",
+  "lesson": 2,
+  "year": "1827",
+  "title": "Views of the new street and the Regent's Park",
+  "by": "from designs by John Nash",
+  "imprint": [
+   "London",
+   "R. Ackermann"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Nash, John",
+    "d": "1752-1835",
+    "answer": "n79045467",
+    "alone": true,
+    "why": "The dates are the architect's: one authority record has this name with these dates."
+   }
+  ],
+  "subjects": [
+   "Architecture, Georgian"
+  ]
+ },
+ {
+  "id": "ELA-L0202",
+  "lesson": 2,
+  "year": "1935",
+  "title": "Flowers and faces",
+  "by": "engraved on wood by John Nash",
+  "imprint": [
+   "London",
+   "Golden Cockerel Press"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Nash, John",
+    "d": "1893-1977",
+    "answer": "n84081180",
+    "alone": true,
+    "why": "The dates are the painter's."
+   }
+  ],
+  "subjects": [
+   "Botanical illustration"
+  ]
+ },
+ {
+  "id": "ELA-L0203",
+  "lesson": 2,
+  "year": "1823",
+  "title": "Plans and elevations of a cottage in the Isle of Wight",
+  "by": null,
+  "imprint": [
+   "Lond.",
+   "printed for the author"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Nash, John",
+    "answer": "n79045467",
+    "alone": false,
+    "why": "No dates on the card. A book of architectural plans printed in 1823 is the architect's (1752-1835); the painter of the name was born seventy years later."
+   }
+  ],
+  "subjects": [
+   "Cottages",
+   "Architecture, Domestic--England"
+  ]
+ },
+ {
+  "id": "ELA-L0204",
+  "lesson": 2,
+  "year": "1948",
+  "title": "Wild flowers of a Suffolk garden",
+  "by": "drawn by John Nash",
+  "imprint": [
+   "Lond.",
+   "n.p."
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Nash, John",
+    "answer": "n84081180",
+    "alone": false,
+    "why": "No dates on the card. Drawings of 1948 cannot be by a man who died in 1835: the painter and plantsman (1893-1977)."
+   }
+  ],
+  "subjects": [
+   "Botanical illustration",
+   "Plants, Ornamental"
+  ]
+ },
+ {
+  "id": "ELA-L0205",
+  "lesson": 2,
+  "year": "1905",
+  "title": "Nash",
+  "by": "a lecture",
+  "imprint": [
+   "Lond.",
+   "n.p."
+  ],
+  "names": [
+   {
+    "tag": "600",
+    "a": "Nash, John",
+    "answer": "n79045467",
+    "alone": false,
+    "why": "A lecture of 1905 on 'Nash' in a library of architecture, with the subject Georgian architecture, is about the architect. The painter was twelve."
+   }
+  ],
+  "subjects": [
+   "Architecture, Georgian"
+  ],
+  "about": "Harder: the record says nothing but a surname and a year; the subject heading is what tells."
+ },
+ {
+  "id": "ELA-L0206",
+  "lesson": 2,
+  "year": "1849",
+  "title": "Illustrations of the new Palace of Westminster",
+  "by": null,
+  "imprint": [
+   "London",
+   "Warrington & Son"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Barry, Charles",
+    "d": "1795-1860",
+    "answer": "n83062663",
+    "alone": true,
+    "why": "The father, with his dates."
+   }
+  ],
+  "subjects": [
+   "Architecture, Gothic",
+   "Architecture, Victorian"
+  ]
+ },
+ {
+  "id": "ELA-L0207",
+  "lesson": 2,
+  "year": "1881",
+  "title": "An address on the education of the architect",
+  "by": null,
+  "imprint": [
+   "London",
+   "printed for the Institute"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Barry, Charles",
+    "answer": "nr95033074",
+    "alone": false,
+    "why": "Sir Charles Barry died in 1860; an address given in 1881 is his son's (1823-1900), also an architect and also Charles."
+   },
+   {
+    "tag": "710",
+    "a": "Royal Institute of British Architects",
+    "answer": "n80125844",
+    "alone": true,
+    "why": "The body's name as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Architects--Great Britain"
+  ]
+ },
+ {
+  "id": "ELA-L0208",
+  "lesson": 2,
+  "year": "1858",
+  "title": "Report on the completion of the clock tower",
+  "by": null,
+  "imprint": [
+   "Lond.",
+   "n.p."
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Barry, C.",
+    "answer": "n83062663",
+    "alone": false,
+    "why": "An initial and no dates, in 1858, of the building the father designed. Both men were working that year: the subject decides it, and it is a judgement. Leave it undecided if you are not persuaded."
+   }
+  ],
+  "subjects": [
+   "Architecture, Victorian"
+  ],
+  "about": "Harder: both namesakes were alive and at work. The key gives the father, and says why; another cataloguer could leave it."
+ },
+ {
+  "id": "ELA-L0209",
+  "lesson": 2,
+  "year": "1906",
+  "title": "Cottages and small houses, with notes on their furnishing",
+  "by": null,
+  "imprint": [
+   "London",
+   "B.T. Batsford"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Voysey, C.",
+    "answer": "n80082601",
+    "alone": false,
+    "why": "Designs for cottages in 1906: the architect C. F. A. Voysey (1857-1941). The other Charles Voysey (1828-1912) was his father, a clergyman."
+   }
+  ],
+  "subjects": [
+   "Cottages",
+   "Arts and crafts movement"
+  ]
+ },
+ {
+  "id": "ELA-L0210",
+  "lesson": 2,
+  "year": "1871",
+  "title": "The mystery of pain, death and sin : sermons",
+  "by": null,
+  "imprint": [
+   "London",
+   "Trubner"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Voysey, Charles",
+    "d": "1828-1912",
+    "answer": "nr88004854",
+    "alone": true,
+    "why": "The clergyman, with his dates. It came to the library in a donor's box and is on no subject of the collection."
+   }
+  ],
+  "subjects": []
+ },
+ {
+  "id": "ELA-L0211",
+  "lesson": 2,
+  "year": "1794",
+  "title": "An essay on the picturesque, as compared with the sublime and the beautiful",
+  "by": null,
+  "imprint": [
+   "London",
+   "printed for J. Robson"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Price, Uvedale",
+    "answer": "n88660547",
+    "alone": false,
+    "why": "Sir Uvedale Price (1747-1829), the writer on the picturesque. The authority file has another Uvedale Price, who died in 1764, thirty years before this was printed."
+   }
+  ],
+  "subjects": [
+   "Landscape gardening"
+  ]
+ },
+ {
+  "id": "ELA-L0301",
+  "lesson": 3,
+  "year": "1899",
+  "title": "Wood and garden : notes and thoughts, practical and critical, of a working amateur",
+  "by": null,
+  "imprint": [
+   "London",
+   "Longmans, Green, and Co."
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Jekyll, Gertrude",
+    "d": "1843-1932",
+    "answer": "n82020050",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Gardens--England",
+   "Gardening"
+  ]
+ },
+ {
+  "id": "ELA-L0302",
+  "lesson": 3,
+  "year": "1908",
+  "title": "Colour in the flower garden",
+  "by": null,
+  "imprint": [
+   "Lond.",
+   "Country Life"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Jekyll, G.",
+    "answer": "n82020050",
+    "alone": false,
+    "why": "Miss Calloway gave surnames and initials. 'Jekyll, G.' on a book of planting in 1908, in a library that has a shelf of Gertrude Jekyll, is she."
+   }
+  ],
+  "subjects": [
+   "Gardens--Design"
+  ]
+ },
+ {
+  "id": "ELA-L0303",
+  "lesson": 3,
+  "year": "1901",
+  "title": "Lilies for English gardens",
+  "by": null,
+  "imprint": [
+   "Lond.",
+   "Country Life"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Jekyl, Gertrude",
+    "answer": "n82020050",
+    "alone": false,
+    "why": "A misspelling keyed by the bureau: one 'l'. The same woman."
+   }
+  ],
+  "subjects": [
+   "Plants, Ornamental"
+  ]
+ },
+ {
+  "id": "ELA-L0304",
+  "lesson": 3,
+  "year": "1912",
+  "title": "Gardens for small country houses",
+  "by": null,
+  "imprint": [
+   "London",
+   "Country Life"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Jekyll, Miss",
+    "answer": "n82020050",
+    "alone": false,
+    "why": "As the title page of the day had it. The same woman."
+   },
+   {
+    "tag": "700",
+    "a": "Weaver, Lawrence",
+    "d": "1876-1930",
+    "answer": "n82110083",
+    "alone": true,
+    "why": "Her co-author, with his dates: one authority record."
+   }
+  ],
+  "subjects": [
+   "Gardens--Design",
+   "Country homes--England"
+  ]
+ },
+ {
+  "id": "ELA-L0305",
+  "lesson": 3,
+  "year": "1913",
+  "title": "Houses and gardens by E. L. Lutyens",
+  "by": "described and criticised by Lawrence Weaver",
+  "imprint": [
+   "London",
+   "Country Life"
+  ],
+  "names": [
+   {
+    "tag": "600",
+    "a": "Lutyens, Edwin Landseer, Sir",
+    "d": "1869-1944",
+    "answer": "n81094255",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   },
+   {
+    "tag": "100",
+    "a": "Weaver, Lawrence",
+    "d": "1876-1930",
+    "answer": "n82110083",
+    "alone": true,
+    "why": "The same man as in the record before, written the same."
+   }
+  ],
+  "subjects": [
+   "Architecture, Domestic--England",
+   "Country homes--England"
+  ]
+ },
+ {
+  "id": "ELA-L0306",
+  "lesson": 3,
+  "year": "1931",
+  "title": "A memorandum on the planning of New Delhi",
+  "by": null,
+  "imprint": [
+   "Lond.",
+   "n.p."
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Lutyens, E. L.",
+    "answer": "n81094255",
+    "alone": false,
+    "why": "Surname and initials on a paper about New Delhi: Sir Edwin Landseer Lutyens."
+   }
+  ],
+  "subjects": [
+   "Architecture"
+  ]
+ },
+ {
+  "id": "ELA-L0307",
+  "lesson": 3,
+  "year": "1942",
+  "title": "Sir Edwin Lutyens : an appreciation in perspective",
+  "by": null,
+  "imprint": [
+   "London",
+   "Country Life"
+  ],
+  "names": [
+   {
+    "tag": "600",
+    "a": "Lutyens, Sir Edwin",
+    "answer": "n81094255",
+    "alone": false,
+    "why": "The title before the name, as a member of the public writes it. The same man."
+   }
+  ],
+  "subjects": [
+   "Architects--Great Britain"
+  ]
+ },
+ {
+  "id": "ELA-L0308",
+  "lesson": 3,
+  "year": "1822",
+  "title": "An encyclopaedia of gardening",
+  "by": null,
+  "imprint": [
+   "London",
+   "Longman, Hurst, Rees, Orme, and Brown"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Loudon, J. C. (John Claudius)",
+    "d": "1783-1843",
+    "answer": "n79143079",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Gardening",
+   "Landscape gardening"
+  ]
+ },
+ {
+  "id": "ELA-L0309",
+  "lesson": 3,
+  "year": "1838",
+  "title": "The suburban gardener, and villa companion",
+  "by": null,
+  "imprint": [
+   "Lond.",
+   "printed for the author"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Loudon, John Claudius",
+    "answer": "n79143079",
+    "alone": false,
+    "why": "The forenames in full and no dates. The same man."
+   }
+  ],
+  "subjects": [
+   "Gardens--Design"
+  ]
+ },
+ {
+  "id": "ELA-L0310",
+  "lesson": 3,
+  "year": "1841",
+  "title": "The ladies' companion to the flower garden",
+  "by": null,
+  "imprint": [
+   "London",
+   "W. Smith"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Loudon, Mrs.",
+    "answer": "n86053731",
+    "alone": false,
+    "why": "Not J. C. Loudon but his wife Jane (1807-1858), who wrote for women who gardened. 'Mrs. Loudon' is how her books were signed."
+   }
+  ],
+  "subjects": [
+   "Plants, Ornamental",
+   "Gardening"
+  ]
+ },
+ {
+  "id": "ELA-L0311",
+  "lesson": 3,
+  "year": "1840",
+  "title": "Instructions in gardening for ladies",
+  "by": null,
+  "imprint": [
+   "London",
+   "John Murray"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Loudon, Jane Webb",
+    "answer": "n86053731",
+    "alone": false,
+    "why": "Her maiden name was Webb. The same woman as 'Loudon, Mrs.'"
+   }
+  ],
+  "subjects": [
+   "Gardening"
+  ]
+ },
+ {
+  "id": "ELA-L0312",
+  "lesson": 3,
+  "year": "1870",
+  "title": "The wild garden",
+  "by": null,
+  "imprint": [
+   "London",
+   "John Murray"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Robinson, William",
+    "d": "1838-1935",
+    "answer": "n82028465",
+    "alone": true,
+    "why": "William Robinson the gardener; the authority writes him 'Robinson, W. (William), 1838-1935'."
+   }
+  ],
+  "subjects": [
+   "Gardens--England",
+   "Landscape gardening"
+  ]
+ },
+ {
+  "id": "ELA-L0313",
+  "lesson": 3,
+  "year": "1883",
+  "title": "The English flower garden",
+  "by": null,
+  "imprint": [
+   "Lond.",
+   "John Murray"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Robinson, W.",
+    "answer": "n82028465",
+    "alone": false,
+    "why": "There are many W. Robinsons. This one wrote on the flower garden in 1883, published by John Murray: William Robinson (1838-1935)."
+   }
+  ],
+  "subjects": [
+   "Gardens, English",
+   "Plants, Ornamental"
+  ]
+ },
+ {
+  "id": "ELA-L0314",
+  "lesson": 3,
+  "year": "1803",
+  "title": "Observations on the theory and practice of landscape gardening",
+  "by": null,
+  "imprint": [
+   "London",
+   "printed by T. Bensley for J. Taylor"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Repton, Humphry",
+    "d": "1752-1818",
+    "answer": "n82045345",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Landscape gardening"
+  ]
+ },
+ {
+  "id": "ELA-L0315",
+  "lesson": 3,
+  "year": "1816",
+  "title": "Fragments on the theory and practice of landscape gardening",
+  "by": null,
+  "imprint": [
+   "Lond.",
+   "printed by T. Bensley"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Repton, Humphrey",
+    "answer": "n82045345",
+    "alone": false,
+    "why": "He spelt it Humphry. Half the world writes Humphrey; so did the bureau."
+   }
+  ],
+  "subjects": [
+   "Landscape gardening"
+  ]
+ },
+ {
+  "id": "ELA-L0316",
+  "lesson": 3,
+  "year": "1907",
+  "title": "The art of landscape gardening",
+  "by": "by Humphry Repton ; edited by John Nolen",
+  "imprint": [
+   "Boston",
+   "Houghton Mifflin"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Repton, H.",
+    "answer": "n82045345",
+    "alone": false,
+    "why": "An initial. The title says the rest."
+   }
+  ],
+  "subjects": [
+   "Landscape gardening"
+  ]
+ },
+ {
+  "id": "ELA-L0401",
+  "lesson": 4,
+  "year": "1896",
+  "title": "The first annual report of the Institute",
+  "by": null,
+  "imprint": [
+   "Marrowfield",
+   "Thackwray and Sons, printers"
+  ],
+  "names": [
+   {
+    "tag": "110",
+    "a": "Marrowfield Horticultural and Architectural Institute",
+    "answer": "own",
+    "alone": false,
+    "why": "The institution's own first name. No authority holds this one: it is invented, as the history says. Make it the project's own."
+   }
+  ],
+  "subjects": []
+ },
+ {
+  "id": "ELA-L0402",
+  "lesson": 4,
+  "year": "1887",
+  "title": "A catalogue of hardy trees, shrubs and herbaceous plants",
+  "by": null,
+  "imprint": [
+   "Marrowfield",
+   "J. P. Thackwray"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Thackwray, Josiah Pell",
+    "d": "1831-1907",
+    "answer": "own",
+    "alone": false,
+    "why": "The founder. No authority holds this one: it is invented, as the history says. Make it the project's own."
+   }
+  ],
+  "subjects": [
+   "Plants, Ornamental",
+   "Trees"
+  ]
+ },
+ {
+  "id": "ELA-L0403",
+  "lesson": 4,
+  "year": "1912",
+  "title": "Thoughts on the planting of small orchards",
+  "by": null,
+  "imprint": [
+   "Marrowfield",
+   "Thackwray Brothers"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Thackwray, Josiah",
+    "d": "1866-1939",
+    "answer": "own",
+    "alone": false,
+    "why": "The founder's son, the second Josiah: a different man from Josiah Pell Thackwray, and also the project's own."
+   }
+  ],
+  "subjects": [
+   "Trees"
+  ]
+ },
+ {
+  "id": "ELA-L0404",
+  "lesson": 4,
+  "year": "1909",
+  "title": "Notes for a garden on chalk",
+  "by": null,
+  "imprint": [
+   "Marrowfield",
+   "printed for the author"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Wynter, Adelaide",
+    "d": "1862-1921",
+    "answer": "own",
+    "alone": false,
+    "why": "The garden designer whose papers are the archive. No authority holds this one: it is invented, as the history says. Make it the project's own."
+   }
+  ],
+  "subjects": [
+   "Gardens--Design"
+  ]
+ },
+ {
+  "id": "ELA-L0405",
+  "lesson": 4,
+  "year": "1923",
+  "title": "A list of the books bequeathed by Miss Wynter",
+  "by": null,
+  "imprint": [
+   "Marrowfield",
+   "the Institute"
+  ],
+  "names": [
+   {
+    "tag": "600",
+    "a": "Wynter, Adelaide",
+    "d": "1862-1921",
+    "answer": "own",
+    "alone": true,
+    "why": "The same woman as the author of 'Notes for a garden on chalk': once she is the project's own, this is settled with her."
+   },
+   {
+    "tag": "110",
+    "a": "Marrowfield Horticultural and Architectural Institute",
+    "answer": "own",
+    "alone": true,
+    "why": "The same body as in its first annual report."
+   }
+  ],
+  "subjects": []
+ },
+ {
+  "id": "ELA-L0406",
+  "lesson": 4,
+  "year": "1938",
+  "title": "Transactions, volume the twelfth",
+  "by": null,
+  "imprint": [
+   "Exeter",
+   "the Society"
+  ],
+  "names": [
+   {
+    "tag": "110",
+    "a": "Western Counties Architectural Society",
+    "answer": "own",
+    "alone": false,
+    "why": "The society whose library came in 1947. No authority holds this one: it is invented, as the history says. Make it the project's own."
+   }
+  ],
+  "subjects": [
+   "Architecture--England"
+  ]
+ },
+ {
+  "id": "ELA-L0407",
+  "lesson": 4,
+  "year": "1958",
+  "title": "The card catalogue : rules for its continuation",
+  "by": null,
+  "imprint": [
+   "Marrowfield",
+   "the Institute"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Calloway, Enid",
+    "answer": "own",
+    "alone": false,
+    "why": "The librarian. No authority holds this one: it is invented, as the history says. Make it the project's own."
+   },
+   {
+    "tag": "710",
+    "a": "Marrowfield Institute of Garden and Building Arts",
+    "answer": "own",
+    "alone": false,
+    "why": "The institution's second name, from 1934. It is the same body as the Marrowfield Horticultural and Architectural Institute under a later name: lesson 6 says how that is recorded."
+   }
+  ],
+  "subjects": []
+ }
+]

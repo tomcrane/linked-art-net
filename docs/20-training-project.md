@@ -96,3 +96,24 @@ descriptions. Each record is planted for a lesson; a record may serve two.
 
 (owner) - generally, you can spend time and be creative in constructing our fake library and archive. It should feel real enough to the user. Not decieving them that it is real, they know it's not, but not so simplistic that it doesn't feel like real work.
 
+## Fable's replies to the answers (2026-12-22), for the owner's word
+
+- **2, sources.** Three sources into ONE project, which is the point he makes: the library as MARC, the archive as
+  the third, and a small set as Dublin Core that is naturally something else the institution has (its digitised
+  photographs or prints, as CSV or XML). The reward of the walk is one person met in all three. MARC is built
+  first because its reader exists; the Dublin Core set is what the general reader gets built against.
+- **3, whose copy.** Each learner makes THEIR OWN project by the real path: new project, upload the files, read the
+  proposal, confirm it. That is what the documentation walks, so the files are the product and no "start the
+  training project" button is needed; a project that went wrong is thrown away and made again. Beside it, one
+  finished project made by us from the same files (read-only: the key carried out), to compare against and for
+  the tests and pictures.
+- **5, the key.** Begin with: shown after a decision, record by record, on the "how am I doing" page; the other way
+  (on request before deciding) tried in the same usability run, and the run decides.
+- **7, paid calls.** A setting of the project: stored answers by default; the real helper where whoever runs the
+  training turns it on and has a key.
+- **His general comment** (real enough to feel like work, not pretending to be real): the institution needs a
+  subject, a history and a few collections with their own habits (a cataloguer of the 1970s who abbreviated, a
+  donor's index cards typed up, a retro-conversion with its faults). PROPOSED SUBJECT, his to change: gardens,
+  architecture and design. Not PMC's ground, well held by all three authority sources, and it has every lesson
+  to hand: a society that changed its name, families of architects, firms of nurserymen as publishers, places with
+  namesakes abroad. Named "The Example Library and Archive" (his).

@@ -94,4 +94,5 @@ descriptions. Each record is planted for a lesson; a record may serve two.
 7. Lesson 16 uses stored helper answers. Should a training project ever make a paid call?
    (owner) - Configurable I think. The AI calls are a real part of the process so serious training should include them.
 
-   
+(owner) - generally, you can spend time and be creative in constructing our fake library and archive. It should feel real enough to the user. Not decieving them that it is real, they know it's not, but not so simplistic that it doesn't feel like real work.
+

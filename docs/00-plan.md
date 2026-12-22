@@ -39,7 +39,7 @@ count: [archive/00-plan-to-2026-12-19.md](archive/00-plan-to-2026-12-19.md) and
 (`reports/output/pmc-2026/full-4`: 193,753 documents, all valid against the local schema) and was READ THROUGH WITH
 THE OWNER on 2026-12-21, seven stops (section 3, "The Linked Art output"): six are settled and built; stop 3 (one
 named in a role as a maker or a subject) he looked at on 2026-12-22 and it was rebuilt on his word. VERSION 1 of the output was KEPT that day, which ends step 2.
-STEP 3, THE TRAINING PROJECT, IS NEXT (he answered its seven questions 2026-12-22, in doc 20; my replies there await his word, the SUBJECT of the made-up institution first): it begins with his seven questions ([20-training-project.md](20-training-project.md)).
+STEP 3, THE TRAINING PROJECT, IS NEXT (he answered its seven questions 2026-12-22, in doc 20; the subject agreed: gardens, architecture and design; its invented history is `training/history.md`, for him to read; my other replies in doc 20 stand unless he says otherwise; NEXT: doc 20's step 1, the lessons table, generator, MARC file and key): it begins with his seven questions ([20-training-project.md](20-training-project.md)).
 THE MAP below is the review of 2026-12-21; THE ORDER he agreed the same day. The plan before that review:
 [archive/00-plan-to-2026-12-21.md](archive/00-plan-to-2026-12-21.md).
 

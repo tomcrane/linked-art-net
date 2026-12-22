@@ -117,3 +117,12 @@ descriptions. Each record is planted for a lesson; a record may serve two.
   architecture and design. Not PMC's ground, well held by all three authority sources, and it has every lesson
   to hand: a society that changed its name, families of architects, firms of nurserymen as publishers, places with
   namesakes abroad. Named "The Example Library and Archive" (his).
+
+## Agreed 2026-12-22
+
+The owner: "Yes I'll go with that" (gardens, architecture and design), "and you can invent a detailed history of this
+collection, as an introduction, to give context to the task." WRITTEN: [training/history.md](../training/history.md),
+for him to read and change. It plants what the lessons need: a firm under four forms, two Josiahs, a body twice
+renamed and one absorbed, a cataloguer's abbreviations, a bureau's retro-conversion, an archive with names at the
+head of a series, a donor's cards as the Dublin Core set. Its real names are from general knowledge and are to be
+checked against the authority records as the lessons table is written. NEXT: step 1 of the order of building above.

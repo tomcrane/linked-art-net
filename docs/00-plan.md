@@ -442,6 +442,24 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
 - Remote sources and a wider Wikidata for what no authority holds (A 8734, A 8777).
 
 ### Collecting, and someone else's project
+
+- **Wellcome Collection as a bench project** (the owner, 2026-12-22: "I am keen to see it in the bench"; it was
+  planned). What it needs, none of it built: (1) a READER for a catalogue given as JSON lines (Wellcome publishes a
+  snapshot of its works; a slice of some 11,000 works, three whole archives among them, is the size to start at),
+  beside the MARC and export readers, made the way a stranger's project is made; (2) the hierarchy of an archive
+  read from the records' own "part of"; (3) in the OUTPUT, the patterns that link a record to its IIIF manifest or
+  image service, which pmc never exercised; (4) most archive creators, every genre and every place and publisher
+  there are bare strings, which is the bench's work and a fair test of it away from pmc.
+- **Names recognised in bare archival description** (the owner, 2026-12-22: "entity recognition in bare archival
+  description will be really important. And eventually, entity recognition in OCR/HTR text"). An archive's
+  description is mostly prose: in pmc's archive no node has a subject heading and under a third of the lowest
+  levels carry a name, yet the scope notes are full of people, bodies and places. TO DESIGN, with him, before any
+  building: where recognition runs (here, as a kind of collecting, so that what it finds comes to the desk like any
+  other string and is aligned by the same rules); how a recognised name is kept apart from a catalogued one (it
+  is a reading of prose, with its place in the text and who or what read it; false authority is the risk:
+  [help without false authority]); what the output says of it; and the error rate over a read sample before
+  anything is offered. Full text from OCR or handwriting recognition is the same question at a much larger size
+  and worse quality, later.
 - AN ARCHIVE AS A PROJECT (the owner, 2026-12-20): a collection known to be an archive might do without the work
   lookups altogether (an item is "letter", not a title a library also holds), so the desk must read sensibly with
   no work's record; a project says which evidence it has (the manifest). For the output: an item's own description
@@ -613,7 +631,7 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   (A 2123); the Phase 2 leftovers (A 8832).
 - `main` is behind by the whole alignment toolkit. 1.0 of the two packages; NuGet is DEFERRED by the owner. Weekly
   jobs; the accessibility lint; renaming `de-pmc` to `main` as one deliberate sweep (A 8896).
-- Wellcome as a second institution; a QLever loader.
+- Wellcome as a second institution; a QLever loader. (See "Collecting, and someone else's project": the owner, 2026-12-22, is "keen to see it in the bench".)
 
 ## 4. Standing rules
 

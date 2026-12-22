@@ -326,17 +326,20 @@ public static class CheckEndpoints
             var (p, refused) = await ReadAsync(http, access, store, projects, project, ct);
             if (refused is not null) return refused;
             var kept = await CheckLists.ListsAsync(p!, ct);
-            return Results.Ok(new Wire.ChecksSummary(kept.At, p!.Manifest.HomePlace,
-            [
+            // the check of the import's places is left out of a project that took no identifiers from an import: it could never
+            // list anything there (the owner, 2026-12-22)
+            var imported = kept.Away.Count > 0 || await store.HasImportedIdentifiersAsync(p!.Project.Dataset, ct);
+            return Results.Ok(new Wire.ChecksSummary(kept.At, p!.Manifest.HomePlace, [.. new Wire.CheckCount?[]
+            {
                 new("duplicates", "Entities that may be one thing", kept.Duplicates.Count, Parts(kept.Duplicates, PartOf, "probably-one", "to-look-at", "different-kinds", "places-apart")),
-                new("places", "Places the import aligned to a namesake", kept.Away.Count, new Dictionary<string, int> { ["noted"] = kept.Away.Count(f => f.Reason is not null) }),
+                !imported ? null : new("places", "Places the import aligned to a namesake", kept.Away.Count, new Dictionary<string, int> { ["noted"] = kept.Away.Count(f => f.Reason is not null) }),
                 new("notnames", "Entities that are not names", kept.NotNames.Count, new Dictionary<string, int> { ["records"] = kept.NotNames.Sum(n => n.Records) }),
                 new("namesakes", "People aligned to a namesake", kept.Namesakes.Count, new Dictionary<string, int> { ["none-born-in-time"] = kept.Namesakes.Count(n => n.Kept.Count == 0) }),
                 new("cited", "Authors whose book another record cites", kept.Cited.Select(c => c.StringId).Distinct().Count(), new Dictionary<string, int>()),
                 new("thin", "Places that say too little", kept.Thin.Count, new Dictionary<string, int> { ["one-to-give"] = kept.Thin.Count(t => t.Offer is not null && t.Holder is null) }),
                 new("joined", CheckLists.JoinedTitle, kept.Joined.Count, new Dictionary<string, int>()),
                 await WorkCountAsync(store, p.Project.Dataset, p.Manifest, ct),
-            ]));
+            }.OfType<Wire.CheckCount>()]));
         })
         .Listed<Wire.ChecksSummary>("CountChecks", "How much each check holds", "Counted from the lists as kept: made at the first asking (some seconds for a large project), served as they stand afterwards and made again behind the answer once two minutes old; dropped when something is decided. A check's own list is made afresh.");
 

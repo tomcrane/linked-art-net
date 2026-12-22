@@ -70,6 +70,18 @@ public class ExamplesTests(PostgresFixture pg)
         Assert.True(pair.SameLabel); Assert.False(pair.Linked);
         await pg.Store.AddNoteAsync(ds, twinA.Id, "tester", "Two things: " + twinB.Id);
         Assert.DoesNotContain(await pg.Store.PossibleDuplicatesAsync(ds, "Two things: "), d => d.ALabel == "Holburne Museum");
+
+        // the project's OWN entities of one label are paired too, once a string is decided as each: a person entered in the field for
+        // bodies beside the person. One a waiting string merely stands on is not, and nor is one nothing was decided as.
+        var asPerson = await pg.Store.AddEntityAsync(ds, new NewEntity(EntityClass.Person, "Wynter, Adelaide"), scheme);
+        var asBody = await pg.Store.AddEntityAsync(ds, new NewEntity(EntityClass.Group, "Wynter, Adelaide"), scheme);
+        var waiting = await pg.Store.AddEntityAsync(ds, new NewEntity(EntityClass.Group, "Wynter, Adelaide"), scheme);
+        await pg.Store.DecideAsync((await pg.Store.CollectAsync(ds, "person", "Wynter, Adelaide")).Id, asPerson.Id, DecisionMethod.Minted, null, "tester");
+        await pg.Store.DecideAsync((await pg.Store.CollectAsync(ds, "body", "Wynter, Adelaide")).Id, asBody.Id, DecisionMethod.Minted, null, "tester");
+        await pg.Store.DecideAsync((await pg.Store.CollectAsync(ds, "publisher", "Wynter, Adelaide")).Id, waiting.Id, DecisionMethod.Queued, null, "tester");
+        var own = Assert.Single(await pg.Store.PossibleDuplicatesAsync(ds, "Two things: "), d => d.ALabel == "Wynter, Adelaide");
+        Assert.Equal(new[] { asBody.Id, asPerson.Id }.Order(), new[] { own.AId, own.BId }.Order());
+        Assert.False(await pg.Store.HasImportedIdentifiersAsync(ds));
     }
 
     // four Heritage records in the export's shape: three name Langford's auction house (two kept at two per string), one is Hodgkin's

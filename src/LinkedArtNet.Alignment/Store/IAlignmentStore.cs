@@ -505,6 +505,9 @@ public interface IAlignmentStore
     /// projects pile up). The sources' own records belong to no project and are not touched. Refused, with nothing removed, when
     /// another project's decisions or entities point at this one's entities.
     /// </summary>
+    /// <summary>Whether the project took identifiers from an earlier alignment (the 2024 import): the check of places the import aligned to a namesake has nothing to read without them.</summary>
+    Task<bool> HasImportedIdentifiersAsync(string dataset, CancellationToken ct = default);
+
     Task<ProjectRemoval> RemoveProjectAsync(string dataset, bool remove, CancellationToken ct = default);
 
     /// <summary>The latest answer a helper gave about one string's card at the desk (<see cref="Reconciliation.DeskAdvice"/> as JSON), or null.</summary>

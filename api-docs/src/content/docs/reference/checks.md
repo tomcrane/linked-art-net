@@ -11,8 +11,8 @@ There are seven, each known by a word, and an eighth list that is not a fault fo
 
 | Check | Lists |
 | --- | --- |
-| `duplicates` | pairs of entities that may be one thing |
-| `places` | places an import aligned to a namesake of the place meant |
+| `duplicates` | pairs of entities that may be one thing: two that hold identifiers which their sources say are one, or two of one label, whether they hold an identifier or are the project's own (one a string was decided as; not one a waiting string stands on) |
+| `places` | places an import aligned to a namesake of the place meant; left out of the answer for a project that took no identifiers from an import |
 | `notnames` | entities every one of whose strings is no name ("s.n.", "S.l.", a stray letter) |
 | `namesakes` | people with an identifier born too late for the first record that names them |
 | `cited` | strings on one record of a name, where another record of that name cites the string's book |

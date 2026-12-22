@@ -2225,6 +2225,13 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return list;
     }
 
+    public async Task<bool> HasImportedIdentifiersAsync(string dataset, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand("select exists (select 1 from entities e join entity_equivalents q on q.entity_id = e.id and q.method = 'imported' where e.dataset = @dataset)");
+        Add(cmd, "dataset", dataset);
+        return (bool)(await cmd.ExecuteScalarAsync(ct))!;
+    }
+
     public async Task<IReadOnlyList<AwayRow>> ImportedPlacesWithHomeNamesakesAsync(string dataset, string homePlace, CancellationToken ct = default)
     {
         // the source literal lets the lookup use TGN's own label index (schema version 5)
@@ -3147,8 +3154,12 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
             """
             with live as materialized (
                 select e.id, e.class, e.label, lower(regexp_replace(coalesce(e.label, ''), '[^[:alnum:]]', '', 'g')) as k
-                from entities e where e.dataset = @dataset and e.merged_into is null and e.status in ('aligned', 'confirmed')
-                  and exists (select 1 from entity_equivalents q where q.entity_id = e.id)),
+                from entities e where e.dataset = @dataset and e.merged_into is null
+                  and ((e.status in ('aligned', 'confirmed') and exists (select 1 from entity_equivalents q where q.entity_id = e.id))
+                    -- or the project's OWN: no identifier, and a string decided as it (the owner, 2026-12-22: a plain project's own
+                    -- people made twice are where it most needs this check). Not the entity a waiting string stands on: counted
+                    -- first, those are 2,750 pairs of one label on the large project, and these 54.
+                    or exists (select 1 from decisions d where d.entity_id = e.id and d.valid and d.method <> 'queued'))),
             a as (select distinct least(q1.entity_id, q2.entity_id) as x, greatest(q1.entity_id, q2.entity_id) as y
                   from live l1 join entity_equivalents q1 on q1.entity_id = l1.id join authority_records r on r.uri = q1.uri
                   join entity_equivalents q2 on q2.uri = any(r.same_as) join live l2 on l2.id = q2.entity_id where q1.entity_id <> q2.entity_id),

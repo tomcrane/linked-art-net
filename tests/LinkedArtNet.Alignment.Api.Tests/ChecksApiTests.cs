@@ -29,9 +29,10 @@ public class ChecksApiTests(ApiFixture fixture)
         await project.Reconciler.RunAsync(key);
         await api.SetMemberAsync("owner", key, "rita", "reviewer");
 
-        // counted: every check is named, with how many wait
+        // counted: every check is named, with how many wait; the check of an import's places is not, in a project that took no
+        // identifiers from an import
         var summary = await api.ChecksAsync("rita", key);
-        Assert.Equal(["duplicates", "places", "notnames", "namesakes", "cited", "thin", "joined", "work"], summary.Checks.Select(c => c.Check));
+        Assert.Equal(["duplicates", "notnames", "namesakes", "cited", "thin", "joined", "work"], summary.Checks.Select(c => c.Check));
         Assert.Equal(1, summary.Checks.Single(c => c.Check == "notnames").Waiting);
         Assert.Equal(0, summary.Checks.Single(c => c.Check == "duplicates").Parts["probably-one"]);
         Assert.Equal(HttpStatusCode.NotFound, await RefusedAsync(() => api.ChecksAsync("mallory", key)));

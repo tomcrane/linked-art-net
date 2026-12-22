@@ -288,3 +288,16 @@ was printed; a person entered in the field for bodies). Trial project now `train
 
 So of eight checks, one has work, one can be given work by a learner's own mistake, two are unreachable or silent on
 a plain project, and the rest are to plant. The checks were built for a large imported project and it shows.
+
+TWO CHECKS CHANGED on his word (2026-12-22: "yes I think so"; "yes, but the training will start with the user
+importing a file, I think"):
+- **Entities that may be one thing** now also pairs the project's OWN entities of one label, where a string was
+  decided as each. COUNTED FIRST with the list's own condition: taking every entity of one label would have added
+  2,750 pairs on pmc-2026, nearly all the placeholder a waiting string stands on; taking only those a decision
+  settled on adds 54 there (read: "Harewood" a body and a place, "Taschen (Firm)" twice, "Stevenson, Robert
+  Louis" with and without an identifier) and 1 on the trial ("Wynter, Adelaide" as a person and as a body).
+  NOT caught, and not this check's to catch: "Wynter, A." beside "Wynter, Adelaide" (labels differ).
+- **Places the import aligned to a namesake** is left out of a project that holds no identifier taken from an
+  earlier alignment. A WORD ON "IMPORT": this check's import is the 2024 alignment whose identifiers pmc brought
+  with it, not the loading of a file of records; a learner who uploads a file still has no such identifiers, so
+  the check is hidden for them. If he meant otherwise, it is one condition to change.

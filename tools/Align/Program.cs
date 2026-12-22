@@ -1386,6 +1386,30 @@ switch (args[0])
 
     // the project's house rules read against its records, and with --apply each record decided by its place (the owner,
     // 2026-12-01: the auction houses are several entities and several branches)
+    // member --dataset X [--login L [--role reviewer|operator|owner] | --login L --remove]: who may open the project, and one
+    // added, changed or taken off. A project made by build-project has no members, so nobody can open it in the workbench until
+    // one is named here (or by an owner on its Members page).
+    case "member":
+    {
+        await store.InitialiseAsync();
+        if (!args.Contains("--dataset")) throw new ArgumentException("--dataset <project> is required");
+        if (await store.GetProjectAsync(dataset) is null) { Console.Error.WriteLine($"No project {dataset}."); return 2; }
+        if (Option("--login") is { } login)
+        {
+            if (args.Contains("--remove")) { await store.RemoveMembershipAsync(dataset, login); Console.WriteLine($"project {dataset}: {login} is no longer a member."); }
+            else
+            {
+                var role = Option("--role") ?? ProjectRole.Reviewer;
+                await store.UpsertUserAsync(login, null);
+                await store.SetMembershipAsync(dataset, login, role);
+                Console.WriteLine($"project {dataset}: {login} is a member, as {role}.");
+            }
+        }
+        var members = await store.MembershipsAsync(dataset);
+        Console.WriteLine(members.Count == 0 ? $"project {dataset} has no members: nobody can open it in the workbench." : $"project {dataset}: " + string.Join(", ", members.Select(m => $"{m.Login} ({m.Role})")));
+        return 0;
+    }
+
     // remove-project --dataset X: what the project holds, table by table, and nothing removed. With --remove --confirm X (the
     // name said a second time) all of it goes, in one transaction. The sources' records are no project's and stay.
     case "remove-project":

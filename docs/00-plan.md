@@ -375,7 +375,7 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
 - The scroll place: only a form that asks should keep its place (A 2386).
 - A workbench page for the project's own rules (the manifest: readings, exclusions, body words, houses, the output
   profile). All are JSON and commands now; the vanilla principle says they must be makeable through the workbench.
-- A workbench button to remove a project; a project built by `build-project` has no members.
+- A workbench button to remove a project; a project built by `build-project` has no members until `Align member --dataset X --login L --role R` names one (2026-12-22): the build should ask who.
 - The Checks page: a third answer "this string is someone else"; the lists made behind it as the card's are (A 3960, A 6609).
 - Rows of data waiting at the desk or the checks, not building: the wrong publisher alignments (Pilgrim Press, John
   Donald, Merrell and others; A 5642); the duplicates (A 5646); topics classed as places (some 28; A 5650); the

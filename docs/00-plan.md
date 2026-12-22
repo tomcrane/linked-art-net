@@ -470,6 +470,18 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   project's own people as candidates; "the user's own subscription" means either their own key in the back end
   (as the helpers work today) or THEIR OWN AGENT driving the back end's API (read a node, post a reading), which
   wants the API to carry it and the terms of such use checked, not assumed.
+  A THIRD WAY, his (2026-12-22), and the one to design first: the mechanism the bench already has for reading an
+  export, "download a prompt to run", grown up: "download a zip file that Claude will turn into a project", worked
+  over perhaps several sessions on the user's own subscription, "and then they upload the eventual results". For a
+  more specialist user. He wants to try it himself on Wellcome within a few sessions of his own subscription.
+  WHAT THE PACKAGE WOULD HOLD (my sketch, to discuss): the instructions; the nodes in numbered batches, each with
+  its ancestors' titles; the project's own people, bodies and places as candidates; the form an answer takes
+  (the name as written, where in the text, what it is doing there, which candidate if any, how sure); a checker
+  the user's session runs on its own output; and a ledger of batches done, so a session picks up where the last
+  stopped. WHAT COMES BACK is a file of readings, uploaded like any other source: checked, shown as a dry run with
+  a readable list, taken back whole if wrong, and coming to the desk as readings of prose, not as catalogued
+  names. FIRST MEASURE before promising anything: one whole archive of about 9,000 nodes, counted in sessions and
+  in errors over a read sample.
 - AN ARCHIVE AS A PROJECT (the owner, 2026-12-20): a collection known to be an archive might do without the work
   lookups altogether (an item is "letter", not a title a library also holds), so the desk must read sensibly with
   no work's record; a project says which evidence it has (the manifest). For the output: an item's own description

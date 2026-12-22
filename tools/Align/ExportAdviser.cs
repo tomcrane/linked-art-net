@@ -20,7 +20,7 @@ public static class ExportAdviser
     /// <summary>What a call cost by the prices of 2026-12 (dollars a million tokens in and out: claude-opus-5-5 4 and 20, claude-fable-5-2 8 and 40); null for another model.</summary>
     public static double? Dollars(ExportAdvice a) => a.Model switch
     {
-        "claude-opus-5-5" => (a.InputTokens * 4 + a.OutputTokens * 20) / 1_000_000.0,
+        "claude-opus-5-5" or "claude-opus-5-6" => (a.InputTokens * 4 + a.OutputTokens * 20) / 1_000_000.0,   // 5.6 at 5.5's price: the owner's understanding, 2026-12-22
         "claude-fable-5-2" => (a.InputTokens * 8 + a.OutputTokens * 40) / 1_000_000.0,
         _ => null,
     };

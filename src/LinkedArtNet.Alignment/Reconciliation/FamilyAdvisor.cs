@@ -65,11 +65,11 @@ public sealed record FamilyAdvice(string Key, IReadOnlyList<AdvisedThing> Things
     public double Seconds { get; init; }
     /// <summary>
     /// Roughly what the call cost in US dollars, at the list prices for a million tokens known when this was written (2026-11:
-    /// claude-opus-5-5 4 in and 20 out, claude-fable-5-2 8 and 40); null for a model whose price is not known here (claude-opus-5-6, asked first by default since 2026-12-22, is one: its price is not written here until the owner gives it).
+    /// claude-opus-5-5 4 in and 20 out, claude-fable-5-2 8 and 40); null for a model whose price is not known here. claude-opus-5-6, asked first by default since 2026-12-22, is counted at claude-opus-5-5's price: the owner's understanding that day ("the same cost as 5.5 afaik"), not a price list read.
     /// </summary>
     public double? Dollars => Model switch
     {
-        "claude-opus-5-5" => (InputTokens * 4 + OutputTokens * 20) / 1_000_000.0,
+        "claude-opus-5-5" or "claude-opus-5-6" => (InputTokens * 4 + OutputTokens * 20) / 1_000_000.0,
         "claude-fable-5-2" => (InputTokens * 8 + OutputTokens * 40) / 1_000_000.0,
         _ => null,
     };

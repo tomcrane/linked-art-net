@@ -1,0 +1,668 @@
+[
+ {
+  "id": "longman",
+  "title": "Longman",
+  "what": "One publishing house in Paternoster Row from 1724, whose imprint changed each time a partner joined or left. The Library of Congress gives many of the imprints a record of their own; the key takes either that record or the house's (Longman (Firm)), so long as the names are said to be ONE house. One name here is another business altogether.",
+  "names": [
+   {
+    "written": "Longman, Hurst, Rees, Orme, and Brown",
+    "tag": "260",
+    "is": "same",
+    "answer": "n81053696",
+    "records": 2,
+    "from": 1811,
+    "to": 1823,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "town": "London",
+    "or": "nr93032708"
+   },
+   {
+    "written": "Longman, Rees, Orme, Brown, and Green",
+    "tag": "260",
+    "is": "same",
+    "answer": "n81053696",
+    "records": 2,
+    "from": 1825,
+    "to": 1832,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "town": "London",
+    "or": "nr00010088"
+   },
+   {
+    "written": "Longman, Rees, Orme, Brown, Green, & Longman",
+    "tag": "260",
+    "is": "same",
+    "answer": "n81053696",
+    "records": 2,
+    "from": 1832,
+    "to": 1838,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "town": "London",
+    "or": "nr93032704"
+   },
+   {
+    "written": "Longman, Brown, Green, and Longmans",
+    "tag": "260",
+    "is": "same",
+    "answer": "n81053696",
+    "records": 3,
+    "from": 1842,
+    "to": 1856,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "town": "London",
+    "or": "nr93032702"
+   },
+   {
+    "written": "Longman, Green, Longman, and Roberts",
+    "tag": "260",
+    "is": "same",
+    "answer": "n81053696",
+    "records": 2,
+    "from": 1859,
+    "to": 1862,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "town": "London",
+    "or": "no2008102701"
+   },
+   {
+    "written": "Longmans, Green, Reader, and Dyer",
+    "tag": "260",
+    "is": "same",
+    "answer": "n81053696",
+    "records": 3,
+    "from": 1865,
+    "to": 1880,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "town": "London",
+    "or": "nr96001683"
+   },
+   {
+    "written": "Longmans, Green & Co.",
+    "tag": "260",
+    "is": "same",
+    "answer": "n81053696",
+    "records": 3,
+    "from": 1880,
+    "to": 1959,
+    "why": "The imprint of 1880 to 1959 with an ampersand: the same house as 'Longmans, Green, and Co.'",
+    "town": "London",
+    "or": "no91016531"
+   },
+   {
+    "written": "Longmans",
+    "tag": "260",
+    "is": "same",
+    "answer": "n81053696",
+    "records": 3,
+    "from": 1959,
+    "to": 1969,
+    "why": "The house's imprint in the 1960s.",
+    "town": "London"
+   },
+   {
+    "written": "Longman",
+    "tag": "260",
+    "is": "same",
+    "answer": "n81053696",
+    "records": 3,
+    "from": 1969,
+    "to": 1990,
+    "why": "The house's imprint from 1969.",
+    "town": "London"
+   },
+   {
+    "written": "Longman & Co.",
+    "tag": "260",
+    "is": "same",
+    "answer": "n81053696",
+    "records": 3,
+    "from": 1830,
+    "to": 1860,
+    "why": "A cataloguer's shortening of whichever long imprint the title page had.",
+    "town": "Lond.",
+    "or": "nr2002013989"
+   },
+   {
+    "written": "Messrs. Longman",
+    "tag": "260",
+    "is": "same",
+    "answer": "n81053696",
+    "records": 2,
+    "from": 1845,
+    "to": 1860,
+    "why": "As a bookseller's list has it. The same house.",
+    "town": "Lond."
+   },
+   {
+    "written": "Longman and Broderip",
+    "tag": "260",
+    "is": "apart",
+    "answer": "nr93048264",
+    "records": 1,
+    "from": 1785,
+    "to": 1795,
+    "why": "APART: music sellers and instrument makers in Cheapside, a different business. It came in a donor's box. Whether its James Longman was kin to the publishers the key does not say; the firm is not the publishing house.",
+    "town": "London"
+   }
+  ]
+ },
+ {
+  "id": "thackwray",
+  "title": "Thackwray",
+  "what": "The founder's seed and nursery business in Marrowfield, which the history says issued catalogues 'under whatever name the printer set that year'. One firm. No authority holds it: it is the project's own, once. The trust is not the firm.",
+  "names": [
+   {
+    "written": "J. P. Thackwray",
+    "tag": "260",
+    "is": "same",
+    "answer": "own:thackwray-firm",
+    "records": 3,
+    "from": 1856,
+    "to": 1880,
+    "why": "The firm under its founder's own name.",
+    "town": "Marrowfield"
+   },
+   {
+    "written": "Thackwray and Sons",
+    "tag": "260",
+    "is": "same",
+    "answer": "own:thackwray-firm",
+    "records": 3,
+    "from": 1880,
+    "to": 1907,
+    "why": "The firm once his sons had joined it.",
+    "town": "Marrowfield"
+   },
+   {
+    "written": "Thackwray & Sons, Nurserymen, Marrowfield",
+    "tag": "260",
+    "is": "same",
+    "answer": "own:thackwray-firm",
+    "records": 2,
+    "from": 1885,
+    "to": 1907,
+    "why": "The same firm, with its trade and town in the imprint.",
+    "town": "Marrowfield"
+   },
+   {
+    "written": "Thackwray Brothers",
+    "tag": "260",
+    "is": "same",
+    "answer": "own:thackwray-firm",
+    "records": 3,
+    "from": 1907,
+    "to": 1939,
+    "why": "The firm after the founder's death in 1907.",
+    "town": "Marrowfield"
+   },
+   {
+    "written": "Thackwray Bros.",
+    "tag": "260",
+    "is": "same",
+    "answer": "own:thackwray-firm",
+    "records": 2,
+    "from": 1907,
+    "to": 1939,
+    "why": "The same, abbreviated.",
+    "town": "Marrowfield"
+   },
+   {
+    "written": "Thackwray and Sons (Marrowfield, England)",
+    "tag": "710",
+    "is": "same",
+    "answer": "own:thackwray-firm",
+    "records": 2,
+    "from": 1880,
+    "to": 1907,
+    "why": "The firm as a body named in the record, with a qualifier a cataloguer added."
+   },
+   {
+    "written": "Thackwray Memorial Trust",
+    "tag": "710",
+    "is": "apart",
+    "answer": "own:thackwray-trust",
+    "records": 2,
+    "from": 1950,
+    "to": 1975,
+    "why": "APART: a charity in the family's name that gave prizes to apprentices. It is not the firm."
+   }
+  ]
+ },
+ {
+  "id": "institute",
+  "title": "The institution itself",
+  "what": "The institution under its three names (the history: 1894, 1934, 1976). One body, the project's own. Its library is a part of it. The town's other bodies share the word Marrowfield and nothing else. Its present name shares no word with the earlier two, so no gathering by words will find it: that one is joined by hand.",
+  "names": [
+   {
+    "written": "Marrowfield Horticultural and Architectural Institute",
+    "tag": "110",
+    "is": "same",
+    "answer": "own:institute",
+    "records": 3,
+    "from": 1894,
+    "to": 1933,
+    "why": "Its first name, 1894 to 1934."
+   },
+   {
+    "written": "Marrowfield Horticultural & Architectural Inst.",
+    "tag": "110",
+    "is": "same",
+    "answer": "own:institute",
+    "records": 2,
+    "from": 1900,
+    "to": 1930,
+    "why": "The first name, abbreviated."
+   },
+   {
+    "written": "Marrowfield Institute of Garden and Building Arts",
+    "tag": "110",
+    "is": "same",
+    "answer": "own:institute",
+    "records": 3,
+    "from": 1934,
+    "to": 1975,
+    "why": "Its second name, 1934 to 1976."
+   },
+   {
+    "written": "Marrowfield Institute",
+    "tag": "110",
+    "is": "same",
+    "answer": "own:institute",
+    "records": 3,
+    "from": 1934,
+    "to": 1975,
+    "why": "What everyone called it."
+   },
+   {
+    "written": "Example Library and Archive",
+    "tag": "110",
+    "is": "same",
+    "answer": "own:institute",
+    "records": 3,
+    "from": 1977,
+    "to": 2010,
+    "why": "Its name since 1976. The same body: the history says how it came by the name."
+   },
+   {
+    "written": "Marrowfield Institute of Garden and Building Arts. Library",
+    "tag": "710",
+    "is": "part",
+    "answer": "own:institute-library",
+    "records": 2,
+    "from": 1934,
+    "to": 1975,
+    "why": "A PART of the institution: its library, named as a body of its own."
+   },
+   {
+    "written": "Marrowfield Gardeners' Mutual Improvement Society",
+    "tag": "710",
+    "is": "apart",
+    "answer": "own:marrowfield-gardeners",
+    "records": 2,
+    "from": 1880,
+    "to": 1930,
+    "why": "APART: another society of the town."
+   },
+   {
+    "written": "Marrowfield Urban District Council",
+    "tag": "710",
+    "is": "apart",
+    "answer": "own:marrowfield-council",
+    "records": 2,
+    "from": 1900,
+    "to": 1970,
+    "why": "APART: the local authority."
+   }
+  ]
+ },
+ {
+  "id": "horticultural",
+  "title": "The horticultural societies",
+  "what": "The Horticultural Society of London (founded 1804) became the Royal Horticultural Society in 1861: one body under an earlier and a later name, and the Library of Congress has a record for each. Its committees and its garden are parts. The societies of Scotland and Massachusetts are other societies; and the Caledonian one has an earlier and a later name of its own.",
+  "names": [
+   {
+    "written": "Horticultural Society of London",
+    "tag": "710",
+    "is": "same",
+    "answer": "n80002921",
+    "records": 2,
+    "from": 1810,
+    "to": 1860,
+    "why": "The earlier name of the Royal Horticultural Society.",
+    "or": "n85322572"
+   },
+   {
+    "written": "Royal Horticultural Society",
+    "tag": "710",
+    "is": "same",
+    "answer": "n80002921",
+    "records": 4,
+    "from": 1861,
+    "to": 2000,
+    "why": "The heading without its qualifier."
+   },
+   {
+    "written": "Royal Horticultural Society, London",
+    "tag": "710",
+    "is": "same",
+    "answer": "n80002921",
+    "records": 2,
+    "from": 1861,
+    "to": 1950,
+    "why": "With its town, as an older rule had it."
+   },
+   {
+    "written": "R.H.S.",
+    "tag": "710",
+    "is": "same",
+    "answer": "n80002921",
+    "records": 3,
+    "from": 1920,
+    "to": 1975,
+    "why": "Initials. In this library, the Royal Horticultural Society."
+   },
+   {
+    "written": "Royal Hort. Soc.",
+    "tag": "710",
+    "is": "same",
+    "answer": "n80002921",
+    "records": 2,
+    "from": 1951,
+    "to": 1958,
+    "why": "Miss Calloway's abbreviation."
+   },
+   {
+    "written": "Royal Horticultural Society (Great Britain). Lily Committee",
+    "tag": "710",
+    "is": "part",
+    "answer": "n80142326",
+    "records": 2,
+    "from": 1930,
+    "to": 1970,
+    "why": "A PART: a committee of the Society, with a record of its own."
+   },
+   {
+    "written": "Royal Horticultural Society's Garden, Wisley",
+    "tag": "710",
+    "is": "part",
+    "answer": "own:rhs-wisley",
+    "records": 2,
+    "from": 1905,
+    "to": 1990,
+    "why": "A PART: the Society's garden. Look for it: if an authority has it, that record is the answer."
+   },
+   {
+    "written": "Royal Caledonian Horticultural Society",
+    "tag": "710",
+    "is": "apart",
+    "answer": "no2011052835",
+    "records": 2,
+    "from": 1830,
+    "to": 1990,
+    "why": "APART: the Scottish society."
+   },
+   {
+    "written": "Caledonian Horticultural Society",
+    "tag": "710",
+    "is": "apart",
+    "answer": "no2011052835",
+    "records": 1,
+    "from": 1810,
+    "to": 1825,
+    "why": "APART from the London society, and the same body as the Royal Caledonian under its earlier name.",
+    "or": "nr97029437"
+   },
+   {
+    "written": "Massachusetts Horticultural Society",
+    "tag": "710",
+    "is": "apart",
+    "answer": "n85145572",
+    "records": 2,
+    "from": 1830,
+    "to": 1990,
+    "why": "APART: the society in Boston."
+   }
+  ]
+ },
+ {
+  "id": "architects",
+  "title": "The architects' institutes",
+  "what": "The Institute of British Architects (founded 1834) is the Royal Institute of British Architects under its earlier name. Its library is a part. The institutes of Ireland, Scotland and America are other bodies.",
+  "names": [
+   {
+    "written": "Institute of British Architects",
+    "tag": "710",
+    "is": "same",
+    "answer": "n80125844",
+    "records": 2,
+    "from": 1834,
+    "to": 1865,
+    "why": "The earlier name of the Royal Institute of British Architects.",
+    "or": "no2015139000"
+   },
+   {
+    "written": "R.I.B.A.",
+    "tag": "710",
+    "is": "same",
+    "answer": "n80125844",
+    "records": 3,
+    "from": 1900,
+    "to": 1990,
+    "why": "Initials."
+   },
+   {
+    "written": "Royal Inst. of British Architects",
+    "tag": "710",
+    "is": "same",
+    "answer": "n80125844",
+    "records": 2,
+    "from": 1951,
+    "to": 1958,
+    "why": "Miss Calloway's abbreviation."
+   },
+   {
+    "written": "Royal Institute of British Architects. Library",
+    "tag": "710",
+    "is": "part",
+    "answer": "n88640049",
+    "records": 2,
+    "from": 1870,
+    "to": 1990,
+    "why": "A PART: the Institute's library, which has a record of its own."
+   },
+   {
+    "written": "Royal Institute of the Architects of Ireland",
+    "tag": "710",
+    "is": "apart",
+    "answer": "n91013392",
+    "records": 2,
+    "from": 1880,
+    "to": 1990,
+    "why": "APART: the Irish institute."
+   },
+   {
+    "written": "Royal Incorporation of Architects in Scotland",
+    "tag": "710",
+    "is": "apart",
+    "answer": "n81022011",
+    "records": 2,
+    "from": 1920,
+    "to": 1990,
+    "why": "APART: the Scottish body."
+   },
+   {
+    "written": "American Institute of Architects",
+    "tag": "710",
+    "is": "apart",
+    "answer": "n79053945",
+    "records": 2,
+    "from": 1860,
+    "to": 1990,
+    "why": "APART: the American institute."
+   }
+  ]
+ },
+ {
+  "id": "veitch",
+  "title": "The Veitch nurseries",
+  "what": "A nursery family of Devon with two businesses after 1863: James Veitch & Sons of the Royal Exotic Nursery, Chelsea, and Robert Veitch & Son of Exeter. The town in the imprint tells them apart. Before the division the Exeter nursery was the parent of both, and where that name goes is a judgement. (These dates are from general knowledge: look them up, or ask.)",
+  "names": [
+   {
+    "written": "James Veitch and Sons, Royal Exotic Nursery",
+    "tag": "260",
+    "is": "same",
+    "answer": "no2001073790",
+    "records": 3,
+    "from": 1865,
+    "to": 1914,
+    "why": "The Chelsea firm, with its nursery's name.",
+    "town": "Chelsea"
+   },
+   {
+    "written": "J. Veitch & Sons",
+    "tag": "260",
+    "is": "same",
+    "answer": "no2001073790",
+    "records": 3,
+    "from": 1865,
+    "to": 1914,
+    "why": "The Chelsea firm, with an initial.",
+    "town": "London"
+   },
+   {
+    "written": "Veitch & Sons",
+    "tag": "260",
+    "is": "same",
+    "answer": "no2001073790",
+    "records": 2,
+    "from": 1865,
+    "to": 1914,
+    "why": "'Sons' and a Chelsea imprint: the Chelsea firm.",
+    "town": "Chelsea"
+   },
+   {
+    "written": "Messrs. Veitch",
+    "tag": "260",
+    "is": "same",
+    "answer": "no2001073790",
+    "records": 2,
+    "from": 1870,
+    "to": 1910,
+    "why": "A London imprint: the Chelsea firm. With no town it could not be told.",
+    "town": "London"
+   },
+   {
+    "written": "Robert Veitch & Son",
+    "tag": "260",
+    "is": "apart",
+    "answer": "own:veitch-exeter",
+    "records": 3,
+    "from": 1864,
+    "to": 1930,
+    "why": "APART: the Exeter firm, after the business was divided.",
+    "town": "Exeter"
+   },
+   {
+    "written": "R. Veitch & Son",
+    "tag": "260",
+    "is": "apart",
+    "answer": "own:veitch-exeter",
+    "records": 2,
+    "from": 1864,
+    "to": 1930,
+    "why": "APART from the Chelsea firm: the Exeter firm with an initial.",
+    "town": "Exeter"
+   },
+   {
+    "written": "Veitch and Son",
+    "tag": "260",
+    "is": "apart",
+    "answer": "own:veitch-exeter",
+    "records": 2,
+    "from": 1840,
+    "to": 1862,
+    "why": "A JUDGEMENT: an Exeter imprint from before the division. The key puts it with the Exeter nursery; it could as well stand alone as the parent of both.",
+    "town": "Exeter"
+   }
+  ]
+ },
+ {
+  "id": "museum",
+  "title": "The South Kensington museums",
+  "what": "The Museum of Ornamental Art (1852) became the South Kensington Museum (1857) and, in 1899, the Victoria and Albert Museum: one museum under three names, with a record for each at the Library of Congress. The Bethnal Green Museum was its branch. The Science Museum grew out of the South Kensington Museum's science collections and is another museum.",
+  "names": [
+   {
+    "written": "South Kensington Museum",
+    "tag": "710",
+    "is": "same",
+    "answer": "n79066252",
+    "records": 3,
+    "from": 1857,
+    "to": 1899,
+    "why": "The Victoria and Albert Museum's name until 1899.",
+    "or": "n79066253"
+   },
+   {
+    "written": "Museum of Ornamental Art",
+    "tag": "710",
+    "is": "same",
+    "answer": "n79066252",
+    "records": 1,
+    "from": 1852,
+    "to": 1857,
+    "why": "Its first name, at Marlborough House.",
+    "or": "n79066254"
+   },
+   {
+    "written": "Victoria & Albert Museum, South Kensington",
+    "tag": "710",
+    "is": "same",
+    "answer": "n79066252",
+    "records": 2,
+    "from": 1899,
+    "to": 1960,
+    "why": "With an ampersand and its place."
+   },
+   {
+    "written": "V. & A. Museum",
+    "tag": "710",
+    "is": "same",
+    "answer": "n79066252",
+    "records": 3,
+    "from": 1951,
+    "to": 1958,
+    "why": "Miss Calloway's abbreviation."
+   },
+   {
+    "written": "Victoria and Albert Museum. Library",
+    "tag": "710",
+    "is": "part",
+    "answer": "n50058989",
+    "records": 2,
+    "from": 1900,
+    "to": 1990,
+    "why": "A PART: the Museum's library, which the authority knows by its later name, the National Art Library."
+   },
+   {
+    "written": "Bethnal Green Museum",
+    "tag": "710",
+    "is": "part",
+    "answer": "n50077080",
+    "records": 2,
+    "from": 1872,
+    "to": 1970,
+    "why": "A PART: the Museum's branch in the East End, with a record of its own."
+   },
+   {
+    "written": "Science Museum (Great Britain)",
+    "tag": "710",
+    "is": "apart",
+    "answer": "n79066251",
+    "records": 2,
+    "from": 1900,
+    "to": 1990,
+    "why": "APART: a separate museum, though it began in the same building."
+   }
+  ]
+ }
+]

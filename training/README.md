@@ -10,6 +10,7 @@ the alignment workbench on a catalogue that belongs to nobody. The design is [do
 | `sources/names.tsv` | Real bodies and subject headings. |
 | `sources/publishers.tsv` | Real publishers, with the name an imprint gives, a town and years. |
 | `lessons.json` | The planted records, written by hand: each shows one kind of decision, with the answer for every name. |
+| `houses.json` | The planted HOUSES, written by hand: a publisher, firm, society or museum under every name it was written by, each name said to be the same thing, a part of it, or another thing apart, with the reason. The generator puts each name in as many records as its line says (numbered `ELA-H`). It is the key to the Families page. |
 | `library.marcxml` | MADE: the library's catalogue. |
 | `key.json` | MADE: the answer key, a line for every name in every record. |
 
@@ -22,6 +23,11 @@ and commit both.
 - **The ordinary records are invented.** Every title, every imprint and every pairing of a person with a book in
   the records numbered `ELA` and five digits was made up for this project (December 2026). No such books exist,
   and nothing there says a real person wrote or published anything.
+- **The planted houses** (`houses.json`): the real ones (Longman's imprints, the two horticultural societies' names, the
+  architects' institutes, the Veitch nurseries, the South Kensington museums) are named as the Library of Congress
+  has them where it has them; what the file says of their history (which name followed which, and when, which
+  body is a part of which) is from general knowledge (Claude Fable 5.2), approximate, and there for a learner to
+  CHECK, not to cite. The Thackwray firm, the Institute and the bodies of Marrowfield are invented.
 - **The planted records** (`lessons.json`, numbered `ELA-L`) mix invented books with REAL ones where a lesson
   needs a book a learner can look up (Gertrude Jekyll's *Wood and garden*, Repton's *Observations*). Those titles,
   dates and imprints are from general knowledge (Claude Fable 5.2), abbreviated and misspelt on purpose where the

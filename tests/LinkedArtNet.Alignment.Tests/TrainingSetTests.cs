@@ -62,4 +62,28 @@ public class TrainingSetTests
         }
         finally { File.Delete(file); }
     }
+
+    [Fact]
+    public void A_planted_house_is_in_as_many_records_as_its_line_says_and_the_key_names_the_publisher_alone()
+    {
+        var people = new List<TrainingSet.Person> { new("n1", "Ash, Mary, 1800-1880", "English landscape architect") };
+        var names = new List<TrainingSet.Named> { new("subject", "garden", "http://id.loc.gov/authorities/subjects/sh1", "Gardens"), new("subject", "building", "http://id.loc.gov/authorities/subjects/sh2", "Architecture") };
+        var publishers = new List<TrainingSet.Publisher> { new("http://id.loc.gov/authorities/names/n9", "Oak (Firm)", "Oak", "London", 1700, 2000) };
+        var houses = new List<TrainingSet.House> { new("ash", "Ash", "One firm.", [
+            new("Ash and Sons", "260", "same", "own:ash", 3, 1850, 1860, "The firm.", "Exeter"),
+            new("Ash Society", "710", "apart", "n7", 2, 1850, 1860, "Another body.", null, "n8") ]) };
+
+        var records = TrainingSet.OfHouses(houses, people, names, publishers, 1);
+        var key = TrainingSet.Key(records);
+
+        Assert.Equal(5, records.Count);
+        Assert.All(records, r => Assert.Equal(6, r.Lesson));
+        var firm = key.Where(k => k.Tag == "260").ToList();
+        Assert.Equal(3, firm.Count);
+        Assert.All(firm, k => { Assert.Equal("Ash and Sons", k.Written); Assert.Equal("own:ash", k.Answer); });
+        var society = key.Where(k => k.Tag == "710").ToList();
+        Assert.Equal(2, society.Count);
+        Assert.All(society, k => { Assert.Equal("http://id.loc.gov/authorities/names/n7", k.Answer); Assert.Equal("http://id.loc.gov/authorities/names/n8", k.Or); });
+        Assert.Equal(TrainingSet.Key(TrainingSet.OfHouses(houses, people, names, publishers, 1)).Select(k => k.Record + k.Written), key.Select(k => k.Record + k.Written));
+    }
 }

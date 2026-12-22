@@ -677,7 +677,7 @@
    {
     "tag": "110",
     "a": "Marrowfield Horticultural and Architectural Institute",
-    "answer": "own",
+    "answer": "own:institute",
     "alone": false,
     "why": "The institution's own first name. No authority holds this one: it is invented, as the history says. Make it the project's own."
    }
@@ -699,7 +699,7 @@
     "tag": "100",
     "a": "Thackwray, Josiah Pell",
     "d": "1831-1907",
-    "answer": "own",
+    "answer": "own:thackwray-josiah-pell",
     "alone": false,
     "why": "The founder. No authority holds this one: it is invented, as the history says. Make it the project's own."
    }
@@ -724,7 +724,7 @@
     "tag": "100",
     "a": "Thackwray, Josiah",
     "d": "1866-1939",
-    "answer": "own",
+    "answer": "own:thackwray-josiah-the-younger",
     "alone": false,
     "why": "The founder's son, the second Josiah: a different man from Josiah Pell Thackwray, and also the project's own."
    }
@@ -748,7 +748,7 @@
     "tag": "100",
     "a": "Wynter, Adelaide",
     "d": "1862-1921",
-    "answer": "own",
+    "answer": "own:wynter-adelaide",
     "alone": false,
     "why": "The garden designer whose papers are the archive. No authority holds this one: it is invented, as the history says. Make it the project's own."
    }
@@ -772,14 +772,14 @@
     "tag": "600",
     "a": "Wynter, Adelaide",
     "d": "1862-1921",
-    "answer": "own",
+    "answer": "own:wynter-adelaide",
     "alone": true,
     "why": "The same woman as the author of 'Notes for a garden on chalk': once she is the project's own, this is settled with her."
    },
    {
     "tag": "110",
     "a": "Marrowfield Horticultural and Architectural Institute",
-    "answer": "own",
+    "answer": "own:institute",
     "alone": true,
     "why": "The same body as in its first annual report."
    }
@@ -800,7 +800,7 @@
    {
     "tag": "110",
     "a": "Western Counties Architectural Society",
-    "answer": "own",
+    "answer": "own:western-counties-society",
     "alone": false,
     "why": "The society whose library came in 1947. No authority holds this one: it is invented, as the history says. Make it the project's own."
    }
@@ -823,14 +823,14 @@
    {
     "tag": "100",
     "a": "Calloway, Enid",
-    "answer": "own",
+    "answer": "own:calloway-enid",
     "alone": false,
     "why": "The librarian. No authority holds this one: it is invented, as the history says. Make it the project's own."
    },
    {
     "tag": "710",
     "a": "Marrowfield Institute of Garden and Building Arts",
-    "answer": "own",
+    "answer": "own:institute",
     "alone": false,
     "why": "The institution's second name, from 1934. It is the same body as the Marrowfield Horticultural and Architectural Institute under a later name: lesson 6 says how that is recorded."
    }

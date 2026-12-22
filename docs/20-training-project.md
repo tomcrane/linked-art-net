@@ -210,7 +210,7 @@ worth knowing too).
 |---|---|---|
 | The desk | names the rules cannot settle | 32 cards |
 | Names nothing was found for | names under another spelling, and the institution's own | 42 |
-| Families | a house written several ways: Thackwray's four imprints, the Institute's three names, the Horticultural Society and the Royal one, Longman's imprints over a century, a firm and its branches | 0 |
+| Families | a house written several ways: Thackwray's four imprints, the Institute's three names, the Horticultural Society and the Royal one, Longman's imprints over a century, a firm and its branches | 0; on `training-try4`, with the houses planted: 13 listed, 7 of them real work (below) |
 | Check: entities that may be one thing | one person made twice (a card's "Jekyll, G." kept as the project's own beside Gertrude Jekyll; Miss Wynter as author and as subject) | 0 |
 | Check: entities that are not names | "s.n.", "S.l.", "n.p.", "[publisher not identified]" in imprints | 0 |
 | Check: people aligned to a namesake | a match to someone born after the book ("Nash, John" of 1823 given a later man): the wrong matches already found should LAND here, and one did not | 0 |
@@ -223,3 +223,40 @@ worth knowing too).
 
 NEXT, in this order: Families and the checks (they are what he looked for and found empty), then the rest of
 the table, each row planted and counted on a fresh trial.
+
+## Families that need work (the owner, 2026-12-22: "we need to invent some that require work, including maybe an AI lookup")
+
+His look at `training-try3`: the few gatherings the Families page had were all really apart, nothing to decide.
+BUILT: `training/houses.json`, seven houses written by hand, each name said to be the SAME thing, a PART of it or
+APART, with the reason, and the generator puts each name in as many records as its line says (135 records,
+`ELA-H`, lesson 6; the catalogue is now 569 records):
+- **Longman**: eleven imprints of one house over 180 years, and "Longman and Broderip", music sellers, apart.
+- **Thackwray** (invented): the firm under five names, and a memorial trust that is not the firm.
+- **The institution itself** (invented): three names, its library a part, two other bodies of the town apart; its
+  present name shares no word with the other two, so no gathering finds it: joined by hand.
+- **The horticultural societies**: the Horticultural Society of London and the Royal one are one body; initials and
+  Miss Calloway's abbreviation; a committee and the garden at Wisley are parts; Scotland and Massachusetts apart.
+- **The architects' institutes**, **the South Kensington museums** (three names of one museum, a branch, and the
+  Science Museum apart) and **the Veitch nurseries**, where the TOWN of the imprint tells Chelsea from Exeter and
+  one name is a judgement. Veitch, Longman and the museums are the ones to ask the AI helper about: their answer
+  is history a cataloguer would have to look up.
+
+MEASURED on `training-try4` (569 records, 685 strings; `training-try3` removed):
+- of the 58 planted names: 25 matched as the key has them, 11 matched to the authority's record OF THAT ONE NAME
+  (the Library of Congress keeps a record for each of Longman's imprints: the key takes either, in a new `or`), 24
+  nothing found, 6 at the desk; twice the rules knew more than my key (the RIBA's library and the V&A's, which is
+  the National Art Library, have records) and the key is corrected;
+- 98 of the 685 strings are a person's (it was 74 of 589): bodies 17, publishers 31, people 44, the rest 6;
+- the Families page lists 13: thackwray (17 records to settle in 6 names), marrowfield (22 in 8), veitch (15 in
+  6), society + horticultural (17 in 7), institute + architects (21 in 8), museum (2 in 1) and Longman's.
+
+TWO FINDINGS ABOUT THE TOOL ON A SMALL PROJECT (his to decide; nothing changed):
+1. **Small words become families.** A word is "common", and passed over, when it is in more than 40 names; this
+   project has about 100 names of bodies and publishers, so "and" is a seed and Longman's family is "and + green +
+   longmans + longman", 30 names with Macmillan and Co, Chatto and Windus and Faber and Faber in it. Likewise
+   "press", "royal", "sons", "britain + great", "for + printed". On pmc-2026 the floor was never met.
+2. **Every family is under the line.** The page says "from here on, the desk does as well" above ALL thirteen:
+   the line is what ten desk cards settle, and here ten cards settle 103 records because Oxford University Press
+   (73 records) and Macmillan (43) wait at the desk. True, and it tells a learner not to bother with Families.
+   Once those cards are decided the line falls; the guide could say so, or the lesson order put the desk first.
+NOT DONE: no family opened and decided, the AI helper not asked (his money), the checks still count 0.

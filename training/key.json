@@ -1,5 +1,3297 @@
 [
   {
+    "record": "ELA-H0101",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Gilpin, William Sawrey, 1762-1843",
+    "answer": "http://id.loc.gov/authorities/names/nr89014512",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0101",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longman, Hurst, Rees, Orme, and Brown",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "or": "http://id.loc.gov/authorities/names/nr93032708"
+  },
+  {
+    "record": "ELA-H0101",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Botanical illustration",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85015970",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0102",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Cresy, Edward, 1792-1858",
+    "answer": "http://id.loc.gov/authorities/names/no89013852",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0102",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longman, Hurst, Rees, Orme, and Brown",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "or": "http://id.loc.gov/authorities/names/nr93032708"
+  },
+  {
+    "record": "ELA-H0102",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Staircases",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85127265",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0103",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Smith, John, 1781-1852",
+    "answer": "http://id.loc.gov/authorities/names/nb2011000354",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0103",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longman, Rees, Orme, Brown, and Green",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "or": "http://id.loc.gov/authorities/names/nr00010088"
+  },
+  {
+    "record": "ELA-H0103",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Vernacular architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85142845",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0104",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Morrison, William Vitruvius, 1794-1838",
+    "answer": "http://id.loc.gov/authorities/names/n91072384",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0104",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longman, Rees, Orme, Brown, and Green",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "or": "http://id.loc.gov/authorities/names/nr00010088"
+  },
+  {
+    "record": "ELA-H0104",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Brickwork",
+    "answer": "http://id.loc.gov/authorities/subjects/sh2001003032",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0105",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Wyatt, Lewis William, 1777-1853",
+    "answer": "http://id.loc.gov/authorities/names/nb2006019453",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0105",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longman, Rees, Orme, Brown, Green, & Longman",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "or": "http://id.loc.gov/authorities/names/nr93032704"
+  },
+  {
+    "record": "ELA-H0105",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Vernacular architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85142845",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0106",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Laing, David, 1774-1856",
+    "answer": "http://id.loc.gov/authorities/names/nr92029749",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0106",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longman, Rees, Orme, Brown, Green, & Longman",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "or": "http://id.loc.gov/authorities/names/nr93032704"
+  },
+  {
+    "record": "ELA-H0106",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture Details",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006626",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0107",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Wilkinson, William, 1819-1901",
+    "answer": "http://id.loc.gov/authorities/names/n87911177",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0107",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longman, Brown, Green, and Longmans",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "or": "http://id.loc.gov/authorities/names/nr93032702"
+  },
+  {
+    "record": "ELA-H0107",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Domestic Great Britain",
+    "answer": "http://id.loc.gov/authorities/subjects/sh2007101300",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0108",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Tite, William, 1798-1873",
+    "answer": "http://id.loc.gov/authorities/names/n88101280",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0108",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longman, Brown, Green, and Longmans",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "or": "http://id.loc.gov/authorities/names/nr93032702"
+  },
+  {
+    "record": "ELA-H0108",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Decoration and ornament, Architectural",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85036275",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0109",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Nesfield, W. A. (William Andrews), 1794-1881",
+    "answer": "http://id.loc.gov/authorities/names/nb2007000486",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0109",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longman, Brown, Green, and Longmans",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "or": "http://id.loc.gov/authorities/names/nr93032702"
+  },
+  {
+    "record": "ELA-H0109",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Plants, Ornamental",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85103022",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0110",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Seddon, John Pollard, 1827-1906",
+    "answer": "http://id.loc.gov/authorities/names/n84093594",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0110",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longman, Green, Longman, and Roberts",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "or": "http://id.loc.gov/authorities/names/no2008102701"
+  },
+  {
+    "record": "ELA-H0110",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture Great Britain",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006653",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0111",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Barlow, William Henry, 1812-1902",
+    "answer": "http://id.loc.gov/authorities/names/no90001902",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0111",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longman, Green, Longman, and Roberts",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "or": "http://id.loc.gov/authorities/names/no2008102701"
+  },
+  {
+    "record": "ELA-H0111",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Arts and crafts movement",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85008473",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0112",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Bury, T. T. (Thomas Talbot), 1811-1877",
+    "answer": "http://id.loc.gov/authorities/names/nr93032117",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0112",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longmans, Green, Reader, and Dyer",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "or": "http://id.loc.gov/authorities/names/nr96001683"
+  },
+  {
+    "record": "ELA-H0112",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Georgian",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006788",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0113",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Crossland, W. H. (William Henry), 1835-1908",
+    "answer": "http://id.loc.gov/authorities/names/nr99030015",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0113",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longmans, Green, Reader, and Dyer",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "or": "http://id.loc.gov/authorities/names/nr96001683"
+  },
+  {
+    "record": "ELA-H0113",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006650",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0114",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Kipling, John Lockwood, 1837-1911",
+    "answer": "http://id.loc.gov/authorities/names/n84806738",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0114",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longmans, Green, Reader, and Dyer",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "One of the partnership's successive imprints: the same publishing house.",
+    "or": "http://id.loc.gov/authorities/names/nr96001683"
+  },
+  {
+    "record": "ELA-H0114",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Farm buildings",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85047200",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0115",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Fletcher, Banister, Sir, 1866-1953",
+    "answer": "http://id.loc.gov/authorities/names/n86109795",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0115",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longmans, Green & Co.",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "The imprint of 1880 to 1959 with an ampersand: the same house as 'Longmans, Green, and Co.'",
+    "or": "http://id.loc.gov/authorities/names/no91016531"
+  },
+  {
+    "record": "ELA-H0115",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Staircases",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85127265",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0116",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Shearman, Ernest Charles, 1859-1939",
+    "answer": "http://id.loc.gov/authorities/names/no2010000771",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0116",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longmans, Green & Co.",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "The imprint of 1880 to 1959 with an ampersand: the same house as 'Longmans, Green, and Co.'",
+    "or": "http://id.loc.gov/authorities/names/no91016531"
+  },
+  {
+    "record": "ELA-H0116",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Staircases",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85127265",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0117",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Farrand, Beatrix, 1872-1959",
+    "answer": "http://id.loc.gov/authorities/names/n80018078",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0117",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longmans, Green & Co.",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "The imprint of 1880 to 1959 with an ampersand: the same house as 'Longmans, Green, and Co.'",
+    "or": "http://id.loc.gov/authorities/names/no91016531"
+  },
+  {
+    "record": "ELA-H0117",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Gardening",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053089",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0118",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Lawrence, Elizabeth, 1904-1985",
+    "answer": "http://id.loc.gov/authorities/names/n84078063",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0118",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longmans",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "The house's imprint in the 1960s."
+  },
+  {
+    "record": "ELA-H0118",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Rock gardens",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85114667",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0119",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Scott, Michael, 1905-1989",
+    "answer": "http://id.loc.gov/authorities/names/n96058535",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0119",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longmans",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "The house's imprint in the 1960s."
+  },
+  {
+    "record": "ELA-H0119",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006650",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0120",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Fleetwood-Hesketh, Peter, 1905-1985",
+    "answer": "http://id.loc.gov/authorities/names/nb2009010090",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0120",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longmans",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "The house's imprint in the 1960s."
+  },
+  {
+    "record": "ELA-H0120",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Gothic",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006792",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0121",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Maxwell, Robert, 1922-2020",
+    "answer": "http://id.loc.gov/authorities/names/n82001515",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0121",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longman",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "The house's imprint from 1969."
+  },
+  {
+    "record": "ELA-H0121",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Arts and crafts movement",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85008473",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0122",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Rogers, Richard, 1933-2021",
+    "answer": "http://id.loc.gov/authorities/names/n78021296",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0122",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longman",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "The house's imprint from 1969."
+  },
+  {
+    "record": "ELA-H0122",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Vernacular architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85142845",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0123",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Harvey, John, 1911-1997",
+    "answer": "http://id.loc.gov/authorities/names/n50024668",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0123",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longman",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "The house's imprint from 1969."
+  },
+  {
+    "record": "ELA-H0123",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Church architecture England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85025572",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0124",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Barry, Charles, 1795-1860",
+    "answer": "http://id.loc.gov/authorities/names/n83062663",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0124",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longman & Co.",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "A cataloguer's shortening of whichever long imprint the title page had.",
+    "or": "http://id.loc.gov/authorities/names/nr2002013989"
+  },
+  {
+    "record": "ELA-H0124",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Cottages",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85033295",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0125",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Reveley, Henry Willey, 1789-1875",
+    "answer": "http://id.loc.gov/authorities/names/no2018043056",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0125",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longman & Co.",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "A cataloguer's shortening of whichever long imprint the title page had.",
+    "or": "http://id.loc.gov/authorities/names/nr2002013989"
+  },
+  {
+    "record": "ELA-H0125",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Vernacular architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85142845",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0126",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Deane, Thomas Newenham, 1828-1899",
+    "answer": "http://id.loc.gov/authorities/names/nr94013056",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0126",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longman & Co.",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "A cataloguer's shortening of whichever long imprint the title page had.",
+    "or": "http://id.loc.gov/authorities/names/nr2002013989"
+  },
+  {
+    "record": "ELA-H0126",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Brickwork",
+    "answer": "http://id.loc.gov/authorities/subjects/sh2001003032",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0127",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Fraser, James, 1793-1863",
+    "answer": "http://id.loc.gov/authorities/names/nb2011000525",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0127",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Messrs. Longman",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "As a bookseller's list has it. The same house."
+  },
+  {
+    "record": "ELA-H0127",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Gardens, English",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053128",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0128",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Wilkinson, William, 1819-1901",
+    "answer": "http://id.loc.gov/authorities/names/n87911177",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0128",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Messrs. Longman",
+    "answer": "http://id.loc.gov/authorities/names/n81053696",
+    "alone": false,
+    "why": "As a bookseller's list has it. The same house."
+  },
+  {
+    "record": "ELA-H0128",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006650",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0129",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Hardwick, Thomas, 1752-1829",
+    "answer": "http://id.loc.gov/authorities/names/n89637721",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0129",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Longman and Broderip",
+    "answer": "http://id.loc.gov/authorities/names/nr93048264",
+    "alone": false,
+    "why": "APART: music sellers and instrument makers in Cheapside, a different business. It came in a donor's box. Whether its James Longman was kin to the publishers the key does not say; the firm is not the publishing house."
+  },
+  {
+    "record": "ELA-H0129",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architectural drawing",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006587",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0201",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Wardell, William Wilkinson, 1823-1899",
+    "answer": "http://id.loc.gov/authorities/names/n2001010778",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0201",
+    "lesson": 6,
+    "tag": "260",
+    "written": "J. P. Thackwray",
+    "answer": "own:thackwray-firm",
+    "alone": false,
+    "why": "The firm under its founder's own name."
+  },
+  {
+    "record": "ELA-H0201",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architects Great Britain",
+    "answer": "http://id.loc.gov/authorities/subjects/sh2009115341",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0202",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Aitchison, George, 1825-1910",
+    "answer": "http://id.loc.gov/authorities/names/nr89016541",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0202",
+    "lesson": 6,
+    "tag": "260",
+    "written": "J. P. Thackwray",
+    "answer": "own:thackwray-firm",
+    "alone": false,
+    "why": "The firm under its founder's own name."
+  },
+  {
+    "record": "ELA-H0202",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Decoration and ornament, Architectural",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85036275",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0203",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Grimthorpe, Edmund Beckett, Baron, 1816-1905",
+    "answer": "http://id.loc.gov/authorities/names/n87895362",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0203",
+    "lesson": 6,
+    "tag": "260",
+    "written": "J. P. Thackwray",
+    "answer": "own:thackwray-firm",
+    "alone": false,
+    "why": "The firm under its founder's own name."
+  },
+  {
+    "record": "ELA-H0203",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Country homes England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85033460",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0204",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Shaw, Richard Norman, 1831-1912",
+    "answer": "http://id.loc.gov/authorities/names/n82154757",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0204",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Thackwray and Sons",
+    "answer": "own:thackwray-firm",
+    "alone": false,
+    "why": "The firm once his sons had joined it."
+  },
+  {
+    "record": "ELA-H0204",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Gothic",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006792",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0205",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Morris, James A. (James Archibald), 1857-1942",
+    "answer": "http://id.loc.gov/authorities/names/no2013093327",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0205",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Thackwray and Sons",
+    "answer": "own:thackwray-firm",
+    "alone": false,
+    "why": "The firm once his sons had joined it."
+  },
+  {
+    "record": "ELA-H0205",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Domestic England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006738",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0206",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Tipping, H. Avray (Henry Avray), 1855-1933",
+    "answer": "http://id.loc.gov/authorities/names/nr95041924",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0206",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Thackwray and Sons",
+    "answer": "own:thackwray-firm",
+    "alone": false,
+    "why": "The firm once his sons had joined it."
+  },
+  {
+    "record": "ELA-H0206",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Staircases",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85127265",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0207",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Penrose, F. C. (Francis Cranmer), 1817-1903",
+    "answer": "http://id.loc.gov/authorities/names/nr98028328",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0207",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Thackwray & Sons, Nurserymen, Marrowfield",
+    "answer": "own:thackwray-firm",
+    "alone": false,
+    "why": "The same firm, with its trade and town in the imprint."
+  },
+  {
+    "record": "ELA-H0207",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Domestic England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006738",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0208",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Mackintosh, Charles Rennie, 1868-1928",
+    "answer": "http://id.loc.gov/authorities/names/n79109001",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0208",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Thackwray & Sons, Nurserymen, Marrowfield",
+    "answer": "own:thackwray-firm",
+    "alone": false,
+    "why": "The same firm, with its trade and town in the imprint."
+  },
+  {
+    "record": "ELA-H0208",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture Details",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006626",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0209",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Peto, Harold A. (Harold Ainsworth), 1854-1933",
+    "answer": "http://id.loc.gov/authorities/names/nr96022053",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0209",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Thackwray Brothers",
+    "answer": "own:thackwray-firm",
+    "alone": false,
+    "why": "The firm after the founder's death in 1907."
+  },
+  {
+    "record": "ELA-H0209",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Landscape gardening",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85074420",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0210",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Robinson, W. (William), 1838-1935",
+    "answer": "http://id.loc.gov/authorities/names/n82028465",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0210",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Thackwray Brothers",
+    "answer": "own:thackwray-firm",
+    "alone": false,
+    "why": "The firm after the founder's death in 1907."
+  },
+  {
+    "record": "ELA-H0210",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Rock gardens",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85114667",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0211",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Darbyshire, Alfred, 1839-1908",
+    "answer": "http://id.loc.gov/authorities/names/no00048850",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0211",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Thackwray Brothers",
+    "answer": "own:thackwray-firm",
+    "alone": false,
+    "why": "The firm after the founder's death in 1907."
+  },
+  {
+    "record": "ELA-H0211",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture Scotland",
+    "answer": "http://id.loc.gov/authorities/subjects/sh91001613",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0212",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Page, Russell, 1906-1985",
+    "answer": "http://id.loc.gov/authorities/names/n91027165",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0212",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Thackwray Bros.",
+    "answer": "own:thackwray-firm",
+    "alone": false,
+    "why": "The same, abbreviated."
+  },
+  {
+    "record": "ELA-H0212",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Roses",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85115443",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0213",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Campbell, John Archibald, 1878-1948",
+    "answer": "http://id.loc.gov/authorities/names/no99073655",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0213",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Thackwray Bros.",
+    "answer": "own:thackwray-firm",
+    "alone": false,
+    "why": "The same, abbreviated."
+  },
+  {
+    "record": "ELA-H0213",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Georgian",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006788",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0214",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Edis, Robert W. (Robert William), 1839-1927",
+    "answer": "http://id.loc.gov/authorities/names/no99013442",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0214",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Thackwray and Sons (Marrowfield, England)",
+    "answer": "own:thackwray-firm",
+    "alone": false,
+    "why": "The firm as a body named in the record, with a qualifier a cataloguer added."
+  },
+  {
+    "record": "ELA-H0214",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Brickwork",
+    "answer": "http://id.loc.gov/authorities/subjects/sh2001003032",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0215",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Burnet, John, 1857-1938",
+    "answer": "http://id.loc.gov/authorities/names/nb2007025868",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0215",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Thackwray and Sons (Marrowfield, England)",
+    "answer": "own:thackwray-firm",
+    "alone": false,
+    "why": "The firm as a body named in the record, with a qualifier a cataloguer added."
+  },
+  {
+    "record": "ELA-H0215",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Domestic Great Britain",
+    "answer": "http://id.loc.gov/authorities/subjects/sh2007101300",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0216",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Graham, W. Gordon (William Gordon), 1920-2015",
+    "answer": "http://id.loc.gov/authorities/names/nb90819548",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0216",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Thackwray Memorial Trust",
+    "answer": "own:thackwray-trust",
+    "alone": false,
+    "why": "APART: a charity in the family's name that gave prizes to apprentices. It is not the firm."
+  },
+  {
+    "record": "ELA-H0216",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture Details",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006626",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0217",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Smithson, Alison, 1928-1993",
+    "answer": "http://id.loc.gov/authorities/names/n50013534",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0217",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Thackwray Memorial Trust",
+    "answer": "own:thackwray-trust",
+    "alone": false,
+    "why": "APART: a charity in the family's name that gave prizes to apprentices. It is not the firm."
+  },
+  {
+    "record": "ELA-H0217",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture Scotland",
+    "answer": "http://id.loc.gov/authorities/subjects/sh91001613",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0301",
+    "lesson": 6,
+    "tag": "110",
+    "written": "Marrowfield Horticultural and Architectural Institute",
+    "answer": "own:institute",
+    "alone": false,
+    "why": "Its first name, 1894 to 1934."
+  },
+  {
+    "record": "ELA-H0301",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Gardening",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053089",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0302",
+    "lesson": 6,
+    "tag": "110",
+    "written": "Marrowfield Horticultural and Architectural Institute",
+    "answer": "own:institute",
+    "alone": false,
+    "why": "Its first name, 1894 to 1934."
+  },
+  {
+    "record": "ELA-H0302",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Gardens England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053109",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0303",
+    "lesson": 6,
+    "tag": "110",
+    "written": "Marrowfield Horticultural and Architectural Institute",
+    "answer": "own:institute",
+    "alone": false,
+    "why": "Its first name, 1894 to 1934."
+  },
+  {
+    "record": "ELA-H0303",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Staircases",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85127265",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0304",
+    "lesson": 6,
+    "tag": "110",
+    "written": "Marrowfield Horticultural & Architectural Inst.",
+    "answer": "own:institute",
+    "alone": false,
+    "why": "The first name, abbreviated."
+  },
+  {
+    "record": "ELA-H0304",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture Great Britain",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006653",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0305",
+    "lesson": 6,
+    "tag": "110",
+    "written": "Marrowfield Horticultural & Architectural Inst.",
+    "answer": "own:institute",
+    "alone": false,
+    "why": "The first name, abbreviated."
+  },
+  {
+    "record": "ELA-H0305",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Arts and crafts movement",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85008473",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0306",
+    "lesson": 6,
+    "tag": "110",
+    "written": "Marrowfield Institute of Garden and Building Arts",
+    "answer": "own:institute",
+    "alone": false,
+    "why": "Its second name, 1934 to 1976."
+  },
+  {
+    "record": "ELA-H0306",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Landscape architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85074398",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0307",
+    "lesson": 6,
+    "tag": "110",
+    "written": "Marrowfield Institute of Garden and Building Arts",
+    "answer": "own:institute",
+    "alone": false,
+    "why": "Its second name, 1934 to 1976."
+  },
+  {
+    "record": "ELA-H0307",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Domestic Great Britain",
+    "answer": "http://id.loc.gov/authorities/subjects/sh2007101300",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0308",
+    "lesson": 6,
+    "tag": "110",
+    "written": "Marrowfield Institute of Garden and Building Arts",
+    "answer": "own:institute",
+    "alone": false,
+    "why": "Its second name, 1934 to 1976."
+  },
+  {
+    "record": "ELA-H0308",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Botanical illustration",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85015970",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0309",
+    "lesson": 6,
+    "tag": "110",
+    "written": "Marrowfield Institute",
+    "answer": "own:institute",
+    "alone": false,
+    "why": "What everyone called it."
+  },
+  {
+    "record": "ELA-H0309",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Roses",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85115443",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0310",
+    "lesson": 6,
+    "tag": "110",
+    "written": "Marrowfield Institute",
+    "answer": "own:institute",
+    "alone": false,
+    "why": "What everyone called it."
+  },
+  {
+    "record": "ELA-H0310",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Kitchen gardens",
+    "answer": "http://id.loc.gov/authorities/subjects/sh98000270",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0311",
+    "lesson": 6,
+    "tag": "110",
+    "written": "Marrowfield Institute",
+    "answer": "own:institute",
+    "alone": false,
+    "why": "What everyone called it."
+  },
+  {
+    "record": "ELA-H0311",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Landscape architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85074398",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0312",
+    "lesson": 6,
+    "tag": "110",
+    "written": "Example Library and Archive",
+    "answer": "own:institute",
+    "alone": false,
+    "why": "Its name since 1976. The same body: the history says how it came by the name."
+  },
+  {
+    "record": "ELA-H0312",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Kitchen gardens",
+    "answer": "http://id.loc.gov/authorities/subjects/sh98000270",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0313",
+    "lesson": 6,
+    "tag": "110",
+    "written": "Example Library and Archive",
+    "answer": "own:institute",
+    "alone": false,
+    "why": "Its name since 1976. The same body: the history says how it came by the name."
+  },
+  {
+    "record": "ELA-H0313",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Botanical illustration",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85015970",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0314",
+    "lesson": 6,
+    "tag": "110",
+    "written": "Example Library and Archive",
+    "answer": "own:institute",
+    "alone": false,
+    "why": "Its name since 1976. The same body: the history says how it came by the name."
+  },
+  {
+    "record": "ELA-H0314",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Georgian",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006788",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0315",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Jellicoe, Geoffrey, 1900-1996",
+    "answer": "http://id.loc.gov/authorities/names/n50038441",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0315",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Marrowfield Institute of Garden and Building Arts. Library",
+    "answer": "own:institute-library",
+    "alone": false,
+    "why": "A PART of the institution: its library, named as a body of its own."
+  },
+  {
+    "record": "ELA-H0315",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Botanical illustration",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85015970",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0316",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Braddell, Darcy, 1884-1970",
+    "answer": "http://id.loc.gov/authorities/names/no2014096301",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0316",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Marrowfield Institute of Garden and Building Arts. Library",
+    "answer": "own:institute-library",
+    "alone": false,
+    "why": "A PART of the institution: its library, named as a body of its own."
+  },
+  {
+    "record": "ELA-H0316",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006650",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0317",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Robson, Edward Robert, 1835-1917",
+    "answer": "http://id.loc.gov/authorities/names/no00035700",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0317",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Marrowfield Gardeners' Mutual Improvement Society",
+    "answer": "own:marrowfield-gardeners",
+    "alone": false,
+    "why": "APART: another society of the town."
+  },
+  {
+    "record": "ELA-H0317",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Domestic England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006738",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0318",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Jacob, S. S. (Samuel Swinton), Sir, 1841-1917",
+    "answer": "http://id.loc.gov/authorities/names/nr96011163",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0318",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Marrowfield Gardeners' Mutual Improvement Society",
+    "answer": "own:marrowfield-gardeners",
+    "alone": false,
+    "why": "APART: another society of the town."
+  },
+  {
+    "record": "ELA-H0318",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architects Great Britain",
+    "answer": "http://id.loc.gov/authorities/subjects/sh2009115341",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0319",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Lock, Max, 1909-1988",
+    "answer": "http://id.loc.gov/authorities/names/nb99123078",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0319",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Marrowfield Urban District Council",
+    "answer": "own:marrowfield-council",
+    "alone": false,
+    "why": "APART: the local authority."
+  },
+  {
+    "record": "ELA-H0319",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture Details",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006626",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0320",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Wright, Richardson Little, 1887-1961",
+    "answer": "http://id.loc.gov/authorities/names/n50028682",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0320",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Marrowfield Urban District Council",
+    "answer": "own:marrowfield-council",
+    "alone": false,
+    "why": "APART: the local authority."
+  },
+  {
+    "record": "ELA-H0320",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Roses",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85115443",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0401",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Hardwick, Thomas, 1752-1829",
+    "answer": "http://id.loc.gov/authorities/names/n89637721",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0401",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Horticultural Society of London",
+    "answer": "http://id.loc.gov/authorities/names/n80002921",
+    "alone": false,
+    "why": "The earlier name of the Royal Horticultural Society.",
+    "or": "http://id.loc.gov/authorities/names/n85322572"
+  },
+  {
+    "record": "ELA-H0401",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architectural drawing",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006587",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0402",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Alexander, William, 1806-1888",
+    "answer": "http://id.loc.gov/authorities/names/n94800251",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0402",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Horticultural Society of London",
+    "answer": "http://id.loc.gov/authorities/names/n80002921",
+    "alone": false,
+    "why": "The earlier name of the Royal Horticultural Society.",
+    "or": "http://id.loc.gov/authorities/names/n85322572"
+  },
+  {
+    "record": "ELA-H0402",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Decoration and ornament, Architectural",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85036275",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0403",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Schultz, Robert Weir, 1860-1951",
+    "answer": "http://id.loc.gov/authorities/names/nr94015216",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0403",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Horticultural Society",
+    "answer": "http://id.loc.gov/authorities/names/n80002921",
+    "alone": false,
+    "why": "The heading without its qualifier."
+  },
+  {
+    "record": "ELA-H0403",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006611",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0404",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Brierley, Walter, 1862-1926",
+    "answer": "http://id.loc.gov/authorities/names/n89621160",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0404",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Horticultural Society",
+    "answer": "http://id.loc.gov/authorities/names/n80002921",
+    "alone": false,
+    "why": "The heading without its qualifier."
+  },
+  {
+    "record": "ELA-H0404",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture Scotland",
+    "answer": "http://id.loc.gov/authorities/subjects/sh91001613",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0405",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Haywood, William, 1821-1894",
+    "answer": "http://id.loc.gov/authorities/names/n2007181563",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0405",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Horticultural Society",
+    "answer": "http://id.loc.gov/authorities/names/n80002921",
+    "alone": false,
+    "why": "The heading without its qualifier."
+  },
+  {
+    "record": "ELA-H0405",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Domestic Great Britain",
+    "answer": "http://id.loc.gov/authorities/subjects/sh2007101300",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0406",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Oehme, Wolfgang, 1930-2011",
+    "answer": "http://id.loc.gov/authorities/names/n89110106",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0406",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Horticultural Society",
+    "answer": "http://id.loc.gov/authorities/names/n80002921",
+    "alone": false,
+    "why": "The heading without its qualifier."
+  },
+  {
+    "record": "ELA-H0406",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Gardens History",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053103",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0407",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Dawber, E. Guy (Edward Guy), 1861-1938",
+    "answer": "http://id.loc.gov/authorities/names/n86068837",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0407",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Horticultural Society, London",
+    "answer": "http://id.loc.gov/authorities/names/n80002921",
+    "alone": false,
+    "why": "With its town, as an older rule had it."
+  },
+  {
+    "record": "ELA-H0407",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Church architecture England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85025572",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0408",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Christian, Ewan, 1814-1895",
+    "answer": "http://id.loc.gov/authorities/names/nr2001022521",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0408",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Horticultural Society, London",
+    "answer": "http://id.loc.gov/authorities/names/n80002921",
+    "alone": false,
+    "why": "With its town, as an older rule had it."
+  },
+  {
+    "record": "ELA-H0408",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture Great Britain",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006653",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0409",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Shipman, Ellen, 1869-1950",
+    "answer": "http://id.loc.gov/authorities/names/n88172729",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0409",
+    "lesson": 6,
+    "tag": "710",
+    "written": "R.H.S.",
+    "answer": "http://id.loc.gov/authorities/names/n80002921",
+    "alone": false,
+    "why": "Initials. In this library, the Royal Horticultural Society."
+  },
+  {
+    "record": "ELA-H0409",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Landscape architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85074398",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0410",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Dalgliesh, Kenneth, 1887-1964",
+    "answer": "http://id.loc.gov/authorities/names/nb2009019894",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0410",
+    "lesson": 6,
+    "tag": "710",
+    "written": "R.H.S.",
+    "answer": "http://id.loc.gov/authorities/names/n80002921",
+    "alone": false,
+    "why": "Initials. In this library, the Royal Horticultural Society."
+  },
+  {
+    "record": "ELA-H0410",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Georgian",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006788",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0411",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Braddell, Darcy, 1884-1970",
+    "answer": "http://id.loc.gov/authorities/names/no2014096301",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0411",
+    "lesson": 6,
+    "tag": "710",
+    "written": "R.H.S.",
+    "answer": "http://id.loc.gov/authorities/names/n80002921",
+    "alone": false,
+    "why": "Initials. In this library, the Royal Horticultural Society."
+  },
+  {
+    "record": "ELA-H0411",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architects Great Britain",
+    "answer": "http://id.loc.gov/authorities/subjects/sh2009115341",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0412",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Smith, Edwin, 1912-1971",
+    "answer": "http://id.loc.gov/authorities/names/n50013394",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0412",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Hort. Soc.",
+    "answer": "http://id.loc.gov/authorities/names/n80002921",
+    "alone": false,
+    "why": "Miss Calloway's abbreviation."
+  },
+  {
+    "record": "ELA-H0412",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006611",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0413",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Colvin, Howard, 1919-2007",
+    "answer": "http://id.loc.gov/authorities/names/n50031909",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0413",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Hort. Soc.",
+    "answer": "http://id.loc.gov/authorities/names/n80002921",
+    "alone": false,
+    "why": "Miss Calloway's abbreviation."
+  },
+  {
+    "record": "ELA-H0413",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Cottages",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85033295",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0414",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Comper, Ninian, 1864-1960",
+    "answer": "http://id.loc.gov/authorities/names/n95113399",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0414",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Horticultural Society (Great Britain). Lily Committee",
+    "answer": "http://id.loc.gov/authorities/names/n80142326",
+    "alone": false,
+    "why": "A PART: a committee of the Society, with a record of its own."
+  },
+  {
+    "record": "ELA-H0414",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Gothic",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006792",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0415",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Pollitzer, Sigmund, 1913-1982",
+    "answer": "http://id.loc.gov/authorities/names/nr2003036181",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0415",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Horticultural Society (Great Britain). Lily Committee",
+    "answer": "http://id.loc.gov/authorities/names/n80142326",
+    "alone": false,
+    "why": "A PART: a committee of the Society, with a record of its own."
+  },
+  {
+    "record": "ELA-H0415",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Vernacular architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85142845",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0416",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Scott, Michael, 1905-1989",
+    "answer": "http://id.loc.gov/authorities/names/n96058535",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0416",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Horticultural Society's Garden, Wisley",
+    "answer": "own:rhs-wisley",
+    "alone": false,
+    "why": "A PART: the Society's garden. Look for it: if an authority has it, that record is the answer."
+  },
+  {
+    "record": "ELA-H0416",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Arts and crafts movement",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85008473",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0417",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Howarth, Thomas, 1914-2000",
+    "answer": "http://id.loc.gov/authorities/names/n98023456",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0417",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Horticultural Society's Garden, Wisley",
+    "answer": "own:rhs-wisley",
+    "alone": false,
+    "why": "A PART: the Society's garden. Look for it: if an authority has it, that record is the answer."
+  },
+  {
+    "record": "ELA-H0417",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006650",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0418",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Mardall, C. S. (Cyril Sjöstrom), 1909-1994",
+    "answer": "http://id.loc.gov/authorities/names/nr96017587",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0418",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Caledonian Horticultural Society",
+    "answer": "http://id.loc.gov/authorities/names/no2011052835",
+    "alone": false,
+    "why": "APART: the Scottish society."
+  },
+  {
+    "record": "ELA-H0418",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Domestic England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006738",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0419",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Baldwin, Thomas, 1807-1887",
+    "answer": "http://id.loc.gov/authorities/names/n85181012",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0419",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Caledonian Horticultural Society",
+    "answer": "http://id.loc.gov/authorities/names/no2011052835",
+    "alone": false,
+    "why": "APART: the Scottish society."
+  },
+  {
+    "record": "ELA-H0419",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architectural drawing",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006587",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0420",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Repton, J. Adey (John Adey), 1775-1860",
+    "answer": "http://id.loc.gov/authorities/names/n85049499",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0420",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Caledonian Horticultural Society",
+    "answer": "http://id.loc.gov/authorities/names/no2011052835",
+    "alone": false,
+    "why": "APART from the London society, and the same body as the Royal Caledonian under its earlier name.",
+    "or": "http://id.loc.gov/authorities/names/nr97029437"
+  },
+  {
+    "record": "ELA-H0420",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006611",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0421",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Bryce, David, 1803-1876",
+    "answer": "http://id.loc.gov/authorities/names/n77000271",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0421",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Massachusetts Horticultural Society",
+    "answer": "http://id.loc.gov/authorities/names/n85145572",
+    "alone": false,
+    "why": "APART: the society in Boston."
+  },
+  {
+    "record": "ELA-H0421",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Vernacular architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85142845",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0422",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Phipps, Charles John, 1835-1897",
+    "answer": "http://id.loc.gov/authorities/names/no2009101972",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0422",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Massachusetts Horticultural Society",
+    "answer": "http://id.loc.gov/authorities/names/n85145572",
+    "alone": false,
+    "why": "APART: the society in Boston."
+  },
+  {
+    "record": "ELA-H0422",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006611",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0501",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Smith, John, 1781-1852",
+    "answer": "http://id.loc.gov/authorities/names/nb2011000354",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0501",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Institute of British Architects",
+    "answer": "http://id.loc.gov/authorities/names/n80125844",
+    "alone": false,
+    "why": "The earlier name of the Royal Institute of British Architects.",
+    "or": "http://id.loc.gov/authorities/names/no2015139000"
+  },
+  {
+    "record": "ELA-H0501",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Victorian",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006877",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0502",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Buist, Robert, 1805-1880",
+    "answer": "http://id.loc.gov/authorities/names/n86833780",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0502",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Institute of British Architects",
+    "answer": "http://id.loc.gov/authorities/names/n80125844",
+    "alone": false,
+    "why": "The earlier name of the Royal Institute of British Architects.",
+    "or": "http://id.loc.gov/authorities/names/no2015139000"
+  },
+  {
+    "record": "ELA-H0502",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Gardens History",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053103",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0503",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Brown, G. Baldwin (Gerard Baldwin), 1849-1932",
+    "answer": "http://id.loc.gov/authorities/names/no95056408",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0503",
+    "lesson": 6,
+    "tag": "710",
+    "written": "R.I.B.A.",
+    "answer": "http://id.loc.gov/authorities/names/n80125844",
+    "alone": false,
+    "why": "Initials."
+  },
+  {
+    "record": "ELA-H0503",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture Details",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006626",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0504",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Powell, Geoffry, 1920-1999",
+    "answer": "http://id.loc.gov/authorities/names/no2012019493",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0504",
+    "lesson": 6,
+    "tag": "710",
+    "written": "R.I.B.A.",
+    "answer": "http://id.loc.gov/authorities/names/n80125844",
+    "alone": false,
+    "why": "Initials."
+  },
+  {
+    "record": "ELA-H0504",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture Details",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006626",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0505",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Charles, Martin, 1940-2012",
+    "answer": "http://id.loc.gov/authorities/names/nr90009500",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0505",
+    "lesson": 6,
+    "tag": "710",
+    "written": "R.I.B.A.",
+    "answer": "http://id.loc.gov/authorities/names/n80125844",
+    "alone": false,
+    "why": "Initials."
+  },
+  {
+    "record": "ELA-H0505",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Decoration and ornament, Architectural",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85036275",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0506",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Fry, Maxwell, 1899-1987",
+    "answer": "http://id.loc.gov/authorities/names/n50041603",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0506",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Inst. of British Architects",
+    "answer": "http://id.loc.gov/authorities/names/n80125844",
+    "alone": false,
+    "why": "Miss Calloway's abbreviation."
+  },
+  {
+    "record": "ELA-H0506",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Arts and crafts movement",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85008473",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0507",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Farrand, Beatrix, 1872-1959",
+    "answer": "http://id.loc.gov/authorities/names/n80018078",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0507",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Inst. of British Architects",
+    "answer": "http://id.loc.gov/authorities/names/n80125844",
+    "alone": false,
+    "why": "Miss Calloway's abbreviation."
+  },
+  {
+    "record": "ELA-H0507",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Gardening",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053089",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0508",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Fawcett, W. M. (William Milner), 1832-1908",
+    "answer": "http://id.loc.gov/authorities/names/no94029201",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0508",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Institute of British Architects. Library",
+    "answer": "http://id.loc.gov/authorities/names/n88640049",
+    "alone": false,
+    "why": "A PART: the Institute's library, which has a record of its own."
+  },
+  {
+    "record": "ELA-H0508",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Farm buildings",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85047200",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0509",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Morris, Cedric, 1889-1982",
+    "answer": "http://id.loc.gov/authorities/names/n84050762",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0509",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Institute of British Architects. Library",
+    "answer": "http://id.loc.gov/authorities/names/n88640049",
+    "alone": false,
+    "why": "A PART: the Institute's library, which has a record of its own."
+  },
+  {
+    "record": "ELA-H0509",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Gardens, English",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053128",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0510",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Giles, Alfred, 1853-1920",
+    "answer": "http://id.loc.gov/authorities/names/nr94018701",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0510",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Institute of the Architects of Ireland",
+    "answer": "http://id.loc.gov/authorities/names/n91013392",
+    "alone": false,
+    "why": "APART: the Irish institute."
+  },
+  {
+    "record": "ELA-H0510",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Cottages",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85033295",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0511",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Jekyll, Gertrude, 1843-1932",
+    "answer": "http://id.loc.gov/authorities/names/n82020050",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0511",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Institute of the Architects of Ireland",
+    "answer": "http://id.loc.gov/authorities/names/n91013392",
+    "alone": false,
+    "why": "APART: the Irish institute."
+  },
+  {
+    "record": "ELA-H0511",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Gardens Design",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053102",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0512",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Wilkinson, Leslie, 1882-1973",
+    "answer": "http://id.loc.gov/authorities/names/n83141726",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0512",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Incorporation of Architects in Scotland",
+    "answer": "http://id.loc.gov/authorities/names/n81022011",
+    "alone": false,
+    "why": "APART: the Scottish body."
+  },
+  {
+    "record": "ELA-H0512",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Gothic",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006792",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0513",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Farrand, Beatrix, 1872-1959",
+    "answer": "http://id.loc.gov/authorities/names/n80018078",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0513",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Royal Incorporation of Architects in Scotland",
+    "answer": "http://id.loc.gov/authorities/names/n81022011",
+    "alone": false,
+    "why": "APART: the Scottish body."
+  },
+  {
+    "record": "ELA-H0513",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Gardens Design",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053102",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0514",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Lock, Max, 1909-1988",
+    "answer": "http://id.loc.gov/authorities/names/nb99123078",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0514",
+    "lesson": 6,
+    "tag": "710",
+    "written": "American Institute of Architects",
+    "answer": "http://id.loc.gov/authorities/names/n79053945",
+    "alone": false,
+    "why": "APART: the American institute."
+  },
+  {
+    "record": "ELA-H0514",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Gothic",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006792",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0515",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Collins, Peter, 1920-1981",
+    "answer": "http://id.loc.gov/authorities/names/n88026566",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0515",
+    "lesson": 6,
+    "tag": "710",
+    "written": "American Institute of Architects",
+    "answer": "http://id.loc.gov/authorities/names/n79053945",
+    "alone": false,
+    "why": "APART: the American institute."
+  },
+  {
+    "record": "ELA-H0515",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Vernacular architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85142845",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0601",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Tinsley, William, 1804-1885",
+    "answer": "http://id.loc.gov/authorities/names/nr94014760",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0601",
+    "lesson": 6,
+    "tag": "260",
+    "written": "James Veitch and Sons, Royal Exotic Nursery",
+    "answer": "http://id.loc.gov/authorities/names/no2001073790",
+    "alone": false,
+    "why": "The Chelsea firm, with its nursery's name."
+  },
+  {
+    "record": "ELA-H0601",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Domestic",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006722",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0602",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Aitchison, George, 1825-1910",
+    "answer": "http://id.loc.gov/authorities/names/nr89016541",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0602",
+    "lesson": 6,
+    "tag": "260",
+    "written": "James Veitch and Sons, Royal Exotic Nursery",
+    "answer": "http://id.loc.gov/authorities/names/no2001073790",
+    "alone": false,
+    "why": "The Chelsea firm, with its nursery's name."
+  },
+  {
+    "record": "ELA-H0602",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Georgian",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006788",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0603",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Fawcett, W. M. (William Milner), 1832-1908",
+    "answer": "http://id.loc.gov/authorities/names/no94029201",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0603",
+    "lesson": 6,
+    "tag": "260",
+    "written": "James Veitch and Sons, Royal Exotic Nursery",
+    "answer": "http://id.loc.gov/authorities/names/no2001073790",
+    "alone": false,
+    "why": "The Chelsea firm, with its nursery's name."
+  },
+  {
+    "record": "ELA-H0603",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architectural drawing",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006587",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0604",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Morley, Samuel, 1809-1886",
+    "answer": "http://id.loc.gov/authorities/names/n88127873",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0604",
+    "lesson": 6,
+    "tag": "260",
+    "written": "J. Veitch & Sons",
+    "answer": "http://id.loc.gov/authorities/names/no2001073790",
+    "alone": false,
+    "why": "The Chelsea firm, with an initial."
+  },
+  {
+    "record": "ELA-H0604",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Botanical illustration",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85015970",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0605",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Belcher, John, 1841-1913",
+    "answer": "http://id.loc.gov/authorities/names/nr93000027",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0605",
+    "lesson": 6,
+    "tag": "260",
+    "written": "J. Veitch & Sons",
+    "answer": "http://id.loc.gov/authorities/names/no2001073790",
+    "alone": false,
+    "why": "The Chelsea firm, with an initial."
+  },
+  {
+    "record": "ELA-H0605",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Farm buildings",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85047200",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0606",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Woodyer, Henry, 1816-1896",
+    "answer": "http://id.loc.gov/authorities/names/nb2002027961",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0606",
+    "lesson": 6,
+    "tag": "260",
+    "written": "J. Veitch & Sons",
+    "answer": "http://id.loc.gov/authorities/names/no2001073790",
+    "alone": false,
+    "why": "The Chelsea firm, with an initial."
+  },
+  {
+    "record": "ELA-H0606",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture Great Britain",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006653",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0607",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Ricardo, Halsey, 1854-1928",
+    "answer": "http://id.loc.gov/authorities/names/nr90016517",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0607",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Veitch & Sons",
+    "answer": "http://id.loc.gov/authorities/names/no2001073790",
+    "alone": false,
+    "why": "'Sons' and a Chelsea imprint: the Chelsea firm."
+  },
+  {
+    "record": "ELA-H0607",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Domestic England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006738",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0608",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Grimthorpe, Edmund Beckett, Baron, 1816-1905",
+    "answer": "http://id.loc.gov/authorities/names/n87895362",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0608",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Veitch & Sons",
+    "answer": "http://id.loc.gov/authorities/names/no2001073790",
+    "alone": false,
+    "why": "'Sons' and a Chelsea imprint: the Chelsea firm."
+  },
+  {
+    "record": "ELA-H0608",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Decoration and ornament, Architectural",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85036275",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0609",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Mackintosh, Charles Rennie, 1868-1928",
+    "answer": "http://id.loc.gov/authorities/names/n79109001",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0609",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Messrs. Veitch",
+    "answer": "http://id.loc.gov/authorities/names/no2001073790",
+    "alone": false,
+    "why": "A London imprint: the Chelsea firm. With no town it could not be told."
+  },
+  {
+    "record": "ELA-H0609",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Domestic England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006738",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0610",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Preedy, Frederick, 1820-1898",
+    "answer": "http://id.loc.gov/authorities/names/nr98003366",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0610",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Messrs. Veitch",
+    "answer": "http://id.loc.gov/authorities/names/no2001073790",
+    "alone": false,
+    "why": "A London imprint: the Chelsea firm. With no town it could not be told."
+  },
+  {
+    "record": "ELA-H0610",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Georgian",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006788",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0611",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Jackson, Thomas Graham, Sir, 1835-1924",
+    "answer": "http://id.loc.gov/authorities/names/n50027951",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0611",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Robert Veitch & Son",
+    "answer": "own:veitch-exeter",
+    "alone": false,
+    "why": "APART: the Exeter firm, after the business was divided."
+  },
+  {
+    "record": "ELA-H0611",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Arts and crafts movement",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85008473",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0612",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Audsley, George Ashdown, 1838-1925",
+    "answer": "http://id.loc.gov/authorities/names/n82255588",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0612",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Robert Veitch & Son",
+    "answer": "own:veitch-exeter",
+    "alone": false,
+    "why": "APART: the Exeter firm, after the business was divided."
+  },
+  {
+    "record": "ELA-H0612",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architects Great Britain",
+    "answer": "http://id.loc.gov/authorities/subjects/sh2009115341",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0613",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Giles, Alfred, 1853-1920",
+    "answer": "http://id.loc.gov/authorities/names/nr94018701",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0613",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Robert Veitch & Son",
+    "answer": "own:veitch-exeter",
+    "alone": false,
+    "why": "APART: the Exeter firm, after the business was divided."
+  },
+  {
+    "record": "ELA-H0613",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Gothic",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006792",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0614",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Preedy, Frederick, 1820-1898",
+    "answer": "http://id.loc.gov/authorities/names/nr98003366",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0614",
+    "lesson": 6,
+    "tag": "260",
+    "written": "R. Veitch & Son",
+    "answer": "own:veitch-exeter",
+    "alone": false,
+    "why": "APART from the Chelsea firm: the Exeter firm with an initial."
+  },
+  {
+    "record": "ELA-H0614",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Church architecture England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85025572",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0615",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Crossland, W. H. (William Henry), 1835-1908",
+    "answer": "http://id.loc.gov/authorities/names/nr99030015",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0615",
+    "lesson": 6,
+    "tag": "260",
+    "written": "R. Veitch & Son",
+    "answer": "own:veitch-exeter",
+    "alone": false,
+    "why": "APART from the Chelsea firm: the Exeter firm with an initial."
+  },
+  {
+    "record": "ELA-H0615",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Domestic Great Britain",
+    "answer": "http://id.loc.gov/authorities/subjects/sh2007101300",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0616",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Smirke, Sydney, 1798-1877",
+    "answer": "http://id.loc.gov/authorities/names/n79079967",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0616",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Veitch and Son",
+    "answer": "own:veitch-exeter",
+    "alone": false,
+    "why": "A JUDGEMENT: an Exeter imprint from before the division. The key puts it with the Exeter nursery; it could as well stand alone as the parent of both."
+  },
+  {
+    "record": "ELA-H0616",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture Great Britain",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006653",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0617",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Byrne, Patrick, 1783-1864",
+    "answer": "http://id.loc.gov/authorities/names/no2010030010",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0617",
+    "lesson": 6,
+    "tag": "260",
+    "written": "Veitch and Son",
+    "answer": "own:veitch-exeter",
+    "alone": false,
+    "why": "A JUDGEMENT: an Exeter imprint from before the division. The key puts it with the Exeter nursery; it could as well stand alone as the parent of both."
+  },
+  {
+    "record": "ELA-H0617",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Country homes England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85033460",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0701",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Kipling, John Lockwood, 1837-1911",
+    "answer": "http://id.loc.gov/authorities/names/n84806738",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0701",
+    "lesson": 6,
+    "tag": "710",
+    "written": "South Kensington Museum",
+    "answer": "http://id.loc.gov/authorities/names/n79066252",
+    "alone": false,
+    "why": "The Victoria and Albert Museum's name until 1899.",
+    "or": "http://id.loc.gov/authorities/names/n79066253"
+  },
+  {
+    "record": "ELA-H0701",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Domestic England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006738",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0702",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Barnsley, Ernest, 1863-1926",
+    "answer": "http://id.loc.gov/authorities/names/n77001284",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0702",
+    "lesson": 6,
+    "tag": "710",
+    "written": "South Kensington Museum",
+    "answer": "http://id.loc.gov/authorities/names/n79066252",
+    "alone": false,
+    "why": "The Victoria and Albert Museum's name until 1899.",
+    "or": "http://id.loc.gov/authorities/names/n79066253"
+  },
+  {
+    "record": "ELA-H0702",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Gothic",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006792",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0703",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Penrose, F. C. (Francis Cranmer), 1817-1903",
+    "answer": "http://id.loc.gov/authorities/names/nr98028328",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0703",
+    "lesson": 6,
+    "tag": "710",
+    "written": "South Kensington Museum",
+    "answer": "http://id.loc.gov/authorities/names/n79066252",
+    "alone": false,
+    "why": "The Victoria and Albert Museum's name until 1899.",
+    "or": "http://id.loc.gov/authorities/names/n79066253"
+  },
+  {
+    "record": "ELA-H0703",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Georgian",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006788",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0704",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Jesse, Edward, 1780-1868",
+    "answer": "http://id.loc.gov/authorities/names/nr99002737",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0704",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Museum of Ornamental Art",
+    "answer": "http://id.loc.gov/authorities/names/n79066252",
+    "alone": false,
+    "why": "Its first name, at Marlborough House.",
+    "or": "http://id.loc.gov/authorities/names/n79066254"
+  },
+  {
+    "record": "ELA-H0704",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006611",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0705",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Knight, Emerson, 1882-1960",
+    "answer": "http://id.loc.gov/authorities/names/n85296815",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0705",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Victoria & Albert Museum, South Kensington",
+    "answer": "http://id.loc.gov/authorities/names/n79066252",
+    "alone": false,
+    "why": "With an ampersand and its place."
+  },
+  {
+    "record": "ELA-H0705",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Landscape architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85074398",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0706",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Benson, W. A. S. (William Arthur Smith), 1854-1924",
+    "answer": "http://id.loc.gov/authorities/names/nr2005016067",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0706",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Victoria & Albert Museum, South Kensington",
+    "answer": "http://id.loc.gov/authorities/names/n79066252",
+    "alone": false,
+    "why": "With an ampersand and its place."
+  },
+  {
+    "record": "ELA-H0706",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Farm buildings",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85047200",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0707",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Smith, Edwin, 1912-1971",
+    "answer": "http://id.loc.gov/authorities/names/n50013394",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0707",
+    "lesson": 6,
+    "tag": "710",
+    "written": "V. & A. Museum",
+    "answer": "http://id.loc.gov/authorities/names/n79066252",
+    "alone": false,
+    "why": "Miss Calloway's abbreviation."
+  },
+  {
+    "record": "ELA-H0707",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architectural drawing",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006587",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0708",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Chapman, Robert L., 1920-2002",
+    "answer": "http://id.loc.gov/authorities/names/n97020475",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0708",
+    "lesson": 6,
+    "tag": "710",
+    "written": "V. & A. Museum",
+    "answer": "http://id.loc.gov/authorities/names/n79066252",
+    "alone": false,
+    "why": "Miss Calloway's abbreviation."
+  },
+  {
+    "record": "ELA-H0708",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Brickwork",
+    "answer": "http://id.loc.gov/authorities/subjects/sh2001003032",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0709",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Lubetkin, Berthold, 1901-1990",
+    "answer": "http://id.loc.gov/authorities/names/n82064155",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0709",
+    "lesson": 6,
+    "tag": "710",
+    "written": "V. & A. Museum",
+    "answer": "http://id.loc.gov/authorities/names/n79066252",
+    "alone": false,
+    "why": "Miss Calloway's abbreviation."
+  },
+  {
+    "record": "ELA-H0709",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Church architecture England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85025572",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0710",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Carhart, Arthur Hawthorne, 1892-1978",
+    "answer": "http://id.loc.gov/authorities/names/no93030041",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0710",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Victoria and Albert Museum. Library",
+    "answer": "http://id.loc.gov/authorities/names/n50058989",
+    "alone": false,
+    "why": "A PART: the Museum's library, which the authority knows by its later name, the National Art Library."
+  },
+  {
+    "record": "ELA-H0710",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Roses",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85115443",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0711",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Sachs, Edwin O., 1870-1919",
+    "answer": "http://id.loc.gov/authorities/names/nr99029622",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0711",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Victoria and Albert Museum. Library",
+    "answer": "http://id.loc.gov/authorities/names/n50058989",
+    "alone": false,
+    "why": "A PART: the Museum's library, which the authority knows by its later name, the National Art Library."
+  },
+  {
+    "record": "ELA-H0711",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Gothic",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006792",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0712",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Atkinson, Robert, 1883-1952",
+    "answer": "http://id.loc.gov/authorities/names/n90691252",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0712",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Bethnal Green Museum",
+    "answer": "http://id.loc.gov/authorities/names/n50077080",
+    "alone": false,
+    "why": "A PART: the Museum's branch in the East End, with a record of its own."
+  },
+  {
+    "record": "ELA-H0712",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Cottages",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85033295",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0713",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Leiper, William, 1839-1916",
+    "answer": "http://id.loc.gov/authorities/names/nr93009667",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0713",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Bethnal Green Museum",
+    "answer": "http://id.loc.gov/authorities/names/n50077080",
+    "alone": false,
+    "why": "A PART: the Museum's branch in the East End, with a record of its own."
+  },
+  {
+    "record": "ELA-H0713",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Georgian",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006788",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0714",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Mather, Rick, 1937-2013",
+    "answer": "http://id.loc.gov/authorities/names/n87871310",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0714",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Science Museum (Great Britain)",
+    "answer": "http://id.loc.gov/authorities/names/n79066251",
+    "alone": false,
+    "why": "APART: a separate museum, though it began in the same building."
+  },
+  {
+    "record": "ELA-H0714",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Architecture, Domestic England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006738",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0715",
+    "lesson": 6,
+    "tag": "100",
+    "written": "Gray, Eileen, 1878-1976",
+    "answer": "http://id.loc.gov/authorities/names/n80036940",
+    "alone": true
+  },
+  {
+    "record": "ELA-H0715",
+    "lesson": 6,
+    "tag": "710",
+    "written": "Science Museum (Great Britain)",
+    "answer": "http://id.loc.gov/authorities/names/n79066251",
+    "alone": false,
+    "why": "APART: a separate museum, though it began in the same building."
+  },
+  {
+    "record": "ELA-H0715",
+    "lesson": 6,
+    "tag": "650",
+    "written": "Decoration and ornament, Architectural",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85036275",
+    "alone": true
+  },
+  {
     "record": "ELA-L0201",
     "lesson": 2,
     "tag": "100",
@@ -570,7 +3862,7 @@
     "lesson": 4,
     "tag": "110",
     "written": "Marrowfield Horticultural and Architectural Institute",
-    "answer": "own",
+    "answer": "own:institute",
     "alone": false,
     "why": "The institution's own first name. No authority holds this one: it is invented, as the history says. Make it the project's own."
   },
@@ -579,7 +3871,7 @@
     "lesson": 4,
     "tag": "100",
     "written": "Thackwray, Josiah Pell, 1831-1907",
-    "answer": "own",
+    "answer": "own:thackwray-josiah-pell",
     "alone": false,
     "why": "The founder. No authority holds this one: it is invented, as the history says. Make it the project's own."
   },
@@ -604,7 +3896,7 @@
     "lesson": 4,
     "tag": "100",
     "written": "Thackwray, Josiah, 1866-1939",
-    "answer": "own",
+    "answer": "own:thackwray-josiah-the-younger",
     "alone": false,
     "why": "The founder's son, the second Josiah: a different man from Josiah Pell Thackwray, and also the project's own."
   },
@@ -621,7 +3913,7 @@
     "lesson": 4,
     "tag": "100",
     "written": "Wynter, Adelaide, 1862-1921",
-    "answer": "own",
+    "answer": "own:wynter-adelaide",
     "alone": false,
     "why": "The garden designer whose papers are the archive. No authority holds this one: it is invented, as the history says. Make it the project's own."
   },
@@ -638,7 +3930,7 @@
     "lesson": 4,
     "tag": "600",
     "written": "Wynter, Adelaide, 1862-1921",
-    "answer": "own",
+    "answer": "own:wynter-adelaide",
     "alone": true,
     "why": "The same woman as the author of 'Notes for a garden on chalk': once she is the project's own, this is settled with her."
   },
@@ -647,7 +3939,7 @@
     "lesson": 4,
     "tag": "110",
     "written": "Marrowfield Horticultural and Architectural Institute",
-    "answer": "own",
+    "answer": "own:institute",
     "alone": true,
     "why": "The same body as in its first annual report."
   },
@@ -656,7 +3948,7 @@
     "lesson": 4,
     "tag": "110",
     "written": "Western Counties Architectural Society",
-    "answer": "own",
+    "answer": "own:western-counties-society",
     "alone": false,
     "why": "The society whose library came in 1947. No authority holds this one: it is invented, as the history says. Make it the project's own."
   },
@@ -673,7 +3965,7 @@
     "lesson": 4,
     "tag": "100",
     "written": "Calloway, Enid",
-    "answer": "own",
+    "answer": "own:calloway-enid",
     "alone": false,
     "why": "The librarian. No authority holds this one: it is invented, as the history says. Make it the project's own."
   },
@@ -682,7 +3974,7 @@
     "lesson": 4,
     "tag": "710",
     "written": "Marrowfield Institute of Garden and Building Arts",
-    "answer": "own",
+    "answer": "own:institute",
     "alone": false,
     "why": "The institution's second name, from 1934. It is the same body as the Marrowfield Horticultural and Architectural Institute under a later name: lesson 6 says how that is recorded."
   },

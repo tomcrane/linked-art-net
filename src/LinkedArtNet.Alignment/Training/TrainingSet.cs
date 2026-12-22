@@ -10,8 +10,11 @@ namespace LinkedArtNet.Alignment.Training;
 /// <param name="Answer">For a field that holds a name: what the name is. An authority record's address; "own" for one no authority holds (the project's own); null where the field is no name.</param>
 /// <param name="Alone">Whether the rules are expected to settle it with no person: the walk's "most of it is done before you sit down".</param>
 /// <param name="Why">The key's reason, in a sentence a learner reads when their decision differs.</param>
-public sealed record TrainingField(string Tag, string Ind, List<string[]> Sub, string? Answer = null, bool Alone = true, string? Why = null)
+/// <param name="Or">A second answer the key takes (an authority's record of this one name of a body that has several).</param>
+public sealed record TrainingField(string Tag, string Ind, List<string[]> Sub, string? Answer = null, bool Alone = true, string? Why = null, string? Or = null)
 {
+    /// <summary>The name the field holds: of an imprint, the publisher as written ($b, without the comma that ends it); of any other, the field as written.</summary>
+    [JsonIgnore] public string Name => Tag == "260" ? string.Join(' ', Sub.Where(s => s[0] == "b").Select(s => s[1].TrimEnd(',', ' '))) : Written;
     /// <summary>The field as the collector reads a heading: its subfields joined by a space.</summary>
     [JsonIgnore] public string Written => string.Join(' ', Sub.Select(s => s[1]));
 }
@@ -20,7 +23,8 @@ public sealed record TrainingField(string Tag, string Ind, List<string[]> Sub, s
 public sealed record TrainingRecord(string Id, int Lesson, string? Year, List<TrainingField> Fields, string? About = null);
 
 /// <summary>One line of the answer key: a name in a record, and what it is.</summary>
-public sealed record KeyLine(string Record, int Lesson, string Tag, string Written, string Answer, bool Alone, string? Why);
+/// <param name="Or">A second answer the key takes.</param>
+public sealed record KeyLine(string Record, int Lesson, string Tag, string Written, string Answer, bool Alone, string? Why, string? Or = null);
 
 /// <summary>
 /// THE TRAINING CATALOGUE (docs/20): the records of a made-up library whose people, bodies, publishers and subjects are real,
@@ -81,7 +85,7 @@ public static class TrainingSet
     /// <param name="About">What makes this one harder than the lesson's example, for the guide.</param>
     public sealed record Planted(string Id, int Lesson, string Year, string Title, string? By, List<string> Imprint, List<PlantedName> Names, List<string>? Subjects = null, string? About = null);
 
-    public static string Address(string answer) => answer == "own" ? "own"
+    public static string Address(string answer) => answer.StartsWith("own", StringComparison.Ordinal) ? answer
         : answer.StartsWith("sh", StringComparison.Ordinal) ? "http://id.loc.gov/authorities/subjects/" + answer : "http://id.loc.gov/authorities/names/" + answer;
 
     /// <summary>The planted records, each made into the fields of a record; a subject the sources do not have is refused by name.</summary>
@@ -172,6 +176,68 @@ public static class TrainingSet
         return records;
     }
 
+    /// <summary>One way a house was written (training/houses.json), and what the key says of it.</summary>
+    /// <param name="Tag">260 for an imprint, 110 or 710 for a body named in the record.</param>
+    /// <param name="Is">"same" (the house under another name), "part" (a part of it) or "apart" (another thing).</param>
+    /// <param name="Answer">An authority record by its short number, or "own:" and a name the key gives the project's own thing.</param>
+    /// <param name="Or">A second record the key takes: an authority's record of this name alone, where it keeps one for each name of a body.</param>
+    public sealed record HouseName(string Written, string Tag, string Is, string Answer, int Records, int From, int To, string Why, string? Town = null, string? Or = null);
+
+    /// <summary>A planted house: names that share a word, some of them one thing written several ways, some parts, some apart.</summary>
+    /// <param name="What">The answer in a paragraph, for the key and the guide.</param>
+    public sealed record House(string Id, string Title, string What, List<HouseName> Names);
+
+    public static List<House> Houses(string path) =>
+        File.Exists(path) ? JsonSerializer.Deserialize<List<House>>(File.ReadAllText(path), Json) ?? [] : [];
+
+    private static readonly string[] OfABody = ["Transactions", "Report of the council for the year", "A catalogue of the library", "Proceedings at the annual meeting", "List of fellows and members", "Rules and regulations", "Journal", "A guide for visitors", "Papers read before the members", "Annual report"];
+
+    /// <summary>The records of the planted houses: each name in as many records as its line says, in the years it was used. Lesson 6.</summary>
+    public static List<TrainingRecord> OfHouses(IReadOnlyList<House> houses, IReadOnlyList<Person> people, IReadOnlyList<Named> names, IReadOnlyList<Publisher> publishers, int seed)
+    {
+        var random = new Random(seed + 6);
+        T Pick<T>(IReadOnlyList<T> from) => from[random.Next(from.Count)];
+        var shelf = people.Where(p => p.OfTheShelf).ToList();
+        var subjects = names.Where(n => n.Kind == "subject").ToList();
+        var records = new List<TrainingRecord>();
+        for (var h = 0; h < houses.Count; h++)
+        {
+            var number = 0;
+            foreach (var name in houses[h].Names)
+                for (var k = 0; k < name.Records; k++)
+                {
+                    var year = random.Next(name.From, name.To + 1);
+                    var fields = new List<TrainingField>();
+                    var house = new TrainingField(name.Tag, "2 ", [["a", name.Written]], Address(name.Answer), false, name.Why, name.Or is null ? null : Address(name.Or));
+                    // an imprint is on somebody's book; a body named as the author has a report or a list of its own; a body added is beside an author
+                    var writers = shelf.Where(w => w.Born + 28 <= year && year <= w.Died).ToList();
+                    var writer = name.Tag == "110" || writers.Count == 0 ? null : Pick(writers);
+                    var ofGardens = writer?.OfGardens ?? random.Next(2) == 0;
+                    string title;
+                    if (writer is null) title = name.Tag == "260" ? "A collection of pieces by several hands" : Pick(OfABody);
+                    else
+                    {
+                        title = string.Format(CultureInfo.InvariantCulture, Pick(ofGardens ? ByGarden : ByBuilding), Pick(ofGardens ? GardenThings : BuildingThings));
+                        title = char.ToUpperInvariant(title[0]) + title[1..];
+                        fields.Add(new("100", "1 ", [["a", writer.Name + ","], ["d", $"{writer.Born}-{writer.Died}"]], writer.Uri));
+                    }
+                    fields.Add(writer is null ? new("245", "10", [["a", title + "."]]) : new("245", "10", [["a", title + " /"], ["c", $"by {writer.Direct}."]]));
+                    if (name.Tag == "260")
+                        fields.Add(house with { Ind = "  ", Sub = [["a", (name.Town ?? "London") + " :"], ["b", name.Written + ","], ["c", year.ToString(CultureInfo.InvariantCulture) + "."]] });
+                    else
+                    {
+                        fields.Add(house);
+                        var inPrint = publishers.Where(p => p.From <= year && year <= p.To).ToList();
+                        var publisher = inPrint.Count > 0 ? Pick(inPrint) : publishers.OrderBy(p => p.From).First();
+                        fields.Add(new("260", "  ", [["a", publisher.Town + " :"], ["b", publisher.Imprint + ","], ["c", year.ToString(CultureInfo.InvariantCulture) + "."]]));
+                    }
+                    fields.Add(Subject(Pick(subjects.Where(s => s.Of == (ofGardens ? "garden" : "building")).ToList())));
+                    records.Add(new($"ELA-H{h + 1:D2}{++number:D2}", 6, year.ToString(CultureInfo.InvariantCulture), fields));
+                }
+        }
+        return records;
+    }
+
     private static TrainingField Subject(Named subject)
     {
         var pieces = subject.Heading.Split("--");
@@ -195,7 +261,7 @@ public static class TrainingSet
     /// <summary>The answer key: a line for every field that holds a name.</summary>
     public static List<KeyLine> Key(IEnumerable<TrainingRecord> records) =>
         [.. records.OrderBy(r => r.Id, StringComparer.Ordinal).SelectMany(r => r.Fields.Where(f => f.Answer is not null)
-            .Select(f => new KeyLine(r.Id, r.Lesson, f.Tag, f.Written, f.Answer!, f.Alone, f.Why)))];
+            .Select(f => new KeyLine(r.Id, r.Lesson, f.Tag, f.Name, f.Answer!, f.Alone, f.Why, f.Or)))];
 
     /// <summary>Makes the catalogue's files in <paramref name="folder"/> from the sources and lessons beside them: <c>library.marcxml</c> and <c>key.json</c>.</summary>
     public static (int Ordinary, int Planted, int Names, int Alone) Make(string folder, int ordinary, int seed)
@@ -203,7 +269,9 @@ public static class TrainingSet
         var people = People(Path.Combine(folder, "sources", "people.tsv"));
         var names = Names(Path.Combine(folder, "sources", "names.tsv"));
         var planted = Lessons(Path.Combine(folder, "lessons.json"), names);
-        var records = Ordinary(people, names, Publishers(Path.Combine(folder, "sources", "publishers.tsv")), ordinary, seed).Concat(planted).ToList();
+        var publishers = Publishers(Path.Combine(folder, "sources", "publishers.tsv"));
+        planted.AddRange(OfHouses(Houses(Path.Combine(folder, "houses.json")), people, names, publishers, seed));
+        var records = Ordinary(people, names, publishers, ordinary, seed).Concat(planted).ToList();
         if (records.GroupBy(r => r.Id).FirstOrDefault(g => g.Count() > 1) is { } twice) throw new InvalidOperationException($"Two records are numbered {twice.Key}.");
         MarcXml(records).Save(Path.Combine(folder, "library.marcxml"));
         var key = Key(records);

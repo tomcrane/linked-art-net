@@ -460,6 +460,16 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   [help without false authority]); what the output says of it; and the error rate over a read sample before
   anything is offered. Full text from OCR or handwriting recognition is the same question at a much larger size
   and worse quality, later.
+  HIS VIEW (2026-12-22): unlike AI reading every MARC record, this is reasonable to do with "informed AI
+  processes, especially if it can be offloaded to users' own subscriptions", because there is not as much text,
+  and AI "can build a reasonable linked art representation of what an entity is actually doing in the archive"
+  (the ROLE, not only the name: who wrote, who received, who is written about). SIZE, from pmc's output: 9,103
+  archive nodes, 6.7 million characters of description (one access statement repeated on every node to leave
+  out), so of the order of two million tokens to read once: tens of dollars at the helpers' prices, an ESTIMATE
+  of mine, not a measured run. TO SETTLE in the design: a node is read with its ancestors' titles and the
+  project's own people as candidates; "the user's own subscription" means either their own key in the back end
+  (as the helpers work today) or THEIR OWN AGENT driving the back end's API (read a node, post a reading), which
+  wants the API to carry it and the terms of such use checked, not assumed.
 - AN ARCHIVE AS A PROJECT (the owner, 2026-12-20): a collection known to be an archive might do without the work
   lookups altogether (an item is "letter", not a title a library also holds), so the desk must read sensibly with
   no work's record; a project says which evidence it has (the manifest). For the output: an item's own description

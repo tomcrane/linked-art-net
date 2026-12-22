@@ -126,3 +126,15 @@ for him to read and change. It plants what the lessons need: a firm under four f
 renamed and one absorbed, a cataloguer's abbreviations, a bureau's retro-conversion, an archive with names at the
 head of a series, a donor's cards as the Dublin Core set. Its real names are from general knowledge and are to be
 checked against the authority records as the lessons table is written. NEXT: step 1 of the order of building above.
+
+**The owner, the same day:** "The work the user has to do should demonstrate that many of the strings are
+_automatically_ resolved and they are typically dealing with the residue." SO, for the lessons table:
+- Most of the three hundred records are ORDINARY: names the rules settle alone. The planted difficulties are the
+  minority (a target to hold the table to: about four names in five settled with no person, counted on the first
+  reconcile and stated in the guide, whatever the figure turns out to be).
+- The walk BEGINS with what the tool did: the front page's count after loading, then a reading of a few automatic
+  matches and why each was safe (lesson 1 becomes this). Only then the desk.
+- Lesson 5 (a wrong match to take back) is the other side of it: automatic does not mean always right, and the
+  rule's list is how one is found.
+- The "how am I doing" page counts the learner's decisions against the residue, not against every name.
+

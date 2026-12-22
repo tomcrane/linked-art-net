@@ -89,8 +89,12 @@ cards. That spreadsheet is the third source.
 ## What this means for you
 
 You have been asked to bring the three catalogues together: to say which names are the same person or body, to tie
-them to the authority files that other libraries use, and to publish the result as linked data. The history above
-is why it is not a clerical job.
+them to the authority files that other libraries use, and to publish the result as linked data.
+
+Most of that is done before you sit down. When the catalogues are loaded, the workbench matches the great majority
+of the names by itself: Gertrude Jekyll written plainly with her dates is Gertrude Jekyll, and nobody needs to be
+asked. The first thing you will look at is the count of what it settled and how. Your work is what is left over,
+and the history above is why there is always something left over:
 
 - The same person is written a dozen ways, by Miss Calloway, the bureau, the archivist and Mr Fenn.
 - Some names are two people. Some pairs of names are one.

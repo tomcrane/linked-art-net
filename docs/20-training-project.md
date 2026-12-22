@@ -137,4 +137,10 @@ _automatically_ resolved and they are typically dealing with the residue." SO, f
 - Lesson 5 (a wrong match to take back) is the other side of it: automatic does not mean always right, and the
   rule's list is how one is found.
 - The "how am I doing" page counts the learner's decisions against the residue, not against every name.
-
+- AND (the owner, a minute later): "but the residue must be big enough to exercise all our features and feel like
+  real work." So the size is set from the residue, not the reverse: every lesson has SEVERAL cards (the first shows
+  the kind, the later ones are the practice, and at least one is harder than the guide's example), which is about
+  120 to 150 things to decide over the three sources: an afternoon and more. If four in five are to settle alone,
+  that is 600 to 750 distinct names, so the library set grows as far as it must (perhaps 400 to 500 records, not
+  300) and the ordinary records are made in bulk by the generator from real, plainly written headings. Both
+  figures are counted on the first reconcile and the table adjusted, never the screens.

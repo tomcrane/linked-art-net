@@ -682,7 +682,7 @@ else
                 <td><strong>@Count("duplicates").ToString("N0")</strong> pair@(Count("duplicates") == 1 ? "" : "s")<br /><span class="small muted">@PartCount("duplicates", "probably-one") probably one · @PartCount("duplicates", "to-look-at") to look at · @PartCount("duplicates", "different-kinds") of different kinds · @PartCount("duplicates", "places-apart") places apart</span></td>
             </tr>
             @* left out of a project that took no identifiers from an import: the back end does not count it there *@
-            <tr @(Model.Summary is not null && !Model.Summary.Checks.Any(x => x.Check == "places") ? "hidden" : null)>
+            <tr hidden="@(Model.Summary is not null && !Model.Summary.Checks.Any(x => x.Check == "places"))">
                 <td><a href="/p/@Model.Dataset/checks?check=places"><strong>Places the import aligned to a namesake</strong></a></td>
                 <td class="small">A place with no qualifier that the 2024 import put on a namesake abroad, where a place of the name stands in @(Model.HomePlace ?? "the project's home place"). Each is decided string by string.</td>
                 <td><strong>@Count("places").ToString("N0")</strong> place@(Count("places") == 1 ? "" : "s")@if (Count("places") > 0 && PartCount("places", "noted") == Count("places")) { <br /><span class="small muted">each left with a note</span> }</td>

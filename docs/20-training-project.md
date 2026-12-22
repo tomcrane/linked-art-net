@@ -192,5 +192,7 @@ as written, subjects that subdivide, works, roles, dates), the archive and the p
 the card rate is the fine adjustment. The key's "alone" for the planted names is my expectation and was wrong
 for 9 of them (7 the rules settled rightly that I had left to a person): it should be SET FROM A MEASURE, not
 guessed, once the lessons are all in.
-HOUSEKEEPING: three trial projects are in the store (`training-try`, `-try2`, `-try3`, about 600 strings each);
-no command removes a project. Either one is built ("remove a project" is an open line of the plan) or they stay.
+HOUSEKEEPING: I said no command removes a project, and was WRONG: `Align remove-project --dataset X` says what a
+project holds and removes nothing; `--remove --confirm X` removes it (what the plan has open is a workbench
+BUTTON for it). `training-try` and `-try2` removed that way 2026-12-22; `training-try3` is THE trial project,
+and each new trial removes the one before. The earlier line above ("no command removes a project") is wrong too.

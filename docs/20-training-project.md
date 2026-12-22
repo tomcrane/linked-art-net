@@ -196,3 +196,30 @@ HOUSEKEEPING: I said no command removes a project, and was WRONG: `Align remove-
 project holds and removes nothing; `--remove --confirm X` removes it (what the plan has open is a workbench
 BUTTON for it). `training-try` and `-try2` removed that way 2026-12-22; `training-try3` is THE trial project,
 and each new trial removes the one before. The earlier line above ("no command removes a project") is wrong too.
+
+## Every page must have something on it (the owner, 2026-12-22: "There are no families and checks here")
+
+On `training-try3` the Families page lists nothing and every check counts 0. Both work; the catalogue gives them
+nothing: every body and publisher is written one way each time, there is no "s.n.", no two entities for one
+person, no place worth a second look. So the lessons are to be driven FROM THE WORKBENCH'S PAGES, not from my list
+of seventeen: a table of every page and check, what must be planted for it to have real work on it, and the count
+a trial shows. A page with 0 is a hole in the catalogue (or a feature a plain project can never reach, which is
+worth knowing too).
+
+| Page or check | Needs in the catalogue | On `training-try3` |
+|---|---|---|
+| The desk | names the rules cannot settle | 32 cards |
+| Names nothing was found for | names under another spelling, and the institution's own | 42 |
+| Families | a house written several ways: Thackwray's four imprints, the Institute's three names, the Horticultural Society and the Royal one, Longman's imprints over a century, a firm and its branches | 0 |
+| Check: entities that may be one thing | one person made twice (a card's "Jekyll, G." kept as the project's own beside Gertrude Jekyll; Miss Wynter as author and as subject) | 0 |
+| Check: entities that are not names | "s.n.", "S.l.", "n.p.", "[publisher not identified]" in imprints | 0 |
+| Check: people aligned to a namesake | a match to someone born after the book ("Nash, John" of 1823 given a later man): the wrong matches already found should LAND here, and one did not | 0 |
+| Check: identifiers joined by a name alone | to read what it needs | 0 |
+| Check: authors whose book another record cites | a real book whose author the authority's record cites (lesson 12) | 0 |
+| Check: places that say too little | places of publication with namesakes: Cambridge, Richmond, Perth, Boston | 0 |
+| Check: places the import aligned to a namesake | belongs to the 2024 import; a plain project may never reach it: to confirm, and if so it should not show | 0 |
+| Variants, By hand, Set aside, For cataloguers | to read what each needs | not looked at |
+| Output | the whole walk's end: written, checked, a version kept, one decision changed, two versions compared | not written |
+
+NEXT, in this order: Families and the checks (they are what he looked for and found empty), then the rest of
+the table, each row planted and counted on a fresh trial.

@@ -38,7 +38,7 @@ count: [archive/00-plan-to-2026-12-19.md](archive/00-plan-to-2026-12-19.md) and
 **WHERE TO RESUME (2026-12-22).** The Linked Art output is the main line. The whole of pmc-2026 is written
 (`reports/output/pmc-2026/full-4`: 193,753 documents, all valid against the local schema) and was READ THROUGH WITH
 THE OWNER on 2026-12-21, seven stops (section 3, "The Linked Art output"): six are settled and built; stop 3 (one
-named in a role as a maker or a subject) is built and AWAITS HIS LOOK. Then step 2 ends with KEEPING a version, and
+named in a role as a maker or a subject) he looked at on 2026-12-22 and it was rebuilt on his word. Step 2 ends with KEEPING a version, and
 step 3, the training project, begins with his seven questions ([20-training-project.md](20-training-project.md)).
 THE MAP below is the review of 2026-12-21; THE ORDER he agreed the same day. The plan before that review:
 [archive/00-plan-to-2026-12-21.md](archive/00-plan-to-2026-12-21.md).
@@ -47,7 +47,7 @@ THE MAP below is the review of 2026-12-21; THE ORDER he agreed the same day. The
 
 | # | Theme | What is open | Where |
 |---|---|---|---|
-| 1 | The output, to a first KEPT version | READ with the owner 2026-12-21 (stop 3 awaits his look); then KEEP a version; the archive is in `write-output` but has no profile; sale, provenance | 3, "The Linked Art output" |
+| 1 | The output, to a first KEPT version | READ with the owner 2026-12-21 and 22; NEXT: KEEP a version; the archive is in `write-output` but has no profile; sale, provenance | 3, "The Linked Art output" |
 | 2 | Someone else's project, end to end | the vanilla path never run whole; a person confirming a proposal; CSV and JSON; a fresh export as routine; an archive as a project; A TRAINING PROJECT (his note) | 3, "Collecting" |
 | 3 | The tool without a terminal | loading, matching and writing are commands only I run; no jobs page; the project's rules are JSON; the front page's rail points at nothing pressable | 3, "The workbench as a whole", "The desk" (older), section 1 |
 | 4 | Matching again | no second pass; five rule changes of 13 to 15 December never run over the store; publisher phrases ("in association with": seen again in the output as one-off groups); the families finder's faults | 3, "Matching and the rules" |
@@ -65,7 +65,7 @@ and hold the 'read it with you' session for later when I can devote my attention
    backup is proven: `tools/restore-check.sh <folder>` restores the newest dump into a scratch database, compares
    every table's row count with the store and drops it (the dump of 11:03 that day: 29 of 29 tables, 6,341,741
    rows, four and a half minutes). Worth running again after any change to `tools/backup.sh`.
-2. THE OUTPUT TO VERSION 1 (theme 1). The reading with him: DONE 2026-12-21 but for his look at stop 3; the
+2. THE OUTPUT TO VERSION 1 (theme 1). The reading with him: DONE 2026-12-22; the
    archive in `write-output` and the creators as links: DONE; a profile for the archive: open. NEXT: KEEP a
    version, so that `compare-output` and a change log have something real to stand on. Then stop on the output:
    sale, provenance and delivery wait for someone who wants them.
@@ -502,10 +502,11 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   1. The archive's tops: LEAVE-OUT RULES in the project's rules (`archiveLeaveOut`, `Align archive-leave-out`);
      pmc-2026 leaves out the institutional records, drafts, not open, no level, and what sits under them (318).
   2. A document in a tree has "Where this is" beside it; an archive's creators are links (`created_by`).
-  3. ONE NAMED IN A ROLE is a maker or what the work is about, by three layers: the profile's role table; a rule
-     per role, `aboutIfDiedBefore` (died before the year of publication); a person's word on the entity page's
-     card "Named in a role" (`role-as`, kept in `rolesOfEntities`). On for "artist" in pmc-2026: 72 written as
-     subjects, 167 still makers. AWAITS HIS LOOK, which closes the read-through.
+  3. ONE NAMED IN A ROLE is a maker or what the work is about: the profile's role table, and a rule per role,
+     `aboutIfAlsoSubject`: one whom the record's OWN subjects also name is what the work is about (his word,
+     2026-12-22; it took the place of a death-date rule built the evening before, and the entity page's card
+     "Named in a role" came off as confusing). An exception for one entity is a line of the profile file
+     (`rolesOfEntities`). On for "artist" in pmc-2026: 187 of 239 written as subjects.
   4. A record number that passes an ISBN's check is written as an ISBN too (`recordNumberMayBeIsbn`; 12,577).
   5. Publisher phrases ("in association with", "for X by Y") are lists by rule (`joined`, `forBy`, `stated`;
      `Align joined-names`, dry run, `--apply`, `--take-back`); applied (1,031 values) and reconciled; the desk
@@ -515,19 +516,16 @@ the store. READ what each of these takes first: Southampton (two strings), Wickf
   7. The Output page has "Pull in what this links to" (`?pull=1`) and a place's "On a map" fold; the entity page
      has "What its identifiers link to" and a map too. Entities no name stands on are not written (1,842).
   OPEN FROM IT, each a line:
-  - STOP 3, HIS LOOK (2026-12-22): (a) a LIFETIME exhibition catalogue should be about the artist too, "but this
-    seems quite collection specific, how would a rule determine it?"; (b) the card "Named in a role" is "very
-    confusing": an entity's page has no work in view; (c) an entity's page could link to the output's documents,
-    with care: not too many links, and the last writing may be old. COUNTED for (a), from `full-4` (surname match,
-    approximate): of the 239 "artist" records 228 have a subject heading of the record's own naming the same
-    person (all 72 the death rule moved are among them); the 11 without look like true makers (Cotman's tour,
-    Lucas's mezzotints). 141 are exhibition catalogues; 226 name another maker. MY PROPOSAL, awaiting his word,
-    NOTHING BUILT: replace the death rule by "one named in the role whom the record's own subjects also name is
-    what the work is about" (the cataloguer said it; no dates); take the card off the entity page, the exception
-    said where a work is in view; ONE dated link from an entity's page to its document in the newest writing.
+  - Of the 52 "artist" records still makers, 36 have a subject heading with the same surname that is NOT the
+    same entity ("Epstein, Jacob" beside "Epstein, Jacob, Sir, 1880-1959--Exhibitions"; Agar, Glenn Brown):
+    two entities for one person, or a heading whose person is not a part with an entity. TO READ: a list of
+    them is a list of likely duplicates (`reports/artist-records.tsv` and the count's script are scratch).
+    The other 16 have no such heading (Cotman's tour of Normandy: a true maker).
+  - An entity's page has ONE dated link to its document in the newest written output (`GET entity/written`),
+    and says when the entity changed since. The date is the folder's last run, though its entities may have
+    been written by an earlier run of the same folder. Not built: a link for each record.
+  - No page sets an entity's exception or turns the role rule on (the profile file, `output-profile --put`).
   - 82 names queued at the desk from the reconcile (publisher members and archive creators).
-  - The 167 "artist" records left as makers have no list in the workbench; no page turns the role rule on; the
-    rule goes by the latest end the store holds, whatever source gave it.
   - `joined-names --context corpauthor`: 9 values, not applied (his word).
   - A personal-name field that joins two people: the desk's action is offered only in a field the rules read as
     a list; to design for a project whose export does so.

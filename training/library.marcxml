@@ -3761,6 +3761,467 @@
   </record>
   <record>
     <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0701</controlfield>
+    <controlfield tag="008">900101s1900    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Jekyll, Gertrude,</subfield>
+      <subfield code="d">1843-1932</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">A note on planting.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">London :</subfield>
+      <subfield code="b">[s.n.],</subfield>
+      <subfield code="c">1900.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardening</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0702</controlfield>
+    <controlfield tag="008">900101s1810    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Repton, Humphry,</subfield>
+      <subfield code="d">1752-1818</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Remarks on a design.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">[S.l.] :</subfield>
+      <subfield code="b">[s.n.],</subfield>
+      <subfield code="c">1810.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardening</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0703</controlfield>
+    <controlfield tag="008">900101s1905    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Jekyll, Gertrude,</subfield>
+      <subfield code="d">1843-1932</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Some thoughts on borders.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">London :</subfield>
+      <subfield code="b">[publisher not identified],</subfield>
+      <subfield code="c">1905.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardening</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0704</controlfield>
+    <controlfield tag="008">900101s1910    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Jekyll, Gertrude,</subfield>
+      <subfield code="d">1843-1932</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">A letter on gardens.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">[Place of publication not identified] :</subfield>
+      <subfield code="b">Country Life,</subfield>
+      <subfield code="c">1910.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardening</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0705</controlfield>
+    <controlfield tag="008">900101s1830    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Loudon, J. C. (John Claudius),</subfield>
+      <subfield code="d">1783-1843</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">On the laying out of grounds.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">London :</subfield>
+      <subfield code="b">S,</subfield>
+      <subfield code="c">1830.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardening</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0706</controlfield>
+    <controlfield tag="008">900101s1835    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Loudon, J. C. (John Claudius),</subfield>
+      <subfield code="d">1783-1843</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Hints to proprietors.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">London :</subfield>
+      <subfield code="b">?,</subfield>
+      <subfield code="c">1835.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardening</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0707</controlfield>
+    <controlfield tag="008">900101s1805    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Repton, Humphry,</subfield>
+      <subfield code="d">1752-1818</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">A fragment.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">S.l. :</subfield>
+      <subfield code="b">s.n.,</subfield>
+      <subfield code="c">1805.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardening</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0708</controlfield>
+    <controlfield tag="008">900101s1838    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Loudon, J. C. (John Claudius),</subfield>
+      <subfield code="d">1783-1843</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">On the villa garden.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">L :</subfield>
+      <subfield code="b">John Murray,</subfield>
+      <subfield code="c">1838.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardening</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0709</controlfield>
+    <controlfield tag="008">900101s1880    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Jekyll, Gertrude,</subfield>
+      <subfield code="d">1843-1932</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Planting for colour.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">Cambridge :</subfield>
+      <subfield code="b">Macmillan and Co.,</subfield>
+      <subfield code="c">1880.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardens</subfield>
+      <subfield code="x">Design</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0710</controlfield>
+    <controlfield tag="008">900101s1900    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Jekyll, Gertrude,</subfield>
+      <subfield code="d">1843-1932</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">The spring garden.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">Cambridge :</subfield>
+      <subfield code="b">John Murray,</subfield>
+      <subfield code="c">1900.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardens</subfield>
+      <subfield code="x">Design</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0711</controlfield>
+    <controlfield tag="008">900101s1818    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Repton, Humphry,</subfield>
+      <subfield code="d">1752-1818</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">A sketch of the grounds.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">Richmond :</subfield>
+      <subfield code="b">printed for the author,</subfield>
+      <subfield code="c">1818.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardens</subfield>
+      <subfield code="x">Design</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0712</controlfield>
+    <controlfield tag="008">900101s1812    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Repton, Humphry,</subfield>
+      <subfield code="d">1752-1818</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">A view of the river walk.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">Perth :</subfield>
+      <subfield code="b">printed for the author,</subfield>
+      <subfield code="c">1812.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardens</subfield>
+      <subfield code="x">Design</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0713</controlfield>
+    <controlfield tag="008">900101s1907    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Jekyll, Gertrude,</subfield>
+      <subfield code="d">1843-1932</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Gardens old and new.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">Boston :</subfield>
+      <subfield code="b">Houghton Mifflin,</subfield>
+      <subfield code="c">1907.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardens</subfield>
+      <subfield code="x">Design</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0714</controlfield>
+    <controlfield tag="008">900101s1830    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Loudon, J. C. (John Claudius),</subfield>
+      <subfield code="d">1783-1843</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">The marine villa.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">Newport :</subfield>
+      <subfield code="b">printed for the author,</subfield>
+      <subfield code="c">1830.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardens</subfield>
+      <subfield code="x">Design</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0715</controlfield>
+    <controlfield tag="008">900101s1820    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Loudon, J. C. (John Claudius),</subfield>
+      <subfield code="d">1783-1843</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">On the kitchen garden.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">Kingston :</subfield>
+      <subfield code="b">printed for the author,</subfield>
+      <subfield code="c">1820.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardens</subfield>
+      <subfield code="x">Design</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0716</controlfield>
+    <controlfield tag="008">900101s1815    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Repton, Humphry,</subfield>
+      <subfield code="d">1752-1818</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">A design for a park.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">Boston :</subfield>
+      <subfield code="b">printed for the author,</subfield>
+      <subfield code="c">1815.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardens</subfield>
+      <subfield code="x">Design</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0717</controlfield>
+    <controlfield tag="008">900101s1911    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Wynter, Adelaide</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">A second note on chalk.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">Marrowfield :</subfield>
+      <subfield code="b">printed for the author,</subfield>
+      <subfield code="c">1911.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardens</subfield>
+      <subfield code="x">Design</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0718</controlfield>
+    <controlfield tag="008">900101s1915    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Wynter, A.</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Planting plans for three gardens.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">Marrowfield :</subfield>
+      <subfield code="b">printed for the author,</subfield>
+      <subfield code="c">1915.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardens</subfield>
+      <subfield code="x">Design</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0719</controlfield>
+    <controlfield tag="008">900101s1890    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Thackwray, Josiah Pell</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">On the management of a seed ground.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">Marrowfield :</subfield>
+      <subfield code="b">J. P. Thackwray,</subfield>
+      <subfield code="c">1890.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardening</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0720</controlfield>
+    <controlfield tag="008">900101s1960    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Calloway, E.</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Notes for readers.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">Marrowfield :</subfield>
+      <subfield code="b">the Institute,</subfield>
+      <subfield code="c">1960.</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0721</controlfield>
+    <controlfield tag="008">900101s1852    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Earle, C. W.</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Letters from a kitchen garden.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">London :</subfield>
+      <subfield code="b">Smith, Elder,</subfield>
+      <subfield code="c">1852.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardening</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0722</controlfield>
+    <controlfield tag="008">900101s1786    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Hardwick, Philip</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">A plan for a nobleman's stables.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">London :</subfield>
+      <subfield code="b">printed for the author,</subfield>
+      <subfield code="c">1786.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Architecture, Georgian</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L0723</controlfield>
+    <controlfield tag="008">900101s1922    enk           000 0 eng d</controlfield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Catalogue of the Wynter bequest.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">Marrowfield :</subfield>
+      <subfield code="b">Marrowfield Institute,</subfield>
+      <subfield code="c">1922.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardens</subfield>
+      <subfield code="x">Design</subfield>
+    </datafield>
+    <datafield tag="710" ind1="2" ind2=" ">
+      <subfield code="a">Wynter, Adelaide</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
     <controlfield tag="001">ELA00001</controlfield>
     <controlfield tag="008">900101s1961    enk           000 0 eng d</controlfield>
     <datafield tag="100" ind1="1" ind2=" ">

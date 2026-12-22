@@ -836,5 +836,567 @@
    }
   ],
   "subjects": []
+ },
+ {
+  "id": "ELA-L0701",
+  "lesson": 7,
+  "year": "1900",
+  "title": "A note on planting",
+  "by": null,
+  "imprint": [
+   "London",
+   "[s.n.]"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Jekyll, Gertrude",
+    "d": "1843-1932",
+    "answer": "n82020050",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Gardening"
+  ],
+  "about": "The imprint says nothing is known, or holds what is left of a slip. Neither is a name."
+ },
+ {
+  "id": "ELA-L0702",
+  "lesson": 7,
+  "year": "1810",
+  "title": "Remarks on a design",
+  "by": null,
+  "imprint": [
+   "[S.l.]",
+   "[s.n.]"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Repton, Humphry",
+    "d": "1752-1818",
+    "answer": "n82045345",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Gardening"
+  ],
+  "about": "The imprint says nothing is known, or holds what is left of a slip. Neither is a name."
+ },
+ {
+  "id": "ELA-L0703",
+  "lesson": 7,
+  "year": "1905",
+  "title": "Some thoughts on borders",
+  "by": null,
+  "imprint": [
+   "London",
+   "[publisher not identified]"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Jekyll, Gertrude",
+    "d": "1843-1932",
+    "answer": "n82020050",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Gardening"
+  ],
+  "about": "The imprint says nothing is known, or holds what is left of a slip. Neither is a name."
+ },
+ {
+  "id": "ELA-L0704",
+  "lesson": 7,
+  "year": "1910",
+  "title": "A letter on gardens",
+  "by": null,
+  "imprint": [
+   "[Place of publication not identified]",
+   "Country Life"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Jekyll, Gertrude",
+    "d": "1843-1932",
+    "answer": "n82020050",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Gardening"
+  ],
+  "about": "The imprint says nothing is known, or holds what is left of a slip. Neither is a name."
+ },
+ {
+  "id": "ELA-L0705",
+  "lesson": 7,
+  "year": "1830",
+  "title": "On the laying out of grounds",
+  "by": null,
+  "imprint": [
+   "London",
+   "S"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Loudon, J. C. (John Claudius)",
+    "d": "1783-1843",
+    "answer": "n79143079",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Gardening"
+  ],
+  "about": "The imprint says nothing is known, or holds what is left of a slip. Neither is a name."
+ },
+ {
+  "id": "ELA-L0706",
+  "lesson": 7,
+  "year": "1835",
+  "title": "Hints to proprietors",
+  "by": null,
+  "imprint": [
+   "London",
+   "?"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Loudon, J. C. (John Claudius)",
+    "d": "1783-1843",
+    "answer": "n79143079",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Gardening"
+  ],
+  "about": "The imprint says nothing is known, or holds what is left of a slip. Neither is a name."
+ },
+ {
+  "id": "ELA-L0707",
+  "lesson": 7,
+  "year": "1805",
+  "title": "A fragment",
+  "by": null,
+  "imprint": [
+   "S.l.",
+   "s.n."
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Repton, Humphry",
+    "d": "1752-1818",
+    "answer": "n82045345",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Gardening"
+  ],
+  "about": "The imprint says nothing is known, or holds what is left of a slip. Neither is a name."
+ },
+ {
+  "id": "ELA-L0708",
+  "lesson": 7,
+  "year": "1838",
+  "title": "On the villa garden",
+  "by": null,
+  "imprint": [
+   "L",
+   "John Murray"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Loudon, J. C. (John Claudius)",
+    "d": "1783-1843",
+    "answer": "n79143079",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Gardening"
+  ],
+  "about": "The imprint says nothing is known, or holds what is left of a slip. Neither is a name."
+ },
+ {
+  "id": "ELA-L0709",
+  "lesson": 7,
+  "year": "1880",
+  "title": "Planting for colour",
+  "by": null,
+  "imprint": [
+   "Cambridge",
+   "Macmillan and Co."
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Jekyll, Gertrude",
+    "d": "1843-1932",
+    "answer": "n82020050",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Gardens--Design"
+  ],
+  "about": "A town with namesakes: which Cambridge, which Richmond, which Boston?"
+ },
+ {
+  "id": "ELA-L0710",
+  "lesson": 7,
+  "year": "1900",
+  "title": "The spring garden",
+  "by": null,
+  "imprint": [
+   "Cambridge",
+   "John Murray"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Jekyll, Gertrude",
+    "d": "1843-1932",
+    "answer": "n82020050",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Gardens--Design"
+  ],
+  "about": "A town with namesakes: which Cambridge, which Richmond, which Boston?"
+ },
+ {
+  "id": "ELA-L0711",
+  "lesson": 7,
+  "year": "1818",
+  "title": "A sketch of the grounds",
+  "by": null,
+  "imprint": [
+   "Richmond",
+   "printed for the author"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Repton, Humphry",
+    "d": "1752-1818",
+    "answer": "n82045345",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Gardens--Design"
+  ],
+  "about": "A town with namesakes: which Cambridge, which Richmond, which Boston?"
+ },
+ {
+  "id": "ELA-L0712",
+  "lesson": 7,
+  "year": "1812",
+  "title": "A view of the river walk",
+  "by": null,
+  "imprint": [
+   "Perth",
+   "printed for the author"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Repton, Humphry",
+    "d": "1752-1818",
+    "answer": "n82045345",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Gardens--Design"
+  ],
+  "about": "A town with namesakes: which Cambridge, which Richmond, which Boston?"
+ },
+ {
+  "id": "ELA-L0713",
+  "lesson": 7,
+  "year": "1907",
+  "title": "Gardens old and new",
+  "by": null,
+  "imprint": [
+   "Boston",
+   "Houghton Mifflin"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Jekyll, Gertrude",
+    "d": "1843-1932",
+    "answer": "n82020050",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Gardens--Design"
+  ],
+  "about": "A town with namesakes: which Cambridge, which Richmond, which Boston?"
+ },
+ {
+  "id": "ELA-L0714",
+  "lesson": 7,
+  "year": "1830",
+  "title": "The marine villa",
+  "by": null,
+  "imprint": [
+   "Newport",
+   "printed for the author"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Loudon, J. C. (John Claudius)",
+    "d": "1783-1843",
+    "answer": "n79143079",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Gardens--Design"
+  ],
+  "about": "A town with namesakes: which Cambridge, which Richmond, which Boston?"
+ },
+ {
+  "id": "ELA-L0715",
+  "lesson": 7,
+  "year": "1820",
+  "title": "On the kitchen garden",
+  "by": null,
+  "imprint": [
+   "Kingston",
+   "printed for the author"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Loudon, J. C. (John Claudius)",
+    "d": "1783-1843",
+    "answer": "n79143079",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Gardens--Design"
+  ],
+  "about": "A town with namesakes: which Cambridge, which Richmond, which Boston?"
+ },
+ {
+  "id": "ELA-L0716",
+  "lesson": 7,
+  "year": "1815",
+  "title": "A design for a park",
+  "by": null,
+  "imprint": [
+   "Boston",
+   "printed for the author"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Repton, Humphry",
+    "d": "1752-1818",
+    "answer": "n82045345",
+    "alone": true,
+    "why": "The heading as the authority has it."
+   }
+  ],
+  "subjects": [
+   "Gardens--Design"
+  ],
+  "about": "A town with namesakes: which Cambridge, which Richmond, which Boston?"
+ },
+ {
+  "id": "ELA-L0717",
+  "lesson": 7,
+  "year": "1911",
+  "title": "A second note on chalk",
+  "by": null,
+  "imprint": [
+   "Marrowfield",
+   "printed for the author"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Wynter, Adelaide",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "No dates this time. The same woman as 'Wynter, Adelaide, 1862-1921': the two are to be made one."
+   }
+  ],
+  "subjects": [
+   "Gardens--Design"
+  ]
+ },
+ {
+  "id": "ELA-L0718",
+  "lesson": 7,
+  "year": "1915",
+  "title": "Planting plans for three gardens",
+  "by": null,
+  "imprint": [
+   "Marrowfield",
+   "printed for the author"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Wynter, A.",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "An initial. The same woman again."
+   }
+  ],
+  "subjects": [
+   "Gardens--Design"
+  ]
+ },
+ {
+  "id": "ELA-L0719",
+  "lesson": 7,
+  "year": "1890",
+  "title": "On the management of a seed ground",
+  "by": null,
+  "imprint": [
+   "Marrowfield",
+   "J. P. Thackwray"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Thackwray, Josiah Pell",
+    "answer": "own:thackwray-josiah-pell",
+    "alone": false,
+    "why": "The founder without his dates: the same man as 'Thackwray, Josiah Pell, 1831-1907'."
+   }
+  ],
+  "subjects": [
+   "Gardening"
+  ]
+ },
+ {
+  "id": "ELA-L0720",
+  "lesson": 7,
+  "year": "1960",
+  "title": "Notes for readers",
+  "by": null,
+  "imprint": [
+   "Marrowfield",
+   "the Institute"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Calloway, E.",
+    "answer": "own:calloway-enid",
+    "alone": false,
+    "why": "The librarian by her initial."
+   }
+  ],
+  "subjects": []
+ },
+ {
+  "id": "ELA-L0721",
+  "lesson": 7,
+  "year": "1852",
+  "title": "Letters from a kitchen garden",
+  "by": null,
+  "imprint": [
+   "London",
+   "Smith, Elder"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Earle, C. W.",
+    "answer": "own:earle-unknown",
+    "alone": false,
+    "why": "The authority has a C. W. Earle born in 1845, who was seven when this was printed. Not him; and not Mrs C. W. Earle the garden writer, whose first book was of 1897. Nobody the authorities hold: the project's own."
+   }
+  ],
+  "subjects": [
+   "Gardening"
+  ],
+  "about": "A match that the book's own date rules out."
+ },
+ {
+  "id": "ELA-L0722",
+  "lesson": 7,
+  "year": "1786",
+  "title": "A plan for a nobleman's stables",
+  "by": null,
+  "imprint": [
+   "London",
+   "printed for the author"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Hardwick, Philip",
+    "answer": "own:hardwick-unknown",
+    "alone": false,
+    "why": "Philip Hardwick the architect was born in 1792, six years after this was printed. His father Thomas was an architect too; this Philip is nobody the authorities hold."
+   }
+  ],
+  "subjects": [
+   "Architecture, Georgian"
+  ],
+  "about": "A match that the book's own date rules out."
+ },
+ {
+  "id": "ELA-L0723",
+  "lesson": 7,
+  "year": "1922",
+  "title": "Catalogue of the Wynter bequest",
+  "by": null,
+  "imprint": [
+   "Marrowfield",
+   "Marrowfield Institute"
+  ],
+  "names": [
+   {
+    "tag": "710",
+    "a": "Wynter, Adelaide",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "A cataloguer's slip: the person entered in the field for bodies. The same woman as the person 'Wynter, Adelaide'; the two entities are of different kinds and are to be made one, a person."
+   }
+  ],
+  "subjects": [
+   "Gardens--Design"
+  ],
+  "about": "One name as a person and as a body; and the Institute as a publisher beside the Institute as a body."
  }
 ]

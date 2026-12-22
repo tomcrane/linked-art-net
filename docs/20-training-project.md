@@ -270,3 +270,21 @@ longer seeds. Thirteen families still, now: horticultural (11 names), architects
 has to see are one house; with five gatherings of nothing to pass over (press, sons, architectural, britain +
 great, for + printed). The proportion is my choice from this one project's counts, not measured on others.
 Finding 2 (every family under the line) stands.
+
+## The checks, planted and counted (2026-12-22, afternoon)
+
+BUILT: 23 records of lesson 7 in `lessons.json` (imprints that say nothing is known or hold a slip; towns with
+namesakes; the institution's people entered a second time; a name whose only namesake was a child when the book
+was printed; a person entered in the field for bodies). Trial project now `training-try6` (592 records).
+
+| Check | On `training-try6` | What was learned |
+|---|---|---|
+| Entities that are not names | **3** ("S", "?", "L") | "s.n.", "S.l." and "[publisher not identified]" never reach it: the collector knows them and makes no entity, which is right. What reaches the check is the slip. "n.p." (in four planted imprints) is not known to either and goes to the desk. |
+| People aligned to a namesake | 0 | The rules now refuse the match themselves: "Earle, C. W." on a book of 1852 is QUEUED, not given to the Earle born in 1845. So on a plain project this check lists only what a person (or an import) decided wrongly: a learner can make it list one by deciding a card wrongly on purpose, which is a fair lesson in taking back. |
+| Entities that may be one thing | 0 | It compares only entities that HOLD AN IDENTIFIER. "Wynter, Adelaide" as a person and as a body, and "Wynter, A." beside her, are all the project's own and are never compared. Where a plain project most needs this check (its own people made twice) it is silent. FOR THE OWNER: should it also pair the project's own entities of one label? |
+| Places that say too little | 0 | Planted towns were matched ("Richmond", "Perth", "Kingston", "Boston": each to ONE place of the name, which one not yet read) or queued ("Cambridge", "Newport"). To read: whether an English book's "Richmond" went to Virginia; a plain project has no home place set, and the check that would catch it belongs to the 2024 import. |
+| Places the import aligned to a namesake | 0 | Belongs to the 2024 import; a plain project cannot reach it. FOR THE OWNER: hide it where no import was made? |
+| Identifiers joined by a name alone; Authors whose book another record cites | 0 | Not yet planted: both need real books the authority's record cites (lesson 12). |
+
+So of eight checks, one has work, one can be given work by a learner's own mistake, two are unreachable or silent on
+a plain project, and the rest are to plant. The checks were built for a large imported project and it shows.

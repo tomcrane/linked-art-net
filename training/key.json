@@ -3979,6 +3979,389 @@
     "why": "The institution's second name, from 1934. It is the same body as the Marrowfield Horticultural and Architectural Institute under a later name: lesson 6 says how that is recorded."
   },
   {
+    "record": "ELA-L0701",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Jekyll, Gertrude, 1843-1932",
+    "answer": "http://id.loc.gov/authorities/names/n82020050",
+    "alone": true,
+    "why": "The heading as the authority has it."
+  },
+  {
+    "record": "ELA-L0701",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardening",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053089",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0702",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Repton, Humphry, 1752-1818",
+    "answer": "http://id.loc.gov/authorities/names/n82045345",
+    "alone": true,
+    "why": "The heading as the authority has it."
+  },
+  {
+    "record": "ELA-L0702",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardening",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053089",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0703",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Jekyll, Gertrude, 1843-1932",
+    "answer": "http://id.loc.gov/authorities/names/n82020050",
+    "alone": true,
+    "why": "The heading as the authority has it."
+  },
+  {
+    "record": "ELA-L0703",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardening",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053089",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0704",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Jekyll, Gertrude, 1843-1932",
+    "answer": "http://id.loc.gov/authorities/names/n82020050",
+    "alone": true,
+    "why": "The heading as the authority has it."
+  },
+  {
+    "record": "ELA-L0704",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardening",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053089",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0705",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Loudon, J. C. (John Claudius), 1783-1843",
+    "answer": "http://id.loc.gov/authorities/names/n79143079",
+    "alone": true,
+    "why": "The heading as the authority has it."
+  },
+  {
+    "record": "ELA-L0705",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardening",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053089",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0706",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Loudon, J. C. (John Claudius), 1783-1843",
+    "answer": "http://id.loc.gov/authorities/names/n79143079",
+    "alone": true,
+    "why": "The heading as the authority has it."
+  },
+  {
+    "record": "ELA-L0706",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardening",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053089",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0707",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Repton, Humphry, 1752-1818",
+    "answer": "http://id.loc.gov/authorities/names/n82045345",
+    "alone": true,
+    "why": "The heading as the authority has it."
+  },
+  {
+    "record": "ELA-L0707",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardening",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053089",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0708",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Loudon, J. C. (John Claudius), 1783-1843",
+    "answer": "http://id.loc.gov/authorities/names/n79143079",
+    "alone": true,
+    "why": "The heading as the authority has it."
+  },
+  {
+    "record": "ELA-L0708",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardening",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053089",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0709",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Jekyll, Gertrude, 1843-1932",
+    "answer": "http://id.loc.gov/authorities/names/n82020050",
+    "alone": true,
+    "why": "The heading as the authority has it."
+  },
+  {
+    "record": "ELA-L0709",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardens Design",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053102",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0710",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Jekyll, Gertrude, 1843-1932",
+    "answer": "http://id.loc.gov/authorities/names/n82020050",
+    "alone": true,
+    "why": "The heading as the authority has it."
+  },
+  {
+    "record": "ELA-L0710",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardens Design",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053102",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0711",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Repton, Humphry, 1752-1818",
+    "answer": "http://id.loc.gov/authorities/names/n82045345",
+    "alone": true,
+    "why": "The heading as the authority has it."
+  },
+  {
+    "record": "ELA-L0711",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardens Design",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053102",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0712",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Repton, Humphry, 1752-1818",
+    "answer": "http://id.loc.gov/authorities/names/n82045345",
+    "alone": true,
+    "why": "The heading as the authority has it."
+  },
+  {
+    "record": "ELA-L0712",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardens Design",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053102",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0713",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Jekyll, Gertrude, 1843-1932",
+    "answer": "http://id.loc.gov/authorities/names/n82020050",
+    "alone": true,
+    "why": "The heading as the authority has it."
+  },
+  {
+    "record": "ELA-L0713",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardens Design",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053102",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0714",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Loudon, J. C. (John Claudius), 1783-1843",
+    "answer": "http://id.loc.gov/authorities/names/n79143079",
+    "alone": true,
+    "why": "The heading as the authority has it."
+  },
+  {
+    "record": "ELA-L0714",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardens Design",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053102",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0715",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Loudon, J. C. (John Claudius), 1783-1843",
+    "answer": "http://id.loc.gov/authorities/names/n79143079",
+    "alone": true,
+    "why": "The heading as the authority has it."
+  },
+  {
+    "record": "ELA-L0715",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardens Design",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053102",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0716",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Repton, Humphry, 1752-1818",
+    "answer": "http://id.loc.gov/authorities/names/n82045345",
+    "alone": true,
+    "why": "The heading as the authority has it."
+  },
+  {
+    "record": "ELA-L0716",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardens Design",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053102",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0717",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Wynter, Adelaide",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "No dates this time. The same woman as 'Wynter, Adelaide, 1862-1921': the two are to be made one."
+  },
+  {
+    "record": "ELA-L0717",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardens Design",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053102",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0718",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Wynter, A.",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "An initial. The same woman again."
+  },
+  {
+    "record": "ELA-L0718",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardens Design",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053102",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0719",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Thackwray, Josiah Pell",
+    "answer": "own:thackwray-josiah-pell",
+    "alone": false,
+    "why": "The founder without his dates: the same man as 'Thackwray, Josiah Pell, 1831-1907'."
+  },
+  {
+    "record": "ELA-L0719",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardening",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053089",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0720",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Calloway, E.",
+    "answer": "own:calloway-enid",
+    "alone": false,
+    "why": "The librarian by her initial."
+  },
+  {
+    "record": "ELA-L0721",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Earle, C. W.",
+    "answer": "own:earle-unknown",
+    "alone": false,
+    "why": "The authority has a C. W. Earle born in 1845, who was seven when this was printed. Not him; and not Mrs C. W. Earle the garden writer, whose first book was of 1897. Nobody the authorities hold: the project's own."
+  },
+  {
+    "record": "ELA-L0721",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardening",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053089",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0722",
+    "lesson": 7,
+    "tag": "100",
+    "written": "Hardwick, Philip",
+    "answer": "own:hardwick-unknown",
+    "alone": false,
+    "why": "Philip Hardwick the architect was born in 1792, six years after this was printed. His father Thomas was an architect too; this Philip is nobody the authorities hold."
+  },
+  {
+    "record": "ELA-L0722",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Architecture, Georgian",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006788",
+    "alone": true
+  },
+  {
+    "record": "ELA-L0723",
+    "lesson": 7,
+    "tag": "710",
+    "written": "Wynter, Adelaide",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "A cataloguer's slip: the person entered in the field for bodies. The same woman as the person 'Wynter, Adelaide'; the two entities are of different kinds and are to be made one, a person."
+  },
+  {
+    "record": "ELA-L0723",
+    "lesson": 7,
+    "tag": "650",
+    "written": "Gardens Design",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053102",
+    "alone": true
+  },
+  {
     "record": "ELA00001",
     "lesson": 0,
     "tag": "100",

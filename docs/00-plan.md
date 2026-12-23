@@ -112,6 +112,15 @@ fresh reviewer walks the guide on a new project `training-run3`, then adds a lat
    where its heading is a firm's form (not surname-comma-forename) and the string has no personal title. NOTICED:
    ULAN types some firms as persons ("Colnaghi's", "Dowdeswell and Dowdeswell, Ltd."). NEXT: a dry run of both
    rules over pmc-2026 with their lists, then his word.
+   THE DRY RUN, 2026-12-23 (lists in `reports/dryrun-publishers/*.tsv`, nothing changed; the conditions applied to
+   the stored candidates by a script, not yet a rule in code): (A) a lone body whose heading names the place of at
+   least half the name's records: 129 names in 343 records; of 40 read, none plainly wrong, one arguable. (B) one
+   body before persons, the heading a firm's form, the name without a personal title: 179 names in 933 records; of
+   40 read, 4 wrong and about 5 I cannot tell. The wrong are nearly all ONE-WORD names (Macdonald to "Macdonald
+   family", Spire to "Apex Consultants Ltd", a schooner), which are also where the large right ones are (Methuen
+   75, Cassell 70, Constable 55): 67 one-word names in 517 records, 112 longer names in 416. PROPOSED, once, no
+   further tuning: A as it is; B for names of two words or more; the one-word names stay with the desk and the
+   families. AWAITS HIS WORD (a rule in code, measured on `pmc-families`, then a run over pmc-2026's waiting names).
 STILL OPEN in the training project: the key's `alone` from a measured build and the "how am I doing" page (one
 reading, built together); places and publishers in the key; the archive and the third set; a button to remove a
 project; the starter of a project cannot add a colleague; invented titles repeat (the "reprint, perhaps" hint fires

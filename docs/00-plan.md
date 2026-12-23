@@ -43,6 +43,29 @@ has its walk whole: a learner starts a project from a file in the workbench, sor
 works the desk and the checks, decides what each field becomes and writes the output. The day in full, with every
 count: [archive/00-plan-to-2026-12-23.md](archive/00-plan-to-2026-12-23.md) and the log.
 
+**STOPPED FOR THE NIGHT, 2026-12-23 (the owner: "we'll talk it through tomorrow").** Everything below is committed;
+nothing is pushed (he pushes; then look at `gh run list` for the CI mend `7c6ad67`). Both programs were stopped by
+me at his shutdown: start them saying so (the recipe is in this plan: search
+`dotnet run --no-build`; the back end with `env -u ANTHROPIC_API_KEY`, `Api__NewProjectsBy=anyone` and the two folders). Version 1 (`full-4`) untouched; no reconcile
+of pmc-2026, no paid AI call. Backups of the day: 17:10 and 18:32 (before the publisher rules).
+IN THE MORNING, in this order:
+1. OWED from the day's end, not done because he had to shut down: the full test loop over tests/* (last whole loop
+   at `12ea842`; since then Alignment 417, Api 98, Workbench 12 pass at `8927003`), one project at a time; a backup;
+   this plan's tidy (about 760 lines: the publisher counts and the run's detail go to the archive).
+2. TO TALK THROUGH with him, from the third run (the list "FOR HIM" below): first THE BULK PAGE OF OBVIOUS
+   PROPOSALS, a design to discuss before anything is built (about 60 of the run's 98 desk decisions were one
+   obvious press; it touches "help without false authority": tick and confirm, a readable list, a take-back, a
+   stated error rate); then the smaller ones (a title's difference from an authority's heading, home ordering
+   places at the desk, "Same as" against contradicting initials, the duplicates pair, the family page's own
+   entity, the jargon). Each needs his word; a matching rule gets one count, one dry run, then done.
+3. TO LOOK AT myself: "Worth running again ... the rules saved" still on `training-run3`'s front page; the age
+   warning on a real card (Earle, C. W., id 3371402 on `training-try11`, is undecided: his to open, or mine on his
+   word); the desk's list by `publisher-place` / `publisher-body` on pmc-2026 in the browser; a page listing the
+   records a file added.
+4. THEN the wider goals he agreed: finish the training project (pictures in the guide, the archive set, the
+   training file without the repo), the parsers on the public site, Wellcome as a bench project. Of step 4 only
+   the death-date rule he chose remains (one count, one dry run, his word).
+
 What stands (2026-12-23):
 - **The training set**: `training/` (600 records, 65 planted, a key of 1,940 names; lesson 12's four wrong identifiers
   from "an earlier catalogue"), the guide in `training/guide/` (seven steps, second draft, text only: pictures after

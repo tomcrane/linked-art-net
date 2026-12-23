@@ -509,6 +509,15 @@ public interface IAlignmentStore
     Task<bool> HasImportedIdentifiersAsync(string dataset, CancellationToken ct = default);
 
     /// <summary>
+    /// The places a project may call home, as the gazetteer (TGN) writes them. With no name: its nations and the countries within
+    /// them (England, Scotland), each by the name the chains of its places write ("Germany", where the record's own first label is
+    /// "Deutschland"), for a list to choose from; slow (it reads every place once), so the caller keeps it. With a name: the
+    /// places of exactly that name that are a continent, a state, a province, an island group or a general region, the other
+    /// things a home may be; none when the name is not one ("UK", a town).
+    /// </summary>
+    Task<IReadOnlyList<(string Name, string Kind, string Within)>> HomePlacesAsync(string? named = null, CancellationToken ct = default);
+
+    /// <summary>
     /// For the check "places matched outside the home country": place entities, aligned and not confirmed, holding a TGN record
     /// whose chain does not bear <paramref name="homePlace"/>, standing on at least one string with no qualifier that a rule and
     /// not a person decided, each with the TGN places of its label whose chain does bear it. <paramref name="only"/> asks of one entity.

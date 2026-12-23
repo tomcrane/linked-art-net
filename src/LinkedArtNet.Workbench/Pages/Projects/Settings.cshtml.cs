@@ -20,6 +20,8 @@ public sealed class SettingsModel(IAlignmentApi api) : BackendProjectPageModel(a
     /// <summary>What the project is being read with right now, in a sentence: no manifest, the toolkit's current PMC library rules, or the project's own with how they differ.</summary>
     public string RulesInEffect { get; private set; } = "";
     public string? HomePlace { get; private set; }
+    /// <summary>The nations and countries the gazetteer has, offered as the field is typed in.</summary>
+    public IReadOnlyList<HomePlace> HomePlaces { get; private set; } = [];
 
     public async Task OnGetAsync(string? message = null)
     {
@@ -28,6 +30,7 @@ public sealed class SettingsModel(IAlignmentApi api) : BackendProjectPageModel(a
         Runs = await Api.RunsAsync(Reviewer, Dataset, 8, ct);
         var rules = await Api.RulesAsync(Reviewer, Dataset, LibraryRules, ct);
         ManifestJson = JsonSerializer.Serialize(rules.Rules, Indented);
+        HomePlaces = await Api.HomePlacesAsync(ct);
         HomePlace = rules.Rules.ValueKind == JsonValueKind.Object && rules.Rules.TryGetProperty("homePlace", out var hp) && hp.ValueKind == JsonValueKind.String ? hp.GetString() : null;
         var when = $"saved {rules.UpdatedAt:yyyy-MM-dd HH:mm} UTC";
         var differences = rules.Differences ?? [];
@@ -52,7 +55,14 @@ public sealed class SettingsModel(IAlignmentApi api) : BackendProjectPageModel(a
         home = string.IsNullOrWhiteSpace(home) ? null : home.Trim();
         if (home is null) node.Remove("homePlace"); else node["homePlace"] = home;
         using var changed = JsonDocument.Parse(node.ToJsonString());
-        return await SaveAsync(new RulesChange(Rules: changed.RootElement.Clone()), home is null ? "The project no longer says where home is." : $"Home is {home}. Names already decided are not read again by this; the check of places matched outside the home country lists by it now.");
+        ProjectRules saved;
+        try { saved = await Api.SaveRulesAsync(Reviewer, Dataset, new RulesChange(Rules: changed.RootElement.Clone()), HttpContext.RequestAborted); }
+        catch (AlignmentApiException said) when (said.Status == System.Net.HttpStatusCode.Forbidden) { return Forbid(); }
+        // the back end holds the name against the gazetteer; its refusal is said here in the page's own words
+        catch (AlignmentApiException said) when (said.Status == System.Net.HttpStatusCode.BadRequest) { return Flash($"Where home is was not saved: the gazetteer has no nation, country, state, province or region named \"{home}\". Choose one from the list.", new { dataset = Dataset }); }
+        // the name as it was saved: the gazetteer's own spelling of what was typed
+        var kept = saved.Rules.ValueKind == JsonValueKind.Object && saved.Rules.TryGetProperty("homePlace", out var hp) && hp.ValueKind == JsonValueKind.String ? hp.GetString() : null;
+        return Flash(kept is null ? "The project no longer says where home is." : $"Home is {kept}. Names already decided are not read again by this; the check of places matched outside the home country lists by it now.", new { dataset = Dataset });
     }
 
     public Task<IActionResult> OnPostPmcRulesAsync() => SaveAsync(new RulesChange(StartFrom: LibraryRules), "The PMC library rules are in place for this project.");

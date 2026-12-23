@@ -31,8 +31,13 @@ else
 {
     <h2 id="home">Where home is</h2>
     <form method="post" asp-page-handler="Home" class="card">
-        <p class="small muted">The country, or the part of the world, most of this collection's places are in, as a gazetteer writes it. A place name that several countries have is read as the one at home when nothing else says which, and the check of places matched outside the home country lists against it. Leave it empty if the collection has no home.</p>
-        <p><label>Home <input type="text" name="home" value="@Model.HomePlace" size="40" /></label></p>
+        <p class="small muted">The country, or the part of the world, most of this collection's places are in, chosen from the gazetteer's own nations and countries. A place name that several countries have is read as the one at home when nothing else says which, and the check of places matched outside the home country lists against it. Leave it empty if the collection has no home.</p>
+        <p><label>Home <input type="text" name="home" value="@Model.HomePlace" size="40" list="home-places" autocomplete="off" /></label></p>
+        <datalist id="home-places">
+            @foreach (var h in Model.HomePlaces) { <option value="@h.Name">@h.Kind@(h.Within.Length > 0 ? ", in " + h.Within.Replace(", World", "") : "")</option> }
+        </datalist>
+        @if (Model.HomePlaces.Count == 0) { <p class="small muted">The list of nations is not to hand just now (it is read for a minute after the back end starts, and there is none without a gazetteer): type the name in full, or open this page again shortly.</p> }
+        <p class="small muted">Begin typing and choose from the list. A state, a province or a region may be typed in full as the gazetteer names it; a name it does not have is not saved.</p>
         <div class="actions"><button type="submit">Save where home is</button></div>
     </form>
 

@@ -22,6 +22,8 @@ public interface IAlignmentApi
     Task<IReadOnlyList<ProjectSummary>> ProjectsAsync(string actingFor, CancellationToken ct = default);
     Task<Person> MeAsync(string actingFor, CancellationToken ct = default);
     Task<IReadOnlyList<StartingRules>> StartingRulesAsync(CancellationToken ct = default);
+    /// <summary>The nations and countries a project may call home, as the gazetteer writes them; empty when no gazetteer is loaded.</summary>
+    Task<IReadOnlyList<HomePlace>> HomePlacesAsync(CancellationToken ct = default);
     Task<ProjectSummary> MakeProjectAsync(string actingFor, NewProject project, CancellationToken ct = default);
     Task<ProjectDetail> ProjectAsync(string actingFor, string project, CancellationToken ct = default);
     /// <summary>The project; with <paramref name="figures"/> false, without its figures and queue (all 0 and empty), which are slow to count on a large project.</summary>
@@ -173,6 +175,8 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
     private static string P(string project) => "v1/projects/" + Uri.EscapeDataString(project);
 
     public Task<Person> MeAsync(string actingFor, CancellationToken ct = default) => SendAsync<Person>(HttpMethod.Get, "v1/me", actingFor, null, ct);
+
+    public Task<IReadOnlyList<HomePlace>> HomePlacesAsync(CancellationToken ct = default) => SendAsync<IReadOnlyList<HomePlace>>(HttpMethod.Get, "v1/home-places", null, null, ct);
 
     public Task<IReadOnlyList<StartingRules>> StartingRulesAsync(CancellationToken ct = default) => SendAsync<IReadOnlyList<StartingRules>>(HttpMethod.Get, "v1/starting-rules", null, null, ct);
 

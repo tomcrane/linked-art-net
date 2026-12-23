@@ -18,6 +18,7 @@ a project exists to someone with no part in it.
 | `GET` | [`/v1/projects`](#list-projects) | | the projects a person may see |
 | `POST` | [`/v1/projects`](#make-a-project) | owner of the back end | make a project |
 | `GET` | [`/v1/starting-rules`](#starting-rules) | | the sets of rules a project may start from |
+| `GET` | [`/v1/home-places`](#home-places) | | the places a project may call home |
 | `GET` | [`/v1/projects/{project}`](#a-project) | reviewer | a project, its figures, what waits for a person |
 | `GET` | [`/v1/projects/{project}/rules`](#a-projects-rules) | reviewer | its rules |
 | `PUT` | [`/v1/projects/{project}/rules`](#save-a-projects-rules) | operator | save its rules |
@@ -217,6 +218,32 @@ its families of names, its output, and the shape of its addresses.
 
 The rules hold for what is read and matched **from then on**. Nothing already decided is changed. Answers `200` with
 the rules as saved, in the shape above.
+
+**Where home is.** `homePlace` in the rules names the country, or part of the world, most of the collection's places
+are in. A place name several countries have is read as the one at home, and the
+[check of places matched outside it](/reference/checks/) lists against it. It is looked for as a word in the
+gazetteer's chain of a place ("Lincolnshire, England, United Kingdom, Europe, World"), so it must be written as the
+gazetteer writes it: a new `homePlace` is refused with `400` unless it is one of the [home places](#home-places), or a
+continent, state, province, island group or general region of the gazetteer by its own name. "UK" is refused. The
+name is saved in the gazetteer's own spelling. Nothing is checked when no gazetteer is loaded.
+
+### Home places
+
+`GET /v1/home-places`
+
+The nations of the gazetteer (the Getty Thesaurus of Geographic Names) and the countries within them, for a list to
+choose a project's home from.
+
+```json
+[
+  { "name": "England", "kind": "countries (sovereign states)", "within": "United Kingdom, Europe, World" },
+  { "name": "Germany", "kind": "nations", "within": "Europe, World" }
+]
+```
+
+`name` is the name the chains of the gazetteer's places write, which is not always the first label of the nation's
+own record ("Germany", where the record begins "Deutschland"). The list is empty when no gazetteer is loaded, and
+for the first minute after the back end starts, while it is read.
 
 | Status | When |
 | --- | --- |

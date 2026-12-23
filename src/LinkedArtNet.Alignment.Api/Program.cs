@@ -271,6 +271,8 @@ v1.MapPost("/jobs/{id}/stop", async (string id, HttpContext http, Access access,
 
 // the schema is applied on start
 await app.Services.GetRequiredService<IAlignmentStore>().InitialiseAsync();
+// the list of places a project may call home is slow to read and asked for by every settings page: begin it now
+_ = ProjectEndpoints.HomePlacesAsync(app.Services.GetRequiredService<IAlignmentStore>());
 
 app.Run();
 

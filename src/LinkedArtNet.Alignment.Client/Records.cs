@@ -47,6 +47,9 @@ public sealed record Person(string Login, bool Owner);
 /// <param name="About">What it knows.</param>
 public sealed record StartingRules(string Name, string About);
 
+/// <summary>A place a project may call home, as the gazetteer writes it: its name, what kind of place it is ("nations"), and what it is within ("Europe, World").</summary>
+public sealed record HomePlace(string Name, string Kind, string Within);
+
 /// <summary>A project to make.</summary>
 /// <param name="Project">Its key: lower-case letters, digits and hyphens. It never changes.</param>
 /// <param name="Name">Its name, for people.</param>

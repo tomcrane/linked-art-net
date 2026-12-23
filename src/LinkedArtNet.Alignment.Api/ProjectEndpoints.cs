@@ -40,6 +40,19 @@ public static partial class ProjectEndpoints
         return (found, role, null);
     }
 
+    // the gazetteer's nations and countries, read once and kept: the reading takes some 50 s (the store reads every place), and
+    // they change only with a load of the gazetteer. The back end begins the reading as it starts, so a settings page seldom waits.
+    private static Task<IReadOnlyList<Wire.HomePlace>>? _homePlaces;
+    private static readonly object HomeLock = new();
+    internal static Task<IReadOnlyList<Wire.HomePlace>> HomePlacesAsync(IAlignmentStore store, CancellationToken ct = default)
+    {
+        lock (HomeLock)
+        {
+            if (_homePlaces is { IsFaulted: false, IsCanceled: false } kept && !(kept.IsCompletedSuccessfully && kept.Result.Count == 0)) return kept;
+            return _homePlaces = Task.Run(async () => (IReadOnlyList<Wire.HomePlace>)[.. (await store.HomePlacesAsync(null, CancellationToken.None)).Select(h => new Wire.HomePlace(h.Name, h.Kind, h.Within))]);
+        }
+    }
+
     private static Wire.ProjectRules RulesOf(Project project, string? compareWith)
     {
         var manifest = ProjectManifest.FromJson(project.ManifestJson);
@@ -120,6 +133,12 @@ public static partial class ProjectEndpoints
         .WithDescription("How the project's records are read and its names matched: its manifest, whole. With \"compareWith\", also how it differs from a set of starting rules, in words.")
         .Produces<Wire.ProjectRules>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status404NotFound);
 
+        // what is read so far: a page is not kept waiting for the reading that follows a start
+        v1.MapGet("/home-places", (IAlignmentStore store) => HomePlacesAsync(store) is { IsCompletedSuccessfully: true } read ? Results.Ok(read.Result) : Results.Ok(Array.Empty<Wire.HomePlace>()))
+        .WithName("ListHomePlaces").WithTags("Projects").WithSummary("The places a project may call home")
+        .WithDescription("The nations of the gazetteer (the Getty Thesaurus of Geographic Names) and the countries within them, each by the name the gazetteer writes in the chains of its places (\"Germany\"), with its kind and what it is within: what a front end offers when a person says where a project's home is (`homePlace` in its rules). Empty when no gazetteer is loaded, and for the first minute after the back end starts, while the list is read. A project's rules are refused a home the gazetteer does not have as a nation, a country, a continent, a state, a province, an island group or a general region.")
+        .Produces<List<Wire.HomePlace>>().ProducesProblem(StatusCodes.Status401Unauthorized);
+
         v1.MapPut("/projects/{project}/rules", async (string project, Wire.RulesChange change, HttpContext http, Access access, IAlignmentStore store, CancellationToken ct) =>
         {
             var (p, _, refused) = await InAsync(http, access, store, project, ProjectRole.Operator, ct);
@@ -141,6 +160,17 @@ public static partial class ProjectEndpoints
                 catch (JsonException wrong) { return Refuse(StatusCodes.Status400BadRequest, "Not rules", "The rules cannot be read: " + wrong.Message); }
             }
             else return Refuse(StatusCodes.Status400BadRequest, "Nothing to save", "Give \"rules\" (the rules whole, an object) or \"startFrom\" (the name of a set of starting rules).");
+            // where home is, when it is newly said, must be a place the gazetteer has, written as it writes it: the rules and the
+            // checks look for the words in a place's chain, and "UK" or "Britain" would match nothing and say nothing of it (the
+            // owner, 2026-12-23: "it shouldn't be free-text"). With no gazetteer loaded there is nothing to hold it against.
+            if (rules.HomePlace is { Length: > 0 } home && !string.Equals(home, before.HomePlace, StringComparison.Ordinal)
+                && (await HomePlacesAsync(store, ct)) is { Count: > 0 } listed)
+            {
+                // a nation or a country by the list's own name; anything else a home may be by the gazetteer's name for it
+                IReadOnlyList<string> known = listed.FirstOrDefault(h => string.Equals(h.Name, home.Trim(), StringComparison.OrdinalIgnoreCase)) is { } one ? [one.Name] : [.. (await store.HomePlacesAsync(home, ct)).Select(h => h.Name)];
+                if (known.Count == 0) return Refuse(StatusCodes.Status400BadRequest, "Not a place to call home", $"The gazetteer has no nation, country, state, province or region named \"{home}\". Give it as the gazetteer writes it (\"United Kingdom\", \"England\", \"France\"); GET /v1/home-places lists the nations and countries.");
+                rules = rules with { HomePlace = known[0] };
+            }
             var saved = p with { ManifestJson = rules.ToJson(), UpdatedAt = DateTimeOffset.UtcNow };
             await store.UpsertProjectAsync(saved, ct);
             return Results.Ok(RulesOf(saved, null));

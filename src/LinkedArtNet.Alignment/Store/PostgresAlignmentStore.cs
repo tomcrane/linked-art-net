@@ -2232,6 +2232,43 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return (bool)(await cmd.ExecuteScalarAsync(ct))!;
     }
 
+    // the kinds of place a home may be, by TGN's place types (AAT): nations, countries (sovereign states); and for a name typed,
+    // also continents, states, provinces, island groups, general regions (read off TGN's own records, 2026-12-23: the United
+    // Kingdom is a nation, England a country, California a state, Ontario a province, the British Isles an island group)
+    private static readonly string[] HomeListed = ["http://vocab.getty.edu/aat/300128207", "http://vocab.getty.edu/aat/300387506"];
+    private static readonly string[] HomeNamed = [.. HomeListed, "http://vocab.getty.edu/aat/300128176", "http://vocab.getty.edu/aat/300000776", "http://vocab.getty.edu/aat/300000774", "http://vocab.getty.edu/aat/300386853", "http://vocab.getty.edu/aat/300387346"];
+
+    public async Task<IReadOnlyList<(string Name, string Kind, string Within)>> HomePlacesAsync(string? named = null, CancellationToken ct = default)
+    {
+        // The list gives each nation and country BY THE NAME THE CHAINS WRITE ("Germany"), not the record's own first label
+        // ("Deutschland"): home is looked for in a place's chain, so only the chain's word will do. The name is read off the
+        // chains of the places directly within it; that reads every place of the gazetteer (some 50 s), so the caller keeps it.
+        await using var cmd = _db.CreateCommand(named is null
+            ? """
+              with nation as materialized (
+                  select t.labels, t.data->>'parentString' as within, t.data->>'placeType' as kind from authority_records t
+                  where t.source = 'tgn' and t.type = 'Place' and t.data->>'placeType' = any(@kinds)),
+              chain as materialized (
+                  select distinct split_part(ps, ', ', 1) as name, substring(ps from position(', ' in ps) + 2) as rest
+                  from (select data->>'parentString' as ps from authority_records where source = 'tgn') p where ps ~ '^[^,]+(, [^,]+){1,2}, World$')
+              select distinct c.name, coalesce(k.label, ''), c.rest, lower(c.name) from chain c
+              join nation n on n.within = c.rest and c.name = any(n.labels)
+              left join authority_records k on k.uri = n.kind
+              order by 4, 3
+              """
+            : """
+              select distinct t.label, coalesce(k.label, ''), coalesce(t.data->>'parentString', '') from authority_records t left join authority_records k on k.uri = t.data->>'placeType'
+              where t.source = 'tgn' and t.type = 'Place' and t.normalised_labels @> array[lower(@named)] and lower(t.label) = lower(@named) and t.data->>'placeType' = any(@kinds) order by 3
+              """);
+        cmd.CommandTimeout = 300;
+        Add(cmd, "kinds", named is null ? HomeListed : HomeNamed.Except(HomeListed).ToArray());
+        if (named is not null) Add(cmd, "named", named.Trim());
+        var list = new List<(string, string, string)>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) list.Add((r.GetString(0), r.GetString(1), r.GetString(2)));
+        return list;
+    }
+
     public async Task<IReadOnlyList<AbroadRow>> PlacesMatchedAbroadAsync(string dataset, string homePlace, CancellationToken ct = default, string? only = null)
     {
         // counted before it was built (2026-12-23, reports/q-abroad.sql): 781 such entities abroad on the largest project, 574 with a

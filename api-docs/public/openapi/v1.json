@@ -448,6 +448,41 @@
         }
       }
     },
+    "/v1/home-places": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "The places a project may call home",
+        "description": "The nations of the gazetteer (the Getty Thesaurus of Geographic Names) and the countries within them, each by the name the gazetteer writes in the chains of its places (\u0022Germany\u0022), with its kind and what it is within: what a front end offers when a person says where a project\u0027s home is (\u0060homePlace\u0060 in its rules). Empty when no gazetteer is loaded, and for the first minute after the back end starts, while the list is read. A project\u0027s rules are refused a home the gazetteer does not have as a nation, a country, a continent, a state, a province, an island group or a general region.",
+        "operationId": "ListHomePlaces",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HomePlace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project}/members": {
       "get": {
         "tags": [
@@ -17116,6 +17151,26 @@
           }
         },
         "description": "Something a person did to an entity or one of its strings, or a note they left."
+      },
+      "HomePlace": {
+        "required": [
+          "name",
+          "kind",
+          "within"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "within": {
+            "type": "string"
+          }
+        },
+        "description": "A place a project may call home, as the gazetteer writes it: its name, what kind of place it is (\u0022nations\u0022), and what it is within (\u0022Europe, World\u0022)."
       },
       "IdentifierOnPlace": {
         "required": [

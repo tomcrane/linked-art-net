@@ -98,10 +98,14 @@ Earle, the "for the 3 ticked" button, jargon. ITS WORST THREE: (1) about 60 of 9
 press (one candidate in two or three indexes, alive at the date; the project's own entity): it asks for these
 PROPOSED IN BULK on one page to tick and confirm; (2) Earle accepted for both records with no warning; (3) after a
 file is added the front page still says 600 records and no page lists what was added.
-BEING MENDED by a fork (no rule, no new design): the guide's 18 stale sentences and a section on adding a file;
-the figures after an addition; set-aside out of every "waiting" count; the ticked-count button; the wording of
-"the records do not say which"; a WARNING on a candidate's row where the person was a child at, or dead before,
-one of the string's records (no rule; met in both runs).
+MENDED the same evening (`8927003`; Alignment 417, Api 98, Workbench 12): the guide's stale sentences and a page
+on adding a file (`training/guide/08`); the front page's records after an addition and the build page's count of
+what was added; set-aside out of every count of what waits; the ticked-count button (CAUSE FOUND in the browser:
+the forms hold a field named `id`, which hid the form's own id from the script); the third answer says the match
+stays; a candidate's row states the age at the records and warns under eighteen or records far apart (no rule).
+SEEN in the browser: the front page (612 records, set aside named apart) and the button. NOT SEEN: the age warning
+on a real card (Earle is undecided on the trial, so its card is not mine to open); "Worth running again ... the
+rules saved" still showed on `training-run3` after the mend (to look at); no page lists the records a file added.
 FOR HIM, from the run (rules or designs, none begun): the bulk page of obvious proposals (the largest); headings
 identical to an authority's but for a title ("Baron", "Sir") left as nothing found; the home country ordering
 places at the desk ("Lond" offered Pakistan); "Same as" offered for a project entity whose initials contradict;

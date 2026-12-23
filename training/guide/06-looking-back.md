@@ -1,11 +1,13 @@
 # 6. Looking back at your work
 
-Four pages show the project as it now stands. This step asks you for no decision.
+Four pages show the project as it now stands. This step asks you for no decision: where a page has a form (the
+"Cluster" form on Variants, the boxes on Entities), leave it.
 
 ## Entities
 
-Open **Entities**. Every person, body, place and subject the project has, each with the sources it is linked to. Find Gertrude Jekyll. Her page shows every way she was written and every record;
-the spellings you decided in step 4 are there, each with who decided it and how.
+Open **Entities**. Every person, body, place and subject the project has, each with the sources it is linked to. Find Gertrude Jekyll: type `Jekyll` in the search box in the bar at the top, or in the Entities page's own search box.
+Her page shows every way she was written and every record. To see who decided each spelling and how, read the
+strings listed on her page (where there are many, the link "all the strings" shows the rest): the spellings you decided in step 4 are there.
 
 Picture: an entity's page, with its names and who decided each.
 

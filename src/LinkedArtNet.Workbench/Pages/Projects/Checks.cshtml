@@ -593,7 +593,7 @@ else if (Model.Check == "abroad")
                                 }
                                 </div>
                                 @* the third answer (a usability run, 2026-12-23: a row with nothing to tell by had no answer, and the check never reached nothing): for the place, not for some of its records *@
-                                <div style="margin-top:.4rem"><button type="submit" asp-page-handler="CannotTellAbroad" formnovalidate data-whole class="quiet small" title="Nothing in the records says which place is meant. The place stays as it is matched, with a note saying so; it leaves this list and is kept below it, where it can be put back. The ticks do not matter to this button.">The records do not say which</button></div>
+                                <div style="margin-top:.4rem"><button type="submit" asp-page-handler="CannotTellAbroad" formnovalidate data-whole class="quiet small" title="Nothing in the records says which place is meant. The place stays as it is matched, with a note saying so; it leaves this list and is kept below it, where it can be put back. The ticks do not matter to this button.">The records do not say which: leave it as @(p.MatchedLabel ?? p.Label) (@within(p.MatchedIn))</button></div>
                             </form>
                         </td>
                     </tr>
@@ -634,7 +634,7 @@ else if (Model.Check == "abroad")
         @if (Model.AbroadLeft.Count > 0)
         {
             <h3 style="margin-top:1.5rem">Left, because the records do not say which <span class="muted small">@Model.AbroadLeft.Count</span></h3>
-            <p class="small muted">Each stays as the rules matched it, with a note. Put one back when something more is known of it.</p>
+            <p class="small muted">Each <strong>stays as the rules matched it</strong>, the place outside @Model.HomePlace, with a note, and is written so in the output. To take the place abroad off instead, open the entity's page; put a row back here when something more is known of it.</p>
             <table class="checks">
                 <thead><tr><th>Place</th><th>Matched to</th><th>What was said</th><th></th></tr></thead>
                 <tbody>

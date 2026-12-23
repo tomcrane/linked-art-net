@@ -43,6 +43,7 @@ either way: that name is what a later writing, and a build taken up again, read 
   "cleared": 7985,
   "records": 1260,
   "repeated": 12,
+  "recordsAdded": 388,
   "stringsMade": 31,
   "occurrences": 8240,
   "profileDrafted": false,
@@ -51,5 +52,5 @@ either way: that name is what a later writing, and a build taken up again, read 
 }
 ```
 
-`stringsMade` is how many names are new to the project; `repeated` how many records were passed over because
+`recordsAdded` is how many records the project holds that it did not hold before (`records` is all the system now holds); `stringsMade` is how many names are new to the project; `repeated` how many records were passed over because
 their number was already read; `onAnEntity` is as it was before the job.

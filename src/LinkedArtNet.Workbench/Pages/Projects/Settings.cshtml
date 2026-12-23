@@ -8,7 +8,7 @@
 <p class="muted" style="max-width:46rem">For whoever runs the project: its records, the rules it is read by, the automatic matching and what it holds. The work itself starts from <a href="/p/@Model.Dataset">the project's front page</a>.</p>
 
 <h2 id="records">Records</h2>
-<p style="max-width:46rem">The project's records are loaded from the catalogue's exports, and the names in them gathered, by a command in a terminal. Loading again after the catalogue has changed adds the new records and names and keeps every decision already made; names no record holds any longer stay, with no records.</p>
+<p style="max-width:46rem">The project's records are read from the catalogue's exports, and the names in them gathered: when the project is built, and again when a file is added below. A file added brings its records and any names the project did not have, and keeps every decision already made. Putting a newer export in an older one's place (after the catalogue itself has changed) is not done from this page yet: whoever runs the back end does it, by a command.</p>
 
 <h2 id="files">The files the project is read from</h2>
 @if (Model.FilesSaid is not null) { <p class="notice">@Model.FilesSaid</p> }
@@ -83,7 +83,7 @@
 <p style="max-width:46rem">When the project's Linked Art is written, each field of a record is written as something: a title, a note, a number, a matched name. <a href="/p/@Model.Dataset/output-profile">The table that says which</a> is drafted when the project is built, and the fields nobody has decided wait there. The writing itself is started from <a href="/p/@Model.Dataset/output">Output</a>.</p>
 
 <h2 id="matching">Automatic matching</h2>
-<p style="max-width:46rem">The rules read every name and match what they can; what they cannot waits at the desk. It is run by a command in a terminal, and is <strong>not run once</strong>: run it again after records are loaded again, after families are kept, after the rules below change, and after an authority file is loaded again. A decision a person made is never undone by it.</p>
+<p style="max-width:46rem">The rules read every name and match what they can; what they cannot waits at the desk. It is run when the project is built and, for the names a file added brings, from the build's page; over the whole project again it is run by a command, by whoever runs the back end. It is <strong>not run once</strong>: run it again after records are loaded again, after families are kept, after the rules below change, and after an authority file is loaded again. A decision a person made is never undone by it.</p>
 <h3>Recent runs</h3>
 @if (Model.Runs.Count == 0) { <p class="muted">No runs recorded for this project.</p> }
 else

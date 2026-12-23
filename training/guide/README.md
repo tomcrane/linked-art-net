@@ -28,6 +28,7 @@ project of your own, and can throw it away and make it again.
 | 5 | [The checks](05-the-checks.md) | what was matched and is doubtful: finding it, mending it |
 | 6 | [Looking back at your work](06-looking-back.md) | entities, variants, what you did by hand or set aside |
 | 7 | [The output](07-the-output.md) | what each field becomes; writing the Linked Art; reading it |
+| | [Afterwards: adding a file](08-adding-a-file.md) | not part of the walk: what happens when more records arrive |
 
 Each step says what to OPEN, what to NOTICE, what to DO and what should THEN BE TRUE. A line beginning
 "Picture:" marks where a picture will go; none is taken yet.

@@ -29,7 +29,19 @@ public class DeskAfterRunTwoWordsTests
     [Fact]
     public void What_a_life_was_to_the_records_is_said_and_never_more_than_the_years_say()
     {
-        Assert.Equal(("alive and of age at the record of 1863", true), HeadingYears.At(1820, 1890, 1863, 1863));
+        Assert.Equal(("alive at the record of 1863, aged 43", true), HeadingYears.At(1820, 1890, 1863, 1863));
+        // a warning beside the button, where the years fit only some of the records or barely fit (a usability run, 2026-12-23: "Earle, C. W.", twice)
+        var earle = HeadingYears.At(1836, 1925, 1852, 1885)!.Value;
+        Assert.Null(earle.Could);
+        Assert.StartsWith("born 1836: 16 at the record of 1852, 49 at that of 1885. Young for it", earle.Says);
+        Assert.Contains(HeadingYears.ByRecord, earle.Says);
+        var apart = HeadingYears.At(1800, 1890, 1830, 1865)!.Value;
+        Assert.True(apart.Could);
+        Assert.Contains("The records are 35 years apart", apart.Says);
+        Assert.Contains(HeadingYears.ByRecord, apart.Says);
+        Assert.Contains(HeadingYears.ByRecord, HeadingYears.At(1820, 1890, 1863, 1900)!.Value.Says);
+        Assert.DoesNotContain(HeadingYears.ByRecord, HeadingYears.At(1820, 1890, 1863, 1870)!.Value.Says);
+        Assert.Equal(("born 1836: 16 at the record of 1852. Young for it, or another person of the name", (bool?)null), HeadingYears.At(1836, 1925, 1852, 1852));
         Assert.Equal(("died 1835, before the records of 1948 to 1950", false), HeadingYears.At(1752, 1835, 1948, 1950));
         Assert.Equal(("born 1942, a child at the record of 1950", false), HeadingYears.At(1942, null, 1950, 1950));
         Assert.Equal(("born 1960, after the record of 1950", false), HeadingYears.At(1960, null, 1950, 1950));
@@ -144,6 +156,9 @@ public class DeskAfterRunTwoTests(ApiFixture fixture)
         var standing = await api.StandingAsync("rita", key);
         Assert.Equal(list == "queued" ? 1 : 0, standing.SetAside);
         Assert.True(standing.SetAside <= standing.Waiting);
+        // and the names by field are those that wait for the next person: the one set aside is not among them (a usability run,
+        // 2026-12-23: "The desk 2 ... person 2" with nothing in the desk's list)
+        Assert.Equal(standing.Waiting - standing.SetAside, standing.WaitingByField.Sum(f => f.Strings));
 
         // put back in its place, it is in the list again
         Assert.Equal("Back in its place.", (await api.DeskActAsync("rita", key, first, "unskip")).Said);

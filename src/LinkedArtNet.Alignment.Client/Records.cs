@@ -1472,21 +1472,35 @@ public static class HeadingYears
         return (null, null);
     }
 
+    /// <summary>What the card says where a person's years fit only some of a string's records: the way to decide by record. A page marks a sentence that holds it.</summary>
+    public const string ByRecord = "tick only this person's records before pressing, or give each record its own";
+
     /// <summary>
     /// What a person of these years was to records of the years given, in words, and whether they could have made them: true where
-    /// alive and of age (fifteen) for every one, false for none, null where the years do not say or say it of some only.
+    /// alive and of age (fifteen) for every one, false for none, null where the years do not say or say it of some only. The
+    /// sentence gives the person's AGE where the birth is known, not "of age" (a usability run, 2026-12-23, twice: a woman born in
+    /// 1836 was "alive and of age" at records of 1852 and 1885 and was accepted for both; she was 16 at the first), and where
+    /// she was under eighteen at a record, dead before one, or the records are thirty years or more apart, it says so and points to
+    /// deciding by record (<see cref="ByRecord"/>). A warning beside the button; nothing is ruled out by it.
     /// </summary>
     public static (string Says, bool? Could)? At(int? born, int? died, int first, int last, int ofAge = 15)
     {
         if (born is null && died is null) return null;
         var span = first == last ? $"the record of {first}" : $"the records of {first} to {last}";
+        var several = first != last;
+        var split = several ? $": if the records are not all this person's, {ByRecord}" : "";
         if (died is { } d && d < first) return ($"died {d}, before {span}", false);
         if (born is { } b && b > last - ofAge) return (b > last ? $"born {b}, after {span}" : $"born {b}, a child at {span}", false);
-        if (died is { } d2 && d2 < last) return ($"died {d2}: alive for the earlier of {span}, not the later", null);
-        if (born is { } b2 && b2 > first - ofAge) return ($"born {b2}: of age for the later of {span}, not the earlier", null);
+        if (died is { } d2 && d2 < last) return ($"died {d2}: alive for the earlier of {span}, not the later{split}", null);
+        if (born is { } b2 && b2 > first - ofAge) return ($"born {b2}: {Math.Max(0, first - b2)} at the record of {first}, of age for the later of {span}, not the earlier{split}", null);
         if (born is { } b3 && died is null && last > b3 + 95) return ($"born {b3}, and no death given: {span} would be late in a long life", null);
         if (born is null) return ($"died {died}, after {span}; no birth given", null);
-        return ($"alive and of age at {span}", true);
+        var from = first - born.Value;
+        var aged = several ? $"aged {from} to {last - born.Value}" : $"aged {from}";
+        // young for a book: said, and the person is no longer among "those who could have" for the order
+        if (from < 18) return ($"born {born}: {from} at the record of {first}{(several ? $", {last - born.Value} at that of {last}" : "")}. Young for it{(several ? split : ", or another person of the name")}", null);
+        if (last - first >= 30) return ($"alive at {span}, {aged}. The records are {last - first} years apart{split}", true);
+        return ($"alive at {span}, {aged}", true);
     }
 }
 
@@ -1642,7 +1656,7 @@ public sealed record CardEntity(string Id, string? Label, string Class, string S
 public sealed record CardNote(string? Author, DateTimeOffset CreatedAt, string Text);
 
 /// <summary>A record of an authority file as the card needs it: what it says it is (<c>Says</c>), where (<c>Parents</c>), and what a pull from its source has added.</summary>
-/// <remarks><c>AtRecords</c>: for a person found by the card's search, where the string's records are dated, what the heading's years make of them ("alive and of age at the record of 1863"); said, never decided by.
+/// <remarks><c>AtRecords</c>: for a person found by the card's search, where the string's records are dated, what the heading's years make of them ("alive at the record of 1863, aged 43"; a warning where the person was under eighteen at a record, dead before one, or the records are thirty years apart); said, never decided by.
 /// <c>HeldBy</c>: the project's entity that holds this record already, if one does.</remarks>
 public sealed record CardRecord(string Uri, string Source, string? Label, IReadOnlyList<string> Labels, string? Type, string? Dates, string? Says, string? Parents, string? Description, string? ParentString, bool AuctionHouse, CardPulled? Pulled, string? PlaceKind = null, string? Told = null, string? AtRecords = null, EntityRef? HeldBy = null);
 public sealed record CardPulled(string Source, DateTimeOffset At, string? Description, IReadOnlyList<string> MadeFrom, CardPicture? Picture);

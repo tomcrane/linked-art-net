@@ -149,6 +149,7 @@ public class SeveralExportsApiTests(ApiFixture fixture)
             Assert.Null(await api.AddExportAsync(lena, key, "library", null, ["second.xml"], null, dryRun: true));
             Assert.Equal([started.Export], Left(key));
 
+            Assert.Equal(2, (await api.StandingAsync(lena, key)).Records);   // asked before the addition, so that a kept figure is there to go stale
             // MORE OF THE LIBRARY: the system's export becomes a set of the earlier file and this one, and is read again whole
             var added = (await api.AddExportAsync(lena, key, "library", null, ["second.xml"], null))!;
             var set = $"{key}-library.exports";
@@ -160,6 +161,15 @@ public class SeveralExportsApiTests(ApiFixture fixture)
             // b1 and b2 of the first file still there, b3 new; b2 of the second file passed over
             Assert.Equal((3, 1, 2), (said.GetProperty("records").GetInt32(), said.GetProperty("repeated").GetInt32(), said.GetProperty("files").GetInt32()));
             Assert.True(said.GetProperty("stringsMade").GetInt32() >= 1);
+            // how many records are NEW is said, and the front page's count of records follows (a usability run, 2026-12-23: 600
+            // on the front page beside 612 in the settings)
+            Assert.Equal(1, said.GetProperty("recordsAdded").GetInt32());
+            Assert.Equal(3, (await api.StandingAsync(lena, key)).Records);
+            // the project was saved by the addition (its files, its profile), and that is no reason to match again: "the rules
+            // saved" is said only where what matching reads has changed since the last run (the same usability run)
+            var since = (await api.StandingAsync(lena, key)).Since!;
+            Assert.NotNull(since.LastRun);
+            Assert.Null(since.RulesSaved);
             var library = (await api.ProjectExportsAsync(lena, key)).Systems.Single();
             Assert.Equal(("library", 3, set, true), (library.System, library.Records, library.Export, library.Ready));
             Assert.Equal(set, (await api.OutputProfileAsync(lena, key, "library")).Export);

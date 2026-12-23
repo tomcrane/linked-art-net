@@ -577,7 +577,7 @@ public static class CheckEndpoints
             ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
             {
                 var entity = await p.Curation.CannotTellAbroadAsync(p.Project.Dataset, body.Id, p.Manifest.HomePlace, who, body.Why, ct);
-                return new Wire.CheckDone($"\"{entity.Label}\" left as it is matched, with a note that it cannot be told which place is meant. It is off the list, and kept below it.", Ref(entity), false);
+                return new Wire.CheckDone($"\"{entity.Label}\" stays matched to the place outside the home country, and will be written so, with a note that it cannot be told which place is meant. Nothing was changed. It is off the list, and kept below it, where it can be put back.", Ref(entity), false);
             }, ct))
         .Decided("LeavePlaceAbroad", "Say it cannot be told which place is meant", "Nothing in the records says whether the place abroad or one at home is meant. The entity stays as it is matched, a note says so (with \"why\" where given), and the place leaves the list; the list's `left` gives such places, and `abroad/look-again` puts one back.");
 

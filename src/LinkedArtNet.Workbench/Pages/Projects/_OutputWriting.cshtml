@@ -69,7 +69,7 @@ else
             else
             {
                 <form method="post" asp-page-handler="Write" asp-route-folder="">
-                    <p style="margin-top:0;max-width:46rem">Writes the whole of the project's Linked Art, from the export <code>@profile.Export</code> and everything decided so far, into a <strong>new folder</strong> named by today's date and the time. Nothing written before is touched, and nothing in the project changes.</p>
+                    <p style="margin-top:0;max-width:46rem">Writes the whole of the project's Linked Art, @if (Model.ExportFiles.Count > 1) { <text>from its @Model.ExportFiles.Count files (@string.Join(", ", Model.ExportFiles))</text> } else { <text>from the export <code>@(Model.ExportFiles.Count == 1 ? Model.ExportFiles[0] : profile.Export)</code></text> } and everything decided so far, into a <strong>new folder</strong> named by today's date and the time. Nothing written before is touched, and nothing in the project changes.</p>
                     @if (profile.Undecided > 0)
                     {
                         <p style="max-width:46rem"><strong>@profile.Undecided of the @profile.Rows.Count fields @(profile.Undecided == 1 ? "has" : "have") not been decided</strong> in <a href="/p/@Model.Dataset/output-profile#undecided">what each field becomes</a>. Their values will be written nowhere; the writing counts them and says so. Decide them first, or write now and write again later.</p>
@@ -92,6 +92,10 @@ else
                     else
                     {
                         <p class="small muted">Nothing waits at the desk, and the checks list nothing.</p>
+                    }
+                    @if (Model.SetAsideAtDesk > 0)
+                    {
+                        <p class="small" style="max-width:46rem"><a href="/p/@Model.Dataset/set-aside">@N(Model.SetAsideAtDesk) name@(Model.SetAsideAtDesk == 1 ? " is" : "s are") set aside with a question</a>, apart from the desk: until answered, each is written as the project's own too.</p>
                     }
                     <button type="submit">Write the output</button>
                 </form>

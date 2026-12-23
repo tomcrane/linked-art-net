@@ -43,6 +43,7 @@
             var made = Model.SinceFigure("stringsMade") ?? 0;
             <h2 style="margin-top:0">The files added are read</h2>
             <p style="max-width:46rem">The source <code>@system</code> was read whole from @(Model.SinceFigure("files") is { } files and > 1 ? $"its {N(files)} files" : "its file"): @N(Model.SinceFigure("records") ?? 0) records@(Model.SinceFigure("repeated") is { } repeated and > 0 ? $", and {N(repeated)} more passed over because a record of the same number was already read (the first stands)" : "").
+            @if (Model.SinceFigure("recordsAdded") is { } added) { <text><strong>@(added == 0 ? "No record is new to the project" : added == 1 ? "1 record is new to the project" : N(added) + " records are new to the project")</strong>@(added > 0 ? "; they are found by Search, by a title or a number of theirs" : "").</text> }
             @if (made > 0) { <text><strong>@N(made) names, places and subjects are new to the project.</strong> None of them is matched yet, and nothing decided before was touched.</text> }
             else { <text>They name nothing the project did not already have: there is nothing new to match.</text> }</p>
             @if (made > 0 && Model.BuildUnfinished)
@@ -90,6 +91,13 @@ else if (!job.Ended)
     </div>
     <script>setTimeout(function () { location.reload(); }, 5000);</script>
 }
+else if (Model.Completed && Model.Since is not null)
+{
+    @* what was done since is the page's news: the build before it is kept folded, and its figures are of that day (a usability run, 2026-12-23: the first build's closing text stood under the new message as if it were of now) *@
+    <details class="small" id="built"><summary>The project's first build, ended @(job.EndedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm"))</summary>
+        @if (Model.Lines.Count > 0) { <pre style="white-space:pre-wrap;max-width:60rem">@string.Join("\n", Model.Lines.Select(l => l.Text))</pre> }
+    </details>
+}
 else if (Model.Completed)
 {
     <div class="card" id="built">
@@ -97,7 +105,7 @@ else if (Model.Completed)
         <p style="max-width:46rem">The build ended at @(job.EndedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")).
         @if (Model.Figure("counts", "strings") is { } strings)
         {
-            <text>The export's records name @N(strings) distinct names, places and subjects@(Model.Figure("reconcile", "queued") is { } queued ? $"; {N(queued)} of them wait for a person at the desk" : "").</text>
+            <text>The export's records name @N(strings) distinct names, places and subjects@(Model.Figure("reconcile", "queued") is { } queued ? $"; {N(queued)} of them were left for a person when the matching ended (the families carried out after it, and every decision since, lower that: the front page has the count as it is now)" : "").</text>
         }
         The project's front page says where it stands and where the work is.</p>
         <div class="actions"><a class="button" href="/p/@Model.Dataset">To the project</a></div>

@@ -138,7 +138,7 @@ Actions:
   project's own. A search that is a surname and initials ("Bryce, D.") also finds the people of that surname whose
   forenames begin so, and says it was read that way; an initial fits many people, and the records say which. In a
   field that names who made or issued the record, each person found says what their years make of the records'
-  dates ("alive and of age at the record of 1863"; "died 1835, before the records of 1948 to 1950"), and those who
+  dates ("alive at the record of 1863, aged 43"; "born 1836: 16 at the record of 1852, 49 at that of 1885. Young for it", with the way to decide by record, where the person was under eighteen at a record, dead before one, or the records are thirty years apart; "died 1835, before the records of 1948 to 1950"), and those who
   could have made the records come first. That is an order and a sentence: nothing is chosen for you, and a later
   edition is by a dead author.
 - **Keep as local authority**: none of the candidates is right and the thing is real. Give it the label it should be

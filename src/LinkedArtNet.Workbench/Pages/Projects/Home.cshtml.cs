@@ -20,7 +20,7 @@ public sealed class HomeModel(IAlignmentApi api) : BackendProjectPageModel(api)
     public long Names => Stands.ByRules + Stands.ByPeople + Stands.Own + Stands.Waiting;
     public string Share(long part) => Names == 0 ? "0%" : (100.0 * part / Names).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
 
-    public double? PerCard => Stands.Waiting > 0 ? (double)Stands.WaitingByField.Sum(f => f.Records) / Stands.Waiting : null;
+    public double? PerCard => Stands.Waiting - Stands.SetAside > 0 ? (double)Stands.WaitingByField.Sum(f => f.Records) / (Stands.Waiting - Stands.SetAside) : null;
     /// <summary>"families" where some family not looked at would settle as much as ten desk cards; "desk" where none would; null where it is not counted yet.</summary>
     public string? GoesFurthest => Stands.Families is { Worth: { } worth } ? worth > 0 ? "families" : Stands.Waiting > 0 ? "desk" : null : null;
 

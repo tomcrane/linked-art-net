@@ -40,7 +40,14 @@ public class ChecksAfterRunTwoPageTests(WorkbenchFixture wb)
 
         var page = await owner.GetStringAsync($"/p/{ds}/checks?check=abroad");
         Assert.Contains(kingston, page);
-        Assert.Contains("The records do not say which</button>", page);
+        // the third answer says what it leaves: the match abroad stands (a usability run, 2026-12-23)
+        Assert.Contains("The records do not say which: leave it as ", page);
+        // what the buttons' count of ticked records needs: one form a row marked for it, the words it rewrites, and the script, which
+        // counts again without waiting for an event (the same run: "for the 3 ticked" with 2 ticked)
+        Assert.Contains("data-byrecord", page);
+        Assert.Contains("<span data-ticked>", page);
+        Assert.Contains("form.querySelectorAll('[data-ticked]')", page);
+        Assert.Contains("form.getAttribute('id')", page);
         Assert.DoesNotContain("Left, because the records do not say which", page);
 
         // the third answer: the row leaves the list and is kept below it, with what was said and a way back
@@ -56,7 +63,7 @@ public class ChecksAfterRunTwoPageTests(WorkbenchFixture wb)
         var back = await WorkbenchFixture.PostFormAsync(owner, $"/p/{ds}/checks?check=abroad&handler=LookAgainAbroad", $"/p/{ds}/checks?check=abroad", new() { ["id"] = e.Id });
         Assert.Equal(HttpStatusCode.Redirect, back.StatusCode);
         page = await owner.GetStringAsync($"/p/{ds}/checks?check=abroad");
-        Assert.Contains("The records do not say which</button>", page);
+        Assert.Contains("The records do not say which: leave it as ", page);
         Assert.DoesNotContain("Left, because the records do not say which", page);
 
         // a place that says where it is, two of its name there: the search it is sent to names the place written out, in this tab

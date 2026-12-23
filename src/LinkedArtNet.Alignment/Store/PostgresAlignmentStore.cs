@@ -3569,7 +3569,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return new DecidedString(s, d);
     }
 
-    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, ((long, long, long, long, long) Key, long Records, long Naming, long Identified)> StandingRecords = new(StringComparer.Ordinal);
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, ((long, long, long, long, long, long) Key, long Records, long Naming, long Identified)> StandingRecords = new(StringComparer.Ordinal);
 
     public async Task<ProjectStanding> StandingAsync(string dataset, int days = 8, CancellationToken ct = default)
     {
@@ -3590,13 +3590,16 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         // and more (0.4 s by hand, not explained, 2026-12-14), and nothing changes it that does not change those figures
         // a record decided for itself (one spelling, different things in different records) is settled there though its name still
         // waits: found by a usability run, 2026-12-15, whose 473 records decided one by one moved nothing on the front page
-        long byRecord = 0;
-        await using (var cmd = _db.CreateCommand("select count(*) from record_decisions where dataset = @dataset and valid"))
+        long byRecord = 0, loaded = 0;
+        await using (var cmd = _db.CreateCommand("select (select count(*) from record_decisions where dataset = @dataset and valid), (select count(*) from records where dataset = @dataset)"))
         {
             Add(cmd, "dataset", dataset);
-            byRecord = (long)(await cmd.ExecuteScalarAsync(ct))!;
+            await using var r = await cmd.ExecuteReaderAsync(ct);
+            if (await r.ReadAsync(ct)) { byRecord = r.GetInt64(0); loaded = r.GetInt64(1); }
         }
-        var key = (rules, people, own, waiting, byRecord);
+        // and when records were added that name nothing new: a file added to a project left "600 records" on the front page beside
+        // "612" in the settings (a usability run, 2026-12-23)
+        var key = (rules, people, own, waiting, byRecord, loaded);
         if (StandingRecords.TryGetValue(dataset, out var kept) && kept.Key == key) (records, naming, identified) = (kept.Records, kept.Naming, kept.Identified);
         else
         await using (var cmd = _db.CreateCommand(
@@ -3614,14 +3617,16 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
             if (await r.ReadAsync(ct)) { records = r.GetInt64(0); naming = r.GetInt64(1); identified = r.GetInt64(2); }
             StandingRecords[dataset] = (key, records, naming, identified);
         }
+        // by field, the names that wait for the next person at the desk: one set aside with a question waits for an answer and is
+        // counted apart (a usability run, 2026-12-23: the front page's desk said 2 where the desk had none)
         var fields = new List<WaitingField>();
         await using (var cmd = _db.CreateCommand(
             """
             select s.context, count(distinct s.id), count(distinct (o.system, o.record_id))
             from source_strings s join decisions d on d.source_string_id = s.id and d.valid and d.method = 'queued'
                  left join occurrences o on o.string_id = s.id
-            where s.dataset = @dataset group by 1 order by 2 desc
-            """))
+            where s.dataset = @dataset
+            """ + NotSetAside + " group by 1 order by 2 desc"))
         {
             Add(cmd, "dataset", dataset);
             await using var r = await cmd.ExecuteReaderAsync(ct);

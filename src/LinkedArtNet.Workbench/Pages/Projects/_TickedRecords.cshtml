@@ -5,16 +5,19 @@
 <script>
     // the buttons say how many records they decide, as boxes are ticked and unticked
     document.querySelectorAll('form[data-byrecord]').forEach(function (form) {
-        var boxes = document.querySelectorAll('input[data-rec][form="' + form.id + '"]'), rest = document.querySelector('input[data-rest][form="' + form.id + '"]');
+        // the form's id by its attribute: these forms hold a field NAMED "id", and form.id is then that field, not the id
+        // (why the words never changed: two usability runs reported it, 2026-12-23)
+        var id = form.getAttribute('id');
+        var boxes = document.querySelectorAll('input[data-rec][form="' + id + '"]'), rest = document.querySelector('input[data-rest][form="' + id + '"]');
         if (boxes.length === 0) return;
         function say() {
             var n = Array.prototype.filter.call(boxes, function (b) { return b.checked; }).length + (rest && rest.checked ? Number(form.dataset.more) : 0);
             form.querySelectorAll('[data-ticked]').forEach(function (e) { e.textContent = 'the ' + n.toLocaleString() + ' ticked'; });
             form.querySelectorAll('button:not([data-whole])').forEach(function (b) { b.disabled = n === 0; });
         }
-        // 'click' as well as 'change': a box whose tick is changed by a script, or by a press that some browsers report only as a click, is counted too
-        boxes.forEach(function (b) { b.addEventListener('change', say); b.addEventListener('click', function () { setTimeout(say, 0); }); });
-        if (rest) { rest.addEventListener('change', say); rest.addEventListener('click', function () { setTimeout(say, 0); }); }
+        boxes.forEach(function (b) { b.addEventListener('change', say); });
+        if (rest) rest.addEventListener('change', say);
+        window.addEventListener('pageshow', say);
         say();
     });
 </script>

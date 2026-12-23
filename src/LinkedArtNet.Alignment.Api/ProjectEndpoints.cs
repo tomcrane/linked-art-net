@@ -281,10 +281,19 @@ public static partial class ProjectEndpoints
             // only where they were saved after the last family was spoken of
             // the last time the names were MATCHED: a dry run of the rules ("shadow") is kept as a run too, and decides nothing (found
             // 2026-12-15: the page gave a dry run's day as the last matching, a day late)
-            var last = (await store.RunsAsync(p.Dataset, 200, ct)).FirstOrDefault(r => !IsDry(r))?.StartedAt;
+            var lastRun = (await store.RunsAsync(p.Dataset, 200, ct)).FirstOrDefault(r => !IsDry(r));
+            var last = lastRun?.StartedAt;
             var families = context.Manifest.Families.Where(f => f.At > last).ToList();
+            // the rules are "saved since" only where what matching reads has changed: the project is saved too when a field of the
+            // output is decided, a file is added or home is said, and none of those is a reason to match again (a usability run,
+            // 2026-12-23: "Since then: the rules saved" to a learner who had saved none). A run keeps the options it ran with;
+            // where it kept none, or they cannot be read, the day of the saving is all there is to go by.
+            var rulesDiffer = true;
+            if (lastRun?.ManifestJson is { Length: > 0 } ran)
+                try { rulesDiffer = !System.Text.Json.Nodes.JsonNode.DeepEquals(System.Text.Json.Nodes.JsonNode.Parse(ran), System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(context.Reconciler.Options))); }
+                catch (JsonException) { }
             var since = new Wire.StandingSince(last, families.Count,
-                last is not null && p.UpdatedAt > last && (families.Count == 0 || p.UpdatedAt > families.Max(f => f.At!.Value).AddMinutes(1)) ? p.UpdatedAt : null,
+                last is not null && rulesDiffer && p.UpdatedAt > last && (families.Count == 0 || p.UpdatedAt > families.Max(f => f.At!.Value).AddMinutes(1)) ? p.UpdatedAt : null,
                 last is null ? [] : [.. (await store.AuthoritySourcesAsync(ct)).Where(a => a.LoadedAt > last && context.Manifest.Sources.Contains(a.Source, StringComparer.Ordinal)).Select(a => a.Source)]); // only the sources this project asks: one loaded that it does not ask is no reason to match again
             // of the families not looked at, those that would each settle as much as ten desk cards: what the front page goes by to say
             // how much of the families is worth doing before the desk

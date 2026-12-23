@@ -47,6 +47,10 @@ public sealed class OutputModel(IAlignmentApi api) : BackendProjectPageModel(api
     public string? Said { get; private set; }
     /// <summary>How many names wait at the desk, and how many rows the checks list (null while they are being counted): said before a writing, which changes nothing of either.</summary>
     public long WaitingAtDesk { get; private set; }
+    /// <summary>Of the waiting names, those set aside with a question: counted apart from the desk's.</summary>
+    public long SetAsideAtDesk { get; private set; }
+    /// <summary>The files the project's export is made of, where the back end says; empty where it does not.</summary>
+    public IReadOnlyList<string> ExportFiles { get; private set; } = [];
     public int? WaitingAtChecks { get; private set; }
     public string? WritingFolder => Writing is { } j && j.Arguments.ValueKind == System.Text.Json.JsonValueKind.Object && j.Arguments.TryGetProperty("folder", out var f) ? f.GetString() : null;
 
@@ -56,7 +60,10 @@ public sealed class OutputModel(IAlignmentApi api) : BackendProjectPageModel(api
         Profile = await Api.OutputProfileAsync(Reviewer, Dataset, null, ct);
         // what still waits for a person, as the front page counts it: the checks are not waited long for
         var checks = Api.ChecksAsync(Reviewer, Dataset, ct);
-        try { WaitingAtDesk = (await Api.StandingAsync(Reviewer, Dataset, ct)).Waiting; } catch (AlignmentApiException) { }
+        // a name set aside with a question waits for an answer, not for the desk, and is said apart (a usability run, 2026-12-23)
+        try { var stands = await Api.StandingAsync(Reviewer, Dataset, ct); SetAsideAtDesk = stands.SetAside; WaitingAtDesk = Math.Max(0, stands.Waiting - stands.SetAside); } catch (AlignmentApiException) { }
+        // the files the export is, where it is a set of several: the page names them, not the list that holds their names
+        try { if (Profile?.Export is { } named) ExportFiles = (await Api.ProjectExportsAsync(Reviewer, Dataset, ct)).Systems.FirstOrDefault(x => x.Export == named)?.Files ?? []; } catch (AlignmentApiException) { }
         try { if (await Task.WhenAny(checks, Task.Delay(TimeSpan.FromSeconds(3), ct)) == checks) WaitingAtChecks = (await checks).Checks.Where(c => c.Check != "work").Sum(c => c.Waiting); }
         catch (AlignmentApiException) { }
         var jobs = await Api.JobsAsync(Reviewer, Dataset, null, null, 30, ct);

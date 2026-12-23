@@ -160,7 +160,7 @@
                 <dd class="names">
                     @foreach (var name in e.OtherLabels)
                     {
-                        <form method="post" asp-page-handler="NameAside" class="inline name"><input type="hidden" name="id" value="@e.Id" /><input type="hidden" name="name" value="@name" /><input type="hidden" name="aside" value="true" /><span>@name</span> <button type="submit" class="quiet small" title="Not a name the project's strings should be matched to this entity on: it is kept and shown as set aside, a pull from the source does not bring it back, and strings a rule had matched here by it are reopened">set aside</button></form>
+                        <form method="post" asp-page-handler="NameAside" class="inline name"><input type="hidden" name="id" value="@e.Id" /><input type="hidden" name="name" value="@name" /><input type="hidden" name="aside" value="true" /><span>@name</span> <button type="submit" class="quiet small" title="Not a name the project's strings should be matched to this entity on: it is kept and shown as set aside, a pull from the source does not bring it back, and strings a rule had matched here by it are reopened">set this name aside</button></form>
                     }
                 </dd>
             }

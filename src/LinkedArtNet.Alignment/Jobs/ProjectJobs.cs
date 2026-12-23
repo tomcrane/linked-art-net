@@ -393,6 +393,9 @@ public sealed class AddExportOperation : IJobOperation
         var system = run.Text("system") ?? "library";
         var collect = run.Text("collect") ?? DateTime.Now.ToString("yyyy-MM-dd");
         var before = await store.CountsAsync(dataset, ct);
+        // how many records the project held before: what was ADDED is said, not only what the system holds now (a usability run,
+        // 2026-12-23: no page said which records, or how many, a late file had brought)
+        var recordsBefore = (await store.StandingAsync(dataset, 1, ct)).Records;
         run.Step("collect");
         var done = await ProjectRuns.CollectAsync(store, dataset, manifest, file, system, collect, create: true, run.Progress, ct);
         foreach (var line in ProjectRuns.Summary(done, system, collect)) run.Say(line);
@@ -402,9 +405,12 @@ public sealed class AddExportOperation : IJobOperation
         run.Step("counts");
         var after = await store.CountsAsync(dataset, ct);
         run.Say($"strings {after.SourceStrings:N0} ({after.SourceStrings - before.SourceStrings:N0} new, none of them decided yet); on an entity {after.Decided:N0}, as before {before.Decided:N0}");
+        var recordsAdded = Math.Max(0, (await store.StandingAsync(dataset, 1, ct)).Records - recordsBefore);
+        run.Say($"records new to the project: {recordsAdded:N0}");
         var r = done.Report;
         return new
         {
+            recordsAdded,
             system, export = name, files = ExportProfiler.SetFiles(file).Count, rules = done.Rules, cleared = done.Cleared, records = r.Records, repeated = r.Repeated, stringsMade = r.Created,
             occurrences = r.Occurrences, profileDrafted = profiled.WasDrafted, strings = after.SourceStrings, onAnEntity = after.Decided,
         };

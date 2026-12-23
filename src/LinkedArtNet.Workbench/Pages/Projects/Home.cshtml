@@ -56,7 +56,7 @@
     <span><span class="sw sh-wait"></span>Waiting for a person <b>@N(s.Waiting - s.SetAside)</b></span>
     @if (s.SetAside > 0) { <span><span class="sw sh-wait"></span><a href="/p/@Model.Dataset/set-aside">Set aside, until a question is answered</a> <b>@N(s.SetAside)</b></span> }
 </div>
-<p class="small muted" style="max-width:48rem">@N(Model.Names) distinct names (people, bodies, places, subjects) from @N(s.Records) records. <strong style="color:var(--ink)">@N(s.RecordsIdentified) of the @N(s.RecordsNaming) records that name anything are fully identified</strong>: every name in them is matched or decided, for the name or for that record. The pale band is half done: each such name has an identifier of the project's own, and nobody has looked for it under another spelling.</p>
+<p class="small muted" style="max-width:48rem">@N(Model.Names) distinct names (people, bodies, places, subjects) from @N(s.Records) records. <strong style="color:var(--ink)">@N(s.RecordsIdentified) of the @N(s.RecordsNaming) records that name anything are fully identified</strong>: every name in them is matched or decided, for the name or for that record. The pale band is half done: each such name has an identifier of the project's own, and nobody has looked for it under another spelling. Decided by people counts the names of a family someone kept and had carried out, as well as what was decided at the desk and the checks.</p>
 
 <div class="zones">
     @* THE JOURNEY: what happens in order. Its points are ways in too, for whoever runs the project (the owner, the same day) *@
@@ -102,8 +102,10 @@
             </div>
             <div class="card @(furthest == "desk" ? "furthest" : "")">
                 <h2>The desk @if (furthest == "desk") { <span class="tag furthest">a decision goes furthest here now</span> }</h2>
-                <div class="n">@N(s.Waiting)</div>
-                @if (s.Waiting == 0) { <div class="small muted">nothing waits for a person</div> }
+                @* a name set aside with a question waits for an answer, not for the desk: counted apart, as the Set aside page says (a usability run, 2026-12-23: "The desk 2" where the desk's list was empty) *@
+                <div class="n">@N(s.Waiting - s.SetAside)</div>
+                @if (s.SetAside > 0) { <div class="small muted"><a href="/p/@Model.Dataset/set-aside">@N(s.SetAside) more set aside with a question</a>, not counted here</div> }
+                @if (s.Waiting - s.SetAside <= 0) { <div class="small muted">nothing waits for a person</div> }
                 else
                 {
                     <div class="small">names the rules could not settle, a card each:

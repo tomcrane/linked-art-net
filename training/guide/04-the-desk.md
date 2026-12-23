@@ -13,8 +13,9 @@ The rules leave a name for a person in one of two states, and they are reached d
   not choose. Open the desk from the front page ("String review" in the bar). Of the lists at its top, choose
   **person**, and leave the order as it is.
 - **Nothing found** (about 67): the rules found no candidate and kept the name as the project's own. These are
-  NOT in the desk's list. Reach them from the front page, "Names nothing was found for", or by searching for
-  the name in the box at the top. Each opens as a card like any other.
+  NOT in the desk's list, and no page lists them all by name. Reach them card by card from the front page,
+  "Names nothing was found for" (those in the most records first), or by searching for the name in the box at
+  the top. Each opens as a card like any other, and has already run a search under its own name.
 
 Most of the cards this step names are of the second kind. Search for each.
 
@@ -24,13 +25,17 @@ Picture: one card whole, "Barry, Charles", with its record and its candidates.
 
 - **Why it waits for a person.** The card says, above the candidates.
 - **The records** are the evidence the text lacks: the year of the book, its subject, its publisher.
-- **"Different in different records?"** One piece of text can be two people.
-- **"Something else"** searches for a name the card did not offer. Search with the FULL forename: `Champneys,
-  Basil` is found where `Champneys, B` is not.
+- **"Different in different records?"** One piece of text can be two people. Where a candidate's row warns you
+  (born too late for one record, dead before another, records many years apart), decide by record: tick that
+  person's records under "In the records" first, and the button you press decides only those.
+- **"Something else"** searches for a name the card did not offer. A surname and initials are read as such:
+  `Champneys, B` finds Champneys, Basil, and the project's own people of the surname come first, each with what
+  their years make of the records' dates. An initial fits many people: read the dates.
 - **"None of the candidates?"**, a folded line below it, is where a name is kept as the project's own, or said to
   be no name at all.
 - **"Can't decide" and "Skip for now"** are honest answers. A card you cannot decide is better left than
-  guessed. A card set aside stays in the desk's count.
+  guessed. A card set aside with a question leaves the desk's list and its count: it is kept on the Set aside
+  page (step 6), and the front page and the Output page count it apart, as "set aside".
 - The words "minted" (made as the project's own, nothing found), "vote", "single" and "exact-name" (which rule
   matched a name) appear on cards and pages. You need not know more of them than that.
 
@@ -49,7 +54,10 @@ Picture: one card whole, "Barry, Charles", with its record and its candidates.
 
 - **Jekyll, G.**, **Jekyl, Gertrude**, **Jekyll, Miss** (all nothing found). Gertrude Jekyll is in the project
   already, matched from the heading with her dates. Each of the three is its own card and is decided alone: on
-  each, find her with "Something else" and accept. After the third, her entity's page shows every spelling.
+  each, find her with "Something else" and press "Same as". After the third, her entity's page shows every
+  spelling. (A card sometimes offers boxes headed "The same thing, written another way?", to decide several
+  spellings with one press. It does so on a waiting card whose candidates include the other spellings; these
+  three are nothing-found cards with no candidates, so it offers none.)
 - **Lutyens, E. L.** (nothing found): the same.
 - **Robinson, W.**, **Repton, Humphrey**, **Repton, H.**: look them up. The rules settled all three, rightly:
   nothing to do, and worth seeing why.
@@ -68,8 +76,8 @@ Do as many as you have patience for, and set aside those you cannot tell.
 ### A name no authority holds
 
 - **Thackwray, Josiah Pell** and **Thackwray, Josiah**: father and son, both invented. Nothing will be found for
-  either, rightly. Keep each as the project's own ("None of the candidates?"). They are two men: where the form
-  offers a label, put the dates in it, since the dates are all that tells them apart.
+  either, rightly. Keep each as the project's own ("None of the candidates?"). They are two men, and the dates are all that tells
+  them apart: the form offers the label already filled in with the dates the catalogue gave. Leave them in.
 - **Wynter, Adelaide**; the **Western Counties Architectural Society**; the **Marrowfield Horticultural and
   Architectural Institute** under its several names (the history says which name followed which). Search for
   `Society` or `Marrowfield` to find them.

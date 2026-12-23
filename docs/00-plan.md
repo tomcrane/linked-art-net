@@ -96,7 +96,12 @@ NEXT:
    none from an authority 27 in 54. READ, 22 of the first kind: taking the lone body alone would be wrong about 4
    times in 22 (SPCK Australia for the Society in London; "Aurum Producciones" for Aurum, 32 records); where the
    heading's own place agrees with the record's place (8 of the 22) all read right. So the rule needs the place,
-   as proposed. NEXT: the same reading for "one body and persons", then a dry run of the rule with its list.
+   as proposed. READ, 22 of "one body and persons": the body is right in 19 (Constable the firm, 55 records; Harry N.
+   Abrams; Bernard Quaritch; Taylor & Francis); the 3 wrong are a string that begins "Mr" (a seller, a person) or a
+   bare personal name whose "body" is a ULAN record of the same inverted name ("Taylor, John"). So: the body leads
+   where its heading is a firm's form (not surname-comma-forename) and the string has no personal title. NOTICED:
+   ULAN types some firms as persons ("Colnaghi's", "Dowdeswell and Dowdeswell, Ltd."). NEXT: a dry run of both
+   rules over pmc-2026 with their lists, then his word.
 STILL OPEN in the training project: the key's `alone` from a measured build and the "how am I doing" page (one
 reading, built together); places and publishers in the key; the archive and the third set; a button to remove a
 project; the starter of a project cannot add a colleague; invented titles repeat (the "reprint, perhaps" hint fires

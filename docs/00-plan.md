@@ -83,6 +83,12 @@ BUILT the same evening (`12ea842`; Alignment 394, Api 98, Workbench 12; each see
   rules for another make from the workbench ("Collecting"); Settings still says records are loaded "by a command".
 
 NEXT:
+HIS WORD 2026-12-23, evening, as step 4's counting began: "I don't want to spend too long on fine-tuning with
+counts unless the usability runs are actually testing them (and suggesting them). We could get stuck forever
+adjusting levers in the bench that can never produce a perfect result. Need to keep an eye on the wider goals."
+SO STEP 4 IS BOUNDED: only what a usability run suggested; each rule one count, one dry-run list, his word, applied
+or dropped, no second round for what it misses; then on to the wider goals (the training project finished with its
+pictures and archive, the parsers on the public site, Wellcome as a bench project).
 3. THEN STEP 4, MATCHING AGAIN, opening with list C from the run, each counted and dry-run first, his word for
    each: (1) initials against the project's people alive at the date; (2) in a publisher field bodies before
    persons, and one candidate whose place agrees; (3) imprint abbreviations and home for places of publication;

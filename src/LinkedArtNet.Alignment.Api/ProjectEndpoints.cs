@@ -40,17 +40,48 @@ public static partial class ProjectEndpoints
         return (found, role, null);
     }
 
-    // the gazetteer's nations and countries, read once and kept: the reading takes some 50 s (the store reads every place), and
-    // they change only with a load of the gazetteer. The back end begins the reading as it starts, so a settings page seldom waits.
+    // The gazetteer's nations and countries. Reading them takes some 50 s (the store reads every place) and they change only
+    // with a load of the gazetteer, so the list is KEPT IN A FILE on this machine (the owner, 2026-12-23: "it's stable") and read
+    // from the store again only when the file is missing, unreadable or older than HomePlacesKeptFor. Delete the file to have it
+    // read afresh, as after a new edition of the gazetteer is loaded. The back end begins as it starts, so a page seldom waits.
+    internal static string? HomePlacesFile { get; set; }
+    private static readonly TimeSpan HomePlacesKeptFor = TimeSpan.FromDays(90);
     private static Task<IReadOnlyList<Wire.HomePlace>>? _homePlaces;
     private static readonly object HomeLock = new();
+    private static readonly JsonSerializerOptions HomeJson = new(JsonSerializerDefaults.Web) { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    private sealed record HomePlacesKept(DateTimeOffset Read, string Source, List<Wire.HomePlace> Places);
+
     internal static Task<IReadOnlyList<Wire.HomePlace>> HomePlacesAsync(IAlignmentStore store, CancellationToken ct = default)
     {
         lock (HomeLock)
         {
             if (_homePlaces is { IsFaulted: false, IsCanceled: false } kept && !(kept.IsCompletedSuccessfully && kept.Result.Count == 0)) return kept;
-            return _homePlaces = Task.Run(async () => (IReadOnlyList<Wire.HomePlace>)[.. (await store.HomePlacesAsync(null, CancellationToken.None)).Select(h => new Wire.HomePlace(h.Name, h.Kind, h.Within))]);
+            return _homePlaces = Task.Run(async () =>
+            {
+                if (HomePlacesFromFile() is { } onFile) return onFile;
+                IReadOnlyList<Wire.HomePlace> read = [.. (await store.HomePlacesAsync(null, CancellationToken.None)).Select(h => new Wire.HomePlace(h.Name, h.Kind, h.Within))];
+                // an empty list (no gazetteer loaded) is not kept: the next asking looks again
+                if (read.Count > 0 && HomePlacesFile is { } file)
+                    try
+                    {
+                        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                        await File.WriteAllTextAsync(file, JsonSerializer.Serialize(new HomePlacesKept(DateTimeOffset.UtcNow, "The Getty Thesaurus of Geographic Names, as loaded in this store: its nations and the countries within them, by the name the chains of its places write.", [.. read]), HomeJson));
+                    }
+                    catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* a list that cannot be kept is read again next start */ }
+                return read;
+            });
         }
+    }
+
+    private static IReadOnlyList<Wire.HomePlace>? HomePlacesFromFile()
+    {
+        try
+        {
+            if (HomePlacesFile is not { } file || !File.Exists(file)) return null;
+            var kept = JsonSerializer.Deserialize<HomePlacesKept>(File.ReadAllText(file), HomeJson);
+            return kept is { Places.Count: > 0 } && DateTimeOffset.UtcNow - kept.Read < HomePlacesKeptFor ? kept.Places : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return null; }
     }
 
     private static Wire.ProjectRules RulesOf(Project project, string? compareWith)
@@ -136,7 +167,7 @@ public static partial class ProjectEndpoints
         // what is read so far: a page is not kept waiting for the reading that follows a start
         v1.MapGet("/home-places", (IAlignmentStore store) => HomePlacesAsync(store) is { IsCompletedSuccessfully: true } read ? Results.Ok(read.Result) : Results.Ok(Array.Empty<Wire.HomePlace>()))
         .WithName("ListHomePlaces").WithTags("Projects").WithSummary("The places a project may call home")
-        .WithDescription("The nations of the gazetteer (the Getty Thesaurus of Geographic Names) and the countries within them, each by the name the gazetteer writes in the chains of its places (\"Germany\"), with its kind and what it is within: what a front end offers when a person says where a project's home is (`homePlace` in its rules). Empty when no gazetteer is loaded, and for the first minute after the back end starts, while the list is read. A project's rules are refused a home the gazetteer does not have as a nation, a country, a continent, a state, a province, an island group or a general region.")
+        .WithDescription("The nations of the gazetteer (the Getty Thesaurus of Geographic Names) and the countries within them, each by the name the gazetteer writes in the chains of its places (\"Germany\"), with its kind and what it is within: what a front end offers when a person says where a project's home is (`homePlace` in its rules). Empty when no gazetteer is loaded, and for a minute after the back end first starts, while the list is read; it is then kept in a file on the back end's machine for 90 days. A project's rules are refused a home the gazetteer does not have as a nation, a country, a continent, a state, a province, an island group or a general region.")
         .Produces<List<Wire.HomePlace>>().ProducesProblem(StatusCodes.Status401Unauthorized);
 
         v1.MapPut("/projects/{project}/rules", async (string project, Wire.RulesChange change, HttpContext http, Access access, IAlignmentStore store, CancellationToken ct) =>

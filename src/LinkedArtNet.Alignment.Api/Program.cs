@@ -271,7 +271,14 @@ v1.MapPost("/jobs/{id}/stop", async (string id, HttpContext http, Access access,
 
 // the schema is applied on start
 await app.Services.GetRequiredService<IAlignmentStore>().InitialiseAsync();
-// the list of places a project may call home is slow to read and asked for by every settings page: begin it now
+// the list of places a project may call home is slow to read and stable: it is kept in a file of this machine (Api:HomePlacesFile,
+// else the user's local data folder), one for each store (named by a hash of the connection, never the connection itself)
+{
+    var connection = app.Configuration.GetConnectionString("Store") ?? Environment.GetEnvironmentVariable("LINKEDART_PG") ?? "";
+    var mark = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(connection)))[..10].ToLowerInvariant();
+    ProjectEndpoints.HomePlacesFile = app.Configuration["Api:HomePlacesFile"] is { Length: > 0 } said ? said
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "linked-art-net", $"home-places-{mark}.json");
+}
 _ = ProjectEndpoints.HomePlacesAsync(app.Services.GetRequiredService<IAlignmentStore>());
 
 app.Run();

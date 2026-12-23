@@ -243,7 +243,9 @@ choose a project's home from.
 
 `name` is the name the chains of the gazetteer's places write, which is not always the first label of the nation's
 own record ("Germany", where the record begins "Deutschland"). The list is empty when no gazetteer is loaded, and
-for the first minute after the back end starts, while it is read.
+for a minute after the back end first starts, while it is read. The back end then keeps it in a file on its own
+machine for 90 days (`Api:HomePlacesFile` says where; by default the user's local data folder), since the list
+changes only with a new edition of the gazetteer; delete the file to have it read afresh.
 
 | Status | When |
 | --- | --- |

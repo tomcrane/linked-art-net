@@ -13,6 +13,8 @@ thing. What you say is kept with the project's rules and holds for every record,
 - The list is in order of how many records each family would settle.
 - Some gatherings are of nothing: "press" gathers Oxford University Press with Yale University Press. Sharing a
   word is not being one house. These are passed over.
+- Before the build is carried on, every family says it "would settle 0": nothing is matched yet, so nothing can
+  be counted. That is not a reason to pass them over.
 - The page finds families from the text alone: no authority has been asked yet. That is why it can come first.
 - On a catalogue this small the workbench may say that no family is worth sorting before the desk. That is its
   arithmetic, and for real work you would follow it. Here, sort the three below anyway: they are the lesson.
@@ -22,14 +24,17 @@ Picture: the list of families, with "thackwray" and "press" in sight.
 ## Do
 
 **thackwray.** Open it. The history tells you what you need: the founder printed as J. P. Thackwray; the firm was
-Thackwray Brothers, then Thackwray and Sons. Say which names are the one firm written several ways. Then look
+Thackwray and Sons, and after 1907 Thackwray Brothers. Say which names are the one firm written several ways. Then look
 for a name that is NOT the firm: a person of the family is a person, and the firm's printers are the firm.
 The page says what carrying this out will do before it is done. Read that, then carry it out.
 
-**veitch.** A real house: the nurserymen James Veitch & Sons, under several forms. One name in the family is
-another business. Find it and leave it apart.
+**veitch.** A real house: the nurserymen James Veitch & Sons, under several forms. There were two Veitch
+firms, one at Chelsea and one at Exeter: the column of where each name's records were published tells them
+apart. Three of the names are the Exeter firm. Say which names are which firm.
 
-**longman.** A real house with many imprints, one for each change of partners. One name in this family is a
+**longman.** A real house with many imprints, one for each change of partners. Its names are gathered as TWO
+families, "longman" and one of "Longmans" with "Green": open one, and use "Bring in" to bring the other's names
+to it. One name in this family is a
 different business altogether, of another trade. Find it. Notice that the authority files themselves give several
 of the imprints a record of their own: the key accepts either, so long as you say they are one house.
 
@@ -46,7 +51,11 @@ and looks again every few seconds; it goes on if you close the page.
 - The build's page says the project is built and links to it.
 - Each family you sorted shows as sorted, with what you said, and its names stand on one entity: they will not
   come to you as a card each at the desk.
-- You can take back what you said, on the family's own page.
+- What you SAID of a family can be changed on its page at any time. What was CARRIED OUT (names put on one
+  entity) has no button to undo it: that is why the page lists what it will do first.
+- A family may say that a thing "waits for the desk": none of its names has been decided yet, so there is no
+  entity to gather them on. Decide one of its names at the desk (step 4), then come back and carry the family
+  out.
 
 ## To think about
 

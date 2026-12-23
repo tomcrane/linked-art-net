@@ -17,7 +17,7 @@ What the format itself settles was filled in. Two fields were left for a person,
 yet":
 
 - **008**: the coded details of a record (dates, country, language).
-- **245 $c**: the statement of responsibility, "by Gertrude Jekyll ; with drawings by the author".
+- **245 $c**: the statement of responsibility: what the title page says of who the book is by ("Robert Adam.").
 
 Picture: the two undecided rows.
 
@@ -52,7 +52,7 @@ minute for this catalogue.
 
 ### Then true
 
-The page names the folder and what it holds: about 1,850 documents, among them 600 objects (the copies) and 600
+The page names the folder and what it holds: about 1,800 documents, among them 600 objects (the copies) and 600
 texts (the works), and the people, bodies and places.
 
 Picture: "What it holds".

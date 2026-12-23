@@ -1,11 +1,10 @@
 # 6. Looking back at your work
 
-Four pages show the project as it now stands, and none of them asks you for a decision.
+Four pages show the project as it now stands. This step asks you for no decision.
 
 ## Entities
 
-Open **Entities**. Every person, body, place and subject the project has, each with the sources it is linked to
-and how many records it is in. Find Gertrude Jekyll. Her page shows every way she was written and every record;
+Open **Entities**. Every person, body, place and subject the project has, each with the sources it is linked to. Find Gertrude Jekyll. Her page shows every way she was written and every record;
 the spellings you decided in step 4 are there, each with who decided it and how.
 
 Picture: an entity's page, with its names and who decided each.
@@ -19,7 +18,7 @@ Search for `Repton`: Humphry is the authority's spelling; "Humphrey" is the cata
 ## By hand
 
 Open **By hand**. Everything a person decided against or beyond what the rules offered: yours, from steps 2, 4 and 5.
-Before step 4 this page was empty, and that was right. Each line can be opened and taken back.
+Before step 4 this page was empty, and that was right. To take one back, open its string's card from the line: nothing is changed on this page itself.
 
 ## Set aside
 

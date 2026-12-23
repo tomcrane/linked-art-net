@@ -30,15 +30,20 @@ Read three matches the rules made, and say for each why it was safe.
    The heading has dates, and one authority record has that name with those dates. Notice which sources the
    entity is linked to, and the records it is in.
 2. Search for `Nash, John, 1893-1977`. A different man, the painter, matched as safely, for the same reason.
-3. Search for `Jekyll, Gertrude, 1843-1932`. Notice how many records and how many different spellings already
-   stand on her.
+3. Search for `Jekyll, Gertrude, 1843-1932`. Notice how many records stand on her. Then search for `Jekyl`: the
+   other ways she was written are there too, each "nothing found" and standing alone. Step 4 brings them to her.
 
-Then one the rules did NOT settle: search for `Nash, John` with no dates. It is one piece of text in three
-records. Do not decide it yet: it is at the desk, in step 4.
+Then one the rules settled WRONGLY. Search for `Nash, John` with no dates. As an author it is one piece of text
+in two records, and a rule put both on the architect, who died in 1835. Look at the two records' years. One is a
+book of 1948. No list in the workbench shows you this; you found it because you were sent to it. Open the
+string's card and give each record its own person ("Different in different records?").
+
+The same words as a SUBJECT, in a third record, wait at the desk.
 
 ## Then true
 
-Nothing has changed: this step only reads. You can say, of any matched name, where to see why it matched.
+One record has moved from the architect to the painter, by your decision. You can say, of any matched name,
+where to see why it matched.
 
 ## To think about
 

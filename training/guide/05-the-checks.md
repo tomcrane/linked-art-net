@@ -9,7 +9,8 @@ Checks, from the front page or the bar. The first time after a start it may take
 
 ## Notice
 
-The table: each check, what it lists, how many wait. On this catalogue, before anyone has worked:
+The table: each check, what it lists, how many wait. The page lists more checks than these; these six have
+something planted. On this catalogue, before anyone has worked:
 
 | Check | Waiting | What was planted |
 |---|---|---|
@@ -20,7 +21,9 @@ The table: each check, what it lists, how many wait. On this catalogue, before a
 | Authors whose book another record cites | 4 | an earlier catalogue's identifiers, wrong |
 | Places that say too little | 1 | a place with nothing to tell it from its namesakes |
 
-Your own figures will differ a little by what you decided in steps 2 and 4.
+Your own figures will differ by what you decided in steps 2 and 4. In particular, if at the desk you said that
+"n.p." or a stray letter is not a name, or made the two "Wynter, Adelaide" one, those rows are gone from the first
+two checks: you did the check's work from the other side. Read the section anyway.
 
 Picture: the table of checks.
 
@@ -42,7 +45,7 @@ one at home that you choose.
   place at home. This is why the check is by record: the same word is Massachusetts in one record and
   Lincolnshire in the next.
 - **Kingston.** Many places of the name at home. Which is likeliest for a book printed for its author? You may
-  not be able to tell, and leaving the row is a fair answer.
+  not be able to tell. The row has no button for that: leave it, and the check stays at one.
 - **Perth**, **Richmond.** As the record suggests.
 
 ### Authors whose book another record cites
@@ -72,7 +75,8 @@ side. Is it one woman wrongly made twice, or two things? Merge, or note that the
 ### Places that say too little
 
 One place: "Cambridge, Mass". The gazetteer has many places called Cambridge, and the row lists them. The text
-itself says which. Give it that one.
+itself says which, but the row's own list may not hold it: use "Find its record" (it opens in a new tab) and
+search for `Cambridge Massachusetts`.
 
 ### People aligned to a namesake
 

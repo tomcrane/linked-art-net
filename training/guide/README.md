@@ -1,7 +1,7 @@
 # Learning the workbench on the training catalogue
 
-FIRST DRAFT, 2026-12-23. Written before anyone but its author has followed it: where a page of the workbench does
-not do what a step says, the guide is as likely to be wrong as the page. Say which.
+SECOND DRAFT, 2026-12-23: corrected after one reviewer followed the first from end to end. Where a page of the
+workbench does not do what a step says, the guide is as likely to be wrong as the page. Say which.
 
 This is a walk through the alignment workbench on a catalogue that belongs to nobody: the 600 records of
 **The Example Library and Archive**, a made-up institution. The records are invented. The people, bodies and

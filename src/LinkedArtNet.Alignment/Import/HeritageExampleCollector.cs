@@ -117,6 +117,7 @@ public sealed class HeritageExampleCollector(IAlignmentStore store, IReadOnlyDic
         await store.PutRecordsAsync(dataset, collect, rows, ct);
         if (batch.Count > 0) await store.PutExamplesAsync(batch, ct);
         Gone = await store.MarkRecordsGoneAsync(dataset, source, collect, ct);
+        await store.CountStringRecordsAsync(dataset, ct);
         var contextOf = keys.ToDictionary(kv => kv.Value, kv => kv.Key.Context);
         var totals = keys.Keys.GroupBy(k => k.Context, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
         var byContext = totals.ToDictionary(kv => kv.Key, kv => (covered.Count(s => contextOf[s] == kv.Key), kv.Value), StringComparer.Ordinal);

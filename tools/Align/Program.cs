@@ -1045,6 +1045,14 @@ switch (args[0])
         return 0;
     }
 
+    // count-records --dataset X: sets each string's count to the number of records it stands in, as a collect now does at its end
+    // (no collector kept it before 2026-12-23). Changes no decision.
+    case "count-records":
+    {
+        Console.WriteLine($"dataset {dataset}: the count of records corrected for {await store.CountStringRecordsAsync(dataset):N0} strings");
+        return 0;
+    }
+
     // places-abroad --dataset X [--home "United Kingdom"]: the list of the check "places matched outside the home country", read
     // only. --home tries a home place the project's rules do not name (a count before the rules say it).
     case "places-abroad":

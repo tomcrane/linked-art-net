@@ -1964,6 +1964,20 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         await batch.ExecuteNonQueryAsync(ct);
     }
 
+    public async Task<int> CountStringRecordsAsync(string dataset, CancellationToken ct = default)
+    {
+        // a string no record holds any longer counts 0; one that never had an occurrence kept (a test's, a caller's with strings alone) is left
+        await using var cmd = _db.CreateCommand(
+            """
+            update source_strings s set occurrences = n.records
+            from (select string_id, count(distinct (system, record_id))::int records from occurrences where dataset = @dataset group by 1) n
+            where s.id = n.string_id and s.dataset = @dataset and s.occurrences <> n.records
+            """);
+        cmd.CommandTimeout = 0;
+        Add(cmd, "dataset", dataset);
+        return await cmd.ExecuteNonQueryAsync(ct);
+    }
+
     public async Task<int> ClearExamplesAsync(string dataset, string source, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand("delete from occurrences where dataset = @dataset and system = @source");

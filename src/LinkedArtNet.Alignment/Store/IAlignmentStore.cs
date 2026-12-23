@@ -181,6 +181,12 @@ public interface IAlignmentStore
     Task PutExamplesAsync(IReadOnlyList<StringExample> examples, CancellationToken ct = default);
     /// <summary>Removes the occurrences of a source system for the dataset, before it is collected again; how many. The records stay.</summary>
     Task<int> ClearExamplesAsync(string dataset, string source, CancellationToken ct = default);
+    /// <summary>
+    /// Sets each string's count (<see cref="SourceString.Occurrences"/>) to the number of records it stands in, from the occurrences
+    /// kept; how many strings changed. A collect ends with it. Until 2026-12-23 no collector kept the count, and it stood at 1 or
+    /// near it for every string, so that "in the most records first" was no order at all.
+    /// </summary>
+    Task<int> CountStringRecordsAsync(string dataset, CancellationToken ct = default);
     /// <summary>The records behind a string, at most the limit, by record identifier.</summary>
     Task<IReadOnlyList<StringExample>> ExamplesForAsync(long stringId, int limit = 3, CancellationToken ct = default);
     /// <summary>Writes the records a collect read from a source system: new ones are first seen at this collect, known ones are seen again and no longer gone.</summary>

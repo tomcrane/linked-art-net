@@ -197,6 +197,10 @@ public class DeskApiTests(ApiFixture fixture)
         var placeholder = await fixture.Store.AddEntityAsync(key, new NewEntity(EntityClass.Group, "Jones & Co", ["Jones & Co"]), project.Scheme);
         await fixture.Store.DecideAsync(s.Id, placeholder.Id, DecisionMethod.Queued, "{}");
         await fixture.Store.PutExamplesAsync([.. Enumerable.Range(1, 3).Select(n => new StringExample(s.Id, "r" + n, "lib", "A book", "1900", "publisher", "{}"))]);
+        // the string's own count is the records it stands in once a collect has ended: it stood at 1 for every string until 2026-12-23
+        Assert.Equal(1, (await fixture.Store.GetSourceStringAsync(s.Id))!.Occurrences);
+        Assert.Equal(1, await fixture.Store.CountStringRecordsAsync(key));
+        Assert.Equal(3, (await fixture.Store.GetSourceStringAsync(s.Id))!.Occurrences);
         var firm = await fixture.Store.AddEntityAsync(key, new NewEntity(EntityClass.Group, "Jones and Company", ["Jones and Company"]), project.Scheme);
 
         var before = await api.StandingAsync("owner", key);

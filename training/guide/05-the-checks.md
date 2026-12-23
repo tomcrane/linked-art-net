@@ -36,10 +36,11 @@ Open the check. Each row shows the place matched, the places of the name at home
 ticked box. For each row read the records, then press one of two buttons: it is right as matched, or it is the
 one at home that you choose.
 
-- **Boston.** One place of the name at home, in Lincolnshire. Read the record: who published the book, and is
-  that a publisher of Boston in Massachusetts? A match abroad is not always wrong, and the first button is for
-  when it is right. Were there several records, you would untick those that differ and decide the rest: the same
-  word can be Massachusetts in one record and Lincolnshire in the next.
+- **Boston.** Three records, and one place of the name at home, in Lincolnshire. Read each record: who published
+  the book? Two are from a Boston publisher who really was in Massachusetts; one was printed for its author, an
+  English gardener. Untick the one that differs and say the other two are right; then decide the one left as the
+  place at home. This is why the check is by record: the same word is Massachusetts in one record and
+  Lincolnshire in the next.
 - **Kingston.** Many places of the name at home. Which is likeliest for a book printed for its author? You may
   not be able to tell, and leaving the row is a fair answer.
 - **Perth**, **Richmond.** As the record suggests.

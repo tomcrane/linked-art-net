@@ -125,6 +125,7 @@ public sealed class MarcCollector(IAlignmentStore store)
         await store.PutRecordsAsync(dataset, collect, rows, ct);
         if (batch.Count > 0) await store.PutExamplesAsync(batch, ct);
         await store.MarkRecordsGoneAsync(dataset, system, collect, ct);
+        await store.CountStringRecordsAsync(dataset, ct);
         return new Report(records, repeated, created, occurrences, covered.Count, identified, byContext);
     }
 }

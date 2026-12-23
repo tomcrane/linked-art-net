@@ -171,6 +171,7 @@ public sealed class DScribeArchiveCollector(IAlignmentStore store)
             if (examples.Count > 0) await store.PutExamplesAsync(Once(examples), ct);
             goneDescriptions = await store.MarkRecordsGoneAsync(dataset, DescriptionSystem, collect, ct);
         }
+        await store.CountStringRecordsAsync(dataset, ct);
         return new Report(authorities, created, descriptions, occurrences, related, unknown, goneAuthorities, goneDescriptions, creators);
     }
 }

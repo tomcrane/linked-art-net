@@ -1414,6 +1414,8 @@ public static class PlainWords
         "cited" => "the one whose source cites a record it stands in",
         "asserted" => "an identifier the source's cataloguers wrote on the record",
         "work" => "the one a library's record of the book names",
+        "publisher-place" => "the only body of the name, in the place its records were published",
+        "publisher-body" => "the only body of the name, a firm, ahead of people of the name",
         "list" => "it names several things, each decided for itself",
         "composite" => "a compound heading, made from its parts",
         "not-a-name" => "not a name: no entity stands for it",

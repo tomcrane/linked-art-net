@@ -59,6 +59,8 @@ a time; a new decision replaces the old one, and *undo* brings the old one back.
 | cited | the one candidate whose own source cites a record the string stands in ("found in" that very book) |
 | asserted | an identifier the source's own cataloguers wrote on the record |
 | work | the one a library's record of the same book names |
+| publisher-place | in a publisher's field, the only body among the candidates, whose heading names the place the records were published at; reviewable and taken back as a set |
+| publisher-body | in a publisher's field, the only body among the candidates, written as a firm, ahead of people of the name (names of two words or more); reviewable and taken back as a set |
 | human | a person decided it on the desk or in the variants view |
 | queued | candidates exist but none was good enough: waiting for a person |
 | minted | nothing was found; a provisional entity was created, kept as the project's own until someone looks |

@@ -191,6 +191,12 @@ an auction house under five names over two centuries; "National Gallery" meaning
   is listed among the checks to be read, and each can be taken back. Off unless the project's rules name fields for
   it; that library is sometimes wrong (about one in forty in a read sample), and the setting is not yet on a
   workbench page.
+- `PART` Two rules for a publisher that waits with exactly one body among its candidates: the body is taken where
+  its heading names the place the records were published at (in a read sample of 40, none plainly wrong), or where
+  it is written as a firm and stands beside people of the name, for names of two words or more (4 wrong and 5 that
+  could not be told in 40, read before the limit of two words). A command lists what they would decide and changes
+  nothing; applied, each decision carries its reason and the whole set can be taken back. `GAP` They are run by a
+  command over names already waiting, not yet in the first matching of a new project nor from a workbench page.
 - `GAP` A report of the source's own identifiers that turned out wrong or out of date, to send back to the
   cataloguers.
 - `BUILT` A whole run can be previewed without changing anything, taken back, or re-judged later when the rules

@@ -1446,6 +1446,38 @@ switch (args[0])
         return 0;
     }
 
+    // publisher-rule --dataset X [--context publisher] [--out file.tsv] [--apply | --take-back [--method publisher-place|publisher-body]]:
+    // A DRY RUN unless --apply of the two rules for a publisher that waits with exactly one body among its candidates
+    // (PublisherRule: the heading names the place of its records; or a firm ahead of people of the name, for names of two words
+    // or more). It reads the candidates each waiting name already has; nothing is asked of any source. --take-back gives every
+    // name the rules decided back as it stood. Read 2026-12-23: the first rule none plainly wrong of 40; the second 4 wrong and
+    // 5 that could not be told of 40 before the limit of two words.
+    case "publisher-rule":
+    {
+        await store.InitialiseAsync();
+        var only = Option("--context") ?? "publisher";
+        var manifest = await ManifestAsync(store, dataset);
+        var rule = new PublisherRule(store, new Reconciler(store, scheme, [], manifest.ToOptions()), manifest);
+        if (args.Contains("--take-back"))
+        {
+            var taken = await rule.TakeBackAsync(dataset, Option("--method"));
+            Console.WriteLine($"project {dataset}: taken back, {taken:N0} names the publishers' rules had decided; each waits again as it did.");
+            return 0;
+        }
+        var apply = args.Contains("--apply");
+        var outcomes = await rule.RunAsync(dataset, only, apply);
+        var rows = new List<string> { "rule\trecords\tname as written\tthe body\tits record\twhy, or why it is left\tplaces of its records\tstring" };
+        foreach (var o in outcomes.OrderBy(o => o.Method is null ? 1 : 0).ThenBy(o => o.Method, StringComparer.Ordinal).ThenByDescending(o => o.Records).ThenBy(o => o.String.Raw, StringComparer.Ordinal))
+            rows.Add($"{o.Method ?? "LEFT"}\t{o.Records}\t{o.String.Raw}\t{o.BodyLabel}\t{o.BodyUri}\t{o.Reason ?? o.Left}\t{string.Join(" / ", o.Places.Take(6).Select(p => $"{p.Place} ({p.Records})"))}\t{o.String.Id}");
+        Console.WriteLine($"project {dataset}, field {only} (its place: {rule.PlaceField(only)}): the publishers' rules, " + (apply ? "APPLIED." : "a dry run. Nothing asked, nothing decided."));
+        Console.WriteLine("  names  records");
+        foreach (var g in outcomes.GroupBy(o => o.Method is null ? "left: " + o.Left : (apply ? "decided, " : "would decide, ") + o.Method).OrderBy(g => g.Key.StartsWith("left", StringComparison.Ordinal) ? 1 : 0).ThenBy(g => g.Key, StringComparer.Ordinal))
+            Console.WriteLine($"{g.Count(),7:N0}  {g.Sum(o => o.Records),7:N0}  {g.Key}");
+        if (apply) Console.WriteLine("publisher-rule --take-back gives them all back (or one rule's, with --method).");
+        if (Option("--out") is { } file) { await File.WriteAllLinesAsync(file, rows); Console.WriteLine($"{rows.Count - 1:N0} rows written to {file}"); }
+        return 0;
+    }
+
     // unreferenced-entities --dataset X --since <time> [--apply]: the entities made since a time that nothing refers to (the
     // leavings of decisions taken back before Undo removed them itself). Lists them; removes them only with --apply.
     case "unreferenced-entities":

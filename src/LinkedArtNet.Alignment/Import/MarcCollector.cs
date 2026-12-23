@@ -9,8 +9,8 @@ namespace LinkedArtNet.Alignment.Import;
 /// Gathers a MARC export (binary or MARCXML) as one collect of one source system, by readings and not by code written for the
 /// export: each record's row, each name a reading takes from it as a string of the reading's context, and each occurrence. The
 /// readings are <see cref="MarcKnowledge.Readings"/> unless the project gives its own. What a record's own identifiers say of a
-/// name ($0, $1) is kept in the record's fields ("identifiers": "context: name = identifier") and is NOT yet used by the reconcile:
-/// until it is, it is the measure of the reconcile, name by name, against the cataloguer.
+/// name ($0, $1) is kept in the record's fields ("identifiers": "context: name = identifier"), and the reconcile reads it as the
+/// cataloguer's decision (<see cref="Reconciliation.ContextRule.AssertedField"/>, <see cref="Reconciliation.DecisionMethod.Asserted"/>).
 /// </summary>
 public sealed class MarcCollector(IAlignmentStore store)
 {

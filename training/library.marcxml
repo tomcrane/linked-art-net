@@ -4226,6 +4226,7 @@
     <controlfield tag="008">900101s1991    enk           000 0 eng d</controlfield>
     <datafield tag="100" ind1="1" ind2=" ">
       <subfield code="a">Adam, Robert</subfield>
+      <subfield code="0">http://id.loc.gov/authorities/names/n50035115</subfield>
     </datafield>
     <datafield tag="245" ind1="1" ind2="0">
       <subfield code="a">Classical architecture : a complete handbook /</subfield>
@@ -4246,6 +4247,7 @@
     <controlfield tag="008">900101s1760    enk           000 0 eng d</controlfield>
     <datafield tag="100" ind1="1" ind2=" ">
       <subfield code="a">Salmon, William</subfield>
+      <subfield code="0">http://id.loc.gov/authorities/names/n85296998</subfield>
     </datafield>
     <datafield tag="245" ind1="1" ind2="0">
       <subfield code="a">The London and country builder's vade mecum : or, The compleat and universal architect's assistant /</subfield>
@@ -4267,6 +4269,7 @@
     <controlfield tag="008">900101s2000    enk           000 0 eng d</controlfield>
     <datafield tag="100" ind1="1" ind2=" ">
       <subfield code="a">Wilson, Richard</subfield>
+      <subfield code="0">http://id.loc.gov/authorities/names/n83239097</subfield>
     </datafield>
     <datafield tag="245" ind1="1" ind2="0">
       <subfield code="a">Creating paradise : the building of the English country house, 1660-1880 /</subfield>
@@ -4292,6 +4295,7 @@
     <controlfield tag="008">900101s1985    enk           000 0 eng d</controlfield>
     <datafield tag="100" ind1="1" ind2=" ">
       <subfield code="a">Harris, John</subfield>
+      <subfield code="0">http://id.loc.gov/authorities/names/n82136791</subfield>
     </datafield>
     <datafield tag="245" ind1="1" ind2="0">
       <subfield code="a">The artist and the country house : a history of country house and garden view painting in Britain, 1540-1870 /</subfield>
@@ -4333,6 +4337,7 @@
     </datafield>
     <datafield tag="700" ind1="1" ind2=" ">
       <subfield code="a">Turnbull, William</subfield>
+      <subfield code="0">http://id.loc.gov/authorities/names/n89645729</subfield>
     </datafield>
   </record>
   <record>

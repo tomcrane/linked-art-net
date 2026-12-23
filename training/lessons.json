@@ -1414,14 +1414,15 @@
     "tag": "100",
     "a": "Adam, Robert",
     "answer": "n90647188",
-    "alone": true,
-    "why": "Two architects of the name. The famous one died in 1792; this book is of 1991, and the authority record of the Robert Adam born in 1948 cites it by title."
+    "alone": false,
+    "why": "Two architects of the name. The famous one died in 1792; this book is of 1991, and the authority record of the Robert Adam born in 1948 cites it by title. The earlier catalogue had given the name the identifier of the architect who died in 1792, and the rules take a record's own identifier as its cataloguer's decision: so it stands on the wrong one until the check \"Authors whose book another record cites\" is worked.",
+    "had": "n50035115"
    }
   ],
   "subjects": [
    "Architecture"
   ],
-  "about": "A real book. Its title and year are as the Library of Congress's record for the author cites them; the place and publisher are from the writer's memory of the book and were not checked. The rules settle this name with no person: the record that cites the book is taken over its namesakes."
+  "about": "A real book. Its title and year are as the Library of Congress's record for the author cites them; the place and publisher are from the writer's memory of the book and were not checked. The record carries an identifier from the earlier catalogue, and it is the wrong namesake's."
  },
  {
   "id": "ELA-L1202",
@@ -1439,13 +1440,14 @@
     "a": "Salmon, William",
     "answer": "n85296998",
     "alone": true,
-    "why": "Two writers of the name a generation apart. The record of the one who lived from about 1703 to 1779 cites this book; the other died in 1713."
+    "why": "Two writers of the name a generation apart. The record of the one who lived from about 1703 to 1779 cites this book; the other died in 1713.",
+    "had": "n85296998"
    }
   ],
   "subjects": [
    "Architecture--Details"
   ],
-  "about": "A real book. Its title and year are as the Library of Congress's record for the author cites them; the place and publisher are from the writer's memory of the book and were not checked. The rules settle this name with no person: the record that cites the book is taken over its namesakes."
+  "about": "A real book. Its title and year are as the Library of Congress's record for the author cites them; the place and publisher are from the writer's memory of the book and were not checked. The rules settle this name with no person: the record that cites the book is taken over its namesakes. The record also carries the earlier catalogue's identifier, which is the right one."
  },
  {
   "id": "ELA-L1203",
@@ -1462,15 +1464,16 @@
     "tag": "100",
     "a": "Wilson, Richard",
     "answer": "n2001019710",
-    "alone": true,
-    "why": "The name is the landscape painter's, who died in 1782. The historian born in 1938 wrote this, and his record cites it."
+    "alone": false,
+    "why": "The name is the landscape painter's, who died in 1782. The historian born in 1938 wrote this, and his record cites it. The earlier catalogue had given the name the identifier of the landscape painter who died in 1782, and the rules take a record's own identifier as its cataloguer's decision: so it stands on the wrong one until the check \"Authors whose book another record cites\" is worked.",
+    "had": "n83239097"
    }
   ],
   "subjects": [
    "Country homes--England",
    "Architecture, Domestic--England"
   ],
-  "about": "A real book. Its title and year are as the Library of Congress's record for the author cites them; the place and publisher are from the writer's memory of the book and were not checked. The rules settle this name with no person: the record that cites the book is taken over its namesakes."
+  "about": "A real book. Its title and year are as the Library of Congress's record for the author cites them; the place and publisher are from the writer's memory of the book and were not checked. The record carries an identifier from the earlier catalogue, and it is the wrong namesake's."
  },
  {
   "id": "ELA-L1204",
@@ -1487,15 +1490,16 @@
     "tag": "100",
     "a": "Harris, John",
     "answer": "n50025117",
-    "alone": true,
-    "why": "A common name with many records. The record of the architectural historian (1931-2022) cites this book."
+    "alone": false,
+    "why": "A common name with many records. The record of the architectural historian (1931-2022) cites this book. The earlier catalogue had given the name the identifier of a John Harris who died in 1719, and the rules take a record's own identifier as its cataloguer's decision: so it stands on the wrong one until the check \"Authors whose book another record cites\" is worked.",
+    "had": "n82136791"
    }
   ],
   "subjects": [
    "Country homes--England",
    "Gardens--History"
   ],
-  "about": "A real book. Its title and year are as the Library of Congress's record for the author cites them; the place and publisher are from the writer's memory of the book and were not checked. The rules settle this name with no person: the record that cites the book is taken over its namesakes."
+  "about": "A real book. Its title and year are as the Library of Congress's record for the author cites them; the place and publisher are from the writer's memory of the book and were not checked. The record carries an identifier from the earlier catalogue, and it is the wrong namesake's."
  },
  {
   "id": "ELA-L1205",
@@ -1512,15 +1516,16 @@
     "tag": "700",
     "a": "Turnbull, William",
     "answer": "n87929574",
-    "alone": true,
-    "why": "The sculptor William Turnbull (1922-2012) is the better known. The architect, William Turnbull, Jr. (1935-1997), is one of this book's three authors, and his record cites it."
+    "alone": false,
+    "why": "The sculptor William Turnbull (1922-2012) is the better known. The architect, William Turnbull, Jr. (1935-1997), is one of this book's three authors, and his record cites it. The earlier catalogue had given the name the identifier of the sculptor William Turnbull, and the rules take a record's own identifier as its cataloguer's decision: so it stands on the wrong one until the check \"Authors whose book another record cites\" is worked.",
+    "had": "n89645729"
    }
   ],
   "subjects": [
    "Gardens--Design",
    "Landscape architecture"
   ],
-  "about": "A real book. Its title and year are as the Library of Congress's record for the author cites them; the place and publisher are from the writer's memory of the book and were not checked. The rules settle this name with no person: the record that cites the book is taken over its namesakes."
+  "about": "A real book. Its title and year are as the Library of Congress's record for the author cites them; the place and publisher are from the writer's memory of the book and were not checked. The record carries an identifier from the earlier catalogue, and it is the wrong namesake's."
  },
  {
   "id": "ELA-L1206",

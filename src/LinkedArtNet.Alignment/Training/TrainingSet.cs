@@ -77,7 +77,9 @@ public static class TrainingSet
 
     /// <summary>A name of a planted record as the table writes it: the tag, the name ($a), dates ($d) and role ($e), and the key's line for it.</summary>
     /// <param name="Answer">An authority record by its short number ("n82020050", "sh85053109"), or "own".</param>
-    public sealed record PlantedName(string Tag, string A, string? D, string? E, string Answer, bool Alone, string Why);
+    /// <param name="Had">The identifier an earlier catalogue had written on the name ($0), by its short number: right or wrong. The rules take a
+    /// record's own identifier as its cataloguer's decision, so a wrong one is the mistake of an import, for the checks to find.</param>
+    public sealed record PlantedName(string Tag, string A, string? D, string? E, string Answer, bool Alone, string Why, string? Had = null);
 
     /// <summary>A planted record as the table writes it (training/lessons.json): short, for a person to write and read.</summary>
     /// <param name="Imprint">Place and publisher as the card has them.</param>
@@ -102,6 +104,7 @@ public static class TrainingSet
                 var sub = new List<string[]> { new[] { "a", n.A + (n.D is null ? "" : ",") } };
                 if (n.D is not null) sub.Add(["d", n.D]);
                 if (n.E is not null) sub.Add(["e", n.E]);
+                if (n.Had is not null) sub.Add(["0", Address(n.Had)]);
                 fields.Add(new(n.Tag, person ? "1 " : "2 ", sub, Address(n.Answer), n.Alone, n.Why));
             }
             fields.Add(new("245", "10", p.By is null ? [["a", p.Title + "."]] : [["a", p.Title + " /"], ["c", p.By + "."]]));

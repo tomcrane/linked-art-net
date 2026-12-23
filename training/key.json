@@ -4365,10 +4365,10 @@
     "record": "ELA-L1201",
     "lesson": 12,
     "tag": "100",
-    "written": "Adam, Robert",
+    "written": "Adam, Robert http://id.loc.gov/authorities/names/n50035115",
     "answer": "http://id.loc.gov/authorities/names/n90647188",
-    "alone": true,
-    "why": "Two architects of the name. The famous one died in 1792; this book is of 1991, and the authority record of the Robert Adam born in 1948 cites it by title."
+    "alone": false,
+    "why": "Two architects of the name. The famous one died in 1792; this book is of 1991, and the authority record of the Robert Adam born in 1948 cites it by title. The earlier catalogue had given the name the identifier of the architect who died in 1792, and the rules take a record's own identifier as its cataloguer's decision: so it stands on the wrong one until the check \"Authors whose book another record cites\" is worked."
   },
   {
     "record": "ELA-L1201",
@@ -4382,7 +4382,7 @@
     "record": "ELA-L1202",
     "lesson": 12,
     "tag": "100",
-    "written": "Salmon, William",
+    "written": "Salmon, William http://id.loc.gov/authorities/names/n85296998",
     "answer": "http://id.loc.gov/authorities/names/n85296998",
     "alone": true,
     "why": "Two writers of the name a generation apart. The record of the one who lived from about 1703 to 1779 cites this book; the other died in 1713."
@@ -4399,10 +4399,10 @@
     "record": "ELA-L1203",
     "lesson": 12,
     "tag": "100",
-    "written": "Wilson, Richard",
+    "written": "Wilson, Richard http://id.loc.gov/authorities/names/n83239097",
     "answer": "http://id.loc.gov/authorities/names/n2001019710",
-    "alone": true,
-    "why": "The name is the landscape painter's, who died in 1782. The historian born in 1938 wrote this, and his record cites it."
+    "alone": false,
+    "why": "The name is the landscape painter's, who died in 1782. The historian born in 1938 wrote this, and his record cites it. The earlier catalogue had given the name the identifier of the landscape painter who died in 1782, and the rules take a record's own identifier as its cataloguer's decision: so it stands on the wrong one until the check \"Authors whose book another record cites\" is worked."
   },
   {
     "record": "ELA-L1203",
@@ -4424,10 +4424,10 @@
     "record": "ELA-L1204",
     "lesson": 12,
     "tag": "100",
-    "written": "Harris, John",
+    "written": "Harris, John http://id.loc.gov/authorities/names/n82136791",
     "answer": "http://id.loc.gov/authorities/names/n50025117",
-    "alone": true,
-    "why": "A common name with many records. The record of the architectural historian (1931-2022) cites this book."
+    "alone": false,
+    "why": "A common name with many records. The record of the architectural historian (1931-2022) cites this book. The earlier catalogue had given the name the identifier of a John Harris who died in 1719, and the rules take a record's own identifier as its cataloguer's decision: so it stands on the wrong one until the check \"Authors whose book another record cites\" is worked."
   },
   {
     "record": "ELA-L1204",
@@ -4449,10 +4449,10 @@
     "record": "ELA-L1205",
     "lesson": 12,
     "tag": "700",
-    "written": "Turnbull, William",
+    "written": "Turnbull, William http://id.loc.gov/authorities/names/n89645729",
     "answer": "http://id.loc.gov/authorities/names/n87929574",
-    "alone": true,
-    "why": "The sculptor William Turnbull (1922-2012) is the better known. The architect, William Turnbull, Jr. (1935-1997), is one of this book's three authors, and his record cites it."
+    "alone": false,
+    "why": "The sculptor William Turnbull (1922-2012) is the better known. The architect, William Turnbull, Jr. (1935-1997), is one of this book's three authors, and his record cites it. The earlier catalogue had given the name the identifier of the sculptor William Turnbull, and the rules take a record's own identifier as its cataloguer's decision: so it stands on the wrong one until the check \"Authors whose book another record cites\" is worked."
   },
   {
     "record": "ELA-L1205",

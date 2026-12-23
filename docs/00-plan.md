@@ -74,7 +74,11 @@ NEXT, in this order (his word 2026-12-23: "Do in your suggested order"):
    even start aligning"; after the run). The page takes several files, each more of the same catalogue or another
    source with a name of its own; one stop for the families; a file added later from Settings. READ: a `collect`
    job already takes an export and a system; a collect CLEARS its system's occurrences first, so two files of one
-   system need one collect over both (or a collect that does not clear). MARC only until other readers exist.
+   system need one collect over both. BEING BUILT 2026-12-23 evening on his word ("yes, build it that way"): the
+   first of a repeated record kept and the repeats counted; REPLACING a file left for "a fresh export as routine".
+   HIS QUESTION ("we can already load more than MARC though...?"): yes, by a project's OWN rules, which only a
+   command can make today; so a file that is not MARC is taken only where the project's rules already describe its
+   system, and the refusal says so. Rules for another make from the workbench stay open ("Collecting").
 3. THEN STEP 4, MATCHING AGAIN, opening with list C from the run, each counted and dry-run first, his word for
    each: (1) initials against the project's people alive at the date; (2) in a publisher field bodies before
    persons, and one candidate whose place agrees; (3) imprint abbreviations and home for places of publication;

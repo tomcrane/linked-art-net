@@ -1538,6 +1538,76 @@ public sealed record MapPoint(double Lat, double Lng, string Label, bool Chosen,
 /// </summary>
 public sealed record OutputFolder(string Name, DateTimeOffset? Written, bool Indexed, bool Stale, bool Making);
 
+// ---- the output profile: what each field of the export becomes -------------------------------------------------------------
+
+/// <summary>
+/// A project's output profile for one source system, as a page shows it: each field of the export a row, with what it becomes
+/// in the Linked Art or that nobody has said yet.
+/// </summary>
+/// <param name="Saved">The project has a profile for the system; false where none was drafted yet (everything else is then empty).</param>
+/// <param name="System">The source system the profile is of ("library").</param>
+/// <param name="Systems">The systems the project has a profile for.</param>
+/// <param name="Export">The export the output is written from, by its name below the back end's folder of exports; null where no build recorded one.</param>
+/// <param name="ExportState">
+/// Whether the output can be written from here: "ready" (the export is in the back end's folder), "no-name" (the profile names
+/// no export: it was not made by a build), "no-folder" (the back end has not been told where exports are kept), "missing" (the
+/// folder holds no file of that name), "none" (no profile).
+/// </param>
+/// <param name="Records">How many records the export had when the profile was drafted.</param>
+/// <param name="Undecided">How many rows nobody has decided: their values are written nowhere, and counted at every writing.</param>
+/// <param name="Rows">The rows, in the profile's order.</param>
+/// <param name="Kinds">What a row can become, each with what it means, whether a page may choose it, and the kinds of note, number or name to choose among where it needs one.</param>
+/// <param name="Credit">Where the profile's first decisions came from.</param>
+public sealed record OutputProfileView(bool Saved, string? System, IReadOnlyList<string> Systems, string? Export, string ExportState, int Records, int Undecided,
+    IReadOnlyList<OutputProfileRow> Rows, IReadOnlyList<OutputProfileKind> Kinds, string? Credit);
+
+/// <summary>One row of an output profile.</summary>
+/// <param name="Index">The row's place among the profile's rows, counted from 0: given back with a change to it.</param>
+/// <param name="Field">The field as the export writes it (a MARC tag, "245"); or, for names, the field the alignment gathered them under ("publisher").</param>
+/// <param name="Code">For a MARC field, the subfields the row takes ("a"; "abnp" written together as one value); for a coded field, the code; null for the field whole.</param>
+/// <param name="Name">The field in plain words, where that is known ("statement of responsibility: who it says it is by").</param>
+/// <param name="Records">How many records have the field.</param>
+/// <param name="Values">How many values it has in all.</param>
+/// <param name="Sample">One value, as written; kept for a row nobody has decided.</param>
+/// <param name="As">What it becomes, one of the profile's kinds; "nothing" is left out; null is undecided.</param>
+/// <param name="Kind">For a statement, an identifier or another name: the concept that says which kind.</param>
+/// <param name="Label">For a statement: a display name written beside it.</param>
+/// <param name="On">"work" (what the record says) or "copy" (the thing on the shelf).</param>
+/// <param name="Administrative">Housekeeping: written for the use "full" and left out of any other.</param>
+/// <param name="Reason">Why it is left out, or a note on the decision.</param>
+/// <param name="Changeable">Whether a change to the row is taken here; false for a row written by a rule only the profile's file says (a table, a second field, an expression its values must match).</param>
+/// <param name="Matches">A regular expression: the row is for the values it matches. Only the profile's file sets it.</param>
+/// <param name="Then">A second field written with this one. Only the profile's file sets it.</param>
+public sealed record OutputProfileRow(int Index, string Field, string? Code, string? Name, int Records, long Values, string? Sample, string? As, OutputConcept? Kind, string? Label,
+    string On, bool Administrative, string? Reason, bool Changeable, string? Matches, string? Then);
+
+/// <summary>A concept by its address and its name.</summary>
+public sealed record OutputConcept(string Id, string? Label);
+
+/// <summary>Something a row can become.</summary>
+/// <param name="As">Its word in the profile ("statement").</param>
+/// <param name="Means">What it means.</param>
+/// <param name="Offered">Whether a row may be changed to it here; the rest are set in the profile's file.</param>
+/// <param name="Kinds">The kinds to choose among where it needs one (a statement, an identifier, another name); empty otherwise.</param>
+public sealed record OutputProfileKind(string As, string Means, bool Offered, IReadOnlyList<OutputConcept> Kinds);
+
+/// <summary>Rows of a project's output profile decided: only the rows given change.</summary>
+/// <param name="System">The system whose profile it is; the project's only one when left out.</param>
+/// <param name="Rows">The rows decided.</param>
+public sealed record OutputProfileChange(string? System, IReadOnlyList<OutputRowChange> Rows);
+
+/// <summary>One row's decision.</summary>
+/// <param name="Index">The row, as the profile was read; with <paramref name="Field"/> and <paramref name="Code"/>, which must still be that row's.</param>
+/// <param name="Field">The row's field, as read.</param>
+/// <param name="Code">The row's code, as read.</param>
+/// <param name="As">What it becomes, one of the kinds offered; null to make it undecided again.</param>
+/// <param name="Kind">For a statement (needed), an identifier or another name: the address of one of the kinds offered for it.</param>
+/// <param name="Label">For a statement: a display name written beside it.</param>
+/// <param name="On">"work" or "copy"; as it was when left out.</param>
+/// <param name="Administrative">Housekeeping, written only for the use "full"; as it was when left out.</param>
+/// <param name="Reason">Why it is left out (needed for "nothing"), or a note on the decision.</param>
+public sealed record OutputRowChange(int Index, string Field, string? Code, string? As, string? Kind = null, string? Label = null, string? On = null, bool? Administrative = null, string? Reason = null);
+
 /// <summary>
 /// An entity in the newest written output whose index is made. <c>folder</c> and <c>written</c>: that writing (null: none);
 /// <c>path</c>: the entity's document below the folder (null: that writing has none of it); <c>pointedAt</c>: how many documents point at it.

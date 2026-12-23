@@ -1,0 +1,86 @@
+@model OutputModel
+@using LinkedArtNet.Workbench.Services
+@{
+    // WRITING THE OUTPUT FROM HERE (the owner, 2026-12-23): the writing under way, or the last one and one button for the next.
+    // What stands in the way of a writing is said in its place: a button that would fail is not shown.
+    var job = Model.Writing;
+    var profile = Model.Profile;
+    var folder = Model.WritingFolder;
+    string N(long n) => n.ToString("N0");
+}
+@if (job is { Ended: false })
+{
+    <div class="card" id="writing">
+        <h2 style="margin-top:0">The output is being written</h2>
+        <p>Into a new folder, <strong>@folder</strong>; asked for by @job.AskedBy at @job.AskedAt.ToLocalTime().ToString("HH:mm").
+        @if (job.State == "waiting") { <text>It waits its turn behind another job.</text> }
+        else
+        {
+            <text>Now: <strong>@(job.Step ?? "starting")</strong>@if (job.Progress is { StepNumber: { } n } pr) { <text> (step @n of @pr.StepCount)</text> }@if (job.Progress is { Done: { } done } p2) { <text>, @N(done)@(p2.Total is { } total ? " of " + N(total) : "") @p2.Unit</text> }.</text>
+            @if (job.Estimate?.End is { } end) { <text> Expected to end about @end.ToLocalTime().ToString("HH:mm").</text> }
+        }
+        </p>
+        @if (Model.WritingLines.Count > 0)
+        {
+            <pre class="small" style="white-space:pre-wrap;max-width:60rem">@string.Join("\n", Model.WritingLines.Select(l => l.Text))</pre>
+        }
+        <p class="small muted">This page looks again every few seconds. The writing goes on if the page is closed.</p>
+    </div>
+    <script>setTimeout(function () { location.reload(); }, 5000);</script>
+}
+else
+{
+    @if (job is not null)
+    {
+        <div class="card" id="writing">
+            @if (job.State == "done")
+            {
+                <p style="margin:0">The last writing ended at @(job.EndedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")): <a href="/p/@Model.Dataset/output/@folder"><strong>@folder</strong></a>.</p>
+            }
+            else
+            {
+                <p style="margin:0"><strong>The last writing did not finish</strong> (@job.State, @(job.EndedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")))@(job.Error is null ? "." : ": " + job.Error) What it had written is in the folder @folder, and is not a whole output.</p>
+            }
+            @if (Model.WritingLines.Count > 0)
+            {
+                <details class="small"><summary>What it said at the end</summary><pre style="white-space:pre-wrap;max-width:60rem">@string.Join("\n", Model.WritingLines.Select(l => l.Text))</pre></details>
+            }
+        </div>
+    }
+    @if (Model.Can(Roles.Operator) && profile is not null)
+    {
+        <div class="card" id="write">
+            @if (!profile.Saved)
+            {
+                <p style="margin:0">The output cannot be written yet: the project has no <a href="/p/@Model.Dataset/output-profile">table of what each field becomes</a>. One is drafted when a project is built from an export.</p>
+            }
+            else if (profile.ExportState == "no-name")
+            {
+                <p style="margin:0">The output cannot be written from this page: the project's profile does not say which export file it is written from (it was not made by a build). It can be written by asking the back end for the job "write-output" with the export's name.</p>
+            }
+            else if (profile.ExportState == "no-folder")
+            {
+                <p style="margin:0">The output cannot be written from this page: the back end has not been told where exports are kept, so it cannot read <code>@profile.Export</code>. Whoever runs the back end sets its folder of exports, and puts the file there.</p>
+            }
+            else if (profile.ExportState == "missing")
+            {
+                <p style="margin:0">The output cannot be written from this page: the back end's folder of exports holds no file named <code>@profile.Export</code>, the export this project was built from. Whoever runs the back end puts the file there.</p>
+            }
+            else
+            {
+                <form method="post" asp-page-handler="Write" asp-route-folder="">
+                    <p style="margin-top:0;max-width:46rem">Writes the whole of the project's Linked Art, from the export <code>@profile.Export</code> and everything decided so far, into a <strong>new folder</strong> named by today's date and the time. Nothing written before is touched, and nothing in the project changes.</p>
+                    @if (profile.Undecided > 0)
+                    {
+                        <p style="max-width:46rem"><strong>@profile.Undecided of the @profile.Rows.Count fields @(profile.Undecided == 1 ? "has" : "have") not been decided</strong> in <a href="/p/@Model.Dataset/output-profile#undecided">what each field becomes</a>. Their values will be written nowhere; the writing counts them and says so. Decide them first, or write now and write again later.</p>
+                    }
+                    else
+                    {
+                        <p class="small muted">Every field is decided in <a href="/p/@Model.Dataset/output-profile">what each field becomes</a>.</p>
+                    }
+                    <button type="submit">Write the output</button>
+                </form>
+            }
+        </div>
+    }
+}

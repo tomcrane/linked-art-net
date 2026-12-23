@@ -21,6 +21,7 @@ The project must exist, with its rules saved, before it is built.
 | Step | What it does |
 | --- | --- |
 | `collect` | reads the export, making the project's strings (as [`collect`](../collect/) with `create`) |
+| `output-profile` | drafts the project's first [output profile](../../output/#the-output-profile) from the export (what MARC itself settles filled in, for a MARC export) and records the export's name with it, for the writing of the output. A project that has a profile for the system keeps it as it is: only the export's name is recorded |
 | `families` | reads what a person has said of the project's **families of names**. If nothing has been said, **the build stops here**: see below |
 | `reconcile` | decides the strings (as [`reconcile`](../reconcile/)) |
 | `house-rules` | decides, record by record, the names the project's rules give to different bodies by each record's place |
@@ -44,6 +45,9 @@ collects the strings and **ends there**, as `done`, with a result that says it i
 ```json
 { "completed": false, "waitingFor": "families", "next": "reconcile", "collect": { "records": 1220, "stringsMade": 348, "…": "…" } }
 ```
+
+The result also has `outputProfile` when that step ran: `{ "drafted": true, "system": "library", "rows": 28, "undecided": 2 }`
+(`drafted` is `false` where the project had a profile already).
 
 A client shows this as a step waiting for a person, not as a failure. When the families that matter have been kept,
 ask for the build again with `"from": "reconcile"`. To build without them, ask with `"families": "none"`.

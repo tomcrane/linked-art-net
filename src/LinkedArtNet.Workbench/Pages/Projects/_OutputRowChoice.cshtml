@@ -1,0 +1,51 @@
+@model (OutputProfileModel Page, LinkedArtNet.Alignment.Client.OutputProfileRow Row, int Slot)
+@{
+    // one row's choice in the profile's form: what the field becomes, the kind of note, number or name where that needs one,
+    // whether it is said of the work or the copy, and the reason. What was chosen and refused is shown again.
+    var (page, r, i) = Model;
+    page.Typed.TryGetValue(r.Index, out var typed);
+    var chosen = typed is not null ? typed.As : r.As;
+    var kind = typed is not null ? typed.Kind : r.Kind?.Id;
+    var on = typed is not null ? typed.On ?? r.On : r.On;
+    var reason = typed is not null ? typed.Reason : r.Reason;
+    var kinds = page.Profile.Kinds.Where(k => k.Offered).ToList();
+    // a kind the profile's file gave that is not among those offered is kept in the list, so that saving does not lose it
+    var own = r.Kind is not null && !kinds.Any(k => k.As == r.As && k.Kinds.Any(c => c.Id == r.Kind.Id));
+}
+<div data-row>
+    <input type="hidden" name="rows[@i].Index" value="@r.Index" />
+    <input type="hidden" name="rows[@i].Field" value="@r.Field" />
+    <input type="hidden" name="rows[@i].Code" value="@r.Code" />
+    <input type="hidden" name="rows[@i].Label" value="@r.Label" />
+    <input type="hidden" name="rows[@i].Was" value="@(r.As is null ? OutputProfileModel.State(null, null, null, null) : OutputProfileModel.State(r.As, r.Kind?.Id, r.On, r.Reason))" />
+    <label class="small">It is
+        <select name="rows[@i].As" data-as>
+            <option value="">— not decided —</option>
+            @foreach (var k in kinds)
+            {
+                <option value="@k.As" selected="@(k.As == chosen)">@(k.As == "nothing" ? "left out" : $"{k.As}: {OutputProfileModel.Short(k)}")</option>
+            }
+        </select>
+    </label>
+    <label class="small">which kind
+        <select name="rows[@i].Kind" data-kind>
+            <option value="">— choose —</option>
+            @foreach (var k in kinds.Where(k => k.Kinds.Count > 0))
+            {
+                <optgroup label="@k.As" data-for="@k.As">
+                    @foreach (var c in k.Kinds) { <option value="@c.Id" selected="@(k.As == chosen && c.Id == kind)">@(c.Label ?? c.Id)</option> }
+                    @if (own && k.As == r.As) { <option value="@r.Kind!.Id" selected="@(k.As == chosen && r.Kind!.Id == kind)">@(r.Kind!.Label ?? r.Kind!.Id)</option> }
+                </optgroup>
+            }
+        </select>
+    </label>
+    <label class="small" data-on>said of
+        <select name="rows[@i].On">
+            <option value="work" selected="@(on != "copy")">the work (what the record describes)</option>
+            <option value="copy" selected="@(on == "copy")">the copy (the thing on the shelf)</option>
+        </select>
+    </label>
+    <div data-reason><label class="small"><span>Why it is left out</span>
+        <input type="text" name="rows[@i].Reason" value="@reason" style="width:22rem" />
+    </label></div>
+</div>

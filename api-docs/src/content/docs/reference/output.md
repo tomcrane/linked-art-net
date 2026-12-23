@@ -102,3 +102,63 @@ has `by` (the property that first reaches it), `address`, `label`, `type`, and:
   false where the store does not hold it, and only the address is given.
 
 Nothing is asked of an outside service. `409` while the folder's index is being made.
+
+## The output profile
+
+What each field of the project's export becomes when its Linked Art is written: a table with a row for each field
+(for a MARC export, each subfield or group of subfields). [`build-project`](../job-kinds/build-project/) drafts it
+from the export where the project has none, filling in what MARC itself settles; the rest is **undecided**. An
+undecided row's values are written nowhere, and every writing counts them as not placed. It is kept with the
+project's rules (`output` in [the rules](../projects/)).
+
+```http
+GET /v1/projects/{project}/output-profile?system=library
+```
+
+For a `reviewer`. `system` chooses among several profiles; the only one, or the library's, when left out.
+
+| Field | |
+| --- | --- |
+| `saved` | `false` where the project has no profile yet; the rest is then empty |
+| `system`, `systems` | the source system the profile is of, and those the project has a profile for |
+| `export` | the export the output is written from, by its name below the back end's folder of exports; `null` where no build recorded one |
+| `exportState` | whether `write-output` can be asked for with that name: `ready`; `no-name` (the profile names no export); `no-folder` (the back end has not been told where exports are kept); `missing` (the folder holds no file of that name); `none` (no profile) |
+| `records` | how many records the export had when the profile was drafted |
+| `undecided` | how many rows nobody has decided |
+| `rows` | each row: `index`, `field`, `code`, `name` (the field in plain words, where known), `records`, `values`, `sample`, `as`, `kind`, `label`, `on` (`work` or `copy`), `administrative`, `reason`, `changeable`, `matches`, `then` |
+| `kinds` | what a row can become: `as`, `means`, `offered` (a row may be changed to it by the request below), and `kinds`, the concepts to choose among where it needs one |
+| `credit` | where the profile's first decisions came from |
+
+A row's `as` is `null` while undecided, and `nothing` when a person has left it out, which needs a `reason`.
+
+```http
+PUT /v1/projects/{project}/output-profile
+```
+
+For an `operator`. Decides the rows given; the others are untouched. Answers the profile as it then stands.
+
+```json
+{ "system": "library",
+  "rows": [ { "index": 7, "field": "245", "code": "c", "as": "statement",
+              "kind": "http://vocab.getty.edu/aat/300027200", "on": "work" },
+            { "index": 3, "field": "008", "code": null, "as": "nothing", "reason": "the dates are read from the imprint" } ] }
+```
+
+| Field | |
+| --- | --- |
+| `index`, `field`, `code` | the row, as the profile was read. If the row at `index` is no longer that field and code, the whole request is refused: read the profile again |
+| `as` | one of the `kinds` that are `offered`; `null` makes the row undecided again |
+| `kind` | for a `statement` (needed), an `identifier` or a `name`: the `id` of one of that kind's `kinds` |
+| `label` | for a statement: a display name written beside it |
+| `on` | `work` or `copy`; as it was when left out |
+| `administrative` | housekeeping, written only for the use `full`; as it was when left out |
+| `reason` | why it is left out (needed with `nothing`), or a note on the decision |
+
+Refused with `400`, and nothing saved, when a row cannot stand. A row whose `changeable` is `false` is written by a
+rule this request does not change: a kind that is not `offered` (a table of codes, a second field written with it,
+names as the matching decided them), or a rule for only some of the field's values (`matches`). Those are changed in
+the profile's file (`Align output-profile --take`, `--put`). Nothing already written changes: the next
+`write-output` reads the profile as it then stands.
+
+To write the output a client asks for [`write-output`](../job-kinds/write-output/) with `export` the profile's
+`export`, where `exportState` is `ready`, and a `folder` that is not one of the project's outputs already.

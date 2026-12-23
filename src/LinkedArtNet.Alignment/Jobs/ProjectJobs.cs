@@ -301,11 +301,11 @@ public sealed class ReconcileOperation : IJobOperation
 public sealed class BuildProjectOperation : IJobOperation
 {
     public string Kind => "build-project";
-    public string About => "Builds a project from an export end to end, by the project's saved rules: its names are collected, what a person has said of its families of names is read, the names are reconciled, the families are carried out (names kept as one brought onto one entity, those kept apart divided), the records are collected again for the names the reconcile made, and the checks are made. A project of which nothing has yet been said of its families stops after the collect, for a person to say it; it is then asked for again from \"reconcile\".";
+    public string About => "Builds a project from an export end to end, by the project's saved rules: its names are collected, what a person has said of its families of names is read, a first output profile is drafted from the export where the project has none, the names are reconciled, the families are carried out (names kept as one brought onto one entity, those kept apart divided), the records are collected again for the names the reconcile made, and the checks are made. A project of which nothing has yet been said of its families stops after the collect, for a person to say it; it is then asked for again from \"reconcile\".";
     public JobNature Nature => JobNature.Writes;
     public string RequiredRole => ProjectRole.Operator;
     public bool NeedsProject => true;
-    public IReadOnlyList<string> Steps { get; } = ["collect", "families", "reconcile", "house-rules", "families-divide", "families-join", "families-join-again", "families-check", "work-records", "collect-again", "find-cited", "counts"];
+    public IReadOnlyList<string> Steps { get; } = ["collect", "output-profile", "families", "reconcile", "house-rules", "families-divide", "families-join", "families-join-again", "families-check", "work-records", "collect-again", "find-cited", "counts"];
     public IReadOnlyList<JobArgument> Arguments { get; } =
     [
         new("export", "string", true, "the export file to read, by its name below the back end's folder of exports"),
@@ -355,13 +355,24 @@ public sealed class BuildProjectOperation : IJobOperation
             foreach (var line in ProjectRuns.Summary(done, system, collect)) Say(line);
             collected = Of(done);
         }
+        object? profiled = null;
+        if (Begin("output-profile"))
+        {
+            // the project's first output profile, drafted from the export it was built from (the owner, 2026-12-23), and the
+            // export's name kept with it for the writing; a profile the project already has is a person's work and stays
+            var done = await Output.OutputRuns.DraftForProjectAsync(store, dataset, file, system, name, run.Progress, ct);
+            foreach (var line in done.Summary) Say(line);
+            profiled = new { drafted = done.WasDrafted, system = done.System, rows = done.Rows, undecided = done.Undecided };
+            // the rules as they now stand, with the profile: what follows reads them, and must not save an older copy over it
+            (_, manifest, scheme) = await ProjectRuns.SavedAsync(store, dataset, ct);
+        }
         if (Begin("families"))
         {
             var kept = manifest.Families.Count(f => !f.Left);
             if (kept == 0)
             {
                 Say("Nothing has been said of this project's families of names yet: the build stops here for a person. When the families that matter are kept, ask for the build again from \"reconcile\" (or with families \"none\", to build without).");
-                return new { completed = false, waitingFor = "families", next = "reconcile", collect = collected };
+                return new { completed = false, waitingFor = "families", next = "reconcile", collect = collected, outputProfile = profiled };
             }
             Say($"{kept} families kept ({manifest.Families.Sum(f => f.Things.Count)} things of several names, {manifest.Families.Sum(f => f.Relations?.Count ?? 0)} relations); {manifest.Families.Count(f => f.Left)} left.");
         }
@@ -444,7 +455,7 @@ public sealed class BuildProjectOperation : IJobOperation
         }
         return new
         {
-            completed = true, waitingFor = (string?)null, next = (string?)null, collect = collected, reconcile = reconciled,
+            completed = true, waitingFor = (string?)null, next = (string?)null, collect = collected, outputProfile = profiled, reconcile = reconciled,
             byWorkRecord = byWork,
             families = withFamilies ? new { houseRules = housed, divide = divided, join = joined, check = checkedNow } : null,
             collectAgain = collectedAgain, cited, counts,

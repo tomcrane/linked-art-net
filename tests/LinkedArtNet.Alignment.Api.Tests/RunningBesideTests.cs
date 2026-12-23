@@ -329,4 +329,86 @@ public class RunningBesideTests(ApiFixture fixture)
         var steps = (await client.LinesAsync("olga", second.Id)).Where(l => l.Step is not null).Select(l => l.Step!).ToList();
         Assert.Equal(["reconcile", "work-records", "collect-again", "find-cited", "counts"], steps);
     }
+
+    private const string OneRecordWithMore = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <collection xmlns="http://www.loc.gov/MARC21/slim">
+          <record>
+            <leader>00000nam a2200000 a 4500</leader>
+            <controlfield tag="001">b1</controlfield>
+            <datafield tag="100" ind1="1" ind2=" "><subfield code="a">Nobody, Nemo,</subfield><subfield code="d">1901-1990.</subfield></datafield>
+            <datafield tag="245" ind1="1" ind2="0"><subfield code="a">A book by no one known /</subfield><subfield code="c">by Nemo Nobody.</subfield></datafield>
+          </record>
+        </collection>
+        """;
+
+    [ApiFact]
+    public async Task A_build_drafts_the_output_profile_whose_undecided_rows_a_person_decides()
+    {
+        var client = fixture.Client();
+        var project = await ProjectAsync(marc: true);
+
+        // before a build there is none, and nothing to decide
+        var none = await client.OutputProfileAsync("olga", project);
+        Assert.False(none.Saved);
+        Assert.Equal("none", none.ExportState);
+        Assert.Contains(none.Kinds, k => k.As == "statement" && k.Offered && k.Kinds.Count > 0);
+        Assert.Contains(none.Kinds, k => k.As == "names" && !k.Offered);
+        Assert.Equal(HttpStatusCode.NotFound, (await Assert.ThrowsAsync<AlignmentApiException>(() => client.DecideOutputRowsAsync("olga", project, new OutputProfileChange(null, [new OutputRowChange(0, "245", "c", "nothing", Reason: "x")])))).Status);
+
+        var export = project + ".xml";
+        File.WriteAllText(Path.Combine(fixture.Exports, export), OneRecordWithMore);
+        var built = await fixture.EndedAsync(client, "olga", (await client.AskAsync("olga", new JobRequest("build-project", project, Args(new { export, collect = "first", families = "none" })))).Id, 120);
+        Assert.True(built.State == "done", built.Error);
+        Assert.True(built.Result!.Value.GetProperty("outputProfile").GetProperty("drafted").GetBoolean());
+        Assert.Contains(await client.LinesAsync("olga", built.Id), l => l.Text.StartsWith("output profile: drafted", StringComparison.Ordinal));
+
+        // the profile: the export by its name, where the back end reads exports; what MARC settles decided, the rest waiting
+        var drafted = await client.OutputProfileAsync("olga", project);
+        Assert.True(drafted.Saved);
+        Assert.Equal("library", drafted.System);
+        Assert.Equal(export, drafted.Export);
+        Assert.Equal("ready", drafted.ExportState);
+        Assert.Equal(1, drafted.Records);
+        Assert.Contains(drafted.Rows, r => r.Field == "245" && r.As == "title");
+        var row = Assert.Single(drafted.Rows, r => r.Field == "245" && r.Code == "c");
+        Assert.Null(row.As);
+        Assert.True(row.Changeable);
+        Assert.Contains("responsibility", row.Name);
+        Assert.Contains("by Nemo Nobody.", row.Sample); // the field as written, its subfields marked
+        Assert.Equal(drafted.Rows.Count(r => r.As is null), drafted.Undecided);
+
+        // what cannot stand is refused, and nothing is saved
+        async Task Refused(OutputRowChange change) =>
+            Assert.Equal(HttpStatusCode.BadRequest, (await Assert.ThrowsAsync<AlignmentApiException>(() => client.DecideOutputRowsAsync("olga", project, new OutputProfileChange(null, [change])))).Status);
+        await Refused(new(row.Index, "245", "c", "statement"));                       // a statement with no kind is written nowhere
+        await Refused(new(row.Index, "245", "c", "statement", Kind: "https://example.org/not-offered"));
+        await Refused(new(row.Index, "245", "c", "names"));                           // not one a page may choose
+        await Refused(new(row.Index, "245", "c", "a-kind-made-up"));
+        await Refused(new(row.Index, "245", "c", "nothing"));                         // left out with no reason
+        await Refused(new(row.Index, "500", "a", "nothing", Reason: "not that row")); // the profile is not as it was read
+        Assert.Equal(drafted.Undecided, (await client.OutputProfileAsync("olga", project)).Undecided);
+
+        // decided: a note of a kind the profile offers
+        var note = none.Kinds.Single(k => k.As == "statement").Kinds[0];
+        var decided = await client.DecideOutputRowsAsync("olga", project, new OutputProfileChange(null, [new OutputRowChange(row.Index, "245", "c", "statement", Kind: note.Id, Label: "Statement of responsibility")]));
+        Assert.Equal(drafted.Undecided - 1, decided.Undecided);
+        var now = decided.Rows[row.Index];
+        Assert.Equal(("statement", note.Id, note.Label, "Statement of responsibility", "work"), (now.As, now.Kind!.Id, now.Kind.Label, now.Label, now.On));
+
+        // a second build leaves a person's profile as it is
+        var again = await fixture.EndedAsync(client, "olga", (await client.AskAsync("olga", new JobRequest("build-project", project, Args(new { export, collect = "first", families = "none" })))).Id, 120);
+        Assert.True(again.State == "done", again.Error);
+        Assert.False(again.Result!.Value.GetProperty("outputProfile").GetProperty("drafted").GetBoolean());
+        Assert.Equal("statement", (await client.OutputProfileAsync("olga", project)).Rows[row.Index].As);
+
+        // left out, with its reason; and undecided again
+        var left = await client.DecideOutputRowsAsync("olga", project, new OutputProfileChange("library", [new OutputRowChange(row.Index, "245", "c", "nothing", Reason: "the makers are written from the names")]));
+        Assert.Equal(("nothing", (OutputConcept?)null, "the makers are written from the names"), (left.Rows[row.Index].As, left.Rows[row.Index].Kind, left.Rows[row.Index].Reason));
+        Assert.Null((await client.DecideOutputRowsAsync("olga", project, new OutputProfileChange(null, [new OutputRowChange(row.Index, "245", "c", null)]))).Rows[row.Index].As);
+
+        // the export gone from the back end's folder: the profile says the output cannot be written from here
+        File.Delete(Path.Combine(fixture.Exports, export));
+        Assert.Equal("missing", (await client.OutputProfileAsync("olga", project)).ExportState);
+    }
 }

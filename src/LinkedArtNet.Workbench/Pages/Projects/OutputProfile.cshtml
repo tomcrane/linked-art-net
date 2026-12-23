@@ -1,0 +1,147 @@
+@page "/p/{dataset}/output-profile"
+@model OutputProfileModel
+@using LinkedArtNet.Alignment.Client
+@using LinkedArtNet.Workbench.Services
+@{
+    ViewData["Title"] = "What each field becomes · " + Model.Project.Name;
+    var p = Model.Profile;
+    string N(long n) => n.ToString("N0");
+    var here = $"/p/{Model.Dataset}/output-profile" + (Model.System is null ? "" : "?system=" + Uri.EscapeDataString(Model.System));
+    string With(string more) => here + (here.Contains('?') ? "&" : "?") + more;
+    var offered = p.Kinds.Where(k => k.Offered).ToList();
+    var slot = 0;
+}
+@* WHAT EACH FIELD BECOMES (the owner, 2026-12-23). The page's words are of any catalogue; every field, count and sample is read from the project's own profile. *@
+<p class="small"><a href="/p/@Model.Dataset">← @Model.Project.Name</a> · <a href="/p/@Model.Dataset/output">the output</a></p>
+<h1>What each field becomes</h1>
+@if (Model.Said is not null) { <p class="notice">@Model.Said</p> }
+@if (Model.Refused is not null) { <p class="notice"><strong>Nothing was saved.</strong> @Model.Refused</p> }
+
+@if (!p.Saved)
+{
+    <p style="max-width:46rem">This project has no output profile yet. One is drafted when a project is built from an export: every field of the export becomes a row here, with what it turns into when the project's Linked Art is written.</p>
+}
+else
+{
+    <p class="muted" style="max-width:46rem">When the project's Linked Art is written, each field of a record is written as something: a title, a note, a number, a name that was matched. This table says which. It was drafted from the export's @N(p.Records) records when the project was built; what the format itself settles was filled in, and the rest waits here for a person. Nothing on this page changes what has been written already: the next writing reads the table as it then stands.</p>
+    @if (p.Systems.Count > 1)
+    {
+        <p class="small">Profiles:
+        @foreach (var s in p.Systems) { <a href="/p/@Model.Dataset/output-profile?system=@Uri.EscapeDataString(s)" style="margin-right:.8rem;@(s == p.System ? "font-weight:700" : "")">@s</a> }
+        </p>
+    }
+
+    Func<OutputProfileRow, Microsoft.AspNetCore.Html.IHtmlContent> fieldCell = @<td>
+        <code>@item.Field@(item.Code is null ? "" : " $" + item.Code)</code>
+        @if (item.Name is not null) { <div class="small">@item.Name</div> }
+        @if (item.Matches is not null) { <div class="small muted">only the values that match <code>@item.Matches</code></div> }
+    </td>;
+
+    <form method="post" id="rows">
+    <h2 id="undecided">Not decided yet (@p.Undecided)</h2>
+    @if (p.Undecided == 0)
+    {
+        <p style="max-width:46rem">Every field has been decided. <a href="/p/@Model.Dataset/output">The output</a> can be written with nothing left unplaced by this table.</p>
+    }
+    else
+    {
+        <p style="max-width:46rem">Until a row is decided, its values are written nowhere, and every writing of the output counts them as not placed. Read the sample, say what the field is, and save. A field that should not be written is <em>left out</em>, with the reason: that is a decision too, and it is kept.</p>
+        <table>
+            <thead><tr><th>Field</th><th class="num">Records</th><th>A value, as written</th><th>What it becomes</th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.Undecided)
+            {
+                <tr>
+                    @fieldCell(r)
+                    <td class="num">@N(r.Records)</td>
+                    <td style="max-width:22rem">@(r.Sample ?? "")</td>
+                    <td>@if (Model.Editing(r)) { @await Html.PartialAsync("_OutputRowChoice", (Model, r, slot++)) } else { <span class="muted">not decided</span> }</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+
+    @if (Model.Change is { } open && Model.Decided.FirstOrDefault(r => r.Index == open && r.Changeable) is { } changing)
+    {
+        <h2 id="change">Changing a decided row</h2>
+        <table>
+            <thead><tr><th>Field</th><th class="num">Records</th><th>What it becomes</th></tr></thead>
+            <tbody>
+                <tr>
+                    @fieldCell(changing)
+                    <td class="num">@N(changing.Records)</td>
+                    <td>@if (Model.Editing(changing)) { @await Html.PartialAsync("_OutputRowChoice", (Model, changing, slot++)) } <a class="small" href="@here">leave it as it is</a></td>
+                </tr>
+            </tbody>
+        </table>
+    }
+    @if (slot > 0)
+    {
+        <p><button type="submit">Save what is chosen</button> <span class="small muted">A row left at "not decided" stays undecided.</span></p>
+    }
+    </form>
+
+    <h2 id="decided">Decided (@Model.Decided.Count())</h2>
+    <table>
+        <thead><tr><th>Field</th><th class="num">Records</th><th>What it becomes</th><th>Said of</th><th>Note</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var r in Model.Decided)
+        {
+            <tr>
+                @fieldCell(r)
+                <td class="num">@N(r.Records)</td>
+                <td>
+                    @if (r.As == "nothing") { <span class="muted">left out</span> }
+                    else
+                    {
+                        <strong>@r.As</strong><span class="small muted"> · @Model.Means(r.As)</span>
+                        @if (r.Kind is not null) { <div class="small">@(r.Kind.Label ?? r.Kind.Id)@(r.Label is null ? "" : $", shown as \"{r.Label}\"")</div> }
+                        @if (r.Then is not null) { <div class="small muted">with <code>@r.Then</code></div> }
+                        @if (r.Administrative) { <div class="small muted">housekeeping: written only in the full output</div> }
+                    }
+                </td>
+                <td class="small">@(r.As == "nothing" ? "" : r.On == "copy" ? "the copy" : "the work")</td>
+                <td class="small" style="max-width:24rem">@r.Reason</td>
+                <td class="small">
+                    @if (!Model.Can(Roles.Operator)) { }
+                    else if (r.Changeable) { <a href="@With("change=" + r.Index)#change">change</a> }
+                    else { <span class="muted" title="This row is written by a rule with a table or a second field, which this page does not show: it is changed in the profile's file">in the file</span> }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    @if (Model.Decided.Any(r => !r.Changeable))
+    {
+        <p class="small muted" style="max-width:46rem">A row marked "in the file" is written by a rule this page does not yet change: a table of codes (languages, kinds of thing, where copies are kept), a second field written with it (a series and its number, an online copy and its note, two fields joined), names as the matching decided them, or a rule for only some of a field's values. Those are changed in the profile's file, by the command <code>output-profile</code>.</p>
+    }
+    @if (p.Credit is not null) { <p class="small muted" style="max-width:46rem">@p.Credit</p> }
+
+    <details class="small" style="max-width:46rem"><summary>What a field can become</summary>
+        <ul>
+        @foreach (var k in p.Kinds) { <li><strong>@k.As</strong>: @k.Means@(k.Offered ? "" : " (set in the profile's file)")</li> }
+        </ul>
+    </details>
+
+    @* the kinds of note, number or name are offered for the choice they belong to, and the reason only where a row is left out or already has one *@
+    <script>
+        (function () {
+            function fit(row) {
+                var as = row.querySelector('select[data-as]').value, kind = row.querySelector('select[data-kind]'), any = false;
+                kind.querySelectorAll('optgroup').forEach(function (g) {
+                    var on = g.dataset.for === as; g.hidden = !on; g.disabled = !on; any = any || on;
+                    if (!on) g.querySelectorAll('option').forEach(function (o) { if (o.selected) kind.value = ''; });
+                });
+                kind.parentElement.hidden = !any;
+                row.querySelector('[data-on]').hidden = as === '' || as === 'nothing';
+                row.querySelector('[data-reason] span').textContent = as === 'nothing' ? 'Why it is left out' : 'A note on the decision (optional)';
+                row.querySelector('[data-reason]').hidden = as === '';
+            }
+            document.querySelectorAll('[data-row]').forEach(function (row) {
+                row.querySelector('select[data-as]').addEventListener('change', function () { fit(row); });
+                fit(row);
+            });
+        })();
+    </script>
+}

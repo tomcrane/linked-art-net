@@ -3253,7 +3253,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
                     or exists (select 1 from decisions d where d.entity_id = e.id and d.valid and d.method <> 'queued'))),
             a as (select distinct least(q1.entity_id, q2.entity_id) as x, greatest(q1.entity_id, q2.entity_id) as y
                   from live l1 join entity_equivalents q1 on q1.entity_id = l1.id join authority_records r on r.uri = q1.uri
-                  join entity_equivalents q2 on q2.uri = any(r.same_as) join live l2 on l2.id = q2.entity_id where q1.entity_id <> q2.entity_id),
+                  cross join lateral unnest(r.same_as) as sa(u) join entity_equivalents q2 on q2.uri = sa.u join live l2 on l2.id = q2.entity_id where q1.entity_id <> q2.entity_id),
             b as (select l1.id as x, l2.id as y from live l1 join live l2 on l2.k = l1.k and l1.id < l2.id where length(l1.k) >= 4),
             p as (select x, y, bool_or(linked) as linked, bool_or(not linked) as same_label
                   from (select x, y, true as linked from a union all select x, y, false from b) u group by x, y),
@@ -3276,7 +3276,8 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
             order by n1.records + n2.records desc, l1.label
             """);
         // 16 s on the large project with the store warm, and past the usual 30 s just after a start (2026-12-23: the summary of
-        // checks failed twice then); the lists are kept once made, so the wait is the first asking's only
+        // checks failed twice then). The pairs linked by their records were 12 s of it: each record's links are now unnested and
+        // looked up by the index of identifiers (4 s, the same 36 pairs), and the whole is 8 s; the longer limit stays for a cold store
         cmd.CommandTimeout = 120;
         Add(cmd, "dataset", dataset); Add(cmd, "prefix", twoThingsPrefix.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_"));
         var list = new List<PossibleDuplicate>();

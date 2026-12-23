@@ -65,6 +65,49 @@ public static class OutputRuns
         return new Archive(report, lines);
     }
 
+    /// <summary>What <see cref="DraftForProjectAsync"/> did.</summary>
+    /// <param name="WasDrafted">A profile was drafted and saved; false where the project had one for the system, which is a person's work and is left as it is.</param>
+    public sealed record Drafted(bool WasDrafted, string System, int Rows, int Undecided, string? ExportName, IReadOnlyList<string> Summary);
+
+    /// <summary>
+    /// A project's first output profile, made when it is built (the owner, 2026-12-23): every field of the export a row with its
+    /// counts and a sample, what MARC itself settles filled in for a MARC export, and the rest UNDECIDED for a person. It is
+    /// saved with the project's rules. A project that already has a profile for the system keeps it untouched: a profile is a
+    /// person's work. <paramref name="exportName"/> (the export by its name below the back end's folder of exports, where the
+    /// build left or found it) is recorded either way, since it is what a later writing reads.
+    /// </summary>
+    public static async Task<Drafted> DraftForProjectAsync(IAlignmentStore store, string dataset, string exportFile, string system, string? exportName, IProgress<string>? progress = null, CancellationToken ct = default)
+    {
+        if (await store.GetProjectAsync(dataset, ct) is not { ManifestJson: not null } project) throw new JobRefusalException($"No project {dataset} with saved rules: a profile is kept with a project's rules.");
+        if (!File.Exists(exportFile)) throw new JobRefusalException("There is no such export file.");
+        var rules = ProjectManifest.FromJson(project.ManifestJson);
+        var lines = new List<string>();
+        if (rules.Output.FirstOrDefault(kv => string.Equals(kv.Key, system, StringComparison.OrdinalIgnoreCase)) is { Value: { } had })
+        {
+            lines.Add($"output profile: the project has one for \"{system}\" ({had.Rows.Count} rows, {had.Undecided.Count()} undecided): left as it is");
+            if (exportName is not null && had.ExportName != exportName)
+            {
+                var kept = new Dictionary<string, OutputProfile>(rules.Output, StringComparer.OrdinalIgnoreCase) { [had.System] = had with { ExportName = exportName } };
+                await store.UpsertProjectAsync(project with { ManifestJson = (rules with { Output = kept }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow }, ct);
+                lines.Add($"output profile: the export it is written from is now \"{exportName}\"");
+            }
+            return new(false, had.System, had.Rows.Count, had.Undecided.Count(), exportName ?? had.ExportName, lines);
+        }
+        var described = Import.ExportProfiler.Profile(exportFile, progress);
+        var drafted = OutputProfiles.Draft(described, []);
+        var marc = described.Format is Import.ExportProfiler.Marc or Import.ExportProfiler.MarcXml;
+        if (marc) drafted = OutputProfiles.MarcDefaults(drafted, [.. Import.MarcKnowledge.Readings.Select(r => r.Reading), .. rules.Readings]);
+        // the file by its name, never by a path of the machine that built it: the profile is read by clients elsewhere
+        drafted = drafted with { System = system, Export = exportName ?? Path.GetFileName(exportFile), ExportName = exportName };
+        var profiles = new Dictionary<string, OutputProfile>(rules.Output, StringComparer.OrdinalIgnoreCase) { [system] = drafted };
+        await store.UpsertProjectAsync(project with { ManifestJson = (rules with { Output = profiles }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow }, ct);
+        lines.Add($"output profile: drafted for \"{system}\" from {drafted.Records:N0} records: {drafted.Rows.Count} rows, {drafted.Undecided.Count()} undecided{(marc ? " (what MARC itself settles is filled in)" : " (every row: a person says what each field becomes)")}");
+        lines.Add(exportName is null
+            ? "output profile: NO NAME for the export below the back end's folder of exports was given, so the workbench cannot write the output by itself: the job \"write-output\" is asked for with the export's name"
+            : $"output profile: the output is written from \"{exportName}\", below the back end's folder of exports");
+        return new(true, system, drafted.Rows.Count, drafted.Undecided.Count(), exportName, lines);
+    }
+
     /// <summary>The project's saved output profile for a system: the only one when none is named.</summary>
     public static OutputProfile SavedProfile(Project project, string? system)
     {

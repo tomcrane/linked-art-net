@@ -128,6 +128,39 @@ public static class MarcKnowledge
         ["773"] = "the item this one is part of", ["776"] = "another form of the same item", ["856"] = "a web address",
     };
 
+    /// <summary>
+    /// What a field of a description is called in plain words, by its tag and, where a subfield has a name of its own, the tag and
+    /// the subfield's letter ("245c"): for a page a cataloguer reads beside the tag. The fields that name something are in
+    /// <see cref="Readings"/>, <see cref="ForAPerson"/> and <see cref="NotRead"/>; these are the rest most records have.
+    /// </summary>
+    /// <remarks>
+    /// From my own knowledge of MARC 21 (Claude, 2026-12-23), not copied from a document; to be held against the Library of
+    /// Congress's "MARC 21 Format for Bibliographic Data" (https://www.loc.gov/marc/bibliographic/).
+    /// </remarks>
+    public static readonly IReadOnlyDictionary<string, string> FieldNames = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["001"] = "the record's number", ["003"] = "whose record number it is", ["005"] = "when the record was last changed",
+        ["008"] = "coded details: dates, country of publication, language", ["010"] = "Library of Congress control number",
+        ["020"] = "ISBN", ["022"] = "ISSN", ["035"] = "another system's number for the record", ["040"] = "who catalogued it",
+        ["041"] = "language codes", ["050"] = "Library of Congress class mark", ["082"] = "Dewey class mark",
+        ["245"] = "title statement", ["245a"] = "title", ["245b"] = "the rest of the title", ["245c"] = "statement of responsibility: who it says it is by",
+        ["245n"] = "number of a part", ["245p"] = "name of a part", ["246"] = "another form of the title", ["250"] = "edition",
+        ["260"] = "imprint (older records)", ["260a"] = "place of publication", ["260b"] = "publisher", ["260c"] = "date of publication",
+        ["264"] = "imprint", ["264a"] = "place of publication", ["264b"] = "publisher", ["264c"] = "date of publication",
+        ["300"] = "physical description", ["300a"] = "extent: pages, volumes", ["300b"] = "illustrations and other details", ["300c"] = "size",
+        ["490"] = "series statement", ["500"] = "general note", ["502"] = "dissertation note", ["504"] = "bibliography note", ["505"] = "contents",
+        ["520"] = "summary", ["546"] = "language note", ["561"] = "provenance", ["590"] = "a local note", ["856"] = "web address",
+    };
+
+    /// <summary>A field in plain words, for its tag and subfield where it is known: a subfield's own name, else the field's, else what a reading or a note of this class says of the tag; null where nothing does.</summary>
+    public static string? NameOf(string tag, string? code)
+    {
+        if (code is { Length: 1 } && FieldNames.TryGetValue(tag + code, out var sub)) return sub;
+        if (FieldNames.TryGetValue(tag, out var field)) return field;
+        if (Readings.Where(r => r.Reading.From == tag).Select(r => r.What).Distinct(StringComparer.Ordinal).ToList() is { Count: > 0 } read) return string.Join("; or ", read);
+        return ForAPerson.TryGetValue(tag, out var person) ? person : NotRead.TryGetValue(tag, out var not) ? not : null;
+    }
+
     /// <summary>The contexts the readings need, as a new project's rules would have them. The matching settings follow those tried on the first library's subject headings.</summary>
     public static IReadOnlyDictionary<string, ContextRuleJson> Contexts => new Dictionary<string, ContextRuleJson>(StringComparer.OrdinalIgnoreCase)
     {

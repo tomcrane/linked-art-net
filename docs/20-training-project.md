@@ -335,3 +335,25 @@ prefers home gives way to a namesake abroad that is far more written about (Bost
 Boston in Lincolnshire); I had said the missing home place was the cause, and it was not. So the check is where
 the four are caught: on `training-try7` it lists exactly Boston, Kingston, Perth and Richmond, two of them with
 one place of the name at home. That is the lesson with work to do in it.
+
+## The output, from the workbench (2026-12-23)
+
+The owner's word ("1 yes 2 yes"): the learner's work on the output is done in the workbench, with no terminal.
+
+- **The build drafts the profile.** `build-project` has a step `output-profile` after the collect: every field of
+  the export a row, what MARC itself settles filled in, the rest undecided. On the training file that is 28 rows
+  with 2 undecided (008, the coded dates and language; 245 $c, the statement of responsibility). A profile the
+  project already has is left as it is.
+- **The build leaves the export for the writing.** Given the back end's folder of exports
+  (`--exports <folder>`, or the variable `Api__Folders__Exports` the back end itself reads), it copies the file
+  there as `<project>-<file name>` and records that name with the profile. Without the folder it says so, and
+  the Output page says why it offers no button.
+- **"What each field becomes"** (`/p/{project}/output-profile`, linked from Output and Settings): the table, the
+  undecided rows first with a sample value and a choice. The learner says what the two rows are, or leaves one
+  out with the reason.
+- **"Write the output"** on the Output page: says how many fields are undecided and that their values will be
+  written nowhere, writes into a new folder named by the date and time, shows the job's step and last lines, and
+  then the folder to look through.
+
+Not yet seen on a trial project: the next trial (`training-try10`) is built with `--exports`, with the back end
+started with the same folder.

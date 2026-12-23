@@ -118,6 +118,12 @@ public sealed record OutputRole(string Id, string? Label, string Activity, bool 
 public sealed record OutputProfile
 {
     public string Export { get; init; } = "";
+    /// <summary>
+    /// The export by its NAME below the back end's folder of exports, where a build left it: what the job "write-output" is
+    /// asked to read when a person presses "Write the output". Null where no build said (a profile made by hand from a file
+    /// elsewhere): the output is then written by a job asked for with the export's name.
+    /// </summary>
+    public string? ExportName { get; init; }
     public int Records { get; init; }
     /// <summary>The system the records were collected under: where the store is asked for a record's names.</summary>
     public string System { get; init; } = "library";
@@ -239,8 +245,85 @@ public static class OutputKinds
     };
 }
 
+/// <summary>One row's decision as a person makes it on a page: what the row becomes, and the little that goes with that.</summary>
+/// <param name="Index">The row's place in the profile's rows, counted from 0.</param>
+/// <param name="Field">The row's field, and <paramref name="Code"/> its code: given back so that a change made against an older reading of the profile is refused, not put on another row.</param>
+/// <param name="As">One of <see cref="OutputProfiles.Offered"/>; null to make the row undecided again.</param>
+/// <param name="Kind">For a statement, an identifier or another name: the address of the concept that says which kind, one of <see cref="OutputProfiles.ConceptsFor"/>.</param>
+public sealed record RowDecision(int Index, string Field, string? Code, string? As, string? Kind = null, string? Label = null, string? On = null, bool? Administrative = null, string? Reason = null);
+
 public static class OutputProfiles
 {
+    /// <summary>
+    /// What a person may make a row on the profile's page, of <see cref="OutputKinds.All"/>: those that need nothing more than a
+    /// kind, a display name, work or copy, and a reason. The rest need a table (languages, media, places copies are kept) or a
+    /// second field (joined, a series and its number, an online copy and its note), or are the alignment's own reading of a field
+    /// (names): those are shown on the page as they are and are changed in the profile's file.
+    /// </summary>
+    public static readonly IReadOnlyList<string> Offered =
+        [OutputKinds.Title, OutputKinds.Name, OutputKinds.Identifier, OutputKinds.Statement, OutputKinds.Year, OutputKinds.Maker, OutputKinds.Publisher, OutputKinds.Place, OutputKinds.Subject, OutputKinds.Genre, OutputKinds.Nothing];
+
+    /// <summary>Whether a row is one the page changes: undecided, or decided as one of <see cref="Offered"/>, and with none of what only the file says (an expression its values must match, a second field written with it).</summary>
+    public static bool Changeable(OutputRow row) => (row.As is null || Offered.Contains(row.As)) && row.Matches is null && row.Then is null;
+
+    /// <summary>
+    /// The concepts a person chooses a kind from, for a statement, an identifier or another name: linked.art's published terms,
+    /// as this library's vocabulary has them. Empty for what needs no kind.
+    /// </summary>
+    public static IReadOnlyList<Concept> ConceptsFor(string? @as)
+    {
+        static Concept C(LinkedArtNet.Type t) => new(t.Id!, t.Label);
+        return @as switch
+        {
+            OutputKinds.Statement =>
+            [
+                C(Aat.Note), C(Aat.Description), C(Aat.Summary), C(Aat.EditionStatement), C(Aat.PhysicalStatement), C(Aat.DimensionsStatement), C(Aat.PaginationStatement),
+                C(Aat.BibliographyStatement), C(Aat.LanguageStatement), C(Aat.ProvenanceStatement), C(Aat.AccessStatement), C(Aat.RightsStatement), C(Aat.CreditLine),
+                C(Aat.ExhibitionStatement), C(Aat.InscriptionStatement), C(Aat.ConditionStatement), C(Aat.ContextStatement), C(Aat.ProductionStatement), C(Aat.MaterialsStatement),
+            ],
+            OutputKinds.Identifier => [C(Aat.Isbn), C(Aat.Issn), C(Aat.Doi), C(Aat.CallNumber), C(Aat.AccessionNumber), C(Aat.LocalNumber), C(Aat.SystemNumber), C(Aat.StockNumber)],
+            OutputKinds.Name => [C(Aat.AlternateName), C(Aat.TranslatedTitle), C(Aat.SubTitle), C(Aat.FormerName)],
+            _ => [],
+        };
+    }
+
+    /// <summary>
+    /// The profile with the rows a person decided changed; refuses, in words for that person, a decision that cannot stand: a
+    /// row that is not where the decision says (the profile changed since it was read), a row the page does not change, a kind
+    /// of thing not offered, a statement with no kind (it would be written nowhere), a row left out with no reason (the owner,
+    /// 2026-12-05: what is left out is left out by a person's decision, seen and counted).
+    /// </summary>
+    public static OutputProfile Decide(OutputProfile profile, IReadOnlyList<RowDecision> decisions)
+    {
+        var rows = profile.Rows.ToList();
+        foreach (var d in decisions)
+        {
+            if (d.Index < 0 || d.Index >= rows.Count || !string.Equals(rows[d.Index].Field, d.Field, StringComparison.Ordinal) || rows[d.Index].Code != d.Code)
+                throw new LinkedArtNet.Alignment.Jobs.JobRefusalException($"The profile has changed since it was read: row {d.Index + 1} is not {d.Field}{(d.Code is null ? "" : $" ({d.Code})")}. Read it again.");
+            var row = rows[d.Index];
+            var named = row.Field + (row.Code is null ? "" : $" ({row.Code})");
+            if (!Changeable(row)) throw new LinkedArtNet.Alignment.Jobs.JobRefusalException($"{named} is written by a rule this page does not change ({row.As}{(row.Matches is null ? "" : ", for the values an expression matches")}{(row.Then is null ? "" : ", with a second field")}): it is changed in the profile's file.");
+            var @as = string.IsNullOrWhiteSpace(d.As) ? null : d.As.Trim();
+            if (@as is not null && !Offered.Contains(@as)) throw new LinkedArtNet.Alignment.Jobs.JobRefusalException($"{named}: \"{@as}\" is not one of {string.Join(", ", Offered)}.");
+            var on = string.IsNullOrWhiteSpace(d.On) ? row.On : d.On.Trim();
+            if (on is not ("work" or "copy")) throw new LinkedArtNet.Alignment.Jobs.JobRefusalException($"{named}: it is said of the \"work\" or of the \"copy\".");
+            var reason = string.IsNullOrWhiteSpace(d.Reason) ? null : d.Reason.Trim();
+            if (@as == OutputKinds.Nothing && reason is null) throw new LinkedArtNet.Alignment.Jobs.JobRefusalException($"{named}: say why it is left out.");
+            Concept? kind = null;
+            if (ConceptsFor(@as) is { Count: > 0 } concepts)
+            {
+                var asked = string.IsNullOrWhiteSpace(d.Kind) ? null : d.Kind.Trim();
+                // one of the concepts offered; or the one the row already has, which the file may have given from elsewhere
+                kind = asked is null ? null : concepts.FirstOrDefault(c => c.Id == asked) ?? (row.Kind?.Id == asked ? row.Kind : null);
+                if (asked is not null && kind is null) throw new LinkedArtNet.Alignment.Jobs.JobRefusalException($"{named}: that kind is not one of those offered for {@as}.");
+                if (kind is null && @as == OutputKinds.Statement) throw new LinkedArtNet.Alignment.Jobs.JobRefusalException($"{named}: say which kind of note it is; a statement with no kind is written nowhere.");
+            }
+            var label = @as == OutputKinds.Statement && !string.IsNullOrWhiteSpace(d.Label) ? d.Label.Trim() : null;
+            rows[d.Index] = row with { As = @as, Kind = kind, Label = label, On = @as is null ? row.On : on, Administrative = @as is not null && (d.Administrative ?? row.Administrative), Reason = @as is null ? null : reason };
+        }
+        return profile with { Rows = rows };
+    }
+
     /// <summary>
     /// The first form of a profile: every field the export's description found, with its counts and a sample, UNDECIDED; and for
     /// each coded field, a row for each code met, counted by reading the export once.

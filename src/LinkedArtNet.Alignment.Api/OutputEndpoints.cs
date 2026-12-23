@@ -3,6 +3,7 @@ using System.Text.Json;
 using LinkedArtNet.Alignment.Authorities;
 using LinkedArtNet.Alignment.Jobs;
 using LinkedArtNet.Alignment.Output;
+using LinkedArtNet.Alignment.Reconciliation;
 using LinkedArtNet.Alignment.Store;
 using Wire = LinkedArtNet.Alignment.Client;
 
@@ -95,8 +96,60 @@ public static class OutputEndpoints
     private static IResult NoFolder(string folder) => ProjectEndpoints.Refuse(StatusCodes.Status404NotFound, "No such output", $"The project has no output folder \"{folder}\".");
     private static IResult BeingMade() => ProjectEndpoints.Refuse(StatusCodes.Status409Conflict, "The index is being made", "The folder's documents are being read for the links between them; ask again shortly.");
 
+    /// <summary>The profile as a page shows it, with whether the export it is written from is where the back end reads exports.</summary>
+    private static Wire.OutputProfileView ViewOf(Project project, string? system, ApiOptions options)
+    {
+        var saved = ProjectManifest.FromJson(project.ManifestJson).Output;
+        var systems = saved.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();
+        var kinds = OutputKinds.All.Select(k => new Wire.OutputProfileKind(k.Key, k.Value, OutputProfiles.Offered.Contains(k.Key), [.. OutputProfiles.ConceptsFor(k.Key).Select(c => new Wire.OutputConcept(c.Id, c.Label))])).ToList();
+        var which = system ?? (saved.Count == 1 ? saved.Keys.Single() : saved.Keys.FirstOrDefault(k => string.Equals(k, "library", StringComparison.OrdinalIgnoreCase)) ?? systems.FirstOrDefault());
+        if (which is null || saved.FirstOrDefault(kv => string.Equals(kv.Key, which, StringComparison.OrdinalIgnoreCase)).Value is not { } profile)
+            return new(false, system, systems, null, "none", 0, 0, [], kinds, null);
+        string state;
+        if (string.IsNullOrWhiteSpace(profile.ExportName)) state = "no-name";
+        else if (string.IsNullOrWhiteSpace(options.Folders.Exports)) state = "no-folder";
+        else
+        {
+            try { state = File.Exists(JobFolders.Below(options.Folders.Exports, "exports", profile.ExportName)) ? "ready" : "missing"; }
+            catch (JobRefusalException) { state = "missing"; }
+        }
+        // a MARC tag is three digits: its plain name is MARC's; a row of names gathered by the alignment says what it is in its reason
+        static string? NameOf(OutputRow r) => r.Field.Length == 3 && r.Field.All(char.IsAsciiDigit) ? Import.MarcKnowledge.NameOf(r.Field, r.Code) : null;
+        return new(true, profile.System, systems, profile.ExportName, state, profile.Records, profile.Undecided.Count(),
+            [.. profile.Rows.Select((r, i) => new Wire.OutputProfileRow(i, r.Field, r.Code, NameOf(r), r.Records, r.Values, r.Sample, r.As, r.Kind is null ? null : new Wire.OutputConcept(r.Kind.Id, r.Kind.Label), r.Label,
+                r.On, r.Administrative, r.Reason, OutputProfiles.Changeable(r), r.Matches, r.Then))],
+            kinds, profile.Credit.Length == 0 ? null : profile.Credit);
+    }
+
     public static void Map(RouteGroupBuilder v1)
     {
+        v1.MapGet("/projects/{project}/output-profile", async (string project, string? system, HttpContext http, Access access, IAlignmentStore store, ApiOptions options, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+            return refused ?? Results.Ok(ViewOf(p!, string.IsNullOrWhiteSpace(system) ? null : system.Trim(), options));
+        })
+        .Shown<Wire.OutputProfileView>("GetOutputProfile", "The project's output profile", "What each field of the project's export becomes in its Linked Art: a row for each field (for a MARC export, each subfield or group of subfields), with how many records have it, what it becomes (\"as\"), and a sample value where nobody has decided. A build drafts it, filling in what MARC itself settles; the rest is undecided, and an undecided row's values are written nowhere and counted at every writing. \"kinds\" is what a row can become. \"exportState\" says whether the output can be written from here: the export the build left, by its name below the back end's folder of exports, is there (\"ready\") or is not. With \"system\" for one of several profiles; the only one, or the library's, when left out. \"saved\" is false where the project has no profile yet.");
+
+        v1.MapPut("/projects/{project}/output-profile", async (string project, Wire.OutputProfileChange change, HttpContext http, Access access, IAlignmentStore store, ApiOptions options, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Operator, ct);
+            if (refused is not null) return refused;
+            if (change.Rows is not { Count: > 0 }) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "Nothing to decide", "Give \"rows\": the rows decided, each with its index, field and code as the profile was read.");
+            var rules = ProjectManifest.FromJson(p!.ManifestJson);
+            var which = string.IsNullOrWhiteSpace(change.System) ? (rules.Output.Count == 1 ? rules.Output.Keys.Single() : rules.Output.Keys.FirstOrDefault(k => string.Equals(k, "library", StringComparison.OrdinalIgnoreCase))) : change.System.Trim();
+            if (which is null || rules.Output.FirstOrDefault(kv => string.Equals(kv.Key, which, StringComparison.OrdinalIgnoreCase)) is not { Value: { } profile } found)
+                return ProjectEndpoints.Refuse(StatusCodes.Status404NotFound, "No such profile", rules.Output.Count == 0 ? "The project has no output profile: a build drafts one." : $"The project has profiles for {string.Join(", ", rules.Output.Keys)}: say which system.");
+            OutputProfile decided;
+            try { decided = OutputProfiles.Decide(profile, [.. change.Rows.Select(r => new RowDecision(r.Index, r.Field, r.Code, r.As, r.Kind, r.Label, r.On, r.Administrative, r.Reason))]); }
+            catch (JobRefusalException said) { return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "Not decided", said.Message); }
+            var profiles = new Dictionary<string, OutputProfile>(rules.Output, StringComparer.OrdinalIgnoreCase) { [found.Key] = decided };
+            var saved = p with { ManifestJson = (rules with { Output = profiles }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow };
+            await store.UpsertProjectAsync(saved, ct);
+            return Results.Ok(ViewOf(saved, found.Key, options));
+        })
+        .Shown<Wire.OutputProfileView>("DecideOutputProfileRows", "Decide rows of the output profile", "For an operator. Each row given is decided: what it becomes (\"as\": one of the kinds the profile offers here; null makes it undecided again), with the kind of note, number or name where it needs one (a statement must have one), a display name for a statement, whether it is said of the work or of the copy, and a reason, which a row left out (\"nothing\") must have. Rows not given are untouched. A row is named by its index with its field and code as the profile was read; a profile that has changed since is refused, and so is a row written by a rule only the profile's file says. Nothing already written changes: the next writing of the output reads the profile as it then stands. Answers the profile.")
+        .ProducesProblem(StatusCodes.Status403Forbidden);
+
         v1.MapGet("/projects/{project}/output", async (string project, HttpContext http, Access access, IAlignmentStore store, OutputIndexes indexes, CancellationToken ct) =>
         {
             var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);

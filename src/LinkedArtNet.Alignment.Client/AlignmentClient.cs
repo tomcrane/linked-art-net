@@ -36,6 +36,10 @@ public interface IAlignmentApi
     Task<IReadOnlyList<Run>> RunsAsync(string actingFor, string project, int? limit = null, CancellationToken ct = default);
     /// <summary>The folders the project's output was written into, the latest first.</summary>
     Task<IReadOnlyList<OutputFolder>> OutputFoldersAsync(string actingFor, string project, CancellationToken ct = default);
+    /// <summary>The project's output profile for a system (its only one when none is named): each field of the export with what it becomes.</summary>
+    Task<OutputProfileView> OutputProfileAsync(string actingFor, string project, string? system = null, CancellationToken ct = default);
+    /// <summary>Rows of the output profile decided; answers the profile as it then stands.</summary>
+    Task<OutputProfileView> DecideOutputRowsAsync(string actingFor, string project, OutputProfileChange change, CancellationToken ct = default);
     /// <summary>One output folder: what it holds, where to begin, and the documents whose label holds <paramref name="q"/>.</summary>
     Task<OutputOverview> OutputAsync(string actingFor, string project, string folder, string? q = null, string? type = null, CancellationToken ct = default);
     /// <summary>One document of an output as it was written, with what it is in and what points at it.</summary>
@@ -202,6 +206,12 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
         SendAsync<IReadOnlyList<Run>>(HttpMethod.Get, P(project) + "/runs" + (limit is null ? "" : "?limit=" + limit), actingFor, null, ct);
 
     private static string O(string project, string folder) => P(project) + "/output/" + Uri.EscapeDataString(folder);
+
+    public Task<OutputProfileView> OutputProfileAsync(string actingFor, string project, string? system = null, CancellationToken ct = default) =>
+        SendAsync<OutputProfileView>(HttpMethod.Get, P(project) + "/output-profile" + (system is null ? "" : "?system=" + Uri.EscapeDataString(system)), actingFor, null, ct);
+
+    public Task<OutputProfileView> DecideOutputRowsAsync(string actingFor, string project, OutputProfileChange change, CancellationToken ct = default) =>
+        SendAsync<OutputProfileView>(HttpMethod.Put, P(project) + "/output-profile", actingFor, change, ct);
 
     public Task<IReadOnlyList<OutputFolder>> OutputFoldersAsync(string actingFor, string project, CancellationToken ct = default) =>
         SendAsync<IReadOnlyList<OutputFolder>>(HttpMethod.Get, P(project) + "/output", actingFor, null, ct);

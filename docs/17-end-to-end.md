@@ -232,9 +232,11 @@ an auction house under five names over two centuries; "National Gallery" meaning
 - `PART` A project's **output profile**: a table with a row for every field of the export (and every code
   inside a coded field, such as a note type), saying what the field becomes in the Linked Art, whether on the
   work or on the copy, or that it is left out and why; and which records are left out whole. It is drafted
-  from the export with every row undecided, and a person fills it in. It is kept in the store with the
-  project's other rules; it is worked on as a file, put in and taken out by a command (terminal). The page
-  that shows and edits it is not built. For a MARC export the rows are tags and their subfields, and what MARC
+  from the export when the project is built (2026-12-23), and a person fills it in. It is kept in the store
+  with the project's other rules. The workbench page "What each field becomes" shows it as a table, the
+  undecided rows first, each with a choice: a title, a note or number of a named kind, a matched name, or
+  left out with the reason. Rows that need a table of codes or a second field are shown there and are still
+  changed in the profile's file, put in and taken out by a command (terminal). For a MARC export the rows are tags and their subfields, and what MARC
   itself settles is filled in at the draft (title, publication, notes, and the fields the matching reads as
   names), leaving a library's own fields for a person. A field whose values are of several kinds (a class
   mark, a size, a housekeeping word) has a row for each kind. Two fields can be written as one (a series and
@@ -244,7 +246,10 @@ an auction house under five names over two centuries; "National Gallery" meaning
   digital object with the address it is read at; a series is a text of its own that its works are parts of;
   pages and size are said of the copy. Every name in it is replaced by the
   entity it was decided to be, which carries the authority identifiers. Each run counts what it did not
-  place: fields nobody has decided, codes missing from a table, names with no entity. Terminal. A copy is
+  place: fields nobody has decided, codes missing from a table, names with no entity. Started from the
+  workbench's Output page ("Write the output", 2026-12-23: a new folder named by date and time, the job's
+  progress shown, then the folder), where the build left the export in the back end's folder of exports;
+  or from a terminal. A copy is
   placed in the room it is kept in, from a table of the library's places in the profile. Works for an XML
   export and for MARC; tried on two collections. A role that is not a part in making the work is written
   where it belongs: a printer or binder on each copy's production, a former owner or donor as a provenance

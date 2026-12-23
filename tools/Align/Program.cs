@@ -410,6 +410,21 @@ switch (args[0])
             Console.WriteLine($"project {dataset}: the output profile for \"{toPut.System}\" {(had ? "replaced" : "saved")}: {toPut.Rows.Count} rows, {toPut.Undecided.Count()} undecided.");
             return 0;
         }
+        // --for-project --file <export> --dataset X [--system S] [--export-name <name below the back end's folder of exports>]:
+        // the project's FIRST profile drafted from the export and saved with its rules (MARC's defaults filled in for a MARC
+        // export), as a build does; a project that has one for the system keeps it, and only the export's name is recorded.
+        if (args.Contains("--for-project"))
+        {
+            await store.InitialiseAsync();
+            if (Option("--file") is not { } forFile) { Console.Error.WriteLine("Give --file <the export the project was built from>."); return 2; }
+            try
+            {
+                var done = await LinkedArtNet.Alignment.Output.OutputRuns.DraftForProjectAsync(store, dataset, forFile, Option("--system") ?? "library", Option("--export-name"), new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
+                foreach (var line in done.Summary) Console.WriteLine(line);
+                return 0;
+            }
+            catch (LinkedArtNet.Alignment.Jobs.JobRefusalException refused) { Console.Error.WriteLine(refused.Message); return 2; }
+        }
         if (Option("--take") is { } take)
         {
             await store.InitialiseAsync();
@@ -1099,6 +1114,29 @@ switch (args[0])
         string[] Export(bool create) => ["collect-export", "--file", export!, "--system", "library", "--collect", collect, .. create ? new[] { "--create" } : [], .. common];
         if (marc is not null) steps.Add(("collect-marc", Marc(create: true)));
         if (export is not null) steps.Add(("collect-export", Export(create: true)));
+        // THE OUTPUT PROFILE AND THE EXPORT FOR THE WRITING (the owner, 2026-12-23): the project's first output profile is drafted
+        // from the file it is built from, and the file is left where the back end reads exports, under the project's name, so
+        // that the workbench can write the output with no terminal. The folder is the back end's own (--exports, or the
+        // Api__Folders__Exports its environment gives it): there is no second place for files. Without it the profile is still
+        // drafted, and the build says plainly that the output will have to be asked for with the export's name.
+        if ((marc ?? export) is { } built)
+        {
+            var exports = Option("--exports") ?? Environment.GetEnvironmentVariable("Api__Folders__Exports");
+            string? exportName = null;
+            if (string.IsNullOrWhiteSpace(exports))
+                Console.WriteLine("NO FOLDER OF EXPORTS given (--exports <the back end's folder of exports>, or Api__Folders__Exports): the output profile is drafted, but the workbench's \"Write the output\" cannot find the file. Copy it there and build again with --exports, or ask the job \"write-output\" with the export's name.");
+            else if (!File.Exists(built)) { Console.Error.WriteLine($"No file {built}."); return 2; }
+            else
+            {
+                exportName = $"{dataset}-{Path.GetFileName(built)}";
+                var into = Path.Combine(exports, exportName);
+                Directory.CreateDirectory(exports);
+                // the project's own copy, written again at each build: a newer export replaces the one before
+                if (!string.Equals(Path.GetFullPath(into), Path.GetFullPath(built), StringComparison.OrdinalIgnoreCase)) File.Copy(built, into, overwrite: true);
+                Console.WriteLine($"the export is left for the writing of the output as \"{exportName}\", in the back end's folder of exports");
+            }
+            steps.Add(("output-profile", ["output-profile", "--for-project", "--file", built, "--system", "library", .. exportName is null ? [] : new[] { "--export-name", exportName }, .. common]));
+        }
         if (args.Contains("--import-legacy")) steps.Add(("import", ["import-legacy", .. common]));
         string[] Library(bool create) => ["collect-records", "--file", library!, "--system", "library", "--collect", collect, .. keywords is null ? [] : new[] { "--keywords", keywords }, .. create ? new[] { "--create" } : [], .. common];
         string[] Archive() => ["collect-archive", "--authorities", archiveAuthorities!, .. archiveDescriptions is null ? [] : new[] { "--descriptions", archiveDescriptions }, "--collect", collect, .. common];

@@ -3633,6 +3633,155 @@
         }
       }
     },
+    "/v1/projects/{project}/output-profile": {
+      "get": {
+        "tags": [
+          "Output"
+        ],
+        "summary": "The project\u0027s output profile",
+        "description": "What each field of the project\u0027s export becomes in its Linked Art: a row for each field (for a MARC export, each subfield or group of subfields), with how many records have it, what it becomes (\u0022as\u0022), and a sample value where nobody has decided. A build drafts it, filling in what MARC itself settles; the rest is undecided, and an undecided row\u0027s values are written nowhere and counted at every writing. \u0022kinds\u0022 is what a row can become. \u0022exportState\u0022 says whether the output can be written from here: the export the build left, by its name below the back end\u0027s folder of exports, is there (\u0022ready\u0022) or is not. With \u0022system\u0022 for one of several profiles; the only one, or the library\u0027s, when left out. \u0022saved\u0022 is false where the project has no profile yet.",
+        "operationId": "GetOutputProfile",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "system",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputProfileView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Output"
+        ],
+        "summary": "Decide rows of the output profile",
+        "description": "For an operator. Each row given is decided: what it becomes (\u0022as\u0022: one of the kinds the profile offers here; null makes it undecided again), with the kind of note, number or name where it needs one (a statement must have one), a display name for a statement, whether it is said of the work or of the copy, and a reason, which a row left out (\u0022nothing\u0022) must have. Rows not given are untouched. A row is named by its index with its field and code as the profile was read; a profile that has changed since is refused, and so is a row written by a rule only the profile\u0027s file says. Nothing already written changes: the next writing of the output reads the profile as it then stands. Answers the profile.",
+        "operationId": "DecideOutputProfileRows",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutputProfileChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutputProfileView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project}/output": {
       "get": {
         "tags": [
@@ -10563,7 +10712,7 @@
             }
           }
         },
-        "description": "The place at home that a listed place is: \u0060Home\u0060 is the gazetteer\u0027s record, one of those the row offers. For the records\r\nnamed in \u0060Records\u0060 (each a record\u0027s \u0060Key\u0060), or for every record but those in \u0060Except\u0060; for all of them when neither is given."
+        "description": "The place at home that a listed place is: \u0060Home\u0060 is the gazetteer\u0027s record, one of those the row offers. For the records\nnamed in \u0060Records\u0060 (each a record\u0027s \u0060Key\u0060), or for every record but those in \u0060Except\u0060; for all of them when neither is given."
       },
       "AbroadPlace": {
         "required": [
@@ -10640,7 +10789,7 @@
             "type": "boolean"
           }
         },
-        "description": "A place the rules settled, on a name written with no qualifier, onto a gazetteer\u0027s record outside the home place (\u0060Matched\u0060,\r\n\u0060MatchedLabel\u0060, and \u0060MatchedIn\u0060, the record\u0027s chain of wider places), with the entity\u0027s strings and the places of its\r\nname at home, the most written about first. \u0060Homes\u0060 holds three at most; \u0060HomesInAll\u0060 says how many there are.\r\n\u0060Records\u0060 are the first twelve records its unqualified strings stand in that still want a look (decided by a rule, with no\r\ndecision of their own); \u0060Waiting\u0060 says how many there are in all. \u0060ByRecord\u0060: a record of the place has been decided\r\nalone already, so every further decision here is by record too."
+        "description": "A place the rules settled, on a name written with no qualifier, onto a gazetteer\u0027s record outside the home place (\u0060Matched\u0060,\n\u0060MatchedLabel\u0060, and \u0060MatchedIn\u0060, the record\u0027s chain of wider places), with the entity\u0027s strings and the places of its\nname at home, the most written about first. \u0060Homes\u0060 holds three at most; \u0060HomesInAll\u0060 says how many there are.\n\u0060Records\u0060 are the first twelve records its unqualified strings stand in that still want a look (decided by a rule, with no\ndecision of their own); \u0060Waiting\u0060 says how many there are in all. \u0060ByRecord\u0060: a record of the place has been decided\nalone already, so every further decision here is by record too."
       },
       "AbroadRecord": {
         "required": [
@@ -10880,7 +11029,7 @@
             ]
           }
         },
-        "description": "A place whose imported Wikidata item may be a namesake of the place meant. \u0060Part\u0060: \u0022likely\u0022 (wrong), \u0022look\u0022, \u0022unknown\u0022 (the item is\r\nnot in the local index), \u0022elsewhere\u0022 (a bare name on a place labelled as somewhere else) or \u0022same-record\u0022 (the same place under another\r\nrecord). \u0060Label\u0060 is the entity\u0027s, \u0060Name\u0060 the bare name the row is about; \u0060Written\u0060 the strings on it as the records write\r\nthem. The item and the place compared with it (\u0060HomeUri\u0060, \u0060HomeChain\u0060: the places it is in, narrowest first) each carry how many\r\nWikipedia editions write about them; \u0060HomeCounted\u0060 is false where that is not known for the place."
+        "description": "A place whose imported Wikidata item may be a namesake of the place meant. \u0060Part\u0060: \u0022likely\u0022 (wrong), \u0022look\u0022, \u0022unknown\u0022 (the item is\nnot in the local index), \u0022elsewhere\u0022 (a bare name on a place labelled as somewhere else) or \u0022same-record\u0022 (the same place under another\nrecord). \u0060Label\u0060 is the entity\u0027s, \u0060Name\u0060 the bare name the row is about; \u0060Written\u0060 the strings on it as the records write\nthem. The item and the place compared with it (\u0060HomeUri\u0060, \u0060HomeChain\u0060: the places it is in, narrowest first) each carry how many\nWikipedia editions write about them; \u0060HomeCounted\u0060 is false where that is not known for the place."
       },
       "AwayPlaceList": {
         "required": [
@@ -11007,7 +11156,7 @@
             }
           }
         },
-        "description": "Decisions made at the desk, the earliest first, each beside what the rules alone would do now. \u0060By\u0060 is the reviewer they are of,\r\nor null for everyone\u0027s; \u0060Total\u0060 how many there are, \u0060Skip\u0060 how many come before these, \u0060Read\u0060 how many were read for\r\nthis answer and \u0060Agreeing\u0060 how many of those the rules agree with (left out of \u0060Items\u0060 when only the differing were asked for)."
+        "description": "Decisions made at the desk, the earliest first, each beside what the rules alone would do now. \u0060By\u0060 is the reviewer they are of,\nor null for everyone\u0027s; \u0060Total\u0060 how many there are, \u0060Skip\u0060 how many come before these, \u0060Read\u0060 how many were read for\nthis answer and \u0060Agreeing\u0060 how many of those the rules agree with (left out of \u0060Items\u0060 when only the differing were asked for)."
       },
       "CardAdvised": {
         "required": [
@@ -11332,7 +11481,7 @@
             ]
           }
         },
-        "description": "Help with a waiting card. \u0060HasKey\u0060: the back end can make the paid call; \u0060MayAsk\u0060: the person asking is an operator, who\r\nmay. \u0060QuestionHash\u0060 names the question as the card stands now. \u0060Said\u0060: the last answer kept for the string."
+        "description": "Help with a waiting card. \u0060HasKey\u0060: the back end can make the paid call; \u0060MayAsk\u0060: the person asking is an operator, who\nmay. \u0060QuestionHash\u0060 names the question as the card stands now. \u0060Said\u0060: the last answer kept for the string."
       },
       "CardHelperSaid": {
         "required": [
@@ -12962,7 +13111,7 @@
             }
           }
         },
-        "description": "A string decided as one record of a name (\u0060Entity\u0060), with the records of that name whose source cites a book the string is in.\r\n\u0060EntityHasSource\u0060 false: the entity has no record of that source, and may be the person, lacking only the record.\r\n\u0060Linked\u0060: one of its identifiers and the citing record are linked in their sources, so they are the same person."
+        "description": "A string decided as one record of a name (\u0060Entity\u0060), with the records of that name whose source cites a book the string is in.\n\u0060EntityHasSource\u0060 false: the entity has no record of that source, and may be the person, lacking only the record.\n\u0060Linked\u0060: one of its identifiers and the citing record are linked in their sources, so they are the same person."
       },
       "CitingRecord": {
         "required": [
@@ -13052,7 +13201,7 @@
             "default": false
           }
         },
-        "description": "Strings said to be one thing: decided onto an existing entity (\u0060Entity\u0060) or a new local authority called \u0060NewLabel\u0060, with\r\nthe identifiers named attached. \u0060AnyField\u0060: the spellings always mean this in any field of the project, not only in the fields\r\nthese strings came from."
+        "description": "Strings said to be one thing: decided onto an existing entity (\u0060Entity\u0060) or a new local authority called \u0060NewLabel\u0060, with\nthe identifiers named attached. \u0060AnyField\u0060: the spellings always mean this in any field of the project, not only in the fields\nthese strings came from."
       },
       "ComparedEntity": {
         "required": [
@@ -13552,7 +13701,7 @@
             ]
           }
         },
-        "description": "What is said with an act at the desk; each act reads the fields it needs and no others (the reference lists them by act).\r\n\u0060Target\u0060: a record\u0027s address or an entity\u0027s id. \u0060Entity\u0060: an entity\u0027s id. \u0060Targets\u0060: records and entities that are\r\none thing. \u0060Records\u0060: record selectors as the card gives them (\u0022rec|system|record\u0022, \u0022by|field|value\u0022), to decide only those\r\nrecords. \u0060Also\u0060: other waiting strings that are the same thing written another way. \u0060Decision\u0060: a record decision\u0027s id."
+        "description": "What is said with an act at the desk; each act reads the fields it needs and no others (the reference lists them by act).\n\u0060Target\u0060: a record\u0027s address or an entity\u0027s id. \u0060Entity\u0060: an entity\u0027s id. \u0060Targets\u0060: records and entities that are\none thing. \u0060Records\u0060: record selectors as the card gives them (\u0022rec|system|record\u0022, \u0022by|field|value\u0022), to decide only those\nrecords. \u0060Also\u0060: other waiting strings that are the same thing written another way. \u0060Decision\u0060: a record decision\u0027s id."
       },
       "DeskAdvice": {
         "required": [
@@ -13668,7 +13817,7 @@
             "format": "double"
           }
         },
-        "description": "What a helper said of a card. IT DECIDES NOTHING. \u0060Step\u0060: \u0022choose\u0022 (with \u0060Candidate\u0060, its label and what choosing it\r\nwould accept: record addresses, or one entity\u0027s id), \u0022local\u0022 (real, and none of the candidates), \u0022not-a-name\u0022 or \u0022unsure\u0022.\r\n\u0060GeneralKnowledge\u0060 is what the model recalled that the card does not show: not checked. \u0060Model\u0060 begins \u0022file \u0022 when the\r\nanswer was made elsewhere and sent in. \u0060Current\u0060: the card is still the one the answer was given; false when it has changed\r\nsince. \u0060Failed\u0060: why there is no answer (the other fields are then empty). \u0060About\u0060: one plain sentence saying who or\r\nwhat the text names, with no word of the card or the choice; where a person takes the answer it is written into the output\r\nas information about the entity, marked as a helper\u0027s and not checked. Empty when the helper gave none."
+        "description": "What a helper said of a card. IT DECIDES NOTHING. \u0060Step\u0060: \u0022choose\u0022 (with \u0060Candidate\u0060, its label and what choosing it\nwould accept: record addresses, or one entity\u0027s id), \u0022local\u0022 (real, and none of the candidates), \u0022not-a-name\u0022 or \u0022unsure\u0022.\n\u0060GeneralKnowledge\u0060 is what the model recalled that the card does not show: not checked. \u0060Model\u0060 begins \u0022file \u0022 when the\nanswer was made elsewhere and sent in. \u0060Current\u0060: the card is still the one the answer was given; false when it has changed\nsince. \u0060Failed\u0060: why there is no answer (the other fields are then empty). \u0060About\u0060: one plain sentence saying who or\nwhat the text names, with no word of the card or the choice; where a person takes the answer it is written into the output\nas information about the entity, marked as a helper\u0027s and not checked. Empty when the helper gave none."
       },
       "DeskAnswer": {
         "required": [
@@ -14137,7 +14286,7 @@
             "items": {
               "$ref": "#/components/schemas/DeskList"
             },
-            "description": "Other lists of the desk than the three methods, each a value for \u0060method\u0060 and each of strings that wait. Of kind \u0022name\u0022:\r\nthe string\u0027s name is that of exactly one entity of the project with an identifier, in parts by how sure the name is. Of kind\r\n\u0022works\u0022: a source\u0027s record of one of the string\u0027s works names someone who may be its person, in parts by where that one\r\nstands on the card. \u0060Count\u0060 is how many strings the list held when last worked out, null when its kind has not been\r\nworked out yet (opening one does it). int? DeskCard.KnownDiffer: strings left out of the \u0022name\u0022 lists because their dates\r\ndisagree with the entity\u0027s."
+            "description": "Other lists of the desk than the three methods, each a value for \u0060method\u0060 and each of strings that wait. Of kind \u0022name\u0022:\nthe string\u0027s name is that of exactly one entity of the project with an identifier, in parts by how sure the name is. Of kind\n\u0022works\u0022: a source\u0027s record of one of the string\u0027s works names someone who may be its person, in parts by where that one\nstands on the card. \u0060Count\u0060 is how many strings the list held when last worked out, null when its kind has not been\nworked out yet (opening one does it). int? DeskCard.KnownDiffer: strings left out of the \u0022name\u0022 lists because their dates\ndisagree with the entity\u0027s."
           },
           "layout": {
             "oneOf": [
@@ -14206,7 +14355,7 @@
             "description": "What the rules say of every live candidate alike, said once for the card so that each candidate need not repeat it. Empty when there are fewer than three, or nothing is common."
           }
         },
-        "description": "A card of the review desk. \u0060Item\u0060 is the string with its evidence, or null when nothing waits in the list asked for; the\r\nrest is what the desk knows that bears on deciding it, each named for what it is (the reference says what each is for)."
+        "description": "A card of the review desk. \u0060Item\u0060 is the string with its evidence, or null when nothing waits in the list asked for; the\nrest is what the desk knows that bears on deciding it, each named for what it is (the reference says what each is for)."
       },
       "DeskDone": {
         "required": [
@@ -14287,7 +14436,7 @@
             }
           }
         },
-        "description": "What an act at the desk did. \u0060Said\u0060: in words. \u0060Entity\u0060: the entity it made or chose. Where the desk goes next:\r\n\u0060Open\u0060, a string\u0027s card (this one again, or the next of its name); or \u0060After\u0060, on down the list after that string; or\r\nneither, the list from its front. \u0060Just\u0060: the entity just decided, when \u0060Open\u0060 is another string of the name, and\r\n\u0060Near\u0060 when that string was only a spelling among the candidates. \u0060Settled\u0060: strings of the name the rules then decided.\r\n\u0060OfTheName\u0060: what of the name still waits. \u0060ToConfirm\u0060: nothing was done; these targets would merge entities of the\r\nproject, and are to be sent again confirmed."
+        "description": "What an act at the desk did. \u0060Said\u0060: in words. \u0060Entity\u0060: the entity it made or chose. Where the desk goes next:\n\u0060Open\u0060, a string\u0027s card (this one again, or the next of its name); or \u0060After\u0060, on down the list after that string; or\nneither, the list from its front. \u0060Just\u0060: the entity just decided, when \u0060Open\u0060 is another string of the name, and\n\u0060Near\u0060 when that string was only a spelling among the candidates. \u0060Settled\u0060: strings of the name the rules then decided.\n\u0060OfTheName\u0060: what of the name still waits. \u0060ToConfirm\u0060: nothing was done; these targets would merge entities of the\nproject, and are to be sent again confirmed."
       },
       "DeskList": {
         "required": [
@@ -14356,7 +14505,7 @@
             ]
           }
         },
-        "description": "More to go on about a card\u0027s candidates (2026-12-19): what the store already holds and no card showed, and what was asked of\r\nthe candidates\u0027 own sources and of Wikipedia when a person asked for more. \u0060CouldAsk\u0060: how many candidates have something outside still to ask; \u0060Asked\u0060: how\r\nmany were asked by this call."
+        "description": "More to go on about a card\u0027s candidates (2026-12-19): what the store already holds and no card showed, and what was asked of\nthe candidates\u0027 own sources and of Wikipedia when a person asked for more. \u0060CouldAsk\u0060: how many candidates have something outside still to ask; \u0060Asked\u0060: how\nmany were asked by this call."
       },
       "DeskMoreCandidate": {
         "required": [
@@ -14441,7 +14590,7 @@
             "default": false
           }
         },
-        "description": "One candidate: the Wikidata item that gives its identifier and what that item says in a line; the opening of an encyclopedia\r\narticle where one has been asked for and kept; what else in the project already stands on this record; and, once its own source\r\nhas been asked, what that says of the person (\u0060Facts\u0060: occupation, place, fuller name) and the works it lists under the\r\nheading (\u0060Works\u0060; \u0060WorksAsked\u0060 and none: it lists none)."
+        "description": "One candidate: the Wikidata item that gives its identifier and what that item says in a line; the opening of an encyclopedia\narticle where one has been asked for and kept; what else in the project already stands on this record; and, once its own source\nhas been asked, what that says of the person (\u0060Facts\u0060: occupation, place, fuller name) and the works it lists under the\nheading (\u0060Works\u0060; \u0060WorksAsked\u0060 and none: it lists none)."
       },
       "DeskMoreTitle": {
         "required": [
@@ -15280,7 +15429,7 @@
             "format": "int32"
           }
         },
-        "description": "An entity in the newest written output whose index is made. \u0060folder\u0060 and \u0060written\u0060: that writing (null: none);\r\n\u0060path\u0060: the entity\u0027s document below the folder (null: that writing has none of it); \u0060pointedAt\u0060: how many documents point at it."
+        "description": "An entity in the newest written output whose index is made. \u0060folder\u0060 and \u0060written\u0060: that writing (null: none);\n\u0060path\u0060: the entity\u0027s document below the folder (null: that writing has none of it); \u0060pointedAt\u0060: how many documents point at it."
       },
       "FamiliesHeld": {
         "required": [
@@ -16554,7 +16703,7 @@
             ]
           }
         },
-        "description": "A decision by hand. \u0060Chosen\u0060: \u0022entity\u0022 (with \u0060Entity\u0060 and its \u0060Identifiers\u0060), \u0022not-a-name\u0022 or \u0022by-record\u0022.\r\n\u0060Agrees\u0060: the rules alone choose the same. \u0060Mark\u0060 and \u0060Says\u0060 put what the rules would do in a sign (= \u2260 ? \u00B7 !) and a\r\nsentence; \u0060RulesUri\u0060 is the record they would choose, where the sentence names one of an authority file."
+        "description": "A decision by hand. \u0060Chosen\u0060: \u0022entity\u0022 (with \u0060Entity\u0060 and its \u0060Identifiers\u0060), \u0022not-a-name\u0022 or \u0022by-record\u0022.\n\u0060Agrees\u0060: the rules alone choose the same. \u0060Mark\u0060 and \u0060Says\u0060 put what the rules would do in a sign (= \u2260 ? \u00B7 !) and a\nsentence; \u0060RulesUri\u0060 is the record they would choose, where the sentence names one of an authority file."
       },
       "HeadingPart": {
         "required": [
@@ -17912,7 +18061,7 @@
             ]
           }
         },
-        "description": "An identifier on a person (\u0060Id\u0060, \u0060Label\u0060) that was joined to another source\u0027s dated record because it was its own\r\nsource\u0027s one record of the name: the string it was joined for (\u0060String\u0060, \u0060Text\u0060), the identifier (\u0060Uri\u0060,\r\n\u0060Source\u0060, \u0060UriLabel\u0060) with what its record says of the person (\u0060Says\u0060), why the rules would not join it now\r\n(\u0060Why\u0060), and the dated record it was joined to."
+        "description": "An identifier on a person (\u0060Id\u0060, \u0060Label\u0060) that was joined to another source\u0027s dated record because it was its own\nsource\u0027s one record of the name: the string it was joined for (\u0060String\u0060, \u0060Text\u0060), the identifier (\u0060Uri\u0060,\n\u0060Source\u0060, \u0060UriLabel\u0060) with what its record says of the person (\u0060Says\u0060), why the rules would not join it now\n(\u0060Why\u0060), and the dated record it was joined to."
       },
       "JoinedList": {
         "required": [
@@ -17995,7 +18144,7 @@
             "format": "int32"
           }
         },
-        "description": "How a card is laid out. \u0060Order\u0060: the candidates (indexes into \u0060item.evidence.groups\u0060) in the order to show them: one a\r\nsource cites for this string\u0027s own records first, then by score, an auction house first on sale catalogues, and among level\r\ncandidates the one in the project\u0027s home place; on a decided card the one it was decided as leads, which is \u0060Chosen\u0060.\r\n\u0060Pins\u0060: by candidate (as \u0060groups\u0060 is ordered), the letter of its markers on the map, null when it has none.\r\n\u0060Points\u0060: the map\u0027s markers. \u0060Unplaced\u0060: places among the candidates that have no coordinates anywhere."
+        "description": "How a card is laid out. \u0060Order\u0060: the candidates (indexes into \u0060item.evidence.groups\u0060) in the order to show them: one a\nsource cites for this string\u0027s own records first, then by score, an auction house first on sale catalogues, and among level\ncandidates the one in the project\u0027s home place; on a decided card the one it was decided as leads, which is \u0060Chosen\u0060.\n\u0060Pins\u0060: by candidate (as \u0060groups\u0060 is ordered), the letter of its markers on the map, null when it has none.\n\u0060Points\u0060: the map\u0027s markers. \u0060Unplaced\u0060: places among the candidates that have no coordinates anywhere."
       },
       "Maintenance": {
         "required": [
@@ -18714,6 +18863,25 @@
         },
         "description": "A check whose list an entity is on."
       },
+      "OutputConcept": {
+        "required": [
+          "id",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A concept by its address and its name."
+      },
       "OutputDocRef": {
         "required": [
           "address",
@@ -18813,7 +18981,7 @@
             "type": "boolean"
           }
         },
-        "description": "A folder a run wrote a project\u0027s output into. \u0060Written\u0060: when a writer last wrote there; null when none recorded a run.\r\n\u0060Indexed\u0060: the index of the links between its documents is made. \u0060Stale\u0060: the index is older than the documents (it\r\nis made again when the folder is next asked for). \u0060Making\u0060: the index is being made now."
+        "description": "A folder a run wrote a project\u0027s output into. \u0060Written\u0060: when a writer last wrote there; null when none recorded a run.\n\u0060Indexed\u0060: the index of the links between its documents is made. \u0060Stale\u0060: the index is older than the documents (it\nis made again when the folder is next asked for). \u0060Making\u0060: the index is being made now."
       },
       "OutputInbound": {
         "required": [
@@ -18941,7 +19109,7 @@
             }
           }
         },
-        "description": "One output folder. \u0060State\u0060: \u0022ready\u0022, or \u0022making\u0022 while its index is being made (everything else then empty).\r\n\u0060MissingLinks\u0060: links to an address of the project\u0027s that no document of the folder has. \u0060Tops\u0060: the sets that\r\nhave members and are in nothing themselves, as places to begin. \u0060Found\u0060: the documents whose label holds the words asked for."
+        "description": "One output folder. \u0060State\u0060: \u0022ready\u0022, or \u0022making\u0022 while its index is being made (everything else then empty).\n\u0060MissingLinks\u0060: links to an address of the project\u0027s that no document of the folder has. \u0060Tops\u0060: the sets that\nhave members and are in nothing themselves, as places to begin. \u0060Found\u0060: the documents whose label holds the words asked for."
       },
       "OutputPointing": {
         "required": [
@@ -18987,6 +19155,281 @@
           }
         },
         "description": "A page of the documents of one group that point at a document."
+      },
+      "OutputProfileChange": {
+        "required": [
+          "system",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "system": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The system whose profile it is; the project\u0027s only one when left out."
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutputRowChange"
+            },
+            "description": "The rows decided."
+          }
+        },
+        "description": "Rows of a project\u0027s output profile decided: only the rows given change."
+      },
+      "OutputProfileKind": {
+        "required": [
+          "as",
+          "means",
+          "offered",
+          "kinds"
+        ],
+        "type": "object",
+        "properties": {
+          "as": {
+            "type": "string",
+            "description": "Its word in the profile (\u0022statement\u0022)."
+          },
+          "means": {
+            "type": "string",
+            "description": "What it means."
+          },
+          "offered": {
+            "type": "boolean",
+            "description": "Whether a row may be changed to it here; the rest are set in the profile\u0027s file."
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutputConcept"
+            },
+            "description": "The kinds to choose among where it needs one (a statement, an identifier, another name); empty otherwise."
+          }
+        },
+        "description": "Something a row can become."
+      },
+      "OutputProfileRow": {
+        "required": [
+          "index",
+          "field",
+          "code",
+          "name",
+          "records",
+          "values",
+          "sample",
+          "as",
+          "kind",
+          "label",
+          "on",
+          "administrative",
+          "reason",
+          "changeable",
+          "matches",
+          "then"
+        ],
+        "type": "object",
+        "properties": {
+          "index": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The row\u0027s place among the profile\u0027s rows, counted from 0: given back with a change to it.",
+            "format": "int32"
+          },
+          "field": {
+            "type": "string",
+            "description": "The field as the export writes it (a MARC tag, \u0022245\u0022); or, for names, the field the alignment gathered them under (\u0022publisher\u0022)."
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a MARC field, the subfields the row takes (\u0022a\u0022; \u0022abnp\u0022 written together as one value); for a coded field, the code; null for the field whole."
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The field in plain words, where that is known (\u0022statement of responsibility: who it says it is by\u0022)."
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many records have the field.",
+            "format": "int32"
+          },
+          "values": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many values it has in all.",
+            "format": "int64"
+          },
+          "sample": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "One value, as written; kept for a row nobody has decided."
+          },
+          "as": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What it becomes, one of the profile\u0027s kinds; \u0022nothing\u0022 is left out; null is undecided."
+          },
+          "kind": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "For a statement, an identifier or another name: the concept that says which kind.",
+                "$ref": "#/components/schemas/OutputConcept"
+              }
+            ]
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a statement: a display name written beside it."
+          },
+          "on": {
+            "type": "string",
+            "description": "\u0022work\u0022 (what the record says) or \u0022copy\u0022 (the thing on the shelf)."
+          },
+          "administrative": {
+            "type": "boolean",
+            "description": "Housekeeping: written for the use \u0022full\u0022 and left out of any other."
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why it is left out, or a note on the decision."
+          },
+          "changeable": {
+            "type": "boolean",
+            "description": "Whether a change to the row is taken here; false for a row written by a rule only the profile\u0027s file says (a table, a second field, an expression its values must match)."
+          },
+          "matches": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A regular expression: the row is for the values it matches. Only the profile\u0027s file sets it."
+          },
+          "then": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "A second field written with this one. Only the profile\u0027s file sets it."
+          }
+        },
+        "description": "One row of an output profile."
+      },
+      "OutputProfileView": {
+        "required": [
+          "saved",
+          "system",
+          "systems",
+          "export",
+          "exportState",
+          "records",
+          "undecided",
+          "rows",
+          "kinds",
+          "credit"
+        ],
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "boolean",
+            "description": "The project has a profile for the system; false where none was drafted yet (everything else is then empty)."
+          },
+          "system": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The source system the profile is of (\u0022library\u0022)."
+          },
+          "systems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The systems the project has a profile for."
+          },
+          "export": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The export the output is written from, by its name below the back end\u0027s folder of exports; null where no build recorded one."
+          },
+          "exportState": {
+            "type": "string",
+            "description": "Whether the output can be written from here: \u0022ready\u0022 (the export is in the back end\u0027s folder), \u0022no-name\u0022 (the profile names\nno export: it was not made by a build), \u0022no-folder\u0022 (the back end has not been told where exports are kept), \u0022missing\u0022 (the\nfolder holds no file of that name), \u0022none\u0022 (no profile)."
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many records the export had when the profile was drafted.",
+            "format": "int32"
+          },
+          "undecided": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many rows nobody has decided: their values are written nowhere, and counted at every writing.",
+            "format": "int32"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutputProfileRow"
+            },
+            "description": "The rows, in the profile\u0027s order."
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutputProfileKind"
+            },
+            "description": "What a row can become, each with what it means, whether a page may choose it, and the kinds of note, number or name to choose among where it needs one."
+          },
+          "credit": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Where the profile\u0027s first decisions came from."
+          }
+        },
+        "description": "A project\u0027s output profile for one source system, as a page shows it: each field of the export a row, with what it becomes\nin the Linked Art or that nobody has said yet."
       },
       "OutputPulled": {
         "required": [
@@ -19090,7 +19533,81 @@
             "format": "double"
           }
         },
-        "description": "One address a written document points at, pulled in: the property that first reaches it (\u0060by\u0060); its label and kind; whether\r\nit is a document of this output (\u0060own\u0060) or a record of an authority file the store holds (\u0060source\u0060: which); what it\r\nsays of itself in a few lines; and where it is, if it is a place with a point. \u0060known\u0060 false: only the address is known here."
+        "description": "One address a written document points at, pulled in: the property that first reaches it (\u0060by\u0060); its label and kind; whether\nit is a document of this output (\u0060own\u0060) or a record of an authority file the store holds (\u0060source\u0060: which); what it\nsays of itself in a few lines; and where it is, if it is a place with a point. \u0060known\u0060 false: only the address is known here."
+      },
+      "OutputRowChange": {
+        "required": [
+          "index",
+          "field",
+          "code",
+          "as"
+        ],
+        "type": "object",
+        "properties": {
+          "index": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The row, as the profile was read; with Field and Code, which must still be that row\u0027s.",
+            "format": "int32"
+          },
+          "field": {
+            "type": "string",
+            "description": "The row\u0027s field, as read."
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The row\u0027s code, as read."
+          },
+          "as": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What it becomes, one of the kinds offered; null to make it undecided again."
+          },
+          "kind": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a statement (needed), an identifier or another name: the address of one of the kinds offered for it."
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a statement: a display name written beside it."
+          },
+          "on": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "\u0022work\u0022 or \u0022copy\u0022; as it was when left out."
+          },
+          "administrative": {
+            "type": [
+              "null",
+              "boolean"
+            ],
+            "description": "Housekeeping, written only for the use \u0022full\u0022; as it was when left out."
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Why it is left out (needed for \u0022nothing\u0022), or a note on the decision."
+          }
+        },
+        "description": "One row\u0027s decision."
       },
       "PageOfEntitySummary": {
         "required": [
@@ -19317,7 +19834,7 @@
             ]
           }
         },
-        "description": "What a person decided of a place: the strings that go (the rest stay); where they go (\u0060Place\u0060: an identifier\u0027s address, or\r\n\u0022entity:\u0022 and the id of an entity of the project; or \u0060Records\u0060, records of the authority files that are all the one place);\r\nthe identifiers to take off the entity when every string goes (\u0060Remove\u0060); the entity\u0027s label for the strings that stay; and\r\nan identifier to give it (\u0060Give\u0060)."
+        "description": "What a person decided of a place: the strings that go (the rest stay); where they go (\u0060Place\u0060: an identifier\u0027s address, or\n\u0022entity:\u0022 and the id of an entity of the project; or \u0060Records\u0060, records of the authority files that are all the one place);\nthe identifiers to take off the entity when every string goes (\u0060Remove\u0060); the entity\u0027s label for the strings that stay; and\nan identifier to give it (\u0060Give\u0060)."
       },
       "PlaceDecision": {
         "required": [
@@ -21387,7 +21904,7 @@
             }
           }
         },
-        "description": "A place with no gazetteer\u0027s or Wikidata\u0027s identifier, whose name the gazetteer has. \u0060Part\u0060: \u0022one\u0022 (one record to give), \u0022doubt\u0022 (one,\r\nin another place than the entity\u0027s label says), \u0022held\u0022 (the record is on another entity, \u0060Holder\u0060) or \u0022several\u0022 (\u0060Choices\u0060:\r\nthe likeliest four of the \u0060Named\u0060 records of the name, \u0060AtHome\u0060 of them in the home place). \u0060Name\u0060 is the entity\u0027s name\r\nwithout its qualifier, to search by."
+        "description": "A place with no gazetteer\u0027s or Wikidata\u0027s identifier, whose name the gazetteer has. \u0060Part\u0060: \u0022one\u0022 (one record to give), \u0022doubt\u0022 (one,\nin another place than the entity\u0027s label says), \u0022held\u0022 (the record is on another entity, \u0060Holder\u0060) or \u0022several\u0022 (\u0060Choices\u0060:\nthe likeliest four of the \u0060Named\u0060 records of the name, \u0060AtHome\u0060 of them in the home place). \u0060Name\u0060 is the entity\u0027s name\nwithout its qualifier, to search by."
       },
       "ThinPlaceList": {
         "required": [

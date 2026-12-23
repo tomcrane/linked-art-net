@@ -12,10 +12,23 @@
 @* WHAT WAS WRITTEN, TO LOOK THROUGH (the owner, 2026-12-21). The page knows the model's general shapes and nothing of one project's data. *@
 <p class="small"><a href="/p/@Model.Dataset">← @Model.Project.Name</a>@if (Model.Folder is not null && (Model.Document is not null || Model.Problem is not null)) { <text> · <a href="@here">the output</a></text> }</p>
 
-@if (Model.Folders.Count == 0)
+@if (Model.Said is not null) { <p class="notice">@Model.Said</p> }
+@if (Model.OnlyWriting)
 {
     <h1>Output</h1>
-    <p style="max-width:46rem">Nothing has been written yet. The project's Linked Art is written into a folder of the back end's by the job "write-output"; when it has run, what it wrote can be looked through here, each thing with what it is in and what points at it.</p>
+    @await Html.PartialAsync("_OutputWriting", Model)
+    @if (Model.Folders.Count > 1)
+    {
+        <p class="small">Written before:
+        @foreach (var f in Model.Folders.Where(f => f.Name != Model.WritingFolder)) { <a href="/p/@Model.Dataset/output/@f.Name" style="margin-right:.8rem">@f.Name</a> }
+        </p>
+    }
+}
+else if (Model.Folders.Count == 0)
+{
+    <h1>Output</h1>
+    <p style="max-width:46rem">Nothing has been written yet. The project's Linked Art is written into a new folder of the back end's; when that is done, what was written can be looked through here, each thing with what it is in and what points at it.</p>
+    @await Html.PartialAsync("_OutputWriting", Model)
 }
 else if (Model.Problem is not null)
 {
@@ -25,7 +38,8 @@ else if (Model.Problem is not null)
 else if (Model.Overview is { } o)
 {
     <h1>Output</h1>
-    <p class="muted" style="max-width:46rem">The Linked Art this project wrote, to look through: each thing as its document says it, what it is in, and what points at it. Nothing here changes anything.</p>
+    <p class="muted" style="max-width:46rem">The Linked Art this project wrote, to look through: each thing as its document says it, what it is in, and what points at it. Looking through changes nothing.</p>
+    @await Html.PartialAsync("_OutputWriting", Model)
     @if (Model.Folders.Count > 1)
     {
         <p class="small">Written outputs:

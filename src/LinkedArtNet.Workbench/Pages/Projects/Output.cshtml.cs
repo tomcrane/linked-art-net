@@ -34,6 +34,54 @@ public sealed class OutputModel(IAlignmentApi api) : BackendProjectPageModel(api
     public OutputPointing? Pointing { get; private set; }
     public LinkedArtView? Shows { get; private set; }
     public string? Problem { get; private set; }
+
+    // ---- writing the output from here (the owner, 2026-12-23) ----
+    public const string WriteKind = "write-output";
+    /// <summary>The project's output profile: how many rows wait, and whether the export it is written from is where the back end reads exports.</summary>
+    public OutputProfileView? Profile { get; private set; }
+    /// <summary>The project's latest writing asked for, running or ended; null when none is remembered.</summary>
+    public Job? Writing { get; private set; }
+    public IReadOnlyList<JobLine> WritingLines { get; private set; } = [];
+    /// <summary>A writing is under way and no folder was asked for: the page shows the writing alone, not a folder half written.</summary>
+    public bool OnlyWriting { get; private set; }
+    public string? Said { get; private set; }
+    public string? WritingFolder => Writing is { } j && j.Arguments.ValueKind == System.Text.Json.JsonValueKind.Object && j.Arguments.TryGetProperty("folder", out var f) ? f.GetString() : null;
+
+    /// <summary>What the page needs to offer a writing, or to show the one under way. Not asked for beside one document.</summary>
+    private async Task ReadWritingAsync(CancellationToken ct)
+    {
+        Profile = await Api.OutputProfileAsync(Reviewer, Dataset, null, ct);
+        var jobs = await Api.JobsAsync(Reviewer, Dataset, null, null, 30, ct);
+        Writing = jobs.Items.Where(j => j.Kind == WriteKind).OrderByDescending(j => j.AskedAt).FirstOrDefault();
+        if (Writing is { } job)
+        {
+            // one job asked for by its name has its progress; its last lines say what it is doing or what it did
+            Writing = job = await Api.JobAsync(Reviewer, job.Id, ct);
+            WritingLines = await Api.LinesAsync(Reviewer, job.Id, Math.Max(0, job.Lines - 8), null, ct);
+        }
+    }
+
+    /// <summary>
+    /// "Write the output": the job asked for, with the export the build left and a NEW folder named by the date and time.
+    /// A folder is never written into twice from here: an earlier writing, and any kept version, stays as it is.
+    /// </summary>
+    public async Task<IActionResult> OnPostWriteAsync()
+    {
+        var ct = HttpContext.RequestAborted;
+        if (!Can(Roles.Operator)) return Forbid();
+        await ReadWritingAsync(ct);
+        if (Writing is { Ended: false }) return Flash("A writing is already under way.", new { dataset = Dataset, folder = (string?)null });
+        if (Profile is not { Saved: true, ExportState: "ready", Export: { } export, System: { } system }) return Flash("The output cannot be written from here yet: see below.", new { dataset = Dataset, folder = (string?)null });
+        var folder = DateTime.Now.ToString("yyyy-MM-dd-HHmmss");
+        if ((await Api.OutputFoldersAsync(Reviewer, Dataset, ct)).Any(f => string.Equals(f.Name, folder, StringComparison.OrdinalIgnoreCase)))
+            return Flash($"There is already a folder {folder}: press again in a moment.", new { dataset = Dataset, folder = (string?)null });
+        try
+        {
+            await Api.AskAsync(Reviewer, new JobRequest(WriteKind, Dataset, System.Text.Json.JsonSerializer.SerializeToElement(new { export, folder, system, use = "full" })), ct);
+        }
+        catch (AlignmentApiException said) when (!said.Unreachable) { return Flash($"The writing was not started. {said.Message}", new { dataset = Dataset, folder = (string?)null }); }
+        return Flash($"The writing has started, into a new folder, {folder}.", new { dataset = Dataset, folder = (string?)null });
+    }
     public bool AsJson => string.Equals(View, "json", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>A document's address as this page names it: what follows the project's own address, which keeps the link short.</summary>
@@ -46,9 +94,13 @@ public sealed class OutputModel(IAlignmentApi api) : BackendProjectPageModel(api
     {
         var ct = HttpContext.RequestAborted;
         Folders = await Api.OutputFoldersAsync(Reviewer, Dataset, ct);
+        Said = TakeFlash();
+        if (string.IsNullOrWhiteSpace(Id)) await ReadWritingAsync(ct);
         // one output, or none named: the latest written is the one to look through
         if (Folder is null)
         {
+            // while a writing goes, the newest folder is the one being filled: the page shows the writing, not half an output
+            if (Writing is { Ended: false }) { OnlyWriting = true; return Page(); }
             if (Folders.Count == 0) return Page();
             Folder = Folders[0].Name;
         }

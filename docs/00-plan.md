@@ -48,7 +48,7 @@ trial project is `training-try6`; each new trial removes the one before (`Align 
 the families, the checks. On his word that day: the families' common-word threshold scales down on a small project;
 the duplicates check pairs the project's own decided entities of one label; the import's place check is left out
 where nothing was imported; the AI helpers ask Opus 5.6 first (costed at 5.5's price on his understanding).
-NEXT, in order: read where the planted towns were matched (Richmond, Perth, Kingston, Boston); plant the two checks
+READ 2026-12-23: the four planted towns the rules settled all went to the namesake abroad (Boston, Mass.; Kingston, Jamaica; Perth, W.A.; Richmond, Va.) and no check lists them: HIS to choose between a check of places outside the project's home country and holding such towns for the desk (doc 20, its last section). NEXT, in order: plant the two checks
 that need cited books (joined, cited); Variants, By hand, Set aside and the Output; the key's `alone` set from a
 measured run; then the archive and the Dublin Core set, the guide, and doc 20's step 2, the stranger's path run
 whole. ONE FINDING STILL HIS (doc 20): every family falls under the page's "the desk does as well" line on a small

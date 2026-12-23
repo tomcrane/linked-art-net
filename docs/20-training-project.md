@@ -301,3 +301,24 @@ importing a file, I think"):
   earlier alignment. A WORD ON "IMPORT": this check's import is the 2024 alignment whose identifiers pmc brought
   with it, not the loading of a file of records; a learner who uploads a file still has no such identifiers, so
   the check is hidden for them. If he meant otherwise, it is one condition to change.
+
+### Where the planted towns were matched (read 2026-12-23, `training-try6`)
+
+Six records of lesson 7 give a bare town as the place of publication, in a British library's catalogue.
+
+| Written | What the rules did | Matched to |
+|---|---|---|
+| Boston | settled alone (vote) | Boston (Mass.), n79045553; TGN 7013445 |
+| Kingston | settled alone (vote) | Kingston (Jamaica), n79018833; TGN 1016870 |
+| Perth | settled alone (vote) | Perth (W.A.), n79011231; TGN 7001977 |
+| Richmond | settled alone (vote) | Richmond (Va.), n79060700; TGN 7013964 |
+| Cambridge | waits at the desk | |
+| Newport | waits at the desk | |
+
+All four that were settled went to the larger namesake abroad, and NO CHECK LISTS THEM: the only check that reads
+places is the one for an import's identifiers, which is left out where nothing was imported. For a learner this is
+the lesson itself (a town with namesakes), but it is taught only if something shows them the four. FOR THE OWNER,
+nothing built: (a) a check of its own, "places matched outside the project's home country", which needs the
+project to say where home is (the card already works out a home place for its hints); or (b) the rules hold a bare
+town with namesakes for the desk, a change to what the rules decide, to be counted on pmc-2026 first. The key does
+not yet hold places, so the four are not yet counted as wrong.

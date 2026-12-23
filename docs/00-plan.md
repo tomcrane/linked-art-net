@@ -89,10 +89,24 @@ adjusting levers in the bench that can never produce a perfect result. Need to k
 SO STEP 4 IS BOUNDED: only what a usability run suggested; each rule one count, one dry-run list, his word, applied
 or dropped, no second round for what it misses; then on to the wider goals (the training project finished with its
 pictures and archive, the parsers on the public site, Wellcome as a bench project).
-A THIRD USABILITY RUN started 2026-12-23 evening on his word ("possibly a good time to do a usability run"): a
-fresh reviewer walks the guide on a new project `training-run3`, then adds a late batch of 17 records from Settings
-(the several-exports pages' first real use); it writes to `reports/usability-run-3/`. The two files wait in
-`reports/exports/incoming/claude/`. He also said: the wider goals above are this project's; munificent has its own.
+THE THIRD USABILITY RUN, 2026-12-23 evening (`reports/usability-run-3/findings.md`; project `training-run3` kept
+for reference): the walk and the late-batch exercise completed with no error; 98 names decided, 12 check answers,
+3 of about 85 differ from the key (Earle 1852 again; two set aside that the key answers). MENDED since run 2, by
+its reading: the next card's wait (0.25 to 0.6 s), the Nash check, Cambridge, Mass, dated labels, the third reason
+for no name, Kingston's answer, the output's kinds and what waits. NOT: publishers and places at the desk (rules),
+Earle, the "for the 3 ticked" button, jargon. ITS WORST THREE: (1) about 60 of 98 desk decisions were one obvious
+press (one candidate in two or three indexes, alive at the date; the project's own entity): it asks for these
+PROPOSED IN BULK on one page to tick and confirm; (2) Earle accepted for both records with no warning; (3) after a
+file is added the front page still says 600 records and no page lists what was added.
+BEING MENDED by a fork (no rule, no new design): the guide's 18 stale sentences and a section on adding a file;
+the figures after an addition; set-aside out of every "waiting" count; the ticked-count button; the wording of
+"the records do not say which"; a WARNING on a candidate's row where the person was a child at, or dead before,
+one of the string's records (no rule; met in both runs).
+FOR HIM, from the run (rules or designs, none begun): the bulk page of obvious proposals (the largest); headings
+identical to an authority's but for a title ("Baron", "Sir") left as nothing found; the home country ordering
+places at the desk ("Lond" offered Pakistan); "Same as" offered for a project entity whose initials contradict;
+the duplicates pair that leaves its check when one half is relabelled; keeping a thing as the project's own from
+the family page; the pages' jargon ("minted", "vote", "single", "Cluster", "tray").
 3. THEN STEP 4, MATCHING AGAIN, opening with list C from the run, each counted and dry-run first, his word for
    each: (1) initials against the project's people alive at the date; (2) in a publisher field bodies before
    persons, and one candidate whose place agrees; (3) imprint abbreviations and home for places of publication;

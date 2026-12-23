@@ -8,6 +8,7 @@
     var kind = typed is not null ? typed.Kind : r.Kind?.Id;
     var on = typed is not null ? typed.On ?? r.On : r.On;
     var reason = typed is not null ? typed.Reason : r.Reason;
+    var label = typed is not null ? typed.Label : r.Label;
     var kinds = page.Profile.Kinds.Where(k => k.Offered).ToList();
     // a kind the profile's file gave that is not among those offered is kept in the list, so that saving does not lose it
     var own = r.Kind is not null && !kinds.Any(k => k.As == r.As && k.Kinds.Any(c => c.Id == r.Kind.Id));
@@ -16,8 +17,7 @@
     <input type="hidden" name="rows[@i].Index" value="@r.Index" />
     <input type="hidden" name="rows[@i].Field" value="@r.Field" />
     <input type="hidden" name="rows[@i].Code" value="@r.Code" />
-    <input type="hidden" name="rows[@i].Label" value="@r.Label" />
-    <input type="hidden" name="rows[@i].Was" value="@(r.As is null ? OutputProfileModel.State(null, null, null, null) : OutputProfileModel.State(r.As, r.Kind?.Id, r.On, r.Reason))" />
+    <input type="hidden" name="rows[@i].Was" value="@(r.As is null ? OutputProfileModel.State(null, null, null, null) : OutputProfileModel.State(r.As, r.Kind?.Id, r.On, r.Reason, r.Label))" />
     <label class="small">It is
         <select name="rows[@i].As" data-as>
             <option value="">— not decided —</option>
@@ -38,6 +38,9 @@
                 </optgroup>
             }
         </select>
+    </label>
+    <label class="small" data-label>shown as
+        <input type="text" name="rows[@i].Label" value="@label" placeholder="the kind's own name" style="width:14rem" />
     </label>
     <label class="small" data-on>said of
         <select name="rows[@i].On">

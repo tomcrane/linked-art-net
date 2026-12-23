@@ -1,0 +1,85 @@
+@page "/p/{dataset}/build"
+@model BuildModel
+@{
+    ViewData["Title"] = "The build · " + Model.Project.Name;
+    var job = Model.Build;
+    string N(long n) => n.ToString("N0");
+}
+<p class="small"><a href="/p/@Model.Dataset">← @Model.Project.Name</a></p>
+<h1>The build</h1>
+@if (Model.Said is not null) { <p class="notice">@Model.Said</p> }
+@if (job is null)
+{
+    <p class="empty">No build of this project has been asked for through the back end. A project built by the command line has none to show here.</p>
+}
+else if (!job.Ended)
+{
+    <div class="card" id="building">
+        <h2 style="margin-top:0">The project is being built</h2>
+        <p>From the export <code>@Model.Export</code>; asked for by @job.AskedBy at @job.AskedAt.ToLocalTime().ToString("HH:mm").
+        @if (job.State == "waiting") { <text>It waits its turn behind another job.</text> }
+        else
+        {
+            <text>Now: <strong>@(job.Step ?? "starting")</strong>@if (job.Progress is { StepNumber: { } n } pr) { <text> (step @n of @pr.StepCount)</text> }@if (job.Progress is { Done: { } done } p2) { <text>, @N(done)@(p2.Total is { } total ? " of " + N(total) : "") @p2.Unit</text> }.</text>
+            @if (job.Estimate?.End is { } end) { <text> Expected to end about @end.ToLocalTime().ToString("HH:mm").</text> }
+        }
+        </p>
+        @if (Model.Lines.Count > 0)
+        {
+            <pre class="small" style="white-space:pre-wrap;max-width:60rem">@string.Join("\n", Model.Lines.Select(l => l.Text))</pre>
+        }
+        <p class="small muted">This page looks again every few seconds. The build goes on if the page is closed.</p>
+    </div>
+    <script>setTimeout(function () { location.reload(); }, 5000);</script>
+}
+else if (Model.Completed)
+{
+    <div class="card" id="built">
+        <h2 style="margin-top:0">The project is built</h2>
+        <p style="max-width:46rem">The build ended at @(job.EndedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")).
+        @if (Model.Figure("counts", "strings") is { } strings)
+        {
+            <text>The export's records name @N(strings) distinct names, places and subjects@(Model.Figure("reconcile", "queued") is { } queued ? $"; {N(queued)} of them wait for a person at the desk" : "").</text>
+        }
+        The project's front page says where it stands and where the work is.</p>
+        <div class="actions"><a class="button" href="/p/@Model.Dataset">To the project</a></div>
+        @if (Model.Lines.Count > 0)
+        {
+            <details class="small"><summary>What the build said at the end</summary><pre style="white-space:pre-wrap;max-width:60rem">@string.Join("\n", Model.Lines.Select(l => l.Text))</pre></details>
+        }
+    </div>
+}
+else if (Model.WaitingFor == "families")
+{
+    <div class="card" id="families-first">
+        <h2 style="margin-top:0">The export is read. The families of names come next</h2>
+        <p style="max-width:46rem">@if (Model.Figure("collect", "records") is { } records) { <text>@N(records) records were read@(Model.Figure("collect", "stringsMade") is { } made ? $", and {N(made)} distinct names, places and subjects found in them" : ""). </text> }
+        The build has stopped here on purpose, before any name is matched. Some names recur in many forms: a publishing house under all the ways it was written, a society before and after it was renamed. The <a href="/p/@Model.Dataset/families">Families</a> page gathers them, and what is said there (these are one thing; these are different) is read by the matching that follows, which is why it comes first.</p>
+        <p style="max-width:46rem">Look at the families that matter, or at none: the build can be carried on at any time, and a family can still be looked at afterwards.</p>
+        @if (Model.Can(Roles.Operator))
+        {
+            <form method="post" asp-page-handler="CarryOn">
+                <div class="actions"><a class="button secondary" href="/p/@Model.Dataset/families">To the families</a> <button type="submit">Carry on with the build</button></div>
+            </form>
+        }
+        else { <p class="small muted">An operator of the project carries the build on.</p> }
+    </div>
+}
+else
+{
+    <div class="card" id="not-built">
+        <h2 style="margin-top:0">The build did not finish</h2>
+        <p style="max-width:46rem">It ended (@job.State) at @(job.EndedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm"))@(job.Step is null ? "" : $", in the step \"{job.Step}\"")@(job.Error is null ? "." : ": " + job.Error)</p>
+        @if (Model.Lines.Count > 0)
+        {
+            <pre class="small" style="white-space:pre-wrap;max-width:60rem">@string.Join("\n", Model.Lines.Select(l => l.Text))</pre>
+        }
+        @if (Model.Can(Roles.Operator) && Model.Export is not null)
+        {
+            <form method="post" asp-page-handler="CarryOn">
+                <p class="small muted" style="max-width:46rem">Taken up again, the build begins at the step it ended in@(job.Step is null ? "" : $" (\"{job.Step}\")"); what the steps before it did stands.</p>
+                <div class="actions"><button type="submit">Carry on with the build</button></div>
+            </form>
+        }
+    </div>
+}

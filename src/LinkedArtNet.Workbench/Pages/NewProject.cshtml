@@ -1,0 +1,73 @@
+@page "/projects/new"
+@model NewProjectModel
+@{
+    ViewData["Title"] = "New project";
+    var offer = Model.Offer;
+    var files = offer.Files.Where(f => f.Marc).ToList();
+    var others = offer.Files.Count - files.Count;
+}
+<p class="small"><a href="/">← Projects</a></p>
+<h1>New project</h1>
+@if (Model.Said is not null) { <p class="notice">@Model.Said</p> }
+@if (!offer.May)
+{
+    <p class="empty">You cannot start a project here: on this back end a project is started by one of its owners. Ask whoever runs it to start one and add you as a member, or to let anyone who signs in start a project.</p>
+}
+else if (!offer.Folder)
+{
+    <p class="empty">A project cannot be started from here yet: the back end has not been told where exports are kept, so it has nowhere to put the file. Whoever runs the back end sets its folder of exports.</p>
+}
+else
+{
+    <p style="max-width:46rem">A project begins with an export of a catalogue: a file of MARC records, binary or MARCXML. The names, places and subjects in its records are read out, matched against the authority files, and what could not be matched is left for people. Nothing here changes the export.</p>
+    @* the token is the form's FIRST part and the file its LAST: the words are read, and the token checked, before the file is touched *@
+    <form method="post" action="@LinkedArtNet.Workbench.Services.NewProjectUpload.Route" enctype="multipart/form-data" class="card" id="new-project" asp-antiforgery="false">
+        @Html.AntiForgeryToken()
+        <h2 style="margin-top:0">The project</h2>
+        <p><label for="np-name">Its name, for people</label>
+            <input type="text" id="np-name" name="name" required value="@Model.Name" size="50" /></p>
+        <p><label for="np-key">A short key: lower-case letters, digits and hyphens. It is in every address of the project and never changes</label>
+            <input type="text" id="np-key" name="project" required pattern="[a-z0-9][a-z0-9\-]{0,40}" value="@Model.Project" size="30" autocomplete="off" /></p>
+        <p><label for="np-home">Where home is (it may be left empty, and said later in the project's settings)</label>
+            <input type="text" id="np-home" name="home" value="@Model.Home" size="40" list="home-places" autocomplete="off" />
+            <span class="small muted" style="display:block;max-width:46rem">The country, or the part of the world, most of the collection's places are in, chosen from the gazetteer's own nations and countries. A place name that several countries have is read as the one at home when nothing else says which.</span></p>
+        <datalist id="home-places">
+            @foreach (var h in Model.HomePlaces) { <option value="@h.Name">@h.Kind@(h.Within.Length > 0 ? ", in " + h.Within.Replace(", World", "") : "")</option> }
+        </datalist>
+        @if (Model.HomePlaces.Count == 0) { <p class="small muted">The list of nations is not to hand just now (it is read for a minute the first time the back end starts, and there is none without a gazetteer): type the name in full, or leave it empty.</p> }
+        <details class="small" @(string.IsNullOrWhiteSpace(Model.Base) && string.IsNullOrWhiteSpace(Model.Description) ? "" : "open")>
+            <summary>The address its entities will be published under, and a description</summary>
+            <p><label for="np-base">The address the project's own entities are named under. Left empty, an address under example.org is used: fit for trying the tool, not for publishing</label>
+                <input type="text" id="np-base" name="base" value="@Model.Base" size="50" placeholder="https://data.example.org/library/" /></p>
+            <p><label for="np-description">A description</label>
+                <input type="text" id="np-description" name="description" value="@Model.Description" size="70" /></p>
+        </details>
+
+        <h2>The export</h2>
+        @if (files.Count > 0)
+        {
+            <p><label for="np-export">A file already with the back end, waiting in your own incoming folder</label>
+                <select id="np-export" name="export">
+                    <option value="">none of these: I am sending a file</option>
+                    @foreach (var f in files) { <option value="@f.Name">@f.Name (@NewProjectModel.Size(f.Bytes), @f.Modified.ToLocalTime().ToString("yyyy-MM-dd HH:mm"))</option> }
+                </select></p>
+        }
+        else
+        {
+            <p class="small muted">No MARC file waits for you with the back end@(others > 0 ? $" ({others} other {(others == 1 ? "file does, and is" : "files do, and are")} not MARC)" : ""). A very large export need not be sent from this page: whoever runs the back end can put it in your own incoming folder there (<code>@offer.Incoming</code>, below its folder of exports), and it is then offered here by name. Only you are shown what is in that folder.</p>
+        }
+        <p><label for="np-file">@(files.Count > 0 ? "Or a file to send from this computer" : "The file, from this computer")</label>
+            <input type="file" id="np-file" name="file" />
+            <span class="small muted" style="display:block;max-width:46rem">@NewProjectModel.Size(offer.LargestUploadBytes) at most. It is passed straight on to the back end as it is sent; a large file takes as long as the connection takes, and this page waits for it.</span></p>
+        <p class="notice" id="np-wait" hidden>The file is being sent. Keep this page open until it changes.</p>
+        <div class="actions"><button type="submit">Start the project</button></div>
+    </form>
+    <script>
+        // said before the sending and not after it: a file over the back end's limit; and that a sending is under way
+        document.getElementById('new-project').addEventListener('submit', function (e) {
+            var file = document.getElementById('np-file').files[0];
+            if (file && file.size > @offer.LargestUploadBytes) { e.preventDefault(); var w = document.getElementById('np-wait'); w.textContent = 'The file is larger than the back end takes (@NewProjectModel.Size(offer.LargestUploadBytes)). Ask whoever runs the back end to put it in your incoming folder there; it is then chosen here by name.'; w.hidden = false; return; }
+            if (file) { document.getElementById('np-wait').hidden = false; }
+        });
+    </script>
+}

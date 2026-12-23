@@ -290,6 +290,15 @@ was printed; a person entered in the field for bodies). Trial project now `train
 So of eight checks, one has work, one can be given work by a learner's own mistake, two are unreachable or silent on
 a plain project, and the rest are to plant. The checks were built for a large imported project and it shows.
 
+THE LEARNER STARTS IN THE WORKBENCH (built 2026-12-23, on his word that the training begins with importing a
+file): "New project" on the list of projects takes `training/library.marcxml`, a name, a key and where home is,
+and asks the back end for the build; the page "The build" (`/p/<key>/build`) follows it, says why it stops for
+the families, and carries it on. No terminal. It needs the back end to have a folder of exports and, for a
+learner who is not one of its owners, `Api__NewProjectsBy=anyone`. The learner becomes the project's operator.
+NOT YET: the build from the workbench always stops for the families (the trials so far were built with
+`--no-families`), so a measured run of this path is still to do; and a trial started this way is still removed
+by command.
+
 TWO CHECKS CHANGED on his word (2026-12-22: "yes I think so"; "yes, but the training will start with the user
 importing a file, I think"):
 - **Entities that may be one thing** now also pairs the project's OWN entities of one label, where a string was

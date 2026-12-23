@@ -45,7 +45,7 @@ public sealed class OutputProfileModel(IAlignmentApi api) : BackendProjectPageMo
     public string Means(string? @as) => Profile.Kinds.FirstOrDefault(k => k.As == @as) is { } k ? Short(k) : @as ?? "";
 
     /// <summary>A row's state in one string: what a form's row is compared with to tell whether the person changed it.</summary>
-    public static string State(string? @as, string? kind, string? on, string? reason) => $"{@as}|{kind}|{on}|{reason}";
+    public static string State(string? @as, string? kind, string? on, string? reason, string? label = null) => $"{@as}|{kind}|{on}|{reason}|{(@as == "statement" ? label : null)}";
 
     public async Task OnGetAsync()
     {
@@ -59,7 +59,7 @@ public sealed class OutputProfileModel(IAlignmentApi api) : BackendProjectPageMo
         if (!Can(Roles.Operator)) return Forbid();
         static string? T(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
         // a row left undecided is as it was, whatever else its row of the form holds
-        var changed = rows.Where(r => (T(r.As) is null ? State(null, null, null, null) : State(T(r.As), T(r.Kind), T(r.On), T(r.Reason))) != (r.Was ?? "")).ToList();
+        var changed = rows.Where(r => (T(r.As) is null ? State(null, null, null, null) : State(T(r.As), T(r.Kind), T(r.On), T(r.Reason), T(r.Label))) != (r.Was ?? "")).ToList();
         if (changed.Count == 0) return Flash("Nothing was changed.", new { dataset = Dataset, system = System });
         try
         {

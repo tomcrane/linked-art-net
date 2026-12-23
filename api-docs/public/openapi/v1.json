@@ -925,6 +925,191 @@
         }
       }
     },
+    "/v1/new-project": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "What a person may start a project from",
+        "description": "Whether the person may start a project from an export (an owner of the back end; anyone, where the back end is set so with Api:NewProjectsBy), whether the back end has a folder of exports, the largest export it takes in a request, and the files waiting in the person\u0027s OWN incoming folder (\u0022incoming/\u003Clogin\u003E\u0022 below the folder of exports; the latest first, 200 at most), each with whether it reads as MARC. Only that person\u0027s folder is ever listed, and the person is the one the request is made for: nobody is shown another\u0027s files, nor the folder of exports itself. Whoever runs the back end may put a very large export in a person\u0027s incoming folder by other means (sftp, a mapped share); it is then offered here. Empty for a person who may not.",
+        "operationId": "GetNewProjectOffer",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewProjectOffer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/from-export": {
+      "post": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Start a project from an export",
+        "description": "In one act: the export is taken, the project is made with MARC\u0027s rules (and its home, where given), the person who asked becomes its first member (an operator; an owner of the back end owns it already), and the job \u0022build-project\u0022 is asked for with the export. The export is EITHER the request\u0027s body, sent as it is (application/octet-stream, any size up to the back end\u0027s Api:LargestUploadMb, 2,048 MB unless said), with \u0022file\u0022 its own name: it is written as it arrives, and is whole or absent; OR a file waiting in the person\u0027s own incoming folder (\u0022incoming/\u003Clogin\u003E\u0022 below the folder of exports), named by \u0022export\u0022: a name alone, and no other person\u0027s folder can be named. Either way the file becomes \u0022\u003Cproject\u003E-\u003Cfile\u003E\u0022 in the folder of exports, the project\u0027s own: a file that waited is moved there, not copied. \u0022base\u0022 left out is an address under example.org, fit for trying and not for publishing. With \u0022dryRun=true\u0022 everything that can be refused without the file is, and nothing is made or moved (204). Refused: a key that is taken (409), an export over the limit (413), a file that is not MARC or holds no record that can be read, a name that is not a file in the person\u0027s own incoming folder (400).",
+        "operationId": "StartProjectFromExport",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "base",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "description",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "home",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "file",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "export",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "byte"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectStarted"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project}/entities": {
       "get": {
         "tags": [
@@ -15431,6 +15616,40 @@
         },
         "description": "An entity in the newest written output whose index is made. \u0060folder\u0060 and \u0060written\u0060: that writing (null: none);\n\u0060path\u0060: the entity\u0027s document below the folder (null: that writing has none of it); \u0060pointedAt\u0060: how many documents point at it."
       },
+      "ExportFile": {
+        "required": [
+          "name",
+          "bytes",
+          "modified",
+          "marc"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Its name there: what the starting of a project names it by."
+          },
+          "bytes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Its size.",
+            "format": "int64"
+          },
+          "modified": {
+            "type": "string",
+            "description": "When it was last written.",
+            "format": "date-time"
+          },
+          "marc": {
+            "type": "boolean",
+            "description": "Whether it reads as MARC (binary or MARCXML): a project is started from such a file."
+          }
+        },
+        "description": "A file waiting in a person\u0027s own incoming folder on the back end."
+      },
       "FamiliesHeld": {
         "required": [
           "things"
@@ -18620,6 +18839,50 @@
         },
         "description": "A project to make."
       },
+      "NewProjectOffer": {
+        "required": [
+          "may",
+          "folder",
+          "largestUploadBytes",
+          "incoming",
+          "files"
+        ],
+        "type": "object",
+        "properties": {
+          "may": {
+            "type": "boolean",
+            "description": "Whether the person may start a project from an export."
+          },
+          "folder": {
+            "type": "boolean",
+            "description": "Whether the back end has a folder of exports: without one it can take no export."
+          },
+          "largestUploadBytes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The largest export the back end takes in a request.",
+            "format": "int64"
+          },
+          "incoming": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The person\u0027s own incoming folder, by its name below the back end\u0027s folder of exports (\u0022incoming/\u0026lt;login\u0026gt;\u0022): where whoever runs the back end may put a large export for them. Null where the person may start none."
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExportFile"
+            },
+            "description": "The files waiting in that folder, the latest first. Never another person\u0027s."
+          }
+        },
+        "description": "What a person may start a project from."
+      },
       "NewRelation": {
         "required": [
           "from",
@@ -20379,6 +20642,34 @@
           }
         },
         "description": "A project\u0027s rules."
+      },
+      "ProjectStarted": {
+        "required": [
+          "project",
+          "job",
+          "export",
+          "sent"
+        ],
+        "type": "object",
+        "properties": {
+          "project": {
+            "description": "The project made, with the person\u0027s role in it.",
+            "$ref": "#/components/schemas/ProjectSummary"
+          },
+          "job": {
+            "type": "string",
+            "description": "The job \u0022build-project\u0022 asked for: follow it by this name."
+          },
+          "export": {
+            "type": "string",
+            "description": "The export\u0027s name below the back end\u0027s folder of exports."
+          },
+          "sent": {
+            "type": "boolean",
+            "description": "Whether the export came with the request (false: it waited in the person\u0027s incoming folder, and was moved from it)."
+          }
+        },
+        "description": "A project started from an export."
       },
       "ProjectSummary": {
         "required": [

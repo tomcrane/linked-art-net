@@ -12,8 +12,10 @@ asked for and followed in the same way: see [Follow a job](../follow-a-job/).
 
 - **The authority files are loaded.** Once, for every project: see [`load-authority`](../../reference/job-kinds/load-authority/).
   It is an owner's job, takes hours for the largest files, and nothing else runs beside it.
-- **The project exists, with its rules.** Making a project and saving its rules is not in the API yet; whoever runs
-  the back end does it from the terminal.
+- **The project exists, with its rules.** For a MARC export, one request does all of this page's beginning: it takes
+  the export, makes the project and asks for the build. See
+  [Start a project from an export](../../reference/projects/#start-a-project-from-an-export). Otherwise an owner
+  [makes the project](../../reference/projects/#make-a-project) and saves its rules.
 - **The export is in the back end's folder of exports.** A job names it there; it never takes a path.
 
 ## One job for the whole build

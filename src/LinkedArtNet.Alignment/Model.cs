@@ -515,7 +515,7 @@ public sealed record SourceRecord(string System, string RecordId, string? Title,
 /// </summary>
 public sealed record AbroadRow(string EntityId, string? Label, string MatchedUri, string? MatchedLabel, string MatchedChain,
     IReadOnlyList<long> StringIds, IReadOnlyList<string> Strings, IReadOnlyList<int> Records,
-    string HomeUri, string HomeLabel, string HomeChain, int HomeSitelinks, string? HolderId, string? HolderLabel);
+    string HomeUri, string HomeLabel, string HomeChain, int HomeSitelinks, string? HolderId, string? HolderLabel, int HomeNames = 0);
 
 /// <summary>A place of the entity's name in the home place: the gazetteer's record, where it is, how written about, and the project's entity that already holds it, if one does.</summary>
 public sealed record AbroadHome(string Uri, string Label, string Chain, int Sitelinks, string? HolderId, string? HolderLabel);
@@ -525,7 +525,8 @@ public sealed record AbroadHome(string Uri, string Label, string Chain, int Site
 /// of that name at home (the owner, 2026-12-23: "essential for British archives. That doesn't mean overseas matches are always
 /// wrong, but they definitely need checking"). Counted before it was built: 38 on a library of some 56,000 records, among them
 /// Devon in Pennsylvania and Belfast in Maine, and New York and Denver, which are right. <see cref="Homes"/> has the most written
-/// about first.
+/// about first, and among those written about alike the one the gazetteer has most names for: a borough or a town has several,
+/// a hamlet one or two (read 2026-12-23 on the places called Kingston, Richmond and Newcastle; a rough order, not a judgement).
 /// </summary>
 /// <param name="Records">
 /// The first records its unqualified strings stand in, of those the rules decided and that have no decision of their own (the owner,

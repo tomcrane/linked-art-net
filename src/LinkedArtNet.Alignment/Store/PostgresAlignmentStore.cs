@@ -2302,8 +2302,8 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
                    (select array_agg(s.id order by s.raw, s.id) from decisions d join source_strings s on s.id = d.source_string_id where d.valid and d.entity_id = c.id),
                    (select array_agg(s.raw order by s.raw, s.id) from decisions d join source_strings s on s.id = d.source_string_id where d.valid and d.entity_id = c.id),
                    (select array_agg(s.occurrences order by s.raw, s.id) from decisions d join source_strings s on s.id = d.source_string_id where d.valid and d.entity_id = c.id),
-                   t.uri, t.label, t.data->>'parentString', coalesce(h.sitelinks, 0), hold.id, hold.label
-            from c cross join lateral (select t.uri, t.label, t.data from authority_records t where t.source = 'tgn' and t.normalised_labels @> array[lower(c.label)]
+                   t.uri, t.label, t.data->>'parentString', coalesce(h.sitelinks, 0), hold.id, hold.label, t.names
+            from c cross join lateral (select t.uri, t.label, t.data, coalesce(cardinality(t.labels), 0) as names from authority_records t where t.source = 'tgn' and t.normalised_labels @> array[lower(c.label)]
                                          and t.type = 'Place' and t.data->>'parentString' ilike @home offset 0) t
                  left join lateral (select coalesce((x.data->>'sitelinks')::int, 0) as sitelinks from authority_records x
                                     where x.source = 'wikidata' and x.same_as @> array[t.uri] order by 1 desc limit 1) h on true
@@ -2319,7 +2319,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         await using var r = await cmd.ExecuteReaderAsync(ct);
         while (await r.ReadAsync(ct))
             list.Add(new AbroadRow(r.GetString(0), Str(r, 1), r.GetString(2), Str(r, 3), r.GetString(4), r.GetFieldValue<long[]>(5), r.GetFieldValue<string[]>(6), r.GetFieldValue<int[]>(7),
-                r.GetString(8), Str(r, 9) ?? "", Str(r, 10) ?? "", r.GetInt32(11), Str(r, 12), Str(r, 13)));
+                r.GetString(8), Str(r, 9) ?? "", Str(r, 10) ?? "", r.GetInt32(11), Str(r, 12), Str(r, 13), r.GetInt32(14)));
         return list;
     }
 

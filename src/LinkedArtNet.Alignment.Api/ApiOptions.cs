@@ -24,6 +24,17 @@ public sealed class ApiOptions
     /// <summary>How many jobs may run at once (an authority load always runs alone). 2 unless said.</summary>
     public int JobsAtOnce { get; set; } = 2;
 
+    /// <summary>
+    /// Who may start a project from an export of their own (POST /v1/projects/from-export): "owners" (the default: the owners
+    /// of the back end alone) or "anyone" (any person a client acts for, who becomes the new project's first member).
+    /// </summary>
+    public string NewProjectsBy { get; set; } = "owners";
+
+    /// <summary>The largest export that may be sent to the back end to start a project from, in megabytes (2,048 unless said). A larger one is put in the folder of exports by other means and named.</summary>
+    public int LargestUploadMb { get; set; } = 2048;
+
+    public bool MayStartProject(string? login) => IsOwner(login) || (login is not null && string.Equals(NewProjectsBy, "anyone", StringComparison.OrdinalIgnoreCase));
+
     public bool IsOwner(string? login) => login is not null && Owners.Any(o => string.Equals(o, login, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>The client whose key this is; compared in constant time, so a wrong key learns nothing from how long the answer took.</summary>

@@ -9,6 +9,8 @@ public sealed class IndexModel(IAlignmentApi api) : PageModel
 {
     public IReadOnlyList<ProjectSummary> Projects { get; private set; } = [];
     public bool IsOwner { get; private set; }
+    /// <summary>Whether the person may start a project from an export (an owner; anyone, where the back end is set so).</summary>
+    public bool MayStart { get; private set; }
     public string? Error { get; private set; }
     private string Login => User.Identity?.Name ?? "anonymous";
 
@@ -16,6 +18,7 @@ public sealed class IndexModel(IAlignmentApi api) : PageModel
     {
         IsOwner = (await api.MeAsync(Login, HttpContext.RequestAborted)).Owner;
         Projects = await api.ProjectsAsync(Login, HttpContext.RequestAborted);
+        MayStart = IsOwner || (await api.NewProjectOfferAsync(Login, HttpContext.RequestAborted)).May;
     }
 
     public async Task<IActionResult> OnPostAsync(string dataset, string name, string identifierBase, string? description)

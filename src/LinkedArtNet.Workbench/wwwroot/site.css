@@ -159,6 +159,8 @@ button.link:hover { color: var(--accent); background: none; }
 form.inline { display: inline-flex; gap: .4rem; align-items: center; white-space: nowrap; }
 /* a choice beside a button stays on the button's line, narrow (the entity page's merge rows, 2026-11-07: a class select per row wrapped each into three lines) */
 form.inline select { width: auto; padding: .3rem .5rem; }
+/* what a script or the markup hides stays hidden, whatever display a rule above or below gives it */
+[hidden] { display: none !important; }
 label { display: block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0.9rem 0 0.3rem; }
 label.inline, label[style], .row label, .small label { display: inline; font-size: inherit; font-weight: 400; letter-spacing: 0; text-transform: none; color: inherit; margin: 0; }
 .kbd { border: 1px solid var(--rule); padding: 0 0.3rem; color: var(--muted); font-size: 0.8rem; }

@@ -106,7 +106,12 @@ identifiers.
   to leave out) are held as one readable document per project. A new library starts from the first library's rules,
   not a neutral set.
 - `BUILT` A project can be removed completely, so trial runs leave no clutter. Terminal.
-- `GAP` Setting up a project from the workbench: choose the files, see the fields found, adjust the rules.
+- `PART` Setting up a project from the workbench ("New project", 2026-12-23): a person sends a MARC export (or
+  chooses one waiting in their own incoming folder on the back end, for a very large file put there by other
+  means), names the project, says where home is, and follows the build on a page; it stops for the families of
+  names and is carried on with one button. The file is passed to the back end as it arrives, never held by the
+  workbench (tried with 1.5 GB). Who may: the back end's owners, or anyone where it is set so. `GAP` MARC only;
+  the fields found are not shown and the rules not adjusted before the build; no page for an export of another make.
 
 ## 3. Gather the text
 

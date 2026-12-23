@@ -135,6 +135,7 @@ else
                 });
                 kind.parentElement.hidden = !any;
                 row.querySelector('[data-on]').hidden = as === '' || as === 'nothing';
+                row.querySelector('[data-label]').hidden = as !== 'statement';
                 row.querySelector('[data-reason] span').textContent = as === 'nothing' ? 'Why it is left out' : 'A note on the decision (optional)';
                 row.querySelector('[data-reason]').hidden = as === '';
             }

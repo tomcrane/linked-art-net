@@ -134,8 +134,12 @@ public static class MarcKnowledge
     /// <see cref="Readings"/>, <see cref="ForAPerson"/> and <see cref="NotRead"/>; these are the rest most records have.
     /// </summary>
     /// <remarks>
-    /// From my own knowledge of MARC 21 (Claude, 2026-12-23), not copied from a document; to be held against the Library of
-    /// Congress's "MARC 21 Format for Bibliographic Data" (https://www.loc.gov/marc/bibliographic/).
+    /// The wording is this project's own, in plain words, written from my knowledge of MARC 21 (Claude, 2026-12-23) and then
+    /// held against the Library of Congress's "MARC 21 Format for Bibliographic Data: Field List"
+    /// (https://www.loc.gov/marc/bibliographic/ecbdlist.html, 1999 edition through Update No. 43, November 2026), read
+    /// 2026-12-23: every tag and subfield here is in that list and means what is said here (its own names are the formal ones:
+    /// 245 $c "Statement of responsibility, etc.", 561 "Ownership and custodial history", 035 "System control number").
+    /// 590 is a local field, which that list marks obsolete.
     /// </remarks>
     public static readonly IReadOnlyDictionary<string, string> FieldNames = new Dictionary<string, string>(StringComparer.Ordinal)
     {

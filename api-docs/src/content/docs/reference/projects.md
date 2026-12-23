@@ -104,6 +104,106 @@ the back end until some are [added](#give-a-role).
 | `403` | the person is not an owner of the back end |
 | `409` | there is already a project with that key |
 
+## Start a project from an export
+
+One act for a person with a catalogue's export and nothing else: the export is taken, the project is made with
+MARC's rules, the person becomes its first member, and the job [`build-project`](../job-kinds/build-project/) is
+asked for. It is what a front end's "New project" page calls.
+
+**Who may.** An owner of the back end; or anyone a client acts for, where whoever runs the back end has set
+`Api__NewProjectsBy=anyone` (it is `owners` unless said).
+
+**Whose file is whose.** The back end's folder of exports is shared by every project and is never listed to
+anyone. Each person has an **incoming folder of their own** below it, `incoming/<login>`: the login in lower
+case, with every character other than a letter, a digit, `-`, `_` and `.` written as `~` and its number, so no
+two people share a folder and no login leads out of it. A person is shown only their own, and a project is
+started only from a file in the asker's own; the person is always the one in `X-Acting-For`, never a parameter.
+When a project takes a file it is **moved** to `<project>-<file>` in the folder of exports. From then on it is
+the project's, reached through the project by its members.
+
+**A very large export** need not travel in a request. Whoever runs the back end puts it in the person's incoming
+folder by other means (sftp, or a file share mapped to that folder); it is then offered to that person by name.
+The back end is no file server of its own.
+
+### `GET /v1/new-project`
+
+What the person may start a project from.
+
+```json
+{
+  "may": true,
+  "folder": true,
+  "largestUploadBytes": 2147483648,
+  "incoming": "incoming/olga",
+  "files": [
+    { "name": "catalogue.mrc", "bytes": 734003200, "modified": "2026-12-23T10:02:11Z", "marc": true }
+  ]
+}
+```
+
+| Field | Type | |
+| --- | --- | --- |
+| `may` | boolean | whether the person may start a project |
+| `folder` | boolean | whether the back end has a folder of exports; without one it can take no export |
+| `largestUploadBytes` | integer | the largest export taken in a request (`Api__LargestUploadMb`, 2,048 MB unless said) |
+| `incoming` | string or null | the person's own incoming folder, by its name below the folder of exports; `null` where they may start none |
+| `files` | array | the files waiting in that folder, the latest first, 200 at most; a file still arriving is not among them |
+| `files[].marc` | boolean | whether it reads as MARC, binary or MARCXML: a project is started from such a file |
+
+### `POST /v1/projects/from-export`
+
+Everything but the export is in the query; the export, where it is sent, is the request's body.
+
+```http
+POST /v1/projects/from-export?project=library&name=The%20library&home=United%20Kingdom&file=catalogue.mrc
+Authorization: Bearer ‹key›
+X-Acting-For: olga
+Content-Type: application/octet-stream
+
+‹the export's bytes›
+```
+
+| Query | |
+| --- | --- |
+| `project` | its key, as in [Make a project](#make-a-project) |
+| `name` | its name, for people |
+| `base` | optional: the address its entities are minted under. Left out, `https://example.org/<project>/`: fit for trying, not for publishing |
+| `description` | optional |
+| `home` | optional: where home is, held against [the gazetteer's list](#home-places) as when rules are saved |
+| `file` | the export's own name, where the export is the request's body |
+| `export` | **or** the name of a file waiting in the person's incoming folder: a name alone. Anything with a folder in it is refused |
+| `dryRun` | `true`: everything that can be refused without the file is, nothing is made or moved, and the answer is `204`. A front end asks this before it sends a large file |
+
+The body is written to the person's incoming folder as it arrives, under a name of its own, and is never held in
+memory; when whole and readable it becomes the project's export, and a sending that fails or is refused leaves
+nothing behind. A client should send it as a stream, and may send `Expect: 100-continue` so that a refusal comes
+before the sending. Only MARC is taken here: an export of another make needs rules of its own first.
+
+Answers `201`:
+
+```json
+{
+  "project": { "project": "library", "name": "The library", "description": null, "base": "https://example.org/library/", "role": "operator" },
+  "job": "jvtdhj7wp92",
+  "export": "library-catalogue.mrc",
+  "sent": true
+}
+```
+
+`job` is the build, to [follow](../jobs/). A project nobody has said anything of yet **stops after the collect**,
+for a person to look at its families of names (its result has `"waitingFor": "families"`); it is then asked for
+again with `"from": "reconcile"`. The person is made an `operator` of the project; an owner of the back end owns it
+already and is made no member.
+
+| Status | When |
+| --- | --- |
+| `201` | started |
+| `204` | a dry run found nothing to refuse |
+| `400` | not a key, no name, `base` not an address, a home the gazetteer does not have, neither or both of `file` and `export`, no folder of exports, a name that is not a file in the person's own incoming folder, a file that is not MARC or holds no record that can be read |
+| `403` | the person may not start a project here |
+| `409` | there is already a project with that key, or `<project>-<file>` is already another project's export |
+| `413` | the export is larger than the back end takes in a request |
+
 ## Starting rules
 
 ### `GET /v1/starting-rules`

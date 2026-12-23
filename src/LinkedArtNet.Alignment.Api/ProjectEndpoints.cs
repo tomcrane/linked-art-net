@@ -16,7 +16,7 @@ public static partial class ProjectEndpoints
     /// <summary>A dry run of the rules ("shadow") is kept as a run too, and decides nothing: told by its manifest.</summary>
     internal static bool IsDry(Run run) => run.ManifestJson?.Contains("\"shadow\"", StringComparison.Ordinal) == true;
 
-    [GeneratedRegex("^[a-z0-9][a-z0-9-]{0,40}$")] private static partial Regex ProjectKey();
+    [GeneratedRegex("^[a-z0-9][a-z0-9-]{0,40}$")] internal static partial Regex ProjectKey();
 
     /// <summary>The sets of rules a project may start from, by name: what the toolkit knows of a format or a system, and nothing of any one collection unless it says so.</summary>
     public static readonly IReadOnlyList<(string Name, string About, Func<ProjectManifest> Rules)> StartingRules =
@@ -27,8 +27,8 @@ public static partial class ProjectEndpoints
     ];
 
     internal static IResult Refuse(int status, string title, string detail) => Results.Problem(detail: detail, statusCode: status, title: title);
-    private static Caller CallerOf(HttpContext http) => (Caller)http.Items[typeof(Caller)]!;
-    private static IResult NoPerson() => Refuse(StatusCodes.Status400BadRequest, "No person named", $"Say which person the request is made for: \"{Wire.AlignmentClient.ActingForHeader}: <login>\".");
+    internal static Caller CallerOf(HttpContext http) => (Caller)http.Items[typeof(Caller)]!;
+    internal static IResult NoPerson() => Refuse(StatusCodes.Status400BadRequest, "No person named", $"Say which person the request is made for: \"{Wire.AlignmentClient.ActingForHeader}: <login>\".");
     private static IResult NoProject(string project) => Refuse(StatusCodes.Status404NotFound, "No such project", $"There is no project \"{project}\".");
 
     /// <summary>The project and the person's role in it, when they have at least the role needed; else what to answer.</summary>
@@ -82,6 +82,19 @@ public static partial class ProjectEndpoints
             return kept is { Places.Count: > 0 } && DateTimeOffset.UtcNow - kept.Read < HomePlacesKeptFor ? kept.Places : null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return null; }
+    }
+
+    /// <summary>
+    /// A home as the gazetteer writes it: a nation or a country by the list's own name, anything else a home may be by the
+    /// gazetteer's name for it; refused where the gazetteer has none of the name. With no gazetteer loaded there is nothing to
+    /// hold it against, and it is kept as given.
+    /// </summary>
+    internal static async Task<(string Home, IResult? Refused)> HomeAsync(IAlignmentStore store, string home, CancellationToken ct)
+    {
+        if ((await HomePlacesAsync(store, ct)) is not { Count: > 0 } listed) return (home, null);
+        IReadOnlyList<string> known = listed.FirstOrDefault(h => string.Equals(h.Name, home.Trim(), StringComparison.OrdinalIgnoreCase)) is { } one ? [one.Name] : [.. (await store.HomePlacesAsync(home, ct)).Select(h => h.Name)];
+        if (known.Count == 0) return (home, Refuse(StatusCodes.Status400BadRequest, "Not a place to call home", $"The gazetteer has no nation, country, state, province or region named \"{home}\". Give it as the gazetteer writes it (\"United Kingdom\", \"England\", \"France\"); GET /v1/home-places lists the nations and countries."));
+        return (known[0], null);
     }
 
     private static Wire.ProjectRules RulesOf(Project project, string? compareWith)
@@ -194,13 +207,11 @@ public static partial class ProjectEndpoints
             // where home is, when it is newly said, must be a place the gazetteer has, written as it writes it: the rules and the
             // checks look for the words in a place's chain, and "UK" or "Britain" would match nothing and say nothing of it (the
             // owner, 2026-12-23: "it shouldn't be free-text"). With no gazetteer loaded there is nothing to hold it against.
-            if (rules.HomePlace is { Length: > 0 } home && !string.Equals(home, before.HomePlace, StringComparison.Ordinal)
-                && (await HomePlacesAsync(store, ct)) is { Count: > 0 } listed)
+            if (rules.HomePlace is { Length: > 0 } home && !string.Equals(home, before.HomePlace, StringComparison.Ordinal))
             {
-                // a nation or a country by the list's own name; anything else a home may be by the gazetteer's name for it
-                IReadOnlyList<string> known = listed.FirstOrDefault(h => string.Equals(h.Name, home.Trim(), StringComparison.OrdinalIgnoreCase)) is { } one ? [one.Name] : [.. (await store.HomePlacesAsync(home, ct)).Select(h => h.Name)];
-                if (known.Count == 0) return Refuse(StatusCodes.Status400BadRequest, "Not a place to call home", $"The gazetteer has no nation, country, state, province or region named \"{home}\". Give it as the gazetteer writes it (\"United Kingdom\", \"England\", \"France\"); GET /v1/home-places lists the nations and countries.");
-                rules = rules with { HomePlace = known[0] };
+                var (known, notKnown) = await HomeAsync(store, home, ct);
+                if (notKnown is not null) return notKnown;
+                rules = rules with { HomePlace = known };
             }
             var saved = p with { ManifestJson = rules.ToJson(), UpdatedAt = DateTimeOffset.UtcNow };
             await store.UpsertProjectAsync(saved, ct);

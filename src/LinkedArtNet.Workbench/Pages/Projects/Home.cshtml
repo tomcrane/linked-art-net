@@ -7,6 +7,10 @@
 @if (!string.IsNullOrWhiteSpace(Model.Project.Description)) { <p class="muted">@Model.Project.Description</p> }
 
 @if (Model.Message is not null) { <p class="notice">@Model.Message</p> }
+@if (Model.BuildStands is { } build)
+{
+    <p class="notice">@(build == "running" ? "This project is being built: its names are not all read and matched yet." : build == "families" ? "This project's build has stopped for the families of names, before any name is matched. The figures below are of the export as read." : "This project's build did not finish.") <a href="/p/@Model.Dataset/build">@(build == "running" ? "Follow the build" : "The build, and the way on")</a>.</p>
+}
 @{
     var s = Model.Stands;
     var fam = s.Families;

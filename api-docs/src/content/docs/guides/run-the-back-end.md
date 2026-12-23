@@ -14,7 +14,9 @@ This page is for whoever runs the back end, not for someone writing a client.
 | The store | environment `LINKEDART_PG` (or `ConnectionStrings__Store`) | the PostgreSQL connection string. In the environment, or in the git-ignored `deploy/api/.env`; never in a file the repository keeps. |
 | Clients | `Api__Clients__0__Name`, `Api__Clients__0__Key`, then `__1__`, … | each application that may call, with a key of its own |
 | Owners | `Api__Owners__0`, … | logins that own every project |
-| Exports | `Api__Folders__Exports` | the folder jobs may read exports from |
+| Exports | `Api__Folders__Exports` | the folder jobs may read exports from. Below it, `incoming/<login>` is each person's own folder for exports they send or that are put there for them: see [Start a project from an export](../../reference/projects/#start-a-project-from-an-export) |
+| Who starts projects | `Api__NewProjectsBy` | `owners` (unless said): only the owners start a project from an export. `anyone`: any person a client acts for may, and becomes the project's first member |
+| Largest export sent | `Api__LargestUploadMb` | the largest export taken in one request, in megabytes; 2,048 unless said. A larger one is put in the person's incoming folder by other means (sftp, a mapped share) |
 | Output | `Api__Folders__Output` | the folder jobs write output into, a folder for each project |
 | Versions | `Api__Folders__Versions` | the folder kept versions are written into |
 | Authority files | `Api__Folders__Authorities` | the folder the downloads of authority files are kept in, for [loads](../../reference/job-kinds/load-authority/) |

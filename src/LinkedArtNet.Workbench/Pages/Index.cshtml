@@ -4,7 +4,11 @@
 <h1>Projects</h1>
 @if (Model.Projects.Count == 0)
 {
-    <p class="empty">No projects yet@(Model.IsOwner ? "" : " that you are a member of. Ask a project owner to add you.").</p>
+    <p class="empty">No projects yet@(Model.IsOwner ? "" : Model.MayStart ? " that you are a member of. Start one from an export of a catalogue, or ask a project's owner to add you to theirs." : " that you are a member of. Ask a project owner to add you.").</p>
+}
+@if (Model.MayStart)
+{
+    <p><a class="button" href="/projects/new">New project</a> <span class="small muted" style="margin-left:.5rem">from an export of a catalogue: its records are read and its names matched</span></p>
 }
 <div class="grid">
 @foreach (var project in Model.Projects)
@@ -19,7 +23,8 @@
 </div>
 @if (Model.IsOwner)
 {
-    <h2>New project</h2>
+    <details>
+    <summary class="small">A project with nothing in it yet (for an owner of the back end: its export is read later, by a job or the command line)</summary>
     <form method="post" class="card">
         @if (Model.Error is not null) { <p class="notice">@Model.Error</p> }
         <div class="grid">
@@ -37,6 +42,7 @@
             </div>
         </div>
         <p class="small muted">The project starts with no reading rules: every string may name anything until the manifest on the project page says which fields hold people, groups, places or concepts. The sources' adapters and the collecting of strings from a dump come with the pipeline runner.</p>
-        <div class="actions"><button type="submit">Create project</button></div>
+        <div class="actions"><button type="submit">Create an empty project</button></div>
     </form>
+    </details>
 }

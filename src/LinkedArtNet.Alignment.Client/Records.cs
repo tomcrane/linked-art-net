@@ -58,6 +58,38 @@ public sealed record HomePlace(string Name, string Kind, string Within);
 /// <param name="StartFrom">The set of starting rules it begins with; "none" when left out.</param>
 public sealed record NewProject(string Project, string Name, string Base, string? Description = null, string? StartFrom = null);
 
+/// <summary>A file waiting in a person's own incoming folder on the back end.</summary>
+/// <param name="Name">Its name there: what the starting of a project names it by.</param>
+/// <param name="Bytes">Its size.</param>
+/// <param name="Modified">When it was last written.</param>
+/// <param name="Marc">Whether it reads as MARC (binary or MARCXML): a project is started from such a file.</param>
+public sealed record ExportFile(string Name, long Bytes, DateTimeOffset Modified, bool Marc);
+
+/// <summary>What a person may start a project from.</summary>
+/// <param name="May">Whether the person may start a project from an export.</param>
+/// <param name="Folder">Whether the back end has a folder of exports: without one it can take no export.</param>
+/// <param name="LargestUploadBytes">The largest export the back end takes in a request.</param>
+/// <param name="Incoming">The person's own incoming folder, by its name below the back end's folder of exports ("incoming/&lt;login&gt;"): where whoever runs the back end may put a large export for them. Null where the person may start none.</param>
+/// <param name="Files">The files waiting in that folder, the latest first. Never another person's.</param>
+public sealed record NewProjectOffer(bool May, bool Folder, long LargestUploadBytes, string? Incoming, IReadOnlyList<ExportFile> Files);
+
+/// <summary>A project to start from an export.</summary>
+/// <param name="Project">Its key: lower-case letters, digits and hyphens. It never changes.</param>
+/// <param name="Name">Its name, for people.</param>
+/// <param name="Base">The address its entities are minted under; an address under example.org when left out.</param>
+/// <param name="Description">A description, for people; none when left out.</param>
+/// <param name="Home">Where home is, as the gazetteer writes it; none when left out.</param>
+/// <param name="File">The export's own name, where the export is sent with the request.</param>
+/// <param name="Export">The name of a file waiting in the person's own incoming folder, where none is sent: a name alone.</param>
+public sealed record ProjectFromExport(string Project, string Name, string? Base = null, string? Description = null, string? Home = null, string? File = null, string? Export = null);
+
+/// <summary>A project started from an export.</summary>
+/// <param name="Project">The project made, with the person's role in it.</param>
+/// <param name="Job">The job "build-project" asked for: follow it by this name.</param>
+/// <param name="Export">The export's name below the back end's folder of exports.</param>
+/// <param name="Sent">Whether the export came with the request (false: it waited in the person's incoming folder, and was moved from it).</param>
+public sealed record ProjectStarted(ProjectSummary Project, string Job, string Export, bool Sent);
+
 /// <summary>A project, with how much it holds and what waits for a person.</summary>
 /// <param name="Project">The project's key.</param>
 /// <param name="Name">Its name, for a person.</param>

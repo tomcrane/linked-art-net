@@ -14,6 +14,8 @@ public sealed class HomeModel(IAlignmentApi api) : BackendProjectPageModel(api)
     public ChecksSummary? Checks { get; private set; }
     public IReadOnlyList<(DateTimeOffset When, string Who, string What, string Link, string LinkText)> RecentChanges { get; private set; } = [];
     public string? Message { get; private set; }
+    /// <summary>The project's build, where one was asked for through the back end and has not run to its end: "running", "families" (it stopped for them) or "stopped".</summary>
+    public string? BuildStands { get; private set; }
 
     public long Names => Stands.ByRules + Stands.ByPeople + Stands.Own + Stands.Waiting;
     public string Share(long part) => Names == 0 ? "0%" : (100.0 * part / Names).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "%";
@@ -30,6 +32,17 @@ public sealed class HomeModel(IAlignmentApi api) : BackendProjectPageModel(api)
         var checks = Api.ChecksAsync(Reviewer, Dataset, ct);
         var changes = Api.ChangesAsync(Reviewer, Dataset, 30, ct);
         Stands = await standing;
+        try
+        {
+            if ((await Api.JobsAsync(Reviewer, Dataset, null, null, 50, ct)).Items.Where(j => j.Kind == BuildModel.BuildKind).OrderByDescending(j => j.AskedAt).FirstOrDefault() is { } build)
+            {
+                var result = build.Result is { ValueKind: System.Text.Json.JsonValueKind.Object } r ? r : (System.Text.Json.JsonElement?)null;
+                BuildStands = !build.Ended ? "running"
+                    : build.State != "done" ? "stopped"
+                    : result is { } done && done.TryGetProperty("waitingFor", out var w) && w.ValueKind == System.Text.Json.JsonValueKind.String ? w.GetString() : null;
+            }
+        }
+        catch (AlignmentApiException) { }
         // the checks are counted over the whole project the first time and held after: the page does not wait long for them
         try { if (await Task.WhenAny(checks, Task.Delay(TimeSpan.FromSeconds(3), ct)) == checks) Checks = await checks; }
         catch (AlignmentApiException) { }

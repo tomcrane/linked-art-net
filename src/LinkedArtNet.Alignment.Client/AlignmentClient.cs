@@ -126,6 +126,14 @@ public interface IAlignmentApi
     Task<Done> EntityActAsync(string actingFor, string project, string act, object body, CancellationToken ct = default);
     Task<IReadOnlyList<EntityCount>> EntityCountsAsync(string actingFor, string project, CancellationToken ct = default);
     Task<SearchResults> SearchAsync(string actingFor, string project, string q, CancellationToken ct = default);
+    /// <summary>Whether the person may start a project from an export, and the files in the back end's folder that none is written from.</summary>
+    Task<NewProjectOffer> NewProjectOfferAsync(string actingFor, CancellationToken ct = default);
+    /// <summary>
+    /// Starts a project from an export: <paramref name="file"/> is the export, sent as it is read and never held whole (null where the
+    /// request names one already in the back end's folder). With <paramref name="dryRun"/> nothing is sent or made: what can be
+    /// refused without the file is, and null is returned where nothing was.
+    /// </summary>
+    Task<ProjectStarted?> StartProjectAsync(string actingFor, ProjectFromExport request, Stream? file, bool dryRun = false, CancellationToken ct = default);
     Task<IReadOnlyList<JobKind>> JobKindsAsync(CancellationToken ct = default);
     Task<Job> AskAsync(string actingFor, JobRequest request, CancellationToken ct = default);
     Task<Job> JobAsync(string actingFor, string id, CancellationToken ct = default);
@@ -150,8 +158,15 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
         var http = handler is null ? new HttpClient() : new HttpClient(handler);
         http.BaseAddress = new Uri(address.TrimEnd('/') + "/");
         http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", clientKey);
-        return new AlignmentClient(http);
+        // a second client for the sending of an export, which has no limit of time but the caller's own
+        var sending = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
+        sending.BaseAddress = http.BaseAddress;
+        sending.DefaultRequestHeaders.Authorization = http.DefaultRequestHeaders.Authorization;
+        sending.Timeout = Timeout.InfiniteTimeSpan;
+        return new AlignmentClient(http) { _sending = sending };
     }
+
+    private HttpClient? _sending;
 
     private async Task<T> SendAsync<T>(HttpMethod method, string path, string? actingFor, object? body, CancellationToken ct)
     {
@@ -389,6 +404,38 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<SearchResults> SearchAsync(string actingFor, string project, string q, CancellationToken ct = default) =>
         SendAsync<SearchResults>(HttpMethod.Get, P(project) + "/search?q=" + Uri.EscapeDataString(q), actingFor, null, ct);
+
+    public Task<NewProjectOffer> NewProjectOfferAsync(string actingFor, CancellationToken ct = default) => SendAsync<NewProjectOffer>(HttpMethod.Get, "v1/new-project", actingFor, null, ct);
+
+    public async Task<ProjectStarted?> StartProjectAsync(string actingFor, ProjectFromExport request, Stream? file, bool dryRun = false, CancellationToken ct = default)
+    {
+        var query = new List<string> { "project=" + Uri.EscapeDataString(request.Project), "name=" + Uri.EscapeDataString(request.Name) };
+        void Add(string name, string? value) { if (!string.IsNullOrWhiteSpace(value)) query.Add(name + "=" + Uri.EscapeDataString(value)); }
+        Add("base", request.Base); Add("description", request.Description); Add("home", request.Home); Add("file", request.File); Add("export", request.Export);
+        if (dryRun) query.Add("dryRun=true");
+        using var message = new HttpRequestMessage(HttpMethod.Post, "v1/projects/from-export?" + string.Join("&", query));
+        message.Headers.Add(ActingForHeader, actingFor);
+        if (file is not null && !dryRun)
+        {
+            // the export as a stream: sent as it is read, in pieces, and never held whole. The back end is asked first whether it
+            // will take it (Expect: 100-continue), so a refusal comes before the sending and not after it
+            message.Content = new StreamContent(file, 1 << 16);
+            message.Content.Headers.ContentType = new("application/octet-stream");
+            message.Headers.ExpectContinue = true;
+        }
+        HttpResponseMessage response;
+        // the sending of a large export takes as long as it takes: the client's own limit of time is for the other calls
+        try { response = await (_sending ?? http).SendAsync(message, HttpCompletionOption.ResponseHeadersRead, ct); }
+        catch (HttpRequestException unreachable) { throw new AlignmentApiException(0, "The back end did not answer, or the sending broke off.", unreachable); }
+        using (response)
+        {
+            if (response.StatusCode == System.Net.HttpStatusCode.NoContent) return null;
+            if (response.IsSuccessStatusCode) return (await response.Content.ReadFromJsonAsync<ProjectStarted>(Json, ct))!;
+            Problem? problem = null;
+            try { problem = await response.Content.ReadFromJsonAsync<Problem>(Json, ct); } catch (JsonException) { } catch (NotSupportedException) { }
+            throw new AlignmentApiException(response.StatusCode, problem?.Detail ?? problem?.Title ?? $"The back end answered {(int)response.StatusCode}.");
+        }
+    }
 
     public Task<IReadOnlyList<JobKind>> JobKindsAsync(CancellationToken ct = default) => SendAsync<IReadOnlyList<JobKind>>(HttpMethod.Get, "v1/job-kinds", null, null, ct);
 

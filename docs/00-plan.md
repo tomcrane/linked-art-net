@@ -388,6 +388,17 @@ before building any of these.
 
 ### The Linked Art output
 
+- FAULTS IN VERSION 1, found by loading it into a triple store and drawing it as pages (2026-12-22 and 23); none
+  mended, each to count in the store first: (1) an uncertain decade is read as a three-digit year ("[198-?]" as
+  198, "[200-?]" as 200): 274 works dated before 1500, a DATES PARSER fault; "[2000s]" as 2000 to 2099 on 7
+  archive spans; (2) 249 time spans begin after they end; (3) rooms and shelf stores of the building are Places
+  beside towns, untyped (11, two among the most linked); (4) 14 entities under the wrong kind; (5) a second London,
+  "England-London", with 789 works; (6) 3,112 person entities share a name with another; (7) WORKING NOTES IN THE
+  DOCUMENTS: 8,546 "not yet identified in an authority file" and 172 AI-suggested notes read as work status on a
+  public page, against the rule that output reads as information (his to say: leave them out, or mark them so a
+  reader of the data can); (8) half of the namings of a maker state no role; (9) some places have the vernacular
+  as their first name ("Deutschland") under an identifier for the English form; (10) one access statement is
+  repeated on every archive node.
 - The rule (owner, 2026-12-05): lose nothing by accident and add what the tool learned; what is left out is a
   person's decision, seen and counted. LUX is one use, not the use.
 - 16 of 185,525 PMC documents fail the 1.0 schema (10 Periods, 6 Groups; A 4375). Since 2026-12-20 both shapes are

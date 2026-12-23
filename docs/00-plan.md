@@ -330,9 +330,7 @@ before building any of these.
 - **MeSH as a source** (the owner, 2026-12-23: "Should we load MeSH as a source? Especially as I want to do
   experimentation on Wellcome"). YES, with the Wellcome project: in a slice of 11,336 Wellcome works, 663 subject
   terms carry a MeSH identifier against 498 with LCSH's, and no source in the store knows MeSH. To do: a loader
-  (the National Library of Medicine publishes MeSH as RDF, free to use, from my own knowledge and to be checked on
-  its page), descriptors and their entry terms as concepts, its links to other vocabularies if it has them; the
-  download needs his word; a load runs alone. A source is the project's choice (the manifest), so pmc is untouched.
+  (READ ON ITS PAGES 2026-12-23: `nlmpubs.nlm.nih.gov/projects/mesh/rdf/mesh.nt.gz`, N-Triples, 121 MB packed and 2.0 GB unpacked, posted daily; free, no registration; the terms ask that NLM be acknowledged as the source "in a clear and conspicuous manner" and that the version used be stated; a descriptor is `http://id.nlm.nih.gov/mesh/D…`, its label `rdfs:label`, its entry terms two steps away through its concepts and their terms, the scope note on the concept, `meshv:broaderDescriptor`; NO links to LCSH or Wikidata in it, so Wikidata's MeSH identifiers are the bridge), descriptors and their entry terms as concepts; the download needs his word; a load runs alone. A source is the project's choice (the manifest), so pmc is untouched.
 - **Getty remade its service on 2026-12-07.** `load-getty` reads the old files and must be rewritten BEFORE THE NEXT
   GETTY LOAD (keep the old downloaded files); `tools/Corpus/Importers.cs` still asks the old address; the mended ULAN
   pull is untried against Getty from a card (A 3682).

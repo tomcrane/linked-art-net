@@ -4362,6 +4362,166 @@
     "alone": true
   },
   {
+    "record": "ELA-L1201",
+    "lesson": 12,
+    "tag": "100",
+    "written": "Adam, Robert",
+    "answer": "http://id.loc.gov/authorities/names/n90647188",
+    "alone": true,
+    "why": "Two architects of the name. The famous one died in 1792; this book is of 1991, and the authority record of the Robert Adam born in 1948 cites it by title."
+  },
+  {
+    "record": "ELA-L1201",
+    "lesson": 12,
+    "tag": "650",
+    "written": "Architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006611",
+    "alone": true
+  },
+  {
+    "record": "ELA-L1202",
+    "lesson": 12,
+    "tag": "100",
+    "written": "Salmon, William",
+    "answer": "http://id.loc.gov/authorities/names/n85296998",
+    "alone": true,
+    "why": "Two writers of the name a generation apart. The record of the one who lived from about 1703 to 1779 cites this book; the other died in 1713."
+  },
+  {
+    "record": "ELA-L1202",
+    "lesson": 12,
+    "tag": "650",
+    "written": "Architecture Details",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006626",
+    "alone": true
+  },
+  {
+    "record": "ELA-L1203",
+    "lesson": 12,
+    "tag": "100",
+    "written": "Wilson, Richard",
+    "answer": "http://id.loc.gov/authorities/names/n2001019710",
+    "alone": true,
+    "why": "The name is the landscape painter's, who died in 1782. The historian born in 1938 wrote this, and his record cites it."
+  },
+  {
+    "record": "ELA-L1203",
+    "lesson": 12,
+    "tag": "650",
+    "written": "Country homes England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85033460",
+    "alone": true
+  },
+  {
+    "record": "ELA-L1203",
+    "lesson": 12,
+    "tag": "650",
+    "written": "Architecture, Domestic England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006738",
+    "alone": true
+  },
+  {
+    "record": "ELA-L1204",
+    "lesson": 12,
+    "tag": "100",
+    "written": "Harris, John",
+    "answer": "http://id.loc.gov/authorities/names/n50025117",
+    "alone": true,
+    "why": "A common name with many records. The record of the architectural historian (1931-2022) cites this book."
+  },
+  {
+    "record": "ELA-L1204",
+    "lesson": 12,
+    "tag": "650",
+    "written": "Country homes England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85033460",
+    "alone": true
+  },
+  {
+    "record": "ELA-L1204",
+    "lesson": 12,
+    "tag": "650",
+    "written": "Gardens History",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053103",
+    "alone": true
+  },
+  {
+    "record": "ELA-L1205",
+    "lesson": 12,
+    "tag": "700",
+    "written": "Turnbull, William",
+    "answer": "http://id.loc.gov/authorities/names/n87929574",
+    "alone": true,
+    "why": "The sculptor William Turnbull (1922-2012) is the better known. The architect, William Turnbull, Jr. (1935-1997), is one of this book's three authors, and his record cites it."
+  },
+  {
+    "record": "ELA-L1205",
+    "lesson": 12,
+    "tag": "650",
+    "written": "Gardens Design",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053102",
+    "alone": true
+  },
+  {
+    "record": "ELA-L1205",
+    "lesson": 12,
+    "tag": "650",
+    "written": "Landscape architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85074398",
+    "alone": true
+  },
+  {
+    "record": "ELA-L1206",
+    "lesson": 12,
+    "tag": "700",
+    "written": "Taylor, Robert",
+    "answer": "http://id.loc.gov/authorities/names/n96118364",
+    "alone": true,
+    "why": "Several records have the name. The one born in 1937 cites this book."
+  },
+  {
+    "record": "ELA-L1206",
+    "lesson": 12,
+    "tag": "650",
+    "written": "Country homes England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85033460",
+    "alone": true
+  },
+  {
+    "record": "ELA-L1207",
+    "lesson": 12,
+    "tag": "700",
+    "written": "Stanley, Michael",
+    "answer": "http://id.loc.gov/authorities/names/n82250605",
+    "alone": true,
+    "why": "The record of the Michael Stanley born in 1946 cites this book, under its first author's name."
+  },
+  {
+    "record": "ELA-L1207",
+    "lesson": 12,
+    "tag": "650",
+    "written": "Country homes England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85033460",
+    "alone": true
+  },
+  {
+    "record": "ELA-L1208",
+    "lesson": 12,
+    "tag": "700",
+    "written": "Reeves, John",
+    "answer": "http://id.loc.gov/authorities/names/n78000833",
+    "alone": true,
+    "why": "The record of John Anthony Reeves, born in 1933, cites this book; a John Reeves who died in 1767 has the plain name."
+  },
+  {
+    "record": "ELA-L1208",
+    "lesson": 12,
+    "tag": "650",
+    "written": "Architecture, Domestic England",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85006738",
+    "alone": true
+  },
+  {
     "record": "ELA00001",
     "lesson": 0,
     "tag": "100",

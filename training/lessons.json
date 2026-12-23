@@ -1398,5 +1398,200 @@
    "Gardens--Design"
   ],
   "about": "One name as a person and as a body; and the Institute as a publisher beside the Institute as a body."
+ },
+ {
+  "id": "ELA-L1201",
+  "lesson": 12,
+  "year": "1991",
+  "title": "Classical architecture : a complete handbook",
+  "by": "Robert Adam",
+  "imprint": [
+   "London",
+   "Viking"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Adam, Robert",
+    "answer": "n90647188",
+    "alone": true,
+    "why": "Two architects of the name. The famous one died in 1792; this book is of 1991, and the authority record of the Robert Adam born in 1948 cites it by title."
+   }
+  ],
+  "subjects": [
+   "Architecture"
+  ],
+  "about": "A real book. Its title and year are as the Library of Congress's record for the author cites them; the place and publisher are from the writer's memory of the book and were not checked. The rules settle this name with no person: the record that cites the book is taken over its namesakes."
+ },
+ {
+  "id": "ELA-L1202",
+  "lesson": 12,
+  "year": "1760",
+  "title": "The London and country builder's vade mecum : or, The compleat and universal architect's assistant",
+  "by": "by William Salmon",
+  "imprint": [
+   "London",
+   "printed for the author"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Salmon, William",
+    "answer": "n85296998",
+    "alone": true,
+    "why": "Two writers of the name a generation apart. The record of the one who lived from about 1703 to 1779 cites this book; the other died in 1713."
+   }
+  ],
+  "subjects": [
+   "Architecture--Details"
+  ],
+  "about": "A real book. Its title and year are as the Library of Congress's record for the author cites them; the place and publisher are from the writer's memory of the book and were not checked. The rules settle this name with no person: the record that cites the book is taken over its namesakes."
+ },
+ {
+  "id": "ELA-L1203",
+  "lesson": 12,
+  "year": "2000",
+  "title": "Creating paradise : the building of the English country house, 1660-1880",
+  "by": "Richard Wilson and Alan Mackley",
+  "imprint": [
+   "London",
+   "Hambledon and London"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Wilson, Richard",
+    "answer": "n2001019710",
+    "alone": true,
+    "why": "The name is the landscape painter's, who died in 1782. The historian born in 1938 wrote this, and his record cites it."
+   }
+  ],
+  "subjects": [
+   "Country homes--England",
+   "Architecture, Domestic--England"
+  ],
+  "about": "A real book. Its title and year are as the Library of Congress's record for the author cites them; the place and publisher are from the writer's memory of the book and were not checked. The rules settle this name with no person: the record that cites the book is taken over its namesakes."
+ },
+ {
+  "id": "ELA-L1204",
+  "lesson": 12,
+  "year": "1985",
+  "title": "The artist and the country house : a history of country house and garden view painting in Britain, 1540-1870",
+  "by": "John Harris",
+  "imprint": [
+   "London",
+   "Sotheby Parke Bernet"
+  ],
+  "names": [
+   {
+    "tag": "100",
+    "a": "Harris, John",
+    "answer": "n50025117",
+    "alone": true,
+    "why": "A common name with many records. The record of the architectural historian (1931-2022) cites this book."
+   }
+  ],
+  "subjects": [
+   "Country homes--England",
+   "Gardens--History"
+  ],
+  "about": "A real book. Its title and year are as the Library of Congress's record for the author cites them; the place and publisher are from the writer's memory of the book and were not checked. The rules settle this name with no person: the record that cites the book is taken over its namesakes."
+ },
+ {
+  "id": "ELA-L1205",
+  "lesson": 12,
+  "year": "1988",
+  "title": "The poetics of gardens",
+  "by": "Charles W. Moore, William J. Mitchell, William Turnbull, Jr.",
+  "imprint": [
+   "Cambridge, Mass.",
+   "MIT Press"
+  ],
+  "names": [
+   {
+    "tag": "700",
+    "a": "Turnbull, William",
+    "answer": "n87929574",
+    "alone": true,
+    "why": "The sculptor William Turnbull (1922-2012) is the better known. The architect, William Turnbull, Jr. (1935-1997), is one of this book's three authors, and his record cites it."
+   }
+  ],
+  "subjects": [
+   "Gardens--Design",
+   "Landscape architecture"
+  ],
+  "about": "A real book. Its title and year are as the Library of Congress's record for the author cites them; the place and publisher are from the writer's memory of the book and were not checked. The rules settle this name with no person: the record that cites the book is taken over its namesakes."
+ },
+ {
+  "id": "ELA-L1206",
+  "lesson": 12,
+  "year": "1996",
+  "title": "The country houses of Northamptonshire",
+  "by": "John Heward and Robert Taylor",
+  "imprint": [
+   "Swindon",
+   "Royal Commission on the Historical Monuments of England"
+  ],
+  "names": [
+   {
+    "tag": "700",
+    "a": "Taylor, Robert",
+    "answer": "n96118364",
+    "alone": true,
+    "why": "Several records have the name. The one born in 1937 cites this book."
+   }
+  ],
+  "subjects": [
+   "Country homes--England"
+  ],
+  "about": "A real book. Its title and year are as the Library of Congress's record for the author cites them; the place and publisher are from the writer's memory of the book and were not checked. The rules settle this name with no person: the record that cites the book is taken over its namesakes."
+ },
+ {
+  "id": "ELA-L1207",
+  "lesson": 12,
+  "year": "1982",
+  "title": "The Derbyshire country house",
+  "by": "Maxwell Craven and Michael Stanley",
+  "imprint": [
+   "Derby",
+   "Derbyshire Museum Service"
+  ],
+  "names": [
+   {
+    "tag": "700",
+    "a": "Stanley, Michael",
+    "answer": "n82250605",
+    "alone": true,
+    "why": "The record of the Michael Stanley born in 1946 cites this book, under its first author's name."
+   }
+  ],
+  "subjects": [
+   "Country homes--England"
+  ],
+  "about": "A real book. Its title and year are as the Library of Congress's record for the author cites them; the place and publisher are from the writer's memory of the book and were not checked. The rules settle this name with no person: the record that cites the book is taken over its namesakes."
+ },
+ {
+  "id": "ELA-L1208",
+  "lesson": 12,
+  "year": "1988",
+  "title": "Wilton House and English Palladianism : some Wiltshire houses",
+  "by": "John Bold with John Reeves",
+  "imprint": [
+   "London",
+   "H.M.S.O."
+  ],
+  "names": [
+   {
+    "tag": "700",
+    "a": "Reeves, John",
+    "answer": "n78000833",
+    "alone": true,
+    "why": "The record of John Anthony Reeves, born in 1933, cites this book; a John Reeves who died in 1767 has the plain name."
+   }
+  ],
+  "subjects": [
+   "Architecture, Domestic--England"
+  ],
+  "about": "A real book. Its title and year are as the Library of Congress's record for the author cites them; the place and publisher are from the writer's memory of the book and were not checked. The rules settle this name with no person: the record that cites the book is taken over its namesakes."
  }
 ]

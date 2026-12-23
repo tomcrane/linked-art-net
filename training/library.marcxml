@@ -4222,6 +4222,184 @@
   </record>
   <record>
     <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L1201</controlfield>
+    <controlfield tag="008">900101s1991    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Adam, Robert</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Classical architecture : a complete handbook /</subfield>
+      <subfield code="c">Robert Adam.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">London :</subfield>
+      <subfield code="b">Viking,</subfield>
+      <subfield code="c">1991.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Architecture</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L1202</controlfield>
+    <controlfield tag="008">900101s1760    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Salmon, William</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">The London and country builder's vade mecum : or, The compleat and universal architect's assistant /</subfield>
+      <subfield code="c">by William Salmon.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">London :</subfield>
+      <subfield code="b">printed for the author,</subfield>
+      <subfield code="c">1760.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Architecture</subfield>
+      <subfield code="x">Details</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L1203</controlfield>
+    <controlfield tag="008">900101s2000    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Wilson, Richard</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Creating paradise : the building of the English country house, 1660-1880 /</subfield>
+      <subfield code="c">Richard Wilson and Alan Mackley.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">London :</subfield>
+      <subfield code="b">Hambledon and London,</subfield>
+      <subfield code="c">2000.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Country homes</subfield>
+      <subfield code="z">England</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Architecture, Domestic</subfield>
+      <subfield code="z">England</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L1204</controlfield>
+    <controlfield tag="008">900101s1985    enk           000 0 eng d</controlfield>
+    <datafield tag="100" ind1="1" ind2=" ">
+      <subfield code="a">Harris, John</subfield>
+    </datafield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">The artist and the country house : a history of country house and garden view painting in Britain, 1540-1870 /</subfield>
+      <subfield code="c">John Harris.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">London :</subfield>
+      <subfield code="b">Sotheby Parke Bernet,</subfield>
+      <subfield code="c">1985.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Country homes</subfield>
+      <subfield code="z">England</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardens</subfield>
+      <subfield code="x">History</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L1205</controlfield>
+    <controlfield tag="008">900101s1988    enk           000 0 eng d</controlfield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">The poetics of gardens /</subfield>
+      <subfield code="c">Charles W. Moore, William J. Mitchell, William Turnbull, Jr..</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">Cambridge, Mass. :</subfield>
+      <subfield code="b">MIT Press,</subfield>
+      <subfield code="c">1988.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Gardens</subfield>
+      <subfield code="x">Design</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Landscape architecture</subfield>
+    </datafield>
+    <datafield tag="700" ind1="1" ind2=" ">
+      <subfield code="a">Turnbull, William</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L1206</controlfield>
+    <controlfield tag="008">900101s1996    enk           000 0 eng d</controlfield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">The country houses of Northamptonshire /</subfield>
+      <subfield code="c">John Heward and Robert Taylor.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">Swindon :</subfield>
+      <subfield code="b">Royal Commission on the Historical Monuments of England,</subfield>
+      <subfield code="c">1996.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Country homes</subfield>
+      <subfield code="z">England</subfield>
+    </datafield>
+    <datafield tag="700" ind1="1" ind2=" ">
+      <subfield code="a">Taylor, Robert</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L1207</controlfield>
+    <controlfield tag="008">900101s1982    enk           000 0 eng d</controlfield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">The Derbyshire country house /</subfield>
+      <subfield code="c">Maxwell Craven and Michael Stanley.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">Derby :</subfield>
+      <subfield code="b">Derbyshire Museum Service,</subfield>
+      <subfield code="c">1982.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Country homes</subfield>
+      <subfield code="z">England</subfield>
+    </datafield>
+    <datafield tag="700" ind1="1" ind2=" ">
+      <subfield code="a">Stanley, Michael</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
+    <controlfield tag="001">ELA-L1208</controlfield>
+    <controlfield tag="008">900101s1988    enk           000 0 eng d</controlfield>
+    <datafield tag="245" ind1="1" ind2="0">
+      <subfield code="a">Wilton House and English Palladianism : some Wiltshire houses /</subfield>
+      <subfield code="c">John Bold with John Reeves.</subfield>
+    </datafield>
+    <datafield tag="260" ind1=" " ind2=" ">
+      <subfield code="a">London :</subfield>
+      <subfield code="b">H.M.S.O.,</subfield>
+      <subfield code="c">1988.</subfield>
+    </datafield>
+    <datafield tag="650" ind1=" " ind2="0">
+      <subfield code="a">Architecture, Domestic</subfield>
+      <subfield code="z">England</subfield>
+    </datafield>
+    <datafield tag="700" ind1="1" ind2=" ">
+      <subfield code="a">Reeves, John</subfield>
+    </datafield>
+  </record>
+  <record>
+    <leader>00000nam a2200000 a 4500</leader>
     <controlfield tag="001">ELA00001</controlfield>
     <controlfield tag="008">900101s1961    enk           000 0 eng d</controlfield>
     <datafield tag="100" ind1="1" ind2=" ">

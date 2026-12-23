@@ -275,7 +275,7 @@ Finding 2 (every family under the line) stands.
 
 BUILT: 23 records of lesson 7 in `lessons.json` (imprints that say nothing is known or hold a slip; towns with
 namesakes; the institution's people entered a second time; a name whose only namesake was a child when the book
-was printed; a person entered in the field for bodies). Trial project now `training-try6` (592 records).
+was printed; a person entered in the field for bodies). Trial project now `training-try8` (600 records; try6 had 592).
 
 | Check | On `training-try6` | What was learned |
 |---|---|---|
@@ -285,7 +285,7 @@ was printed; a person entered in the field for bodies). Trial project now `train
 | Places that say too little | 0 | Planted towns were matched ("Richmond", "Perth", "Kingston", "Boston": each to ONE place of the name, which one not yet read) or queued ("Cambridge", "Newport"). To read: whether an English book's "Richmond" went to Virginia; a plain project has no home place set, and the check that would catch it belongs to the 2024 import. |
 | Places the import aligned to a namesake | 0 | Belongs to the 2024 import; a plain project cannot reach it. FOR THE OWNER: hide it where no import was made? |
 | Places matched outside the home country (built 2026-12-23) | nothing listed: the trial has NO HOME PLACE | The four planted towns the rules settled all went abroad (the section at the end). With "United Kingdom" given as home the check lists all four (`Align places-abroad --dataset training-try6 --home "United Kingdom"`, read only): Boston, Kingston, Perth, Richmond, two of them with one place of the name at home. A project made by `build-project` is never asked where home is, so the page says "the project has not said where home is": the build, or a page of the project's rules, must ask. With a home place the RULES would also prefer the place at home, so fewer would be listed: to measure on the next trial. |
-| Identifiers joined by a name alone; Authors whose book another record cites | 0 | Not yet planted: both need real books the authority's record cites (lesson 12). |
+| Identifiers joined by a name alone; Authors whose book another record cites | 0 and 0, AFTER planting (2026-12-23, `training-try8`) | Eight real books planted as lesson 12 (`ELA-L1201` to `1208`: "Classical architecture" by a bare "Adam, Robert", "Creating paradise" by "Wilson, Richard", ...), each a pair the 2024 import got wrong on the first project. The rules as they stand get ALL EIGHT RIGHT with no person, by the record that cites the book (method `cited`): Robert Adam born 1948, not the one who died in 1792. So the lesson shows the automation, and the check stays empty. Likewise the 364 joins by a name alone on the trial are all ones the rules still allow. BOTH CHECKS LIST ONLY WHAT AN IMPORT OR A PERSON DECIDED AGAINST THE EVIDENCE, and a plain project has no import: a record's own identifiers ($0) are kept but not used by the reconcile. FOR THE OWNER: see the plan. |
 
 So of eight checks, one has work, one can be given work by a learner's own mistake, two are unreachable or silent on
 a plain project, and the rest are to plant. The checks were built for a large imported project and it shows.

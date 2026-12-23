@@ -27,7 +27,7 @@ Last checked: 2026-12-08. This page is kept current as steps are built.
 - `BUILT` Load the authority files locally: Getty ULAN, AAT and TGN, Library of Congress names, subjects and
   genre/form terms, Wikidata, and FAST (OCLC's subject headings, used to follow a FAST number in a record to the Library of
   Congress heading it was made from; FAST data is OCLC's, under the ODC Attribution License), and MeSH (the U.S. National Library of Medicine's subject headings, for a medical
-  library's subjects; the loader is built and dry-run, 31,294 records, NOT YET LOADED into the store). Matching
+  library's subjects; 31,294 records loaded 2026-12-23, the 2027 edition; no project's rules name it as a source to search yet). Matching
   then needs no network and is repeatable. Terminal.
 - `GAP` A routine for when an authority file is reissued: reload it and see which earlier decisions it affects.
 - `GAP` While an authority file loads, the tool should show as down for maintenance: matching beside a load

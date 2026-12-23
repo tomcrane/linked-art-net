@@ -355,6 +355,10 @@ public static class CheckEndpoints
             // the check of the import's places is left out of a project that took no identifiers from an import: it could never
             // list anything there (the owner, 2026-12-22)
             var imported = kept.Away.Count > 0 || await store.HasImportedIdentifiersAsync(p!.Project.Dataset, ct);
+            // likewise the check of identifiers joined by a name alone, where it lists nothing and no one has ever answered a row of
+            // it: it finds joins that rules since changed would refuse, and a project matched by the rules as they stand has none,
+            // nor can a person or a catalogue's own identifier make one (the owner, 2026-12-23, after a planted trial listed none)
+            var joinable = kept.Joined.Count > 0 || (await store.NotedAsync(p!.Project.Dataset, [CurationService.OnePerson], ct)).Count > 0;
             return Results.Ok(new Wire.ChecksSummary(kept.At, p!.Manifest.HomePlace, [.. new Wire.CheckCount?[]
             {
                 new("duplicates", "Entities that may be one thing", kept.Duplicates.Count, Parts(kept.Duplicates, PartOf, "probably-one", "to-look-at", "different-kinds", "places-apart")),
@@ -364,7 +368,7 @@ public static class CheckEndpoints
                 new("abroad", CheckLists.AbroadTitle, kept.Abroad.Count, new Dictionary<string, int> { ["one-at-home"] = kept.Abroad.Count(a => a.Homes.Count == 1) }),
                 new("cited", "Authors whose book another record cites", kept.Cited.Select(c => c.StringId).Distinct().Count(), new Dictionary<string, int>()),
                 new("thin", "Places that say too little", kept.Thin.Count, new Dictionary<string, int> { ["one-to-give"] = kept.Thin.Count(t => t.Offer is not null && t.Holder is null) }),
-                new("joined", CheckLists.JoinedTitle, kept.Joined.Count, new Dictionary<string, int>()),
+                !joinable ? null : new("joined", CheckLists.JoinedTitle, kept.Joined.Count, new Dictionary<string, int>()),
                 await WorkCountAsync(store, p.Project.Dataset, p.Manifest, ct),
             }.OfType<Wire.CheckCount>()]));
         })

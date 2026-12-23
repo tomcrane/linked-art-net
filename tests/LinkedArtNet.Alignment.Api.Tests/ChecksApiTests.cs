@@ -32,7 +32,8 @@ public class ChecksApiTests(ApiFixture fixture)
         // counted: every check is named, with how many wait; the check of an import's places is not, in a project that took no
         // identifiers from an import
         var summary = await api.ChecksAsync("rita", key);
-        Assert.Equal(["duplicates", "notnames", "namesakes", "abroad", "cited", "thin", "joined", "work"], summary.Checks.Select(c => c.Check));
+        // "places" and "joined" are left out: this project took nothing from an import, and no join by a name alone is listed or was ever answered
+        Assert.Equal(["duplicates", "notnames", "namesakes", "abroad", "cited", "thin", "work"], summary.Checks.Select(c => c.Check));
         Assert.Equal(1, summary.Checks.Single(c => c.Check == "notnames").Waiting);
         Assert.Equal(0, summary.Checks.Single(c => c.Check == "duplicates").Parts["probably-one"]);
         Assert.Equal(HttpStatusCode.NotFound, await RefusedAsync(() => api.ChecksAsync("mallory", key)));

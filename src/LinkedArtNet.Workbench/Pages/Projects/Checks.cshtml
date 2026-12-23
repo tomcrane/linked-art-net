@@ -832,7 +832,8 @@ else
                 <td class="small">A place written with nothing to say which place of its name it is, which the rules matched to one outside @(Model.HomePlace ?? "the project's home place") while a place of that name stands in it. Some are right and some are not: each is confirmed, or said to be the one at home.</td>
                 <td>@if (Model.HomePlace is null) { <span class="small muted">the project has not said where home is (<a href="/p/@Model.Dataset/settings#home">Settings</a>)</span> } else { <text><strong>@Count("abroad").ToString("N0")</strong> place@(Count("abroad") == 1 ? "" : "s")<br /><span class="small muted">@PartCount("abroad", "one-at-home") with one place of the name at home</span></text> }</td>
             </tr>
-            <tr>
+            @* left out of a project where it lists nothing and never has: the back end does not count it there *@
+            <tr hidden="@(Model.Summary is not null && !Model.Summary.Checks.Any(x => x.Check == "joined"))">
                 <td><a href="/p/@Model.Dataset/checks?check=joined"><strong>Identifiers joined by a name alone</strong></a></td>
                 <td class="small">A person given a second source's identifier because that source has one record of the name, where the record's own dates do not fit or the string names a writer and the record has no date to check. The identifier is taken off, or the two are said to be one person.</td>
                 <td><strong>@Count("joined").ToString("N0")</strong> identifier@(Count("joined") == 1 ? "" : "s")<br /><span class="small muted">as the list was last made</span></td>

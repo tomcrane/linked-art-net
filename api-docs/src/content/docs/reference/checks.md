@@ -18,7 +18,7 @@ There are eight, each known by a word, and a ninth list that is not a fault foun
 | `abroad` | places the rules matched outside the project's home place on a name written with no qualifier, where the gazetteer has a place of that name at home: not all wrong, each for a look |
 | `cited` | strings on one record of a name, where another record of that name cites the string's book |
 | `thin` | places with no gazetteer's or Wikidata's identifier, whose name the gazetteer has |
-| `joined` | identifiers a person was given by a name alone, which the rules would no longer join |
+| `joined` | identifiers a person was given by a name alone, which the rules would no longer join; left out of the answer for a project where it lists nothing and no row of it was ever answered |
 | `work` | names joined, by a rule or by a person, to the heading a library's record of the name's own book names: to read, and to take back where wrong |
 
 Reading and deciding both need a `reviewer`. A project the person has no role in is answered `404`.

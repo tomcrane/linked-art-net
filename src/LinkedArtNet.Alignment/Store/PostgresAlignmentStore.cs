@@ -3275,6 +3275,9 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
                                 or (t.target = p.y and t.text like @prefix || '%' and position(p.x in t.text) > 0)))
             order by n1.records + n2.records desc, l1.label
             """);
+        // 16 s on the large project with the store warm, and past the usual 30 s just after a start (2026-12-23: the summary of
+        // checks failed twice then); the lists are kept once made, so the wait is the first asking's only
+        cmd.CommandTimeout = 120;
         Add(cmd, "dataset", dataset); Add(cmd, "prefix", twoThingsPrefix.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_"));
         var list = new List<PossibleDuplicate>();
         await using var r = await cmd.ExecuteReaderAsync(ct);

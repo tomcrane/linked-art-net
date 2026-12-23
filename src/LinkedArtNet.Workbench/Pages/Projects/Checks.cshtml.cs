@@ -35,6 +35,7 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
     public IReadOnlyList<NotName> NotNames { get; private set; } = [];
     public IReadOnlyList<Namesake> Namesakes { get; private set; } = [];
     public IReadOnlyList<JoinedIdentifier> Joined { get; private set; } = [];
+    public IReadOnlyList<AbroadPlace> Abroad { get; private set; } = [];
     public int YearsBefore { get; private set; }
     public IReadOnlyList<CitedString> Cited { get; private set; } = [];
     public int CitedTotal { get; private set; }
@@ -75,6 +76,7 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
                 ByWork = await Api.DecidedByWorkAsync(Reviewer, Dataset, Skip, Alone, ct);
                 if (TempData["FitRefused"] is string fitRefused) FitRefused = fitRefused.Split('\n', StringSplitOptions.RemoveEmptyEntries);
                 break;
+            case "abroad": { var list = await Api.CheckListAsync<AbroadList>(Reviewer, Dataset, "abroad", ct); (Abroad, HomePlace) = (list.Items, list.HomePlace); break; }
             case "joined": Joined = (await Api.CheckListAsync<JoinedList>(Reviewer, Dataset, "joined", ct)).Items; break;
             case "thin": { var list = await Api.CheckListAsync<ThinPlaceList>(Reviewer, Dataset, "thin", ct); (Thin, HomePlace) = (list.Items, list.HomePlace); break; }
             default:
@@ -141,6 +143,12 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
     public Task<IActionResult> OnPostOnePersonAsync(string id, string? why) => ActAsync("joined/right", new RightAsItIs(id, why), new { dataset = Dataset, check = "joined" });
 
     public Task<IActionResult> OnPostNotANamesakeAsync(string id, string? why) => ActAsync("namesakes/right", new RightAsItIs(id, why), new { dataset = Dataset, check = "namesakes" });
+
+    /// <summary>The place outside the home country is the one meant: confirmed, and off the list.</summary>
+    public Task<IActionResult> OnPostRightAbroadAsync(string id, string? why) => ActAsync("abroad/right", new RightAsItIs(id, why), new { dataset = Dataset, check = "abroad" });
+
+    /// <summary>The place is the one of its name at home that the row offered (the one chosen, where it offered several).</summary>
+    public Task<IActionResult> OnPostHomeAbroadAsync(string id, string? home) => ActAsync("abroad/home", new AbroadMend(id, home ?? ""), new { dataset = Dataset, check = "abroad" });
 
     /// <summary>The sixth check's mend: each string ticked is decided as the record whose source cites its book, as "Accept" on its card would decide it.</summary>
     public Task<IActionResult> OnPostMoveCitedAsync(string[]? move) =>

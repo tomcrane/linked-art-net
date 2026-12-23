@@ -6681,6 +6681,252 @@
         }
       }
     },
+    "/v1/projects/{project}/checks/abroad": {
+      "get": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Places matched outside the home country",
+        "description": "A place the rules settled, on a name written with no qualifier, onto a gazetteer\u0027s record that is not in the project\u0027s home place, where the gazetteer has a place of that name at home. Not every row is wrong: each is for a look. A place a person has decided or confirmed is not listed. Empty where the project\u0027s rules name no home place.",
+        "operationId": "ListPlacesAbroad",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AbroadList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/abroad/right": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Say a place outside the home country is the one meant",
+        "description": "The entity is confirmed as it stands, with a note, and leaves the list. Refused with 503 while the back end is in maintenance.",
+        "operationId": "KeepPlaceAbroad",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RightAsItIs"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/abroad/home": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Say a place is the one of its name at home",
+        "description": "\u0022home\u0022 is the gazetteer\u0027s record of the place at home, one of those the row offers. Every identifier the entity holds is removed; the entity is merged into the project\u0027s entity that already holds that record or, where none does, given the record. Its strings stay with it. Refused with 503 while the back end is in maintenance.",
+        "operationId": "MendPlaceAbroad",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbroadMend"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project}/checks/joined": {
       "get": {
         "tags": [
@@ -10185,6 +10431,178 @@
   },
   "components": {
     "schemas": {
+      "AbroadHome": {
+        "required": [
+          "uri",
+          "label",
+          "in",
+          "writtenAbout",
+          "heldBy",
+          "heldByLabel"
+        ],
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "in": {
+            "type": "string"
+          },
+          "writtenAbout": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "heldBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "heldByLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A place of the name at home: the gazetteer\u0027s record, its chain of wider places, how many Wikipedias write about it (0 when unknown), and the project\u0027s entity that already holds it, if one does."
+      },
+      "AbroadList": {
+        "required": [
+          "homePlace",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "homePlace": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbroadPlace"
+            }
+          }
+        },
+        "description": "The list of places matched outside the home country. \u0060HomePlace\u0060 is null, and the list empty, where the project\u0027s rules name no home place."
+      },
+      "AbroadMend": {
+        "required": [
+          "id",
+          "home"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          }
+        },
+        "description": "The place at home that a listed place is: \u0060Home\u0060 is the gazetteer\u0027s record, one of those the row offers."
+      },
+      "AbroadPlace": {
+        "required": [
+          "id",
+          "label",
+          "strings",
+          "matched",
+          "matchedLabel",
+          "matchedIn",
+          "homes",
+          "homesInAll"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "strings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbroadString"
+            }
+          },
+          "matched": {
+            "type": "string"
+          },
+          "matchedLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "matchedIn": {
+            "type": "string"
+          },
+          "homes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbroadHome"
+            }
+          },
+          "homesInAll": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "A place the rules settled, on a name written with no qualifier, onto a gazetteer\u0027s record outside the home place (\u0060Matched\u0060,\r\n\u0060MatchedLabel\u0060, and \u0060MatchedIn\u0060, the record\u0027s chain of wider places), with the entity\u0027s strings and the places of its\r\nname at home, the most written about first. \u0060Homes\u0060 holds three at most; \u0060HomesInAll\u0060 says how many there are."
+      },
+      "AbroadString": {
+        "required": [
+          "id",
+          "text",
+          "records",
+          "bare"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "text": {
+            "type": "string"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "bare": {
+            "type": "boolean"
+          }
+        },
+        "description": "A string of such a place: as written, the records it is in, and whether it is written with no qualifier."
+      },
       "AuthorityFound": {
         "required": [
           "uri",

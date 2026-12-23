@@ -32,7 +32,7 @@ public class ChecksApiTests(ApiFixture fixture)
         // counted: every check is named, with how many wait; the check of an import's places is not, in a project that took no
         // identifiers from an import
         var summary = await api.ChecksAsync("rita", key);
-        Assert.Equal(["duplicates", "notnames", "namesakes", "cited", "thin", "joined", "work"], summary.Checks.Select(c => c.Check));
+        Assert.Equal(["duplicates", "notnames", "namesakes", "abroad", "cited", "thin", "joined", "work"], summary.Checks.Select(c => c.Check));
         Assert.Equal(1, summary.Checks.Single(c => c.Check == "notnames").Waiting);
         Assert.Equal(0, summary.Checks.Single(c => c.Check == "duplicates").Parts["probably-one"]);
         Assert.Equal(HttpStatusCode.NotFound, await RefusedAsync(() => api.ChecksAsync("mallory", key)));
@@ -44,6 +44,11 @@ public class ChecksApiTests(ApiFixture fixture)
         Assert.Equal(0, (await api.CheckListAsync<CitedList>("rita", key, "cited")).Total);
         Assert.Empty((await api.CheckListAsync<ThinPlaceList>("rita", key, "thin")).Items);
         Assert.Empty((await api.CheckListAsync<JoinedList>("rita", key, "joined")).Items);
+        // places matched outside the home country: the list answers, and what is not on it cannot be decided there
+        var abroad = await api.CheckListAsync<AbroadList>("rita", key, "abroad");
+        Assert.Empty(abroad.Items);
+        Assert.Equal(summary.HomePlace, abroad.HomePlace);
+        Assert.Equal(HttpStatusCode.Conflict, await RefusedAsync(() => api.CheckActAsync("rita", key, "abroad/right", new RightAsItIs("https://data.example.org/nothing/place/none"))));
         Assert.True((await api.CheckListAsync<NamesakeList>("rita", key, "namesakes")).YearsBefore > 0);
 
         // an entity that is no name: listed with its string and the reason the string suggests, decided, and gone

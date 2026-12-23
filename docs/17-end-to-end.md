@@ -188,6 +188,10 @@ an auction house under five names over two centuries; "National Gallery" meaning
 - `BUILT` Pages for entities and their spellings, merging duplicates, searching, entering something by hand, and
   checks that list likely mistakes (duplicates, places, authors whose cited works the library holds, identifiers
   joined to a person by a name alone).
+- `BUILT` A check of places the rules matched outside the project's home country on a bare name, where a place of
+  that name is at home ("Boston" given to Massachusetts in a British library's catalogue). Some are right and some
+  are not: each row is confirmed, or said to be the one at home, in one press. `GAP` It lists nothing until the
+  project's rules say where home is, and a project made by the build command is never asked.
 - `BUILT` A list, among the checks, of every name joined to the heading that a library's record of its own book
   names, whether a rule or a person joined it, saying which rest on that library's word alone, with a take-back on
   each row: the place to catch the few where the library named the wrong person. `BUILT` One narrow question of each
@@ -371,8 +375,8 @@ do, another application will be able to do through the same API. The API has its
   what was said, the relations, the AI helper's answer and whether two models agree), what a person says of it
   kept in the project's rules, and the AI helper asked. The helper is now asked by the back end, with a key of the
   back end's own.
-- `BUILT` The checks through the API: how much each of the six holds, each check's list, the screen that decides
-  one place string by string, and everything a person does to a row (twelve acts).
+- `BUILT` The checks through the API: how much each holds, each check's list, the screen that decides
+  one place string by string, and everything a person does to a row.
 - `BUILT` The other lists through the API: what the desk set aside, the spellings of one thing and the act that
   says several strings are one, what people decided by hand beside what the rules alone would do now, the findings
   for the cataloguers (marked, taken to send, a joined name taken back), and the overrides as a file.

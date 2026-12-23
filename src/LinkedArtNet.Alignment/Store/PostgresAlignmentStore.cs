@@ -2232,6 +2232,50 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return (bool)(await cmd.ExecuteScalarAsync(ct))!;
     }
 
+    public async Task<IReadOnlyList<AbroadRow>> PlacesMatchedAbroadAsync(string dataset, string homePlace, CancellationToken ct = default, string? only = null)
+    {
+        // counted before it was built (2026-12-23, reports/q-abroad.sql): 781 such entities abroad on the largest project, 574 with a
+        // string that has no qualifier, 39 with a place of the name at home, 38 where a rule and not a person decided such a string
+        // (a person's decision of ANOTHER string of the entity does not take it off: "New York" is listed though someone decided
+        // "New York (Madison Avenue)" onto it).
+        // Each name is looked up on its own through TGN's label index, as the check of the import's places does.
+        await using var cmd = _db.CreateCommand(
+            """
+            with c as materialized (
+                select e.id, e.label, q.uri as matched, a.label as matched_label, a.data->>'parentString' as chain
+                from entities e
+                     join entity_equivalents q on q.entity_id = e.id and q.source = 'tgn'
+                     join authority_records a on a.uri = q.uri
+                where e.dataset = @dataset and e.class = 'Place' and e.merged_into is null and e.status = 'aligned'
+                  and (@only::text is null or e.id = @only)
+                  and a.data->>'parentString' is not null and a.data->>'parentString' not ilike @home
+                  and exists (select 1 from decisions d join source_strings s on s.id = d.source_string_id
+                              where d.valid and d.entity_id = e.id and s.raw !~ '[,(\[]' and d.method <> all(@persons)))
+            select c.id, c.label, c.matched, c.matched_label, c.chain,
+                   (select array_agg(s.id order by s.raw, s.id) from decisions d join source_strings s on s.id = d.source_string_id where d.valid and d.entity_id = c.id),
+                   (select array_agg(s.raw order by s.raw, s.id) from decisions d join source_strings s on s.id = d.source_string_id where d.valid and d.entity_id = c.id),
+                   (select array_agg(s.occurrences order by s.raw, s.id) from decisions d join source_strings s on s.id = d.source_string_id where d.valid and d.entity_id = c.id),
+                   t.uri, t.label, t.data->>'parentString', coalesce(h.sitelinks, 0), hold.id, hold.label
+            from c cross join lateral (select t.uri, t.label, t.data from authority_records t where t.source = 'tgn' and t.normalised_labels @> array[lower(c.label)]
+                                         and lower(t.label) = lower(c.label) and t.type = 'Place' and t.data->>'parentString' ilike @home offset 0) t
+                 left join lateral (select coalesce((x.data->>'sitelinks')::int, 0) as sitelinks from authority_records x
+                                    where x.source = 'wikidata' and x.same_as @> array[t.uri] order by 1 desc limit 1) h on true
+                 left join lateral (select x.id, x.label from entity_equivalents qq join entities x on x.id = qq.entity_id
+                                    where qq.uri = t.uri and x.dataset = @dataset and x.merged_into is null and x.id <> c.id limit 1) hold on true
+            order by c.label, c.id, t.uri
+            """);
+        cmd.CommandTimeout = 120;
+        Add(cmd, "dataset", dataset); Add(cmd, "home", Like(homePlace));
+        Add(cmd, "persons", new[] { DecisionMethod.Human, DecisionMethod.Override, DecisionMethod.ByRecord, DecisionMethod.Asserted, DecisionMethod.LlmProposedThenHuman });
+        cmd.Parameters.Add(new NpgsqlParameter("only", NpgsqlTypes.NpgsqlDbType.Text) { Value = (object?)only ?? DBNull.Value });
+        var list = new List<AbroadRow>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct))
+            list.Add(new AbroadRow(r.GetString(0), Str(r, 1), r.GetString(2), Str(r, 3), r.GetString(4), r.GetFieldValue<long[]>(5), r.GetFieldValue<string[]>(6), r.GetFieldValue<int[]>(7),
+                r.GetString(8), Str(r, 9) ?? "", Str(r, 10) ?? "", r.GetInt32(11), Str(r, 12), Str(r, 13)));
+        return list;
+    }
+
     public async Task<IReadOnlyList<AwayRow>> ImportedPlacesWithHomeNamesakesAsync(string dataset, string homePlace, CancellationToken ct = default)
     {
         // the source literal lets the lookup use TGN's own label index (schema version 5)

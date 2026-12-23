@@ -1007,6 +1007,22 @@ switch (args[0])
         return 0;
     }
 
+    // places-abroad --dataset X [--home "United Kingdom"]: the list of the check "places matched outside the home country", read
+    // only. --home tries a home place the project's rules do not name (a count before the rules say it).
+    case "places-abroad":
+    {
+        var project = await store.GetProjectAsync(dataset);
+        var manifest = project is null ? ProjectManifest.PmcDefault : ProjectManifest.FromJson(project.ManifestJson);
+        var home = Option("--home") ?? manifest.HomePlace;
+        if (string.IsNullOrWhiteSpace(home)) { Console.WriteLine($"dataset {dataset}: its rules name no home place, so nothing is listed; give --home to count for one"); return 0; }
+        var curation = new CurationService(store, scheme, new Reconciler(store, scheme, [], manifest.ToOptions()));
+        var listed = await curation.PlacesMatchedAbroadAsync(dataset, home);
+        foreach (var x in listed)
+            Console.WriteLine($"  {x.Label,-22} {x.Strings.Sum(t => t.Records),5} records  matched in {x.MatchedChain}  |  at home: {string.Join("; ", x.Homes.Take(3).Select(h => h.Chain))}{(x.Homes.Count > 3 ? $" and {x.Homes.Count - 3} more" : "")}");
+        Console.WriteLine($"dataset {dataset}: {listed.Count} places the rules matched outside {home} where a place of the name is in it ({listed.Count(x => x.Homes.Count == 1)} with one such place)");
+        return 0;
+    }
+
     case "settle-merged":
     {
         var project = await store.GetProjectAsync(dataset);

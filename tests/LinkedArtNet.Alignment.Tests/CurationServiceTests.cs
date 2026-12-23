@@ -103,6 +103,86 @@ public class CurationServiceTests(PostgresFixture pg)
     /// allows it; a person can change the class on the entity page, noted; a merge whose two entities differ in class can take the chosen one.
     /// </summary>
     [PostgresFact]
+    public async Task The_check_lists_places_the_rules_matched_outside_the_home_country()
+    {
+        // the owner, 2026-12-23, after four planted towns of a British library went to Massachusetts, Jamaica, Western Australia and
+        // Virginia: "That doesn't mean overseas matches are always wrong, but they definitely need checking". Names unlike any real
+        // place keep the test to its own rows
+        var ds = "cu-" + IdMinter.Generate(6);
+        var tag = "A" + IdMinter.Generate(8);
+        var scheme = new IdentifierScheme("https://data.example.org/" + ds);
+        var curation = new CurationService(pg.Store, scheme, new Reconciler(pg.Store, scheme, [], ProjectManifest.PmcDefault.ToOptions()));
+        const string home = "United Kingdom";
+        string TgnUri(string id) => $"http://vocab.getty.edu/tgn/{tag}{id}";
+        Task Tgn(string id, string label, string parent) => pg.Store.PutAuthorityAsync(new AuthorityRecord(TgnUri(id), "tgn", label, [label], "Place", null, [], $"{{\"parentString\":\"{parent}\"}}", DateTimeOffset.UtcNow, "test"));
+        async Task<Entity> Matched(string label, string tgn, string method, params string[] written)
+        {
+            var e = await pg.Store.AddEntityAsync(ds, new NewEntity(EntityClass.Place, label, Status: EntityStatus.Aligned), scheme);
+            await pg.Store.AddEquivalentAsync(e.Id, new Equivalent(TgnUri(tgn), "tgn", DecisionMethod.Vote, 1, DateTimeOffset.UtcNow));
+            foreach (var raw in written) await pg.Store.DecideAsync((await pg.Store.CollectAsync(ds, "place", raw)).Id, e.Id, method, null);
+            return e;
+        }
+        var (boston, perth, denver, salem, lima) = ("Bosto" + tag, "Pert" + tag, "Denve" + tag, "Sale" + tag, "Lim" + tag);
+        await Tgn("1", boston, "Suffolk, Massachusetts, United States, North and Central America, World");
+        await Tgn("2", boston, "Lincolnshire, England, United Kingdom, Europe, World");
+        await Tgn("3", perth, "Western Australia, Australia, Oceania, World");
+        await Tgn("4", perth, "Perth and Kinross, Scotland, United Kingdom, Europe, World");
+        await Tgn("5", perth, "Ontario, Canada, North and Central America, World"); // a third of the name, abroad: not a place at home
+        await Tgn("6", denver, "Denver, Colorado, United States, North and Central America, World");
+        await Tgn("7", denver, "Norfolk, England, United Kingdom, Europe, World");
+        await Tgn("8", salem, "Essex, Massachusetts, United States, North and Central America, World");
+        await Tgn("9", salem, "Carmarthenshire, Wales, United Kingdom, Europe, World");
+        await Tgn("10", lima, "Lima, Peru, South America, World"); // no place of the name at home
+        await Tgn("11", boston + " Spa", "Leeds, West Yorkshire, England, United Kingdom, Europe, World");
+
+        var inMass = await Matched(boston, "1", DecisionMethod.Vote, boston);
+        var inAustralia = await Matched(perth, "3", DecisionMethod.ExactName, perth, perth + "?");
+        var qualified = await Matched(denver, "6", DecisionMethod.Vote, denver + ", Colo.");       // every string says which place: not listed
+        var byPerson = await Matched(salem, "8", DecisionMethod.Human, salem);                      // a person decided its bare string: not listed
+        var alone = await Matched(lima, "10", DecisionMethod.Vote, lima);                           // nothing of the name at home: not listed
+        var atHome = await Matched(boston + " Spa", "11", DecisionMethod.Vote, boston + " Spa");   // matched at home: not listed
+
+        // nothing where the project has not said where home is
+        Assert.Empty(await curation.PlacesMatchedAbroadAsync(ds, null));
+        Assert.Empty(await curation.PlacesMatchedAbroadAsync(ds, " "));
+
+        var listed = await curation.PlacesMatchedAbroadAsync(ds, home);
+        Assert.Equal(new[] { inMass.Id, inAustralia.Id }.Order(StringComparer.Ordinal), listed.Select(p => p.EntityId).Order(StringComparer.Ordinal));
+        var row = listed.Single(p => p.EntityId == inMass.Id);
+        Assert.Equal((TgnUri("1"), "Suffolk, Massachusetts, United States, North and Central America, World"), (row.MatchedUri, row.MatchedChain));
+        Assert.Equal((TgnUri("2"), "Lincolnshire, England, United Kingdom, Europe, World"), (Assert.Single(row.Homes).Uri, row.Homes[0].Chain));
+        Assert.Equal([boston], row.Strings.Select(s => s.Raw));
+        var two = listed.Single(p => p.EntityId == inAustralia.Id);
+        Assert.Equal(TgnUri("4"), Assert.Single(two.Homes).Uri); // the Canadian one is no place at home
+        Assert.Equal(2, two.Strings.Count);
+
+        // only a place the row offers can be the one at home
+        await Assert.ThrowsAsync<InvalidOperationException>(() => curation.MendAbroadAsync(ds, inMass.Id, home, TgnUri("4"), "tester"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => curation.MendAbroadAsync(ds, alone.Id, home, TgnUri("2"), "tester"));
+
+        // "It is right": confirmed, and off the list for good
+        var kept = await curation.RightAbroadAsync(ds, inAustralia.Id, home, "tester", "published there");
+        Assert.Equal(EntityStatus.Confirmed, kept.Status);
+        Assert.Contains(kept.Equivalents, q => q.Uri == TgnUri("3"));
+        Assert.DoesNotContain(await curation.PlacesMatchedAbroadAsync(ds, home), p => p.EntityId == inAustralia.Id);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => curation.RightAbroadAsync(ds, inAustralia.Id, home, "tester", null));
+
+        // "It is the one at home": the identifier abroad goes, the one at home comes, the string stays, and the row is gone
+        var mended = await curation.MendAbroadAsync(ds, inMass.Id, home, TgnUri("2"), "tester");
+        Assert.Equal(inMass.Id, mended.Id);
+        Assert.Equal([TgnUri("2")], mended.Equivalents.Select(q => q.Uri));
+        Assert.Equal([boston], (await pg.Store.StringsForEntityAsync(mended.Id, 10)).Select(s => s.String.Raw));
+        Assert.Empty(await curation.PlacesMatchedAbroadAsync(ds, home));
+
+        // where the project already has the place at home, the row says so and the two are merged
+        var again = await Matched(boston, "1", DecisionMethod.Vote, boston + "?");
+        var offered = Assert.Single(await curation.PlacesMatchedAbroadAsync(ds, home));
+        Assert.Equal(mended.Id, Assert.Single(offered.Homes).HolderId);
+        Assert.Equal(mended.Id, (await curation.MendAbroadAsync(ds, again.Id, home, TgnUri("2"), "tester")).Id);
+        _ = (qualified, byPerson, atHome);
+    }
+
+    [PostgresFact]
     public async Task The_check_lists_places_an_import_aligned_to_a_namesake_abroad()
     {
         // the owner, 2026-11-15: the project's "Glasgow" on Glasgow, Kentucky. Names unlike any real place keep the test to its own rows

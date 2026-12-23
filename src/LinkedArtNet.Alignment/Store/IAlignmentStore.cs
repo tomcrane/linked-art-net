@@ -508,6 +508,13 @@ public interface IAlignmentStore
     /// <summary>Whether the project took identifiers from an earlier alignment (the 2024 import): the check of places the import aligned to a namesake has nothing to read without them.</summary>
     Task<bool> HasImportedIdentifiersAsync(string dataset, CancellationToken ct = default);
 
+    /// <summary>
+    /// For the check "places matched outside the home country": place entities, aligned and not confirmed, holding a TGN record
+    /// whose chain does not bear <paramref name="homePlace"/>, standing on at least one string with no qualifier that a rule and
+    /// not a person decided, each with the TGN places of its label whose chain does bear it. <paramref name="only"/> asks of one entity.
+    /// </summary>
+    Task<IReadOnlyList<AbroadRow>> PlacesMatchedAbroadAsync(string dataset, string homePlace, CancellationToken ct = default, string? only = null);
+
     Task<ProjectRemoval> RemoveProjectAsync(string dataset, bool remove, CancellationToken ct = default);
 
     /// <summary>The latest answer a helper gave about one string's card at the desk (<see cref="Reconciliation.DeskAdvice"/> as JSON), or null.</summary>

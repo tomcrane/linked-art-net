@@ -447,6 +447,51 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
         return entity;
     }
 
+    // ---- places matched outside the home country (2026-12-23) -----------------------------------------------------------
+
+    /// <summary>
+    /// The check "places matched outside the home country": a place the rules settled, on a name written with no qualifier, onto a
+    /// gazetteer's record that is not in the project's home place, where the gazetteer has a place of that name at home. Not every
+    /// row is wrong (a book published in New York says "New York"): each wants a look. Empty where the project names no home place.
+    /// The store's first cut is read again here as the rules read a chain (<see cref="Qualified.Contains"/>).
+    /// </summary>
+    public async Task<IReadOnlyList<AbroadPlace>> PlacesMatchedAbroadAsync(string dataset, string? homePlace, CancellationToken ct = default, string? only = null)
+    {
+        if (string.IsNullOrWhiteSpace(homePlace) || Qualified.Tokens(homePlace) is not { Count: > 0 } home) return [];
+        var found = new List<AbroadPlace>();
+        foreach (var rows in (await store.PlacesMatchedAbroadAsync(dataset, homePlace, ct, only)).GroupBy(r => r.EntityId))
+        {
+            if (rows.FirstOrDefault(r => !Qualified.Contains(r.MatchedChain, home)) is not { } first) continue;
+            var homes = rows.Where(r => Qualified.Contains(r.HomeChain, home)).GroupBy(r => r.HomeUri, StringComparer.Ordinal).Select(g => g.First())
+                .OrderByDescending(r => r.HomeSitelinks).ThenBy(r => r.HomeUri, StringComparer.Ordinal)
+                .Select(r => new AbroadHome(r.HomeUri, r.HomeLabel, r.HomeChain, r.HomeSitelinks, r.HolderId, r.HolderLabel)).ToList();
+            if (homes.Count == 0) continue;
+            found.Add(new AbroadPlace(first.EntityId, first.Label, first.MatchedUri, first.MatchedLabel, first.MatchedChain,
+                [.. first.StringIds.Select((id, k) => (id, first.Strings[k], first.Records[k]))], homes));
+        }
+        return found;
+    }
+
+    /// <summary>The place abroad is the one meant: the entity is confirmed, which takes it off the list for good, with a note saying where it was said.</summary>
+    public async Task<Entity> RightAbroadAsync(string dataset, string entityId, string? homePlace, string reviewer, string? why, CancellationToken ct = default)
+    {
+        var listed = (await PlacesMatchedAbroadAsync(dataset, homePlace, ct, entityId)).FirstOrDefault() ?? throw new InvalidOperationException("That place is not on the list any more.");
+        return await ConfirmAsync(dataset, listed.EntityId, reviewer, "at the checks, the place outside the home country is the one meant" + (string.IsNullOrWhiteSpace(why) ? "" : ": " + why.Trim()), ct);
+    }
+
+    /// <summary>
+    /// The place at home is the one meant: every identifier the entity holds is the place abroad's and is removed, and the entity is
+    /// merged into the project's entity for the place at home or given that place's identifier (<see cref="MendAwayAsync"/>, the
+    /// one way an entity is pointed at another place). The place must be one the row offers.
+    /// </summary>
+    public async Task<Entity> MendAbroadAsync(string dataset, string entityId, string? homePlace, string homeUri, string reviewer, CancellationToken ct = default)
+    {
+        var listed = (await PlacesMatchedAbroadAsync(dataset, homePlace, ct, entityId)).FirstOrDefault() ?? throw new InvalidOperationException("That place is not on the list any more.");
+        if (string.IsNullOrWhiteSpace(homeUri) || !listed.Homes.Any(h => h.Uri == homeUri)) throw new InvalidOperationException("Choose one of the places at home that the row offers.");
+        var entity = await OwnEntityAsync(dataset, listed.EntityId, ct);
+        return await MendAwayAsync(dataset, entity.Id, [.. entity.Equivalents.Select(q => q.Uri)], homeUri, reviewer, ct, "matched by the rules to a place of its name outside the home country");
+    }
+
     // ---- not a name --------------------------------------------------------------------------------------------------
 
     /// <summary>Why a string is not a name: the cataloguer wrote that nothing is known ("s.n.", sine nomine; "S.l.", sine loco; RDA's "[publisher not identified]"). The record is as it should be.</summary>
@@ -1040,7 +1085,8 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
     /// is merged into the project's entity that already holds the place at home, or, when none does, takes that place's identifier.
     /// Every part is noted as it is when done by hand. Returns the entity the strings now stand on.
     /// </summary>
-    public async Task<Entity> MendAwayAsync(string dataset, string entityId, IReadOnlyList<string> removeUris, string homeUri, string reviewer, CancellationToken ct = default)
+    public async Task<Entity> MendAwayAsync(string dataset, string entityId, IReadOnlyList<string> removeUris, string homeUri, string reviewer, CancellationToken ct = default,
+        string how = "aligned by the import to a namesake")
     {
         var entity = await OwnEntityAsync(dataset, entityId, ct);
         homeUri = AuthorityUris.Canonical(homeUri.Trim());
@@ -1053,7 +1099,7 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
         var where = home?.Label is null ? homeUri : $"{home.Label} ({homeUri})";
         if (holder is not null)
         {
-            await store.AddNoteAsync(dataset, entity.Id, reviewer, $"Mended from the checks: aligned by the import to a namesake; merged into {holder.Label ?? holder.Id}, which holds {where}.", ct);
+            await store.AddNoteAsync(dataset, entity.Id, reviewer, $"Mended from the checks: {how}; merged into {holder.Label ?? holder.Id}, which holds {where}.", ct);
             return await MergeAsync(dataset, entity.Id, holder.Id, reviewer, null, ct);
         }
         if (!entity.Equivalents.Any(q => q.Uri == homeUri)) await AddEquivalentAsync(dataset, entity.Id, homeUri, reviewer, ct);
@@ -1067,7 +1113,7 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
             var bare = Qualified.Split(old).Name;
             await SetLabelAsync(dataset, entity.Id, bare.Length > 0 && home.Labels.Append(named).Any(l => string.Equals(l, bare, StringComparison.OrdinalIgnoreCase)) ? bare : named, reviewer, ct);
         }
-        await store.AddNoteAsync(dataset, entity.Id, reviewer, $"Mended from the checks: aligned by the import to a namesake; now {where}.", ct);
+        await store.AddNoteAsync(dataset, entity.Id, reviewer, $"Mended from the checks: {how}; now {where}.", ct);
         return (await store.GetEntityAsync(entity.Id, ct))!;
     }
 

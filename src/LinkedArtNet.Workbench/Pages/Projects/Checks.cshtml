@@ -396,6 +396,75 @@ else if (Model.Check == "joined")
         </table>
     }
 }
+else if (Model.Check == "abroad")
+{
+    @* places matched outside the home country (the owner, 2026-12-23: "That doesn't mean overseas matches are always wrong, but they
+       definitely need checking"; both buttons on each row). Counted first with this condition: 38 on the largest project, right
+       and wrong among them. One act a button: the place abroad is right, or it is the one at home the row names; with several at
+       home the row has one choice and one button. Anything harder is the entity's own page. *@
+    <h2>Places matched outside the home country <span class="muted small">@Model.Abroad.Count</span></h2>
+    @if (Model.HomePlace is null)
+    {
+        <p class="notice">The project has not said where home is, so nothing can be listed here. The home place is part of the project's rules.</p>
+    }
+    else
+    {
+        <p class="small muted">A place whose name was written with nothing to say which place of that name it is, and which the rules matched to one outside @Model.HomePlace, where the gazetteer also has a place of that name in @Model.HomePlace. Not every row is wrong: a book published abroad names a place abroad. Look at the records, then say which it is. A place you confirm leaves the list.</p>
+        @if (Model.Abroad.Count == 0) { <p class="notice">Nothing is listed.</p> }
+        else
+        {
+            <table class="checks">
+                <thead><tr><th>Place</th><th>Written as</th><th>Matched to</th><th>Of that name in @Model.HomePlace</th><th>Decide</th></tr></thead>
+                <tbody>
+                @foreach (var p in Model.Abroad)
+                {
+                    var formId = "ab-" + p.Id.GetHashCode().ToString("x");
+                    // where a place is, for a button to name: its chain without the continent and "World", which tell nothing apart
+                    Func<string, string> within = chain => string.Join(", ", chain.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+                        .Where(x => x is not ("World" or "Europe" or "Asia" or "Africa" or "Oceania" or "North and Central America" or "South America" or "Antarctica")));
+                    <tr>
+                        <td><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(p.Id)" target="_blank" rel="noopener"><strong>@(p.Label ?? p.Id)</strong></a></td>
+                        <td class="small">
+                            @foreach (var s in p.Strings.Take(4))
+                            {
+                                <div><a href="/p/@Model.Dataset/review?id=@s.Id" target="_blank" rel="noopener" title="The string's card, with its records">“@s.Text”</a> <span class="muted">· @s.Records.ToString("N0") record@(s.Records == 1 ? "" : "s")</span></div>
+                            }
+                            @if (p.Strings.Count > 4) { <div class="muted">and @(p.Strings.Count - 4) more, on the entity's page</div> }
+                        </td>
+                        <td class="small"><a href="@p.Matched" target="_blank" rel="noopener">@(p.MatchedLabel ?? p.Matched.Split('/')[^1])</a><br /><span class="muted">@p.MatchedIn</span></td>
+                        <td class="small">
+                            @foreach (var h in p.Homes)
+                            {
+                                <label style="display:block; font-weight:normal; text-transform:none; letter-spacing:0">
+                                    @if (p.Homes.Count > 1) { <input type="radio" name="home" value="@h.Uri" form="@formId" required /> }
+                                    <a href="@h.Uri" target="_blank" rel="noopener">@h.Label</a> <span class="muted">· @h.In@(h.WrittenAbout > 0 ? $" · written about in {h.WrittenAbout}" : "")</span>
+                                    @if (h.HeldBy is not null) { <br /><span class="muted">the project's <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(h.HeldBy)" target="_blank" rel="noopener">@(h.HeldByLabel ?? h.HeldBy)</a> is this place already: the two would be merged</span> }
+                                </label>
+                            }
+                            @if (p.HomesInAll > p.Homes.Count) { <div class="muted">and @(p.HomesInAll - p.Homes.Count) more of the name: on the entity's page</div> }
+                        </td>
+                        <td class="small">
+                            <form method="post" asp-page-handler="RightAbroad" class="inline"><input type="hidden" name="id" value="@p.Id" /><button type="submit" class="secondary small" title="Confirms the entity as it stands; it leaves the list">It is right: @(p.MatchedLabel ?? p.Label) (@within(p.MatchedIn))</button></form>
+                            <form method="post" asp-page-handler="HomeAbroad" id="@formId" class="inline" style="display:block; margin-top:.4rem">
+                                <input type="hidden" name="id" value="@p.Id" />
+                                @if (p.Homes.Count == 1)
+                                {
+                                    <input type="hidden" name="home" value="@p.Homes[0].Uri" />
+                                    <button type="submit" class="secondary small" title="Removes the identifiers of the place abroad and gives the entity the place at home">It is the one at home: @p.Homes[0].Label (@within(p.Homes[0].In))</button>
+                                }
+                                else
+                                {
+                                    <button type="submit" class="secondary small" style="white-space:nowrap" title="Removes the identifiers of the place abroad and gives the entity the place at home that you chose">It is the one at home that I chose</button>
+                                }
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    }
+}
 else if (Model.Check == "namesakes")
 {
     @* the fifth check (2026-11-27, from the desk run of 2026-11-25, which found James Thomson of an 1824 record aligned to an actress born
@@ -696,6 +765,12 @@ else
                 <td><a href="/p/@Model.Dataset/checks?check=namesakes"><strong>People aligned to a namesake</strong></a></td>
                 <td class="small">A person with an identifier whose source says they were born after the first record that names them, or too few years before it. The identifiers of the namesake are removed, and the strings decided again where none is left.</td>
                 <td><strong>@Count("namesakes").ToString("N0")</strong> @(Count("namesakes") == 1 ? "person" : "people")<br /><span class="small muted">@PartCount("namesakes", "none-born-in-time") with no identifier born in time</span></td>
+            </tr>
+            <tr>
+                @* with no home place named there is nothing to open: the line says so (2026-12-23) *@
+                <td>@if (Model.HomePlace is null) { <strong>Places matched outside the home country</strong> } else { <a href="/p/@Model.Dataset/checks?check=abroad"><strong>Places matched outside the home country</strong></a> }</td>
+                <td class="small">A place written with nothing to say which place of its name it is, which the rules matched to one outside @(Model.HomePlace ?? "the project's home place") while a place of that name stands in it. Some are right and some are not: each is confirmed, or said to be the one at home.</td>
+                <td>@if (Model.HomePlace is null) { <span class="small muted">the project has not said where home is</span> } else { <text><strong>@Count("abroad").ToString("N0")</strong> place@(Count("abroad") == 1 ? "" : "s")<br /><span class="small muted">@PartCount("abroad", "one-at-home") with one place of the name at home</span></text> }</td>
             </tr>
             <tr>
                 <td><a href="/p/@Model.Dataset/checks?check=joined"><strong>Identifiers joined by a name alone</strong></a></td>

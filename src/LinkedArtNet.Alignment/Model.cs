@@ -504,6 +504,28 @@ public sealed record SourceRecord(string System, string RecordId, string? Title,
 
 /// <summary>The records a string occurs in that share one value of a field, for the desk: the value (null when the records have none), how many records, and the first few.</summary>
 /// <summary>
+/// A row of the check "places matched outside the home country" as the store gives it (2026-12-23): a place the rules settled, a
+/// gazetteer's record it holds that is not in the home place, the entity's strings, and one place of its name that is at home.
+/// One row for each such pair of a record held and a place at home.
+/// </summary>
+public sealed record AbroadRow(string EntityId, string? Label, string MatchedUri, string? MatchedLabel, string MatchedChain,
+    IReadOnlyList<long> StringIds, IReadOnlyList<string> Strings, IReadOnlyList<int> Records,
+    string HomeUri, string HomeLabel, string HomeChain, int HomeSitelinks, string? HolderId, string? HolderLabel);
+
+/// <summary>A place of the entity's name in the home place: the gazetteer's record, where it is, how written about, and the project's entity that already holds it, if one does.</summary>
+public sealed record AbroadHome(string Uri, string Label, string Chain, int Sitelinks, string? HolderId, string? HolderLabel);
+
+/// <summary>
+/// A place the rules matched outside the project's home country on a name written with no qualifier, where the gazetteer has a place
+/// of that name at home (the owner, 2026-12-23: "essential for British archives. That doesn't mean overseas matches are always
+/// wrong, but they definitely need checking"). Counted before it was built: 38 on a library of some 56,000 records, among them
+/// Devon in Pennsylvania and Belfast in Maine, and New York and Denver, which are right. <see cref="Homes"/> has the most written
+/// about first.
+/// </summary>
+public sealed record AbroadPlace(string EntityId, string? Label, string MatchedUri, string? MatchedLabel, string MatchedChain,
+    IReadOnlyList<(long Id, string Raw, int Records)> Strings, IReadOnlyList<AbroadHome> Homes);
+
+/// <summary>
 /// A place entity whose imported Wikidata item may be a namesake of the place meant (a check on the store's entities; the owner,
 /// 2026-11-15): the item and what it says of itself, and the most written-about place of the same name in the project's home place.
 /// </summary>

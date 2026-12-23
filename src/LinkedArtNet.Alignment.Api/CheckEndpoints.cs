@@ -51,6 +51,13 @@ public static class CheckEndpoints
     private static Wire.NotName Of(NotNameEntity n) =>
         new(n.EntityId, n.Label, n.Class.ToLowerInvariant(), [.. n.Strings.Select((s, k) => new Wire.TextOfString(n.StringIds[k], s))], n.Records, n.Queued, CurationService.SuggestedReason(n.Strings));
 
+    /// <summary>How many places at home a row carries; the rest are counted.</summary>
+    private const int HomesShown = 3;
+
+    private static Wire.AbroadPlace Of(AbroadPlace p) =>
+        new(p.EntityId, p.Label, [.. p.Strings.Select(s => new Wire.AbroadString(s.Id, s.Raw, s.Records, s.Raw.IndexOfAny([',', '(', '[']) < 0))], p.MatchedUri, p.MatchedLabel, p.MatchedChain,
+            [.. p.Homes.Take(HomesShown).Select(h => new Wire.AbroadHome(h.Uri, h.Label, h.Chain, h.Sitelinks, h.HolderId, h.HolderLabel))], p.Homes.Count);
+
     private static Wire.Namesake Of(NamesakePerson p)
     {
         var kept = p.Kept.Select(i => i.Uri).ToHashSet(StringComparer.Ordinal);
@@ -335,6 +342,7 @@ public static class CheckEndpoints
                 !imported ? null : new("places", "Places the import aligned to a namesake", kept.Away.Count, new Dictionary<string, int> { ["noted"] = kept.Away.Count(f => f.Reason is not null) }),
                 new("notnames", "Entities that are not names", kept.NotNames.Count, new Dictionary<string, int> { ["records"] = kept.NotNames.Sum(n => n.Records) }),
                 new("namesakes", "People aligned to a namesake", kept.Namesakes.Count, new Dictionary<string, int> { ["none-born-in-time"] = kept.Namesakes.Count(n => n.Kept.Count == 0) }),
+                new("abroad", CheckLists.AbroadTitle, kept.Abroad.Count, new Dictionary<string, int> { ["one-at-home"] = kept.Abroad.Count(a => a.Homes.Count == 1) }),
                 new("cited", "Authors whose book another record cites", kept.Cited.Select(c => c.StringId).Distinct().Count(), new Dictionary<string, int>()),
                 new("thin", "Places that say too little", kept.Thin.Count, new Dictionary<string, int> { ["one-to-give"] = kept.Thin.Count(t => t.Offer is not null && t.Holder is null) }),
                 new("joined", CheckLists.JoinedTitle, kept.Joined.Count, new Dictionary<string, int>()),
@@ -442,6 +450,32 @@ public static class CheckEndpoints
                 return new($"\"{entity.Label}\" noted as rightly aligned; it is off the list.", Ref(entity), false);
             }, ct))
         .Decided("KeepNamesake", "Say a person is rightly aligned", "The source's date is the one that is wrong: the row leaves the list with a note saying so.");
+
+        checks.MapGet("/abroad", async (string project, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
+        {
+            var (p, refused) = await ReadAsync(http, access, store, projects, project, ct);
+            if (refused is not null) return refused;
+            return Results.Ok(new Wire.AbroadList(p!.Manifest.HomePlace, [.. (await p.Curation.PlacesMatchedAbroadAsync(p.Project.Dataset, p.Manifest.HomePlace, ct)).Select(Of)]));
+        })
+        .Listed<Wire.AbroadList>("ListPlacesAbroad", CheckLists.AbroadTitle, "A place the rules settled, on a name written with no qualifier, onto a gazetteer's record that is not in the project's home place, where the gazetteer has a place of that name at home. Not every row is wrong: each is for a look. A place a person has decided or confirmed is not listed. Empty where the project's rules name no home place.");
+
+        checks.MapPost("/abroad/right", (string project, Wire.RightAsItIs body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var entity = await p.Curation.RightAbroadAsync(p.Project.Dataset, body.Id, p.Manifest.HomePlace, who, body.Why, ct);
+                return new($"\"{entity.Label}\" confirmed as the place it is matched to; it is off the list.", Ref(entity), false);
+            }, ct))
+        .Decided("KeepPlaceAbroad", "Say a place outside the home country is the one meant", "The entity is confirmed as it stands, with a note, and leaves the list.");
+
+        checks.MapPost("/abroad/home", (string project, Wire.AbroadMend body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var label = (await store.GetEntityAsync(body.Id, ct))?.Label ?? body.Id;
+                var entity = await p.Curation.MendAbroadAsync(p.Project.Dataset, body.Id, p.Manifest.HomePlace, body.Home ?? "", who, ct);
+                return new(entity.Id != body.Id ? $"\"{label}\": its identifiers of the place abroad removed, and it is merged into \"{entity.Label}\", which is the place at home."
+                    : $"\"{label}\": its identifiers of the place abroad removed, and the identifier of the place at home given to it.", Ref(entity), false);
+            }, ct))
+        .Decided("MendPlaceAbroad", "Say a place is the one of its name at home", "\"home\" is the gazetteer's record of the place at home, one of those the row offers. Every identifier the entity holds is removed; the entity is merged into the project's entity that already holds that record or, where none does, given the record. Its strings stay with it.");
 
         checks.MapGet("/joined", async (string project, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
         {

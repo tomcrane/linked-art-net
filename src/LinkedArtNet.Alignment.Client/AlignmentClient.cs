@@ -89,7 +89,7 @@ public interface IAlignmentApi
     Task<JsonElement> OverridesAsync(string actingFor, string project, CancellationToken ct = default);
     /// <summary>How much each check holds, as last counted.</summary>
     Task<ChecksSummary> ChecksAsync(string actingFor, string project, CancellationToken ct = default);
-    /// <summary>One check's list, made afresh: <paramref name="check"/> is its word ("duplicates", "places", "notnames", "namesakes", "cited", "thin") and <typeparamref name="T"/> its list (<see cref="DuplicateList"/>, <see cref="AwayPlaceList"/>, <see cref="NotNameList"/>, <see cref="NamesakeList"/>, <see cref="CitedList"/>, <see cref="ThinPlaceList"/>).</summary>
+    /// <summary>One check's list, made afresh: <paramref name="check"/> is its word ("duplicates", "places", "notnames", "namesakes", "abroad", "cited", "thin") and <typeparamref name="T"/> its list (<see cref="DuplicateList"/>, <see cref="AwayPlaceList"/>, <see cref="NotNameList"/>, <see cref="NamesakeList"/>, <see cref="CitedList"/>, <see cref="ThinPlaceList"/>).</summary>
     Task<T> CheckListAsync<T>(string actingFor, string project, string check, CancellationToken ct = default);
     /// <summary>What there is to decide of one place of the first check; the two searches are optional.</summary>
     Task<PlaceDecision> PlaceDecisionAsync(string actingFor, string project, string id, string? find = null, string? ifind = null, CancellationToken ct = default);

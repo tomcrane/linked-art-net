@@ -7,7 +7,7 @@ sidebar:
 
 A **check** is a test run over the project's own entities that lists what it finds doubtful. Nothing on a list is
 changed until a person says so: each row is decided by one of the acts below, or on [the entity](../entity/) itself.
-There are seven, each known by a word, and an eighth list that is not a fault found but something to read:
+There are eight, each known by a word, and a ninth list that is not a fault found but something to read:
 
 | Check | Lists |
 | --- | --- |
@@ -15,6 +15,7 @@ There are seven, each known by a word, and an eighth list that is not a fault fo
 | `places` | places an import aligned to a namesake of the place meant; left out of the answer for a project that took no identifiers from an import |
 | `notnames` | entities every one of whose strings is no name ("s.n.", "S.l.", a stray letter) |
 | `namesakes` | people with an identifier born too late for the first record that names them |
+| `abroad` | places the rules matched outside the project's home place on a name written with no qualifier, where the gazetteer has a place of that name at home: not all wrong, each for a look |
 | `cited` | strings on one record of a name, where another record of that name cites the string's book |
 | `thin` | places with no gazetteer's or Wikidata's identifier, whose name the gazetteer has |
 | `joined` | identifiers a person was given by a name alone, which the rules would no longer join |
@@ -40,6 +41,7 @@ On [an entity](../entity/), `onChecks` names the `places` check by the word `awa
     { "check": "places", "title": "Places the import aligned to a namesake", "waiting": 2, "parts": { "noted": 2 } },
     { "check": "notnames", "title": "Entities that are not names", "waiting": 0, "parts": { "records": 0 } },
     { "check": "namesakes", "title": "People aligned to a namesake", "waiting": 31, "parts": { "none-born-in-time": 12 } },
+    { "check": "abroad", "title": "Places matched outside the home country", "waiting": 38, "parts": { "one-at-home": 17 } },
     { "check": "cited", "title": "Authors whose book another record cites", "waiting": 418, "parts": {} },
     { "check": "thin", "title": "Places that say too little", "waiting": 99, "parts": { "one-to-give": 40 } }
   ]
@@ -47,7 +49,9 @@ On [an entity](../entity/), `onChecks` names the `places` check by the word `awa
 ```
 
 `waiting` is how many rows the check holds; `parts` counts some of them by name (for `places`, `noted` is how many
-were left with a note; for `notnames`, `records` is how many records the entities stand in).
+were left with a note; for `notnames`, `records` is how many records the entities stand in; for `abroad`,
+`one-at-home` is how many have exactly one place of the name at home). Where `homePlace` is null the project's rules
+name no home place, and `abroad` counts nothing.
 
 The counts come from the lists **as kept**: made at the first asking (some seconds for a large project), served as
 they stand afterwards, made again behind the answer once two minutes old, and dropped when something is decided
@@ -98,6 +102,23 @@ suggest: `nothing-known` (the cataloguer's "s.n.", "S.l.", "[publisher not ident
 (`id`, `label`), the year of that first record (`firstYear`), their `strings`, and their `identifiers`: `uri`,
 `source`, `label`, `born` (where its source says), `tooLate`, and `kept`: whether the check would keep it (where
 none was born in time, none is kept: the whole cluster is another person's).
+
+### `GET /v1/projects/{project}/checks/abroad`
+
+Places the rules matched outside the home country. A row is a place entity that is aligned and not confirmed, holds
+a gazetteer's (TGN's) record whose chain of wider places does not name the project's home place, and stands on at
+least one string written with no qualifier (no comma, parenthesis or bracket) that a rule and not a person decided,
+where the gazetteer has a place of the same name whose chain does name the home place. Some rows are right (a book
+published abroad names a place abroad) and some are not; the check lists both for a person to say. `homePlace` is
+the project's; where it is null, `items` is empty.
+
+| Of an item | |
+| --- | --- |
+| `id`, `label` | the entity |
+| `strings[]` | each string on it: `id`, `text`, `records` (how many records it is in), `bare` (written with no qualifier) |
+| `matched`, `matchedLabel`, `matchedIn` | the gazetteer's record it holds, its name, and the places that is in, narrowest first |
+| `homes[]` | up to three places of the name at home, the most written about first: `uri`, `label`, `in` (its chain), `writtenAbout` (Wikipedias, 0 when not known), and `heldBy`, `heldByLabel` when an entity of the project already holds that record |
+| `homesInAll` | how many places of the name are at home in all |
 
 ### `GET /v1/projects/{project}/checks/joined`
 
@@ -239,6 +260,8 @@ the back end is [in maintenance](../state/#maintenance).
 | `namesakes/mend` | `{ "id", "keep": [] }` | the identifiers named are kept and the rest removed; with none kept, the strings are decided again without the entity |
 | `namesakes/string` | `{ "id", "string" }` | the entity is right, and this one string is another person of the name: taken off and decided again |
 | `namesakes/right` | `{ "id", "why" }` | the source's date is what is wrong: off the list, with a note |
+| `abroad/right` | `{ "id", "why" }` | the place abroad is the one meant: the entity is confirmed, with a note, and leaves the list |
+| `abroad/home` | `{ "id", "home" }` | the place is the one at home: `home` is one of the row's `homes[].uri`. Every identifier the entity holds is removed, and it is merged into the project's entity that holds that record or, where none does, given it; its strings stay |
 | `joined/remove` | `{ "id", "uris": [] }` | the identifier is another person's of the name: taken off the entity, whose strings and other identifiers stay |
 | `joined/right` | `{ "id", "why" }` | the two records are one person's: off the list, with a note |
 | `cited/move` | `{ "moves": [{ "string", "uri" }] }` | each string decided as the record that cites its book |

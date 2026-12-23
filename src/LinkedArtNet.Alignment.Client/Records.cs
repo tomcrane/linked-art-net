@@ -1028,6 +1028,25 @@ public sealed record NamesakeId(string Uri, string Source, string? Label, int? B
 /// <summary>The identifiers to keep on a person; the rest are removed.</summary>
 public sealed record NamesakeMend(string Id, IReadOnlyList<string>? Keep = null);
 
+/// <summary>The list of places matched outside the home country. <c>HomePlace</c> is null, and the list empty, where the project's rules name no home place.</summary>
+public sealed record AbroadList(string? HomePlace, IReadOnlyList<AbroadPlace> Items);
+
+/// <summary>
+/// A place the rules settled, on a name written with no qualifier, onto a gazetteer's record outside the home place (<c>Matched</c>,
+/// <c>MatchedLabel</c>, and <c>MatchedIn</c>, the record's chain of wider places), with the entity's strings and the places of its
+/// name at home, the most written about first. <c>Homes</c> holds three at most; <c>HomesInAll</c> says how many there are.
+/// </summary>
+public sealed record AbroadPlace(string Id, string? Label, IReadOnlyList<AbroadString> Strings, string Matched, string? MatchedLabel, string MatchedIn, IReadOnlyList<AbroadHome> Homes, int HomesInAll);
+
+/// <summary>A string of such a place: as written, the records it is in, and whether it is written with no qualifier.</summary>
+public sealed record AbroadString(long Id, string Text, int Records, bool Bare);
+
+/// <summary>A place of the name at home: the gazetteer's record, its chain of wider places, how many Wikipedias write about it (0 when unknown), and the project's entity that already holds it, if one does.</summary>
+public sealed record AbroadHome(string Uri, string Label, string In, int WrittenAbout, string? HeldBy, string? HeldByLabel);
+
+/// <summary>The place at home that a listed place is: <c>Home</c> is the gazetteer's record, one of those the row offers.</summary>
+public sealed record AbroadMend(string Id, string Home);
+
 /// <summary>The seventh check's list: identifiers joined to a person by a name alone, which the rules as they now stand would not join.</summary>
 public sealed record JoinedList(IReadOnlyList<JoinedIdentifier> Items);
 

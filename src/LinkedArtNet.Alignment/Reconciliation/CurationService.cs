@@ -462,8 +462,12 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
         foreach (var rows in (await store.PlacesMatchedAbroadAsync(dataset, homePlace, ct, only)).GroupBy(r => r.EntityId))
         {
             if (rows.FirstOrDefault(r => !Qualified.Contains(r.MatchedChain, home)) is not { } first) continue;
+            // an entity is listed when a place of EXACTLY its name is at home (the condition that was counted); the places offered
+            // are also those the gazetteer knows by the name among others ("Kingston upon Thames" for "Kingston"), after the exact ones
+            bool Exact(AbroadRow r) => string.Equals(r.HomeLabel, r.Label, StringComparison.OrdinalIgnoreCase);
+            if (!rows.Any(r => Exact(r) && Qualified.Contains(r.HomeChain, home))) continue;
             var homes = rows.Where(r => Qualified.Contains(r.HomeChain, home)).GroupBy(r => r.HomeUri, StringComparer.Ordinal).Select(g => g.First())
-                .OrderByDescending(r => r.HomeSitelinks).ThenBy(r => r.HomeUri, StringComparer.Ordinal)
+                .OrderByDescending(r => r.HomeSitelinks).ThenByDescending(Exact).ThenBy(r => r.HomeLabel, StringComparer.OrdinalIgnoreCase).ThenBy(r => r.HomeChain, StringComparer.Ordinal)
                 .Select(r => new AbroadHome(r.HomeUri, r.HomeLabel, r.HomeChain, r.HomeSitelinks, r.HolderId, r.HolderLabel)).ToList();
             if (homes.Count == 0) continue;
             var strings = first.StringIds.Select((id, k) => (Id: id, Raw: first.Strings[k], Records: first.Records[k])).ToList();

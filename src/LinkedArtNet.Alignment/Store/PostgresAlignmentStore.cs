@@ -2279,6 +2279,9 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         // whose records have a decision of their own has nothing left to look at, and does not list its place. A string with no
         // record of its own counts as before.
         // Each name is looked up on its own through TGN's label index, as the check of the import's places does.
+        // The places at home are those the gazetteer gives the name among ITS names, not only as its first (the owner, 2026-12-23:
+        // "Kingston" could not be said to be Kingston upon Thames); whether a place of exactly the name is among them, which is
+        // what lists the entity, is the caller's to say.
         await using var cmd = _db.CreateCommand(
             """
             with c as materialized (
@@ -2301,7 +2304,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
                    (select array_agg(s.occurrences order by s.raw, s.id) from decisions d join source_strings s on s.id = d.source_string_id where d.valid and d.entity_id = c.id),
                    t.uri, t.label, t.data->>'parentString', coalesce(h.sitelinks, 0), hold.id, hold.label
             from c cross join lateral (select t.uri, t.label, t.data from authority_records t where t.source = 'tgn' and t.normalised_labels @> array[lower(c.label)]
-                                         and lower(t.label) = lower(c.label) and t.type = 'Place' and t.data->>'parentString' ilike @home offset 0) t
+                                         and t.type = 'Place' and t.data->>'parentString' ilike @home offset 0) t
                  left join lateral (select coalesce((x.data->>'sitelinks')::int, 0) as sitelinks from authority_records x
                                     where x.source = 'wikidata' and x.same_as @> array[t.uri] order by 1 desc limit 1) h on true
                  left join lateral (select x.id, x.label from entity_equivalents qq join entities x on x.id = qq.entity_id

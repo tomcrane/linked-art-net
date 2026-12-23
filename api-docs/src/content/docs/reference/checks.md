@@ -122,7 +122,7 @@ when it is confirmed, mended, or has no such record waiting.
 | `id`, `label` | the entity |
 | `strings[]` | each string on it: `id`, `text`, `records` (how many records it is in), `bare` (written with no qualifier) |
 | `matched`, `matchedLabel`, `matchedIn` | the gazetteer's record it holds, its name, and the places that is in, narrowest first |
-| `homes[]` | up to three places of the name at home, the most written about first: `uri`, `label`, `in` (its chain), `writtenAbout` (Wikipedias, 0 when not known), and `heldBy`, `heldByLabel` when an entity of the project already holds that record |
+| `homes[]` | up to thirty places at home that the gazetteer knows by the name, whether as its first name or among its others ("Kingston upon Thames" for "Kingston"); the most written about first, then those of exactly the name: `uri`, `label`, `in` (its chain), `writtenAbout` (Wikipedias, 0 when not known), and `heldBy`, `heldByLabel` when an entity of the project already holds that record |
 | `homesInAll` | how many places of the name are at home in all |
 | `records[]` | up to twelve of the records that wait: `key` (names the record in a decision), `string` and `text` (the string it is under), and `record`, the record as the desk card gives it: `system`, `systemName`, `record`, `url` (the record's own page, where the project has one), `title`, `date`, `field`, and `naming[]`, the record's naming fields (`name`, `values`), the string's own field first |
 | `waiting` | how many records wait in all |

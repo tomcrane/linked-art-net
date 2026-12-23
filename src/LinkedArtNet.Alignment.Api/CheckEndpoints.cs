@@ -52,7 +52,7 @@ public static class CheckEndpoints
         new(n.EntityId, n.Label, n.Class.ToLowerInvariant(), [.. n.Strings.Select((s, k) => new Wire.TextOfString(n.StringIds[k], s))], n.Records, n.Queued, CurationService.SuggestedReason(n.Strings));
 
     /// <summary>How many places at home a row carries; the rest are counted.</summary>
-    private const int HomesShown = 3;
+    private const int HomesShown = 30;
 
     private static Wire.AbroadPlace Of(AbroadPlace p, ProjectManifest manifest) =>
         new(p.EntityId, p.Label, [.. p.Strings.Select(s => new Wire.AbroadString(s.Id, s.Raw, s.Records, CurationService.IsBare(s.Raw)))], p.MatchedUri, p.MatchedLabel, p.MatchedChain,

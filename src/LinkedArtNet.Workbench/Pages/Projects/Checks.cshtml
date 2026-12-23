@@ -441,13 +441,19 @@ else if (Model.Check == "abroad")
                         </td>
                         <td class="small"><a href="@p.Matched" target="_blank" rel="noopener">@(p.MatchedLabel ?? p.Matched.Split('/')[^1])</a><br /><span class="muted">@p.MatchedIn</span></td>
                         <td class="small">
+                            @* the first few in sight, the rest a press away: any of them may be chosen *@
+                            @{ const int inSight = 4; var k = 0; }
                             @foreach (var h in p.Homes)
                             {
+                                if (k++ == inSight) { @:<details><summary class="muted">and @(p.Homes.Count - inSight) more of the name in @Model.HomePlace</summary>
+                                }
                                 <label style="display:block; font-weight:normal; text-transform:none; letter-spacing:0">
                                     @if (p.Homes.Count > 1) { <input type="radio" name="home" value="@h.Uri" form="@formId" required /> }
                                     <a href="@h.Uri" target="_blank" rel="noopener">@h.Label</a> <span class="muted">· @h.In@(h.WrittenAbout > 0 ? $" · written about in {h.WrittenAbout}" : "")</span>
                                     @if (h.HeldBy is not null) { <br /><span class="muted">the project's <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(h.HeldBy)" target="_blank" rel="noopener">@(h.HeldByLabel ?? h.HeldBy)</a> is this place already: the two would be merged</span> }
                                 </label>
+                            }
+                            @if (p.Homes.Count > inSight) { @:</details>
                             }
                             @if (p.HomesInAll > p.Homes.Count) { <div class="muted">and @(p.HomesInAll - p.Homes.Count) more of the name: on the entity's page</div> }
                         </td>

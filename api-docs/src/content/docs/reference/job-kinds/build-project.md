@@ -20,8 +20,8 @@ The project must exist, with its rules saved, before it is built.
 
 | Step | What it does |
 | --- | --- |
-| `collect` | reads the export, making the project's strings (as [`collect`](../collect/) with `create`) |
-| `output-profile` | drafts the project's first [output profile](../../output/#the-output-profile) from the export (what MARC itself settles filled in, for a MARC export) and records the export's name with it, for the writing of the output. A project that has a profile for the system keeps it as it is: only the export's name is recorded |
+| `collect` | reads the export, making the project's strings (as [`collect`](../collect/) with `create`); with `more`, each system's export in turn |
+| `output-profile` | for each system: drafts the project's first [output profile](../../output/#the-output-profile) from the export (what MARC itself settles filled in, for a MARC export) and records the export's name with it, for the writing of the output. A project that has a profile for the system keeps it as it is: only the export's name is recorded |
 | `families` | reads what a person has said of the project's **families of names**. If nothing has been said, **the build stops here**: see below |
 | `reconcile` | decides the strings (as [`reconcile`](../reconcile/)) |
 | `house-rules` | decides, record by record, the names the project's rules give to different bodies by each record's place |
@@ -30,7 +30,7 @@ The project must exist, with its rules saved, before it is built.
 | `families-join-again` | the same again: names the divide and the first join freed may now follow their thing |
 | `families-check` | says where the families stand: what is still to join, to decide, to part. Changes nothing |
 | `work-records` | where the project's manifest names fields in `byWorkRecord`: decides a waiting name as the one a library's record of its own book names, under the guards the [`work` check](../../checks/) describes, and lists what it decided there. Says so and does nothing otherwise |
-| `collect-again` | reads the export again, without making strings: the strings the reconcile made gain their records |
+| `collect-again` | reads each system's export again, without making strings: the strings the reconcile made gain their records. Each system is read from the export its output profile names **now**, so a build taken up again after a file was [added](../../projects/#the-exports-a-project-is-read-from) reads the added file too |
 | `find-cited` | makes the list of names that may stand on the wrong one of two people of the same name, from the books each record cites. Passed over for an export that is not MARC |
 | `counts` | the project's figures |
 
@@ -59,10 +59,15 @@ ask for the build again with `"from": "reconcile"`. To build without them, ask w
 | `export` | string | needed | the export file to read, by its name below the back end's folder of exports |
 | `system` | string | | the source system the export is of, as the project names it; `library` when left out |
 | `collect` | string | | a name for this reading of the export, kept with each record; today's date when left out |
+| `more` | string | | the project's further source systems, each read from an export of its own in the same build: `system=export` for each, with `\|` between (`archive=library-papers.xml`). Several files of **one** system are one export: a [set](../collect/#several-files-as-one-export) |
 | `families` | string | | `kept` (the default) or `none` |
 | `from` | string | | take the build up again from this step, passing over those before it |
 
-Give the same `export`, `system` and `collect` when taking a build up again as when it began.
+Give the same `export`, `system`, `more` and `collect` when taking a build up again as when it began; a system
+[added since](../../projects/#the-exports-a-project-is-read-from) is given in `more` with the rest.
+
+With several systems, `collect` and `collectAgain` in the result are the sums over them, with `repeated` (records
+passed over because their number was already read) and `systems`, each system's own figures.
 
 ## Result
 

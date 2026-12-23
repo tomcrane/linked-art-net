@@ -114,6 +114,8 @@ app.UseAuthorization();
 app.MapRazorPages();
 // the "New project" form: read a part at a time, its file passed on to the back end as it arrives (Services/NewProjectUpload.cs)
 app.MapPost(NewProjectUpload.Route, NewProjectUpload.StartAsync).RequireAuthorization().DisableAntiforgery();
+// files added to a project that exists (Settings, "The files the project is read from"): the same reading, a part at a time
+app.MapPost(NewProjectUpload.AddRoute, NewProjectUpload.AddAsync).RequireAuthorization().DisableAntiforgery();
 // the scenarios' pictures, embedded with the document they illustrate (Help.cshtml.cs); open as the help is
 app.MapGet("/help/img/scenarios/{name}", (string name) => LinkedArtNet.Workbench.Pages.HelpModel.Picture(name) is { } picture ? Results.Stream(picture, "image/png") : Results.NotFound()).AllowAnonymous();
 // that this program is up; whether the back end answers is said on every page, and by the back end's own /healthz

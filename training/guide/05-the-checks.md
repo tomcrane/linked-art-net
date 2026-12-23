@@ -9,7 +9,7 @@ Checks, from the front page or the bar. The first time after a start it may take
 
 ## Notice
 
-The table: each check, what it lists, how many wait. The page lists more checks than these; these six have
+The table: each check, what it lists, how many wait. The page lists more checks than these; these seven have
 something planted. On this catalogue, before anyone has worked:
 
 | Check | Waiting | What was planted |
@@ -17,6 +17,7 @@ something planted. On this catalogue, before anyone has worked:
 | Entities that may be one thing | 1 pair | two of the project's entities with one label |
 | Entities that are not names | 3 | "s.n.", a stray letter: a cataloguer's way of saying nothing is known |
 | People aligned to a namesake | 0 | empty until someone matches a person born after their book |
+| Authors who had died before the book | 2 | an artist's book of 1948 on an architect who died in 1835 |
 | Places matched outside the home country | 4 | Boston, Kingston, Perth, Richmond |
 | Authors whose book another record cites | 4 | an earlier catalogue's identifiers, wrong |
 | Places that say too little | 1 | a place with nothing to tell it from its namesakes |
@@ -72,11 +73,27 @@ rules already knew some such forms and never made an entity for them: these are 
 One pair: "Wynter, Adelaide" twice, once as a person and once as a body, with one label. Compare the two side by
 side. Is it one woman wrongly made twice, or two things? Merge, or note that they are two.
 
+### Authors who had died before the book
+
+Read the notice at the top first: most rows of this check are right. A reprint or a volume of letters is rightly
+given to someone who has died. Two people are listed.
+
+"Nash, John, 1752-1835": the architect, and one record later than his death, "Wild flowers of a Suffolk garden",
+1948. The row offers the other people called John Nash who were alive in 1948; one of them, "Nash, John,
+1893-1977", is marked as a person the project already has. Nothing is chosen for you. Choose him and press "It is
+the other person that I chose". Only that record moves; the architect keeps his book of 1823.
+
+"Cole, William, 1800-1818": one record, of 1829. Here the catalogue itself wrote his dates on the name, which is
+why the row comes last. A book of plans published eleven years after a death is not strange. Press "It is right".
+The row leaves the list and is kept below it, where "Look at it again" puts it back.
+
+Where nothing in a record tells you, "The records do not say which" leaves the row as it is, with a note.
+
 ### Places that say too little
 
-One place: "Cambridge, Mass". The gazetteer has many places called Cambridge, and the row lists them. The text
-itself says which, but the row's own list may not hold it: use "Find its record" (it opens in a new tab) and
-search for `Cambridge Massachusetts`.
+One place: "Cambridge, Mass". The gazetteer has many places called Cambridge, two of them in Massachusetts. The
+row offers one, in Middlesex, and says why: the Library of Congress heading the place already has is joined to it,
+through Wikidata. Follow "map" beside it if you want to see where it is, then press "Give it this record".
 
 ### People aligned to a namesake
 

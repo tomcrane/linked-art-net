@@ -7,7 +7,7 @@ sidebar:
 
 A **check** is a test run over the project's own entities that lists what it finds doubtful. Nothing on a list is
 changed until a person says so: each row is decided by one of the acts below, or on [the entity](../entity/) itself.
-There are eight, each known by a word, and a ninth list that is not a fault found but something to read:
+There are nine, each known by a word, and a tenth list that is not a fault found but something to read:
 
 | Check | Lists |
 | --- | --- |
@@ -15,6 +15,7 @@ There are eight, each known by a word, and a ninth list that is not a fault foun
 | `places` | places an import aligned to a namesake of the place meant; left out of the answer for a project that took no identifiers from an import |
 | `notnames` | entities every one of whose strings is no name ("s.n.", "S.l.", a stray letter) |
 | `namesakes` | people with an identifier born too late for the first record that names them |
+| `dead` | people the rules stood a maker's name on who, a source says, had died before the date of a record the name is in, where the Library of Congress has another person of the name alive then: most are right (a reprint, letters), each for a look |
 | `abroad` | places the rules matched outside the project's home place on a name written with no qualifier, where the gazetteer has a place of that name at home: not all wrong, each for a look |
 | `cited` | strings on one record of a name, where another record of that name cites the string's book |
 | `thin` | places with no gazetteer's or Wikidata's identifier, whose name the gazetteer has |
@@ -41,6 +42,7 @@ On [an entity](../entity/), `onChecks` names the `places` check by the word `awa
     { "check": "places", "title": "Places the import aligned to a namesake", "waiting": 2, "parts": { "noted": 2 } },
     { "check": "notnames", "title": "Entities that are not names", "waiting": 0, "parts": { "records": 0 } },
     { "check": "namesakes", "title": "People aligned to a namesake", "waiting": 31, "parts": { "none-born-in-time": 12 } },
+    { "check": "dead", "title": "Authors who had died before the book", "waiting": 127, "parts": { "records": 232, "first": 6 } },
     { "check": "abroad", "title": "Places matched outside the home country", "waiting": 38, "parts": { "one-at-home": 17 } },
     { "check": "cited", "title": "Authors whose book another record cites", "waiting": 418, "parts": {} },
     { "check": "thin", "title": "Places that say too little", "waiting": 99, "parts": { "one-to-give": 40 } }
@@ -50,7 +52,8 @@ On [an entity](../entity/), `onChecks` names the `places` check by the word `awa
 
 `waiting` is how many rows the check holds; `parts` counts some of them by name (for `places`, `noted` is how many
 were left with a note; for `notnames`, `records` is how many records the entities stand in; for `abroad`,
-`one-at-home` is how many have exactly one place of the name at home). Where `homePlace` is null the project's rules
+`one-at-home` is how many have exactly one place of the name at home; for `dead`, `records` is how many records
+wait in its rows and `first` how many rows stand in the first part of its order). Where `homePlace` is null the project's rules
 name no home place, and `abroad` counts nothing.
 
 The counts come from the lists **as kept**: made at the first asking (some seconds for a large project), served as
@@ -102,6 +105,57 @@ suggest: `nothing-known` (the cataloguer's "s.n.", "S.l.", "[publisher not ident
 (`id`, `label`), the year of that first record (`firstYear`), their `strings`, and their `identifiers`: `uri`,
 `source`, `label`, `born` (where its source says), `tooLate`, and `kept`: whether the check would keep it (where
 none was born in time, none is kept: the whole cluster is another person's).
+
+### `GET /v1/projects/{project}/checks/dead`
+
+Authors who had died before the book. A row is a person entity on which a **rule** (not a person, and not the
+record's own identifier) stood a string of a field the project's rules mark as naming who made or issued a record,
+where:
+
+- one of the entity's identifiers states a death (both edges of it, within about two years; a heading that ends
+  with another year is believed before its source's date field), and a record the string is in has a first year
+  later than that death;
+- the Library of Congress has another person, not on the entity, with a stated birth, who bears the string's own
+  name (the name as written, less its brackets and dates; where it is written forename first, the name of the
+  entity's own Library of Congress heading), and who was alive and adult at that record: born 15 to 95 years before
+  it, and not stated dead before it;
+- the record has no decision of its own for the string.
+
+**Most rows are right**: a reprint, a facsimile, a volume of letters or a catalogue of an artist's work is rightly
+given to someone who has died. `rightInNine` (8) is how many rows of nine were right when the check was read on a
+catalogue of 300,000 records (40 rows read, 4 or 5 of them a living writer given to an earlier namesake). The check
+says of no row that it is wrong, and nothing in a row is chosen for the reader.
+
+```json
+{
+  "rightInNine": 8,
+  "items": [
+    { "id": "h3k8w2pq", "label": "Weaver, Thomas, 1773-1843", "died": 1843, "diedBy": "Weaver, Thomas, 1773-1843", "diedSource": "loc",
+      "records": [
+        { "key": "4411|library|b20931", "string": 4411, "text": "Weaver, Thomas (author)", "year": 2018,
+          "record": { "system": "library", "record": "b20931", "title": "From Soane to the strip", "date": "2018", "field": "person", "naming": [] },
+          "aliveThen": ["http://id.loc.gov/authorities/names/n2001012345"] }
+      ],
+      "waiting": 1,
+      "namesakes": [ { "uri": "http://id.loc.gov/authorities/names/n2001012345", "label": "Weaver, Thomas, 1950-", "born": 1950, "died": null, "heldBy": null, "heldByLabel": null } ],
+      "namesakesInAll": 1, "byRecord": false, "order": "unnamed" }
+  ],
+  "left": []
+}
+```
+
+| Field | |
+| --- | --- |
+| `died`, `diedBy`, `diedSource` | the year of death, the heading that states it and that heading's source |
+| `records` | the first twelve records later than the death, earliest first, each as a card gives a string's records, with its `year`, its `key` for an answer, and `aliveThen`: which of `namesakes` were alive and adult at it |
+| `waiting` | how many such records there are in all |
+| `namesakes`, `namesakesInAll` | the first eight other people of the name, earliest born first, and how many there are; `heldBy` is the project's entity that already holds that person's record |
+| `byRecord` | a record of the person was decided alone before: "right" for every record is then recorded record by record too |
+| `order` | why the row stands where it does, by what it shows: `role` (a record's title does not name the person, and the string gives a role a dead person seldom has: editor, introduction, foreword, preface, contributor, curator, compiler, interview, essay), `unnamed` (a title does not name the person), `named` (every title names the person), `dated` (every string of the row itself carries the year of death). In that order; within each, the fewest namesakes first, then by label |
+
+`left` are the people answered for the whole row: `id`, `label`, `died`, `answer` (`right` or `cannot-tell`) and
+`said`, the note. `dead/look-again` puts one back. Empty where the project's rules mark no field as naming makers
+or agents.
 
 ### `GET /v1/projects/{project}/checks/abroad`
 
@@ -215,11 +269,12 @@ were decided whole. It is nothing waiting to be mended, and a page that totals t
 | `id`, `label`, `strings`, `sources` | the entity, how many strings stand on it, and where its identifiers come from |
 | `name` | its name without its qualifier |
 | `search` | what to search the indexes by: the name and, where the entity's label says where the place is, that, with an abbreviation written out ("Cambridge Massachusetts" for "Cambridge, Mass") |
-| `offer` | the record to give in one press: `uri`, `label`, `chain` (the places it is in) |
+| `offer` | the record to give in one press: `uri`, `label`, `chain` (the places it is in), and `lat` and `long` where the gazetteer gives coordinates |
+| `joinedBy`, `joinedBySource`, `joinedThrough` | where the gazetteer has several of the name and nothing else settles on one: an identifier the entity already holds (`joinedBy`, of `joinedBySource`, as `loc`) that a Wikidata item (`joinedThrough`) names together with exactly one of those places. That place is then the `offer`, the row's `part` is `one`, and these say why. Null where the items name none of the places, or more than one: nothing changes then. It is the check's offer, for a person to give; no rule matches by it |
 | `holder` | the project's entity that already holds the offered record |
 | `named`, `atHome` | how many records of the name the gazetteer has, and how many of them in the home place |
 | `asSaid` | how many of them are where the entity's own label says the place is (every word of its qualifier in the record's chain of wider places, a state's or province's abbreviation read as written out). These come first; where there is exactly one, it is the `offer` |
-| `choices` | for `several`: the likeliest four, those where the label says first, each with its `kind` of place and how much is written of it, where known |
+| `choices` | for `several`: the likeliest four, those where the label says first, each with its `kind` of place and how much is written of it, where known, and `lat` and `long` where the gazetteer gives coordinates |
 
 ## What there is to decide of a place
 
@@ -286,6 +341,10 @@ the back end is [in maintenance](../state/#maintenance).
 | `cited/give` | `{ "id", "uri" }` | the entity is the person and lacks only the record: the record is added to it |
 | `cited/stays` | `{ "string" }` | the string is right where it is: off the list, and not brought back |
 | `work/take-back` | `{ "string" }` | what the rule decided of the name is taken back: it waits at the desk as it did before, with a note of who took it back. `409` when nothing of it stands by the rule |
+| `dead/right` | `{ "id", "why", "records": [], "except": [] }` | the person who had died is the one meant. `records` and `except` as for `abroad/right`. Of every record that waits, where `byRecord` is false: a note on the entity says so (with `why`, where given), nothing else changes, and the person leaves the list for its `left`. Otherwise each record named is decided for itself onto the entity it already stands on, and the rest wait |
+| `dead/other` | `{ "id", "person", "records": [], "except": [] }` | another person of the name is the one meant: `person` is one of the row's `namesakes[].uri`, alive and adult at every record named (`409` otherwise, naming the record's year). Each record is decided for itself onto the project's entity for that person, made with that identifier where the project has none. The entity the records stood on is not changed; the two are noted as two things, each naming the other |
+| `dead/cannot-tell` | `{ "id", "why" }` | the records do not say which person is meant: the entity stays as it is, a note says so, and the person leaves the list for its `left` |
+| `dead/look-again` | `{ "id" }` | a person answered for the whole row (`right` or `cannot-tell`) is listed again, with a note. `409` when it was not so answered. A record decided for itself is taken back as at the desk, on its string's card |
 | `abroad/cannot-tell` | `{ "id", "why" }` | nothing in the records says which place is meant: the entity stays as it is matched, a note says so (with `why`, where given), and the place leaves the list for the list's `left`. `409` when the place is not on the list |
 | `abroad/look-again` | `{ "id" }` | a place left so is listed again, with a note. `409` when it was not left |
 | `thin/give` | `{ "give": [{ "id", "uri" }] }` | each place given the gazetteer's record named |

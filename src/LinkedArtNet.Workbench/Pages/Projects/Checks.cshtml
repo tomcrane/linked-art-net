@@ -11,6 +11,12 @@
     var unknown = OfPart("unknown"); // the Wikidata item is not in the local index
     // the place a row is compared with is a gazetteer's record, or Wikidata's item when the gazetteer link is not known
     string SourceOf(string uri) => uri.Contains("wikidata.org", StringComparison.Ordinal) ? "Wikidata" : "TGN";
+    // where a gazetteer's record is, on a map in a new tab (the owner, 2026-12-23, of two places of one name: "could do with a map"):
+    // a link and not a map on the page, since two towns of a name in one state are told apart by more than a pin
+    string? MapHref(GazetteerRecord r) => r.Lat is { } lat && r.Long is { } lon
+        ? FormattableString.Invariant($"https://www.openstreetmap.org/?mlat={lat:0.####}&mlon={lon:0.####}#map=10/{lat:0.####}/{lon:0.####}") : null;
+    // a source as a reader names it, for the sentence that says which identifier an entity already has
+    string HeldAs(string? source) => source switch { "loc" => "Library of Congress heading", "viaf" => "VIAF identifier", "ulan" => "ULAN record", "fast" => "FAST heading", "gnd" => "GND record", null => "identifier", _ => source.ToUpperInvariant() + " identifier" };
     // the place by its own name and then where it is (the owner, 2026-11-15, at "Glencoe": "why does this not say Glencoe?"; only the
     // chain of its parents was shown). A place in a district of its own name ("Cardiff" in Cardiff, Wales) is not named twice
     // and broadest first (2026-11-17), so that two places of one name are read from what they share to where they part:
@@ -396,6 +402,118 @@ else if (Model.Check == "joined")
         </table>
     }
 }
+else if (Model.Check == "dead")
+{
+    @* authors who had died before the book (the owner's "3", 2026-12-23, after a usability run met a book of 2018 given to a
+       namesake who died in 1809). Counted first with this condition and the rows read: about eight in nine are right, which the
+       page says before anything else, and nothing is chosen for the reader. By record, as the check of places abroad: each row
+       carries its late records, each with a box ticked to begin with; the buttons decide the ticked ones. *@
+    <h2>Authors who had died before the book <span class="muted small">@Model.Dead.Count</span></h2>
+    var deadRecords = Model.Dead.Sum(p => p.Waiting);
+    <p class="notice"><strong>Most of these rows are right: about @Model.DeadRightInNine in 9 were</strong> when this check was read on a large catalogue. A reprint, a facsimile, a volume of letters or a catalogue of an artist's work is rightly given to someone who has died. The few that are wrong are a living writer given to an earlier person of the same name.</p>
+    <p class="small muted">A person the rules matched, on a name in a field that says who made or issued the item, where a source says the person had died before the item's date and the Library of Congress has another person of the same name who was alive and adult then. @(Model.Dead.Count == 0 ? "" : $"The {Model.Dead.Count:N0} listed stand{(Model.Dead.Count == 1 ? "s" : "")} in {deadRecords:N0} such record{(deadRecords == 1 ? "" : "s")}. ")The order is by what a row shows, and says of no row that it is wrong: first where a title does not name the person and the name is written with a role a dead person seldom has (editor, introduction, foreword, contributor); then where a title does not name the person; then where every title names them; last where the name itself is written with the year of death. Within each, those with the fewest others of the name come first. Each row shows its records: untick those your answer is not for. A record decided here is taken back on its name's card; a whole row answered is kept below the list and can be put back.</p>
+    @if (Model.Dead.Count == 0) { <p class="notice">Nothing is listed.</p> }
+    else
+    {
+        <table class="checks">
+            <thead><tr><th>Person the records stand on</th><th>Others of the name, alive at the record</th><th>Decide</th></tr></thead>
+            <tbody>
+            @{ string? group = null; }
+            @foreach (var p in Model.Dead)
+            {
+                var formId = "dd-" + p.Id.GetHashCode().ToString("x");
+                var more = p.Waiting - p.Records.Count;
+                var whole = !p.ByRecord;
+                var forAll = p.Waiting == 1 ? "the 1 ticked" : $"the {p.Waiting:N0} ticked";
+                Func<LinkedArtNet.Alignment.Client.DeadNamesake, string> years = n => n.Died is { } d ? $"born {n.Born}, died {d}" : $"born {n.Born}";
+                @if (p.Order != group)
+                {
+                    group = p.Order;
+                    <tr><td colspan="3" class="small muted" style="padding-top:1rem"><strong>@(p.Order switch { "role" => "A title does not name the person, and the name is written with a role a dead person seldom has", "unnamed" => "A title does not name the person", "named" => "Every title names the person", _ => "The name itself is written with the year of death" })</strong> <span>· @Model.Dead.Count(x => x.Order == p.Order)</span></td></tr>
+                }
+                <tr>
+                    <td><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(p.Id)" target="_blank" rel="noopener"><strong>@(p.Label ?? p.Id)</strong></a>
+                        <div class="small muted">died @p.Died@(p.DiedBy is null ? "" : $", as “{p.DiedBy}” states")@(p.DiedSource is null ? "" : $" ({p.DiedSource})")</div></td>
+                    <td class="small">
+                        @* none is chosen for the reader: with several, one must be picked before the second button works *@
+                        @foreach (var n in p.Namesakes)
+                        {
+                            <label style="display:block; font-weight:normal; text-transform:none; letter-spacing:0">
+                                @if (p.Namesakes.Count > 1) { <input type="radio" name="person" value="@n.Uri" form="@formId" required /> }
+                                <a href="@n.Uri" target="_blank" rel="noopener" title="This person's record at the Library of Congress">@(n.Label ?? n.Uri.Split('/')[^1])</a> <span class="muted">· @years(n)</span>
+                                @if (n.HeldBy is not null) { <br /><span class="muted">the project has this person already: <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(n.HeldBy)" target="_blank" rel="noopener">@(n.HeldByLabel ?? n.HeldBy)</a></span> }
+                            </label>
+                        }
+                        @if (p.NamesakesInAll > p.Namesakes.Count) { <div class="muted">and @(p.NamesakesInAll - p.Namesakes.Count) more of the name: search for the name on a record's card</div> }
+                    </td>
+                    <td class="small">
+                        <form method="post" id="@formId" data-dead data-byrecord data-more="@more">
+                            <input type="hidden" name="id" value="@p.Id" />
+                            <button type="submit" asp-page-handler="RightDead" formnovalidate class="secondary small" title="@(whole ? "With every record ticked, notes on the entity that it is the person meant; nothing else changes and the row leaves the list. With some unticked, the ticked records alone are marked as looked at and right, and the row stays for the rest." : "Marks the ticked records as looked at and right; the row stays while any record waits.")">It is right, for <span data-ticked>@forAll</span>: @(p.Label ?? p.Id)</button>
+                            <div style="margin-top:.4rem">
+                            @if (p.Namesakes.Count == 1)
+                            {
+                                <input type="hidden" name="person" value="@p.Namesakes[0].Uri" />
+                                <button type="submit" asp-page-handler="OtherDead" class="secondary small" title="Decides the ticked records, each for itself, as this other person: the project's entity for them, or a new one with the Library of Congress's identifier. The entity the records stood on is not changed.">It is the other person, for <span data-ticked>@forAll</span>: @(p.Namesakes[0].Label ?? p.Namesakes[0].Uri)</button>
+                            }
+                            else
+                            {
+                                <button type="submit" asp-page-handler="OtherDead" class="secondary small" title="Decides the ticked records, each for itself, as the other person you chose: the project's entity for them, or a new one with the Library of Congress's identifier. The entity the records stood on is not changed.">It is the other person that I chose, for <span data-ticked>@forAll</span></button>
+                            }
+                            </div>
+                            <div style="margin-top:.4rem"><button type="submit" asp-page-handler="CannotTellDead" formnovalidate data-whole class="quiet small" title="Nothing in the records says which person is meant. The entity stays as it is, with a note saying so; it leaves this list and is kept below it, where it can be put back. The ticks do not matter to this button.">The records do not say which</button></div>
+                        </form>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="small" style="border-top:0; padding-top:0">
+                        <div class="muted">@(p.Waiting == 1 ? "The record later than the death" : $"The {p.Waiting:N0} records later than the death")@(p.ByRecord ? "; some records have been decided already, each for itself, and are not shown" : ""). Untick any your answer is not for: the buttons decide the ticked ones.</div>
+                        @foreach (var r in p.Records)
+                        {
+                            var x = r.Record;
+                            <label style="display:block; font-weight:normal; text-transform:none; letter-spacing:0; margin:.25rem 0">
+                                <input type="hidden" name="shown" value="@r.Key" form="@formId" />
+                                <input type="checkbox" name="rec" value="@r.Key" form="@formId" checked data-rec />
+                                <strong>@r.Year</strong> · <a href="/p/@Model.Dataset/review?id=@r.String" target="_blank" rel="noopener" title="The name's card, with all its records">“@r.Text”</a> <span class="muted">in</span>
+                                <strong>@(x.Title ?? "(no title)")</strong>
+                                <span class="muted">· @if (x.Url is not null) { <a href="@x.Url" target="_blank" rel="noopener" title="This record in the @x.SystemName">@x.Record</a> } else { <span title="@x.SystemName">@x.Record</span> }</span>
+                                @foreach (var f in x.Naming.Where(f => f.Name != x.Field)) { <span class="muted">· @f.Name:</span> @string.Join(" · ", f.Values) }
+                            </label>
+                        }
+                        @if (more > 0)
+                        {
+                            <label style="display:block; font-weight:normal; text-transform:none; letter-spacing:0; margin:.25rem 0">
+                                <input type="checkbox" name="rest" value="true" form="@formId" checked data-rest />
+                                and the @more.ToString("N0") more record@(more == 1 ? "" : "s") later than the death, not shown here: on the cards of the names above
+                            </label>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        <partial name="_TickedRecords" />
+    }
+    @if (Model.DeadLeft.Count > 0)
+    {
+        <h3 style="margin-top:1.5rem">Answered for the whole row <span class="muted small">@Model.DeadLeft.Count</span></h3>
+        <p class="small muted">Each stays as the rules matched it, with a note. Put one back to answer it again.</p>
+        <table class="checks">
+            <thead><tr><th>Person</th><th>Answer</th><th>What was said</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var l in Model.DeadLeft)
+            {
+                <tr>
+                    <td><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(l.Id)" target="_blank" rel="noopener"><strong>@(l.Label ?? l.Id)</strong></a> <span class="small muted">died @l.Died</span></td>
+                    <td class="small">@(l.Answer == "right" ? "It is right" : "The records do not say which")</td>
+                    <td class="small">@l.Said</td>
+                    <td class="small"><form method="post"><input type="hidden" name="id" value="@l.Id" /><button type="submit" asp-page-handler="LookAgainDead" class="quiet small">Look at it again</button></form></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+}
 else if (Model.Check == "abroad")
 {
     @* places matched outside the home country (the owner, 2026-12-23: "That doesn't mean overseas matches are always wrong, but they
@@ -460,7 +578,7 @@ else if (Model.Check == "abroad")
                         </td>
                         <td class="small">
                             @* one form a row, two buttons: the ticked records are the same for either *@
-                            <form method="post" id="@formId" data-abroad data-more="@more">
+                            <form method="post" id="@formId" data-abroad data-byrecord data-more="@more">
                                 <input type="hidden" name="id" value="@p.Id" />
                                 <button type="submit" asp-page-handler="RightAbroad" formnovalidate class="secondary small" title="@(whole ? "With every record ticked, confirms the entity as it stands and it leaves the list. With some unticked, the ticked records alone are marked as looked at and right, and the row stays for the rest." : "Marks the ticked records as looked at and right; the row stays while any record waits.")">It is right, for <span data-ticked>@forAll</span>: @(p.MatchedLabel ?? p.Label) (@within(p.MatchedIn))</button>
                                 <div style="margin-top:.4rem">
@@ -511,22 +629,7 @@ else if (Model.Check == "abroad")
                 }
                 </tbody>
             </table>
-            <script>
-                // the buttons say how many records they decide, as boxes are ticked and unticked
-                document.querySelectorAll('form[data-abroad]').forEach(function (form) {
-                    var boxes = document.querySelectorAll('input[data-rec][form="' + form.id + '"]'), rest = document.querySelector('input[data-rest][form="' + form.id + '"]');
-                    if (boxes.length === 0) return;
-                    function say() {
-                        var n = Array.prototype.filter.call(boxes, function (b) { return b.checked; }).length + (rest && rest.checked ? Number(form.dataset.more) : 0);
-                        form.querySelectorAll('[data-ticked]').forEach(function (e) { e.textContent = 'the ' + n.toLocaleString() + ' ticked'; });
-                        form.querySelectorAll('button:not([data-whole])').forEach(function (b) { b.disabled = n === 0; });
-                    }
-                    // 'click' as well as 'change': a box whose tick is changed by a script, or by a press that some browsers report only as a click, is counted too
-                    boxes.forEach(function (b) { b.addEventListener('change', say); b.addEventListener('click', function () { setTimeout(say, 0); }); });
-                    if (rest) { rest.addEventListener('change', say); rest.addEventListener('click', function () { setTimeout(say, 0); }); }
-                    say();
-                });
-            </script>
+            <partial name="_TickedRecords" />
         }
         @if (Model.AbroadLeft.Count > 0)
         {
@@ -724,7 +827,7 @@ else if (Model.Check == "thin")
     @if (Model.Thin.Count == 0) { <p class="notice">Nothing is listed.</p> }
     <form id="give-ticked" method="post" asp-page-handler="GiveRecords"></form>
     @foreach (var (title, rows, about) in new[] {
-        ("One record to give", Model.Thin.Where(p => p.Part == "one").ToList(), "the only record of the name, or the only one at home"),
+        ("One record to give", Model.Thin.Where(p => p.Part == "one").ToList(), "the only record of the name, the only one at home, or the one that an identifier the entity already has is joined to"),
         ("One record, in another place than the label says", Model.Thin.Where(p => p.Part == "doubt").ToList(), "the record is at home, and its place is not the one in the entity's own label. It may be the same place filed under a newer district, or a namesake in the next county: read both before giving it"),
         ("Held by another entity", Model.Thin.Where(p => p.Part == "held").ToList(), "the record that would be given is on another of the project's entities: the two may be one place"),
         ("Several of the name", Model.Thin.Where(p => p.Part == "several").ToList(), "the likeliest of the name are on the row, those at home first and a town before the district of its name: choose the one the entity's strings mean, or search for another on the entity's page") })
@@ -748,8 +851,13 @@ else if (Model.Check == "thin")
                     <td class="small">
                         @if (p.Offer is { } o)
                         {
-                            <strong>@o.Label</strong> <span class="muted">@(o.Chain ?? "")</span><br /><a href="@o.Uri" target="_blank" rel="noopener">TGN @o.Uri.Split('/')[^1]</a>
-                            @if (p.Named > 1) { <span class="muted"> · @(p.Named - 1) more of the name elsewhere</span> }
+                            <strong>@o.Label</strong> <span class="muted">@(o.Chain ?? "")</span><br /><a href="@o.Uri" target="_blank" rel="noopener">TGN @o.Uri.Split('/')[^1]</a>@if (MapHref(o) is { } offerMap) { <text> · <a href="@offerMap" target="_blank" rel="noopener" title="Where the gazetteer puts this place, on OpenStreetMap">map</a></text> }
+                            @if (p.JoinedBy is not null)
+                            {
+                                <br /><span>The <a href="@p.JoinedBy" target="_blank" rel="noopener">@HeldAs(p.JoinedBySource)</a> this entity already has is joined to this place, through <a href="@p.JoinedThrough" target="_blank" rel="noopener">Wikidata</a>.</span>
+                                <span class="muted"> @(p.Named - 1) more of the name@(p.AsSaid > 1 ? $", {p.AsSaid - 1} of them also where its own name says it is" : ""): on the entity's page.</span>
+                            }
+                            else if (p.Named > 1) { <span class="muted"> · @(p.Named - 1) more of the name elsewhere</span> }
                         }
                         else
                         {
@@ -757,7 +865,7 @@ else if (Model.Check == "thin")
                             <span class="muted">@p.Named of the name@(p.AsSaid > 0 ? $", {p.AsSaid} where its own name says it is, first" : "")@(p.AtHome > 0 ? $", {p.AtHome} at home" : ""):</span>
                             @foreach (var n in p.Choices)
                             {
-                                <br /><label style="margin:0; color:inherit; font-size:inherit; text-transform:none; letter-spacing:normal; font-weight:400"><input type="radio" form="give-ticked" name="pick@(k)" value="@p.Id|@n.Uri" /> <strong>@n.Label</strong> <span class="muted">@(n.Chain ?? "")@(n.Kind is { } kind ? " · " + kind : "")@(n.WrittenAbout is { } w ? " · written about in " + w : "")</span></label> <a href="@n.Uri" target="_blank" rel="noopener">@n.Uri.Split('/')[^1]</a>
+                                <br /><label style="margin:0; color:inherit; font-size:inherit; text-transform:none; letter-spacing:normal; font-weight:400"><input type="radio" form="give-ticked" name="pick@(k)" value="@p.Id|@n.Uri" /> <strong>@n.Label</strong> <span class="muted">@(n.Chain ?? "")@(n.Kind is { } kind ? " · " + kind : "")@(n.WrittenAbout is { } w ? " · written about in " + w : "")</span></label> <a href="@n.Uri" target="_blank" rel="noopener">@n.Uri.Split('/')[^1]</a>@if (MapHref(n) is { } choiceMap) { <text> · <a href="@choiceMap" target="_blank" rel="noopener" title="Where the gazetteer puts this place, on OpenStreetMap">map</a></text> }
                             }
                             <br /><label style="margin:0; color:inherit; font-size:inherit; text-transform:none; letter-spacing:normal; font-weight:400"><input type="radio" form="give-ticked" name="pick@(k)" value="" checked /> <span class="muted">not chosen@(p.Named > 4 ? $" · {p.Named - 4} more of the name not shown" : "")</span></label>
                         }
@@ -849,6 +957,11 @@ else
                 <td><a href="/p/@Model.Dataset/checks?check=namesakes"><strong>People aligned to a namesake</strong></a></td>
                 <td class="small">A person with an identifier whose source says they were born after the first record that names them, or too few years before it. The identifiers of the namesake are removed, and the strings decided again where none is left.</td>
                 <td><strong>@Count("namesakes").ToString("N0")</strong> @(Count("namesakes") == 1 ? "person" : "people")<br /><span class="small muted">@PartCount("namesakes", "none-born-in-time") with no identifier born in time</span></td>
+            </tr>
+            <tr>
+                <td><a href="/p/@Model.Dataset/checks?check=dead"><strong>Authors who had died before the book</strong></a></td>
+                <td class="small">A person the rules matched who, a source says, had died before the date of an item the name is on, where another person of the name was alive then. Most are right (a reprint, letters, a catalogue of an artist's work); a few are a living writer given to an earlier namesake. Each record is confirmed, or given to the other person.</td>
+                <td><strong>@Count("dead").ToString("N0")</strong> @(Count("dead") == 1 ? "person" : "people")<br /><span class="small muted">in @PartCount("dead", "records").ToString("N0") record@(PartCount("dead", "records") == 1 ? "" : "s")</span></td>
             </tr>
             <tr>
                 @* with no home place named there is nothing to open: the line says so (2026-12-23) *@

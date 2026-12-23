@@ -86,10 +86,13 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
             ? ExportProfiler.MarcRecords(exportPath).Select(r => ((IReadOnlyList<(string Path, string Text)>)[.. r.Select(f => (f.Tag, f.Text))], (IReadOnlyList<MarcDataField>?)r))
             : ExportProfiler.XmlRecordFields(exportPath).Select(r => (r, (IReadOnlyList<MarcDataField>?)null));
 
+        // of several files read as one export, a record whose number an earlier one had is passed over, as the collect passed it over
+        var numbersRead = ExportProfiler.IsSet(exportPath) ? new HashSet<string>(StringComparer.Ordinal) : null;
         foreach (var (record, marcFields) in Records())
         {
             read++;
             if (record.FirstOrDefault(f => string.Equals(f.Path, idField, StringComparison.OrdinalIgnoreCase)).Text?.Trim() is not { Length: > 0 } id) { leftOut["no record number"] = leftOut.GetValueOrDefault("no record number") + 1; continue; }
+            if (numbersRead is not null && !numbersRead.Add(id)) { leftOut["a number already read in an earlier file"] = leftOut.GetValueOrDefault("a number already read in an earlier file") + 1; continue; }
             if (LeftOut(profile, record) is { } why) { leftOut[why] = leftOut.GetValueOrDefault(why) + 1; continue; }
 
             var work = new LinguisticObject().WithContext().WithId($"{@base}{profile.WorkPath}{id}");

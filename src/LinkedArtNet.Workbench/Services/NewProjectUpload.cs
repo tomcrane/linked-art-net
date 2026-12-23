@@ -8,72 +8,83 @@ using Microsoft.Net.Http.Headers;
 namespace LinkedArtNet.Workbench.Services;
 
 /// <summary>
-/// THE NEW PROJECT'S EXPORT, PASSED ON AS IT ARRIVES (the owner, 2026-12-23: "the user has to upload a very large file"). The
-/// form of the "New project" page is posted here and not to a page: a page would read the whole form first, the file into
-/// memory or a temporary file of this machine. Here the form is read a part at a time; the parts before the file are the
-/// few words typed, and the file's part is handed to the back end as a stream while the browser is still sending it. This
-/// program keeps none of it. The form's antiforgery token is the form's first part, so it is checked before the file is touched.
+/// A PROJECT'S EXPORTS, PASSED ON AS THEY ARRIVE (the owner, 2026-12-23: "the user has to upload a very large file"). The
+/// form of the "New project" page, and the form that adds a file to a project, are posted here and not to a page: a page
+/// would read the whole form first, each file into memory or a temporary file of this machine. Here the form is read a part
+/// at a time; the parts before a file are the few words typed, and a file's part is handed to the back end as a stream while
+/// the browser is still sending it. This program keeps none of it. The form's antiforgery token is the form's first part, so
+/// it is checked before any file is touched.
+///
+/// SEVERAL FILES (the owner, the same day: "a user might want to upload more than one export file before they even start
+/// aligning"). Each file sent goes, as it arrives, to the person's OWN incoming folder on the back end, where it waits; when
+/// the form has been read to its end the project is started from (or the files added as) every file named: those just sent
+/// and those chosen among the ones that already waited. A sending that ends in a refusal leaves the files that did arrive
+/// waiting there, so they need not be sent again. Each file is of a source system, said in the field that stands before it
+/// in the form: "sent-system" for the files sent after it, "system-of:&lt;name&gt;" for a waiting file.
 /// </summary>
 public static class NewProjectUpload
 {
     public const string Route = "/projects/new/start";
-    /// <summary>What is read and thrown away of a file that was refused, so that the browser hears the refusal and not a broken connection; past it the answer is given anyway.</summary>
+    /// <summary>Where the form that adds files to a project is posted: the project's key in the address.</summary>
+    public const string AddRoute = "/p/{dataset}/exports/add";
+    public static string AddAddress(string dataset) => $"/p/{Uri.EscapeDataString(dataset)}/exports/add";
+    /// <summary>What is read and thrown away of a sending that was refused, so that the browser hears the refusal and not a broken connection; past it the answer is given anyway.</summary>
     private const long ReadPastRefusal = 256L * 1024 * 1024;
+    public const string DefaultSystem = "library";
 
-    public static async Task<IResult> StartAsync(HttpContext http, IAlignmentApi api, IAntiforgery antiforgery, ITempDataDictionaryFactory temp)
+    /// <summary>The form as it was read: the words typed, the waiting files ticked, and the files sent, each now waiting with the back end.</summary>
+    private sealed class Form
+    {
+        public Dictionary<string, string> Fields { get; } = new(StringComparer.OrdinalIgnoreCase);
+        /// <summary>The waiting files ticked, by name.</summary>
+        public List<string> Chosen { get; } = [];
+        /// <summary>The files sent, as they now wait, each with the system said for it.</summary>
+        public List<(string Name, string System)> Sent { get; } = [];
+        public string Field(string name) => Fields.TryGetValue(name, out var v) ? v.Trim() : "";
+        public string SystemOf(string waiting) => Field("system-of:" + waiting) is { Length: > 0 } s ? s.ToLowerInvariant() : DefaultSystem;
+        /// <summary>The system said for the files sent next.</summary>
+        public string SentSystem => Field("sent-system") is { Length: > 0 } s ? s.ToLowerInvariant() : DefaultSystem;
+        /// <summary>Every file, the ticked ones first, with its system: what the back end is asked with.</summary>
+        public List<(string Name, string System)> All => [.. Chosen.Select(c => (c, SystemOf(c))), .. Sent];
+    }
+
+    /// <summary>
+    /// Reads the form a part at a time. Before the first file is passed on, the token is checked and <paramref name="before"/>
+    /// asked (what can be refused without the file is refused then); each file goes to the person's incoming folder. Returns
+    /// the form, or what to answer where something was refused (the rest of the sending is then read past, within reason).
+    /// </summary>
+    private static async Task<(Form Form, IResult? Refused)> ReadAsync(HttpContext http, IAlignmentApi api, IAntiforgery antiforgery, string login, string? project,
+        Func<Form, string?, Task<string?>> before, Func<Form, string, IResult> back)
     {
         var ct = http.RequestAborted;
-        var login = http.User.Identity?.Name ?? "anonymous";
-        var fields = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        string Field(string name) => fields.TryGetValue(name, out var v) ? v.Trim() : "";
-
-        // back to the form with what was typed and what was wrong, said once
-        IResult Back(string message)
-        {
-            var data = temp.GetTempData(http);
-            data["Flash"] = message;
-            data.Save();
-            var kept = new[] { "project", "name", "base", "home", "description" }.Where(n => Field(n).Length > 0).Select(n => n + "=" + Uri.EscapeDataString(Field(n)));
-            return Results.Redirect("/projects/new?" + string.Join("&", kept));
-        }
-
+        var form = new Form();
         if (!MediaTypeHeaderValue.TryParse(http.Request.ContentType, out var type) || !string.Equals(type.MediaType.Value, "multipart/form-data", StringComparison.OrdinalIgnoreCase)
             || HeaderUtilities.RemoveQuotes(type.Boundary).Value is not { Length: > 0 } boundary)
-            return Results.BadRequest();
-        // this program sets no limit of its own on this one address: the back end has the limit, and says so
+            return (form, Results.BadRequest());
+        // this program sets no limit of its own on these addresses: the back end has the limit, and says so
         if (http.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } size) size.MaxRequestBodySize = null;
 
         var reader = new MultipartReader(boundary, http.Request.Body);
-        var checkedToken = false;
-        async Task<bool> TokenAsync()
+        var asked = false;
+        async Task<IResult?> BeforeAsync(string? firstFile)
         {
-            if (checkedToken) return true;
+            if (asked) return null;
             // the token came as a part of the form; given as the header, it is checked without the form being read whole
-            http.Request.Headers["RequestVerificationToken"] = Field("__RequestVerificationToken");
+            http.Request.Headers["RequestVerificationToken"] = form.Field("__RequestVerificationToken");
             try { await antiforgery.ValidateRequestAsync(http); }
-            catch (AntiforgeryValidationException) { return false; }
-            return checkedToken = true;
+            catch (AntiforgeryValidationException) { return Results.BadRequest(); }
+            asked = true;
+            return await before(form, firstFile) is { } wrong ? back(form, wrong) : null;
         }
-
-        ProjectFromExport Asked(string? file, string? export) => new(Field("project").ToLowerInvariant(), Field("name"),
-            Field("base") is { Length: > 0 } b ? b : null, Field("description") is { Length: > 0 } d ? d : null, Field("home") is { Length: > 0 } h ? h : null, file, export);
-
-        async Task<IResult> StartAsync(string? fileName, Stream? file)
+        // a refusal while the browser is still sending: what is left is read past, within reason, so that the answer is heard
+        async Task PastAsync()
         {
-            var export = Field("export") is { Length: > 0 } e ? e : null;
-            if (fileName is null && export is null) return Back("Choose the export: a file of your own to send, or one already with the back end.");
-            if (fileName is not null && export is not null) return Back("Choose one or the other: a file to send, or one already with the back end. Nothing was started.");
             try
             {
-                // what can be refused without the file is asked first, before any of it is passed on
-                if (file is not null) await api.StartProjectAsync(login, Asked(fileName, null), null, dryRun: true, ct);
-                var started = await api.StartProjectAsync(login, Asked(fileName, export), file, dryRun: false, ct);
-                return Results.Redirect("/p/" + Uri.EscapeDataString(started!.Project.Project) + "/build");
+                var past = new byte[1 << 16]; long gone = 0; int n;
+                while (gone < ReadPastRefusal && (n = await http.Request.Body.ReadAsync(past, ct)) > 0) gone += n;
             }
-            catch (AlignmentApiException said) when (!said.Unreachable && said.Status != System.Net.HttpStatusCode.Unauthorized)
-            {
-                return Back("The project was not started. " + said.Message);
-            }
+            catch (IOException) { }
         }
 
         MultipartSection? section;
@@ -88,24 +99,113 @@ public static class NewProjectUpload
                 using var text = new StreamReader(section.Body, System.Text.Encoding.UTF8);
                 var buffer = new char[4096];
                 var read = await text.ReadBlockAsync(buffer, ct);
-                fields[name] = new string(buffer, 0, read);
+                var value = new string(buffer, 0, read);
+                if (name == "export") { if (value.Trim().Length > 0) form.Chosen.Add(value.Trim()); }
+                else form.Fields[name] = value;
                 continue;
             }
-            if (name != "file") continue;
-            if (!await TokenAsync()) return Results.BadRequest();
-            var result = await StartAsync(fileName.Length > 0 ? fileName : null, fileName.Length > 0 ? section.Body : null);
-            // a refusal while the browser is still sending: what is left of the file is read past, within reason, so that the
-            // answer is heard
+            // a file input left empty sends a part with no name and nothing in it
+            if (name != "file" || fileName.Length == 0) continue;
+            if (await BeforeAsync(fileName) is { } refused) { await PastAsync(); return (form, refused); }
             try
             {
-                var past = new byte[1 << 16]; long gone = 0; int n;
-                while (gone < ReadPastRefusal && (n = await section.Body.ReadAsync(past, ct)) > 0) gone += n;
+                // a new project is started from MARC alone: a file that is not does not stay to wait
+                var waiting = await api.SendIncomingAsync(login, fileName, section.Body, project, marcOnly: project is null, ct);
+                form.Sent.Add((waiting.Name, form.SentSystem));
             }
-            catch (IOException) { }
-            return result;
+            catch (AlignmentApiException said) when (!said.Unreachable && said.Status != System.Net.HttpStatusCode.Unauthorized)
+            {
+                await PastAsync();
+                return (form, back(form, $"{(project is null ? "The project was not started" : "No file was added")}: \"{fileName}\" was not taken. {said.Message}{Kept(form)}"));
+            }
         }
-        // a form with no file part at all
-        if (!await TokenAsync()) return Results.BadRequest();
-        return await StartAsync(null, null);
+        // a form with no file sent at all
+        return (form, await BeforeAsync(null));
+    }
+
+    /// <summary>Said with a refusal: the files that did arrive wait with the back end.</summary>
+    private static string Kept(Form form) => form.Sent.Count == 0 ? "" :
+        $" What was sent ({string.Join(", ", form.Sent.Select(f => f.Name))}) waits with the back end and is offered below: it need not be sent again.";
+
+    /// <summary>Where the Settings page finds what the adding of a file said: a place of its own, apart from the page's other messages.</summary>
+    public const string FilesSaid = "FilesSaid";
+
+    private static IResult Flashed(HttpContext http, ITempDataDictionaryFactory temp, string message, string address, string key = "Flash")
+    {
+        var data = temp.GetTempData(http);
+        data[key] = message;
+        data.Save();
+        return Results.Redirect(address);
+    }
+
+    private static bool Said(AlignmentApiException said) => !said.Unreachable && said.Status != System.Net.HttpStatusCode.Unauthorized;
+
+    public static async Task<IResult> StartAsync(HttpContext http, IAlignmentApi api, IAntiforgery antiforgery, ITempDataDictionaryFactory temp)
+    {
+        var ct = http.RequestAborted;
+        var login = http.User.Identity?.Name ?? "anonymous";
+        // back to the form with what was typed and what was wrong, said once
+        IResult Back(Form form, string message)
+        {
+            var kept = new[] { "project", "name", "base", "home", "description" }.Where(n => form.Field(n).Length > 0).Select(n => n + "=" + Uri.EscapeDataString(form.Field(n)));
+            return Flashed(http, temp, message, "/projects/new?" + string.Join("&", kept));
+        }
+        // the file about to be sent is named first, as the back end's own order has it, then those that wait
+        ProjectFromExport Asked(Form form, string? file, IReadOnlyList<(string Name, string System)> waiting) => new(form.Field("project").ToLowerInvariant(), form.Field("name"),
+            form.Field("base") is { Length: > 0 } b ? b : null, form.Field("description") is { Length: > 0 } d ? d : null, form.Field("home") is { Length: > 0 } h ? h : null, file, null,
+            [.. waiting.Select(w => w.Name)], [.. (file is null ? Array.Empty<string>() : [form.SentSystem]), .. waiting.Select(w => w.System)]);
+
+        var (form, refused) = await ReadAsync(http, api, antiforgery, login, null, async (f, firstFile) =>
+        {
+            if (firstFile is null && f.Chosen.Count == 0) return "Choose the export: a file of your own to send, or one already with the back end.";
+            try
+            {
+                // what can be refused without the files sent is asked first, before any of them is passed on
+                await api.StartProjectAsync(login, Asked(f, firstFile, [.. f.Chosen.Select(c => (c, f.SystemOf(c)))]), null, dryRun: true, ct);
+                return null;
+            }
+            catch (AlignmentApiException said) when (Said(said)) { return "The project was not started. " + said.Message; }
+        }, Back);
+        if (refused is not null) return refused;
+        try
+        {
+            var started = await api.StartProjectAsync(login, Asked(form, null, form.All), null, dryRun: false, ct);
+            return Results.Redirect("/p/" + Uri.EscapeDataString(started!.Project.Project) + "/build");
+        }
+        catch (AlignmentApiException said) when (Said(said))
+        {
+            return Back(form, "The project was not started. " + said.Message + Kept(form));
+        }
+    }
+
+    /// <summary>Files added to a project that exists: all of the one system named in the form's field "system" (or, where that says "+", in "new-system").</summary>
+    public static async Task<IResult> AddAsync(string dataset, HttpContext http, IAlignmentApi api, IAntiforgery antiforgery, ITempDataDictionaryFactory temp)
+    {
+        var ct = http.RequestAborted;
+        var login = http.User.Identity?.Name ?? "anonymous";
+        IResult Back(Form form, string message) => Flashed(http, temp, message, $"/p/{Uri.EscapeDataString(dataset)}/settings#files", FilesSaid);
+        static string Of(Form f) => (f.Field("system") is { Length: > 0 } s && s != "+" ? s : f.Field("new-system")).ToLowerInvariant();
+
+        var (form, refused) = await ReadAsync(http, api, antiforgery, login, dataset, async (f, firstFile) =>
+        {
+            if (firstFile is null && f.Chosen.Count == 0) return "No file was added: choose a file of your own to send, or one already with the back end.";
+            if (Of(f).Length == 0) return "No file was added: say which source system the file is of, or give the new one a name.";
+            try
+            {
+                await api.AddExportAsync(login, dataset, Of(f), firstFile, f.Chosen, null, dryRun: true, ct);
+                return null;
+            }
+            catch (AlignmentApiException said) when (Said(said)) { return "No file was added. " + said.Message; }
+        }, Back);
+        if (refused is not null) return refused;
+        try
+        {
+            await api.AddExportAsync(login, dataset, Of(form), null, [.. form.Chosen, .. form.Sent.Select(s => s.Name)], null, dryRun: false, ct);
+            return Results.Redirect($"/p/{Uri.EscapeDataString(dataset)}/build");
+        }
+        catch (AlignmentApiException said) when (Said(said))
+        {
+            return Back(form, "No file was added. " + said.Message + Kept(form));
+        }
     }
 }

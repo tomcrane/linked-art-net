@@ -530,6 +530,22 @@ public interface IAlignmentStore
     /// </summary>
     Task<IReadOnlyList<AbroadRow>> PlacesMatchedAbroadAsync(string dataset, string homePlace, CancellationToken ct = default, string? only = null);
 
+    /// <summary>
+    /// For the check "authors who had died before the book": each record, with no decision of its own, that a string of one of
+    /// <paramref name="contexts"/> stands in, where a rule and not a person decided the string onto a person one of whose
+    /// identifiers states a death (both edges, within about two years) before the record's first year, and the Library of
+    /// Congress has another person of the string's name with a stated birth. Whether that person was alive and adult at the
+    /// record is the caller's to say (<see cref="DeadNamesake.AliveAt"/>). <paramref name="only"/> asks of one entity.
+    /// </summary>
+    Task<IReadOnlyList<DeadBeforeRow>> DeadBeforeAsync(string dataset, IReadOnlyCollection<string> contexts, CancellationToken ct = default, string? only = null);
+
+    /// <summary>
+    /// Which of <paramref name="offered"/> a Wikidata item joins to one of <paramref name="held"/>: the item names both among the
+    /// records it says are the same thing. Each row is the offered record, the held identifier and the item. For a check's offer
+    /// (which gazetteer place an entity's library heading is), not for matching.
+    /// </summary>
+    Task<IReadOnlyList<(string Offered, string Held, string Item)>> JoinedThroughWikidataAsync(IReadOnlyCollection<string> held, IReadOnlyCollection<string> offered, CancellationToken ct = default);
+
     Task<ProjectRemoval> RemoveProjectAsync(string dataset, bool remove, CancellationToken ct = default);
 
     /// <summary>The latest answer a helper gave about one string's card at the desk (<see cref="Reconciliation.DeskAdvice"/> as JSON), or null.</summary>

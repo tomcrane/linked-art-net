@@ -19,7 +19,7 @@ else if (!offer.Folder)
 }
 else
 {
-    <p style="max-width:46rem">A project begins with an export of a catalogue: a file of MARC records, binary or MARCXML. The names, places and subjects in its records are read out, matched against the authority files, and what could not be matched is left for people. Nothing here changes the export.</p>
+    <p style="max-width:46rem">A project begins with an export of a catalogue: a file of MARC records, binary or MARCXML, or several such files. The names, places and subjects in its records are read out, matched against the authority files, and what could not be matched is left for people. Nothing here changes the export.</p>
     @* the token is the form's FIRST part and the file its LAST: the words are read, and the token checked, before the file is touched *@
     <form method="post" action="@LinkedArtNet.Workbench.Services.NewProjectUpload.Route" enctype="multipart/form-data" class="card" id="new-project" asp-antiforgery="false">
         @Html.AntiForgeryToken()
@@ -43,31 +43,65 @@ else
                 <input type="text" id="np-description" name="description" value="@Model.Description" size="70" /></p>
         </details>
 
-        <h2>The export</h2>
+        <h2>The files</h2>
+        <p style="max-width:46rem">One file, or several. Each file is of a <strong>source system</strong>: the catalogue or database it was exported from, by a short name of your choosing (<code>library</code> unless you say otherwise). Files given the same name are parts of one catalogue and are read together; where two of them hold the same record, the first stands and the rest are counted. Files given different names are kept apart as different sources, in the one project. Everything is read in one build.</p>
         @if (files.Count > 0)
         {
-            <p><label for="np-export">A file already with the back end, waiting in your own incoming folder</label>
-                <select id="np-export" name="export">
-                    <option value="">none of these: I am sending a file</option>
-                    @foreach (var f in files) { <option value="@f.Name">@f.Name (@NewProjectModel.Size(f.Bytes), @f.Modified.ToLocalTime().ToString("yyyy-MM-dd HH:mm"))</option> }
-                </select></p>
+            <p style="margin-bottom:.2rem"><strong>Already with the back end</strong>, waiting in your own incoming folder. Tick those the project is read from.</p>
+            <table class="small" id="np-waiting" style="max-width:52rem">
+                <thead><tr><th></th><th>File</th><th>Size</th><th>Written</th><th>Source system</th></tr></thead>
+                <tbody>
+                @for (var i = 0; i < files.Count; i++)
+                {
+                    var f = files[i];
+                    <tr>
+                        <td><input type="checkbox" name="export" value="@f.Name" id="np-w@(i)" /></td>
+                        <td><label for="np-w@(i)" style="display:inline">@f.Name</label></td>
+                        <td>@NewProjectModel.Size(f.Bytes)</td>
+                        <td>@f.Modified.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                        <td><input type="text" name="system-of:@f.Name" value="library" size="14" pattern="[a-z0-9][a-z0-9\-]{0,30}" aria-label="Source system of @f.Name" /></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            @if (others > 0) { <p class="small muted">@others other @(others == 1 ? "file waits there and is" : "files wait there and are") not MARC: a project is started from MARC.</p> }
         }
         else
         {
-            <p class="small muted">No MARC file waits for you with the back end@(others > 0 ? $" ({others} other {(others == 1 ? "file does, and is" : "files do, and are")} not MARC)" : ""). A very large export need not be sent from this page: whoever runs the back end can put it in your own incoming folder there (<code>@offer.Incoming</code>, below its folder of exports), and it is then offered here by name. Only you are shown what is in that folder.</p>
+            <p class="small muted" style="max-width:46rem">No MARC file waits for you with the back end@(others > 0 ? $" ({others} other {(others == 1 ? "file does, and is" : "files do, and are")} not MARC)" : ""). A very large export need not be sent from this page: whoever runs the back end can put it in your own incoming folder there (<code>@offer.Incoming</code>, below its folder of exports), and it is then offered here by name. Only you are shown what is in it.</p>
         }
-        <p><label for="np-file">@(files.Count > 0 ? "Or a file to send from this computer" : "The file, from this computer")</label>
-            <input type="file" id="np-file" name="file" />
-            <span class="small muted" style="display:block;max-width:46rem">@NewProjectModel.Size(offer.LargestUploadBytes) at most. It is passed straight on to the back end as it is sent; a large file takes as long as the connection takes, and this page waits for it.</span></p>
-        <p class="notice" id="np-wait" hidden>The file is being sent. Keep this page open until it changes.</p>
+        <div id="np-sent">
+            <div class="np-sent-row" style="margin:.6rem 0">
+                @* the system's field stands BEFORE its files: each file sent is of the system named last before it *@
+                <label>@(files.Count > 0 ? "Or files to send from this computer, of the source system" : "Files to send from this computer, of the source system")
+                    <input type="text" name="sent-system" value="library" size="14" pattern="[a-z0-9][a-z0-9\-]{0,30}" /></label>
+                <label style="margin-top:.3rem">The files (several may be chosen at once)
+                    <input type="file" name="file" multiple /></label>
+            </div>
+        </div>
+        <p class="small"><button type="button" class="secondary" id="np-more" hidden>Files of another source system</button></p>
+        <p class="small muted" style="max-width:46rem">@NewProjectModel.Size(offer.LargestUploadBytes) at most for each file. A file is passed straight on to the back end as it is sent; a large one takes as long as the connection takes, and this page waits for it. Only MARC is taken here (binary MARC, or MARCXML): a file of another make is read by rules of the project's own, which no page writes yet.</p>
+        <p class="notice" id="np-wait" hidden>The files are being sent. Keep this page open until it changes.</p>
         <div class="actions"><button type="submit">Start the project</button></div>
     </form>
     <script>
-        // said before the sending and not after it: a file over the back end's limit; and that a sending is under way
-        document.getElementById('new-project').addEventListener('submit', function (e) {
-            var file = document.getElementById('np-file').files[0];
-            if (file && file.size > @offer.LargestUploadBytes) { e.preventDefault(); var w = document.getElementById('np-wait'); w.textContent = 'The file is larger than the back end takes (@NewProjectModel.Size(offer.LargestUploadBytes)). Ask whoever runs the back end to put it in your incoming folder there; it is then chosen here by name.'; w.hidden = false; return; }
-            if (file) { document.getElementById('np-wait').hidden = false; }
-        });
+        (function () {
+            var form = document.getElementById('new-project'), sent = document.getElementById('np-sent'), more = document.getElementById('np-more');
+            more.hidden = false;
+            more.addEventListener('click', function () {
+                var row = sent.querySelector('.np-sent-row').cloneNode(true);
+                row.querySelector('input[type=file]').value = '';
+                row.querySelector('input[type=text]').value = '';
+                sent.appendChild(row);
+                row.querySelector('input[type=text]').focus();
+            });
+            // said before the sending and not after it: a file over the back end's limit; and that a sending is under way
+            form.addEventListener('submit', function (e) {
+                var wait = document.getElementById('np-wait'), any = false, large = null;
+                form.querySelectorAll('input[type=file]').forEach(function (input) { for (var i = 0; i < input.files.length; i++) { any = true; if (input.files[i].size > @offer.LargestUploadBytes) large = input.files[i].name; } });
+                if (large) { e.preventDefault(); wait.textContent = '"' + large + '" is larger than the back end takes (@NewProjectModel.Size(offer.LargestUploadBytes)). Ask whoever runs the back end to put it in your incoming folder there; it is then chosen here by name.'; wait.hidden = false; return; }
+                if (any) { wait.hidden = false; }
+            });
+        })();
     </script>
 }

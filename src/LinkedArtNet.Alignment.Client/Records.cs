@@ -81,14 +81,46 @@ public sealed record NewProjectOffer(bool May, bool Folder, long LargestUploadBy
 /// <param name="Home">Where home is, as the gazetteer writes it; none when left out.</param>
 /// <param name="File">The export's own name, where the export is sent with the request.</param>
 /// <param name="Export">The name of a file waiting in the person's own incoming folder, where none is sent: a name alone.</param>
-public sealed record ProjectFromExport(string Project, string Name, string? Base = null, string? Description = null, string? Home = null, string? File = null, string? Export = null);
+/// <param name="Exports">Further files waiting in the person's own incoming folder, each by its name alone: a project may be started from several.</param>
+/// <param name="Systems">The source system each file is of, in the order the files are given (the one sent first, then "export", then these): files of one system are read together as one catalogue, those of different systems apart. Left out, every file is of "library".</param>
+public sealed record ProjectFromExport(string Project, string Name, string? Base = null, string? Description = null, string? Home = null, string? File = null, string? Export = null,
+    IReadOnlyList<string>? Exports = null, IReadOnlyList<string>? Systems = null);
+
+/// <summary>One source system of a project and the export it is read from.</summary>
+/// <param name="System">The system, as the project names it ("library").</param>
+/// <param name="Export">Its export, by its name below the back end's folder of exports: one file, or a set of them (a file ending ".exports" that names them). Null where the project does not say (a project built by the command line without it).</param>
+/// <param name="Files">The files of the export, in the order they are read; the export itself where it is one file.</param>
+/// <param name="Records">The records the project holds of the system.</param>
+/// <param name="Ready">Whether every file of the export is where the back end reads exports.</param>
+public sealed record SystemExport(string System, string? Export, IReadOnlyList<string> Files, int Records, bool Ready);
+
+/// <summary>The exports a project is read from, and what a person may add to them.</summary>
+/// <param name="May">Whether the person may add a file to the project (an operator of it).</param>
+/// <param name="Folder">Whether the back end has a folder of exports.</param>
+/// <param name="LargestUploadBytes">The largest file the back end takes in a request.</param>
+/// <param name="Incoming">The person's own incoming folder, by its name below the folder of exports; null where the person may add none.</param>
+/// <param name="Waiting">The files waiting in that folder, the latest first. Never another person's.</param>
+/// <param name="Systems">The project's source systems, each with its export.</param>
+/// <param name="OwnRules">Whether the project's rules say how to read an export that is not MARC (which field names a record, which fields are gathered): only then is such a file taken.</param>
+/// <param name="Busy">Whether a job of the project waits or runs: no file is added until it has ended.</param>
+public sealed record ProjectExports(bool May, bool Folder, long LargestUploadBytes, string? Incoming, IReadOnlyList<ExportFile> Waiting, IReadOnlyList<SystemExport> Systems, bool OwnRules, bool Busy);
+
+/// <summary>A file, or several, added to a project.</summary>
+/// <param name="Project">The project's key.</param>
+/// <param name="System">The source system they are of.</param>
+/// <param name="NewSystem">Whether the system is new to the project (false: more of one it had, which is read again whole).</param>
+/// <param name="Export">The system's export from now on, by its name below the folder of exports.</param>
+/// <param name="Files">Every file of the export, in the order they are read: the earlier ones and those added.</param>
+/// <param name="Job">The job "add-export" asked for: follow it by this name.</param>
+public sealed record ExportAdded(string Project, string System, bool NewSystem, string Export, IReadOnlyList<string> Files, string Job);
 
 /// <summary>A project started from an export.</summary>
 /// <param name="Project">The project made, with the person's role in it.</param>
 /// <param name="Job">The job "build-project" asked for: follow it by this name.</param>
 /// <param name="Export">The export's name below the back end's folder of exports.</param>
 /// <param name="Sent">Whether the export came with the request (false: it waited in the person's incoming folder, and was moved from it).</param>
-public sealed record ProjectStarted(ProjectSummary Project, string Job, string Export, bool Sent);
+/// <param name="Exports">Every source system the project was started with and its export; one, where it was started from one file.</param>
+public sealed record ProjectStarted(ProjectSummary Project, string Job, string Export, bool Sent, IReadOnlyList<SystemExport>? Exports = null);
 
 /// <summary>A project, with how much it holds and what waits for a person.</summary>
 /// <param name="Project">The project's key.</param>
@@ -1014,8 +1046,8 @@ public sealed record PlaceSwap(string? ItemSays, IReadOnlyList<SwapItem> Items, 
 /// <summary>A Wikidata place of the name, with the gazetteer record it names, if any.</summary>
 public sealed record SwapItem(string Uri, string? Label, string? Says, int WrittenAbout, string? Gazetteer);
 
-/// <summary>A gazetteer's record: the places it is in, what kind of place it is and how much is written of it, where known.</summary>
-public sealed record GazetteerRecord(string Uri, string? Label, string? Chain, string? Kind, int? WrittenAbout);
+/// <summary>A gazetteer's record: the places it is in, what kind of place it is and how much is written of it, where known; and where it is (<c>Lat</c>, <c>Long</c>), where the gazetteer gives coordinates.</summary>
+public sealed record GazetteerRecord(string Uri, string? Label, string? Chain, string? Kind, int? WrittenAbout, double? Lat = null, double? Long = null);
 
 /// <summary>
 /// What a person decided of a place: the strings that go (the rest stay); where they go (<c>Place</c>: an identifier's address, or
@@ -1066,6 +1098,31 @@ public sealed record NamesakeId(string Uri, string Source, string? Label, int? B
 
 /// <summary>The identifiers to keep on a person; the rest are removed.</summary>
 public sealed record NamesakeMend(string Id, IReadOnlyList<string>? Keep = null);
+
+/// <summary>The check "authors who had died before the book": the people that want a look, the likeliest to be wrong first, and those answered for the whole row, which can be put back. <c>rightInNine</c>: of nine rows, how many were right when the check was read on a large catalogue (eight): said on the page, so that no row is taken for an error.</summary>
+public sealed record DeadList(IReadOnlyList<DeadPerson> Items, IReadOnlyList<DeadLeft> Left, int RightInNine);
+
+/// <summary>A person answered for the whole row at that check: what was said, and whether it was "right" or "cannot tell".</summary>
+public sealed record DeadLeft(string Id, string? Label, int Died, string Answer, string? Said);
+
+/// <summary>
+/// A person the rules stood a maker's string on who, a source says, had died before a record the string is in, where the
+/// Library of Congress has another person of the name alive and adult at that record.
+/// <c>diedBy</c>: The heading that states the death, and <c>diedSource</c> its source.
+/// <c>records</c>: The first records that wait, earliest first; <c>waiting</c> counts them all.
+/// <c>byRecord</c>: Some record of the person was decided alone before: "right" for every record is then recorded record by record too.
+/// <c>order</c>: Why the row stands where it does: "role" (a title does not name the person, and the string gives a role a dead person seldom has), "unnamed" (a title does not name the person), "named" (every title names the person), "dated" (the string itself carries the year of death).
+/// </summary>
+public sealed record DeadPerson(string Id, string? Label, int Died, string? DiedBy, string? DiedSource, IReadOnlyList<DeadRecord> Records, int Waiting, IReadOnlyList<DeadNamesake> Namesakes, int NamesakesInAll, bool ByRecord, string Order);
+
+/// <summary>A record later than the death: its key for an answer, the string, the record as a card gives it, its year, and which of the row's namesakes were alive and adult then (their URIs).</summary>
+public sealed record DeadRecord(string Key, long String, string Text, CardSourceRecord Record, int Year, IReadOnlyList<string> AliveThen);
+
+/// <summary>Another person of the name: the Library of Congress's record, the years it states, and the project's entity that holds it already, when one does.</summary>
+public sealed record DeadNamesake(string Uri, string? Label, int Born, int? Died, string? HeldBy, string? HeldByLabel);
+
+/// <summary>The other person of the name is the one meant, for the records named (or all but those excepted, or all that wait).</summary>
+public sealed record DeadIs(string Id, string Person, IReadOnlyList<string>? Records = null, IReadOnlyList<string>? Except = null);
 
 /// <summary>The list of places matched outside the home country. <c>HomePlace</c> is null, and the list empty, where the project's rules name no home place.
 /// <c>Left</c>: the places a person said could not be told, off the list, each with what was said, until looked at again.</summary>
@@ -1207,10 +1264,12 @@ public sealed record ThinPlaceList(string? HomePlace, IReadOnlyList<ThinPlaceFou
 /// the likeliest four of the <c>Named</c> records of the name, <c>AtHome</c> of them in the home place). <c>Name</c> is the entity's name
 /// without its qualifier; <c>Search</c> is what to search the indexes by: the name and, where the entity's label says where the place
 /// is, that, an abbreviation written out ("Cambridge Massachusetts" for "Cambridge, Mass"). <c>AsSaid</c>: how many of the records of
-/// the name are where the label says, which come first among <c>Choices</c>.
+/// the name are where the label says, which come first among <c>Choices</c>. <c>JoinedBy</c>: where the record offered was one of several
+/// of the name and is the offer because a Wikidata item (<c>JoinedThrough</c>) names both it and an identifier the entity already holds,
+/// that identifier, and <c>JoinedBySource</c> its source ("loc"); null otherwise.
 /// </summary>
 public sealed record ThinPlaceFound(string Part, string Id, string? Label, string Name, int Strings, IReadOnlyList<string> Sources, GazetteerRecord? Offer, EntityRef? Holder, int Named, int AtHome, IReadOnlyList<GazetteerRecord> Choices,
-    string? Search = null, int AsSaid = 0);
+    string? Search = null, int AsSaid = 0, string? JoinedBy = null, string? JoinedBySource = null, string? JoinedThrough = null);
 
 /// <summary>Records to add to entities' identifiers.</summary>
 public sealed record RecordsToGive(IReadOnlyList<RecordForEntity> Give);

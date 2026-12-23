@@ -538,6 +538,41 @@ public sealed record AbroadPlace(string EntityId, string? Label, string MatchedU
     IReadOnlyList<(long Id, string Raw, int Records)> Strings, IReadOnlyList<AbroadHome> Homes,
     IReadOnlyList<AbroadRecord> Records, int Waiting, bool ByRecord);
 
+/// <summary>
+/// A row of the store's reading for the check "authors who had died before the book": one record that a string stands in, where a
+/// rule decided the string onto a person whose source states a death before the record's first year. <see cref="Namesakes"/> are
+/// the Library of Congress's other people of the string's name with a stated birth, for any of the string's late records.
+/// </summary>
+/// <param name="DiedBy">The label of the identifier that states the death, and its source.</param>
+/// <param name="DecidedAlone">Some record of the entity's rule-decided strings has a decision of its own already.</param>
+public sealed record DeadBeforeRow(string EntityId, string? Label, int Died, string? DiedBy, string? DiedSource, string Raw, StringExample Record, int Year, bool DecidedAlone, IReadOnlyList<DeadNamesake> Namesakes);
+
+/// <summary>Another person of the name, as the Library of Congress states them: born, and died when it says; the project's entity that holds the record, when one does.</summary>
+public sealed record DeadNamesake(string Uri, string? Label, int Born, int? Died, string? HolderId, string? HolderLabel)
+{
+    /// <summary>The oldest a person named as the maker of a record is taken to be.</summary>
+    public const int OldestAt = 95;
+    /// <summary>Alive and adult in <paramref name="year"/>: born at least <see cref="NamesakePerson.YearsBefore"/> and at most <see cref="OldestAt"/> years before it, and not stated dead before it.</summary>
+    public bool AliveAt(int year) => Born <= year - NamesakePerson.YearsBefore && Born >= year - OldestAt && (Died is not { } d || d >= year);
+}
+
+/// <summary>A record of a listed person that is later than their death: the string, the record as the desk reads it, its year, and the namesakes alive and adult then (their URIs).</summary>
+public sealed record DeadRecord(long StringId, string Raw, StringExample Record, int Year, IReadOnlyList<string> AliveThen);
+
+/// <summary>
+/// A person the check "authors who had died before the book" lists (2026-12-23): the rules stood a maker's or an agent's string on
+/// them, a source of theirs states a death before the first year of a record the string is in, and the Library of Congress has
+/// another person of the name who was alive and adult at that record. Most such rows are right (a reprint, a volume of letters,
+/// a catalogue of the artist's work): each wants a look.
+/// </summary>
+/// <param name="Records">The first of the records that wait, earliest first; <see cref="Waiting"/> counts them all.</param>
+/// <param name="ByRecord">Some record of the person's strings has a decision of its own already: an answer for every record that is left is then recorded record by record too.</param>
+/// <param name="Sort">Where the row stands in the list (<see cref="Reconciliation.CurationService.DeadSort"/>): 0 the likeliest to be wrong.</param>
+public sealed record DeadPerson(string EntityId, string? Label, int Died, string? DiedBy, string? DiedSource, IReadOnlyList<DeadRecord> Records, int Waiting, IReadOnlyList<DeadNamesake> Namesakes, bool ByRecord, int Sort);
+
+/// <summary>What an answer at that check did: the entity the records now stand on, whether the whole row was answered with a note, how many records were decided for themselves, and how many still wait.</summary>
+public sealed record DeadDone(Entity Entity, bool Whole, int Records, int Left);
+
 /// <summary>A record a listed place's string stands in: the string, and the record as the desk reads it.</summary>
 public sealed record AbroadRecord(long StringId, string Raw, StringExample Record);
 
@@ -638,6 +673,11 @@ public sealed record ThinPlace(ThinPlaceRow Row, IReadOnlyList<AuthorityRecord> 
     public bool Doubt { get; init; }
     /// <summary>What kind of place each of <see cref="ThinPlace.Named"/> is, by its URI, as the gazetteer says ("inhabited places", "counties"), where it says.</summary>
     public IReadOnlyDictionary<string, string> Kinds { get; init; } = new Dictionary<string, string>();
+    /// <summary>
+    /// The identifier the entity already holds that a Wikidata item joins to <see cref="Offer"/>, and to no other of <see cref="Named"/>,
+    /// with its source and the item: why that record is the offer, and first, where there were several to choose among.
+    /// </summary>
+    public (string Uri, string Source, string Item)? JoinedBy { get; init; }
     /// <summary>How much is written of each of <see cref="ThinPlace.Named"/>, by its URI: the sitelinks of the Wikidata item that names it, where one does. Counted only where there are several to choose among.</summary>
     public IReadOnlyDictionary<string, int> Written { get; init; } = new Dictionary<string, int>();
 }

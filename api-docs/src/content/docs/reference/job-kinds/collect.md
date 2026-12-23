@@ -23,6 +23,15 @@ How the export is read is told from the file:
 
 What was collected of the same `system` before is cleared and read again. Decisions already made are not touched.
 
+## Several files as one export
+
+Because a collect clears its system first, the files of one system are read in **one** collect. They are named by
+a **set**: a text file in the folder of exports whose name ends `.exports`, with the name of one file to a line
+(names alone, of files in the same folder), in the order to read them. Give the set as `export` wherever an export
+is named. A record whose number an earlier record had is passed over and counted in `repeated`: the first stands.
+Only MARC files are read as a set. The back end writes a set itself (`<project>-<system>.exports`) when a project
+is [started from several files](../../projects/#start-a-project-from-an-export) of one system, or one is added.
+
 ## Arguments
 
 | Name | Type | | |

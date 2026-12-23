@@ -108,7 +108,21 @@ the back end until some are [added](#give-a-role).
 
 One act for a person with a catalogue's export and nothing else: the export is taken, the project is made with
 MARC's rules, the person becomes its first member, and the job [`build-project`](../job-kinds/build-project/) is
-asked for. It is what a front end's "New project" page calls.
+asked for. It is what a front end's "New project" page calls. The export may be **several files**, and a file may
+be [added to the project later](#the-exports-a-project-is-read-from).
+
+**Source systems.** Each file is of a source system: the catalogue or database it was exported from, by a short
+name the person chooses (`library` unless said; lower-case letters, digits and hyphens). Files of the **same**
+system are parts of one catalogue and are read **together**, as one export: a record whose number an earlier file
+of the system had is passed over and counted, so the first stands. Files of **different** systems are read apart,
+in the same build, and each system has an output profile of its own.
+
+**Where a project's files are kept.** In the folder of exports, each as `<project>-<file>`. A system of several
+files has a **set** beside them, `<project>-<system>.exports`: a small text file naming them, one to a line, in the
+order they are read. The set is then the system's export, wherever an export is named (the system's output
+profile, the arguments of a job). The files are kept for as long as the project is: the output is written from
+them, and more of a system is read with them. The command line's `remove-project` removes them with the project
+when it is told the folder (`--exports`).
 
 **Who may.** An owner of the back end; or anyone a client acts for, where whoever runs the back end has set
 `Api__NewProjectsBy=anyone` (it is `owners` unless said).
@@ -150,9 +164,34 @@ What the person may start a project from.
 | `files` | array | the files waiting in that folder, the latest first, 200 at most; a file still arriving is not among them |
 | `files[].marc` | boolean | whether it reads as MARC, binary or MARCXML: a project is started from such a file |
 
+### `POST /v1/incoming`
+
+Sends one file to the person's **own** incoming folder, where it waits to be named: this is how several files
+reach the back end before a project is started from them, each in a request of its own.
+
+```http
+POST /v1/incoming?file=catalogue-part-2.mrc
+Authorization: Bearer ‹key›
+X-Acting-For: olga
+Content-Type: application/octet-stream
+
+‹the file's bytes›
+```
+
+| Query | |
+| --- | --- |
+| `file` | the file's own name. A folder in it is dropped; a name ending `.part` or `.exports` is refused |
+| `project` | optional: the project the file is for. An **operator** of it may send a file where they may not start a project |
+| `marcOnly` | `true`: a file that is not MARC, or holds no record that can be read, is refused and does not stay |
+
+The body is written as it arrives and is whole or absent; it takes the place of a file of that name already
+waiting there. Answers `200` with the file as [`GET /v1/new-project`](#get-v1new-project) lists it
+(`name`, `bytes`, `modified`, `marc`). `403` for a person who may neither start a project nor operates the one
+named; `413` for a file over the limit.
+
 ### `POST /v1/projects/from-export`
 
-Everything but the export is in the query; the export, where it is sent, is the request's body.
+Everything but the export is in the query; a file, where one is sent, is the request's body.
 
 ```http
 POST /v1/projects/from-export?project=library&name=The%20library&home=United%20Kingdom&file=catalogue.mrc
@@ -171,13 +210,19 @@ Content-Type: application/octet-stream
 | `description` | optional |
 | `home` | optional: where home is, held against [the gazetteer's list](#home-places) as when rules are saved |
 | `file` | the export's own name, where the export is the request's body |
-| `export` | **or** the name of a file waiting in the person's incoming folder: a name alone. Anything with a folder in it is refused |
+| `export` | the name of a file waiting in the person's incoming folder: a name alone. Anything with a folder in it is refused. It may be given **several times**, and beside `file` |
+| `system` | optional: the source system of each file, given once for each file in the files' order (the one sent, then each `export`). Left out, every file is of `library` |
 | `dryRun` | `true`: everything that can be refused without the file is, nothing is made or moved, and the answer is `204`. A front end asks this before it sends a large file |
 
 The body is written to the person's incoming folder as it arrives, under a name of its own, and is never held in
 memory; when whole and readable it becomes the project's export, and a sending that fails or is refused leaves
 nothing behind. A client should send it as a stream, and may send `Expect: 100-continue` so that a refusal comes
-before the sending. Only MARC is taken here: an export of another make needs rules of its own first.
+before the sending. One request carries one body: several files of a person's own machine are each sent to
+[`POST /v1/incoming`](#post-v1incoming) first and then named here with `export`.
+
+**Only MARC** is taken here (binary MARC, or MARCXML). The back end reads an export of another make by rules of
+the project's own (which field names a record, which fields are gathered); a new project is made with MARC's
+rules and has none, and they are written by the command line today.
 
 Answers `201`:
 
@@ -186,9 +231,16 @@ Answers `201`:
   "project": { "project": "library", "name": "The library", "description": null, "base": "https://example.org/library/", "role": "operator" },
   "job": "jvtdhj7wp92",
   "export": "library-catalogue.mrc",
-  "sent": true
+  "sent": true,
+  "exports": [
+    { "system": "library", "export": "library-catalogue.mrc", "files": ["library-catalogue.mrc"], "records": 0, "ready": true }
+  ]
 }
 ```
+
+`exports` has every system the project was started with. A system of several files has the set as its `export`
+(`library-library.exports`) and the files in `files`; `export` at the top is the first system's. The **one** build
+reads them all: its arguments are the first system's `export` and `system`, and the rest in `more`.
 
 `job` is the build, to [follow](../jobs/). A project nobody has said anything of yet **stops after the collect**,
 for a person to look at its families of names (its result has `"waitingFor": "families"`); it is then asked for
@@ -199,10 +251,101 @@ already and is made no member.
 | --- | --- |
 | `201` | started |
 | `204` | a dry run found nothing to refuse |
-| `400` | not a key, no name, `base` not an address, a home the gazetteer does not have, neither or both of `file` and `export`, no folder of exports, a name that is not a file in the person's own incoming folder, a file that is not MARC or holds no record that can be read |
+| `400` | not a key, no name, `base` not an address, a home the gazetteer does not have, neither `file` nor `export`, a file named twice, systems that are not one for each file, a system's name that is not one, no folder of exports, a name that is not a file in the person's own incoming folder, a file that is not MARC or holds no record that can be read |
 | `403` | the person may not start a project here |
 | `409` | there is already a project with that key, or `<project>-<file>` is already another project's export |
 | `413` | the export is larger than the back end takes in a request |
+
+## The exports a project is read from
+
+### `GET /v1/projects/{project}/exports`
+
+The project's source systems and the export each is read from. For a `reviewer` and above; the waiting files are
+given to an `operator` and above.
+
+```json
+{
+  "may": true,
+  "folder": true,
+  "largestUploadBytes": 2147483648,
+  "incoming": "incoming/olga",
+  "waiting": [ { "name": "catalogue-2027.mrc", "bytes": 1048576, "modified": "2027-01-04T09:00:00Z", "marc": true } ],
+  "systems": [
+    { "system": "library", "export": "library-library.exports", "files": ["library-catalogue.mrc", "library-catalogue-part-2.mrc"], "records": 41250, "ready": true }
+  ],
+  "ownRules": false,
+  "busy": false
+}
+```
+
+| Field | Type | |
+| --- | --- | --- |
+| `may` | boolean | whether the person may add a file (an operator of the project) |
+| `folder` | boolean | whether the back end has a folder of exports |
+| `incoming`, `waiting` | | the person's own incoming folder and the files waiting in it, as [`GET /v1/new-project`](#get-v1new-project) gives them; never another person's |
+| `systems[].system` | string | a source system the project has records of, or an output profile for |
+| `systems[].export` | string or null | its export, by its name below the folder of exports; `null` where the project does not say (built by the command line without it) |
+| `systems[].files` | array | the files of the export, in the order they are read |
+| `systems[].records` | integer | the records the project holds of the system |
+| `systems[].ready` | boolean | whether every file of the export is in the folder of exports |
+| `ownRules` | boolean | whether the project's rules say how to read an export that is not MARC |
+| `busy` | boolean | a job of the project waits or runs: no file is added until it has ended |
+
+### `POST /v1/projects/{project}/exports`
+
+Adds a file, or several, to a project that exists. For an `operator` and above.
+
+```http
+POST /v1/projects/library/exports?system=library&export=catalogue-2027.mrc
+Authorization: Bearer ‹key›
+X-Acting-For: olga
+```
+
+| Query | |
+| --- | --- |
+| `system` | the **one** source system the files are all of; `library` when left out |
+| `file` | a file's own name, where it is the request's body |
+| `export` | the name of a file waiting in the person's own incoming folder; may be given several times |
+| `dryRun` | `true`: what can be refused without the file sent is, nothing is moved or asked for, and the answer is `204` |
+
+**More of a system the project has.** The files join the system's export, which becomes a set of its earlier
+files and these, and the job [`add-export`](../job-kinds/add-export/) reads the system again **whole** from the
+set: a collect clears a system's records before it reads, which is why the earlier files are kept. A record whose
+number an earlier file had is passed over and counted.
+
+**A system new to the project** is read from the files given.
+
+Either way the names the project did not have are made **undecided**; no name is matched and no decision already
+made is touched. The job [`match-new`](../job-kinds/match-new/) then decides the new names.
+
+**What is taken.** MARC always. A file of another make only where the project's rules say how to read it
+(`ownRules`), and then as one file to a system: several files are one system only where each is MARC.
+
+**Not done here:** putting a newer export in an older one's place. A file of a name the system already has is
+refused.
+
+Answers `201`:
+
+```json
+{
+  "project": "library",
+  "system": "library",
+  "newSystem": false,
+  "export": "library-library.exports",
+  "files": ["library-catalogue.mrc", "library-catalogue-2027.mrc"],
+  "job": "jw3k0q2m8ha"
+}
+```
+
+| Status | When |
+| --- | --- |
+| `201` | taken; `job` is the `add-export` to [follow](../jobs/) |
+| `204` | a dry run found nothing to refuse |
+| `400` | no file, a file named twice, a system's name that is not one, no folder of exports, no saved rules, a name that is not a file in the person's own incoming folder, a file the project's rules cannot read |
+| `403` | the person is not an operator of the project |
+| `404` | no such project, or the person has no role in it |
+| `409` | a job of the project waits or runs; the system's export is not named by the project, or is not whole in the folder; the system already has a file of that name |
+| `413` | the file is larger than the back end takes in a request |
 
 ## Starting rules
 

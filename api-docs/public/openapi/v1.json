@@ -967,13 +967,108 @@
         }
       }
     },
+    "/v1/incoming": {
+      "post": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Send a file to the person\u0027s own incoming folder",
+        "description": "The request\u0027s body, sent as it is (application/octet-stream, up to the back end\u0027s Api:LargestUploadMb), is written as it arrives to the person\u0027s OWN incoming folder (\u0022incoming/\u003Clogin\u003E\u0022 below the folder of exports) under \u0022file\u0022, its own name: whole or absent, and in place of a file of that name already waiting there. It then waits, and is named when a project is started from several files (\u0022export\u0022, given several times) or when a file is added to a project. The person is the one the request is made for; no folder is taken from the request. Allowed to whoever may start a project, and to an operator of the project named by \u0022project\u0022. With \u0022marcOnly=true\u0022 a file that is not MARC, or holds no record that can be read, is refused and does not stay (a new project is started from MARC alone); without it the file is not read here beyond whether it is MARC, and what a project will take is said when it is asked to take it.",
+        "operationId": "SendIncomingFile",
+        "parameters": [
+          {
+            "name": "file",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "marcOnly",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "byte"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportFile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/from-export": {
       "post": {
         "tags": [
           "Projects"
         ],
-        "summary": "Start a project from an export",
-        "description": "In one act: the export is taken, the project is made with MARC\u0027s rules (and its home, where given), the person who asked becomes its first member (an operator; an owner of the back end owns it already), and the job \u0022build-project\u0022 is asked for with the export. The export is EITHER the request\u0027s body, sent as it is (application/octet-stream, any size up to the back end\u0027s Api:LargestUploadMb, 2,048 MB unless said), with \u0022file\u0022 its own name: it is written as it arrives, and is whole or absent; OR a file waiting in the person\u0027s own incoming folder (\u0022incoming/\u003Clogin\u003E\u0022 below the folder of exports), named by \u0022export\u0022: a name alone, and no other person\u0027s folder can be named. Either way the file becomes \u0022\u003Cproject\u003E-\u003Cfile\u003E\u0022 in the folder of exports, the project\u0027s own: a file that waited is moved there, not copied. \u0022base\u0022 left out is an address under example.org, fit for trying and not for publishing. With \u0022dryRun=true\u0022 everything that can be refused without the file is, and nothing is made or moved (204). Refused: a key that is taken (409), an export over the limit (413), a file that is not MARC or holds no record that can be read, a name that is not a file in the person\u0027s own incoming folder (400).",
+        "summary": "Start a project from an export, or from several",
+        "description": "In one act: the files are taken, the project is made with MARC\u0027s rules (and its home, where given), the person who asked becomes its first member (an operator; an owner of the back end owns it already), and ONE job \u0022build-project\u0022 is asked for with every file. A file is EITHER the request\u0027s body, sent as it is (application/octet-stream, any size up to the back end\u0027s Api:LargestUploadMb, 2,048 MB unless said), with \u0022file\u0022 its own name: it is written as it arrives, and is whole or absent; OR a file waiting in the person\u0027s own incoming folder (\u0022incoming/\u003Clogin\u003E\u0022 below the folder of exports), named by \u0022export\u0022: a name alone, and no other person\u0027s folder can be named. \u0022export\u0022 may be given SEVERAL times, and beside a file sent (several files are sent one at a time to POST /v1/incoming first, and then named here). \u0022system\u0022 says which source system each file is of, once for each file in the files\u0027 order (the one sent, then each \u0022export\u0022); left out, every file is of \u0022library\u0022. The files of ONE system are parts of one catalogue and are read together: a record whose number an earlier file of the system had is passed over and counted (the first stands). Files of different systems are read apart, in the same build, which stops once for the families of names after every file is read. Each file becomes \u0022\u003Cproject\u003E-\u003Cfile\u003E\u0022 in the folder of exports, the project\u0027s own (a file that waited is moved there, not copied), and a system of several files has a set beside them, \u0022\u003Cproject\u003E-\u003Csystem\u003E.exports\u0022, which names them and is the system\u0027s export from then on. \u0022base\u0022 left out is an address under example.org, fit for trying and not for publishing. With \u0022dryRun=true\u0022 everything that can be refused without the file sent is, and nothing is made or moved (204). ONLY MARC: a project is started by MARC\u0027s rules, and an export of another make needs rules of the project\u0027s own, which a new project does not have. Refused: a key that is taken (409), a file over the limit (413), a file that is not MARC or holds no record that can be read, a name that is not a file in the person\u0027s own incoming folder, a file named twice, systems that are not one for each file (400).",
         "operationId": "StartProjectFromExport",
         "parameters": [
           {
@@ -1022,7 +1117,20 @@
             "name": "export",
             "in": "query",
             "schema": {
-              "type": "string"
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "system",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
             }
           },
           {
@@ -1079,6 +1187,212 @@
           },
           "403": {
             "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/exports": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "The exports a project is read from",
+        "description": "The project\u0027s source systems, each with the export it is read from (one file, or a set of several read together as one catalogue), the files of that export in the order they are read, the records the project holds of the system, and whether every file is where the back end reads exports. For an operator of the project also: the files waiting in the person\u0027s OWN incoming folder, which may be added to the project (never another person\u0027s), and the largest file the back end takes in a request. \u0022ownRules\u0022 says whether the project\u0027s rules describe an export that is not MARC: only then is such a file taken. \u0022busy\u0022 says a job of the project waits or runs, and no file is added until it has ended.",
+        "operationId": "GetProjectExports",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectExports"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Add a file to a project",
+        "description": "A file, or several, added to a project that exists, as files are given when one is started: the request\u0027s body with \u0022file\u0022 its name, and \u0022export\u0022 (given any number of times) for files waiting in the person\u0027s own incoming folder. \u0022system\u0022 is the ONE source system they are all of (\u0022library\u0022 unless said). MORE OF A SYSTEM the project has: the files join the system\u0027s export, which becomes a set (\u0022\u003Cproject\u003E-\u003Csystem\u003E.exports\u0022) of its earlier files and these, and the job \u0022add-export\u0022 reads the system again WHOLE from the set (a collect clears a system\u0027s records before it reads; the earlier files are kept in the folder of exports for this). A record whose number an earlier file had is passed over and counted: the first stands. A SYSTEM NEW to the project is read from the files given. Either way the names the project did not have are made, UNDECIDED; no name is matched and no decision already made is touched. The job \u0022match-new\u0022 then decides the new names. With \u0022dryRun=true\u0022 what can be refused without the file sent is, and nothing is moved or asked for (204). WHAT IS TAKEN: MARC (binary or MARCXML) always; a file of another make only where the project\u0027s rules say how to read it (which field names a record, and which fields are gathered), and then as one file to a system: several files are one system only where each is MARC. PUTTING A NEWER EXPORT IN AN OLDER ONE\u0027S PLACE is not done here: a file of a name the system already has is refused. Refused: a job of the project under way, a system whose export the project does not name or that is not whole in the folder (409), a file the rules cannot read, a name that is not a file in the person\u0027s own incoming folder (400), a file over the limit (413). For an operator of the project.",
+        "operationId": "AddExportToProject",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "system",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "file",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "export",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "byte"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportAdded"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem\u002Bjson": {
                 "schema": {
@@ -6966,6 +7280,436 @@
         "summary": "Say a person is rightly aligned",
         "description": "The source\u0027s date is the one that is wrong: the row leaves the list with a note saying so. Refused with 503 while the back end is in maintenance.",
         "operationId": "KeepNamesake",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RightAsItIs"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/dead": {
+      "get": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Authors who had died before the book",
+        "description": "A person the rules stood a string on, in a field the project marks as naming who made or issued a record, where one of the person\u0027s identifiers states a death (both edges, within about two years) before the first year of a record the string is in, and the Library of Congress has another person of the string\u0027s name, not on the entity, with a stated birth that makes them alive and adult at that record (born 15 to 95 years before it, and not stated dead before it). A string a person decided is not listed, nor a record that has a decision of its own. Most rows are right (a reprint, letters, a catalogue of an artist\u0027s work): \u0022rightInNine\u0022 says how many of nine were when the check was read on a large catalogue. Ordered by what a row shows, not by a judgement that it is wrong: first those where a record\u0027s title does not name the person and the string gives a role a dead person seldom has; then those where a title does not name the person; then those where every title does; last those whose string itself carries the year of death. Within each, the fewest namesakes first. Empty where the project marks no such field.",
+        "operationId": "ListDeadBefore",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeadList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/dead/right": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Say the person who had died is the one meant",
+        "description": "For every record that waits (neither \u0022records\u0022 nor \u0022except\u0022 given, or all of them named), where no record of the person was decided alone before: a note on the entity says so, with \u0022why\u0022 when given; nothing else changes, and the person leaves the list and is kept below it. Otherwise each record named is decided for itself onto the entity it already stands on, which records that a person looked at it; the rest wait. A record\u0027s own decision is taken back on its string\u0027s card. Refused with 503 while the back end is in maintenance.",
+        "operationId": "KeepDeadBefore",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbroadRight"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/dead/other": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Say another person of the name is the one meant",
+        "description": "\u0022person\u0022 is the Library of Congress\u0027s record of the other person, one of those the row offers, alive and adult at every record named. Each record named (or all but those excepted, or all that wait) is decided for itself onto the project\u0027s entity for that person, made with that identifier where the project has none. The entity the records stood on is not changed, and each of the two entities is noted as not the same as the other. A record\u0027s own decision is taken back on its string\u0027s card. Refused with 503 while the back end is in maintenance.",
+        "operationId": "DecideDeadBeforeAsAnother",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeadIs"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/dead/cannot-tell": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Say the records do not say which person is meant",
+        "description": "The entity stays as it is, a note says so (with \u0022why\u0022 when given), and the person leaves the list and is kept below it. Refused with 503 while the back end is in maintenance.",
+        "operationId": "LeaveDeadBefore",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RightAsItIs"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/dead/look-again": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Put back a person answered for the whole row",
+        "description": "A person noted as the one meant, or left as one the records do not settle, is listed again, with a note saying so. Nothing else changes. Refused with 503 while the back end is in maintenance.",
+        "operationId": "LookAgainAtDeadBefore",
         "parameters": [
           {
             "name": "project",
@@ -13933,6 +14677,289 @@
         },
         "description": "A string and how many records it is in."
       },
+      "DeadIs": {
+        "required": [
+          "id",
+          "person"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "person": {
+            "type": "string"
+          },
+          "records": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "except": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "The other person of the name is the one meant, for the records named (or all but those excepted, or all that wait)."
+      },
+      "DeadLeft": {
+        "required": [
+          "id",
+          "label",
+          "died",
+          "answer",
+          "said"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "died": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "said": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A person answered for the whole row at that check: what was said, and whether it was \u0022right\u0022 or \u0022cannot tell\u0022."
+      },
+      "DeadList": {
+        "required": [
+          "items",
+          "left",
+          "rightInNine"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeadPerson"
+            }
+          },
+          "left": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeadLeft"
+            }
+          },
+          "rightInNine": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "The check \u0022authors who had died before the book\u0022: the people that want a look, the likeliest to be wrong first, and those answered for the whole row, which can be put back. \u0060rightInNine\u0060: of nine rows, how many were right when the check was read on a large catalogue (eight): said on the page, so that no row is taken for an error."
+      },
+      "DeadNamesake": {
+        "required": [
+          "uri",
+          "label",
+          "born",
+          "died",
+          "heldBy",
+          "heldByLabel"
+        ],
+        "type": "object",
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "born": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "died": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "heldBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "heldByLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "Another person of the name: the Library of Congress\u0027s record, the years it states, and the project\u0027s entity that holds it already, when one does."
+      },
+      "DeadPerson": {
+        "required": [
+          "id",
+          "label",
+          "died",
+          "diedBy",
+          "diedSource",
+          "records",
+          "waiting",
+          "namesakes",
+          "namesakesInAll",
+          "byRecord",
+          "order"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "died": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "diedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "diedSource": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeadRecord"
+            }
+          },
+          "waiting": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "namesakes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeadNamesake"
+            }
+          },
+          "namesakesInAll": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "byRecord": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "string"
+          }
+        },
+        "description": "A person the rules stood a maker\u0027s string on who, a source says, had died before a record the string is in, where the\nLibrary of Congress has another person of the name alive and adult at that record.\n\u0060diedBy\u0060: The heading that states the death, and \u0060diedSource\u0060 its source.\n\u0060records\u0060: The first records that wait, earliest first; \u0060waiting\u0060 counts them all.\n\u0060byRecord\u0060: Some record of the person was decided alone before: \u0022right\u0022 for every record is then recorded record by record too.\n\u0060order\u0060: Why the row stands where it does: \u0022role\u0022 (a title does not name the person, and the string gives a role a dead person seldom has), \u0022unnamed\u0022 (a title does not name the person), \u0022named\u0022 (every title names the person), \u0022dated\u0022 (the string itself carries the year of death)."
+      },
+      "DeadRecord": {
+        "required": [
+          "key",
+          "string",
+          "text",
+          "record",
+          "year",
+          "aliveThen"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "string": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "text": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/CardSourceRecord"
+          },
+          "year": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "aliveThen": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "A record later than the death: its key for an answer, the string, the record as a card gives it, its year, and which of the row\u0027s namesakes were alive and adult then (their URIs)."
+      },
       "DecisionString": {
         "required": [
           "id",
@@ -15880,6 +16907,47 @@
         },
         "description": "An entity in the newest written output whose index is made. \u0060folder\u0060 and \u0060written\u0060: that writing (null: none);\n\u0060path\u0060: the entity\u0027s document below the folder (null: that writing has none of it); \u0060pointedAt\u0060: how many documents point at it."
       },
+      "ExportAdded": {
+        "required": [
+          "project",
+          "system",
+          "newSystem",
+          "export",
+          "files",
+          "job"
+        ],
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "string",
+            "description": "The project\u0027s key."
+          },
+          "system": {
+            "type": "string",
+            "description": "The source system they are of."
+          },
+          "newSystem": {
+            "type": "boolean",
+            "description": "Whether the system is new to the project (false: more of one it had, which is read again whole)."
+          },
+          "export": {
+            "type": "string",
+            "description": "The system\u0027s export from now on, by its name below the folder of exports."
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Every file of the export, in the order they are read: the earlier ones and those added."
+          },
+          "job": {
+            "type": "string",
+            "description": "The job \u0022add-export\u0022 asked for: follow it by this name."
+          }
+        },
+        "description": "A file, or several, added to a project."
+      },
       "ExportFile": {
         "required": [
           "name",
@@ -17097,9 +18165,27 @@
               "string"
             ],
             "format": "int32"
+          },
+          "lat": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "long": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?(?:[eE][\u002B-]?\\d\u002B)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
           }
         },
-        "description": "A gazetteer\u0027s record: the places it is in, what kind of place it is and how much is written of it, where known."
+        "description": "A gazetteer\u0027s record: the places it is in, what kind of place it is and how much is written of it, where known; and where it is (\u0060Lat\u0060, \u0060Long\u0060), where the gazetteer gives coordinates."
       },
       "GivenBy": {
         "required": [
@@ -20806,6 +21892,68 @@
         },
         "description": "A project, with how much it holds and what waits for a person."
       },
+      "ProjectExports": {
+        "required": [
+          "may",
+          "folder",
+          "largestUploadBytes",
+          "incoming",
+          "waiting",
+          "systems",
+          "ownRules",
+          "busy"
+        ],
+        "type": "object",
+        "properties": {
+          "may": {
+            "type": "boolean",
+            "description": "Whether the person may add a file to the project (an operator of it)."
+          },
+          "folder": {
+            "type": "boolean",
+            "description": "Whether the back end has a folder of exports."
+          },
+          "largestUploadBytes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The largest file the back end takes in a request.",
+            "format": "int64"
+          },
+          "incoming": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The person\u0027s own incoming folder, by its name below the folder of exports; null where the person may add none."
+          },
+          "waiting": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExportFile"
+            },
+            "description": "The files waiting in that folder, the latest first. Never another person\u0027s."
+          },
+          "systems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SystemExport"
+            },
+            "description": "The project\u0027s source systems, each with its export."
+          },
+          "ownRules": {
+            "type": "boolean",
+            "description": "Whether the project\u0027s rules say how to read an export that is not MARC (which field names a record, which fields are gathered): only then is such a file taken."
+          },
+          "busy": {
+            "type": "boolean",
+            "description": "Whether a job of the project waits or runs: no file is added until it has ended."
+          }
+        },
+        "description": "The exports a project is read from, and what a person may add to them."
+      },
       "ProjectFigures": {
         "required": [
           "entities",
@@ -20951,6 +22099,16 @@
           "sent": {
             "type": "boolean",
             "description": "Whether the export came with the request (false: it waited in the person\u0027s incoming folder, and was moved from it)."
+          },
+          "exports": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SystemExport"
+            },
+            "description": "Every source system the project was started with and its export; one, where it was started from one file."
           }
         },
         "description": "A project started from an export."
@@ -22380,6 +23538,50 @@
         },
         "description": "A Wikidata place of the name, with the gazetteer record it names, if any."
       },
+      "SystemExport": {
+        "required": [
+          "system",
+          "export",
+          "files",
+          "records",
+          "ready"
+        ],
+        "type": "object",
+        "properties": {
+          "system": {
+            "type": "string",
+            "description": "The system, as the project names it (\u0022library\u0022)."
+          },
+          "export": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Its export, by its name below the back end\u0027s folder of exports: one file, or a set of them (a file ending \u0022.exports\u0022 that names them). Null where the project does not say (a project built by the command line without it)."
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The files of the export, in the order they are read; the export itself where it is one file."
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The records the project holds of the system.",
+            "format": "int32"
+          },
+          "ready": {
+            "type": "boolean",
+            "description": "Whether every file of the export is where the back end reads exports."
+          }
+        },
+        "description": "One source system of a project and the export it is read from."
+      },
       "TextOfString": {
         "required": [
           "id",
@@ -22502,9 +23704,27 @@
             ],
             "format": "int32",
             "default": 0
+          },
+          "joinedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "joinedBySource": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "joinedThrough": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
-        "description": "A place with no gazetteer\u0027s or Wikidata\u0027s identifier, whose name the gazetteer has. \u0060Part\u0060: \u0022one\u0022 (one record to give), \u0022doubt\u0022 (one,\nin another place than the entity\u0027s label says), \u0022held\u0022 (the record is on another entity, \u0060Holder\u0060) or \u0022several\u0022 (\u0060Choices\u0060:\nthe likeliest four of the \u0060Named\u0060 records of the name, \u0060AtHome\u0060 of them in the home place). \u0060Name\u0060 is the entity\u0027s name\nwithout its qualifier; \u0060Search\u0060 is what to search the indexes by: the name and, where the entity\u0027s label says where the place\nis, that, an abbreviation written out (\u0022Cambridge Massachusetts\u0022 for \u0022Cambridge, Mass\u0022). \u0060AsSaid\u0060: how many of the records of\nthe name are where the label says, which come first among \u0060Choices\u0060."
+        "description": "A place with no gazetteer\u0027s or Wikidata\u0027s identifier, whose name the gazetteer has. \u0060Part\u0060: \u0022one\u0022 (one record to give), \u0022doubt\u0022 (one,\nin another place than the entity\u0027s label says), \u0022held\u0022 (the record is on another entity, \u0060Holder\u0060) or \u0022several\u0022 (\u0060Choices\u0060:\nthe likeliest four of the \u0060Named\u0060 records of the name, \u0060AtHome\u0060 of them in the home place). \u0060Name\u0060 is the entity\u0027s name\nwithout its qualifier; \u0060Search\u0060 is what to search the indexes by: the name and, where the entity\u0027s label says where the place\nis, that, an abbreviation written out (\u0022Cambridge Massachusetts\u0022 for \u0022Cambridge, Mass\u0022). \u0060AsSaid\u0060: how many of the records of\nthe name are where the label says, which come first among \u0060Choices\u0060. \u0060JoinedBy\u0060: where the record offered was one of several\nof the name and is the offer because a Wikidata item (\u0060JoinedThrough\u0060) names both it and an identifier the entity already holds,\nthat identifier, and \u0060JoinedBySource\u0060 its source (\u0022loc\u0022); null otherwise."
       },
       "ThinPlaceList": {
         "required": [

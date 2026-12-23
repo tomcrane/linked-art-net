@@ -88,9 +88,8 @@ public static class ProjectRuns
         IProgress<string>? progress = null, CancellationToken ct = default)
     {
         if (!File.Exists(file)) throw new JobRefusalException("There is no such export file.");
+        if (CannotRead(manifest, file) is { } why) throw new JobRefusalException(why);
         var marc = ExportProfiler.IsMarc(file);
-        if (!marc && manifest.Record is null) throw new JobRefusalException("The export is not MARC, and the project's rules do not say how to read it (which field names a record, and which fields are gathered).");
-        if (!marc && manifest.Readings.Count == 0) throw new JobRefusalException("The export is not MARC, and the project's rules have no readings: nothing says which fields to gather.");
         var cleared = await store.ClearExamplesAsync(dataset, system, ct);
         var collector = new MarcCollector(store);
         var report = marc
@@ -98,6 +97,77 @@ public static class ProjectRuns
                 readings: manifest.Readings.Count == 0 ? null : [.. MarcKnowledge.Readings.Select(r => r.Reading), .. manifest.Readings], progress: progress, ct: ct)
             : await ExportCollector.CollectAsync(collector, dataset, file, system, collect, manifest, create, progress, ct);
         return new(marc ? "marc" : "own", cleared, report);
+    }
+
+    /// <summary>
+    /// Why an export cannot be read by a project's rules; null when it can. A MARC export (one file or a set of them) is read
+    /// by MARC's own readings, whatever the rules. Any other is read by the project's OWN rules, which must say which field
+    /// names a record and which fields are gathered; and several files are read together as one export only where each is MARC.
+    /// The one test, for the collect and for whoever takes a file before a collect is asked for.
+    /// </summary>
+    public static string? CannotRead(ProjectManifest manifest, string file)
+    {
+        if (ExportProfiler.IsMarc(file)) return null;
+        if (ExportProfiler.IsSet(file)) return "Several files are read together as one export only where each is MARC (binary MARC, or MARCXML): one of these is not.";
+        if (manifest.Record is null) return "The export is not MARC, and the project's rules do not say how to read it (which field names a record, and which fields are gathered).";
+        if (manifest.Readings.Count == 0) return "The export is not MARC, and the project's rules have no readings: nothing says which fields to gather.";
+        return null;
+    }
+
+    /// <summary>The source systems of a project as its rules name them: lower-case letters, digits and hyphens, 31 characters at most.</summary>
+    public static readonly System.Text.RegularExpressions.Regex SystemName = new("^[a-z0-9][a-z0-9-]{0,30}$", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>
+    /// The further systems of a build, as the argument "more" writes them: "system=export" for each, with "|" between
+    /// ("archive=x-archive.xml|slides=x-slides.exports"). A system named twice, or a part that is not so written, is refused.
+    /// </summary>
+    public static IReadOnlyList<(string System, string Export)> More(string? more)
+    {
+        var found = new List<(string, string)>();
+        foreach (var part in (more ?? "").Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            var at = part.IndexOf('=');
+            if (at < 1 || at == part.Length - 1 || !SystemName.IsMatch(part[..at])) throw new JobRefusalException($"\"more\" names each further system as system=export, with \"|\" between: \"{part}\" is not so written.");
+            if (found.Any(f => f.Item1 == part[..at])) throw new JobRefusalException($"\"more\" names the system \"{part[..at]}\" twice: the files of one system are one export (a set of them, where they are several).");
+            found.Add((part[..at], part[(at + 1)..]));
+        }
+        return found;
+    }
+
+    /// <summary>"more", written from its parts.</summary>
+    public static string? More(IEnumerable<(string System, string Export)> systems) => string.Join('|', systems.Select(x => $"{x.System}={x.Export}")) is { Length: > 0 } text ? text : null;
+
+    /// <summary>
+    /// The export a system is read from NOW: the name its output profile keeps (a file added later makes the system's export a
+    /// set, and the profile is told), else the one asked for. So a build taken up again after a file was added does not read
+    /// the system from the older, lesser export and clear what the added file brought.
+    /// </summary>
+    public static string ExportNow(ProjectManifest manifest, string system, string asked, string? exportsFolder)
+    {
+        if (manifest.Output.FirstOrDefault(kv => string.Equals(kv.Key, system, StringComparison.OrdinalIgnoreCase)).Value?.ExportName is not { Length: > 0 } kept || kept == asked) return asked;
+        try { return File.Exists(JobFolders.Below(exportsFolder, "exports", kept)) ? kept : asked; } catch (JobRefusalException) { return asked; }
+    }
+
+    /// <summary>
+    /// The files in the folder of exports that are a project's OWN: those its systems' output profiles name (a set's files and
+    /// the set), where the back end named them for the project ("&lt;project&gt;-..."). A file under another name was put there
+    /// by a person and is not counted the project's. For whoever removes a project: its files go with it.
+    /// </summary>
+    public static IReadOnlyList<string> OwnExportFiles(string dataset, ProjectManifest manifest, string? exportsFolder)
+    {
+        var files = new List<string>();
+        if (string.IsNullOrWhiteSpace(exportsFolder)) return files;
+        foreach (var name in manifest.Output.Values.Select(p => p.ExportName).Where(n => !string.IsNullOrWhiteSpace(n)).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            try
+            {
+                var path = JobFolders.Below(exportsFolder, "exports", name!);
+                if (!File.Exists(path)) continue;
+                files.AddRange(ExportProfiler.IsSet(path) ? [.. ExportProfiler.SetFiles(path), path] : [path]);
+            }
+            catch (Exception notRead) when (notRead is JobRefusalException or IOException or InvalidDataException) { }
+        }
+        return [.. files.Where(f => Path.GetFileName(f).StartsWith(dataset + "-", StringComparison.OrdinalIgnoreCase) && File.Exists(f)).Distinct(StringComparer.OrdinalIgnoreCase)];
     }
 
     /// <summary>The lines a collect ends with, for a person.</summary>
@@ -292,6 +362,104 @@ public sealed class ReconcileOperation : IJobOperation
 }
 
 /// <summary>
+/// The job "add-export": A FILE ADDED TO A BUILT PROJECT (the owner, 2026-12-23): more of a source system the project
+/// already has, or a system new to it. The system is read WHOLE from its export, which for more of a system is the set of
+/// its earlier files and the new one (a collect clears a system's records before it reads), and the names the project
+/// lacked are made, undecided. No name is matched and no decision is touched: matching the new names is asked for after
+/// ("match-new"). The system's output profile is drafted where it has none, and told the export's name either way.
+/// </summary>
+public sealed class AddExportOperation : IJobOperation
+{
+    public string Kind => "add-export";
+    public string About => "Reads one source system of a project whole from its export, after a file was added to it or as a system new to the project: the records of every file of the system are read (a record whose number an earlier one had is passed over and counted), and the names, places and subjects the project did not have are made, undecided. No name is matched and no decision already made is touched. The system's output profile is drafted where it has none, and keeps the export's name either way. Asked for by the back end when a file is added to a project; \"match-new\" then decides the new names.";
+    public JobNature Nature => JobNature.Writes;
+    public string RequiredRole => ProjectRole.Operator;
+    public bool NeedsProject => true;
+    public IReadOnlyList<string> Steps { get; } = ["collect", "output-profile", "counts"];
+    public IReadOnlyList<JobArgument> Arguments { get; } =
+    [
+        new("export", "string", true, "the system's export, by its name below the back end's folder of exports: one file, or a set of them (a file ending \".exports\" that names them, one to a line)"),
+        new("system", "string", false, "the source system the export is of, as the project names it; \"library\" when left out"),
+        new("collect", "string", false, "a name for this reading of the export, kept with each record; today's date when left out"),
+    ];
+
+    public async Task<object?> RunAsync(JobRun run, CancellationToken ct)
+    {
+        var dataset = run.Job.Dataset!;
+        var store = run.Store;
+        var (_, manifest, _) = await ProjectRuns.SavedAsync(store, dataset, ct);
+        var name = run.Text("export")!;
+        var file = JobFolders.Below(run.Folders.Exports, "exports", name);
+        var system = run.Text("system") ?? "library";
+        var collect = run.Text("collect") ?? DateTime.Now.ToString("yyyy-MM-dd");
+        var before = await store.CountsAsync(dataset, ct);
+        run.Step("collect");
+        var done = await ProjectRuns.CollectAsync(store, dataset, manifest, file, system, collect, create: true, run.Progress, ct);
+        foreach (var line in ProjectRuns.Summary(done, system, collect)) run.Say(line);
+        run.Step("output-profile");
+        var profiled = await Output.OutputRuns.DraftForProjectAsync(store, dataset, file, system, name, run.Progress, ct);
+        foreach (var line in profiled.Summary) run.Say(line);
+        run.Step("counts");
+        var after = await store.CountsAsync(dataset, ct);
+        run.Say($"strings {after.SourceStrings:N0} ({after.SourceStrings - before.SourceStrings:N0} new, none of them decided yet); on an entity {after.Decided:N0}, as before {before.Decided:N0}");
+        var r = done.Report;
+        return new
+        {
+            system, export = name, files = ExportProfiler.SetFiles(file).Count, rules = done.Rules, cleared = done.Cleared, records = r.Records, repeated = r.Repeated, stringsMade = r.Created,
+            occurrences = r.Occurrences, profileDrafted = profiled.WasDrafted, strings = after.SourceStrings, onAnEntity = after.Decided,
+        };
+    }
+}
+
+/// <summary>
+/// The job "match-new": THE NAMES NOT YET DECIDED, MATCHED (after a file was added to a built project). One reconcile, which
+/// takes only strings with no decision, so nothing decided is touched; then each system's records are collected again from
+/// the export its output profile names, for the strings the reconcile made (the parts of a name it divided). The families,
+/// the house rules and the checks are not run again here: they are the project's pages, or a build.
+/// </summary>
+public sealed class MatchNewOperation : IJobOperation
+{
+    public string Kind => "match-new";
+    public string About => "Decides the names of a project that have no decision yet, as after a file was added to it: one reconcile, which takes only undecided strings and touches nothing already decided, then the records of each source system are collected again from the export its output profile names, so that the strings the reconcile made have their records. Recorded as a run, which can be looked at and taken back. The families of names are not carried out again and the checks' lists are not found again.";
+    public JobNature Nature => JobNature.Writes;
+    public string RequiredRole => ProjectRole.Operator;
+    public bool NeedsProject => true;
+    public IReadOnlyList<string> Steps { get; } = ["reconcile", "collect-again", "counts"];
+    public IReadOnlyList<JobArgument> Arguments { get; } = [];
+
+    public async Task<object?> RunAsync(JobRun run, CancellationToken ct)
+    {
+        var dataset = run.Job.Dataset!;
+        var store = run.Store;
+        var (_, manifest, scheme) = await ProjectRuns.SavedAsync(store, dataset, ct);
+        run.Step("reconcile");
+        var sources = await ProjectRuns.SourcesAsync(store, dataset, run.Say, ct);
+        var done = await ProjectRuns.ReconcileAsync(store, dataset, scheme, sources, manifest.ToOptions(), 0, run.Progress, null, ct);
+        run.Say($"run {done.Run}: {done.Report}");
+        run.Step("collect-again");
+        var again = 0;
+        foreach (var (system, profile) in manifest.Output)
+        {
+            if (profile.ExportName is not { Length: > 0 } name) { run.Say($"system {system}: passed over, the project does not say which export it is read from"); continue; }
+            var file = JobFolders.Below(run.Folders.Exports, "exports", name);
+            if (!File.Exists(file)) { run.Say($"system {system}: passed over, its export \"{name}\" is not in the folder of exports"); continue; }
+            var collected = await ProjectRuns.CollectAsync(store, dataset, manifest, file, system, DateTime.Now.ToString("yyyy-MM-dd"), create: false, run.Progress, ct);
+            foreach (var line in ProjectRuns.Summary(collected, system, "again")) run.Say(line);
+            again++;
+        }
+        run.Step("counts");
+        var c = await store.CountsAsync(dataset, ct);
+        run.Say($"entities {c.Entities:N0}, strings {c.SourceStrings:N0} (on an entity {c.Decided:N0}, on none {c.Unresolved:N0}), runs {c.Runs:N0}");
+        var r = done.Report;
+        return new
+        {
+            run = done.Run, considered = r.Considered, matchedInStore = r.MatchedStore, accepted = r.Accepted, queued = r.Queued, minted = r.Minted, deferred = r.Deferred, skipped = r.Skipped,
+            systemsCollectedAgain = again, strings = c.SourceStrings, onAnEntity = c.Decided,
+        };
+    }
+}
+
+/// <summary>
 /// The job "build-project": a project built from an export end to end, by its own saved rules: its strings collected, what a
 /// person said of its families of names read, one reconcile, the families carried out, the records collected again for the
 /// strings the reconcile made, the sixth check's list, the counts. A project of which nothing has been said of its families
@@ -311,6 +479,7 @@ public sealed class BuildProjectOperation : IJobOperation
         new("export", "string", true, "the export file to read, by its name below the back end's folder of exports"),
         new("system", "string", false, "the source system the export is of, as the project names it; \"library\" when left out"),
         new("collect", "string", false, "a name for this reading of the export, kept with each record; today's date when left out"),
+        new("more", "string", false, "the project's further source systems, each read from an export of its own in the same build: \"system=export\" for each, with \"|\" between. Several files of ONE system are one export: a set of them (a file ending \".exports\" that names them, one to a line)"),
         new("families", "string", false, "\"kept\" (the default): what a person has said of the project's families of names is carried out, and a project of which nothing has been said stops after the collect for a person. \"none\": build without the families"),
         new("from", "string", false, "take the build up again from this step, passing over those before it: \"reconcile\" after the families have been said, or the step a build failed at"),
     ];
@@ -331,7 +500,17 @@ public sealed class BuildProjectOperation : IJobOperation
         var steps = Steps.Where(s => withFamilies || s is not ("families" or "house-rules" or "families-divide" or "families-join" or "families-join-again" or "families-check")).ToList();
         var from = run.Text("from");
         if (from is not null && !steps.Contains(from)) throw new JobRefusalException($"No step \"{from}\": the steps are {string.Join(", ", steps)}.");
-        var marc = ExportProfiler.IsMarc(file);
+        // every system of the build and the export it is read from: the first as asked, then those of "more"
+        var systems = new List<(string System, string Name, string File)> { (system, name, file) };
+        foreach (var (further, export) in ProjectRuns.More(run.Text("more")))
+        {
+            if (string.Equals(further, system, StringComparison.OrdinalIgnoreCase)) throw new JobRefusalException($"\"more\" names the system \"{further}\", which \"export\" is already read as.");
+            var path = JobFolders.Below(run.Folders.Exports, "exports", export);
+            if (!File.Exists(path)) throw new JobRefusalException($"There is no such export file for the system \"{further}\".");
+            systems.Add((further, export, path));
+        }
+        // an export of MARC names its makers in fields MARC knows; the check of cited books is for those
+        var marc = systems.Any(x => ExportProfiler.IsMarc(x.File));
 
         // a step's own lines, some of which the terminal began with an empty line
         void Say(string text) { foreach (var line in text.Split('\n')) if (line.Trim().Length > 0) run.Say(line.TrimEnd('\r')); }
@@ -347,22 +526,45 @@ public sealed class BuildProjectOperation : IJobOperation
         }
 
         object? collected = null, reconciled = null, byWork = null, housed = null, divided = null, joined = null, checkedNow = null, collectedAgain = null, cited = null;
-        static object Of(ProjectRuns.Collected done) => new { rules = done.Rules, cleared = done.Cleared, records = done.Report.Records, stringsMade = done.Report.Created, occurrences = done.Report.Occurrences, stringsCovered = done.Report.StringsCovered };
+        // a collect's figures; of several systems, their sums, with each system's own beside
+        static object Of(IReadOnlyList<(string System, ProjectRuns.Collected Done)> all) => new
+        {
+            rules = all[0].Done.Rules, cleared = all.Sum(x => x.Done.Cleared), records = all.Sum(x => x.Done.Report.Records), repeated = all.Sum(x => x.Done.Report.Repeated),
+            stringsMade = all.Sum(x => x.Done.Report.Created), occurrences = all.Sum(x => x.Done.Report.Occurrences),
+            // a string two systems both name is counted for each: the sum is of strings in a system, not of the project's strings
+            stringsCovered = all.Sum(x => x.Done.Report.StringsCovered),
+            systems = all.Select(x => new { system = x.System, rules = x.Done.Rules, records = x.Done.Report.Records, repeated = x.Done.Report.Repeated, stringsMade = x.Done.Report.Created }).ToList(),
+        };
+        // a build taken up again reads each system from the export it has NOW (a file added since makes it a set)
+        (string System, string Name, string File) Now((string System, string Name, string File) x)
+        {
+            var now = ProjectRuns.ExportNow(manifest, x.System, x.Name, run.Folders.Exports);
+            return now == x.Name ? x : (x.System, now, JobFolders.Below(run.Folders.Exports, "exports", now));
+        }
 
         if (Begin("collect"))
         {
-            var done = await ProjectRuns.CollectAsync(store, dataset, manifest, file, system, collect, create: true, run.Progress, ct);
-            foreach (var line in ProjectRuns.Summary(done, system, collect)) Say(line);
-            collected = Of(done);
+            var all = new List<(string, ProjectRuns.Collected)>();
+            foreach (var x in systems)
+            {
+                var done = await ProjectRuns.CollectAsync(store, dataset, manifest, x.File, x.System, collect, create: true, run.Progress, ct);
+                foreach (var line in ProjectRuns.Summary(done, x.System, collect)) Say(line);
+                all.Add((x.System, done));
+            }
+            collected = Of(all);
         }
         object? profiled = null;
         if (Begin("output-profile"))
         {
             // the project's first output profile, drafted from the export it was built from (the owner, 2026-12-23), and the
-            // export's name kept with it for the writing; a profile the project already has is a person's work and stays
-            var done = await Output.OutputRuns.DraftForProjectAsync(store, dataset, file, system, name, run.Progress, ct);
-            foreach (var line in done.Summary) Say(line);
-            profiled = new { drafted = done.WasDrafted, system = done.System, rows = done.Rows, undecided = done.Undecided };
+            // export's name kept with it for the writing; a profile the project already has is a person's work and stays.
+            // One for each system: each is written from its own export
+            foreach (var x in systems)
+            {
+                var done = await Output.OutputRuns.DraftForProjectAsync(store, dataset, x.File, x.System, x.Name, run.Progress, ct);
+                foreach (var line in done.Summary) Say(line);
+                profiled ??= new { drafted = done.WasDrafted, system = done.System, rows = done.Rows, undecided = done.Undecided };
+            }
             // the rules as they now stand, with the profile: what follows reads them, and must not save an older copy over it
             (_, manifest, scheme) = await ProjectRuns.SavedAsync(store, dataset, ct);
         }
@@ -431,9 +633,14 @@ public sealed class BuildProjectOperation : IJobOperation
         }
         if (Begin("collect-again"))
         {
-            var done = await ProjectRuns.CollectAsync(store, dataset, manifest, file, system, collect, create: false, run.Progress, ct);
-            foreach (var line in ProjectRuns.Summary(done, system, collect)) Say(line);
-            collectedAgain = Of(done);
+            var all = new List<(string, ProjectRuns.Collected)>();
+            foreach (var x in systems.Select(Now))
+            {
+                var done = await ProjectRuns.CollectAsync(store, dataset, manifest, x.File, x.System, collect, create: false, run.Progress, ct);
+                foreach (var line in ProjectRuns.Summary(done, x.System, collect)) Say(line);
+                all.Add((x.System, done));
+            }
+            collectedAgain = Of(all);
         }
         if (Begin("find-cited"))
         {

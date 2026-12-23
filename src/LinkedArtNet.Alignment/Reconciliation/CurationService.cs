@@ -615,6 +615,161 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
         return await MendAwayAsync(dataset, entity.Id, [.. entity.Equivalents.Select(q => q.Uri)], homeUri, reviewer, ct, "matched by the rules to a place of its name outside the home country");
     }
 
+    // ---- authors who had died before the book (2026-12-23) ---------------------------------------------------------------
+
+    /// <summary>How a note begins that says the person a row of the check lists is the one meant, for every record: the row leaves the list until it is looked at again.</summary>
+    public const string DeadRight = "At the checks, an author who had died before the book: it is this person";
+    /// <summary>How a note begins that leaves a row as one the records do not settle: off the list, and kept below it, until it is looked at again.</summary>
+    public const string DeadCannotTell = "At the checks, an author who had died before the book: the records do not say which person is meant";
+    /// <summary>How a note begins that takes either back: the person is on the list again.</summary>
+    public const string DeadLookAgain = "At the checks, an author who had died before the book: to be looked at again";
+
+    /// <summary>The year of death a heading itself ends with ("Weaver, Thomas, 1773-1843"), believed before its source's date field as a birth is (<see cref="NamesakePerson.BirthInHeading"/>).</summary>
+    public static int? DeathInHeading(string? label) =>
+        label is not null && System.Text.RegularExpressions.Regex.Match(label, @"[0-9?]\s*-\s*(1[0-9]{3}|20[0-2][0-9])\??\.?\s*$") is { Success: true } m ? int.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : null;
+
+    private static readonly System.Text.RegularExpressions.Regex DeadAside = new(@"\s*(\[[^\]]*\]|\([^)]*\))", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    private static readonly System.Text.RegularExpressions.Regex DeadLivingRole = new(@"\((?:[^)]*\b)?(edit|introduc|foreword|preface|contribut|curat|compil|interview|essay)[^)]*\)\s*$", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    /// <summary>The surname of a name as a string writes it, less its brackets: what stands before the first comma, or the last word where there is none.</summary>
+    public static string DeadSurname(string raw)
+    {
+        var name = DeadAside.Replace(raw, "").Trim();
+        var comma = name.IndexOf(',');
+        return comma > 0 ? name[..comma].Trim() : name.Split(' ', StringSplitOptions.RemoveEmptyEntries).LastOrDefault() ?? name;
+    }
+
+    /// <summary>
+    /// Where a row stands in the check's list, by what the row itself shows; no row is said to be wrong by it. Read on the largest
+    /// project, 2026-12-23: a facsimile or a reprint names its author with no word of who they were and can be centuries late, so
+    /// the years between the death and the record order nothing.
+    /// 0: a record's title does not name the person, and the string gives a role a dead person seldom has (editor, introduction,
+    /// foreword, contributor, curator);
+    /// 1: a record's title does not name the person;
+    /// 2: every record's title names the person (letters, a memoir, a catalogue of the artist's work);
+    /// 3: every string of the row itself carries the year the person died, so the catalogue said who was meant.
+    /// </summary>
+    public static int DeadSort(int died, IReadOnlyList<DeadRecord> records)
+    {
+        var year = died.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        if (records.All(r => r.Raw.Contains(year, StringComparison.Ordinal))) return 3;
+        bool Named(DeadRecord r) => DeadSurname(r.Raw) is { Length: > 1 } surname && (r.Record.Title ?? "").Contains(surname, StringComparison.OrdinalIgnoreCase);
+        var unnamed = records.Where(r => !Named(r)).ToList();
+        if (unnamed.Count == 0) return 2;
+        return unnamed.Any(r => DeadLivingRole.IsMatch(r.Raw)) ? 0 : 1;
+    }
+
+    /// <summary>
+    /// The check "authors who had died before the book" (the owner's word, 2026-12-23, after a usability run met a book of 2018
+    /// given to a namesake who died in 1809): a person the rules stood a maker's or an agent's string on, a source of whose states
+    /// a death before the first year of a record the string is in, where the Library of Congress has another person of the name
+    /// who was alive and adult at that record. By record, as the check of places abroad is. Most rows are right: read on the
+    /// largest project, about eight in nine. Empty where the project's rules mark no field as naming makers or agents.
+    /// </summary>
+    /// <param name="left">False, the people that want a look; true, those answered for the whole row (<see cref="DeadRight"/>, <see cref="DeadCannotTell"/>), which are off the list until looked at again.</param>
+    public async Task<IReadOnlyList<DeadPerson>> DeadBeforeAsync(string dataset, CancellationToken ct = default, string? only = null, int show = AbroadRecordsShown, bool left = false)
+    {
+        if (ActorContexts is not { } contexts) return [];
+        // the latest of the three notes says which
+        var aside = (await store.NotedAsync(dataset, [DeadRight, DeadCannotTell, DeadLookAgain], ct)).Where(n => !n.Value.StartsWith(DeadLookAgain, StringComparison.Ordinal)).Select(n => n.Key).ToHashSet(StringComparer.Ordinal);
+        var found = new List<DeadPerson>();
+        foreach (var rows in (await store.DeadBeforeAsync(dataset, contexts, ct, only)).GroupBy(r => r.EntityId))
+        {
+            if (aside.Contains(rows.Key) != left) continue;
+            var first = rows.First();
+            // where the heading that states the death ends with another year than its source's date field, the heading is believed
+            var died = DeathInHeading(first.DiedBy) is { } inHeading && inHeading > first.Died ? inHeading : first.Died;
+            var records = new List<DeadRecord>();
+            var namesakes = new Dictionary<string, DeadNamesake>(StringComparer.Ordinal);
+            foreach (var row in rows.Where(r => r.Year > died).DistinctBy(r => (r.Record.StringId, r.Record.Source, r.Record.RecordId)))
+            {
+                var alive = row.Namesakes.Select(n => NamesakePerson.BirthInHeading(n.Label) is { } born && born != n.Born ? n with { Born = born } : n).Where(n => n.AliveAt(row.Year)).ToList();
+                if (alive.Count == 0) continue;
+                foreach (var n in alive) namesakes.TryAdd(n.Uri, n);
+                records.Add(new DeadRecord(row.Record.StringId, row.Raw, row.Record, row.Year, [.. alive.Select(n => n.Uri)]));
+            }
+            if (records.Count == 0) continue;
+            found.Add(new DeadPerson(first.EntityId, first.Label, died, first.DiedBy, first.DiedSource, [.. records.Take(show)], records.Count,
+                [.. namesakes.Values.OrderBy(n => n.Born).ThenBy(n => n.Uri, StringComparer.Ordinal)], first.DecidedAlone, DeadSort(died, records)));
+        }
+        return [.. found.OrderBy(p => p.Sort).ThenBy(p => p.Namesakes.Count).ThenBy(p => p.Label, StringComparer.OrdinalIgnoreCase).ThenBy(p => p.EntityId, StringComparer.Ordinal)];
+    }
+
+    /// <summary>
+    /// An answer at the check, by record. <paramref name="namesakeUri"/> is the other person of the name that is meant, one the
+    /// row offers; null says the person the records stand on is right. <paramref name="records"/> are the records it is for
+    /// (<see cref="AbroadKey"/>), or <paramref name="except"/> those it is not for; neither, and it is for every record that waits.
+    /// "Right" for every record, where none of the person's records was decided alone before, is a note on the entity
+    /// (<see cref="DeadRight"/>): nothing else changes and the row leaves the list. Every other answer decides each record for
+    /// itself through the desk's own act (<see cref="ReviewService.DecideRecordsAsync"/>): onto the entity it already stands on,
+    /// which records that a person looked at it, or onto the project's entity for the other person, made with the Library of
+    /// Congress's identifier where the project has none. The entity itself is never changed: its earlier records are its own.
+    /// </summary>
+    public async Task<DeadDone> DecideDeadAsync(ReviewService desk, string dataset, string entityId, string? namesakeUri, IReadOnlyList<string>? records, IReadOnlyList<string>? except, string reviewer, string? why = null, CancellationToken ct = default)
+    {
+        var listed = (await DeadBeforeAsync(dataset, ct, entityId, show: int.MaxValue)).FirstOrDefault() ?? throw new InvalidOperationException("That person is not on the list any more.");
+        DeadNamesake? other = null;
+        if (namesakeUri is not null) other = listed.Namesakes.FirstOrDefault(n => n.Uri == namesakeUri) ?? throw new InvalidOperationException("Choose one of the people of the name that the row offers.");
+        var waiting = listed.Records;
+        var chosen = waiting;
+        static string Key(DeadRecord r) => AbroadKey(r.StringId, r.Record.Source, r.Record.RecordId);
+        if (records is { Count: > 0 })
+        {
+            if (except is { Count: > 0 }) throw new InvalidOperationException("Name the records the decision is for, or those it is not for, not both.");
+            var named = records.ToHashSet(StringComparer.Ordinal);
+            chosen = [.. waiting.Where(w => named.Contains(Key(w)))];
+            if (chosen.Count < named.Count) throw new InvalidOperationException("Some of those records are not waiting at this person any more: look at the list again.");
+        }
+        else if (except is { Count: > 0 })
+        {
+            var left = except.ToHashSet(StringComparer.Ordinal);
+            chosen = [.. waiting.Where(w => !left.Contains(Key(w)))];
+            if (chosen.Count == 0) throw new InvalidOperationException("Tick the records the decision is for: none is ticked.");
+        }
+        if (other is null && !listed.ByRecord && chosen.Count == waiting.Count)
+        {
+            var own = await OwnEntityAsync(dataset, listed.EntityId, ct);
+            await store.AddNoteAsync(dataset, own.Id, reviewer, DeadRight + (string.IsNullOrWhiteSpace(why) ? "." : ": " + why.Trim()), ct);
+            return new DeadDone(own, true, 0, 0);
+        }
+        if (other is not null && chosen.FirstOrDefault(c => !c.AliveThen.Contains(other.Uri)) is { } notThen)
+            throw new InvalidOperationException($"\"{other.Label ?? other.Uri}\" was not alive and adult at the record of {notThen.Year}: untick that record, or choose another person.");
+        var target = other is null ? listed.EntityId : other.HolderId ?? other.Uri;
+        var note = (other is null ? "At the checks, for these records it is the person who had died before them" : "At the checks, for these records it is another person of the name, alive at their date") + (string.IsNullOrWhiteSpace(why) ? "." : ": " + why.Trim());
+        Entity? entity = null;
+        foreach (var group in chosen.GroupBy(c => c.StringId))
+            (entity, _, _) = await desk.DecideRecordsAsync(dataset, group.Key, [.. group.Select(c => $"rec|{c.Record.Source}|{c.Record.RecordId}")], target, reviewer, note, ct);
+        // the name is now two people of the project, by this person's word: the pair is answered here, as at the check of places abroad
+        if (other is not null && entity is not null && entity.Id != listed.EntityId && await store.GetEntityAsync(listed.EntityId, ct) is { } dead)
+        {
+            const string because = ": said at the checks, where the records of the name were shared between a person who had died and another alive at their date";
+            if (!(await store.NotesAsync(dataset, dead.Id, ct)).Any(n => n.Text.StartsWith(TwoThings + entity.Id, StringComparison.Ordinal)))
+            {
+                await store.AddNoteAsync(dataset, dead.Id, reviewer, $"{TwoThings}{entity.Id} \"{entity.Label}\"{because}", ct);
+                await store.AddNoteAsync(dataset, entity.Id, reviewer, $"{TwoThings}{dead.Id} \"{dead.Label}\"{because}", ct);
+            }
+        }
+        return new DeadDone(entity!, false, chosen.Count, waiting.Count - chosen.Count);
+    }
+
+    /// <summary>Nothing in the records says which person is meant: the entity stays as it is, with a note; it leaves the list and is kept below it, where it can be put back.</summary>
+    public async Task<Entity> CannotTellDeadAsync(string dataset, string entityId, string reviewer, string? why, CancellationToken ct = default)
+    {
+        var listed = (await DeadBeforeAsync(dataset, ct, entityId, show: 0)).FirstOrDefault() ?? throw new InvalidOperationException("That person is not on the list any more.");
+        var entity = await OwnEntityAsync(dataset, listed.EntityId, ct);
+        await store.AddNoteAsync(dataset, entity.Id, reviewer, DeadCannotTell + (string.IsNullOrWhiteSpace(why) ? "." : ": " + why.Trim()), ct);
+        return entity;
+    }
+
+    /// <summary>A person answered for the whole row (right, or it cannot be told) is put back on the list.</summary>
+    public async Task<Entity> LookAgainDeadAsync(string dataset, string entityId, string reviewer, CancellationToken ct = default)
+    {
+        var listed = (await DeadBeforeAsync(dataset, ct, entityId, show: 0, left: true)).FirstOrDefault() ?? throw new InvalidOperationException("That person was not answered at this check.");
+        var entity = await OwnEntityAsync(dataset, listed.EntityId, ct);
+        await store.AddNoteAsync(dataset, entity.Id, reviewer, DeadLookAgain + ".", ct);
+        return entity;
+    }
+
     // ---- not a name --------------------------------------------------------------------------------------------------
 
     /// <summary>Why a string is not a name: the cataloguer wrote that nothing is known ("s.n.", sine nomine; "S.l.", sine loco; RDA's "[publisher not identified]"). The record is as it should be.</summary>
@@ -702,6 +857,24 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
             var asSaid = ordered.Count(AsSaid);
             // one of the name, or one where the name says it is, or one at home where the name says nothing of where
             var offer = ordered.Count == 1 || asSaid == 1 ? ordered[0] : asSaid == 0 && atHome == 1 ? ordered[0] : null;
+            // where there are several and nothing above settles on one, an identifier the entity already holds may: a Wikidata item
+            // that names both that identifier and exactly one of the gazetteer's places of the name (the owner, 2026-12-23, at
+            // "Cambridge, Mass" with two places of the name in Massachusetts: "Which of the first two is it?"; the entity's library
+            // heading and one of the two were on one item). That place leads and is the offer. Where the items name none of them,
+            // or more than one, nothing changes. The check's own offer, for a person to give: no rule matches by it.
+            (string Uri, string Source, string Item)? joinedBy = null;
+            if (offer is null && ordered.Count > 1 && await store.GetEntityAsync(row.EntityId, ct) is { Equivalents.Count: > 0 } holds)
+            {
+                var joins = await store.JoinedThroughWikidataAsync([.. holds.Equivalents.Select(q => q.Uri)], [.. ordered.Take(200).Select(r => r.Uri)], ct);
+                if (joins.Select(j => j.Offered).Distinct(StringComparer.Ordinal).ToList() is [var one] && ordered.FirstOrDefault(r => r.Uri == one) is { } joined)
+                {
+                    var by = joins.First(j => j.Offered == one);
+                    joinedBy = (by.Held, holds.Equivalents.First(q => q.Uri == by.Held).Source, by.Item);
+                    ordered = [.. ordered.Where(r => r.Uri == one), .. ordered.Where(r => r.Uri != one)];
+                    offer = joined;
+                    if (!kinds.ContainsKey(joined.Uri) && await KindOfAsync(joined) is { } joinedKind) kinds[joined.Uri] = joinedKind;
+                }
+            }
             var doubt = false;
             // an entity whose own label says where it is is offered only a record that is there: every word of the label's qualifier in
             // the record's chain (read as a user, 2026-11-24, of 99 offers some 18 contradicted the label: "Rowsley (England)" a place
@@ -716,7 +889,7 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
                 if (qualifierWords.Count > 0 && !qualifierWords.All(w => chain.Contains(w, StringComparison.Ordinal))) { if (Home(offer)) doubt = true; else offer = null; }
             }
             var holder = offer is null ? null : (await store.FindEntitiesByEquivalentAsync(offer.Uri, ct)).FirstOrDefault(o => o.Dataset == dataset && o.MergedInto is null && o.Id != row.EntityId);
-            list.Add(new ThinPlace(row, ordered, atHome, offer, holder) { Name = name, Search = says is null ? name : $"{name} {string.Join(" ", says.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(Qualified.SpelledOut))}", AsSaid = asSaid, Doubt = doubt && offer is not null, Kinds = kinds, Written = written });
+            list.Add(new ThinPlace(row, ordered, atHome, offer, holder) { Name = name, Search = says is null ? name : $"{name} {string.Join(" ", says.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(Qualified.SpelledOut))}", AsSaid = asSaid, Doubt = doubt && offer is not null, Kinds = kinds, Written = written, JoinedBy = offer is null ? null : joinedBy });
         }
         return list;
     }

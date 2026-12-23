@@ -124,6 +124,24 @@ public class ChecksAfterRunTwoTests(PostgresFixture pg)
         Assert.Equal(2, row.AsSaid);
         Assert.Equal([Uri("8"), Uri("9")], row.Named.Take(2).Select(r => r.Uri).Order(StringComparer.Ordinal));
 
+        // the entity's own heading and one of the two are on one Wikidata item: that place leads and is the offer, and the row says why
+        // (the owner, 2026-12-23, of this very row: "Which of the first two is it?")
+        string Item(string id) => $"http://www.wikidata.org/entity/Q{tag}{id}";
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(Item("1"), "wikidata", name, [name], "Place", null, [heading, Uri("9")], null, DateTimeOffset.UtcNow, "test"));
+        // an item that names the place and not the heading, and one that names the heading and no place of the name: neither is a join
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(Item("2"), "wikidata", name, [name], "Place", null, [Uri("8")], null, DateTimeOffset.UtcNow, "test"));
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(Item("3"), "wikidata", name, [name], "Place", null, [heading], null, DateTimeOffset.UtcNow, "test"));
+        row = Assert.Single(await curation.ThinPlacesAsync(ds, Home));
+        Assert.Equal((Uri("9"), Uri("9")), (row.Offer?.Uri, row.Named[0].Uri));
+        Assert.Equal((heading, "loc", Item("1")), row.JoinedBy);
+        Assert.Equal((5, 2, false), (row.Named.Count, row.AsSaid, row.Doubt));
+
+        // a second item joins the heading to the other place too: the items do not say which, and the row is as it was without them
+        await pg.Store.PutAuthorityAsync(new AuthorityRecord(Item("4"), "wikidata", name, [name], "Place", null, [heading, Uri("8")], null, DateTimeOffset.UtcNow, "test"));
+        row = Assert.Single(await curation.ThinPlacesAsync(ds, Home));
+        Assert.Null(row.Offer);
+        Assert.Null(row.JoinedBy);
+
         // a name that says nothing of where it is: as before, the one at home is offered, and the search is the name
         var bare = await pg.Store.AddEntityAsync(ds, new NewEntity(EntityClass.Place, name, Status: EntityStatus.Aligned), scheme);
         await pg.Store.AddEquivalentAsync(bare.Id, new Equivalent(heading + "b", "loc", DecisionMethod.Imported, 1, DateTimeOffset.UtcNow));

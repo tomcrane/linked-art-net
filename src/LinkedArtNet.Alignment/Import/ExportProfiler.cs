@@ -99,6 +99,7 @@ public static class ExportProfiler
 
     public static ExportProfile Profile(string path, IProgress<string>? progress = null)
     {
+        if (IsSet(path)) return ProfileSet(path, progress);
         var bytes = new FileInfo(path).Length;
         var head = new byte[4096];
         int read;
@@ -268,9 +269,85 @@ public static class ExportProfiler
         if (v.Length <= 3 || (v.Length <= 8 && v.All(c => char.IsUpper(c) || char.IsDigit(c) || c is '/' or '-' or '.'))) yield return "a code";
     }
 
+    // ---- several files as one export ----
+
+    /// <summary>
+    /// The ending of A SET OF EXPORTS (the owner, 2026-12-23: "a user might want to upload more than one export file before
+    /// they even start aligning"): a small text file that names, one to a line, the files of ONE source system that are read
+    /// together as one export, in the order to read them. Each is named by its own name alone and lies in the set's folder.
+    /// A set is read wherever one export file is (collected, profiled, written from), so nothing that names "the export" of
+    /// a system needs to know whether it came as one file or several. Only files of MARC are read as a set yet.
+    /// </summary>
+    public const string SetEnding = ".exports";
+
+    public static bool IsSet(string path) => path.EndsWith(SetEnding, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The files a set names, by their own names, in its order; a line that is no plain file name is refused.</summary>
+    public static IReadOnlyList<string> SetNames(string path)
+    {
+        var names = new List<string>();
+        foreach (var line in File.ReadLines(path, Encoding.UTF8))
+        {
+            var name = line.Trim().TrimStart('\uFEFF');
+            if (name.Length == 0) continue;
+            if (name.IndexOfAny(['/', '\\', ':']) >= 0 || name is "." or ".." || IsSet(name)) throw new InvalidDataException($"A set of exports names its files by their own names, in its own folder: \"{name}\" is not such a name.");
+            if (!names.Contains(name, StringComparer.OrdinalIgnoreCase)) names.Add(name);
+        }
+        return names;
+    }
+
+    /// <summary>The files of an export: a set's members by their full paths, in its order; of any other file, itself.</summary>
+    public static IReadOnlyList<string> SetFiles(string path) =>
+        !IsSet(path) ? [path] : [.. SetNames(path).Select(n => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, n))];
+
+    /// <summary>Writes a set: the names of its files, in the order to read them. Whole or not at all.</summary>
+    public static void WriteSet(string path, IEnumerable<string> names)
+    {
+        var arriving = path + ".writing";
+        File.WriteAllLines(arriving, names, new UTF8Encoding(false));
+        File.Move(arriving, path, overwrite: true);
+    }
+
+    /// <summary>
+    /// A set profiled as one export: every field counted over the records of every file. A record whose number an earlier
+    /// record of the set had is passed over, as a collect passes it over: the first stands.
+    /// </summary>
+    private static ExportProfile ProfileSet(string path, IProgress<string>? progress)
+    {
+        var files = SetFiles(path);
+        if (files.Count == 0) throw new InvalidDataException("The set of exports names no file.");
+        var notes = new List<string> { $"{files.Count} files read together as one export: {string.Join(", ", files.Select(Path.GetFileName))}" };
+        var fields = new Dictionary<string, Tally>(StringComparer.Ordinal);
+        var order = new List<string>();
+        Tally Field(string p) { if (!fields.TryGetValue(p, out var t)) { fields[p] = t = new Tally(); order.Add(p); } return t; }
+        int records = 0, repeated = 0, binary = 0;
+        var numbers = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var file in files)
+        {
+            var head = new byte[4096];
+            int read;
+            using (var f = File.OpenRead(file)) read = f.Read(head, 0, head.Length);
+            var text = Encoding.UTF8.GetString(head, 0, read);
+            var isBinary = LooksLikeMarc(head, read);
+            if (!isBinary && !text.Contains(MarcNamespace, StringComparison.Ordinal)) throw new NotSupportedException($"Several files are read together as one export only where each is MARC: \"{Path.GetFileName(file)}\" is not.");
+            if (isBinary) binary++;
+            foreach (var r in isBinary ? ReadMarc(file) : ReadMarcXml(new XmlSource(file, text)))
+            {
+                if (r is null) continue;
+                if (r.Fields.FirstOrDefault(v => v.Path == "001")?.Text.Trim() is { Length: > 0 } number && !numbers.Add(number)) { repeated++; continue; }
+                records++;
+                Count(r.Fields, Field, records);
+                if (records % 50_000 == 0) progress?.Report($"{records:N0} records");
+            }
+        }
+        if (repeated > 0) notes.Add($"{repeated:N0} records passed over: their number was already read (the first record of a number stands)");
+        return new ExportProfile(path, files.Sum(f => new FileInfo(f).Length), binary == files.Count ? Marc : MarcXml, null, records, [.. order.Select(p => fields[p].ToProfile(p, records))], notes);
+    }
+
     /// <summary>Whether the file is MARC: binary (a leader at its head) or MARCXML (the MARC 21 namespace in its first lines).</summary>
     public static bool IsMarc(string path)
     {
+        if (IsSet(path)) { var files = SetFiles(path); return files.Count > 0 && files.All(IsMarc); }
         var head = new byte[4096];
         int read;
         using (var f = File.OpenRead(path)) read = f.Read(head, 0, head.Length);
@@ -280,6 +357,12 @@ public static class ExportProfiler
     /// <summary>The records of a MARC file, binary or MARCXML, each as its fields in the record's order. A stretch of a binary file that is no record is passed over.</summary>
     public static IEnumerable<IReadOnlyList<MarcDataField>> MarcRecords(string path)
     {
+        if (IsSet(path))
+        {
+            // every record of every file, in the set's order: whoever reads them says what a number met twice means
+            foreach (var file in SetFiles(path)) foreach (var record in MarcRecords(file)) yield return record;
+            yield break;
+        }
         var head = new byte[4096];
         int read;
         using (var f = File.OpenRead(path)) read = f.Read(head, 0, head.Length);

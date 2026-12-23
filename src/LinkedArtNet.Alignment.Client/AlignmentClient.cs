@@ -95,7 +95,7 @@ public interface IAlignmentApi
     Task<JsonElement> OverridesAsync(string actingFor, string project, CancellationToken ct = default);
     /// <summary>How much each check holds, as last counted.</summary>
     Task<ChecksSummary> ChecksAsync(string actingFor, string project, CancellationToken ct = default);
-    /// <summary>One check's list, made afresh: <paramref name="check"/> is its word ("duplicates", "places", "notnames", "namesakes", "abroad", "cited", "thin") and <typeparamref name="T"/> its list (<see cref="DuplicateList"/>, <see cref="AwayPlaceList"/>, <see cref="NotNameList"/>, <see cref="NamesakeList"/>, <see cref="CitedList"/>, <see cref="ThinPlaceList"/>).</summary>
+    /// <summary>One check's list, made afresh: <paramref name="check"/> is its word ("duplicates", "places", "notnames", "namesakes", "dead", "abroad", "cited", "thin") and <typeparamref name="T"/> its list (<see cref="DuplicateList"/>, <see cref="AwayPlaceList"/>, <see cref="NotNameList"/>, <see cref="NamesakeList"/>, <see cref="CitedList"/>, <see cref="ThinPlaceList"/>).</summary>
     Task<T> CheckListAsync<T>(string actingFor, string project, string check, CancellationToken ct = default);
     /// <summary>What there is to decide of one place of the first check; the two searches are optional.</summary>
     Task<PlaceDecision> PlaceDecisionAsync(string actingFor, string project, string id, string? find = null, string? ifind = null, CancellationToken ct = default);
@@ -134,6 +134,12 @@ public interface IAlignmentApi
     /// refused without the file is, and null is returned where nothing was.
     /// </summary>
     Task<ProjectStarted?> StartProjectAsync(string actingFor, ProjectFromExport request, Stream? file, bool dryRun = false, CancellationToken ct = default);
+    /// <summary>Sends a file to the person's own incoming folder on the back end, as it is read: it waits there, to be named when a project is started from several files or one is added to a project.</summary>
+    Task<ExportFile> SendIncomingAsync(string actingFor, string fileName, Stream file, string? project = null, bool marcOnly = false, CancellationToken ct = default);
+    /// <summary>The exports a project is read from, system by system, and the person's own waiting files where they may add one.</summary>
+    Task<ProjectExports> ProjectExportsAsync(string actingFor, string project, CancellationToken ct = default);
+    /// <summary>Adds files to a project, all of one source system: more of a system it has, or a system new to it. Null with <paramref name="dryRun"/>, where nothing was refused.</summary>
+    Task<ExportAdded?> AddExportAsync(string actingFor, string project, string? system, string? fileName, IReadOnlyList<string>? exports, Stream? file, bool dryRun = false, CancellationToken ct = default);
     Task<IReadOnlyList<JobKind>> JobKindsAsync(CancellationToken ct = default);
     Task<Job> AskAsync(string actingFor, JobRequest request, CancellationToken ct = default);
     Task<Job> JobAsync(string actingFor, string id, CancellationToken ct = default);
@@ -412,8 +418,32 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
         var query = new List<string> { "project=" + Uri.EscapeDataString(request.Project), "name=" + Uri.EscapeDataString(request.Name) };
         void Add(string name, string? value) { if (!string.IsNullOrWhiteSpace(value)) query.Add(name + "=" + Uri.EscapeDataString(value)); }
         Add("base", request.Base); Add("description", request.Description); Add("home", request.Home); Add("file", request.File); Add("export", request.Export);
+        foreach (var export in request.Exports ?? []) Add("export", export);
+        foreach (var system in request.Systems ?? []) Add("system", system);
         if (dryRun) query.Add("dryRun=true");
-        using var message = new HttpRequestMessage(HttpMethod.Post, "v1/projects/from-export?" + string.Join("&", query));
+        return await SendFileAsync<ProjectStarted>("v1/projects/from-export?" + string.Join("&", query), actingFor, file, dryRun, ct);
+    }
+
+    public async Task<ExportFile> SendIncomingAsync(string actingFor, string fileName, Stream file, string? project = null, bool marcOnly = false, CancellationToken ct = default) =>
+        (await SendFileAsync<ExportFile>("v1/incoming?file=" + Uri.EscapeDataString(fileName) + (project is null ? "" : "&project=" + Uri.EscapeDataString(project)) + (marcOnly ? "&marcOnly=true" : ""), actingFor, file, false, ct))!;
+
+    public Task<ProjectExports> ProjectExportsAsync(string actingFor, string project, CancellationToken ct = default) =>
+        SendAsync<ProjectExports>(HttpMethod.Get, P(project) + "/exports", actingFor, null, ct);
+
+    public Task<ExportAdded?> AddExportAsync(string actingFor, string project, string? system, string? fileName, IReadOnlyList<string>? exports, Stream? file, bool dryRun = false, CancellationToken ct = default)
+    {
+        var query = new List<string>();
+        void Add(string name, string? value) { if (!string.IsNullOrWhiteSpace(value)) query.Add(name + "=" + Uri.EscapeDataString(value)); }
+        Add("system", system); Add("file", fileName);
+        foreach (var export in exports ?? []) Add("export", export);
+        if (dryRun) query.Add("dryRun=true");
+        return SendFileAsync<ExportAdded>(P(project) + "/exports" + (query.Count > 0 ? "?" + string.Join("&", query) : ""), actingFor, file, dryRun, ct);
+    }
+
+    /// <summary>A POST whose body, where there is one, is a file sent as it is read; null where the back end answers that nothing was made (204).</summary>
+    private async Task<T?> SendFileAsync<T>(string address, string actingFor, Stream? file, bool dryRun, CancellationToken ct) where T : class
+    {
+        using var message = new HttpRequestMessage(HttpMethod.Post, address);
         message.Headers.Add(ActingForHeader, actingFor);
         if (file is not null && !dryRun)
         {
@@ -430,7 +460,7 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
         using (response)
         {
             if (response.StatusCode == System.Net.HttpStatusCode.NoContent) return null;
-            if (response.IsSuccessStatusCode) return (await response.Content.ReadFromJsonAsync<ProjectStarted>(Json, ct))!;
+            if (response.IsSuccessStatusCode) return (await response.Content.ReadFromJsonAsync<T>(Json, ct))!;
             Problem? problem = null;
             try { problem = await response.Content.ReadFromJsonAsync<Problem>(Json, ct); } catch (JsonException) { } catch (NotSupportedException) { }
             throw new AlignmentApiException(response.StatusCode, problem?.Detail ?? problem?.Title ?? $"The back end answered {(int)response.StatusCode}.");

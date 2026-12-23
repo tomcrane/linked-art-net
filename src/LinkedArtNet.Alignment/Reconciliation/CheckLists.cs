@@ -16,7 +16,7 @@ public sealed record CheckHit(string Check, string Title, string Says, string Hr
 public static class CheckLists
 {
     /// <summary>The five checks' lists as they were last made, for the page that only counts them.</summary>
-    public sealed record Lists(DateTimeOffset At, IReadOnlyList<PossibleDuplicate> Duplicates, IReadOnlyList<AwayFinding> Away, IReadOnlyList<NotNameEntity> NotNames, IReadOnlyList<NamesakePerson> Namesakes, IReadOnlyList<ThinPlace> Thin, IReadOnlyList<CitedElsewhereRow> Cited, IReadOnlyList<LoneJoin> Joined, IReadOnlyList<AbroadPlace> Abroad);
+    public sealed record Lists(DateTimeOffset At, IReadOnlyList<PossibleDuplicate> Duplicates, IReadOnlyList<AwayFinding> Away, IReadOnlyList<NotNameEntity> NotNames, IReadOnlyList<NamesakePerson> Namesakes, IReadOnlyList<ThinPlace> Thin, IReadOnlyList<CitedElsewhereRow> Cited, IReadOnlyList<LoneJoin> Joined, IReadOnlyList<AbroadPlace> Abroad, IReadOnlyList<DeadPerson> Dead);
     private sealed record Kept(DateTimeOffset At, Dictionary<string, List<CheckHit>> ByEntity, Lists Lists);
     private static readonly ConcurrentDictionary<string, Kept> Cache = new(StringComparer.Ordinal);
     private static readonly ConcurrentDictionary<string, bool> Refreshing = new(StringComparer.Ordinal);
@@ -24,6 +24,7 @@ public static class CheckLists
 
     public const string JoinedTitle = "Identifiers joined by a name alone";
     public const string AbroadTitle = "Places matched outside the home country";
+    public const string DeadTitle = "Authors who had died before the book";
 
     // each forgetting is numbered: lists that were being made when something changed are served to who waited for them and not
     // kept, so that the next asking makes them again from the project as it then stands
@@ -116,6 +117,7 @@ public static class CheckLists
         var cited = await project.Curation.CitedElsewhereAsync(dataset, ct);
         var joined = await project.Curation.LoneJoinsAsync(dataset, ct);
         var abroad = await project.Curation.PlacesMatchedAbroadAsync(dataset, project.Manifest.HomePlace, ct);
+        var dead = await project.Curation.DeadBeforeAsync(dataset, ct, show: 0);
         void Add(string id, CheckHit hit) { if (!map.TryGetValue(id, out var list)) map[id] = list = []; list.Add(hit); }
         foreach (var f in away)
             Add(f.Row.EntityId, new CheckHit("away", "Places the import aligned to a namesake", (f.Likely ? "it is likely aligned to the wrong place of its name" : "it may be aligned to another place of its name") + (f.Reason is null ? "" : ": " + f.Reason),
@@ -138,7 +140,9 @@ public static class CheckLists
             Add(j.Row.EntityId, new CheckHit("joined", JoinedTitle, $"its {j.Row.Source} identifier was joined to it by the name alone: {j.Why}", $"/p/{dataset}/checks?check=joined", "Open the check"));
         foreach (var a in abroad)
             Add(a.EntityId, new CheckHit("abroad", AbroadTitle, $"the rules matched it outside the home country ({a.MatchedChain}), and a place of its name is at home", $"/p/{dataset}/checks?check=abroad", "Open the check"));
+        foreach (var d in dead)
+            Add(d.EntityId, new CheckHit("dead", DeadTitle, $"a source says this person died in {d.Died}, {(d.Waiting == 1 ? "a record" : $"{d.Waiting} records")} on it by the rules {(d.Waiting == 1 ? "is" : "are")} later, and another person of the name was alive then", $"/p/{dataset}/checks?check=dead", "Open the check"));
         var now = DateTimeOffset.UtcNow;
-        return new Kept(now, map, new Lists(now, duplicates, away, notNames, namesakes, thin, cited, joined, abroad));
+        return new Kept(now, map, new Lists(now, duplicates, away, notNames, namesakes, thin, cited, joined, abroad, dead));
     }
 }

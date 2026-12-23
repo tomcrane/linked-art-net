@@ -19,8 +19,10 @@ Picture: the New project page, filled in.
   collection's places are in. It matters in step 5: a book printed in "Richmond" by an English library's reader
   is more likely Richmond in Surrey or Yorkshire than Richmond in Virginia. A name the list does not have is
   refused: the list is the gazetteer's own.
-- **The export**: choose `library.marcxml` from your computer. (If whoever runs the workbench has put the file
-  with the back end for you, the page offers it by name in a list above the file chooser: choose it there.)
+- **The files**: choose `library.marcxml` from your computer, and leave its source system as `library`. (If
+  whoever runs the workbench has put the file with the back end for you, the page offers it by name in a list
+  above the file chooser: tick it there.) The page takes several files, for a catalogue exported in parts or a
+  project with more than one source; this one has a single file.
 - The folded line "The address its entities will be published under, and a description" can be left alone.
 - Press **Start the project**.
 

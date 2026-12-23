@@ -33,7 +33,7 @@ public class ChecksApiTests(ApiFixture fixture)
         // identifiers from an import
         var summary = await api.ChecksAsync("rita", key);
         // "places" and "joined" are left out: this project took nothing from an import, and no join by a name alone is listed or was ever answered
-        Assert.Equal(["duplicates", "notnames", "namesakes", "abroad", "cited", "thin", "work"], summary.Checks.Select(c => c.Check));
+        Assert.Equal(["duplicates", "notnames", "namesakes", "dead", "abroad", "cited", "thin", "work"], summary.Checks.Select(c => c.Check));
         Assert.Equal(1, summary.Checks.Single(c => c.Check == "notnames").Waiting);
         Assert.Equal(0, summary.Checks.Single(c => c.Check == "duplicates").Parts["probably-one"]);
         Assert.Equal(HttpStatusCode.NotFound, await RefusedAsync(() => api.ChecksAsync("mallory", key)));

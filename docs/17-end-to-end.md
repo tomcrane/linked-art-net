@@ -112,6 +112,17 @@ identifiers.
   names and is carried on with one button. The file is passed to the back end as it arrives, never held by the
   workbench (tried with 1.5 GB). Who may: the back end's owners, or anyone where it is set so. `GAP` MARC only;
   the fields found are not shown and the rules not adjusted before the build; no page for an export of another make.
+- `BUILT` Several exports into one project (2026-12-23): the "New project" page takes several files, each said to
+  be of a source system (`library` unless said). Files of one system are parts of one catalogue and are read
+  together (a record two of them hold is read once, the first standing, and the repeats are counted on the build's
+  page); files of different systems are kept apart, in one build with one stop for the families. A file is added
+  to a built project from Settings ("The files the project is read from"): more of a system it has, read again
+  whole with its earlier files, or a system new to it. The names it brings are added undecided, nothing decided is
+  touched, and the build's page offers to match the new names. The project's files are kept in the back end's
+  folder of exports and removed with the project. `GAP` MARC only from the pages (a file of another make is taken
+  only where the project's rules already describe it, which no page writes); putting a newer export in an older
+  one's place is not done ("a fresh export as routine"); matching the new names does not carry the families out
+  again or find the checks' lists again.
 
 ## 3. Gather the text
 
@@ -199,6 +210,16 @@ an auction house under five names over two centuries; "National Gallery" meaning
   are not: each row is confirmed, or said to be the one at home, in one press, or left with a note where the
   records do not say which (kept below the list, and put back from there). It lists nothing until the
   project says where home is: at the build (`--home`), or on the workbench's Settings page.
+- `BUILT` A check of authors who had died before the book: a person the rules matched, on a name in a field that
+  says who made the item, who had died before the item's date by a source's own word, where the Library of
+  Congress has another person of the name alive and adult then. About eight rows in nine are right (a reprint,
+  letters, a catalogue of an artist's work), which the page says first; nothing is chosen for the reader. By
+  record: each is confirmed, given to the other person, or left with a note where the records do not say which,
+  and each answer can be taken back. `GAP` The rule itself (never match past a death date where a living namesake
+  fits) is for the next round of matching.
+- `BUILT` Where a place that says too little has several gazetteer places of its name, the one that Wikidata joins
+  to an identifier the entity already has is offered, with why; each offered place with coordinates has a link to a
+  map.
 - `BUILT` A list, among the checks, of every name joined to the heading that a library's record of its own book
   names, whether a rule or a person joined it, saying which rest on that library's word alone, with a take-back on
   each row: the place to catch the few where the library named the wrong person. `BUILT` One narrow question of each

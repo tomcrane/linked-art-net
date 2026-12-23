@@ -1069,6 +1069,27 @@ switch (args[0])
         return 0;
     }
 
+    // dead-before --dataset X: the list of the check "authors who had died before the book", read only: each person the rules stood
+    // a maker's or an agent's string on who had died before a record of that string, where the Library of Congress has another
+    // person of the name alive and adult at the record; the list's own order, and how long the reading took
+    case "dead-before":
+    {
+        var project = await store.GetProjectAsync(dataset);
+        var manifest = project is null ? ProjectManifest.PmcDefault : ProjectManifest.FromJson(project.ManifestJson);
+        var curation = new CurationService(store, scheme, new Reconciler(store, scheme, [], manifest.ToOptions()));
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var listed = await curation.DeadBeforeAsync(dataset, show: 2);
+        clock.Stop();
+        foreach (var x in listed)
+            Console.WriteLine($"  {x.Sort}  {x.Label,-44} d. {x.Died}  {x.Waiting,3} later record{(x.Waiting == 1 ? " " : "s")}  {x.Namesakes.Count,2} of the name alive then"
+                + $"  |  {string.Join("; ", x.Records.Select(r => $"{r.Year} \"{r.Raw}\" {(r.Record.Title is { Length: > 48 } t ? t[..48] + "…" : r.Record.Title)}"))}"
+                + $"  |  {string.Join("; ", x.Namesakes.Take(2).Select(n => n.Label + (n.HolderId is null ? "" : " (in the project)")))}");
+        Console.WriteLine($"dataset {dataset}: {listed.Count} people the rules matched who had died before a record of theirs, with another of the name alive then; {listed.Sum(x => x.Waiting)} records"
+            + $" (in the list's order: {listed.Count(x => x.Sort == 0)} where a title does not name them and the string gives a role, {listed.Count(x => x.Sort == 1)} where a title does not name them,"
+            + $" {listed.Count(x => x.Sort == 2)} where every title names them, {listed.Count(x => x.Sort == 3)} whose string carries the year of death); read in {clock.Elapsed.TotalSeconds:0.0} s");
+        return 0;
+    }
+
     case "settle-merged":
     {
         var project = await store.GetProjectAsync(dataset);
@@ -1508,9 +1529,25 @@ switch (args[0])
         var confirm = Option("--confirm");
         var remove = args.Contains("--remove");
         if (remove && confirm != dataset) { Console.WriteLine($"nothing removed: --remove needs --confirm {dataset} (the project's name, said again)."); return 1; }
+        // the project's own files in the back end's folder of exports (those the back end named "<project>-...": what it was
+        // started from in the workbench, and what was added since) go with it: read from its rules BEFORE they are removed
+        var exportsFolder = Option("--exports") ?? Environment.GetEnvironmentVariable("Api__Folders__Exports");
+        var ownFiles = (await store.GetProjectAsync(dataset))?.ManifestJson is { } savedRules
+            ? LinkedArtNet.Alignment.Jobs.ProjectRuns.OwnExportFiles(dataset, ProjectManifest.FromJson(savedRules), exportsFolder) : [];
         var removal = await store.RemoveProjectAsync(dataset, remove);
         Console.WriteLine($"project {dataset} {(removal.Removed ? "held, and all of it is now removed" : "holds")}:");
         foreach (var (table, rows) in removal.Holds) Console.WriteLine($"  {rows,12:N0}  {table}");
+        if (exportsFolder is null) Console.WriteLine("  its files in the back end's folder of exports: not looked for (--exports <folder>, or Api__Folders__Exports, says where)");
+        else
+        {
+            foreach (var file in ownFiles)
+            {
+                var gone = false;
+                if (removal.Removed) try { File.Delete(file); gone = true; } catch (IOException) { }
+                Console.WriteLine($"  {new FileInfo(file).Name}: its own file in the folder of exports{(gone ? ", removed" : removal.Removed ? ", NOT removed (it could not be)" : "")}");
+            }
+            if (ownFiles.Count == 0) Console.WriteLine("  no file of its own in the folder of exports");
+        }
         if (removal.PointedAtByOthers > 0) { Console.WriteLine($"REFUSED: {removal.PointedAtByOthers:N0} decisions or entities of OTHER projects point at this project's entities; nothing removed."); return 1; }
         if (!removal.Removed) Console.WriteLine($"nothing removed (--remove --confirm {dataset} removes it; it cannot be undone).");
         return 0;

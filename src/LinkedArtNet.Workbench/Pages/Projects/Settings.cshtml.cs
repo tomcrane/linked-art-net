@@ -23,10 +23,18 @@ public sealed class SettingsModel(IAlignmentApi api) : BackendProjectPageModel(a
     /// <summary>The nations and countries the gazetteer has, offered as the field is typed in.</summary>
     public IReadOnlyList<HomePlace> HomePlaces { get; private set; } = [];
 
+    /// <summary>The systems the project is read from, each with its export's files, and what the person may add; null where the back end did not say.</summary>
+    public ProjectExports? Exports { get; private set; }
+    /// <summary>What the adding of a file said, where it was refused (the relay's own message, said once).</summary>
+    public string? FilesSaid { get; private set; }
+
     public async Task OnGetAsync(string? message = null)
     {
         var ct = HttpContext.RequestAborted;
+        FilesSaid = TempData[NewProjectUpload.FilesSaid] as string;
         ManifestError = message ?? TakeFlash();
+        try { Exports = await Api.ProjectExportsAsync(Reviewer, Dataset, ct); }
+        catch (AlignmentApiException said) when (!said.Unreachable) { Exports = null; }
         Runs = await Api.RunsAsync(Reviewer, Dataset, 8, ct);
         var rules = await Api.RulesAsync(Reviewer, Dataset, LibraryRules, ct);
         ManifestJson = JsonSerializer.Serialize(rules.Rules, Indented);

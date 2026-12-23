@@ -2385,6 +2385,99 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return list;
     }
 
+    public async Task<IReadOnlyList<DeadBeforeRow>> DeadBeforeAsync(string dataset, IReadOnlyCollection<string> contexts, CancellationToken ct = default, string? only = null)
+    {
+        // counted before it was built (2026-12-23, reports/q/dead-before*.sql): on the largest project 902 people a rule decided
+        // who had died before a record of theirs, 137 of them with a dated namesake alive at the first such record; of 40 read,
+        // four or five were the wrong person. As built it differs in three ways, each counted (reports/q/dead2-*.sql; 128 people
+        // and 234 records over that project's three fields of makers and agents):
+        //  - the namesake is one of the STRING's name as written, less its brackets and dates ("perry, grayson"), and only where
+        //    the string is written forename first the name of the entity's own LoC heading: by every label of the entity's record
+        //    a pseudonym's real name brought thirty-eight John Williamses to "Pasquin, Anthony";
+        //  - the namesake is alive and adult at the record that is listed, not only at the first late one;
+        //  - a string decided by "asserted" (the record's own identifier) is a person's word and is not listed.
+        // Each name is looked up on its own through the Library of Congress's label index (the source literal, lateral, offset 0),
+        // as the other checks do: 2 seconds on that project with the cache warm (half of it reading the deaths), 14 the first time of a day.
+        await using var cmd = _db.CreateCommand(
+            """
+            with st as materialized (
+                select d.entity_id as eid, e.label, s.id as sid, s.raw, s.normalised,
+                       btrim(regexp_replace(regexp_replace(s.normalised, '\s*(\[[^\]]*\]|\([^)]*\))', '', 'g'), '[,\s]*[0-9].*$', ''), ' ,') as nm
+                from source_strings s join decisions d on d.source_string_id = s.id and d.valid
+                     join entities e on e.id = d.entity_id and e.class = 'Person' and e.merged_into is null
+                where s.dataset = @dataset and s.context = any(@contexts) and d.method <> all(@persons) and (@only::text is null or d.entity_id = @only)
+            ), dth as materialized (
+                -- a death its source states (both edges, a year or so apart), not a window an active date was widened to
+                select q.entity_id as eid, min(extract(year from ar.end_latest)::int) as died,
+                       (array_agg(ar.label order by ar.end_latest, ar.source, ar.uri))[1] as by_label, (array_agg(ar.source order by ar.end_latest, ar.source, ar.uri))[1] as by_source
+                from entity_equivalents q join authority_records ar on ar.uri = q.uri
+                where q.entity_id in (select eid from st) and ar.end_latest is not null and ar.end_earliest is not null and ar.end_latest - ar.end_earliest < interval '800 days'
+                group by q.entity_id
+            ), late as materialized (
+                -- the strings of people with a stated death first, then each record by its key: joined plainly the planner hashed
+                -- every record of the project with its fields, or merged through every occurrence: three seconds of the five (timed 2026-12-23)
+                select c.eid, c.label, c.sid, c.raw, c.nm, c.system, c.record_id, c.field, c.parent_string_id, c.position, r.title, r.date, r.y, c.died, c.by_label, c.by_source
+                from (select st.eid, st.label, st.sid, st.raw, st.nm, st.normalised, o.dataset, o.system, o.record_id, o.field, o.parent_string_id, o.position, dth.died, dth.by_label, dth.by_source
+                      from st join dth on dth.eid = st.eid
+                           cross join lateral (select o.dataset, o.system, o.record_id, o.field, o.parent_string_id, o.position from occurrences o where o.string_id = st.sid offset 0) o) c
+                     cross join lateral (select r.title, r.date, substring(r.date from '(1[4-9][0-9]{2}|20[0-2][0-9])')::int as y
+                                         from records r where r.dataset = c.dataset and r.system = c.system and r.record_id = c.record_id offset 0) r
+                where r.y > c.died
+                  and not exists (select 1 from record_decisions rd where rd.dataset = c.dataset and rd.system = c.system and rd.record_id = c.record_id
+                                                                      and rd.field = c.field and rd.normalised = c.normalised and rd.valid)
+            ), ent as (
+                select eid, sid, min(nm) as nm, min(y) as miny, max(y) as maxy from late group by eid, sid
+            ), names as materialized (
+                select ent.eid, ent.sid, ent.miny, ent.maxy,
+                       case when ent.nm like '%,%' and ent.nm !~ '[0-9]' then array[ent.nm]
+                            else (select array_agg(distinct n) from entity_equivalents q join authority_records ar on ar.uri = q.uri and ar.source = 'loc', unnest(ar.normalised_labels) n
+                                  where q.entity_id = ent.eid and n !~ '[0-9]' and n like '%,%' and lower(ar.label) like replace(replace(n, '%', '\%'), '_', '\_') || '%') end as ns
+                from ent
+            ), other as materialized (
+                select nm.sid, x.uri, x.label, x.b, x.d, hold.id as hold_id, hold.label as hold_label
+                from names nm cross join lateral (
+                         select x.uri, x.label, extract(year from x.begin_earliest)::int as b, extract(year from x.end_latest)::int as d
+                         from authority_records x
+                         where x.source = 'loc' and x.normalised_labels && nm.ns and x.type = 'Person'
+                           and x.begin_earliest is not null and x.begin_latest - x.begin_earliest < interval '800 days' and coalesce(x.lifespan_text, '') !~ '^2000-?$'
+                           and not exists (select 1 from entity_equivalents q2 where q2.entity_id = nm.eid and q2.uri = x.uri)
+                         offset 0) x
+                     left join lateral (select e2.id, e2.label from entity_equivalents qq join entities e2 on e2.id = qq.entity_id
+                                        where qq.uri = x.uri and e2.dataset = @dataset and e2.merged_into is null and e2.id <> nm.eid limit 1) hold on true
+                where nm.ns is not null and x.b <= nm.maxy - @young and x.b >= nm.miny - @old and (x.d is null or x.d >= nm.miny)
+            )
+            select l.eid, l.label, l.died, l.by_label, l.by_source, l.sid, l.raw, l.record_id, l.system, l.title, l.date, l.field, (select r.fields::text from records r where r.dataset = @dataset and r.system = l.system and r.record_id = l.record_id), l.parent_string_id, l.position, l.y,
+                   exists (select 1 from st s3 join occurrences o2 on o2.string_id = s3.sid
+                                join record_decisions rd on rd.dataset = o2.dataset and rd.system = o2.system and rd.record_id = o2.record_id and rd.field = o2.field and rd.normalised = s3.normalised and rd.valid
+                           where s3.eid = l.eid),
+                   k.uris, k.labels, k.born, k.died, k.hold_ids, k.hold_labels
+            from late l cross join lateral (
+                     select array_agg(o.uri order by o.b, o.uri) as uris, array_agg(coalesce(o.label, '') order by o.b, o.uri) as labels, array_agg(o.b order by o.b, o.uri) as born,
+                            array_agg(coalesce(o.d, -1) order by o.b, o.uri) as died, array_agg(coalesce(o.hold_id, '') order by o.b, o.uri) as hold_ids, array_agg(coalesce(o.hold_label, '') order by o.b, o.uri) as hold_labels
+                     from other o where o.sid = l.sid) k
+            where k.uris is not null
+            order by l.label, l.eid, l.y, l.record_id, l.sid
+            """);
+        cmd.CommandTimeout = 120;
+        Add(cmd, "dataset", dataset); Add(cmd, "contexts", contexts.ToArray());
+        Add(cmd, "young", NamesakePerson.YearsBefore); Add(cmd, "old", DeadNamesake.OldestAt);
+        Add(cmd, "persons", new[] { DecisionMethod.Human, DecisionMethod.Override, DecisionMethod.ByRecord, DecisionMethod.Asserted, DecisionMethod.LlmProposedThenHuman });
+        cmd.Parameters.Add(new NpgsqlParameter("only", NpgsqlTypes.NpgsqlDbType.Text) { Value = (object?)only ?? DBNull.Value });
+        var list = new List<DeadBeforeRow>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct))
+        {
+            var uris = r.GetFieldValue<string[]>(17); var labels = r.GetFieldValue<string[]>(18); var born = r.GetFieldValue<int[]>(19); var died = r.GetFieldValue<int[]>(20);
+            var holdIds = r.GetFieldValue<string[]>(21); var holdLabels = r.GetFieldValue<string[]>(22);
+            var namesakes = uris.Select((u, i) => new DeadNamesake(u, labels[i].Length == 0 ? null : labels[i], born[i], died[i] < 0 ? null : died[i],
+                holdIds[i].Length == 0 ? null : holdIds[i], holdLabels[i].Length == 0 ? null : holdLabels[i])).ToList();
+            list.Add(new DeadBeforeRow(r.GetString(0), Str(r, 1), r.GetInt32(2), Str(r, 3), Str(r, 4), r.GetString(6),
+                new StringExample(r.GetInt64(5), r.GetString(7), r.GetString(8), Str(r, 9), Str(r, 10), r.GetString(11), Str(r, 12), r.IsDBNull(13) ? null : r.GetInt64(13), r.GetInt32(14)),
+                r.GetInt32(15), r.GetBoolean(16), namesakes));
+        }
+        return list;
+    }
+
     public async Task<IReadOnlyList<AwayRow>> ImportedPlacesWithHomeNamesakesAsync(string dataset, string homePlace, CancellationToken ct = default)
     {
         // the source literal lets the lookup use TGN's own label index (schema version 5)
@@ -3128,6 +3221,25 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         Add(cmd, "by", by); Add(cmd, "now", DateTimeOffset.UtcNow); Add(cmd, "dataset", dataset); Add(cmd, "ids", open.Select(f => f.Id).ToArray());
         await cmd.ExecuteNonQueryAsync(ct);
         return open;
+    }
+
+    public async Task<IReadOnlyList<(string Offered, string Held, string Item)>> JoinedThroughWikidataAsync(IReadOnlyCollection<string> held, IReadOnlyCollection<string> offered, CancellationToken ct = default)
+    {
+        var found = new List<(string, string, string)>();
+        if (held.Count == 0 || offered.Count == 0) return found;
+        // each record looked up on its own through the index of what items name (lateral, offset 0), as the sitelinks beside it are
+        await using var cmd = _db.CreateCommand(
+            """
+            select u.uri, h.uri, w.uri from unnest(@offered) as u(uri)
+            cross join lateral (select a.uri, a.same_as from authority_records a where a.source = 'wikidata' and a.same_as @> array[u.uri] offset 0) w
+            join unnest(@held) as h(uri) on w.same_as @> array[h.uri]
+            order by 1, 2, 3
+            """);
+        Add(cmd, "offered", offered.Distinct(StringComparer.Ordinal).ToArray()); Add(cmd, "held", held.Distinct(StringComparer.Ordinal).ToArray());
+        cmd.CommandTimeout = 120;
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) found.Add((r.GetString(0), r.GetString(1), r.GetString(2)));
+        return found;
     }
 
     public async Task<IReadOnlyDictionary<string, int>> SitelinksOfAsync(IReadOnlyCollection<string> uris, CancellationToken ct = default)

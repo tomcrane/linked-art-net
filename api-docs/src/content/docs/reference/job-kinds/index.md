@@ -50,6 +50,8 @@ A client should build what it offers from this list: a new kind then appears wit
 | [`load-authority`](./load-authority/) | loads | owner of the back end | an authority file loaded into the store |
 | [`collect`](./collect/) | writes | operator | an export read into a project |
 | [`reconcile`](./reconcile/) | writes | operator | a project's undecided names matched |
+| [`add-export`](./add-export/) | writes | operator | one source system read whole from its export after a file was added to a project, or as a system new to it; nothing matched, nothing decided touched |
+| [`match-new`](./match-new/) | writes | operator | the names with no decision matched, as after a file was added |
 | [`build-project`](./build-project/) | writes | operator | a project built from an export end to end: collect, the families of names, reconcile, the checks |
 | [`write-output`](./write-output/) | reads | operator | a project's Linked Art output written into a folder |
 

@@ -64,6 +64,8 @@ builder.Services.AddSingleton<IJobOperation, LoadAuthorityOperation>();
 builder.Services.AddSingleton<IJobOperation, CollectOperation>();
 builder.Services.AddSingleton<IJobOperation, ReconcileOperation>();
 builder.Services.AddSingleton<IJobOperation, BuildProjectOperation>();
+builder.Services.AddSingleton<IJobOperation, AddExportOperation>();
+builder.Services.AddSingleton<IJobOperation, MatchNewOperation>();
 builder.Services.AddSingleton(sp => new JobRunner(sp.GetRequiredService<IJobStore>(), sp.GetRequiredService<IAlignmentStore>(), sp.GetServices<IJobOperation>(), sp.GetRequiredService<ApiOptions>().Folders)
     { AtOnce = Math.Max(sp.GetRequiredService<ApiOptions>().JobsAtOnce, 1) });
 builder.Services.AddHostedService<JobWork>();

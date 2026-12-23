@@ -1,0 +1,20 @@
+@* The buttons of a check that decides by record say how many records they decide, as boxes are ticked and unticked. One form a
+   row (data-byrecord, data-more the records the row does not show), each record a box (data-rec) outside it, one box for the rest
+   (data-rest); a button that is not for the ticked records is marked data-whole. Used by the checks of places abroad and of
+   authors who had died before the book. *@
+<script>
+    // the buttons say how many records they decide, as boxes are ticked and unticked
+    document.querySelectorAll('form[data-byrecord]').forEach(function (form) {
+        var boxes = document.querySelectorAll('input[data-rec][form="' + form.id + '"]'), rest = document.querySelector('input[data-rest][form="' + form.id + '"]');
+        if (boxes.length === 0) return;
+        function say() {
+            var n = Array.prototype.filter.call(boxes, function (b) { return b.checked; }).length + (rest && rest.checked ? Number(form.dataset.more) : 0);
+            form.querySelectorAll('[data-ticked]').forEach(function (e) { e.textContent = 'the ' + n.toLocaleString() + ' ticked'; });
+            form.querySelectorAll('button:not([data-whole])').forEach(function (b) { b.disabled = n === 0; });
+        }
+        // 'click' as well as 'change': a box whose tick is changed by a script, or by a press that some browsers report only as a click, is counted too
+        boxes.forEach(function (b) { b.addEventListener('change', say); b.addEventListener('click', function () { setTimeout(say, 0); }); });
+        if (rest) { rest.addEventListener('change', say); rest.addEventListener('click', function () { setTimeout(say, 0); }); }
+        say();
+    });
+</script>

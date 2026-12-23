@@ -38,6 +38,10 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
     public IReadOnlyList<AbroadPlace> Abroad { get; private set; } = [];
     /// <summary>The places of that check a person said could not be told: off the list, shown below it.</summary>
     public IReadOnlyList<AbroadLeft> AbroadLeft { get; private set; } = [];
+    /// <summary>The check "authors who had died before the book": the people listed, those answered for the whole row, and how many rows of nine were right when the check was read.</summary>
+    public IReadOnlyList<DeadPerson> Dead { get; private set; } = [];
+    public IReadOnlyList<DeadLeft> DeadLeft { get; private set; } = [];
+    public int DeadRightInNine { get; private set; }
     public int YearsBefore { get; private set; }
     public IReadOnlyList<CitedString> Cited { get; private set; } = [];
     public int CitedTotal { get; private set; }
@@ -78,6 +82,7 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
                 ByWork = await Api.DecidedByWorkAsync(Reviewer, Dataset, Skip, Alone, ct);
                 if (TempData["FitRefused"] is string fitRefused) FitRefused = fitRefused.Split('\n', StringSplitOptions.RemoveEmptyEntries);
                 break;
+            case "dead": { var list = await Api.CheckListAsync<DeadList>(Reviewer, Dataset, "dead", ct); (Dead, DeadLeft, DeadRightInNine) = (list.Items, list.Left, list.RightInNine); break; }
             case "abroad": { var list = await Api.CheckListAsync<AbroadList>(Reviewer, Dataset, "abroad", ct); (Abroad, AbroadLeft, HomePlace) = (list.Items, list.Left ?? [], list.HomePlace); break; }
             case "joined": Joined = (await Api.CheckListAsync<JoinedList>(Reviewer, Dataset, "joined", ct)).Items; break;
             case "thin": { var list = await Api.CheckListAsync<ThinPlaceList>(Reviewer, Dataset, "thin", ct); (Thin, HomePlace) = (list.Items, list.HomePlace); break; }
@@ -170,7 +175,24 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
     /// <summary>A place left so is put back on the list.</summary>
     public Task<IActionResult> OnPostLookAgainAbroadAsync(string id) => ActAsync("abroad/look-again", new RightAsItIs(id), new { dataset = Dataset, check = "abroad" });
 
-    private Task<IActionResult> NoneTicked() => Task.FromResult(Flash("No record was ticked: tick the records the decision is for.", new { dataset = Dataset, check = "abroad" }));
+    private Task<IActionResult> NoneTicked(string check = "abroad") => Task.FromResult(Flash("No record was ticked: tick the records the decision is for.", new { dataset = Dataset, check }));
+
+    /// <summary>The check "authors who had died before the book": the person who had died is the one meant, for the ticked records.</summary>
+    public Task<IActionResult> OnPostRightDeadAsync(string id, string? why, string[]? rec, string[]? shown, bool rest = false) =>
+        Ticked(rec, shown, rest) is var (records, except, none) && none ? NoneTicked("dead")
+            : ActAsync("dead/right", new AbroadRight(id, why, records, except), new { dataset = Dataset, check = "dead" });
+
+    /// <summary>Another person of the name, the one the row offered or the one chosen, is the one meant, for the ticked records.</summary>
+    public Task<IActionResult> OnPostOtherDeadAsync(string id, string? person, string[]? rec, string[]? shown, bool rest = false) =>
+        Ticked(rec, shown, rest) is var (records, except, none) && none ? NoneTicked("dead")
+            : string.IsNullOrWhiteSpace(person) ? Task.FromResult(Flash("No person was chosen: choose which other person of the name is meant.", new { dataset = Dataset, check = "dead" }))
+            : ActAsync("dead/other", new DeadIs(id, person, records, except), new { dataset = Dataset, check = "dead" });
+
+    /// <summary>Nothing in the records says which person is meant: left as it is with a note, off the list and kept below it.</summary>
+    public Task<IActionResult> OnPostCannotTellDeadAsync(string id, string? why) => ActAsync("dead/cannot-tell", new RightAsItIs(id, why), new { dataset = Dataset, check = "dead" });
+
+    /// <summary>A person answered for the whole row is put back on the list.</summary>
+    public Task<IActionResult> OnPostLookAgainDeadAsync(string id) => ActAsync("dead/look-again", new RightAsItIs(id), new { dataset = Dataset, check = "dead" });
 
     /// <summary>The place is the one of its name at home that the row offered (the one chosen, where it offered several).</summary>
     public Task<IActionResult> OnPostHomeAbroadAsync(string id, string? home, string[]? rec, string[]? shown, bool rest = false) =>

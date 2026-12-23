@@ -8,7 +8,65 @@
 <p class="small"><a href="/p/@Model.Dataset">← @Model.Project.Name</a></p>
 <h1>The build</h1>
 @if (Model.Said is not null) { <p class="notice">@Model.Said</p> }
-@if (job is null)
+@if (Model.Since is { } since)
+{
+    var adding = since.Kind == BuildModel.AddKind;
+    var system = Model.SinceText("system");
+    <div class="card" id="since-the-build">
+        @if (!since.Ended)
+        {
+            <h2 style="margin-top:0">@(adding ? "The files added are being read" : "The new names are being matched")</h2>
+            <p>Asked for by @since.AskedBy at @since.AskedAt.ToLocalTime().ToString("HH:mm").
+            @if (since.State == "waiting") { <text>It waits its turn behind another job.</text> }
+            else
+            {
+                <text>Now: <strong>@PlainWords.Step(since.Step)</strong>@if (since.Progress is { Done: { } done } p2) { <text>, @N(done)@(p2.Total is { } total ? " of " + N(total) : "") @p2.Unit</text> }.</text>
+                @if (since.Estimate?.End is { } end) { <text> Expected to end about @end.ToLocalTime().ToString("HH:mm").</text> }
+            }
+            </p>
+            @if (Model.SinceLines.Count > 0) { <pre class="small" style="white-space:pre-wrap;max-width:60rem">@string.Join("\n", Model.SinceLines.Select(l => l.Text))</pre> }
+            <p class="small muted">This page looks again every few seconds. The work goes on if the page is closed.</p>
+            <script>setTimeout(function () { location.reload(); }, 5000);</script>
+        }
+        else if (!Model.SinceDone)
+        {
+            <h2 style="margin-top:0">@(adding ? "The files added were not read to the end" : "The matching of the new names did not finish")</h2>
+            <p style="max-width:46rem">It ended (@since.State) at @(since.EndedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm"))@(since.Step is null ? "" : $", in the step \"{since.Step}\"")@(since.Error is null ? "." : ": " + since.Error) @(adding ? "The files are the project's and are kept; nothing already decided was touched." : "What it had decided by then stands, and can be seen among the project's runs.")</p>
+            @if (Model.SinceLines.Count > 0) { <pre class="small" style="white-space:pre-wrap;max-width:60rem">@string.Join("\n", Model.SinceLines.Select(l => l.Text))</pre> }
+            @if (Model.Can(Roles.Operator))
+            {
+                <form method="post" asp-page-handler="@(adding ? "ReadAgain" : "MatchNew")"><div class="actions"><button type="submit">@(adding ? "Read the files again" : "Match the new names again")</button></div></form>
+            }
+        }
+        else if (adding)
+        {
+            var made = Model.SinceFigure("stringsMade") ?? 0;
+            <h2 style="margin-top:0">The files added are read</h2>
+            <p style="max-width:46rem">The source <code>@system</code> was read whole from @(Model.SinceFigure("files") is { } files and > 1 ? $"its {N(files)} files" : "its file"): @N(Model.SinceFigure("records") ?? 0) records@(Model.SinceFigure("repeated") is { } repeated and > 0 ? $", and {N(repeated)} more passed over because a record of the same number was already read (the first stands)" : "").
+            @if (made > 0) { <text><strong>@N(made) names, places and subjects are new to the project.</strong> None of them is matched yet, and nothing decided before was touched.</text> }
+            else { <text>They name nothing the project did not already have: there is nothing new to match.</text> }</p>
+            @if (made > 0 && Model.BuildUnfinished)
+            {
+                <p style="max-width:46rem">The project's build has not been carried on yet, so no name of the project is matched: carrying the build on, below, matches the new names with all the rest.</p>
+            }
+            else if (made > 0 && Model.Can(Roles.Operator))
+            {
+                <p style="max-width:46rem" class="small muted">Matching reads only the names that have no decision: what the rules can settle is settled, and the rest waits at the desk like any other name. The families of names are not carried out again by this; a new name that belongs to a family is seen on the Families page.</p>
+                <form method="post" asp-page-handler="MatchNew"><div class="actions"><button type="submit">Match the new names</button></div></form>
+            }
+            else if (made > 0) { <p class="small muted">An operator of the project has the new names matched.</p> }
+            else { <div class="actions"><a class="button" href="/p/@Model.Dataset">To the project</a></div> }
+        }
+        else
+        {
+            <h2 style="margin-top:0">The new names are matched</h2>
+            <p style="max-width:46rem">@N(Model.SinceFigure("considered") ?? 0) names that had no decision were read: @N((Model.SinceFigure("accepted") ?? 0) + (Model.SinceFigure("matchedInStore") ?? 0)) were matched, @N(Model.SinceFigure("queued") ?? 0) wait for a person at the desk, and nothing was found for @N(Model.SinceFigure("minted") ?? 0), which are kept as the project's own. Nothing decided before was touched. The run is among the project's runs, and can be taken back.</p>
+            <div class="actions"><a class="button" href="/p/@Model.Dataset">To the project</a></div>
+        }
+    </div>
+}
+@if (job is null && Model.Since is not null) { }
+else if (job is null)
 {
     <p class="empty">No build of this project has been asked for through the back end. A project built by the command line has none to show here.</p>
 }
@@ -53,7 +111,7 @@ else if (Model.WaitingFor == "families")
 {
     <div class="card" id="families-first">
         <h2 style="margin-top:0">The export is read. The families of names come next</h2>
-        <p style="max-width:46rem">@if (Model.Figure("collect", "records") is { } records) { <text>@N(records) records were read@(Model.Figure("collect", "stringsMade") is { } made ? $", and {N(made)} distinct names, places and subjects found in them" : ""). </text> }
+        <p style="max-width:46rem">@if (Model.Figure("collect", "records") is { } records) { <text>@N(records) records were read@(Model.Figure("collect", "stringsMade") is { } made ? $", and {N(made)} distinct names, places and subjects found in them" : "")@(Model.Figure("collect", "repeated") is { } repeated and > 0 ? $"; {N(repeated)} more records were passed over, because a record of the same number had already been read (the first stands)" : ""). </text> }
         The build has stopped here on purpose, before any name is matched. Some names recur in many forms: a publishing house under all the ways it was written, a society before and after it was renamed. The <a href="/p/@Model.Dataset/families">Families</a> page gathers them, and what is said there (these are one thing; these are different) is read by the matching that follows, which is why it comes first.</p>
         <p style="max-width:46rem">Look at the families that matter, or at none: the build can be carried on at any time, and a family can still be looked at afterwards.</p>
         @if (Model.Can(Roles.Operator))

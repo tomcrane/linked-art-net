@@ -10,6 +10,75 @@
 <h2 id="records">Records</h2>
 <p style="max-width:46rem">The project's records are loaded from the catalogue's exports, and the names in them gathered, by a command in a terminal. Loading again after the catalogue has changed adds the new records and names and keeps every decision already made; names no record holds any longer stay, with no records.</p>
 
+<h2 id="files">The files the project is read from</h2>
+@if (Model.FilesSaid is not null) { <p class="notice">@Model.FilesSaid</p> }
+@if (Model.Exports is { } exports)
+{
+    var waiting = exports.Waiting;
+    if (exports.Systems.Count == 0) { <p class="muted">The project holds no records yet.</p> }
+    else
+    {
+        <table style="max-width:60rem" id="files-systems">
+            <thead><tr><th>Source system</th><th>Records</th><th>Read from</th></tr></thead>
+            <tbody>
+            @foreach (var s in exports.Systems)
+            {
+                <tr>
+                    <td><code>@s.System</code></td>
+                    <td>@s.Records.ToString("N0")</td>
+                    <td class="small">
+                        @if (s.Export is null) { <span class="muted">not said: the project was built by a command, without the export's name</span> }
+                        else if (s.Files.Count == 1) { <code>@s.Files[0]</code> }
+                        else { <text>@s.Files.Count files, read together in this order: @foreach (var f in s.Files) { <code>@f</code> <text> </text> }</text> }
+                        @if (s.Export is not null && !s.Ready) { <strong> · not whole in the back end's folder of exports</strong> }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+    @if (exports.May && exports.Folder)
+    {
+        @* the token is the form's FIRST part and the system's fields stand before the files: the form is read in its order *@
+        <form method="post" action="@LinkedArtNet.Workbench.Services.NewProjectUpload.AddAddress(Model.Dataset)" enctype="multipart/form-data" class="card" id="add-files" asp-antiforgery="false">
+            @Html.AntiForgeryToken()
+            <h3 style="margin-top:0">Add a file</h3>
+            <p style="max-width:46rem">More of a catalogue the project already has, or a source it does not have yet. More of a source the project has is read <strong>with</strong> its earlier files, as one catalogue: where a record is in two files, the first read stands and the rest are counted. The names, places and subjects the project did not have are added <strong>undecided</strong>; nothing already decided is touched, and matching the new names is offered when the file has been read. This adds; it does not put a newer export in an older one's place.</p>
+            <p><label for="af-system">The source system the files are of</label>
+                <select id="af-system" name="system">
+                    @foreach (var s in exports.Systems) { <option value="@s.System">more of "@s.System"</option> }
+                    <option value="+">a source the project does not have yet, named:</option>
+                </select>
+                <input type="text" name="new-system" size="14" pattern="[a-z0-9][a-z0-9\-]{0,30}" aria-label="The new source system's name" placeholder="a short name" /></p>
+            @if (waiting.Count > 0)
+            {
+                <p style="margin-bottom:.2rem">Already with the back end, waiting in your own incoming folder:</p>
+                @for (var i = 0; i < waiting.Count; i++)
+                {
+                    var f = waiting[i];
+                    <label style="display:block"><input type="checkbox" name="export" value="@f.Name" /> @f.Name <span class="muted small">(@LinkedArtNet.Workbench.Pages.NewProjectModel.Size(f.Bytes), @f.Modified.ToLocalTime().ToString("yyyy-MM-dd HH:mm")@(f.Marc ? "" : ", not MARC"))</span></label>
+                }
+            }
+            <p><label for="af-file">@(waiting.Count > 0 ? "Or files to send from this computer" : "The files, from this computer") (several may be chosen at once)</label>
+                <input type="file" id="af-file" name="file" multiple />
+                <span class="small muted" style="display:block;max-width:46rem">@LinkedArtNet.Workbench.Pages.NewProjectModel.Size(exports.LargestUploadBytes) at most for each. A larger one can be put in your own incoming folder with the back end (<code>@exports.Incoming</code>, below its folder of exports) by whoever runs it, and is then offered here by name. @(exports.OwnRules ? "MARC is taken (binary MARC, or MARCXML), and a file of another make as a source of its own: the project's rules say how such a file is read." : "Only MARC is taken (binary MARC, or MARCXML): the project's rules do not say how a file of another make is read, and no page writes such rules yet.")</span></p>
+            @if (exports.Busy) { <p class="notice small">A job of the project waits or runs: a file is added when it has ended. <a href="/p/@Model.Dataset/build">How it is going</a>.</p> }
+            <p class="notice" id="af-wait" hidden>The files are being sent. Keep this page open until it changes.</p>
+            <div class="actions"><button type="submit" @(exports.Busy ? "disabled" : "")>Add to the project</button></div>
+        </form>
+        <script>
+            document.getElementById('add-files').addEventListener('submit', function (e) {
+                var wait = document.getElementById('af-wait'), files = document.getElementById('af-file').files, large = null;
+                for (var i = 0; i < files.length; i++) if (files[i].size > @exports.LargestUploadBytes) large = files[i].name;
+                if (large) { e.preventDefault(); wait.textContent = '"' + large + '" is larger than the back end takes in a request. Ask whoever runs the back end to put it in your incoming folder there; it is then chosen here by name.'; wait.hidden = false; return; }
+                if (files.length) wait.hidden = false;
+            });
+        </script>
+    }
+    else if (exports.May) { <p class="muted small">No file can be added from here: the back end has not been told where exports are kept.</p> }
+    else { <p class="muted small">An operator of the project adds a file to it.</p> }
+}
+
 <h2 id="output-profile">What each field becomes</h2>
 <p style="max-width:46rem">When the project's Linked Art is written, each field of a record is written as something: a title, a note, a number, a matched name. <a href="/p/@Model.Dataset/output-profile">The table that says which</a> is drafted when the project is built, and the fields nobody has decided wait there. The writing itself is started from <a href="/p/@Model.Dataset/output">Output</a>.</p>
 

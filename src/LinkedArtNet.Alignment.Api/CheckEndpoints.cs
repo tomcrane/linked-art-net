@@ -77,6 +77,30 @@ public static class CheckEndpoints
         };
     }
 
+    /// <summary>How many namesakes a row of the check "authors who had died before the book" carries; the rest are counted.</summary>
+    private const int NamesakesShown = 8;
+    /// <summary>Of nine rows of that check read on a large catalogue (2026-12-23: 40 rows read, 4 or 5 the wrong person), how many were right.</summary>
+    private const int DeadRightInNine = 8;
+
+    private static Wire.DeadPerson Of(DeadPerson p, ProjectManifest manifest) =>
+        new(p.EntityId, p.Label, p.Died, p.DiedBy, p.DiedSource,
+            [.. p.Records.Select(r => new Wire.DeadRecord(CurationService.AbroadKey(r.StringId, r.Record.Source, r.Record.RecordId), r.StringId, r.Raw,
+                new Wire.CardSourceRecord(r.Record.Source, manifest.SystemName(r.Record.Source), r.Record.RecordId, manifest.RecordUrl(r.Record.Source, r.Record.RecordId), r.Record.Title, r.Record.Date, r.Record.Field,
+                    [.. r.Record.NamingFields().Select(f => new Wire.NamedValues(f.Name, f.Values))], null), r.Year, r.AliveThen))], p.Waiting,
+            [.. p.Namesakes.Take(NamesakesShown).Select(n => new Wire.DeadNamesake(n.Uri, n.Label, n.Born, n.Died, n.HolderId, n.HolderLabel))], p.Namesakes.Count, p.ByRecord,
+            p.Sort switch { 0 => "role", 1 => "unnamed", 2 => "named", _ => "dated" });
+
+    /// <summary>What an answer at the check "authors who had died before the book" did, in words.</summary>
+    private static Wire.CheckDone Said(DeadDone done, string label, bool other)
+    {
+        var n = $"{done.Records} record{(done.Records == 1 ? "" : "s")}";
+        var left = done.Left == 0 ? "No record of it waits now: it is off the list." : $"{done.Left} record{(done.Left == 1 ? " waits" : "s wait")} here still.";
+        var those = done.Records == 1 ? "that record" : "those records";
+        if (done.Whole) return new($"\"{label}\" noted as the person meant; it is off the list, and kept below it where it can be put back.", Ref(done.Entity), false);
+        return other ? new($"\"{label}\": {n} decided as \"{done.Entity.Label}\", for {those} only. {left} A record's own decision is taken back on its string's card.", Ref(done.Entity), done.Left > 0)
+            : new($"\"{label}\": {n} decided as this person, for {those} only. {left} A record's own decision is taken back on its string's card.", Ref(done.Entity), done.Left > 0);
+    }
+
     private static Wire.Namesake Of(NamesakePerson p)
     {
         var kept = p.Kept.Select(i => i.Uri).ToHashSet(StringComparer.Ordinal);
@@ -84,12 +108,15 @@ public static class CheckEndpoints
             [.. p.Identifiers.Select(i => new Wire.NamesakeId(i.Uri, i.Source, i.Label, i.Born, p.BornTooLate(i), kept.Contains(i.Uri)))]);
     }
 
-    private static Wire.GazetteerRecord Of(AuthorityRecord r, ThinPlace? p = null) =>
-        new(r.Uri, r.Label, ReviewService.ChainOf(r), p is not null && p.Kinds.TryGetValue(r.Uri, out var kind) ? kind : null, p is not null && p.Written.TryGetValue(r.Uri, out var written) ? written : null);
+    private static Wire.GazetteerRecord Of(AuthorityRecord r, ThinPlace? p = null)
+    {
+        var at = Coordinates.Of(r);
+        return new(r.Uri, r.Label, ReviewService.ChainOf(r), p is not null && p.Kinds.TryGetValue(r.Uri, out var kind) ? kind : null, p is not null && p.Written.TryGetValue(r.Uri, out var written) ? written : null, at?.Lat, at?.Long);
+    }
 
     private static Wire.ThinPlaceFound Of(ThinPlace p) =>
-        new(PartOf(p), p.Row.EntityId, p.Row.Label, p.Name, p.Row.Strings, p.Row.Sources, p.Offer is { } offer ? Of(offer) : null, p.Holder is { } holder ? Ref(holder) : null,
-            p.Named.Count, p.AtHome, p.Offer is null ? [.. p.Named.Take(4).Select(n => Of(n, p))] : [], p.Search, p.AsSaid);
+        new(PartOf(p), p.Row.EntityId, p.Row.Label, p.Name, p.Row.Strings, p.Row.Sources, p.Offer is { } offer ? Of(offer, p) : null, p.Holder is { } holder ? Ref(holder) : null,
+            p.Named.Count, p.AtHome, p.Offer is null ? [.. p.Named.Take(4).Select(n => Of(n, p))] : [], p.Search, p.AsSaid, p.JoinedBy?.Uri, p.JoinedBy?.Source, p.JoinedBy?.Item);
 
     private static List<Wire.CitedString> Cited(IReadOnlyList<CitedElsewhereRow> rows) =>
         [.. rows.GroupBy(c => c.StringId).Select(g =>
@@ -365,6 +392,7 @@ public static class CheckEndpoints
                 !imported ? null : new("places", "Places the import aligned to a namesake", kept.Away.Count, new Dictionary<string, int> { ["noted"] = kept.Away.Count(f => f.Reason is not null) }),
                 new("notnames", "Entities that are not names", kept.NotNames.Count, new Dictionary<string, int> { ["records"] = kept.NotNames.Sum(n => n.Records) }),
                 new("namesakes", "People aligned to a namesake", kept.Namesakes.Count, new Dictionary<string, int> { ["none-born-in-time"] = kept.Namesakes.Count(n => n.Kept.Count == 0) }),
+                new("dead", CheckLists.DeadTitle, kept.Dead.Count, new Dictionary<string, int> { ["records"] = kept.Dead.Sum(d => d.Waiting), ["first"] = kept.Dead.Count(d => d.Sort == 0) }),
                 new("abroad", CheckLists.AbroadTitle, kept.Abroad.Count, new Dictionary<string, int> { ["one-at-home"] = kept.Abroad.Count(a => a.Homes.Count == 1) }),
                 new("cited", "Authors whose book another record cites", kept.Cited.Select(c => c.StringId).Distinct().Count(), new Dictionary<string, int>()),
                 new("thin", "Places that say too little", kept.Thin.Count, new Dictionary<string, int> { ["one-to-give"] = kept.Thin.Count(t => t.Offer is not null && t.Holder is null) }),
@@ -473,6 +501,49 @@ public static class CheckEndpoints
                 return new($"\"{entity.Label}\" noted as rightly aligned; it is off the list.", Ref(entity), false);
             }, ct))
         .Decided("KeepNamesake", "Say a person is rightly aligned", "The source's date is the one that is wrong: the row leaves the list with a note saying so.");
+
+        checks.MapGet("/dead", async (string project, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
+        {
+            var (p, refused) = await ReadAsync(http, access, store, projects, project, ct);
+            if (refused is not null) return refused;
+            var said = await store.NotedAsync(p!.Project.Dataset, [CurationService.DeadRight, CurationService.DeadCannotTell, CurationService.DeadLookAgain], ct);
+            var left = (await p.Curation.DeadBeforeAsync(p.Project.Dataset, ct, show: 0, left: true))
+                .Select(x => new Wire.DeadLeft(x.EntityId, x.Label, x.Died, said.GetValueOrDefault(x.EntityId)?.StartsWith(CurationService.DeadRight, StringComparison.Ordinal) == true ? "right" : "cannot-tell", said.GetValueOrDefault(x.EntityId))).ToList();
+            return Results.Ok(new Wire.DeadList([.. (await p.Curation.DeadBeforeAsync(p.Project.Dataset, ct)).Select(x => Of(x, p.Manifest))], left, DeadRightInNine));
+        })
+        .Listed<Wire.DeadList>("ListDeadBefore", CheckLists.DeadTitle, "A person the rules stood a string on, in a field the project marks as naming who made or issued a record, where one of the person's identifiers states a death (both edges, within about two years) before the first year of a record the string is in, and the Library of Congress has another person of the string's name, not on the entity, with a stated birth that makes them alive and adult at that record (born 15 to 95 years before it, and not stated dead before it). A string a person decided is not listed, nor a record that has a decision of its own. Most rows are right (a reprint, letters, a catalogue of an artist's work): \"rightInNine\" says how many of nine were when the check was read on a large catalogue. Ordered by what a row shows, not by a judgement that it is wrong: first those where a record's title does not name the person and the string gives a role a dead person seldom has; then those where a title does not name the person; then those where every title does; last those whose string itself carries the year of death. Within each, the fewest namesakes first. Empty where the project marks no such field.");
+
+        checks.MapPost("/dead/right", (string project, Wire.AbroadRight body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var label = (await store.GetEntityAsync(body.Id, ct))?.Label ?? body.Id;
+                return Said(await p.Curation.DecideDeadAsync(p.Desk, p.Project.Dataset, body.Id, null, body.Records, body.Except, who, body.Why, ct), label, other: false);
+            }, ct))
+        .Decided("KeepDeadBefore", "Say the person who had died is the one meant", "For every record that waits (neither \"records\" nor \"except\" given, or all of them named), where no record of the person was decided alone before: a note on the entity says so, with \"why\" when given; nothing else changes, and the person leaves the list and is kept below it. Otherwise each record named is decided for itself onto the entity it already stands on, which records that a person looked at it; the rest wait. A record's own decision is taken back on its string's card.");
+
+        checks.MapPost("/dead/other", (string project, Wire.DeadIs body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var label = (await store.GetEntityAsync(body.Id, ct))?.Label ?? body.Id;
+                return Said(await p.Curation.DecideDeadAsync(p.Desk, p.Project.Dataset, body.Id, body.Person ?? "", body.Records, body.Except, who, null, ct), label, other: true);
+            }, ct))
+        .Decided("DecideDeadBeforeAsAnother", "Say another person of the name is the one meant", "\"person\" is the Library of Congress's record of the other person, one of those the row offers, alive and adult at every record named. Each record named (or all but those excepted, or all that wait) is decided for itself onto the project's entity for that person, made with that identifier where the project has none. The entity the records stood on is not changed, and each of the two entities is noted as not the same as the other. A record's own decision is taken back on its string's card.");
+
+        checks.MapPost("/dead/cannot-tell", (string project, Wire.RightAsItIs body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var entity = await p.Curation.CannotTellDeadAsync(p.Project.Dataset, body.Id, who, body.Why, ct);
+                return new Wire.CheckDone($"\"{entity.Label}\" left as it is: the records do not say which person is meant. It is off the list, and kept below it where it can be put back.", Ref(entity), false);
+            }, ct))
+        .Decided("LeaveDeadBefore", "Say the records do not say which person is meant", "The entity stays as it is, a note says so (with \"why\" when given), and the person leaves the list and is kept below it.");
+
+        checks.MapPost("/dead/look-again", (string project, Wire.RightAsItIs body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var entity = await p.Curation.LookAgainDeadAsync(p.Project.Dataset, body.Id, who, ct);
+                return new Wire.CheckDone($"\"{entity.Label}\" is on the list again.", Ref(entity), true);
+            }, ct))
+        .Decided("LookAgainAtDeadBefore", "Put back a person answered for the whole row", "A person noted as the one meant, or left as one the records do not settle, is listed again, with a note saying so. Nothing else changes.");
 
         checks.MapGet("/abroad", async (string project, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
         {

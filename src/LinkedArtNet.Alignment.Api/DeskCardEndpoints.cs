@@ -373,11 +373,22 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         foreach (var e in EntityMatches.Take(15)) if (await p.Desk.SaysAsync(e, ct) is { } says) MatchSays[e.Id] = says;
         lap("the search: what the found entities say");
         await AtRecordsAsync();
-        for (var k = words.Length - 1; k >= 1 && EntityMatches.Count == 0 && IndexMatches.Count == 0; k--)
+        // a shorter form of the search is tried only where it still holds a word that could tell a name: "J. P. Thackwray" was
+        // once shortened to "J. P.", and everything so named offered (the owner, 2026-12-23: "This might now be too broad");
+        // initials before a surname are dropped first, so that the surname is what is looked for
+        static bool Telling(string w) => w.Count(char.IsLetter) >= 3;
+        var shorter = new List<string>();
+        var lead = words.TakeWhile(w => !Telling(w)).Count();
+        if (lead > 0 && lead < words.Length) shorter.Add(string.Join(' ', words[lead..]));
+        for (var k = words.Length - 1; k >= 1; k--) if (words[..k].Any(Telling)) shorter.Add(string.Join(' ', words[..k]));
+        foreach (var name in shorter.Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            var name = string.Join(' ', words[..k]);
+            if (EntityMatches.Count > 0 || IndexMatches.Count > 0) break;
             IndexMatches = (await p.Desk.SearchIndexesAsync(name, null, 12)).OrderByDescending(r => kind is not null && string.Equals(r.Type, kind.ToString(), StringComparison.OrdinalIgnoreCase) ? 1 : 0).ToList();
-            if (IndexMatches.Count > 0) NearName = name;
+            // the project's own entities of the shorter name too: a firm the project has under another form of its name
+            EntityMatches = (await p.Desk.SearchEntitiesAsync(Dataset, name)).Where(e => e.Id != Item.Entity?.Id && (only is null || e.Class.ToString() == only)).ToList();
+            foreach (var e in EntityMatches.Take(15)) MatchClues[e.Id] = await p.Desk.ClueAsync(e, ct);
+            if (IndexMatches.Count + EntityMatches.Count > 0) NearName = name;
         }
     }
 

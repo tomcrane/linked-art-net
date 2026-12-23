@@ -10,6 +10,7 @@
 //   dotnet run --project tools/Align -- load-getty <file.nt[.gz] | directory>... --vocab ulan|aat|tgn [--version 2026-10]
 //                                                                              a Getty full N-Triples download into the local authority index
 //   dotnet run --project tools/Align -- load-loc <names.madsrdf.nt.gz> [--version 2026-10]
+//   dotnet run --project tools/Align -- load-mesh <mesh.nt.gz> [--dry-run] [--version 2027]     MeSH descriptors and qualifiers (NLM); --dry-run reads and writes nothing
 //   dotnet run --project tools/Align -- load-wikidata <latest-truthy.nt.gz> [--sitelinks <wb_items_per_site.sql.gz>] [--version 2026-10]
 //                                                                              the LC Name Authority File (MADS/RDF N-Triples bulk download) into the local index
 //   dotnet run --project tools/Align -- reconcile [--dataset pmc] [--limit n] [--accept 0.9] [--review 0.6] [--no-single-source] [--no-unique-exact] [--no-mint] [--verbose | --candidates]
@@ -229,7 +230,7 @@ await using var store = new PostgresAlignmentStore(connection);
 store.SlowLookupReported = m => Console.Error.WriteLine("  " + m);
 // a project's entities are minted under the project's own address: its saved one where none is given, and for a project other than
 // the first none is assumed (two projects in one store that minted under one address would take each other's entities for their own)
-if (Option("--base") is null && args[0] is not ("init" or "stats" or "vacuum" or "make-training" or "load-getty" or "load-loc" or "load-wikidata" or "load-loc-citations" or "date-loc-through-wikidata"))
+if (Option("--base") is null && args[0] is not ("init" or "stats" or "vacuum" or "make-training" or "load-mesh" or "load-getty" or "load-loc" or "load-wikidata" or "load-loc-citations" or "date-loc-through-wikidata"))
 {
     Project? saved = null;
     try { saved = await store.GetProjectAsync(dataset); } catch (Npgsql.PostgresException) { }
@@ -238,7 +239,7 @@ if (Option("--base") is null && args[0] is not ("init" or "stats" or "vacuum" or
 }
 // an address given on the line is still shaped by the project's own rules where it has saved them (build-project gives --base to
 // every step: without this a project's "addresses" held only for a step run by hand)
-else if (Option("--base") is { } given && args[0] is not ("init" or "stats" or "vacuum" or "make-training" or "load-getty" or "load-loc" or "load-wikidata" or "load-loc-citations" or "date-loc-through-wikidata"))
+else if (Option("--base") is { } given && args[0] is not ("init" or "stats" or "vacuum" or "make-training" or "load-mesh" or "load-getty" or "load-loc" or "load-wikidata" or "load-loc-citations" or "date-loc-through-wikidata"))
 {
     try { if (await store.GetProjectAsync(dataset) is { ManifestJson: not null } saved) scheme = ProjectManifest.FromJson(saved.ManifestJson).Scheme(given); } catch (Npgsql.PostgresException) { }
 }
@@ -569,6 +570,28 @@ switch (args[0])
         var result = await new FastLoader(store).LoadAsync(path, Option("--version"), new Progress<string>(m => Console.Error.WriteLine($"  {DateTime.Now:HH:mm:ss} {m}")));
         foreach (var (file, n) in result.ByFile) Console.WriteLine($"  {file,-28} {n,10:N0}");
         Console.WriteLine($"FAST: {result.Read:N0} records read, {result.Records:N0} written, {result.WithLibraryOfCongressLink:N0} of them naming a Library of Congress heading, in {result.Elapsed:hh\\:mm\\:ss}");
+        return 0;
+    }
+
+    case "load-mesh":
+    {
+        // MeSH's N-Triples file (mesh.nt.gz): the National Library of Medicine; see MeshLoader for the credit and what is left out
+        var path = args.Skip(1).FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal) && a != Option("--version"));
+        if (path is null || !File.Exists(path)) { Console.Error.WriteLine("Give the MeSH N-Triples file (mesh.nt.gz)."); return 2; }
+        var progress = new Progress<string>(m => Console.Error.WriteLine($"  {DateTime.Now:HH:mm:ss} {m}"));
+        if (args.Contains("--dry-run"))
+        {
+            // reads the file and writes nothing: what a load would put in the store
+            var (records, triples, leftOut, edition) = MeshLoader.Read(NTriples.Read(path), DateTimeOffset.UtcNow, Option("--version"));
+            foreach (var g in records.GroupBy(r => r.Type).OrderByDescending(g => g.Count())) Console.WriteLine($"  {g.Key,-8} {g.Count(),10:N0}");
+            Console.WriteLine($"MeSH {edition}: {triples:N0} triples read, {records.Count:N0} records would be written with {records.Sum(r => r.Labels.Count):N0} labels, {leftOut:N0} supplementary records left out. Nothing written.");
+            foreach (var r in records.Where(r => r.Label is "Genetics" or "Eugenics" or "London" or "history")) Console.WriteLine($"  {r.Uri}  {r.Type}  {r.Label}  [{string.Join(" | ", r.Labels.Skip(1).Take(8))}]");
+            return 0;
+        }
+        await store.InitialiseAsync();
+        var result = await new MeshLoader(store).LoadAsync(path, Option("--version"), progress);
+        foreach (var (kind, n) in result.ByKind.OrderByDescending(x => x.Value)) Console.WriteLine($"  {kind,-28} {n,10:N0}");
+        Console.WriteLine($"MeSH {result.Edition}: {result.TriplesRead:N0} triples read, {result.Records:N0} records written, {result.LeftOut:N0} supplementary records left out, in {result.Elapsed:hh\\:mm\\:ss}");
         return 0;
     }
 

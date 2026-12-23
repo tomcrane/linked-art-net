@@ -40,10 +40,14 @@ names, Wikidata) take hours, so ask for one when the back end can be spared.
 | `loc-subjects` | the Library of Congress subject headings | the same |
 | `loc-genreforms` | the Library of Congress genre/form terms | the same |
 | `fast` | FAST, OCLC's subject headings | the folder of its MARCXML files, or one of them |
+| `mesh` | MeSH, the National Library of Medicine's subject headings | its N-Triples file, `mesh.nt.gz` |
 | `wikidata` | Wikidata | the "truthy" N-Triples dump |
 
 The files are each publisher's own downloads, under each publisher's terms; FAST is OCLC's, under the ODC Attribution
-License. Nothing is fetched by the job: whoever runs the back end puts the download in the folder first.
+License; MeSH is the U.S. National Library of Medicine's, free of charge, its terms asking that NLM be acknowledged as
+the source and that the MeSH version held be stated (the load keeps the edition's year on every record). Of MeSH the
+descriptors and qualifiers are loaded, each with its entry terms; the supplementary records (chemicals, organisms) are
+counted and left out. Nothing is fetched by the job: whoever runs the back end puts the download in the folder first.
 
 ## Result
 
@@ -57,6 +61,7 @@ License. Nothing is fetched by the job: whoever runs the back end puts the downl
 | `records` | authority records now in the store for the source |
 | `triplesRead`, `triplesUsed` | for the N-Triples sources: statements read, and those the load had a use for |
 | `recordsRead`, `withLibraryOfCongressLink` | for FAST: records read, and how many name a Library of Congress heading |
+| `leftOut`, `edition` | for MeSH: supplementary records not loaded, and the edition's year |
 | `itemsSeen`, `sitelinkRows` | for Wikidata: items seen in the dump, and rows of the sitelinks file read |
 | `seconds` | how long it took |
 

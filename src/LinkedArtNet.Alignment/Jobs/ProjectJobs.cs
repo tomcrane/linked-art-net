@@ -126,6 +126,7 @@ public sealed class LoadAuthorityOperation : IJobOperation
         ["loc-subjects"] = "the Library of Congress subject headings",
         ["loc-genreforms"] = "the Library of Congress genre/form terms",
         ["fast"] = "FAST (OCLC's subject headings)",
+        ["mesh"] = "MeSH (the National Library of Medicine's subject headings)",
         ["wikidata"] = "Wikidata",
     };
 
@@ -194,6 +195,14 @@ public sealed class LoadAuthorityOperation : IJobOperation
                 foreach (var (file, n) in done.ByFile) run.Say($"  {file,-28} {n,10:N0}");
                 run.Say($"FAST: {done.Read:N0} records read, {done.Records:N0} written, {done.WithLibraryOfCongressLink:N0} of them naming a Library of Congress heading, in {done.Elapsed:hh\\:mm\\:ss}");
                 return new { source, records = done.Records, recordsRead = done.Read, withLibraryOfCongressLink = done.WithLibraryOfCongressLink, seconds = (int)done.Elapsed.TotalSeconds };
+            }
+            case "mesh":
+            {
+                if (!File.Exists(path)) throw new JobRefusalException("Give the MeSH N-Triples file (mesh.nt.gz), a file.");
+                var done = await new MeshLoader(store).LoadAsync(path, version, progress, ct);
+                foreach (var (kind, n) in done.ByKind.OrderByDescending(x => x.Value)) run.Say($"  {kind,-28} {n,10:N0}");
+                run.Say($"MeSH {done.Edition}: {done.TriplesRead:N0} triples read, {done.Records:N0} records written, {done.LeftOut:N0} supplementary records left out, in {done.Elapsed:hh\\:mm\\:ss}");
+                return new { source, records = done.Records, triplesRead = done.TriplesRead, leftOut = done.LeftOut, edition = done.Edition, seconds = (int)done.Elapsed.TotalSeconds };
             }
             default:
             {

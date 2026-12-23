@@ -435,6 +435,8 @@ public static class AuthorityUris
     public const string PeriodO = "http://n2t.net/ark:/99152/";
     /// <summary>FAST, OCLC's subject headings: the number without its leading zeros, as OCLC's own records give the address.</summary>
     public const string Fast = "http://id.worldcat.org/fast/";
+    /// <summary>MeSH, the National Library of Medicine's subject headings: the address without an edition's year ("…/mesh/D005823"), which is the one that lasts.</summary>
+    public const string Mesh = "http://id.nlm.nih.gov/mesh/";
 
     private static readonly (System.Text.RegularExpressions.Regex Form, string To)[] PageForms =
     [
@@ -447,6 +449,8 @@ public static class AuthorityUris
         (new(@"^https?://id\.loc\.gov/authorities/(names|subjects|genreForms)/([a-z]+\d+(?:-781)?)(?:\.html)?(?:[?#].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "http://id.loc.gov/authorities/$1/$2"),
         (new(@"^(?:\(OCoLC\))?fst0*(\d+)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), Fast + "$1"),
         (new(@"^https?://id\.worldcat\.org/fast/0*(\d+)/?(?:[?#].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), Fast + "$1"),
+        // MeSH: a yearly edition's address ("…/mesh/2027/D005823"), the page a person sees, and https, are the one record
+        (new(@"^https?://(?:id\.nlm\.nih\.gov/mesh|meshb\.nlm\.nih\.gov/record/ui\?ui=)/?(?:\d{4}/)?([A-Z]\d{4,})(?:\.html)?(?:[?#&].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), Mesh + "$1"),
         (new(@"^https?://d-nb\.info/gnd/([0-9X-]+)(?:[/?#].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), Gnd + "$1"),
         (new(@"^https?://lux\.collections\.yale\.edu/(?:view|data)/([a-z]+/[0-9a-f-]{36})(?:[/?#].*)?$", System.Text.RegularExpressions.RegexOptions.IgnoreCase), Lux + "$1"),
     ];
@@ -491,6 +495,7 @@ public static class AuthorityUris
         if (uri.StartsWith("https://lux.collections.yale.edu/", StringComparison.Ordinal)) return "lux";
         if (uri.StartsWith(PeriodO, StringComparison.Ordinal)) return "periodo";
         if (uri.StartsWith(Fast, StringComparison.Ordinal)) return "fast";
+        if (uri.StartsWith(Mesh, StringComparison.Ordinal)) return "mesh";
         if (IsArchivesSpaceAgent(uri)) return "archivesspace";
         return "other";
     }

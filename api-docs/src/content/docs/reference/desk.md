@@ -184,7 +184,8 @@ the rules' order, unless the rules found one place the prominent one or the stri
 | `logged` | what has been logged for the cataloguers from this string |
 | `helperSaid` | what an AI helper said of the name when its [family](../families/) was asked about: from general knowledge, not checked |
 | `onChecks` | the [checks](../checks/) whose lists the string's entity is on |
-| `q`, `searched`, `kind`, `entityMatches`, `indexMatches`, `nearName`, `pastedUri`, `pastedKnown` | the search: as asked, or run unasked under the string's name when the card had no candidate (`searched`); `nearName` when nothing matched every word and the results are the name's alone |
+| `q`, `searched`, `kind`, `entityMatches`, `indexMatches`, `nearName`, `byInitials`, `pastedUri`, `pastedKnown` | the search: as asked, or run unasked under the string's name when the card had no candidate (`searched`); `nearName` when nothing matched every word and the results are the name's alone. A search that is a surname and initials ("Bryce, D.") also finds the people of that surname whose forenames begin so, the project's own and the indexes'; `byInitials` then says how it was read. The project's entities (`entityMatches`) include any that already holds a record among `indexMatches`, which names it in `heldBy`. In a field that names who made or issued the record, each person found says in `atRecords` what the heading's years make of the string's dated records ("alive and of age at the record of 1863", "died 1835, before the records of 1948 to 1950"), and those who could have made them come first: an order and a sentence, nothing chosen |
+| `fieldNamesMakers` | whether the string's field names who made or issued the record, by the project's rules: only there does a candidate's life against the records' dates say anything |
 | `just` | the entity asked about with `just`, where the card may be offered it |
 | `plan`, `planRefused` | what accepting the `targets` together would do |
 | `held` | by an identifier's address, what its record says it is |
@@ -220,11 +221,11 @@ An act may carry `context` too: the field the desk was narrowed to. `skip` uses 
 | `override` | decide it, and this spelling always means this | `target`, `note` |
 | `share` | give each record its own | `picks`, `local`, `note` |
 | `record-undo` | take back one record's own decision | `decision` |
-| `not-a-name` | the string is not a name; no entity stands for it | `reason`, `note`, `also` |
+| `not-a-name` | the string is not a name; no entity stands for it. `reason` is `nothing-known` (the cataloguer's way of saying nothing is known: "s.n."), `convention` (a cataloguer's convention that names nobody: "printed for the author") or `record-wants-fixing` (a slip, which goes on the cataloguers' list). `always`, with the first two: the form joins `notNames` in the project's rules, and from the next reconcile the rules decide every string so written the same way | `reason`, `note`, `always`, `also` |
 | `members` | the string names several things: decided as the names given, each a string of the field with this value's records; kept in the project's rules as the value's stated parts. Only in a field the rules read as a list; the card's `members` proposes the names (null where the act does not apply), `membersNow` lists them once decided | `text` (one name to a line) |
 | `record-wrong` | the record is wrong: a finding for [the cataloguers](../lists/#for-the-cataloguers) | `kind`, `shouldRead`, `note` |
 | `join-hyphen` | the string is half of a hyphenated name | `name` |
-| `set-aside` | [set aside](../lists/#set-aside), still undecided | `mixed`, `text`, `also` |
+| `set-aside` | [set aside](../lists/#set-aside), still undecided, and out of the desk's lists and their counts until it is decided or put back (`unskip`); its card still opens by its id | `mixed`, `text`, `also` |
 | `report-entity` | an entity on the card is wrong | `entity`, `text` |
 | `entity-identifier-off` | one identifier of an entity on the card is another thing's: taken off the entity, with a note | `entity`, `target` |
 | `ask-works` | ask a source's records of works who made the string's records | |

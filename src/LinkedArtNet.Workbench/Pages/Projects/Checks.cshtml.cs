@@ -36,6 +36,8 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
     public IReadOnlyList<Namesake> Namesakes { get; private set; } = [];
     public IReadOnlyList<JoinedIdentifier> Joined { get; private set; } = [];
     public IReadOnlyList<AbroadPlace> Abroad { get; private set; } = [];
+    /// <summary>The places of that check a person said could not be told: off the list, shown below it.</summary>
+    public IReadOnlyList<AbroadLeft> AbroadLeft { get; private set; } = [];
     public int YearsBefore { get; private set; }
     public IReadOnlyList<CitedString> Cited { get; private set; } = [];
     public int CitedTotal { get; private set; }
@@ -76,7 +78,7 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
                 ByWork = await Api.DecidedByWorkAsync(Reviewer, Dataset, Skip, Alone, ct);
                 if (TempData["FitRefused"] is string fitRefused) FitRefused = fitRefused.Split('\n', StringSplitOptions.RemoveEmptyEntries);
                 break;
-            case "abroad": { var list = await Api.CheckListAsync<AbroadList>(Reviewer, Dataset, "abroad", ct); (Abroad, HomePlace) = (list.Items, list.HomePlace); break; }
+            case "abroad": { var list = await Api.CheckListAsync<AbroadList>(Reviewer, Dataset, "abroad", ct); (Abroad, AbroadLeft, HomePlace) = (list.Items, list.Left ?? [], list.HomePlace); break; }
             case "joined": Joined = (await Api.CheckListAsync<JoinedList>(Reviewer, Dataset, "joined", ct)).Items; break;
             case "thin": { var list = await Api.CheckListAsync<ThinPlaceList>(Reviewer, Dataset, "thin", ct); (Thin, HomePlace) = (list.Items, list.HomePlace); break; }
             default:
@@ -161,6 +163,12 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
         if (!rest) return (ticked, null, ticked.Count == 0 && unticked.Count > 0);
         return (null, unticked.Count == 0 ? null : unticked, false);
     }
+
+    /// <summary>Nothing in the records says which place is meant: the place is left as it is with a note, off the list and kept below it.</summary>
+    public Task<IActionResult> OnPostCannotTellAbroadAsync(string id, string? why) => ActAsync("abroad/cannot-tell", new RightAsItIs(id, why), new { dataset = Dataset, check = "abroad" });
+
+    /// <summary>A place left so is put back on the list.</summary>
+    public Task<IActionResult> OnPostLookAgainAbroadAsync(string id) => ActAsync("abroad/look-again", new RightAsItIs(id), new { dataset = Dataset, check = "abroad" });
 
     private Task<IActionResult> NoneTicked() => Task.FromResult(Flash("No record was ticked: tick the records the decision is for.", new { dataset = Dataset, check = "abroad" }));
 

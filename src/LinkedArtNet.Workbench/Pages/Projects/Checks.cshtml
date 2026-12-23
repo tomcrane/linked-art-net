@@ -474,6 +474,8 @@ else if (Model.Check == "abroad")
                                     <button type="submit" asp-page-handler="HomeAbroad" class="secondary small" title="@(whole ? "With every record ticked, removes the identifiers of the place abroad and gives the entity the place at home that you chose. With some unticked, the ticked records alone are decided as that place, and the rest stay as they are." : "Decides the ticked records as the place at home that you chose; the rest stay as they are.")">It is the one at home that I chose, for <span data-ticked>@forAll</span></button>
                                 }
                                 </div>
+                                @* the third answer (a usability run, 2026-12-23: a row with nothing to tell by had no answer, and the check never reached nothing): for the place, not for some of its records *@
+                                <div style="margin-top:.4rem"><button type="submit" asp-page-handler="CannotTellAbroad" formnovalidate data-whole class="quiet small" title="Nothing in the records says which place is meant. The place stays as it is matched, with a note saying so; it leaves this list and is kept below it, where it can be put back. The ticks do not matter to this button.">The records do not say which</button></div>
                             </form>
                         </td>
                     </tr>
@@ -517,12 +519,33 @@ else if (Model.Check == "abroad")
                     function say() {
                         var n = Array.prototype.filter.call(boxes, function (b) { return b.checked; }).length + (rest && rest.checked ? Number(form.dataset.more) : 0);
                         form.querySelectorAll('[data-ticked]').forEach(function (e) { e.textContent = 'the ' + n.toLocaleString() + ' ticked'; });
-                        form.querySelectorAll('button').forEach(function (b) { b.disabled = n === 0; });
+                        form.querySelectorAll('button:not([data-whole])').forEach(function (b) { b.disabled = n === 0; });
                     }
-                    boxes.forEach(function (b) { b.addEventListener('change', say); });
-                    if (rest) rest.addEventListener('change', say);
+                    // 'click' as well as 'change': a box whose tick is changed by a script, or by a press that some browsers report only as a click, is counted too
+                    boxes.forEach(function (b) { b.addEventListener('change', say); b.addEventListener('click', function () { setTimeout(say, 0); }); });
+                    if (rest) { rest.addEventListener('change', say); rest.addEventListener('click', function () { setTimeout(say, 0); }); }
+                    say();
                 });
             </script>
+        }
+        @if (Model.AbroadLeft.Count > 0)
+        {
+            <h3 style="margin-top:1.5rem">Left, because the records do not say which <span class="muted small">@Model.AbroadLeft.Count</span></h3>
+            <p class="small muted">Each stays as the rules matched it, with a note. Put one back when something more is known of it.</p>
+            <table class="checks">
+                <thead><tr><th>Place</th><th>Matched to</th><th>What was said</th><th></th></tr></thead>
+                <tbody>
+                @foreach (var l in Model.AbroadLeft)
+                {
+                    <tr>
+                        <td><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(l.Id)" target="_blank" rel="noopener"><strong>@(l.Label ?? l.Id)</strong></a></td>
+                        <td class="small">@(l.MatchedLabel ?? l.Label)<br /><span class="muted">@l.MatchedIn</span></td>
+                        <td class="small">@l.Said</td>
+                        <td class="small"><form method="post"><input type="hidden" name="id" value="@l.Id" /><button type="submit" asp-page-handler="LookAgainAbroad" class="quiet small">Look at it again</button></form></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
         }
     }
 }
@@ -731,7 +754,7 @@ else if (Model.Check == "thin")
                         else
                         {
                             var k = Model.Thin.ToList().IndexOf(p);
-                            <span class="muted">@p.Named of the name@(p.AtHome > 0 ? $", {p.AtHome} at home" : ""):</span>
+                            <span class="muted">@p.Named of the name@(p.AsSaid > 0 ? $", {p.AsSaid} where its own name says it is, first" : "")@(p.AtHome > 0 ? $", {p.AtHome} at home" : ""):</span>
                             @foreach (var n in p.Choices)
                             {
                                 <br /><label style="margin:0; color:inherit; font-size:inherit; text-transform:none; letter-spacing:normal; font-weight:400"><input type="radio" form="give-ticked" name="pick@(k)" value="@p.Id|@n.Uri" /> <strong>@n.Label</strong> <span class="muted">@(n.Chain ?? "")@(n.Kind is { } kind ? " · " + kind : "")@(n.WrittenAbout is { } w ? " · written about in " + w : "")</span></label> <a href="@n.Uri" target="_blank" rel="noopener">@n.Uri.Split('/')[^1]</a>
@@ -750,7 +773,7 @@ else if (Model.Check == "thin")
                         }
                         else
                         {
-                            <a class="button secondary small" href="@entityHref&find=@Uri.EscapeDataString(p.Name.Length > 0 ? p.Name : p.Label ?? "")" target="_blank" rel="noopener" title="Opens the entity's page with the indexes searched for the name: add the record that is this place">Find its record…</a>
+                            <a class="button secondary small" href="@entityHref&find=@Uri.EscapeDataString(p.Search is { Length: > 0 } search ? search : p.Name.Length > 0 ? p.Name : p.Label ?? "")#find" title="Opens the entity's page with the indexes searched for the name, and for where the name says it is: add the record that is this place. This list is a step back in the browser.">Find its record…</a>
                         }
                         <form method="post" asp-page-handler="NoRecord" class="inline" style="margin-top:.3rem"><input type="hidden" name="id" value="@p.Id" /><button type="submit" class="link small" title="None of the gazetteer's records of the name is this place: a note is put on it and it leaves the list">none of them is it</button></form>
                     </td>

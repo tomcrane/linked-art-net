@@ -45,12 +45,20 @@ public sealed class OutputModel(IAlignmentApi api) : BackendProjectPageModel(api
     /// <summary>A writing is under way and no folder was asked for: the page shows the writing alone, not a folder half written.</summary>
     public bool OnlyWriting { get; private set; }
     public string? Said { get; private set; }
+    /// <summary>How many names wait at the desk, and how many rows the checks list (null while they are being counted): said before a writing, which changes nothing of either.</summary>
+    public long WaitingAtDesk { get; private set; }
+    public int? WaitingAtChecks { get; private set; }
     public string? WritingFolder => Writing is { } j && j.Arguments.ValueKind == System.Text.Json.JsonValueKind.Object && j.Arguments.TryGetProperty("folder", out var f) ? f.GetString() : null;
 
     /// <summary>What the page needs to offer a writing, or to show the one under way. Not asked for beside one document.</summary>
     private async Task ReadWritingAsync(CancellationToken ct)
     {
         Profile = await Api.OutputProfileAsync(Reviewer, Dataset, null, ct);
+        // what still waits for a person, as the front page counts it: the checks are not waited long for
+        var checks = Api.ChecksAsync(Reviewer, Dataset, ct);
+        try { WaitingAtDesk = (await Api.StandingAsync(Reviewer, Dataset, ct)).Waiting; } catch (AlignmentApiException) { }
+        try { if (await Task.WhenAny(checks, Task.Delay(TimeSpan.FromSeconds(3), ct)) == checks) WaitingAtChecks = (await checks).Checks.Where(c => c.Check != "work").Sum(c => c.Waiting); }
+        catch (AlignmentApiException) { }
         var jobs = await Api.JobsAsync(Reviewer, Dataset, null, null, 30, ct);
         Writing = jobs.Items.Where(j => j.Kind == WriteKind).OrderByDescending(j => j.AskedAt).FirstOrDefault();
         if (Writing is { } job)

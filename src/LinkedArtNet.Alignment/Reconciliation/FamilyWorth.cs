@@ -16,17 +16,18 @@ public static class FamilyWorth
     /// <summary>How many desk cards' time a family is taken to cost. An ESTIMATE of mine (Claude), not measured: a usability run took about a minute a card, and a family is read name by name.</summary>
     public const int CardsAFamilyCosts = 10;
 
-    private static readonly ConcurrentDictionary<string, (DateTimeOffset At, string Fields, IReadOnlyDictionary<long, int> Unsettled)> Kept = new(StringComparer.Ordinal);
+    private static readonly ConcurrentDictionary<string, (DateTimeOffset At, string Fields, string? Stamp, IReadOnlyDictionary<long, int> Unsettled)> Kept = new(StringComparer.Ordinal);
 
     public static void Forget(string dataset) => Kept.TryRemove(dataset, out _);
 
     /// <summary>For each family by its key: the names of it that still wait or had nothing found, and the records those are in (a record counted once a string). Held two minutes.</summary>
-    public static async Task<IReadOnlyDictionary<string, (int Names, int Records)>> OfAsync(IAlignmentStore store, string dataset, ProjectManifest manifest, IReadOnlyList<Family> families, CancellationToken ct = default)
+    /// <param name="stamp">The project's own figures as the caller has just read them (<see cref="Stamp"/>): what is held is counted again when they have moved, so that a family carried out, or a name decided at the desk, is not said to wait for two minutes more (a usability run, 2026-12-23: "would settle 7 in 3 names" of a family just carried out).</param>
+    public static async Task<IReadOnlyDictionary<string, (int Names, int Records)>> OfAsync(IAlignmentStore store, string dataset, ProjectManifest manifest, IReadOnlyList<Family> families, CancellationToken ct = default, string? stamp = null)
     {
         var (bodies, _) = FamilyFields.Of(manifest);
         var fields = string.Join("|", bodies);
-        if (!Kept.TryGetValue(dataset, out var kept) || kept.Fields != fields || DateTimeOffset.UtcNow - kept.At > TimeSpan.FromMinutes(2))
-            Kept[dataset] = kept = (DateTimeOffset.UtcNow, fields, await store.UnsettledWithRecordsAsync(dataset, bodies, ct));
+        if (!Kept.TryGetValue(dataset, out var kept) || kept.Fields != fields || kept.Stamp != stamp || DateTimeOffset.UtcNow - kept.At > TimeSpan.FromMinutes(2))
+            Kept[dataset] = kept = (DateTimeOffset.UtcNow, fields, stamp, await store.UnsettledWithRecordsAsync(dataset, bodies, ct));
         var worth = new Dictionary<string, (int, int)>(StringComparer.Ordinal);
         foreach (var f in families)
         {
@@ -41,6 +42,9 @@ public static class FamilyWorth
         }
         return worth;
     }
+
+    /// <summary>A project's figures as one word: it changes whenever a name is decided, by the rules or by a person.</summary>
+    public static string Stamp(ProjectStanding s) => $"{s.ByRules}|{s.ByPeople}|{s.Own}|{s.Waiting}";
 
     /// <summary>The fewest records a family must settle to be worth a person's time before the desk: what that many cards would settle, by the project's own average.</summary>
     public static int Line(double recordsACard) => Math.Max(2, (int)Math.Ceiling(CardsAFamilyCosts * Math.Max(1, recordsACard)));

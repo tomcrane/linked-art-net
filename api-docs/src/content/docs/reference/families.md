@@ -100,7 +100,8 @@ A family found from the strings is given; failing that, every name that holds th
           "fields": ["publisher"], "records": 1480,
           "places": [{ "place": "London", "records": 1390 }, { "place": "", "records": 90 }],
           "morePlaces": 0, "alone": false, "new": false, "disagreed": false,
-          "helperKind": null, "helperReason": null
+          "helperKind": null, "helperReason": null,
+          "firstYear": 1766, "lastYear": 1998
         }
       ]
     },
@@ -134,6 +135,7 @@ A family found from the strings is given; failing that, every name that holds th
 | `groups[].names[].text` | string | the name as written |
 | `groups[].names[].string` | integer | one of the strings it was read from |
 | `groups[].names[].places[]` | array | where its records were published, six at most; an empty `place` is "none given". `morePlaces` is how many more |
+| `groups[].names[].firstYear`, `.lastYear` | integer or `null` | the earliest and the latest year of its records, where any is dated: a record's year is the first year its date holds ("c1986" is 1986, "[195-?]" none). A firm that changed its name shows as names whose years follow one another |
 | `groups[].names[].alone` | boolean | it is the family's own word or phrase with nothing added |
 | `groups[].names[].new` | boolean | it was not among the names when the family was last spoken of |
 | `groups[].names[].disagreed` | boolean | the two models put it in different things |
@@ -273,7 +275,7 @@ decides them, or the desk.
 
 ## What a family would settle
 
-The list comes with those a decision would settle most in first. Each family has `settles` (the records of its names that still wait at the desk or had nothing found) and `settleNames`. The list has `line`, the records about ten desk cards settle by the project's own average, and `aboveLine`, how many families reach it, and `aboveLineNotLooked`, how many of those nobody has spoken of yet (the figure the front page gives). Ten cards a family is an estimate, not a measurement. The project's standing gives the same for the families not looked at: `worth`, `worthRecords`, `line`.
+The list comes with those a decision would settle most in first. Each family has `settles` (the records of its names that still wait at the desk or had nothing found) and `settleNames`. The list has `line`, the records about ten desk cards settle by the project's own average, and `aboveLine`, how many families reach it, and `aboveLineNotLooked`, how many of those nobody has spoken of yet (the figure the front page gives). Ten cards a family is an estimate, not a measurement. `settles` is counted again whenever the project's figures have moved (a name decided, by the rules or a person), and otherwise held for two minutes. The project's standing gives the same for the families not looked at: `worth`, `worthRecords`, `line`.
 
 ## Kept things waiting for the desk
 

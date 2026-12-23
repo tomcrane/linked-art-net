@@ -89,7 +89,7 @@ public static class CheckEndpoints
 
     private static Wire.ThinPlaceFound Of(ThinPlace p) =>
         new(PartOf(p), p.Row.EntityId, p.Row.Label, p.Name, p.Row.Strings, p.Row.Sources, p.Offer is { } offer ? Of(offer) : null, p.Holder is { } holder ? Ref(holder) : null,
-            p.Named.Count, p.AtHome, p.Offer is null ? [.. p.Named.Take(4).Select(n => Of(n, p))] : []);
+            p.Named.Count, p.AtHome, p.Offer is null ? [.. p.Named.Take(4).Select(n => Of(n, p))] : [], p.Search, p.AsSaid);
 
     private static List<Wire.CitedString> Cited(IReadOnlyList<CitedElsewhereRow> rows) =>
         [.. rows.GroupBy(c => c.StringId).Select(g =>
@@ -372,7 +372,7 @@ public static class CheckEndpoints
                 await WorkCountAsync(store, p.Project.Dataset, p.Manifest, ct),
             }.OfType<Wire.CheckCount>()]));
         })
-        .Listed<Wire.ChecksSummary>("CountChecks", "How much each check holds", "Counted from the lists as kept: made at the first asking (some seconds for a large project), served as they stand afterwards and made again behind the answer once two minutes old; dropped when something is decided. A check's own list is made afresh.");
+        .Listed<Wire.ChecksSummary>("CountChecks", "How much each check holds", "Counted from the lists as kept: made at the first asking (some seconds for a large project), served as they stand afterwards and made again behind the answer once two minutes old; dropped when something is decided or a job of the project ends. A check's own list is made afresh.");
 
         checks.MapGet("/duplicates", async (string project, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
         {
@@ -478,7 +478,11 @@ public static class CheckEndpoints
         {
             var (p, refused) = await ReadAsync(http, access, store, projects, project, ct);
             if (refused is not null) return refused;
-            return Results.Ok(new Wire.AbroadList(p!.Manifest.HomePlace, [.. (await p.Curation.PlacesMatchedAbroadAsync(p.Project.Dataset, p.Manifest.HomePlace, ct)).Select(x => Of(x, p.Manifest))]));
+            // those a person said could not be told are off the list, and given below it with what was said
+            var said = await store.NotedAsync(p!.Project.Dataset, [CurationService.AbroadCannotTell], ct);
+            var left = (await p.Curation.PlacesMatchedAbroadAsync(p.Project.Dataset, p.Manifest.HomePlace, ct, show: 0, left: true))
+                .Select(x => new Wire.AbroadLeft(x.EntityId, x.Label, x.MatchedLabel, x.MatchedChain, said.GetValueOrDefault(x.EntityId))).ToList();
+            return Results.Ok(new Wire.AbroadList(p.Manifest.HomePlace, [.. (await p.Curation.PlacesMatchedAbroadAsync(p.Project.Dataset, p.Manifest.HomePlace, ct)).Select(x => Of(x, p.Manifest))], left));
         })
         .Listed<Wire.AbroadList>("ListPlacesAbroad", CheckLists.AbroadTitle, "A place the rules settled, on a name written with no qualifier, onto a gazetteer's record that is not in the project's home place, where the gazetteer has a place of that name at home. Not every row is wrong, and one name may be two places in two records: each row carries the records its unqualified strings stand in, to be decided together or record by record. A place a person has decided or confirmed is not listed, nor one whose every such record has a decision of its own. Empty where the project's rules name no home place.");
 
@@ -497,6 +501,22 @@ public static class CheckEndpoints
                 return Said(await p.Curation.DecideAbroadAsync(p.Desk, p.Project.Dataset, body.Id, p.Manifest.HomePlace, body.Home ?? "", body.Records, body.Except, who, null, ct), body.Id, label, home: true);
             }, ct))
         .Decided("MendPlaceAbroad", "Say a place is the one of its name at home", "\"home\" is the gazetteer's record of the place at home, one of those the row offers. For every record of the place (neither \"records\" nor \"except\" given, and no record of it decided alone before): every identifier the entity holds is removed; the entity is merged into the project's entity that already holds that record or, where none does, given the record; its strings stay with it. For some of its records (\"records\": the keys of those meant; or \"except\": the keys of those not meant): each is decided for itself onto the place at home, as the desk decides a record alone; the others stay on the place abroad, and the place stays listed while any record waits.");
+
+        checks.MapPost("/abroad/cannot-tell", (string project, Wire.RightAsItIs body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var entity = await p.Curation.CannotTellAbroadAsync(p.Project.Dataset, body.Id, p.Manifest.HomePlace, who, body.Why, ct);
+                return new Wire.CheckDone($"\"{entity.Label}\" left as it is matched, with a note that it cannot be told which place is meant. It is off the list, and kept below it.", Ref(entity), false);
+            }, ct))
+        .Decided("LeavePlaceAbroad", "Say it cannot be told which place is meant", "Nothing in the records says whether the place abroad or one at home is meant. The entity stays as it is matched, a note says so (with \"why\" where given), and the place leaves the list; the list's `left` gives such places, and `abroad/look-again` puts one back.");
+
+        checks.MapPost("/abroad/look-again", (string project, Wire.RightAsItIs body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+            ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
+            {
+                var entity = await p.Curation.LookAgainAbroadAsync(p.Project.Dataset, body.Id, p.Manifest.HomePlace, who, ct);
+                return new Wire.CheckDone($"\"{entity.Label}\" is on the list again.", Ref(entity), true);
+            }, ct))
+        .Decided("LookAgainAtPlaceAbroad", "Put back a place left as one that cannot be told", "The place is listed again, with a note saying so. Nothing else changes.");
 
         checks.MapGet("/joined", async (string project, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
         {

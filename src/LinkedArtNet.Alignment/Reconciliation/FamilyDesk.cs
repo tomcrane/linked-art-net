@@ -20,6 +20,9 @@ public sealed record FamilyView(IReadOnlyList<string> Fields, IReadOnlyList<Fami
     IReadOnlyList<string> Joined, string SeedWhole, IReadOnlyDictionary<string, string> SubjectBase, IReadOnlyList<string> SubjectFields, string? Notice, string? PlaceField,
     IReadOnlyDictionary<string, IReadOnlyList<(string Place, int Records)>> Places)
 {
+    /// <summary>For the family shown: the years of each name's records, the earliest and the latest, where its records are dated. A firm's names in their order (the owner's usability run, 2026-12-23: "the years of each name's records").</summary>
+    public IReadOnlyDictionary<string, (int First, int Last)> Years { get; init; } = new Dictionary<string, (int, int)>();
+
     /// <summary>What was said of the family shown: by its key, else by the first of its seeds spoken of.</summary>
     public FamilyRule? SaidOfOne => One is null ? null : Said.TryGetValue(One.Key, out var s) ? s : One.Seeds.Select(x => Said.TryGetValue(x, out var t) ? t : null).FirstOrDefault(x => x is not null);
 }
@@ -164,7 +167,12 @@ public static class FamilyDesk
             places = rows.SelectMany(r => owners[r.StringId].Distinct(StringComparer.Ordinal).Select(name => (Name: name, r.Value, r.Records))).GroupBy(r => r.Name, StringComparer.Ordinal).ToDictionary(g => g.Key,
                 g => (IReadOnlyList<(string, int)>)g.GroupBy(r => r.Value, StringComparer.Ordinal).Select(v => (v.Key, v.Sum(x => x.Records))).OrderByDescending(v => v.Item2).ThenBy(v => v.Key, StringComparer.Ordinal).ToList(), StringComparer.Ordinal);
         }
-        return Whole(one, notice, onAsking, joined, seedWhole, subjectBase, subjects, placeField, places);
+        // the years of each name's records: of all the strings the name was read from
+        var dated = await store.YearsOfRecordsAsync(one.Names.SelectMany(n => n.StringIds).Distinct().ToList(), ct);
+        var years = new Dictionary<string, (int, int)>(StringComparer.Ordinal);
+        foreach (var n in one.Names)
+            if (n.StringIds.Where(dated.ContainsKey).Select(id => dated[id]).ToList() is { Count: > 0 } spans) years[n.Folded] = (spans.Min(s => s.First), spans.Max(s => s.Last));
+        return Whole(one, notice, onAsking, joined, seedWhole, subjectBase, subjects, placeField, places) with { Years = years };
     }
 
     /// <summary>For the family shown: a first sorting of its names, to correct. Name to letter. The helper's things where it has answered; else a guess from the longer phrases some names share.</summary>

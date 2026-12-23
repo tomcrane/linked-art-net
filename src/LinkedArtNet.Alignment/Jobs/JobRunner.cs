@@ -108,5 +108,8 @@ public sealed class JobRunner(IJobStore jobs, IAlignmentStore store, IEnumerable
         said.Writer.Complete();
         await Task.WhenAll(writing, watching);
         await jobs.FinishAsync(job.Id, state, result, error, CancellationToken.None);
+        // what the checks listed before or while the job ran is not what the project now holds: counted during a build, before any
+        // name was matched, they said "nothing doubtful found" straight after it (a usability run, 2026-12-23). The next asking counts.
+        if (job.Dataset is { } dataset) LinkedArtNet.Alignment.Reconciliation.CheckLists.Forget(dataset);
     }
 }

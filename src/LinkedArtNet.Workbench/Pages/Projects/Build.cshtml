@@ -20,7 +20,7 @@ else if (!job.Ended)
         @if (job.State == "waiting") { <text>It waits its turn behind another job.</text> }
         else
         {
-            <text>Now: <strong>@(job.Step ?? "starting")</strong>@if (job.Progress is { StepNumber: { } n } pr) { <text> (step @n of @pr.StepCount)</text> }@if (job.Progress is { Done: { } done } p2) { <text>, @N(done)@(p2.Total is { } total ? " of " + N(total) : "") @p2.Unit</text> }.</text>
+            <text>Now: <strong>@PlainWords.Step(job.Step)</strong>@if (job.Progress is { StepNumber: { } n } pr) { <text> (step @n of @pr.StepCount@(job.Step is null ? "" : $", \"{job.Step}\""))</text> }@if (job.Progress is { Done: { } done } p2) { <text>, @N(done)@(p2.Total is { } total ? " of " + N(total) : "") @p2.Unit</text> }.</text>
             @if (job.Estimate?.End is { } end) { <text> Expected to end about @end.ToLocalTime().ToString("HH:mm").</text> }
         }
         </p>

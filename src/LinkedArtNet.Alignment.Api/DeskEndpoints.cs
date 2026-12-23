@@ -210,15 +210,21 @@ public static class DeskEndpoints
         ["record-undo"] = ("Take back one record's own decision", "`decision`: the record decision's id. The string's decision stands for that record again.",
             async (p, _, _, id, a, ct) => Stays(id, await p.Desk.UndoRecordDecisionAsync(p.Project.Dataset, id, a.Decision ?? 0, ct) ? "That record's own decision is taken back; the string's decision stands for it again." : "Nothing to undo.")),
 
-        ["not-a-name"] = ("The string is not a name", "`reason`: why (the cataloguer's way of saying nothing is known, or the record wants fixing). No entity stands for it, and it leaves the queue. `also` as for accept.",
+        ["not-a-name"] = ("The string is not a name", "`reason`: why (`nothing-known`, the cataloguer's way of saying nothing is known; `convention`, a cataloguer's convention that names nobody; `record-wants-fixing`). No entity stands for it, and it leaves the queue. `always`, with the first two reasons: the form joins the project's list of strings that are not names, which the rules read at the next reconcile. `also` as for accept.",
             async (p, _, login, id, a, ct) =>
             {
                 await p.Curation.NotANameAsync(p.Project.Dataset, id, login, a.Reason ?? "", a.Note, ct);
                 var with = 0;
                 foreach (var other in (a.Also ?? []).Distinct().Where(x => x != id)) { await p.Curation.NotANameAsync(p.Project.Dataset, other, login, a.Reason ?? "", a.Note, ct); with++; }
-                return GoesOn(id, (a.Reason == CurationService.NothingKnown
-                    ? "Decided: not a name, the cataloguer's way of saying nothing is known. No entity stands for it."
-                    : "Decided: not a name, and its record wants fixing. No entity stands for it.") + (with == 0 ? "" : $" {with} more string{(with == 1 ? "" : "s")} decided with it."));
+                // the form goes on the project's own list only where the record is as it should be: a slip is one record's, not a form
+                var listed = a.Always && a.Reason is CurationService.NothingKnown or CurationService.Convention && await p.Curation.AlwaysNotANameAsync(p.Project.Dataset, id, ct);
+                return GoesOn(id, (a.Reason switch
+                {
+                    CurationService.NothingKnown => "Decided: not a name, the cataloguer's way of saying nothing is known. No entity stands for it.",
+                    CurationService.Convention => "Decided: not a name, a cataloguer's convention that names nobody. No entity stands for it.",
+                    _ => "Decided: not a name, and its record wants fixing. No entity stands for it.",
+                }) + (with == 0 ? "" : $" {with} more string{(with == 1 ? "" : "s")} decided with it.")
+                    + (listed ? " The form is on the project's list of strings that are not names: from the next reconcile the rules decide every string so written the same way (the list is \"notNames\" in the project's rules, on its settings page, where the form can be taken off again)." : ""));
             }),
 
         ["members"] = ("The string names several things", "`text`: the names it holds, one to a line, two or more. The string is decided as that list; each name is a string of the field, decided now if no one has decided it; the value's records count for each; and the project's rules keep the names as this value's stated parts, so a later collect agrees. Only in a field the rules read as a list. Undo takes it back.",
@@ -251,12 +257,12 @@ public static class DeskEndpoints
                     : Stays(id, said + " Other headings still carry this string, so it stays.");
             }),
 
-        ["set-aside"] = ("Set the string aside", "`mixed`: it means different things in different records. Otherwise with a question, `text`: what would settle it. It stays undecided, on the set-aside list. `also` as for accept.",
+        ["set-aside"] = ("Set the string aside", "`mixed`: it means different things in different records. Otherwise with a question, `text`: what would settle it. It stays undecided, on the set-aside list, and out of the desk's lists and their counts until it is decided or put back in its place (`unskip`). `also` as for accept.",
             async (p, _, login, id, a, ct) =>
             {
                 await p.Desk.SetAsideAsync(p.Project.Dataset, id, login, a.Mixed, a.Text, ct);
                 foreach (var other in (a.Also ?? []).Distinct().Where(x => x != id)) await p.Desk.SetAsideAsync(p.Project.Dataset, other, login, a.Mixed, a.Text, ct);
-                return FromTheFront(a.Mixed ? "Set aside: it wants deciding record by record. It is on the Set aside list." : "Set aside with your question. It is on the Set aside list.");
+                return FromTheFront(a.Mixed ? "Set aside: it wants deciding record by record. It is on the Set aside list, and the desk will not bring it round again." : "Set aside with your question. It is on the Set aside list, and the desk will not bring it round again until it is answered.");
             }),
 
         ["report-entity"] = ("An entity on the card is wrong", "`entity`: its id; `text`: what is wrong. A note on the entity, which goes on the set-aside list; the string is still to decide.",

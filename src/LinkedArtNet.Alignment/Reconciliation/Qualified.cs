@@ -70,6 +70,19 @@ public static class Qualified
         return Postal.TryGetValue(code, out var name) ? m.Value[..(m.Value.Length - m.Value.TrimStart().Length)] + name : m.Value;
     });
 
+    /// <summary>
+    /// A qualifier with a region's abbreviation written out, for a search box: "Mass" and "Mass." read "Massachusetts", "N.J."
+    /// "New Jersey"; anything else as it was written. A whole qualifier only ("Me." is Maine, "me" in a phrase is not).
+    /// </summary>
+    public static string SpelledOut(string qualifier)
+    {
+        var q = ExpandPostal(qualifier.Trim());
+        var folded = q.ToLowerInvariant().TrimEnd('.');
+        foreach (var (abbreviation, name) in Regions)
+            if (folded == abbreviation.TrimEnd('.')) return System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(name);
+        return q;
+    }
+
     // the normaliser drops a trailing period ("Princeton, N.J." folds to "princeton, n.j"), so the last one is optional at the end of
     // the text and required elsewhere: "La Paz" is not Louisiana, "Baton Rouge, La." is
     private static readonly (Regex Pattern, string Token)[] Expansions = Regions

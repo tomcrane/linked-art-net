@@ -196,7 +196,8 @@ an auction house under five names over two centuries; "National Gallery" meaning
   joined to a person by a name alone).
 - `BUILT` A check of places the rules matched outside the project's home country on a bare name, where a place of
   that name is at home ("Boston" given to Massachusetts in a British library's catalogue). Some are right and some
-  are not: each row is confirmed, or said to be the one at home, in one press. It lists nothing until the
+  are not: each row is confirmed, or said to be the one at home, in one press, or left with a note where the
+  records do not say which (kept below the list, and put back from there). It lists nothing until the
   project says where home is: at the build (`--home`), or on the workbench's Settings page.
 - `BUILT` A list, among the checks, of every name joined to the heading that a library's record of its own book
   names, whether a rule or a person joined it, saying which rest on that library's word alone, with a take-back on
@@ -214,6 +215,16 @@ an auction house under five names over two centuries; "National Gallery" meaning
   sources name a book of these records, and the card says so, or says that the order means nothing. What a library's
   record of the work names is shown as a claim, never as the card's choice. In a test on 50 unseen names a tired user
   still decided about one card in eight wrongly, mostly where the right person was not among the candidates.
+- `BUILT` The card's search, for a name that is none of the candidates: what the project already has comes first
+  and is marked as such (also where only an authority's record gives the name searched, as a society's initials);
+  a surname and initials finds the people of that surname whose forenames begin so; and each person found says
+  what their years make of the records' dates, those who could have made the records first. It orders and says;
+  it chooses nothing. `GAP` A card whose name is a surname and initials is not searched this way unasked.
+- `BUILT` A name can be said to be no name at all, with which of three it is: nothing is known ("s.n."), a
+  cataloguer's convention that names nobody ("printed for the author"), or a slip in the record, which goes to the
+  cataloguers. The first two can be added to the project's own list, which the rules read at the next matching.
+- `BUILT` A name set aside with a question leaves the desk's lists and counts until it is answered, and is counted
+  apart on the front page; one skipped with no reason comes round again.
 - `PART` An AI helper can be asked about a single card (by the back end, or by a file of answers sent in); it
   decides nothing. Its button is not yet placed on the card for everyone, and asking in batches is not built.
 - `PART` A view of progress on the project's front page: every name as matched by the rules, decided by people, nothing

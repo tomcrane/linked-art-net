@@ -564,6 +564,12 @@ public interface IAlignmentStore
     Task<IReadOnlyList<(string Place, string? Chain, int Records)>> PlacesOfRecordsAsync(long stringId, string placeField, CancellationToken ct = default);
 
     Task<IReadOnlyList<(long StringId, string Value, int Records)>> FieldOfRecordsAsync(IReadOnlyList<long> stringIds, string field, CancellationToken ct = default);
+
+    /// <summary>
+    /// For each string that is in a dated record: the earliest and the latest year of its records, each record's year being the first
+    /// year its date holds ("c1986" is 1986, "1907-2003" 1907, "[195-?]" none). A string none of whose records is dated is not given.
+    /// </summary>
+    Task<IReadOnlyDictionary<long, (int First, int Last)>> YearsOfRecordsAsync(IReadOnlyList<long> stringIds, CancellationToken ct = default);
     Task<Project?> GetProjectAsync(string dataset, CancellationToken ct = default);
     Task<IReadOnlyList<Project>> ListProjectsAsync(CancellationToken ct = default);
     Task UpsertUserAsync(string login, string? displayName, CancellationToken ct = default);
@@ -586,7 +592,17 @@ public interface IAlignmentStore
     Task<DecidedString?> DecidedStringAsync(long stringId, CancellationToken ct = default);
 
     /// <summary>Where the project stands: its names by how they were settled, its records by whether every name in them is, what waits by field, and the last days of people's work.</summary>
+    /// <summary>
+    /// The people of one source with a name of this surname whose forename begins with the initial, written "Surname, I…" or
+    /// "I… Surname": those whose own heading is so written first, then those with dates, then the shortest. For the desk's search
+    /// by a surname and initials; nothing where the source's labels are not indexed by word.
+    /// </summary>
+    Task<IReadOnlyList<AuthorityRecord>> FindPeopleBySurnameAndInitialAsync(string surname, char initial, string source, int limit = 50, CancellationToken ct = default);
+
     Task<ProjectStanding> StandingAsync(string dataset, int days = 8, CancellationToken ct = default);
+
+    /// <summary>How many waiting strings are set aside (with a question, or as meaning different things in different records): they are out of the desk's lists and counts, and on the page of what is set aside.</summary>
+    Task<long> SetAsideCountAsync(string dataset, CancellationToken ct = default);
 
     /// <summary>Strings with a valid decision of one method, counted by context: the review queue's size.</summary>
     Task<IReadOnlyList<ContextMethodCount>> QueueCountsAsync(string dataset, string method, CancellationToken ct = default);

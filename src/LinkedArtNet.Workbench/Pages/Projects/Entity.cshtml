@@ -195,7 +195,7 @@
                         <td class="small">
                             @if (p.Entity is not null) { <a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(p.Entity.Id)">@p.Entity.Label</a> <span class="tag">@p.Entity.Class</span> <span class="tag">@p.Entity.Status</span> }
                             @if (p.Method is null) { <span class="muted">undecided</span> }
-                            else { <span class="muted">@p.Method</span> @if (p.Method == "queued") { <a href="/p/@Model.Dataset/review?id=@p.Id">at the desk</a> } }
+                            else { <span class="muted" title="@PlainWords.Method(p.Method)">@p.Method</span> @if (p.Method == "queued") { <a href="/p/@Model.Dataset/review?id=@p.Id">at the desk</a> } }
                         </td></tr>
                 }
                 </tbody>
@@ -209,6 +209,17 @@
         @{
             var sets = v.IdentifierSets;
             var grouped = sets.Any(s => s.Identifiers.Count > 1);
+        }
+        @* several records of one authority after entities were merged here (a usability run, 2026-12-23: one firm with eight of a
+           library's records after its family was carried out, and nothing to say that was meant) *@
+        @{
+            var mergedIn = v.History.Count(h => h.Text.StartsWith("Merged in \"", StringComparison.Ordinal));
+            var byFamily = v.History.Any(h => h.Text.StartsWith("Its names were said to be one thing on the Families page", StringComparison.Ordinal) || h.Text.Contains("as kept on the Families page", StringComparison.Ordinal));
+            var manyOfOne = sets.SelectMany(s => s.Identifiers).GroupBy(q => q.Source).Where(g => g.Count() > 1).OrderByDescending(g => g.Count()).FirstOrDefault();
+        }
+        @if (mergedIn > 0 && manyOfOne is not null)
+        {
+            <p class="small" data-merged-records>It holds @manyOfOne.Count() records of @manyOfOne.Key.ToUpperInvariant() because @mergedIn entit@(mergedIn == 1 ? "y was" : "ies were") merged into it@(byFamily ? ", as a person kept on the Families page" : ""), each with the record of its own name: an authority may keep a record for each name a firm or a body has borne. That is as meant where the names are one thing; each merge is in <a href="#history">its history</a>, and a record that is not this thing can be removed here.</p>
         }
         @if (grouped && sets.Count > 1) { <p class="small muted">Identifiers that cite one another are boxed together. Sets that describe different things are a sign the entity is aligned to two things, or was merged from two.</p> }
         @foreach (var set in sets)
@@ -238,7 +249,7 @@
                             else if (q.GivenBy is { } giver) { <div class="small muted">the @q.Source identifier that @giver.Source's @giver.Uri.TrimEnd('/').Split('/').Last() gives (@giver.Says)</div> }
                             else { <div class="small muted">no record of it in the store@(q.CanPull ? "; \"Pull in from the sources\" below asks it what it is" : "")</div> }
                         </td>
-                        <td class="small muted">@q.Method @q.Confidence.ToString("0.00")</td>
+                        <td class="small muted"><span title="@PlainWords.Method(q.Method)">@q.Method</span> @q.Confidence.ToString("0.00")</td>
                         <td><form method="post" asp-page-handler="RemoveEquivalent" class="inline"><input type="hidden" name="id" value="@e.Id" /><input type="hidden" name="uri" value="@q.Uri" /><button type="submit" class="quiet">Remove</button></form></td>
                     </tr>
                 }
@@ -415,7 +426,7 @@
                 <tbody>
                 @foreach (var s in v.Strings)
                 {
-                    <tr><td><input type="checkbox" name="strings" value="@s.Id" aria-label="select" /></td><td>@s.Text</td><td class="small"><span title="the field @s.Context">@s.Field</span> ×@s.Occurrences</td><td class="small muted">@if (s.Method == "queued") { <a href="/p/@Model.Dataset/review?id=@s.Id" title="Waiting at the desk: open it there">queued · at the desk</a> } else { @s.Method }@(s.Reviewer is null ? "" : $" · {s.Reviewer}")</td></tr>
+                    <tr><td><input type="checkbox" name="strings" value="@s.Id" aria-label="select" /></td><td>@s.Text</td><td class="small"><span title="the field @s.Context">@s.Field</span> ×@s.Occurrences</td><td class="small muted">@if (s.Method == "queued") { <a href="/p/@Model.Dataset/review?id=@s.Id" title="Waiting at the desk: open it there">queued · at the desk</a> } else { <span title="@PlainWords.Method(s.Method)">@s.Method</span> }@(s.Reviewer is null ? "" : $" · {s.Reviewer}")</td></tr>
                 }
                 </tbody>
             </table>
@@ -490,7 +501,7 @@
         </div>
         <form method="post" asp-page-handler="Note" class="card">
             <input type="hidden" name="id" value="@e.Id" />
-            <h3 style="margin-top:0">History and notes</h3>
+            <h3 style="margin-top:0" id="history">History and notes</h3>
             @* the audit log (doc 12 section 13, item 1): every hand change is a note with before and after, and the decisions a person made
                on this entity's strings stand beside them, newest first *@
             @{

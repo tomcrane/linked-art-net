@@ -112,6 +112,7 @@ form.labelled input[type=text], form.labelled input[type=search] { width: 100%; 
 .tray { position: sticky; bottom: 0; z-index: 20; background: var(--ink); color: var(--paper); padding: 0.5rem 1.25rem; display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; align-items: center; font-size: 0.9rem; box-shadow: 0 -2px 8px rgba(0,0,0,.15); }
 .tray a { color: var(--paper); }
 .tray .tray-title { font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.75rem; }
+.tray .tray-says { font-weight: 400; letter-spacing: normal; text-transform: none; }
 .tray .tray-item { white-space: nowrap; }
 .tray button.link { color: var(--paper); background: none; border: 0; padding: 0 0.2rem; cursor: pointer; font: inherit; }
 .tray a.button { background: var(--paper); color: var(--ink); border-color: var(--paper); padding: 0.2rem 0.7rem; }

@@ -56,12 +56,21 @@ a time; a new decision replaces the old one, and *undo* brings the old one back.
 | single | one source's exact match, carried by the string itself: its dates agreed with the record's, or its qualifier ("Hammersmith, London") was borne out by the record's placement; reviewable as a set |
 | exact-single | one source's exact match was the only candidate and the string had no dates to check: accepted by project policy, reviewable as a set |
 | exact-name | an entity already in the project matched |
+| cited | the one candidate whose own source cites a record the string stands in ("found in" that very book) |
+| asserted | an identifier the source's own cataloguers wrote on the record |
+| work | the one a library's record of the same book names |
 | human | a person decided it on the desk or in the variants view |
 | queued | candidates exist but none was good enough: waiting for a person |
-| minted | nothing was found; a provisional entity was created |
+| minted | nothing was found; a provisional entity was created, kept as the project's own until someone looks |
+| not-a-name | not a name at all ("s.n.", "printed for the author", a stray letter); no entity stands for it |
+| by-record | the string means different things in different records, and each record has a decision of its own |
 | list | the string names several things ("Dublin; New York"); each is a string of its own with its own decision, and the list has no entity |
 | composite | a compound heading ("Painting--Canada") nothing holds whole; its head and subdivisions are strings of their own, and the heading is a concept entity of the project coordinated from them |
 | imported | carried over from the earlier system |
+
+The pages show these short names beside plain words ("vote: two or more sources agreed"), or with the words when
+the pointer rests on the name. A build names its steps the same way: "matching the names against the authority
+files (step 4 of 13, "reconcile")".
 
 **The queue.** The queued strings. Each already points at a provisional entity so that publishing is never blocked;
 a person's decision on the desk replaces it.
@@ -121,8 +130,17 @@ Actions:
   body for a publisher); the search looks at everything, so a house that published its own guidebook is found as the
   place the project already has.
 - **Something else**: search the project's entities and the indexes for anything not among the candidates. The string's own provisional entity, the one under "Currently", is left out of the results: it is not something else.
+  What the project already has comes first, under "In this project already" ("Same as" puts the string on it),
+  then the indexes ("Accept"). A record of an index that one of the project's entities already holds says so, and
+  that entity is in the first list: a society found by its initials, which only its authority record gives, is the
+  project's own. A search that is a surname and initials ("Bryce, D.") also finds the people of that surname whose
+  forenames begin so, and says it was read that way; an initial fits many people, and the records say which. In a
+  field that names who made or issued the record, each person found says what their years make of the records'
+  dates ("alive and of age at the record of 1863"; "died 1835, before the records of 1948 to 1950"), and those who
+  could have made the records come first. That is an order and a sentence: nothing is chosen for you, and a later
+  edition is by a dead author.
 - **Keep as local authority**: none of the candidates is right and the thing is real. Give it the label it should be
-  published under, what kind of thing it is (the field's usual kinds first; a publisher may be a house), and, if
+  published under (the box begins with the name and the dates the heading gives), what kind of thing it is (the field's usual kinds first; a publisher may be a house), and, if
   useful, a note, and a URL it is known at (paste the address of the source's page as your browser shows it:
   Wikidata's "https://www.wikidata.org/wiki/Q2216536" is read as the identifier it stands for) (an archive's agent page, a VIAF cluster), which is
   kept as its identifier. The software stops asking about it.
@@ -175,8 +193,20 @@ Actions:
   anything. A decision shows the evidence stored with it, so a string decided before the rules changed, or by hand,
   may show more now. The actions act on what you see.
 
-The dropdown at the top switches from the queue to the strings the software minted (nothing found), which can be
-reviewed the same way, and to those a person already decided.
+The dropdown at the top switches from the strings waiting for a person (the queue) to those nothing was found for
+(minted, kept as the project's own), which can be reviewed the same way, and to those a person already decided.
+
+**Not a name.** Under "None of these" a string can be said to be no name at all, with which of three it is: the
+cataloguer's way of saying nothing is known ("s.n."), a cataloguer's convention that names nobody ("printed for the
+author", "privately printed"), or a slip in the record ("S", "21"), which goes on the cataloguers' list. For the
+first two a tick adds the form to the project's own list (`notNames` in its rules): from the next reconcile the
+rules decide every string so written the same way. The form is taken off again in the project's settings.
+
+**Set aside and skipped.** "Skip for now" sends a card to the back of the desk; it comes round again. A card set
+aside with a question, or as different things in different records, waits for an answer and not for the next person
+at the desk: it leaves the desk's lists and their counts, the front page counts it apart ("Set aside, until a
+question is answered"), and the Set aside page is where it is found. Its card opens from there, to decide it or to
+put it back in its place.
 
 ## 4. Entities and variants
 
@@ -215,8 +245,8 @@ cards whose records have them; it is off by default, since most cards have none.
 A page opened before signing in bounces to the sign-in page and comes back to it after.
 
 **The tray.** When the same thing turns out to be several entities found on several pages (the Ackermanns: a firm, a
-placeholder, a misspelling), collect them: "Add to tray" at the top of an entity's page, "Tray" at the end of a row
-in the entities list or beside a project entity on a desk card. The tray is a bar at the foot of the window, kept in
+placeholder, a misspelling), collect them: "Add to tray" at the top of an entity's page, at the end of a row in the
+entities list or the search, or beside a project entity on a desk card. Collecting changes nothing. The tray is a bar at the foot of the window, kept in
 your browser for this project; "Merge these" opens the merge page, which shows the collected entities side by side,
 suggests the survivor (the one with most strings, then the firmer status, then more identifiers), lets you choose
 another, the label after the merge and, when they differ, the class, and merges the rest into it with one button.

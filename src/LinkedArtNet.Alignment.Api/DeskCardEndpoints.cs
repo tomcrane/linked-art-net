@@ -47,6 +47,10 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
     private IReadOnlyDictionary<string, Standing> StandingOn = new Dictionary<string, Standing>();
     private readonly Dictionary<string, (string Id, string? Label)> CandidateEntity = new(StringComparer.Ordinal);
     private string? NearName;
+    private string? ByInitials;
+    // what the card's search says of a found person beside the string's dated records, and the project's entity that holds a found record
+    private readonly Dictionary<string, (string Says, bool? Could)> FoundAtRecords = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, Entity> FoundHeldBy = new(StringComparer.Ordinal);
     private TogetherPlan? Plan;
     private string? planRefused;
     private IReadOnlyList<CheckHit> OnChecks = [];
@@ -315,6 +319,30 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         lap("the search: the project's entities");
         IndexMatches = (await p.Desk.SearchIndexesAsync(Q, null, only)).OrderByDescending(r => kind is not null && string.Equals(r.Type, kind.ToString(), StringComparison.OrdinalIgnoreCase) ? 1 : 0).ToList();
         lap("the search: the authority indexes");
+        // a surname and initials ("Bryce, D."): the people of that surname whose forenames so begin, the project's own first (a
+        // usability run, 2026-12-23: the right person was never offered for such a name, though four times in fifteen the project had them)
+        if ((only is null || only == nameof(EntityClass.Person)) && ReviewService.SurnameAndInitials(Q) is { } named)
+        {
+            // those the plain search found too are said to be found by their initials all the same, and come first
+            var own = (await p.Desk.EntitiesByInitialsAsync(Dataset, named.Surname, named.Initials, 20, ct)).Where(e => e.Id != Item.Entity?.Id).ToList();
+            var indexed = (await p.Desk.IndexesByInitialsAsync(named.Surname, named.Initials, 36, ct)).Where(r => IndexMatches.All(x => x.Uri != r.Uri)).ToList();
+            if (own.Count + indexed.Count > 0)
+            {
+                EntityMatches = [.. own, .. EntityMatches.Where(x => own.All(o => o.Id != x.Id))];
+                IndexMatches = [.. IndexMatches, .. indexed];
+                ByInitials = $"{named.Surname}, {string.Join(' ', named.Initials.Select(i => char.ToUpperInvariant(i) + "."))}";
+            }
+            lap("the search: a surname and initials");
+        }
+        // an index's record the project already holds (found by a name its source gives it and the project does not: initials of a
+        // society, an earlier name) is the project's entity first: accepting the record would only find that entity again
+        foreach (var r in IndexMatches.Take(20))
+            if ((await store.FindEntitiesByEquivalentAsync(r.Uri, ct)).FirstOrDefault(e => e.Dataset == Dataset && e.MergedInto is null && e.Id != Item.Entity?.Id) is { } holder)
+            {
+                FoundHeldBy[r.Uri] = holder;
+                if (EntityMatches.All(x => x.Id != holder.Id)) EntityMatches = [.. EntityMatches, holder];
+            }
+        lap("the search: which found records the project holds");
         foreach (var e in EntityMatches.Take(15)) MatchClues[e.Id] = await p.Desk.ClueAsync(e, ct);
         lap("the search: what tells the first fifteen apart");
         var words = Q.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -344,12 +372,42 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
         foreach (var e in EntityMatches.Take(15)) if (!MatchClues.ContainsKey(e.Id)) MatchClues[e.Id] = await p.Desk.ClueAsync(e, ct);
         foreach (var e in EntityMatches.Take(15)) if (await p.Desk.SaysAsync(e, ct) is { } says) MatchSays[e.Id] = says;
         lap("the search: what the found entities say");
+        await AtRecordsAsync();
         for (var k = words.Length - 1; k >= 1 && EntityMatches.Count == 0 && IndexMatches.Count == 0; k--)
         {
             var name = string.Join(' ', words[..k]);
             IndexMatches = (await p.Desk.SearchIndexesAsync(name, null, 12)).OrderByDescending(r => kind is not null && string.Equals(r.Type, kind.ToString(), StringComparison.OrdinalIgnoreCase) ? 1 : 0).ToList();
             if (IndexMatches.Count > 0) NearName = name;
         }
+    }
+
+    /// <summary>
+    /// What each person the search found was to the string's dated records, in a field that names who made or issued the record:
+    /// alive and of age, dead before them, a child at them. Said beside the result, and those who could have made the records are
+    /// put before those who could not: an order and a sentence, nothing chosen and nothing ruled out (a later edition is by a dead
+    /// author). The years are the heading's own, read one way (<see cref="Wire.HeadingYears"/>), then the source's date field.
+    /// </summary>
+    private async Task AtRecordsAsync()
+    {
+        if (Item is null || !p.Reconciler.Options.Contexts.TryGetValue(Item.String.Context, out var rule) || !(rule.NamesMakers || rule.NamesAgents)) return;
+        if (await store.RecordYearsAsync(Item.String.Id, ct) is not { } years) return;
+        (string, bool?)? At(string? label, Lifespan? life)
+        {
+            var (born, died) = Wire.HeadingYears.Read(label);
+            // a source's date field may hold the heading's one year as a birth when the heading gave it as a death: the heading is believed
+            if (born is null && died is null) born = Reconciler.StatedBirthYear(life);
+            if (died is null && life is { EndEarliest: { } from, EndLatest: { } to } && (to - from).TotalDays <= 800 && to.Year != born) died = to.Year;
+            return Wire.HeadingYears.At(born, died, years.First, years.Last, NamesakePerson.YearsBefore);
+        }
+        foreach (var e in EntityMatches.Where(e => e.Class == EntityClass.Person))
+            if (At(e.Label, e.Lifespan) is { } said) FoundAtRecords[e.Id] = said;
+        foreach (var r in IndexMatches.Where(r => string.Equals(r.Type, nameof(EntityClass.Person), StringComparison.OrdinalIgnoreCase)))
+            if (At(r.Label, r.Lifespan) is { } said) FoundAtRecords[r.Uri] = said;
+        // a stable order: those who could have, then those the years say nothing of, then those who could not
+        int Rank(string key) => FoundAtRecords.TryGetValue(key, out var x) ? x.Could switch { true => 0, null => 1, false => 2 } : 1;
+        EntityMatches = [.. EntityMatches.OrderBy(e => Rank(e.Id))];
+        IndexMatches = [.. IndexMatches.OrderBy(r => Rank(r.Uri))];
+        lap("the search: who was alive at the records");
     }
 
     /// <summary>For a waiting card: the question's hash as the card stands, and what a helper last said of the string, if anything.</summary>
@@ -680,9 +738,10 @@ public sealed class DeskCardBuilder(ProjectContext p, IAlignmentStore store, Fam
             RecordDecisions = [.. RecordDecisions.Values.Select(Of)],
             Just = JustEntity is null ? null : new(JustEntity.Id, JustEntity.Label),
             Q = Q, Searched = Searched, Kind = Kind, PastedUri = Pasted?.Uri, PastedKnown = Pasted?.Known ?? false,
-            EntityMatches = [.. EntityMatches.Select(e => new Wire.CardMatch(Of(e), MatchClues.TryGetValue(e.Id, out var clue) ? clue.Placement : null, MatchClues.TryGetValue(e.Id, out var clue2) ? clue2.Strings : null, MatchSays.GetValueOrDefault(e.Id)))],
-            IndexMatches = [.. IndexMatches.Select(Of)],
-            NearName = NearName,
+            EntityMatches = [.. EntityMatches.Select(e => new Wire.CardMatch(Of(e), MatchClues.TryGetValue(e.Id, out var clue) ? clue.Placement : null, MatchClues.TryGetValue(e.Id, out var clue2) ? clue2.Strings : null, MatchSays.GetValueOrDefault(e.Id), FoundAtRecords.TryGetValue(e.Id, out var eAt) ? eAt.Says : null))],
+            IndexMatches = [.. IndexMatches.Select(r => Of(r) with { AtRecords = FoundAtRecords.TryGetValue(r.Uri, out var rAt) ? rAt.Says : null, HeldBy = FoundHeldBy.TryGetValue(r.Uri, out var holder) ? new Wire.EntityRef(holder.Id, holder.Label, EntityEndpoints.Word(holder.Class), EntityEndpoints.Word(holder.Status)) : null })],
+            NearName = NearName, ByInitials = ByInitials,
+            FieldNamesMakers = p.Reconciler.Options.Contexts.TryGetValue(item.String.Context, out var itsField) && (itsField.NamesMakers || itsField.NamesAgents),
             Plan = Plan is null ? null : new(Plan.Survivor.Id, EntityEndpoints.Word(Plan.Survivor.Class), [.. Plan.Ours.Select(Of)], [.. Plan.Identifiers.Select(u => new Wire.EntityIdentifier(AuthorityUris.SourceOf(u), u))], Plan.Merging.Count),
             PlanRefused = planRefused,
             ShareChoices = [.. ShareChoices.Select(c => new Wire.CardShareChoice(c.Target, c.Label, c.Born, c.Found))],

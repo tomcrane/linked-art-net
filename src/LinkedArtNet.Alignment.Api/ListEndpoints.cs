@@ -98,7 +98,7 @@ public static class ListEndpoints
                 [.. skipped.Take(SkippedShown).Select(x => Row(x, ""))], skipped.Count,
                 [.. (await p.Desk.ReportedEntitiesAsync(dataset, ct)).Select(r => new Wire.ReportedEntity(Ref(r.Entity), r.Report))]));
         })
-        .Listed<Wire.SetAside>("ListSetAside", "What the desk could not decide as it stood", "Strings whose records mean different things by them, strings set aside with a question, strings skipped with no reason (the latest hundred, with how many there are), and entities reported wrong from a card. A string here is still undecided. A report is marked dealt with by POST entity/report-dealt.");
+        .Listed<Wire.SetAside>("ListSetAside", "What the desk could not decide as it stood", "Strings whose records mean different things by them, strings set aside with a question, strings skipped with no reason (the latest hundred, with how many there are), and entities reported wrong from a card. A string here is still undecided; the first two kinds are out of the desk's lists and their counts until decided or put back, the skipped still wait at the desk's back. A report is marked dealt with by POST entity/report-dealt.");
 
         // ---- variants -----------------------------------------------------------------------------------------------------
         v1.MapGet("/projects/{project}/variants", async (string project, string? seed, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>

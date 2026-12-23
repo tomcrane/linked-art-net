@@ -157,13 +157,14 @@ public sealed record Run(string Id, DateTimeOffset StartedAt, DateTimeOffset? Fi
 /// <param name="ByRules">Names the rules matched.</param>
 /// <param name="ByPeople">Names a person decided.</param>
 /// <param name="Own">Names nothing was found for, kept as the project's own and not looked at.</param>
-/// <param name="Waiting">Names waiting for a person at the desk.</param>
+/// <param name="Waiting">Names waiting for a person: those at the desk and those set aside.</param>
+/// <param name="SetAside">Of the waiting names, those set aside with a question or as meaning different things in different records: out of the desk's lists until answered.</param>
 /// <param name="WaitingByField">The waiting names by field, most first.</param>
 /// <param name="Families">The families in figures; null while they are being found (ask again).</param>
 /// <param name="Days">The last days of people's work, newest first.</param>
 /// <param name="Since">What has happened since the names were last matched automatically.</param>
 public sealed record Standing(long Records, long RecordsNaming, long RecordsIdentified, long ByRules, long ByPeople, long Own, long Waiting,
-    IReadOnlyList<StandingField> WaitingByField, StandingFamilies? Families, IReadOnlyList<StandingDay> Days, StandingSince? Since = null);
+    IReadOnlyList<StandingField> WaitingByField, StandingFamilies? Families, IReadOnlyList<StandingDay> Days, StandingSince? Since = null, long SetAside = 0);
 
 /// <summary>
 /// What has happened since the names were last matched automatically, each a reason to match them again: matching is not done once.
@@ -660,7 +661,10 @@ public sealed record FamilyGroup(string Letter, string? Label, string? Reason, i
 /// <param name="Disagreed">True when the two models put it in different things.</param>
 /// <param name="HelperKind">For a name standing apart, what the helper called it ("apart", "not of this family").</param>
 /// <param name="HelperReason">The helper's reason.</param>
-public sealed record FamilyNameRow(string Name, string Text, long String, IReadOnlyList<string> Fields, int Records, IReadOnlyList<PlaceCount> Places, int MorePlaces, bool Alone, bool New, bool Disagreed, string? HelperKind, string? HelperReason);
+/// <param name="FirstYear">The earliest year of its records, where any is dated (a record's year is the first year its date holds).</param>
+/// <param name="LastYear">The latest.</param>
+public sealed record FamilyNameRow(string Name, string Text, long String, IReadOnlyList<string> Fields, int Records, IReadOnlyList<PlaceCount> Places, int MorePlaces, bool Alone, bool New, bool Disagreed, string? HelperKind, string? HelperReason,
+    int? FirstYear = null, int? LastYear = null);
 
 /// <summary>A place of publication and how many records give it.</summary>
 /// <param name="Place">The place, as the records give it; empty where none is given.</param>
@@ -1063,8 +1067,12 @@ public sealed record NamesakeId(string Uri, string Source, string? Label, int? B
 /// <summary>The identifiers to keep on a person; the rest are removed.</summary>
 public sealed record NamesakeMend(string Id, IReadOnlyList<string>? Keep = null);
 
-/// <summary>The list of places matched outside the home country. <c>HomePlace</c> is null, and the list empty, where the project's rules name no home place.</summary>
-public sealed record AbroadList(string? HomePlace, IReadOnlyList<AbroadPlace> Items);
+/// <summary>The list of places matched outside the home country. <c>HomePlace</c> is null, and the list empty, where the project's rules name no home place.
+/// <c>Left</c>: the places a person said could not be told, off the list, each with what was said, until looked at again.</summary>
+public sealed record AbroadList(string? HomePlace, IReadOnlyList<AbroadPlace> Items, IReadOnlyList<AbroadLeft>? Left = null);
+
+/// <summary>A place of that check left as one that cannot be told: the entity, the place it is matched to and where that is, and the note that left it.</summary>
+public sealed record AbroadLeft(string Id, string? Label, string? MatchedLabel, string MatchedIn, string? Said);
 
 /// <summary>
 /// A place the rules settled, on a name written with no qualifier, onto a gazetteer's record outside the home place (<c>Matched</c>,
@@ -1197,9 +1205,12 @@ public sealed record ThinPlaceList(string? HomePlace, IReadOnlyList<ThinPlaceFou
 /// A place with no gazetteer's or Wikidata's identifier, whose name the gazetteer has. <c>Part</c>: "one" (one record to give), "doubt" (one,
 /// in another place than the entity's label says), "held" (the record is on another entity, <c>Holder</c>) or "several" (<c>Choices</c>:
 /// the likeliest four of the <c>Named</c> records of the name, <c>AtHome</c> of them in the home place). <c>Name</c> is the entity's name
-/// without its qualifier, to search by.
+/// without its qualifier; <c>Search</c> is what to search the indexes by: the name and, where the entity's label says where the place
+/// is, that, an abbreviation written out ("Cambridge Massachusetts" for "Cambridge, Mass"). <c>AsSaid</c>: how many of the records of
+/// the name are where the label says, which come first among <c>Choices</c>.
 /// </summary>
-public sealed record ThinPlaceFound(string Part, string Id, string? Label, string Name, int Strings, IReadOnlyList<string> Sources, GazetteerRecord? Offer, EntityRef? Holder, int Named, int AtHome, IReadOnlyList<GazetteerRecord> Choices);
+public sealed record ThinPlaceFound(string Part, string Id, string? Label, string Name, int Strings, IReadOnlyList<string> Sources, GazetteerRecord? Offer, EntityRef? Holder, int Named, int AtHome, IReadOnlyList<GazetteerRecord> Choices,
+    string? Search = null, int AsSaid = 0);
 
 /// <summary>Records to add to entities' identifiers.</summary>
 public sealed record RecordsToGive(IReadOnlyList<RecordForEntity> Give);
@@ -1275,7 +1286,8 @@ public sealed record NameToUnjoin(string Name);
 /// <summary>
 /// What is said with an act at the desk; each act reads the fields it needs and no others (the reference lists them by act).
 /// <c>Target</c>: a record's address or an entity's id. <c>Entity</c>: an entity's id. <c>Targets</c>: records and entities that are
-/// one thing. <c>Records</c>: record selectors as the card gives them ("rec|system|record", "by|field|value"), to decide only those
+/// one thing. <c>Always</c>: the act is to stand as a rule of the project (an override for every string so written; with
+/// "not-a-name", the form joins the project's list of strings that are not names). <c>Records</c>: record selectors as the card gives them ("rec|system|record", "by|field|value"), to decide only those
 /// records. <c>Also</c>: other waiting strings that are the same thing written another way. <c>Decision</c>: a record decision's id.
 /// </summary>
 public sealed record DeskAct(string? Target = null, string? Entity = null, IReadOnlyList<string>? Targets = null, IReadOnlyList<string>? Records = null, IReadOnlyList<long>? Also = null, string? Note = null,
@@ -1312,6 +1324,109 @@ public static class DeskWords
     public const string RecordWantsFixing = "record-wants-fixing";
     /// <summary>In <see cref="RecordPick"/>: none of the choices, kept as a new local authority.</summary>
     public const string LocalChoice = "@local";
+    /// <summary>Not a name: a cataloguer's convention that names nobody ("printed for the author").</summary>
+    public const string Convention = "convention";
+}
+
+/// <summary>
+/// The software's short names for how a string was decided ("minted", "vote", "exact-name"), and for the steps of a build, in
+/// plain words. The short name stays on the page beside the words, for whoever supports the project; the words are for whoever
+/// reads it (a usability run, 2026-12-23: the names were on five pages and explained on none). The guide's section 2 has the table.
+/// </summary>
+public static class PlainWords
+{
+    /// <summary>Where the guide explains the words.</summary>
+    public const string GuideAnchor = "/help#2-the-words";
+
+    /// <summary>How a string was decided, in a few plain words; the method itself where it has none.</summary>
+    public static string Method(string? method) => method switch
+    {
+        null or "" => "not decided",
+        "queued" => "waiting for a person: something was found, nothing good enough",
+        "minted" => "nothing was found: kept as the project's own for now, not looked at",
+        "human" => "decided by a person",
+        "llm-proposed-then-human" => "decided by a person, from a helper's suggestion",
+        "override" => "a rule of the project: this spelling always means this",
+        "vote" => "two or more sources agreed",
+        "single" => "one source, borne out by the string's own dates or place",
+        "exact-single" => "one source's exact name, the only candidate, no dates to check",
+        "exact-name" => "the name of an entity already in the project",
+        "exact-uri" => "the record's own identifier",
+        "cited" => "the one whose source cites a record it stands in",
+        "asserted" => "an identifier the source's cataloguers wrote on the record",
+        "work" => "the one a library's record of the book names",
+        "list" => "it names several things, each decided for itself",
+        "composite" => "a compound heading, made from its parts",
+        "not-a-name" => "not a name: no entity stands for it",
+        "by-record" => "decided record by record: it means different things in them",
+        "house" => "a house of several branches: the record's place says which",
+        "through-wikidata" => "an identifier reached through its Wikidata item",
+        "imported" => "carried over from the earlier system",
+        _ => method,
+    };
+
+    /// <summary>The method with its words: "vote (two or more sources agreed)".</summary>
+    public static string MethodWithWords(string? method) => Method(method) is var words && string.IsNullOrEmpty(method) || words == method ? words : $"{method} ({words})";
+
+    /// <summary>A step of a job, in plain words; the step's own name where it has none.</summary>
+    public static string Step(string? step) => step switch
+    {
+        "collect" => "gathering the names from the records",
+        "output-profile" => "drafting how the records will be written out",
+        "families" => "reading what has been said of the families of names",
+        "reconcile" => "matching the names against the authority files",
+        "house-rules" => "applying the project's rules for houses of several branches",
+        "families-divide" => "dividing the families kept apart",
+        "families-join" or "families-join-again" => "bringing together the families kept as one",
+        "families-check" => "checking the families",
+        "work-records" => "reading what libraries' records of the books name",
+        "collect-again" => "gathering the records again",
+        "find-cited" => "finding the names whose sources cite the records",
+        "counts" => "counting",
+        _ => step ?? "starting",
+    };
+}
+
+/// <summary>
+/// The years of a life as a heading writes them, read ONE way wherever the desk shows a candidate beside a record's date:
+/// "1843-1932" is a birth and a death, "1711-" a birth, "-1892" and "d. 1892" a DEATH (it was read as a birth, and a man who
+/// died in 1892 was said to be "born 1892; too young": a usability run, 2026-12-23), and years of activity ("active 1613-1638",
+/// "fl. 1809", "18th century") are neither. For what a person reads; the rules read dates their own way.
+/// </summary>
+public static class HeadingYears
+{
+    private static readonly System.Text.RegularExpressions.Regex Active = new(@"\b(active|fl\.|flourished|century|cent\.)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    private static readonly System.Text.RegularExpressions.Regex Both = new(@"(?<!\d)(1[0-9]{3}|20[0-2][0-9])\??\s*[-\u2013]\s*(?:approximately |ca\.? ?|c\. ?)?(1[0-9]{3}|20[0-2][0-9])(?!\d)");
+    private static readonly System.Text.RegularExpressions.Regex DeathOnly = new(@"(?:(?:^|[,(\[\s])\s*[-\u2013]\s*(?:approximately |ca\.? ?|c\. ?)?|\b(?:d\.|died)\s*)(1[0-9]{3}|20[0-2][0-9])(?!\d)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    private static readonly System.Text.RegularExpressions.Regex BirthOnly = new(@"(?:(?<!\d)(1[0-9]{3}|20[0-2][0-9])\??\s*[-\u2013]\s*(?!\d|approximately|ca|c\.)|\b(?:b\.|born)\s*(1[0-9]{3}|20[0-2][0-9])(?!\d))", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+    /// <summary>The birth and the death a heading states, each null where it states none; both null for years of activity.</summary>
+    public static (int? Born, int? Died) Read(string? heading)
+    {
+        if (string.IsNullOrWhiteSpace(heading) || Active.IsMatch(heading)) return (null, null);
+        static int N(string s) => int.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
+        if (Both.Match(heading) is { Success: true } both && N(both.Groups[2].Value) >= N(both.Groups[1].Value)) return (N(both.Groups[1].Value), N(both.Groups[2].Value));
+        if (BirthOnly.Match(heading) is { Success: true } born) return (N(born.Groups[1].Success ? born.Groups[1].Value : born.Groups[2].Value), null);
+        if (DeathOnly.Match(heading) is { Success: true } died) return (null, N(died.Groups[1].Value));
+        return (null, null);
+    }
+
+    /// <summary>
+    /// What a person of these years was to records of the years given, in words, and whether they could have made them: true where
+    /// alive and of age (fifteen) for every one, false for none, null where the years do not say or say it of some only.
+    /// </summary>
+    public static (string Says, bool? Could)? At(int? born, int? died, int first, int last, int ofAge = 15)
+    {
+        if (born is null && died is null) return null;
+        var span = first == last ? $"the record of {first}" : $"the records of {first} to {last}";
+        if (died is { } d && d < first) return ($"died {d}, before {span}", false);
+        if (born is { } b && b > last - ofAge) return (b > last ? $"born {b}, after {span}" : $"born {b}, a child at {span}", false);
+        if (died is { } d2 && d2 < last) return ($"died {d2}: alive for the earlier of {span}, not the later", null);
+        if (born is { } b2 && b2 > first - ofAge) return ($"born {b2}: of age for the later of {span}, not the earlier", null);
+        if (born is { } b3 && died is null && last > b3 + 95) return ($"born {b3}, and no death given: {span} would be late in a long life", null);
+        if (born is null) return ($"died {died}, after {span}; no birth given", null);
+        return ($"alive and of age at {span}", true);
+    }
 }
 
 /// <summary>
@@ -1388,6 +1503,10 @@ public sealed record DeskCard
     public IReadOnlyList<CardRecord> IndexMatches { get; init; } = [];
     /// <summary>Set when nothing matched all the words and the results are those of the name alone.</summary>
     public string? NearName { get; init; }
+    /// <summary>Whether the string's field names who made or issued the record (an author, a publisher), by the project's rules: only there does a candidate's life against the records' dates say anything. A subject may have died centuries before the book about them.</summary>
+    public bool FieldNamesMakers { get; init; }
+    /// <summary>Where the search read a surname with initials ("Bryce, D."): the surname and the initials, whose people of that surname and a forename so beginning are among what was found.</summary>
+    public string? ByInitials { get; init; }
     /// <summary>What accepting the <c>targets</c> asked about together would do; or why it cannot be done (<c>PlanRefused</c>).</summary>
     public CardPlan? Plan { get; init; }
     public string? PlanRefused { get; init; }
@@ -1462,7 +1581,9 @@ public sealed record CardEntity(string Id, string? Label, string Class, string S
 public sealed record CardNote(string? Author, DateTimeOffset CreatedAt, string Text);
 
 /// <summary>A record of an authority file as the card needs it: what it says it is (<c>Says</c>), where (<c>Parents</c>), and what a pull from its source has added.</summary>
-public sealed record CardRecord(string Uri, string Source, string? Label, IReadOnlyList<string> Labels, string? Type, string? Dates, string? Says, string? Parents, string? Description, string? ParentString, bool AuctionHouse, CardPulled? Pulled, string? PlaceKind = null, string? Told = null);
+/// <remarks><c>AtRecords</c>: for a person found by the card's search, where the string's records are dated, what the heading's years make of them ("alive and of age at the record of 1863"); said, never decided by.
+/// <c>HeldBy</c>: the project's entity that holds this record already, if one does.</remarks>
+public sealed record CardRecord(string Uri, string Source, string? Label, IReadOnlyList<string> Labels, string? Type, string? Dates, string? Says, string? Parents, string? Description, string? ParentString, bool AuctionHouse, CardPulled? Pulled, string? PlaceKind = null, string? Told = null, string? AtRecords = null, EntityRef? HeldBy = null);
 public sealed record CardPulled(string Source, DateTimeOffset At, string? Description, IReadOnlyList<string> MadeFrom, CardPicture? Picture);
 public sealed record CardPicture(string? ThumbUrl, string? FilePage, string? FileName, string? Attribution);
 
@@ -1494,7 +1615,8 @@ public sealed record CardLogged(string Kind, string? Suggestion, string? Why, st
 
 /// <summary>One record's own decision: <c>Key</c> is "system|record".</summary>
 public sealed record CardRecordDecision(long Id, string Key, string? EntityId, string? EntityLabel, string? Reviewer, DateTimeOffset DecidedAt);
-public sealed record CardMatch(CardEntity Entity, string? Placement, int? Strings, string? Says);
+/// <summary>An entity of the project the card's search found. <c>AtRecords</c>: as <see cref="CardRecord"/>'s, what the entity's years make of the string's dated records.</summary>
+public sealed record CardMatch(CardEntity Entity, string? Placement, int? Strings, string? Says, string? AtRecords = null);
 
 /// <summary>What accepting together would do: the entities of the project among the targets (<c>Ours</c>) become one, <c>Survivor</c> unless another is chosen; <c>Identifiers</c> are added to it; <c>Merging</c> how many merge.</summary>
 public sealed record CardPlan(string Survivor, string SurvivorClass, IReadOnlyList<CardEntity> Ours, IReadOnlyList<EntityIdentifier> Identifiers, int Merging);

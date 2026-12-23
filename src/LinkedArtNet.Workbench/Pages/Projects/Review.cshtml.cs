@@ -67,6 +67,8 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
     public Dictionary<string, (string? Placement, int Strings)> MatchClues { get; } = new(StringComparer.Ordinal);
     /// <summary>For the search's entities shown by a bare label: what one of its own records says it is.</summary>
     public Dictionary<string, string> MatchSays { get; } = new(StringComparer.Ordinal);
+    /// <summary>What a found entity's years make of the string's dated records.</summary>
+    public Dictionary<string, string> MatchAt { get; } = new(StringComparer.Ordinal);
     public IReadOnlyList<CardLongerForm> LongerForms => Card.LongerForms;
     public IReadOnlyList<CardRecord> FullerNames => Card.FullerNames;
     public IReadOnlyDictionary<string, CardStanding> StandingOn => Card.StandingOn;
@@ -189,6 +191,7 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
         {
             if (m.Strings is { } strings) MatchClues[m.Entity.Id] = (m.Placement, strings);
             if (m.Says is not null) MatchSays[m.Entity.Id] = m.Says;
+            if (m.AtRecords is not null) MatchAt[m.Entity.Id] = m.AtRecords;
         }
         foreach (var (uri, e) in Card.CandidateEntity) CandidateEntity[uri] = (e.Id, e.Label);
         foreach (var d in Card.RecordDecisions) RecordDecisions[d.Key] = d;
@@ -275,7 +278,7 @@ public sealed class ReviewModel(IAlignmentApi api) : BackendProjectPageModel(api
     public Task<IActionResult> OnPostMembersAsync(long id, string? members) => DoAsync(id, "members", new DeskAct(Text: members));
 
     /// <summary>The string is not a name (the owner, 2026-11-22): no entity, and it leaves the queue.</summary>
-    public Task<IActionResult> OnPostNotANameAsync(long id, string? reason, string? note, long[]? also) => DoAsync(id, "not-a-name", new DeskAct(Reason: reason, Note: note, Also: also));
+    public Task<IActionResult> OnPostNotANameAsync(long id, string? reason, string? note, long[]? also, bool always = false) => DoAsync(id, "not-a-name", new DeskAct(Reason: reason, Note: note, Also: also, Always: always));
 
     /// <summary>A way out: the record is wrong. The finding is raised, and the card comes back searched for what the text should have read.</summary>
     public Task<IActionResult> OnPostRecordWrongAsync(long id, string kind, string? shouldRead, string? note) =>

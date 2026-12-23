@@ -415,7 +415,11 @@ For a project's front page. Every distinct name is in exactly one of four:
 | `byRules` | matched by the rules |
 | `byPeople` | decided by a person |
 | `own` | nothing was found for: kept as the project's own, and not looked at |
-| `waiting` | waiting for a person at the desk |
+| `waiting` | waiting for a person: at the desk, or set aside |
+
+`setAside` is how many of the waiting names are [set aside](../lists/#set-aside) with a question or as meaning
+different things in different records: they are out of the desk's lists until answered, so `waiting - setAside`
+is what the desk will bring.
 
 With them:
 

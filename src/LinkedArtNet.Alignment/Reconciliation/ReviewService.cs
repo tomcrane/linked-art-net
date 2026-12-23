@@ -126,7 +126,7 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
         return await store.RaiseFindingsForStringAsync(stringId, kind, decided.String.Raw, shouldRead, note, reviewer, ct);
     }
 
-    /// <summary>The string is set aside with its reason as a note: to the back of the desk, and onto the list of what is set aside.</summary>
+    /// <summary>The string is set aside with its reason as a note: out of the desk's lists and their counts (the store reads the note), and onto the list of what is set aside.</summary>
     public async Task SetAsideAsync(string dataset, long stringId, string reviewer, bool mixed, string? text, CancellationToken ct = default)
     {
         await OwnAsync(dataset, stringId, ct);
@@ -667,6 +667,75 @@ public sealed class ReviewService(IAlignmentStore store, IdentifierScheme scheme
             if (found.Count > 0) return found;
         }
         return [];
+    }
+
+    // ---- a surname and initials, for the card's search ------------------------------------------------------------
+
+    private static readonly System.Text.RegularExpressions.Regex SurnameInitials = new(@"^\s*(?<s>\p{L}[\p{L}'\u2019\- ]*?)\s*,\s*(?<i>(?:\p{Lu}\.?[\s\-]*){1,4})$");
+
+    /// <summary>
+    /// A name written as a surname and initials ("Bryce, D.", "Pearson, J. L."): the surname and the initials, or null for any
+    /// other text. For a person's search only (a usability run, 2026-12-23: nineteen of fifty-five cards were such names, and
+    /// "Champneys, B" did not find "Champneys, Basil"); the rules do not read a catalogue's string so.
+    /// </summary>
+    public static (string Surname, IReadOnlyList<char> Initials)? SurnameAndInitials(string? text)
+    {
+        if (text is null || SurnameInitials.Match(text.Trim()) is not { Success: true } m) return null;
+        var initials = m.Groups["i"].Value.Where(char.IsLetter).Select(char.ToLowerInvariant).ToList();
+        return initials.Count == 0 ? null : (m.Groups["s"].Value.Trim(), initials);
+    }
+
+    /// <summary>
+    /// Whether a heading is a person of the surname whose forenames begin with the initials, in the order given: the first forename
+    /// must, and a later one must where the heading has it ("Pearson, John Loughborough" and "Pearson, John" both fit "J. L.";
+    /// "Pearson, James" fits "J." and not "J. L." only if it had a second forename beginning otherwise). Inverted headings
+    /// ("Champneys, Basil, 1842-1935") and names in their spoken order ("Basil Champneys") are both read.
+    /// </summary>
+    public static bool FitsInitials(string? heading, string surname, IReadOnlyList<char> initials) => InitialsBorneOut(heading, surname, initials) > 0;
+
+    /// <summary>How many of the initials a heading's forenames bear out, where it fits them (<see cref="FitsInitials"/>); none where it does not. "Pearson, John Loughborough" bears out both of "J. L.", "Pearson, John" one.</summary>
+    public static int InitialsBorneOut(string? heading, string surname, IReadOnlyList<char> initials)
+    {
+        if (string.IsNullOrWhiteSpace(heading) || initials.Count == 0) return 0;
+        static List<string> Words(string s) => s.Split([' ', '.', '(', ')', '[', ']', '-'], StringSplitOptions.RemoveEmptyEntries).Where(w => w.All(char.IsLetter)).ToList();
+        int Fit(IReadOnlyList<string> forenames)
+        {
+            // a forename begins with a capital: "Thomson, active 1681" has none
+            if (forenames.Count == 0 || !char.IsUpper(forenames[0][0]) || char.ToLowerInvariant(forenames[0][0]) != initials[0]) return 0;
+            var borne = 1;
+            for (var k = 1; k < initials.Count && k < forenames.Count; k++) { if (char.ToLowerInvariant(forenames[k][0]) != initials[k]) return 0; borne++; }
+            return borne;
+        }
+        var text = heading.Trim();
+        var comma = text.IndexOf(',');
+        if (comma > 0)
+            return !string.Equals(text[..comma].Trim(), surname, StringComparison.OrdinalIgnoreCase) ? 0
+                // the forenames end at the next comma (dates, a title) and the fuller form a heading gives in brackets is not read twice
+                : Fit(Words(System.Text.RegularExpressions.Regex.Replace(text[(comma + 1)..].Split(',')[0], @"\(.*?\)", " ")));
+        var words = Words(text);
+        var last = Words(surname);
+        return last.Count > 0 && words.Count > last.Count && words.TakeLast(last.Count).SequenceEqual(last, StringComparer.OrdinalIgnoreCase) ? Fit(words.Take(words.Count - last.Count).ToList()) : 0;
+    }
+
+    /// <summary>The project's own people of a surname whose forenames begin with the initials. Read-only; for the card's search.</summary>
+    public async Task<IReadOnlyList<Entity>> EntitiesByInitialsAsync(string dataset, string surname, IReadOnlyList<char> initials, int limit = 20, CancellationToken ct = default) =>
+        (await store.FindEntitiesByLabelContainingAsync(dataset, StringKey.Normalise(surname), 200, ct))
+            .Where(e => e.Class == EntityClass.Person && e.MergedInto is null && e.Labels.Append(e.Label ?? "").Any(l => FitsInitials(l, surname, initials)))
+            // what a person or a source has settled before a placeholder, and the more initials borne out the sooner
+            .OrderBy(e => e.Status == EntityStatus.Provisional ? 1 : 0).ThenByDescending(e => e.Labels.Append(e.Label ?? "").Max(l => InitialsBorneOut(l, surname, initials)))
+            .Take(limit).ToList();
+
+    /// <summary>People in the authority indexes of a surname whose forenames begin with the initials: the surname through the indexes of labels by word, the initial as a filter. Read-only; for the card's search.</summary>
+    public async Task<IReadOnlyList<AuthorityRecord>> IndexesByInitialsAsync(string surname, IReadOnlyList<char> initials, int limit = 36, CancellationToken ct = default)
+    {
+        // the three asked at once; of each, a dozen at most: an initial fits many people of a common surname, and a list of
+        // seventy-five is no help. Those whose own heading fits come before those a variant name brings
+        var asked = await Task.WhenAll(new[] { "loc", "ulan", "wikidata" }.Select(source => store.FindPeopleBySurnameAndInitialAsync(surname, initials[0], source, 200, ct)));
+        var found = new List<AuthorityRecord>();
+        foreach (var hits in asked)
+            found.AddRange(hits.Where(r => r.Labels.Append(r.Label ?? "").Any(l => FitsInitials(l, surname, initials))).Where(r => found.All(f => f.Uri != r.Uri))
+                .OrderByDescending(r => InitialsBorneOut(r.Label, surname, initials)).Take(Math.Max(1, limit / 3)));
+        return found;
     }
 
     /// <summary>The sources asked by word when a search names none; one whose labels are not indexed by word answers nothing.</summary>

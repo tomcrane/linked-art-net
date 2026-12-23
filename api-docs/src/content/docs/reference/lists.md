@@ -14,7 +14,8 @@ Lists a person works from beside the desk. All need a `reviewer`; a project the 
 ### `GET /v1/projects/{project}/set-aside`
 
 What could not be decided at the desk as it stood, by the way out the reviewer took. A string here is **still
-undecided**.
+undecided**. One set aside as `mixed` or with a question is out of the desk's lists and their counts until it is
+decided or put back in its place; one skipped with no reason still waits at the desk, at the back.
 
 ```json
 {

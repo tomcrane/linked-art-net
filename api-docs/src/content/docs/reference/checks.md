@@ -55,7 +55,7 @@ name no home place, and `abroad` counts nothing.
 
 The counts come from the lists **as kept**: made at the first asking (some seconds for a large project), served as
 they stand afterwards, made again behind the answer once two minutes old, and dropped when something is decided
-here. `countedAt` says when. A check's own list, below, is always made afresh.
+here or a job of the project ends (a build, a matching: what was counted while it ran is not what the project holds after). `countedAt` says when. A check's own list, below, is always made afresh.
 
 ## The lists
 
@@ -127,6 +127,14 @@ when it is confirmed, mended, or has no such record waiting.
 | `records[]` | up to twelve of the records that wait: `key` (names the record in a decision), `string` and `text` (the string it is under), and `record`, the record as the desk card gives it: `system`, `systemName`, `record`, `url` (the record's own page, where the project has one), `title`, `date`, `field`, and `naming[]`, the record's naming fields (`name`, `values`), the string's own field first |
 | `waiting` | how many records wait in all |
 | `byRecord` | a record of the place has been decided alone already: every further decision of this place is by record |
+
+Beside `items` the answer has `left`: the places a person said could not be told (`abroad/cannot-tell`, below). They
+are off the list and not counted, and stay as they were matched: `id`, `label`, `matchedLabel`, `matchedIn`, and
+`said`, the note that left them. `abroad/look-again` puts one back.
+
+Where a decision by record moves some records of a place to the place at home, the name becomes two entities of one
+label. The two are noted as two things then and there, each naming the other, as the
+[comparison](../comparison/) would note them, so the `duplicates` check does not list the pair.
 
 ### `GET /v1/projects/{project}/checks/joined`
 
@@ -205,11 +213,13 @@ were decided whole. It is nothing waiting to be mended, and a page that totals t
 | --- | --- |
 | `part` | `one` (one record to give), `doubt` (one, in the home place, and not where the entity's own label says it is), `held` (the record is on another entity: the two may be one place) or `several` |
 | `id`, `label`, `strings`, `sources` | the entity, how many strings stand on it, and where its identifiers come from |
-| `name` | its name without its qualifier, to search by |
+| `name` | its name without its qualifier |
+| `search` | what to search the indexes by: the name and, where the entity's label says where the place is, that, with an abbreviation written out ("Cambridge Massachusetts" for "Cambridge, Mass") |
 | `offer` | the record to give in one press: `uri`, `label`, `chain` (the places it is in) |
 | `holder` | the project's entity that already holds the offered record |
 | `named`, `atHome` | how many records of the name the gazetteer has, and how many of them in the home place |
-| `choices` | for `several`: the likeliest four, each with its `kind` of place and how much is written of it, where known |
+| `asSaid` | how many of them are where the entity's own label says the place is (every word of its qualifier in the record's chain of wider places, a state's or province's abbreviation read as written out). These come first; where there is exactly one, it is the `offer` |
+| `choices` | for `several`: the likeliest four, those where the label says first, each with its `kind` of place and how much is written of it, where known |
 
 ## What there is to decide of a place
 
@@ -276,6 +286,8 @@ the back end is [in maintenance](../state/#maintenance).
 | `cited/give` | `{ "id", "uri" }` | the entity is the person and lacks only the record: the record is added to it |
 | `cited/stays` | `{ "string" }` | the string is right where it is: off the list, and not brought back |
 | `work/take-back` | `{ "string" }` | what the rule decided of the name is taken back: it waits at the desk as it did before, with a note of who took it back. `409` when nothing of it stands by the rule |
+| `abroad/cannot-tell` | `{ "id", "why" }` | nothing in the records says which place is meant: the entity stays as it is matched, a note says so (with `why`, where given), and the place leaves the list for the list's `left`. `409` when the place is not on the list |
+| `abroad/look-again` | `{ "id" }` | a place left so is listed again, with a note. `409` when it was not left |
 | `thin/give` | `{ "give": [{ "id", "uri" }] }` | each place given the gazetteer's record named |
 | `thin/none` | `{ "id" }` | no gazetteer record is this place: off the list, with a note |
 

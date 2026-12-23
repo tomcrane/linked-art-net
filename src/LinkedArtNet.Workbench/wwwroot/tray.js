@@ -21,11 +21,11 @@
             var inTray = has(items, b.getAttribute("data-tray"));
             b.textContent = inTray ? "In the tray" : (b.getAttribute("data-tray-text") || "Add to tray");
             b.classList.toggle("in-tray", inTray);
-            b.title = inTray ? "Click to take it out of the tray" : "Collect this entity to merge it with others from the tray";
+            b.title = inTray ? "Click to take it out of the tray" : "Collect this entity in the tray, the bar at the foot of the window, to merge it with others that are the same thing. Nothing is changed by collecting.";
         });
         if (items.length === 0) { bar.hidden = true; bar.innerHTML = ""; return; }
         bar.hidden = false;
-        var parts = ['<span class="tray-title">Tray</span>'];
+        var parts = ['<span class="tray-title" title="The tray: entities you have collected, from any page, because they are one thing. Merge these makes them one entity. Kept in this browser until merged or cleared; nothing is changed by collecting.">Tray <span class="tray-says">· entities collected to merge as one</span></span>'];
         items.forEach(function (x) {
             parts.push('<span class="tray-item"><a href="/p/' + encodeURIComponent(dataset) + '/entity?id=' + encodeURIComponent(x.id) + '">' + escapeHtml(x.label || x.id) + '</a> <button type="button" class="link" data-tray-remove="' + escapeAttr(x.id) + '" title="Take out of the tray">×</button></span>');
         });

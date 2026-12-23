@@ -630,6 +630,10 @@ public sealed record ThinPlace(ThinPlaceRow Row, IReadOnlyList<AuthorityRecord> 
 {
     /// <summary>The entity's name without its qualifier, for searching the indexes for it.</summary>
     public string Name { get; init; } = "";
+    /// <summary>What to search the indexes by: the name and, where the entity's own label says where it is, that, an abbreviation written out ("Cambridge Massachusetts" for "Cambridge, Mass").</summary>
+    public string Search { get; init; } = "";
+    /// <summary>How many of <see cref="Named"/>, the first of them, are where the entity's own label says it is.</summary>
+    public int AsSaid { get; init; }
     /// <summary>The record offered is in the home place, and not where the entity's own label says the entity is: offered apart, to be read before it is given.</summary>
     public bool Doubt { get; init; }
     /// <summary>What kind of place each of <see cref="ThinPlace.Named"/> is, by its URI, as the gazetteer says ("inhabited places", "counties"), where it says.</summary>

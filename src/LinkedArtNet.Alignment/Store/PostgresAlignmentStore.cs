@@ -897,6 +897,24 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return await cmd.ExecuteNonQueryAsync(ct);
     }
 
+    /// <summary>
+    /// What keeps a string that was SET ASIDE (with a question, or as meaning different things in different records) out of the
+    /// desk's lists and their counts: it waits for an answer, not for the next person at the desk, and the page of what is set aside
+    /// is where it is found (a usability run, 2026-12-23: such cards came round again and stood in "waiting for a person"). Set
+    /// aside is what that page reads: parked, and the latest note on the string says so. A string skipped with no reason stays in
+    /// the lists, at their back. A card asked for by its id opens as ever.
+    /// </summary>
+    private const string NotSetAside =
+        " and (s.skipped_at is null or d.method not in ('queued', 'minted') or coalesce((select x.text from notes x where x.dataset = s.dataset and x.target = 'string:' || s.id order by x.created_at desc, x.id desc limit 1), '') not like 'Set aside%')";
+
+    public async Task<long> SetAsideCountAsync(string dataset, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            "select count(*) from source_strings s join decisions d on d.source_string_id = s.id and d.valid and d.method = 'queued' where s.dataset = @dataset and s.skipped_at is not null and not (true" + NotSetAside + ")");
+        Add(cmd, "dataset", dataset);
+        return (long)(await cmd.ExecuteScalarAsync(ct))!;
+    }
+
     public async Task<DecidedString?> NextForDeskAsync(string dataset, string method, string? context = null, long afterStringId = 0, CancellationToken ct = default)
     {
         // the order is (skipped?, skipped_at, id); "after" a string means later than it in that order: after an unskipped string, the
@@ -905,7 +923,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
             $"with a as (select skipped_at from source_strings where id = @after) " +
             $"select s.id, s.dataset, s.context, s.raw, s.normalised, s.parsed::text, s.first_seen, s.last_seen, s.occurrences, {DecisionColumns} " +
             "from source_strings s join decisions d on d.source_string_id = s.id and d.valid and d.entity_id is not null " +
-            "where s.dataset = @dataset and d.method = @method" + (context is null ? "" : " and s.context = @context") +
+            "where s.dataset = @dataset and d.method = @method" + NotSetAside + (context is null ? "" : " and s.context = @context") +
             " and (@after = 0" +
             "   or ((select skipped_at from a) is null and ((s.skipped_at is null and s.id > @after) or s.skipped_at is not null))" +
             "   or ((select skipped_at from a) is not null and s.skipped_at is not null and (s.skipped_at, s.id) > ((select skipped_at from a), @after)))" +
@@ -944,7 +962,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
             $"with a as (select skipped_at from source_strings where id = @after) " +
             $"select s.id, s.dataset, s.context, s.raw, s.normalised, s.parsed::text, s.first_seen, s.last_seen, s.occurrences, {DecisionColumns} " +
             "from source_strings s join decisions d on d.source_string_id = s.id and d.valid and d.entity_id is not null " +
-            "where s.dataset = @dataset and d.method = @method and s.id = any(@ids)" + (context is null ? "" : " and s.context = @context") +
+            "where s.dataset = @dataset and d.method = @method and s.id = any(@ids)" + NotSetAside + (context is null ? "" : " and s.context = @context") +
             " and (@after = 0" +
             $"   or ((select skipped_at from a) is null and ((s.skipped_at is null and {place} > {afterPlace}) or s.skipped_at is not null))" +
             $"   or ((select skipped_at from a) is not null and s.skipped_at is not null and (s.skipped_at, {place}) > ((select skipped_at from a), {afterPlace})))" +
@@ -959,7 +977,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
     {
         var list = new List<ContextMethodCount>();
         if (stringIds.Count == 0) return list;
-        await using var cmd = _db.CreateCommand("select s.context, d.method, count(*) from source_strings s join decisions d on d.source_string_id = s.id and d.valid where s.dataset = @dataset and d.method = @method and s.id = any(@ids) group by s.context, d.method order by s.context");
+        await using var cmd = _db.CreateCommand("select s.context, d.method, count(*) from source_strings s join decisions d on d.source_string_id = s.id and d.valid where s.dataset = @dataset and d.method = @method and s.id = any(@ids)" + NotSetAside + " group by s.context, d.method order by s.context");
         Add(cmd, "dataset", dataset); Add(cmd, "ids", stringIds.ToArray()); Add(cmd, "method", method);
         await using var r = await cmd.ExecuteReaderAsync(ct);
         while (await r.ReadAsync(ct)) list.Add(new ContextMethodCount(r.GetString(0), r.GetString(1), r.GetInt64(2)));
@@ -1596,6 +1614,31 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return await QueryAuthoritiesAsync(sql, cmd => { Add(cmd, "query", query); if (type is not null) Add(cmd, "type", type); Add(cmd, "limit", limit); }, ct);
     }
 
+    public async Task<IReadOnlyList<AuthorityRecord>> FindPeopleBySurnameAndInitialAsync(string surname, char initial, string source, int limit = 50, CancellationToken ct = default)
+    {
+        var terms = surname.Split([' ', '-', '\'', '\u2019'], StringSplitOptions.RemoveEmptyEntries).Select(w => new string(w.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant()).Where(w => w.Length > 0).ToList();
+        if (terms.Count == 0 || !char.IsLetter(initial)) return [];
+        await using (var has = _db.CreateCommand("select 1 from pg_indexes where indexname = @name"))
+        {
+            Add(has, "name", $"authority_records_words_{source}");
+            if (await has.ExecuteScalarAsync(ct) is null) return [];
+        }
+        // the surname by the index of words, the initial as a filter on what it finds: a one-letter beginning asked of the index
+        // itself ("jones & h:*") reads every word that begins with the letter, 0.7 to 4 s on the Library of Congress's ten million
+        // however rare the surname; this way a rare surname is a millisecond and "Smith, J." under a second (timed 2026-12-23)
+        static string Like(string s) => s.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+        var sql = $"with h as materialized (select * from authority_records x where to_tsvector('simple', labels_text(x.labels)) @@ to_tsquery('simple', @query) and x.source = {Literal(source)} and x.type = 'Person'"
+            + " and exists (select 1 from unnest(x.labels) l where l ilike @inverted or l ilike @spoken) limit 2000)"
+            + $" select {AuthorityColumns} from h a order by (a.label ilike @inverted or a.label ilike @spoken) desc, (a.label ~ '[0-9]{{4}}') desc, length(a.label), a.label limit @limit";
+        return await QueryAuthoritiesAsync(sql, cmd =>
+        {
+            Add(cmd, "query", string.Join(" & ", terms));
+            Add(cmd, "inverted", $"{Like(surname.Trim())}, {initial}%");
+            Add(cmd, "spoken", $"{initial}% {Like(surname.Trim())}");
+            Add(cmd, "limit", limit);
+        }, ct);
+    }
+
     /// <summary>Makes sure each source has its partial label index and an authority_sources row with a fresh count.</summary>
     private async Task EnsureSourceIndexesAsync(NpgsqlConnection conn, IEnumerable<string> sources, CancellationToken ct)
     {
@@ -1611,7 +1654,12 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
     }
 
     public Task<IReadOnlyList<AuthorityRecord>> FindAuthoritiesBySameAsAsync(string uri, CancellationToken ct = default) =>
-        QueryAuthoritiesAsync($"select {AuthorityColumns} from authority_records a where a.same_as @> @uri order by a.uri", cmd => Add(cmd, "uri", new[] { uri }), ct);
+        // asked without parallel workers: the planner expects one row in two hundred of twenty-one million to hold the address
+        // (its fixed guess for "an array contains"), so it starts two workers to read what the index gives in a fifteenth of a
+        // millisecond, and their starting was 60 to 85 ms of every call. A place of a common name asks this 150 times: 13 of the 14
+        // seconds its card took (measured 2026-12-23 on "Newport"). The same rows in the same order; no LIMIT, which has the planner
+        // walk the whole table in the order of its key
+        QueryAuthoritiesAsync($"set max_parallel_workers_per_gather = 0; select {AuthorityColumns} from authority_records a where a.same_as @> @uri order by a.uri; reset max_parallel_workers_per_gather", cmd => Add(cmd, "uri", new[] { uri }), ct);
 
     /// <summary>Merges a JSON object into each named authority record's data (the Wikidata loader's sitelink counts, written after the records): keys given replace, others stay. Returns how many patches were given.</summary>
     public async Task<int> MergeAuthorityDataAsync(IAsyncEnumerable<(string Uri, string DataJson)> patches, CancellationToken ct = default)
@@ -2613,6 +2661,23 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         return list;
     }
 
+    public async Task<IReadOnlyDictionary<long, (int First, int Last)>> YearsOfRecordsAsync(IReadOnlyList<long> stringIds, CancellationToken ct = default)
+    {
+        await using var cmd = _db.CreateCommand(
+            """
+            select x.string_id, min(x.y), max(x.y) from (
+                select o.string_id, substring(r.date from '(?:1[0-9]|20)[0-9]{2}')::int y
+                from occurrences o join records r using (dataset, system, record_id) where o.string_id = any(@ids)) x
+            where x.y is not null group by 1
+            """);
+        cmd.CommandTimeout = 300;
+        Add(cmd, "ids", stringIds.ToArray());
+        var found = new Dictionary<long, (int, int)>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) found[r.GetInt64(0)] = (r.GetInt32(1), r.GetInt32(2));
+        return found;
+    }
+
     public async Task<IReadOnlyList<(long StringId, string Value, int Records)>> FieldOfRecordsAsync(IReadOnlyList<long> stringIds, string field, CancellationToken ct = default)
     {
         await using var cmd = _db.CreateCommand(
@@ -3477,7 +3542,7 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
 
     public async Task<IReadOnlyList<ContextMethodCount>> QueueCountsAsync(string dataset, string method, CancellationToken ct = default)
     {
-        await using var cmd = _db.CreateCommand("select s.context, d.method, count(*) from source_strings s join decisions d on d.source_string_id = s.id and d.valid where s.dataset = @dataset and d.method = @method group by s.context, d.method order by s.context");
+        await using var cmd = _db.CreateCommand("select s.context, d.method, count(*) from source_strings s join decisions d on d.source_string_id = s.id and d.valid where s.dataset = @dataset and d.method = @method" + NotSetAside + " group by s.context, d.method order by s.context");
         Add(cmd, "dataset", dataset); Add(cmd, "method", method);
         var list = new List<ContextMethodCount>();
         await using var r = await cmd.ExecuteReaderAsync(ct);

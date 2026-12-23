@@ -11,7 +11,7 @@
         "not-a-name" => "decided by a person: not a name",
         "imported" => "decided by the import",
         "work" => "decided by a rule: the one a library's record of its book names",
-        _ => "decided by a rule"
+        _ => "decided by a rule: " + PlainWords.Method(method)
     };
 }
 <h1>Search</h1>
@@ -49,7 +49,7 @@ else if (!string.IsNullOrEmpty(Model.Q))
         {
             <p style="margin:.35rem 0"><a href="/p/@Model.Dataset/entity?id=@Uri.EscapeDataString(e.Id)"><strong>@e.Label</strong></a>@if (e.Placement is not null) { <span class="muted"> (@e.Placement)</span> } <span class="tag">@e.Class</span> <span class="tag">@e.Status</span> <span class="small muted">@string.Join(" ", e.Identifiers.Select(q => q.Source).Distinct())@if (e.Strings is { } stands) { <text> · stands for @stands string@(stands == 1 ? "" : "s")</text> }</span>
                 @* the tray from a search's results (the owner, 2026-12-01, gathering three entities of one firm to merge) *@
-                @if (e.Status != "merged") { <button type="button" class="tray-add small" data-tray="@e.Id" data-tray-label="@e.Label" data-tray-text="Tray" style="margin-left:.4rem">Tray</button> }</p>
+                @if (e.Status != "merged") { <button type="button" class="tray-add small" data-tray="@e.Id" data-tray-label="@e.Label" data-tray-text="Add to tray" style="margin-left:.4rem">Add to tray</button> }</p>
         }
     }
     @if (Model.Records.Count > 0)

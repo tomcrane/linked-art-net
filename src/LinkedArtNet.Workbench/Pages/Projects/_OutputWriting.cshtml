@@ -43,7 +43,7 @@ else
             }
             @if (Model.WritingLines.Count > 0)
             {
-                <details class="small"><summary>What it said at the end</summary><pre style="white-space:pre-wrap;max-width:60rem">@string.Join("\n", Model.WritingLines.Select(l => l.Text))</pre></details>
+                <details class="small"><summary>The job's own log, its last lines (for whoever runs the project)</summary><pre style="white-space:pre-wrap;max-width:60rem">@string.Join("\n", Model.WritingLines.Select(l => l.Text))</pre></details>
             }
         </div>
     }
@@ -77,6 +77,21 @@ else
                     else
                     {
                         <p class="small muted">Every field is decided in <a href="/p/@Model.Dataset/output-profile">what each field becomes</a>.</p>
+                    }
+                    @* what still waits for a person is said, and stops nothing (a usability run, 2026-12-23: the page did not say that names and a check row still waited) *@
+                    @if (Model.WaitingAtDesk > 0 || Model.WaitingAtChecks is null or > 0)
+                    {
+                        <p style="max-width:46rem">Still waiting for a person:
+                            @if (Model.WaitingAtDesk > 0) { <a href="/p/@Model.Dataset/review">@N(Model.WaitingAtDesk) name@(Model.WaitingAtDesk == 1 ? "" : "s") at the desk</a> }
+                            @if (Model.WaitingAtDesk > 0 && Model.WaitingAtChecks is null or > 0) { <text> and </text> }
+                            @if (Model.WaitingAtChecks is { } rows and > 0) { <a href="/p/@Model.Dataset/checks">@N(rows) row@(rows == 1 ? "" : "s") at the checks</a> }
+                            else if (Model.WaitingAtChecks is null) { <a href="/p/@Model.Dataset/checks">the checks, which are still being counted</a> }.
+                            The output can be written now all the same: a name that waits is written as the project's own, with no identifier of an authority, and writing again later takes in what has been decided since.
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="small muted">Nothing waits at the desk, and the checks list nothing.</p>
                     }
                     <button type="submit">Write the output</button>
                 </form>

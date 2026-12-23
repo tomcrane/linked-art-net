@@ -2545,7 +2545,7 @@
           "Lists"
         ],
         "summary": "What the desk could not decide as it stood",
-        "description": "Strings whose records mean different things by them, strings set aside with a question, strings skipped with no reason (the latest hundred, with how many there are), and entities reported wrong from a card. A string here is still undecided. A report is marked dealt with by POST entity/report-dealt.",
+        "description": "Strings whose records mean different things by them, strings set aside with a question, strings skipped with no reason (the latest hundred, with how many there are), and entities reported wrong from a card. A string here is still undecided; the first two kinds are out of the desk\u0027s lists and their counts until decided or put back, the skipped still wait at the desk\u0027s back. A report is marked dealt with by POST entity/report-dealt.",
         "operationId": "ListSetAside",
         "parameters": [
           {
@@ -6019,7 +6019,7 @@
           "Checks"
         ],
         "summary": "How much each check holds",
-        "description": "Counted from the lists as kept: made at the first asking (some seconds for a large project), served as they stand afterwards and made again behind the answer once two minutes old; dropped when something is decided. A check\u0027s own list is made afresh.",
+        "description": "Counted from the lists as kept: made at the first asking (some seconds for a large project), served as they stand afterwards and made again behind the answer once two minutes old; dropped when something is decided or a job of the project ends. A check\u0027s own list is made afresh.",
         "operationId": "CountChecks",
         "parameters": [
           {
@@ -7227,6 +7227,190 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AbroadMend"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/abroad/cannot-tell": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Say it cannot be told which place is meant",
+        "description": "Nothing in the records says whether the place abroad or one at home is meant. The entity stays as it is matched, a note says so (with \u0022why\u0022 where given), and the place leaves the list; the list\u0027s \u0060left\u0060 gives such places, and \u0060abroad/look-again\u0060 puts one back. Refused with 503 while the back end is in maintenance.",
+        "operationId": "LeavePlaceAbroad",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RightAsItIs"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckDone"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/checks/abroad/look-again": {
+      "post": {
+        "tags": [
+          "Checks"
+        ],
+        "summary": "Put back a place left as one that cannot be told",
+        "description": "The place is listed again, with a note saying so. Nothing else changes. Refused with 503 while the back end is in maintenance.",
+        "operationId": "LookAgainAtPlaceAbroad",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RightAsItIs"
               }
             }
           },
@@ -9399,7 +9583,7 @@
           "Desk"
         ],
         "summary": "The string is not a name",
-        "description": "\u0060reason\u0060: why (the cataloguer\u0027s way of saying nothing is known, or the record wants fixing). No entity stands for it, and it leaves the queue. \u0060also\u0060 as for accept. Answers what was done, and where the desk goes next. Refused with 503 while the back end is in maintenance.",
+        "description": "\u0060reason\u0060: why (\u0060nothing-known\u0060, the cataloguer\u0027s way of saying nothing is known; \u0060convention\u0060, a cataloguer\u0027s convention that names nobody; \u0060record-wants-fixing\u0060). No entity stands for it, and it leaves the queue. \u0060always\u0060, with the first two reasons: the form joins the project\u0027s list of strings that are not names, which the rules read at the next reconcile. \u0060also\u0060 as for accept. Answers what was done, and where the desk goes next. Refused with 503 while the back end is in maintenance.",
         "operationId": "desk-not-a-name",
         "parameters": [
           {
@@ -9831,7 +10015,7 @@
           "Desk"
         ],
         "summary": "Set the string aside",
-        "description": "\u0060mixed\u0060: it means different things in different records. Otherwise with a question, \u0060text\u0060: what would settle it. It stays undecided, on the set-aside list. \u0060also\u0060 as for accept. Answers what was done, and where the desk goes next. Refused with 503 while the back end is in maintenance.",
+        "description": "\u0060mixed\u0060: it means different things in different records. Otherwise with a question, \u0060text\u0060: what would settle it. It stays undecided, on the set-aside list, and out of the desk\u0027s lists and their counts until it is decided or put back in its place (\u0060unskip\u0060). \u0060also\u0060 as for accept. Answers what was done, and where the desk goes next. Refused with 503 while the back end is in maintenance.",
         "operationId": "desk-set-aside",
         "parameters": [
           {
@@ -10843,6 +11027,43 @@
         },
         "description": "A place of the name at home: the gazetteer\u0027s record, its chain of wider places, how many Wikipedias write about it (0 when unknown), and the project\u0027s entity that already holds it, if one does."
       },
+      "AbroadLeft": {
+        "required": [
+          "id",
+          "label",
+          "matchedLabel",
+          "matchedIn",
+          "said"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "matchedLabel": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "matchedIn": {
+            "type": "string"
+          },
+          "said": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "A place of that check left as one that cannot be told: the entity, the place it is matched to and where that is, and the note that left it."
+      },
       "AbroadList": {
         "required": [
           "homePlace",
@@ -10861,9 +11082,18 @@
             "items": {
               "$ref": "#/components/schemas/AbroadPlace"
             }
+          },
+          "left": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AbroadLeft"
+            }
           }
         },
-        "description": "The list of places matched outside the home country. \u0060HomePlace\u0060 is null, and the list empty, where the project\u0027s rules name no home place."
+        "description": "The list of places matched outside the home country. \u0060HomePlace\u0060 is null, and the list empty, where the project\u0027s rules name no home place.\n            \u0060Left\u0060: the places a person said could not be told, off the list, each with what was said, until looked at again."
       },
       "AbroadMend": {
         "required": [
@@ -12043,8 +12273,15 @@
               "null",
               "string"
             ]
+          },
+          "atRecords": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
-        }
+        },
+        "description": "An entity of the project the card\u0027s search found. \u0060AtRecords\u0060: as CardRecord\u0027s, what the entity\u0027s years make of the string\u0027s dated records."
       },
       "CardMember": {
         "required": [
@@ -12641,6 +12878,22 @@
             "type": [
               "null",
               "string"
+            ]
+          },
+          "atRecords": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "heldBy": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EntityRef"
+              }
             ]
           }
         },
@@ -13886,7 +14139,7 @@
             ]
           }
         },
-        "description": "What is said with an act at the desk; each act reads the fields it needs and no others (the reference lists them by act).\n\u0060Target\u0060: a record\u0027s address or an entity\u0027s id. \u0060Entity\u0060: an entity\u0027s id. \u0060Targets\u0060: records and entities that are\none thing. \u0060Records\u0060: record selectors as the card gives them (\u0022rec|system|record\u0022, \u0022by|field|value\u0022), to decide only those\nrecords. \u0060Also\u0060: other waiting strings that are the same thing written another way. \u0060Decision\u0060: a record decision\u0027s id."
+        "description": "What is said with an act at the desk; each act reads the fields it needs and no others (the reference lists them by act).\n\u0060Target\u0060: a record\u0027s address or an entity\u0027s id. \u0060Entity\u0060: an entity\u0027s id. \u0060Targets\u0060: records and entities that are\none thing. \u0060Always\u0060: the act is to stand as a rule of the project (an override for every string so written; with\n\u0022not-a-name\u0022, the form joins the project\u0027s list of strings that are not names). \u0060Records\u0060: record selectors as the card gives them (\u0022rec|system|record\u0022, \u0022by|field|value\u0022), to decide only those\nrecords. \u0060Also\u0060: other waiting strings that are the same thing written another way. \u0060Decision\u0060: a record decision\u0027s id."
       },
       "DeskAdvice": {
         "required": [
@@ -14362,6 +14615,17 @@
               "string"
             ],
             "description": "Set when nothing matched all the words and the results are those of the name alone."
+          },
+          "fieldNamesMakers": {
+            "type": "boolean",
+            "description": "Whether the string\u0027s field names who made or issued the record (an author, a publisher), by the project\u0027s rules: only there does a candidate\u0027s life against the records\u0027 dates say anything. A subject may have died centuries before the book about them."
+          },
+          "byInitials": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Where the search read a surname with initials (\u0022Bryce, D.\u0022): the surname and the initials, whose people of that surname and a forename so beginning are among what was found."
           },
           "plan": {
             "oneOf": [
@@ -16153,6 +16417,26 @@
               "string"
             ],
             "description": "The helper\u0027s reason."
+          },
+          "firstYear": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The earliest year of its records, where any is dated (a record\u0027s year is the first year its date holds).",
+            "format": "int32"
+          },
+          "lastYear": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The latest.",
+            "format": "int32"
           }
         },
         "description": "A name of a family."
@@ -21575,7 +21859,7 @@
               "integer",
               "string"
             ],
-            "description": "Names waiting for a person at the desk.",
+            "description": "Names waiting for a person: those at the desk and those set aside.",
             "format": "int64"
           },
           "waitingByField": {
@@ -21613,6 +21897,16 @@
                 "$ref": "#/components/schemas/StandingSince"
               }
             ]
+          },
+          "setAside": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Of the waiting names, those set aside with a question or as meaning different things in different records: out of the desk\u0027s lists until answered.",
+            "format": "int64",
+            "default": 0
           }
         },
         "description": "Where a project stands. Every distinct name is in one of \u0060ByRules\u0060, \u0060ByPeople\u0060, \u0060Own\u0060 and \u0060Waiting\u0060."
@@ -22193,9 +22487,24 @@
             "items": {
               "$ref": "#/components/schemas/GazetteerRecord"
             }
+          },
+          "search": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "asSaid": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32",
+            "default": 0
           }
         },
-        "description": "A place with no gazetteer\u0027s or Wikidata\u0027s identifier, whose name the gazetteer has. \u0060Part\u0060: \u0022one\u0022 (one record to give), \u0022doubt\u0022 (one,\nin another place than the entity\u0027s label says), \u0022held\u0022 (the record is on another entity, \u0060Holder\u0060) or \u0022several\u0022 (\u0060Choices\u0060:\nthe likeliest four of the \u0060Named\u0060 records of the name, \u0060AtHome\u0060 of them in the home place). \u0060Name\u0060 is the entity\u0027s name\nwithout its qualifier, to search by."
+        "description": "A place with no gazetteer\u0027s or Wikidata\u0027s identifier, whose name the gazetteer has. \u0060Part\u0060: \u0022one\u0022 (one record to give), \u0022doubt\u0022 (one,\nin another place than the entity\u0027s label says), \u0022held\u0022 (the record is on another entity, \u0060Holder\u0060) or \u0022several\u0022 (\u0060Choices\u0060:\nthe likeliest four of the \u0060Named\u0060 records of the name, \u0060AtHome\u0060 of them in the home place). \u0060Name\u0060 is the entity\u0027s name\nwithout its qualifier; \u0060Search\u0060 is what to search the indexes by: the name and, where the entity\u0027s label says where the place\nis, that, an abbreviation written out (\u0022Cambridge Massachusetts\u0022 for \u0022Cambridge, Mass\u0022). \u0060AsSaid\u0060: how many of the records of\nthe name are where the label says, which come first among \u0060Choices\u0060."
       },
       "ThinPlaceList": {
         "required": [

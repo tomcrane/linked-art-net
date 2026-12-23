@@ -292,7 +292,7 @@ public static partial class ProjectEndpoints
             if (FamilyDesk.Figures(context, store) is { } f)
             {
                 var all = (await FamilyDesk.ViewAsync(context, store, null, null, ct)).All;
-                var worth = await FamilyWorth.OfAsync(store, p.Dataset, context.Manifest, all, ct);
+                var worth = await FamilyWorth.OfAsync(store, p.Dataset, context.Manifest, all, ct, FamilyWorth.Stamp(s));
                 var line = FamilyWorth.Line(s.Waiting > 0 ? (double)s.WaitingByField.Sum(x => x.Records) / s.Waiting : 1);
                 var saidKeys = context.Manifest.Families.Select(x => x.Key).Concat(context.Manifest.Families.SelectMany(x => x.Also ?? [])).ToHashSet(StringComparer.Ordinal);
                 var over = all.Where(x => !x.Seeds.Any(saidKeys.Contains) && worth[x.Key].Records >= line).ToList();
@@ -301,7 +301,7 @@ public static partial class ProjectEndpoints
             return Results.Ok(new Wire.Standing(s.Records, s.RecordsNaming, s.RecordsIdentified, s.ByRules, s.ByPeople, s.Own, s.Waiting,
                 [.. s.WaitingByField.Select(f => new Wire.StandingField(f.Context, context.Manifest.FieldName(f.Context), f.Strings, f.Records))],
                 families2,
-                [.. s.Days.Select(d => new Wire.StandingDay(d.Day, d.Who, d.Decided, d.Records, d.OneByOne))], since));
+                [.. s.Days.Select(d => new Wire.StandingDay(d.Day, d.Who, d.Decided, d.Records, d.OneByOne))], since, await store.SetAsideCountAsync(context.Project.Dataset, ct)));
         })
         .WithName("GetProjectStanding").WithTags("Projects").WithSummary("Where a project stands")
         .WithDescription("For a project's front page. Every distinct name is in one of four: matched by the rules, decided by a person, kept as the project's own because nothing was found (not looked at), or waiting for a person. A record is identified when every name in it is of the first two. With them: the waiting names by field, the families in figures (null while they are being found behind the answer: ask again), and what each person decided on the last days anyone did.")

@@ -313,6 +313,9 @@ public sealed class FamilyApply(IAlignmentStore store, Reconciler reconciler, Re
     }
 
     /// <summary>Carries a plan out: the waiting and the moved strings are decided onto the target as the person who kept the family, and the entities that held nothing else are merged into it.</summary>
+    /// <summary>How the note begins that says an entity was made one from several by what a person kept of a family.</summary>
+    public const string MergedByFamily = "Its names were said to be one thing on the Families page";
+
     public async Task<(int Decided, int Moved, int Merged)> ApplyAsync(string dataset, ProjectManifest manifest, IReadOnlyList<ThingPlan> plans, CancellationToken ct = default)
     {
         int decided = 0, moved = 0, merged = 0;
@@ -320,11 +323,16 @@ public sealed class FamilyApply(IAlignmentStore store, Reconciler reconciler, Re
         {
             var by = manifest.Families.LastOrDefault(f => f.Key == plan.Family)?.By ?? "families";
             var note = $"one thing with \"{plan.Thing.Name}\", as kept on the Families page (family \"{plan.Family}\")";
+            var mergedHere = 0;
             foreach (var (entity, _, _) in plan.Merge)
             {
-                try { await curation.MergeAsync(dataset, entity.Id, plan.Target!.Id, by, ct: ct); merged++; }
+                try { await curation.MergeAsync(dataset, entity.Id, plan.Target!.Id, by, ct: ct); merged++; mergedHere++; }
                 catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException or ArgumentException) { }
             }
+            // why the entity now holds the records of several names: said once, where its page is read (a usability run, 2026-12-23:
+            // one firm with eight records of one authority, "is one firm eight authority records?")
+            if (mergedHere > 0)
+                await store.AddNoteAsync(dataset, plan.Target!.Id, by, $"{MergedByFamily} (family \"{plan.Family}\"): {mergedHere} entit{(mergedHere == 1 ? "y" : "ies")} merged in, each with the authority records of its own name.", ct);
             foreach (var s in plan.Decide.Select(x => (x.String.Id, Moved: false)).Concat(plan.Move.Select(x => (x.String.String.Id, Moved: true))))
             {
                 try { await desk.SameAsAsync(dataset, s.Id, plan.Target!.Id, by, note, ct); if (s.Moved) moved++; else decided++; }

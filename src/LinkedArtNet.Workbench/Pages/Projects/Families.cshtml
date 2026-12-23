@@ -235,11 +235,13 @@
     <input type="hidden" name="seed" value="@f.Seed" />
     @{
         var offered = f.Letters;
-        var columns = 3 + (Model.MaySay ? 1 : 0) + (f.HasPlaces ? 1 : 0);
+        // the years of each name's records, where any record is dated: the order of a firm's names can be read from them
+        var hasYears = f.Groups.Any(g => g.Names.Any(x => x.FirstYear is not null));
+        var columns = 3 + (Model.MaySay ? 1 : 0) + (f.HasPlaces ? 1 : 0) + (hasYears ? 1 : 0);
         var row = 0;
     }
     <table class="list family" data-family>
-        <thead><tr>@if (Model.MaySay) { <th>Thing</th> }<th>Name</th><th>In</th><th class="num">Records</th>@if (f.HasPlaces) { <th>Where its records were published</th> }</tr></thead>
+        <thead><tr>@if (Model.MaySay) { <th>Thing</th> }<th>Name</th><th>In</th><th class="num">Records</th>@if (hasYears) { <th title="The years of the records the name is in, the earliest to the latest, as the records' own dates give them. A firm that changed its name shows as names whose years follow one another." style="white-space:nowrap">Years of its records</th> }@if (f.HasPlaces) { <th>Where its records were published</th> }</tr></thead>
         <tbody>
         @foreach (var group in f.Groups)
         {
@@ -268,6 +270,7 @@
                     <td><a href="/p/@Model.Dataset/review?id=@n.String"><strong>@n.Text</strong></a>@if (n.Alone) { <span class="tag">the name alone</span> }@if (n.New) { <span class="tag">new</span> }@if (n.Disagreed) { <span class="tag" style="color: var(--bad)">the models disagree</span> }@if (n.HelperKind is { } kind) { <br /><span class="muted"><em>Helper: @kind.</em> @n.HelperReason</span> }</td>
                     <td class="muted">@string.Join(", ", n.Fields)</td>
                     <td class="num">@n.Records.ToString("N0")</td>
+                    @if (hasYears) { <td class="muted" style="white-space:nowrap">@(n.FirstYear is { } y1 ? n.LastYear is { } y2 && y2 != y1 ? $"{y1}\u2013{y2}" : y1.ToString() : "")</td> }
                     @if (f.HasPlaces)
                     {
                         <td class="muted">@string.Join("; ", n.Places.Select(x => $"{(x.Place.Length == 0 ? "(none given)" : x.Place)} {x.Records:N0}"))@(n.MorePlaces > 0 ? $"; and {n.MorePlaces} more places" : "")</td>

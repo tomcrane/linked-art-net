@@ -127,12 +127,19 @@ else
     @* the kinds of note, number or name are offered for the choice they belong to, and the reason only where a row is left out or already has one *@
     <script>
         (function () {
+            // the list of kinds HOLDS only those of the thing chosen: a group hidden or disabled is still in the list a person,
+            // or a reader of the page, goes through (a usability run, 2026-12-23: thirty-two kinds read, names and numbers before
+            // any note). The groups as the page was written are kept aside, and the list made from the one that fits.
             function fit(row) {
-                var as = row.querySelector('select[data-as]').value, kind = row.querySelector('select[data-kind]'), any = false;
-                kind.querySelectorAll('optgroup').forEach(function (g) {
-                    var on = g.dataset.for === as; g.hidden = !on; g.disabled = !on; any = any || on;
-                    if (!on) g.querySelectorAll('option').forEach(function (o) { if (o.selected) kind.value = ''; });
-                });
+                var as = row.querySelector('select[data-as]').value, kind = row.querySelector('select[data-kind]');
+                if (!kind._groups) {
+                    kind._groups = {}; kind._chosen = kind.value;
+                    kind.querySelectorAll('optgroup').forEach(function (g) { kind._groups[g.dataset.for] = Array.prototype.slice.call(g.querySelectorAll('option')); g.remove(); });
+                } else if (kind.value) kind._chosen = kind.value;
+                Array.prototype.slice.call(kind.options).forEach(function (o) { if (o.value) o.remove(); });
+                var own = kind._groups[as] || [], any = own.length > 0;
+                own.forEach(function (o) { kind.appendChild(o); });
+                kind.value = own.some(function (o) { return o.value === kind._chosen; }) ? kind._chosen : '';
                 kind.parentElement.hidden = !any;
                 row.querySelector('[data-on]').hidden = as === '' || as === 'nothing';
                 row.querySelector('[data-label]').hidden = as !== 'statement';

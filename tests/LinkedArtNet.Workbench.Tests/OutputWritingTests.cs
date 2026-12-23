@@ -68,6 +68,8 @@ public class OutputWritingTests(WorkbenchFixture wb)
         var waiting = await owner.GetStringAsync($"/p/{ds}/output");
         Assert.Matches("of the \\d+ fields ha(s|ve) not been decided", waiting);
         Assert.Contains("Write the output</button>", waiting);
+        // what still waits for a person is said beside the button: here nothing (the checks may still be being counted)
+        Assert.Matches("Nothing waits at the desk, and the checks list nothing|the checks, which are still being counted", waiting);
 
         // decide every undecided row the page offers: left out with no reason is refused and nothing saved; with one, saved
         var slots = Regex.Matches(table, "name=\"rows\\[(\\d+)\\]\\.Index\" value=\"(\\d+)\"").Select(m => (Slot: m.Groups[1].Value, Index: m.Groups[2].Value)).ToList();
@@ -94,8 +96,13 @@ public class OutputWritingTests(WorkbenchFixture wb)
         Assert.Contains("not wanted in this test", decided);
 
         // the writing: started from the page, shown while it goes, and then the folder it wrote
+        // a name waits at the desk: the page says so before the button, with a link, and still offers the writing
+        await store.DecideAsync((await store.CollectAsync(ds, "names", "Somebody, Waiting")).Id, null, DecisionMethod.Queued, "{}");
         var ready = await owner.GetStringAsync($"/p/{ds}/output");
         Assert.Contains("Every field is decided", ready);
+        Assert.Contains("Still waiting for a person", ready);
+        Assert.Matches($"<a href=\"/p/{ds}/review\">1 name at the desk</a>", ready);
+        Assert.Contains("Write the output</button>", ready);
         var asked = await WorkbenchFixture.PostFormAsync(owner, $"/p/{ds}/output?handler=Write", $"/p/{ds}/output", []);
         Assert.Equal(HttpStatusCode.Redirect, asked.StatusCode);
         var page = "";

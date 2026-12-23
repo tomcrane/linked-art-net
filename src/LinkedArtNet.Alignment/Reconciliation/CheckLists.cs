@@ -25,7 +25,24 @@ public static class CheckLists
     public const string JoinedTitle = "Identifiers joined by a name alone";
     public const string AbroadTitle = "Places matched outside the home country";
 
-    public static void Forget(string dataset) => Cache.TryRemove(dataset, out _);
+    // each forgetting is numbered: lists that were being made when something changed are served to who waited for them and not
+    // kept, so that the next asking makes them again from the project as it then stands
+    private static readonly ConcurrentDictionary<string, long> Forgotten = new(StringComparer.Ordinal);
+
+    public static void Forget(string dataset)
+    {
+        Forgotten.AddOrUpdate(dataset, 1, (_, n) => n + 1);
+        Cache.TryRemove(dataset, out _);
+    }
+
+    private static async Task<Kept> BuildAndKeepAsync(ProjectContext project)
+    {
+        var dataset = project.Project.Dataset;
+        var before = Forgotten.GetValueOrDefault(dataset);
+        var made = await BuildAsync(project, CancellationToken.None);
+        if (Forgotten.GetValueOrDefault(dataset) == before) Cache[dataset] = made;
+        return made;
+    }
 
     public static async Task<IReadOnlyList<CheckHit>> ForAsync(ProjectContext project, string? entityId, CancellationToken ct = default)
     {
@@ -39,7 +56,7 @@ public static class CheckLists
             if (Refreshing.TryAdd(dataset, true))
                 _ = Task.Run(async () =>
                 {
-                    try { Cache[dataset] = await BuildAsync(project, CancellationToken.None); }
+                    try { await BuildAndKeepAsync(project); }
                     catch (Exception) { /* asked for again by the next page */ }
                     finally { Refreshing.TryRemove(dataset, out _); }
                 });
@@ -72,7 +89,7 @@ public static class CheckLists
         {
             _ = Task.Run(async () =>
             {
-                try { Cache[dataset] = await BuildAsync(project, CancellationToken.None); }
+                try { await BuildAndKeepAsync(project); }
                 catch (Exception) { /* the lists as they stood are served until the next asking */ }
                 finally { Refreshing.TryRemove(dataset, out _); }
             });
@@ -83,7 +100,7 @@ public static class CheckLists
     private static async Task<Kept> MakeAndKeepAsync(ProjectContext project)
     {
         var dataset = project.Project.Dataset;
-        try { return Cache[dataset] = await BuildAsync(project, CancellationToken.None); }
+        try { return await BuildAndKeepAsync(project); }
         finally { First.TryRemove(dataset, out _); }
     }
 

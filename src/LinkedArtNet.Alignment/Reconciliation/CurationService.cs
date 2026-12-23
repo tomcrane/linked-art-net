@@ -455,13 +455,17 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
     /// row is wrong (a book published in New York says "New York"): each wants a look. Empty where the project names no home place.
     /// The store's first cut is read again here as the rules read a chain (<see cref="Qualified.Contains"/>).
     /// </summary>
-    public async Task<IReadOnlyList<AbroadPlace>> PlacesMatchedAbroadAsync(string dataset, string? homePlace, CancellationToken ct = default, string? only = null, int show = AbroadRecordsShown)
+    /// <param name="left">False, the places that want a look; true, those a person said could not be told (<see cref="AbroadCannotTell"/>), which are off the list until looked at again.</param>
+    public async Task<IReadOnlyList<AbroadPlace>> PlacesMatchedAbroadAsync(string dataset, string? homePlace, CancellationToken ct = default, string? only = null, int show = AbroadRecordsShown, bool left = false)
     {
         if (string.IsNullOrWhiteSpace(homePlace) || Qualified.Tokens(homePlace) is not { Count: > 0 } home) return [];
         var found = new List<AbroadPlace>();
+        // the latest of the two notes says which: left as it cannot be told, or to be looked at again
+        var aside = (await store.NotedAsync(dataset, [AbroadCannotTell, AbroadLookAgain], ct)).Where(n => n.Value.StartsWith(AbroadCannotTell, StringComparison.Ordinal)).Select(n => n.Key).ToHashSet(StringComparer.Ordinal);
         foreach (var rows in (await store.PlacesMatchedAbroadAsync(dataset, homePlace, ct, only)).GroupBy(r => r.EntityId))
         {
             if (rows.FirstOrDefault(r => !Qualified.Contains(r.MatchedChain, home)) is not { } first) continue;
+            if (aside.Contains(first.EntityId) != left) continue;
             // an entity is listed when a place of EXACTLY its name is at home (the condition that was counted); the places offered
             // are also those the gazetteer knows by the name among others ("Kingston upon Thames" for "Kingston"), after the exact ones
             bool Exact(AbroadRow r) => string.Equals(r.HomeLabel, r.Label, StringComparison.OrdinalIgnoreCase);
@@ -549,7 +553,46 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
         Entity? entity = null;
         foreach (var group in chosen.GroupBy(c => c.StringId))
             (entity, _, _) = await desk.DecideRecordsAsync(dataset, group.Key, [.. group.Select(c => $"rec|{c.System}|{c.RecordId}")], target, reviewer, note, ct);
+        // the name is now two places of the project, by this person's word: the pair is answered here, so that the check of
+        // entities that may be one thing does not ask of two places of one label what was said a moment ago (a usability run,
+        // 2026-12-23: "my Boston decision then made a pair ... for me to say two things")
+        if (home is not null && entity is not null && entity.Id != listed.EntityId && await store.GetEntityAsync(listed.EntityId, ct) is { } abroad)
+        {
+            const string because = ": said at the checks, where the records of the name were shared between the place abroad and the place at home";
+            if (!(await store.NotesAsync(dataset, abroad.Id, ct)).Any(n => n.Text.StartsWith(TwoThings + entity.Id, StringComparison.Ordinal)))
+            {
+                await store.AddNoteAsync(dataset, abroad.Id, reviewer, $"{TwoThings}{entity.Id} \"{entity.Label}\"{because}", ct);
+                await store.AddNoteAsync(dataset, entity.Id, reviewer, $"{TwoThings}{abroad.Id} \"{abroad.Label}\"{because}", ct);
+            }
+        }
         return new AbroadDone(entity!, false, chosen.Count, waiting.Count - chosen.Count);
+    }
+
+    /// <summary>How a note begins that leaves a place of the check as one that cannot be told: off the list, and listed below it, until it is looked at again.</summary>
+    public const string AbroadCannotTell = "At the checks, a place matched outside the home country: it cannot be told which place is meant";
+    /// <summary>How a note begins that takes that back: the place is on the list again.</summary>
+    public const string AbroadLookAgain = "At the checks, a place matched outside the home country: to be looked at again";
+
+    /// <summary>
+    /// Nothing in the records says which place is meant (a usability run, 2026-12-23: a town printed "for the author" with many
+    /// namesakes at home; the row had no answer for it and the check never reached nothing). The place stays as it is matched,
+    /// with a note; it leaves the list and is kept below it, where it can be put back.
+    /// </summary>
+    public async Task<Entity> CannotTellAbroadAsync(string dataset, string entityId, string? homePlace, string reviewer, string? why, CancellationToken ct = default)
+    {
+        var listed = (await PlacesMatchedAbroadAsync(dataset, homePlace, ct, entityId, show: 0)).FirstOrDefault() ?? throw new InvalidOperationException("That place is not on the list any more.");
+        var entity = await OwnEntityAsync(dataset, listed.EntityId, ct);
+        await store.AddNoteAsync(dataset, entity.Id, reviewer, AbroadCannotTell + (string.IsNullOrWhiteSpace(why) ? "." : ": " + why.Trim()), ct);
+        return entity;
+    }
+
+    /// <summary>A place left as one that cannot be told is put back on the list.</summary>
+    public async Task<Entity> LookAgainAbroadAsync(string dataset, string entityId, string? homePlace, string reviewer, CancellationToken ct = default)
+    {
+        var listed = (await PlacesMatchedAbroadAsync(dataset, homePlace, ct, entityId, show: 0, left: true)).FirstOrDefault() ?? throw new InvalidOperationException("That place was not left as one that cannot be told.");
+        var entity = await OwnEntityAsync(dataset, listed.EntityId, ct);
+        await store.AddNoteAsync(dataset, entity.Id, reviewer, AbroadLookAgain + ".", ct);
+        return entity;
     }
 
     /// <summary>The place abroad is the one meant: the entity is confirmed, which takes it off the list for good, with a note saying where it was said.</summary>
@@ -578,6 +621,12 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
     public const string NothingKnown = "nothing-known";
     /// <summary>Why a string is not a name: it is what is left of a slip ("S", "21"), and the record wants a cataloguer's eye.</summary>
     public const string RecordWantsFixing = "record-wants-fixing";
+    /// <summary>
+    /// Why a string is not a name: a cataloguer's convention that names nobody, where a name would stand ("printed for the author",
+    /// "the author", "privately printed" in a publisher's field). The record is as it should be and nothing is raised for the
+    /// cataloguers (a usability run, 2026-12-23: such a string was neither of the two reasons there were).
+    /// </summary>
+    public const string Convention = "convention";
 
     /// <summary>
     /// What the third check lists by: a string that is "s.n." or "S.l." however spaced and bracketed, that ends "not identified", that is
@@ -620,7 +669,10 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
         foreach (var row in await store.ThinPlacesAsync(dataset, NoGazetteerRecord, ct))
         {
             if (row.Keys.Count == 0) continue;
-            var records = await store.FindAuthoritiesByLabelsAsync(row.Keys.ToList(), "tgn", "Place", 30, ct);
+            // a name that says where it is ("Cambridge, Mass") is looked for among more of the gazetteer's places of the name: the
+            // first thirty by their addresses need not hold the one it means (a usability run, 2026-12-23: 45 places called
+            // Cambridge, and the four offered were in Maryland, Idaho, Idaho and Illinois)
+            var records = await store.FindAuthoritiesByLabelsAsync(row.Keys.ToList(), "tgn", "Place", Qualified.Split(row.Label ?? "").Qualifier is null ? 30 : 200, ct);
             if (records.Count > 0) gathered.Add((row, records));
         }
         var sitelinks = await store.SitelinksOfAsync(gathered.Where(g => g.Named.Count > 1).SelectMany(g => g.Named.Select(r => r.Uri)).ToList(), ct);
@@ -629,7 +681,11 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
             var named = records;
             // the records whose own name it is, where there are any: a record that bears the name as a variant only is another place
             // (the owner, 2026-11-24: "Norwich" was offered a search for "Northwich", which the gazetteer also calls Norwich)
-            var name = Qualified.Split(row.Label ?? "").Name;
+            var (name, says) = Qualified.Split(row.Label ?? "");
+            // where the name itself says where the place is, the records that are there come first: the words of its qualifier, an
+            // abbreviation written out as the rules read one, all in the record's chain
+            var saysWords = Qualified.Tokens(says);
+            bool AsSaid(AuthorityRecord r) => saysWords.Count > 0 && Qualified.Contains(ReviewService.ChainOf(r), saysWords);
             var key = StringKey.Normalise(name);
             if (named.Where(r => r.Label is not null && StringKey.Normalise(r.Label) == key).ToList() is { Count: > 0 } own) named = own;
             bool Home(AuthorityRecord r) => !string.IsNullOrWhiteSpace(homePlace) && (ReviewService.ChainOf(r) ?? "").Contains(homePlace, StringComparison.OrdinalIgnoreCase);
@@ -637,13 +693,15 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
             // on the row are the likeliest (the assistant as a user, 2026-11-24: 115 rows of several, "Cardiff", "Nottingham",
             // "Sheffield", each a search and a press on another page)
             var kinds = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (var r in named.Take(30)) if (await KindOfAsync(r) is { } kind) kinds[r.Uri] = kind;
+            foreach (var r in named.OrderByDescending(AsSaid).Take(30)) if (await KindOfAsync(r) is { } kind) kinds[r.Uri] = kind;
             // and the most written-about before the rest, by the Wikidata item that names each ("Madrid" showed four small Madrids and
             // not Spain's): counted only where there is a choice to make
             var written = named.Count > 1 ? named.Where(r => sitelinks.ContainsKey(r.Uri)).ToDictionary(r => r.Uri, r => sitelinks[r.Uri], StringComparer.Ordinal) : new Dictionary<string, int>(StringComparer.Ordinal);
-            var ordered = named.OrderByDescending(Home).ThenByDescending(r => written.GetValueOrDefault(r.Uri)).ThenByDescending(r => kinds.TryGetValue(r.Uri, out var k) && k.Contains("inhabited", StringComparison.OrdinalIgnoreCase) ? 1 : 0).ThenBy(r => r.Label, StringComparer.Ordinal).ThenBy(r => r.Uri, StringComparer.Ordinal).ToList();
+            var ordered = named.OrderByDescending(AsSaid).ThenByDescending(Home).ThenByDescending(r => written.GetValueOrDefault(r.Uri)).ThenByDescending(r => kinds.TryGetValue(r.Uri, out var k) && k.Contains("inhabited", StringComparison.OrdinalIgnoreCase) ? 1 : 0).ThenBy(r => r.Label, StringComparer.Ordinal).ThenBy(r => r.Uri, StringComparer.Ordinal).ToList();
             var atHome = ordered.Count(Home);
-            var offer = ordered.Count == 1 ? ordered[0] : atHome == 1 ? ordered[0] : null;
+            var asSaid = ordered.Count(AsSaid);
+            // one of the name, or one where the name says it is, or one at home where the name says nothing of where
+            var offer = ordered.Count == 1 || asSaid == 1 ? ordered[0] : asSaid == 0 && atHome == 1 ? ordered[0] : null;
             var doubt = false;
             // an entity whose own label says where it is is offered only a record that is there: every word of the label's qualifier in
             // the record's chain (read as a user, 2026-11-24, of 99 offers some 18 contradicted the label: "Rowsley (England)" a place
@@ -658,7 +716,7 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
                 if (qualifierWords.Count > 0 && !qualifierWords.All(w => chain.Contains(w, StringComparison.Ordinal))) { if (Home(offer)) doubt = true; else offer = null; }
             }
             var holder = offer is null ? null : (await store.FindEntitiesByEquivalentAsync(offer.Uri, ct)).FirstOrDefault(o => o.Dataset == dataset && o.MergedInto is null && o.Id != row.EntityId);
-            list.Add(new ThinPlace(row, ordered, atHome, offer, holder) { Name = name, Doubt = doubt && offer is not null, Kinds = kinds, Written = written });
+            list.Add(new ThinPlace(row, ordered, atHome, offer, holder) { Name = name, Search = says is null ? name : $"{name} {string.Join(" ", says.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Select(Qualified.SpelledOut))}", AsSaid = asSaid, Doubt = doubt && offer is not null, Kinds = kinds, Written = written });
         }
         return list;
     }
@@ -716,7 +774,7 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
 
     public async Task<bool> NotANameAsync(string dataset, long stringId, string reviewer, string reason, string? note = null, CancellationToken ct = default)
     {
-        if (reason is not (NothingKnown or RecordWantsFixing)) throw new ArgumentException("Say which: nothing is known, or the record wants fixing.");
+        if (reason is not (NothingKnown or RecordWantsFixing or Convention)) throw new ArgumentException("Say which: nothing is known, a cataloguer's convention that names nobody, or the record wants fixing.");
         var decided = await store.DecidedStringAsync(stringId, ct) ?? throw new KeyNotFoundException($"No decided string {stringId}.");
         if (!string.Equals(decided.String.Dataset, dataset, StringComparison.Ordinal)) throw new InvalidOperationException("The string belongs to another project.");
         var was = decided.Decision.EntityId is null ? null : await store.ResolveEntityAsync(decided.Decision.EntityId, ct);
@@ -730,6 +788,23 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
         if (reason == RecordWantsFixing)
             await store.RaiseFindingsForStringAsync(stringId, Finding.NotAName, decided.String.Raw, null, note ?? "a stray letter or number where a name should be", reviewer, ct);
         return was is not null && await store.RemoveProvisionalIfUnreferencedAsync(was.Id, ct, withMerged: true);
+    }
+
+    /// <summary>
+    /// The project's own list of forms that are not names gains the string as it is written: from the next reconcile, the rules
+    /// decide every string so written as not a name, in any field, and look nothing up for it. The project's knowledge, kept in its
+    /// manifest (taken back at the project's rules page, where the list is). False when the list had it already.
+    /// </summary>
+    public async Task<bool> AlwaysNotANameAsync(string dataset, long stringId, CancellationToken ct = default)
+    {
+        var s = await store.GetSourceStringAsync(stringId, ct) ?? throw new KeyNotFoundException($"No string {stringId}.");
+        if (!string.Equals(s.Dataset, dataset, StringComparison.Ordinal)) throw new InvalidOperationException("The string belongs to another project.");
+        if (await store.GetProjectAsync(dataset, ct) is not { ManifestJson: not null } project) throw new InvalidOperationException("The project keeps no rules of its own to add to.");
+        var manifest = ProjectManifest.FromJson(project.ManifestJson);
+        var form = s.Raw.Trim();
+        if (Reconciler.NotNameKey(form) is not { Length: > 0 } key || manifest.NotNames.Any(n => Reconciler.NotNameKey(n) == key)) return false;
+        await store.UpsertProjectAsync(project with { ManifestJson = (manifest with { NotNames = [.. manifest.NotNames, form] }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow }, ct);
+        return true;
     }
 
     /// <summary>Every string of an entity the third check lists is said to be no name, and the entity goes. Refused when a string on it does not match the check's pattern any more.</summary>

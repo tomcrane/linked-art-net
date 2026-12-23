@@ -34,7 +34,7 @@ else
                 <td><span class="tag">@e.Status</span></td>
                 <td class="small">@e.Dates</td>
                 <td class="small">@foreach (var q in e.Identifiers.Take(5)) { <a class="tag src" href="@q.Uri" target="_blank" rel="noopener" title="@q.Uri">@q.Source</a> }</td>
-                <td><button type="button" class="tray-add small" data-tray="@e.Id" data-tray-label="@e.Label" data-tray-text="Tray">Tray</button></td>
+                <td><button type="button" class="tray-add small" data-tray="@e.Id" data-tray-label="@e.Label" data-tray-text="Add to tray">Add to tray</button></td>
             </tr>
         }
         </tbody>

@@ -55,7 +55,8 @@ public static class FamilyEndpoints
                     var word = x.Letter.Length == 0 ? Advised(n.Folded) : null;
                     return new Wire.FamilyNameRow(n.Folded, n.Raw, n.StringIds[0], [.. n.Fields.Select(manifest.FieldName)], n.Records,
                         [.. places.Take(PlacesShown).Select(pl => new Wire.PlaceCount(pl.Place, pl.Records))], Math.Max(0, places.Count - PlacesShown),
-                        n.Folded == f.Key, said is not null && !said.Names.Contains(n.Folded), moved.Contains(n.Folded), word?.Kind, word?.Reason);
+                        n.Folded == f.Key, said is not null && !said.Names.Contains(n.Folded), moved.Contains(n.Folded), word?.Kind, word?.Reason,
+                        view.Years.TryGetValue(n.Folded, out var span) ? span.First : null, view.Years.TryGetValue(n.Folded, out var span2) ? span2.Last : null);
                 })]);
         }).ToList();
 
@@ -118,8 +119,8 @@ public static class FamilyEndpoints
             var context = (await projects.GetAsync(p!.Dataset, ct))!;
             var view = await FamilyDesk.ViewAsync(context, store, null, null, ct);
             // those a decision would settle most in first: by all their records a family whose names the rules had matched led the list
-            var worth = await FamilyWorth.OfAsync(store, p.Dataset, context.Manifest, view.All, ct);
             var stands = await store.StandingAsync(p.Dataset, 8, ct); // the front page's own asking, so that the one held answer serves both
+            var worth = await FamilyWorth.OfAsync(store, p.Dataset, context.Manifest, view.All, ct, FamilyWorth.Stamp(stands));
             var line = FamilyWorth.Line(stands.Waiting > 0 ? (double)stands.WaitingByField.Sum(x => x.Records) / stands.Waiting : 1);
             var ordered = view.All.OrderByDescending(f => worth[f.Key].Records).ThenByDescending(f => f.Records).ToList();
             return Results.Ok(new Wire.FamilyList(view.All.Count, view.Fields, [.. ordered.Skip(Math.Max(0, skip ?? 0)).Take(Math.Clamp(limit ?? 50, 1, 200)).Select(f =>

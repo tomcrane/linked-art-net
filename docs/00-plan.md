@@ -91,6 +91,12 @@ NEXT:
    2026-12-23: surname-and-initial authors waiting or unfound are 479 strings in 574 records (small there: its
    headings are fuller); PUBLISHERS waiting are 1,396 strings in 4,963 records and unfound 4,150 in 6,581 (H.M.S.O.
    206, Colnaghi 84, Methuen 75): on that project (2) is the large one.
+   THE WAITING PUBLISHERS BY THEIR CANDIDATES (pmc-2026, `reports/q/pub-waiting.sql`): one body and no person 327
+   strings in 846 records; one body and persons 196 in 1,078; several bodies 572 in 2,347; persons only 274 in 638;
+   none from an authority 27 in 54. READ, 22 of the first kind: taking the lone body alone would be wrong about 4
+   times in 22 (SPCK Australia for the Society in London; "Aurum Producciones" for Aurum, 32 records); where the
+   heading's own place agrees with the record's place (8 of the 22) all read right. So the rule needs the place,
+   as proposed. NEXT: the same reading for "one body and persons", then a dry run of the rule with its list.
 STILL OPEN in the training project: the key's `alone` from a measured build and the "how am I doing" page (one
 reading, built together); places and publishers in the key; the archive and the third set; a button to remove a
 project; the starter of a project cannot add a colleague; invented titles repeat (the "reprint, perhaps" hint fires

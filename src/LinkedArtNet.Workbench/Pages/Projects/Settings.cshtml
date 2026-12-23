@@ -29,6 +29,13 @@ else
 
 @if (Model.Can(Roles.Operator))
 {
+    <h2 id="home">Where home is</h2>
+    <form method="post" asp-page-handler="Home" class="card">
+        <p class="small muted">The country, or the part of the world, most of this collection's places are in, as a gazetteer writes it. A place name that several countries have is read as the one at home when nothing else says which, and the check of places matched outside the home country lists against it. Leave it empty if the collection has no home.</p>
+        <p><label>Home <input type="text" name="home" value="@Model.HomePlace" size="40" /></label></p>
+        <div class="actions"><button type="submit">Save where home is</button></div>
+    </form>
+
     <h2 id="manifest">The rules the project is read by (manifest)</h2>
     <form method="post" asp-page-handler="Manifest" class="card">
         @if (Model.ManifestError is not null) { <p class="notice">@Model.ManifestError</p> }

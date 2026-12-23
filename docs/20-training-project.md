@@ -323,3 +323,13 @@ nothing built: (a) a check of its own, "places matched outside the project's hom
 project to say where home is (the card already works out a home place for its hints); or (b) the rules hold a bare
 town with namesakes for the desk, a change to what the rules decide, to be counted on pmc-2026 first. The key does
 not yet hold places, so the four are not yet counted as wrong.
+
+WHAT FOLLOWED (2026-12-23). The owner chose the check: "Places matched outside the home country" is built
+(`checks?check=abroad`; each row offers "It is right" and "It is the one at home"). A project says where home is
+at the build (`build-project --home "United Kingdom"`, which says so plainly when it is not given), afterwards
+(`Align manifest --home`), or on the workbench's Settings page ("Where home is"). The trial was built again WITH
+home, as `training-try7` (`training-try6` removed): the rules STILL settle the four abroad, because the rule that
+prefers home gives way to a namesake abroad that is far more written about (Boston in Massachusetts against
+Boston in Lincolnshire); I had said the missing home place was the cause, and it was not. So the check is where
+the four are caught: on `training-try7` it lists exactly Boston, Kingston, Perth and Richmond, two of them with
+one place of the name at home. That is the lesson with work to do in it.

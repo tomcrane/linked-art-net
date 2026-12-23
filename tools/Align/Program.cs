@@ -1090,6 +1090,10 @@ switch (args[0])
         var common = new[] { "--dataset", dataset }.Concat(address is null ? [] : new[] { "--base", address }).ToArray();
         if (Option("--rules") is { } ownRules && ((marc is null && export is null) || !File.Exists(ownRules))) { Console.Error.WriteLine(marc is null && export is null ? "--rules goes with --marc or --export." : $"No file {ownRules}."); return 2; }
         string[] projectStep = export is not null ? ["manifest", "--use-rules", Option("--rules")!, .. common] : ["manifest", marc is null ? "--use-default" : "--use-marc", .. Option("--rules") is { } rf ? new[] { "--rules", rf } : [], .. common];
+        // where home is (the owner, 2026-12-23, after a trial's bare "Boston" went to Massachusetts): the rules prefer a place of
+        // the name at home, and the check of places matched abroad needs it; a build is where a new project is first asked
+        if (Option("--home") is { } homeGiven) projectStep = [.. projectStep, "--home", homeGiven];
+        else if (marc is not null || export is not null) Console.WriteLine("NO HOME PLACE given (--home \"United Kingdom\"): a place name that several countries have will not prefer the one at home, and the check of places matched abroad will list nothing. It can be said later: manifest --home, or the workbench's Settings page.");
         steps.Add(("project", projectStep));
         string[] Marc(bool create) => ["collect-marc", "--file", marc!, "--system", "library", "--collect", collect, .. create ? new[] { "--create" } : [], .. common];
         string[] Export(bool create) => ["collect-export", "--file", export!, "--system", "library", "--collect", collect, .. create ? new[] { "--create" } : [], .. common];
@@ -1680,6 +1684,16 @@ switch (args[0])
             Console.WriteLine($"project {dataset}: {theirs.Count} families brought from {source}{(mine.Families.Count > 0 ? $", in place of its own {mine.Families.Count}" : "")}.");
             return 0;
         }
+        if (Option("--home") is { } homeOnly && Option("--use-rules") is null && !args.Contains("--use-marc") && !args.Contains("--use-default"))
+        {
+            // where home is, by itself, for a project that stands: nothing else of its rules is touched; "" takes it away
+            var project = await store.GetProjectAsync(dataset) ?? throw new InvalidOperationException($"No project {dataset}.");
+            var mine = ProjectManifest.FromJson(project.ManifestJson);
+            var home = string.IsNullOrWhiteSpace(homeOnly) ? null : homeOnly.Trim();
+            await store.UpsertProjectAsync(project with { ManifestJson = (mine with { HomePlace = home }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow });
+            Console.WriteLine($"project {dataset}: its home place is {(home is null ? "not said" : "\"" + home + "\"")}{(mine.HomePlace is { } was && was != home ? $" (it was \"{was}\")" : "")}. Strings already decided are not read again by this: the next reconcile reads with it, and the check of places matched abroad lists by it now.");
+            return 0;
+        }
         if (Option("--use-rules") is { } useRules)
         {
             // the rules of a project whose export is not MARC: a file a person has read and confirmed (rules-from-advice writes its first form)
@@ -1688,6 +1702,8 @@ switch (args[0])
             var before = project?.ManifestJson is null ? null : ProjectManifest.FromJson(project.ManifestJson);
             var kept = before?.Families ?? [];
             var rules = ProjectManifest.FromJson(File.ReadAllText(useRules)) with { Families = kept };
+            // where home is: given on the line, else what the file says, else what the project had said
+            rules = rules with { HomePlace = Option("--home") ?? rules.HomePlace ?? before?.HomePlace };
             if (before?.Output.Count > 0 && rules.Output.Count == 0) rules = rules with { Output = before.Output };
             if (rules.Record is null || rules.Readings.Count == 0) { Console.Error.WriteLine("--use-rules: the file must say which field names a record (\"record\") and have at least one reading."); return 2; }
             if (rules.Readings.FirstOrDefault(r => !rules.Contexts.ContainsKey(r.Context)) is { } lost) { Console.Error.WriteLine($"--use-rules: the reading of {lost.From} names the context \"{lost.Context}\", which is not defined."); return 2; }
@@ -1704,7 +1720,7 @@ switch (args[0])
             var before = project?.ManifestJson is null ? null : ProjectManifest.FromJson(project.ManifestJson);
             var kept = before?.Families ?? [];
             // what the project has said of its own output and of the shape of its addresses is not MARC's to replace: it stays
-            var rules = LinkedArtNet.Alignment.Import.MarcKnowledge.Manifest() with { Families = kept, Addresses = before?.Addresses };
+            var rules = LinkedArtNet.Alignment.Import.MarcKnowledge.Manifest() with { Families = kept, Addresses = before?.Addresses, HomePlace = Option("--home") ?? before?.HomePlace };
             if (before?.Output.Count > 0) rules = rules with { Output = before.Output };
             // --rules <file>: what THIS project says of its own records on top of MARC's rules: contexts of its own and the fields
             // read into them (a JSON file of "contexts" and "readings", as a manifest writes them). Until the workbench has a

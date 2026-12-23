@@ -191,8 +191,8 @@ an auction house under five names over two centuries; "National Gallery" meaning
   joined to a person by a name alone).
 - `BUILT` A check of places the rules matched outside the project's home country on a bare name, where a place of
   that name is at home ("Boston" given to Massachusetts in a British library's catalogue). Some are right and some
-  are not: each row is confirmed, or said to be the one at home, in one press. `GAP` It lists nothing until the
-  project's rules say where home is, and a project made by the build command is never asked.
+  are not: each row is confirmed, or said to be the one at home, in one press. It lists nothing until the
+  project says where home is: at the build (`--home`), or on the workbench's Settings page.
 - `BUILT` A list, among the checks, of every name joined to the heading that a library's record of its own book
   names, whether a rule or a person joined it, saying which rest on that library's word alone, with a take-back on
   each row: the place to catch the few where the library named the wrong person. `BUILT` One narrow question of each

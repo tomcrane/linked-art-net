@@ -19,6 +19,7 @@ public sealed class SettingsModel(IAlignmentApi api) : BackendProjectPageModel(a
     public string? ManifestError { get; private set; }
     /// <summary>What the project is being read with right now, in a sentence: no manifest, the toolkit's current PMC library rules, or the project's own with how they differ.</summary>
     public string RulesInEffect { get; private set; } = "";
+    public string? HomePlace { get; private set; }
 
     public async Task OnGetAsync(string? message = null)
     {
@@ -27,6 +28,7 @@ public sealed class SettingsModel(IAlignmentApi api) : BackendProjectPageModel(a
         Runs = await Api.RunsAsync(Reviewer, Dataset, 8, ct);
         var rules = await Api.RulesAsync(Reviewer, Dataset, LibraryRules, ct);
         ManifestJson = JsonSerializer.Serialize(rules.Rules, Indented);
+        HomePlace = rules.Rules.ValueKind == JsonValueKind.Object && rules.Rules.TryGetProperty("homePlace", out var hp) && hp.ValueKind == JsonValueKind.String ? hp.GetString() : null;
         var when = $"saved {rules.UpdatedAt:yyyy-MM-dd HH:mm} UTC";
         var differences = rules.Differences ?? [];
         RulesInEffect = !rules.Saved ? "No manifest is saved: a string from any field may name anything, no field is read as qualified or made of parts, and all loaded indexes are consulted."
@@ -40,6 +42,17 @@ public sealed class SettingsModel(IAlignmentApi api) : BackendProjectPageModel(a
         try { using var parsed = JsonDocument.Parse(manifest ?? ""); rules = parsed.RootElement.Clone(); }
         catch (JsonException e) { return Flash("The manifest is not valid JSON: " + e.Message, new { dataset = Dataset }); }
         return await SaveAsync(new RulesChange(Rules: rules), "Manifest saved.");
+    }
+
+    /// <summary>Where home is, by itself (the owner, 2026-12-23): one field of the rules, set without reading the JSON. Empty takes it away.</summary>
+    public async Task<IActionResult> OnPostHomeAsync(string? home)
+    {
+        var rules = await Api.RulesAsync(Reviewer, Dataset, LibraryRules, HttpContext.RequestAborted);
+        var node = System.Text.Json.Nodes.JsonNode.Parse(rules.Rules.GetRawText())!.AsObject();
+        home = string.IsNullOrWhiteSpace(home) ? null : home.Trim();
+        if (home is null) node.Remove("homePlace"); else node["homePlace"] = home;
+        using var changed = JsonDocument.Parse(node.ToJsonString());
+        return await SaveAsync(new RulesChange(Rules: changed.RootElement.Clone()), home is null ? "The project no longer says where home is." : $"Home is {home}. Names already decided are not read again by this; the check of places matched outside the home country lists by it now.");
     }
 
     public Task<IActionResult> OnPostPmcRulesAsync() => SaveAsync(new RulesChange(StartFrom: LibraryRules), "The PMC library rules are in place for this project.");

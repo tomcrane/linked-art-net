@@ -63,22 +63,26 @@ What stands (2026-12-23):
 - **CI** was red on every push from 2026-12-11 (line endings inside the API description's copy); the test is mended
   (`7c6ad67`), to confirm at his next push.
 
-NEXT, in this order (his word 2026-12-23: "Do in your suggested order"):
-1. THE CHECK "authors who had died before the book" (being built; narrow condition: a rule-decided author dead
-   before the record, where LoC has a dated namesake alive and adult then; 137 people on pmc-2026, about eight in
-   nine right, said on the page; by record). With it: the thin check follows the join it already has (the entity's
-   LoC heading and one gazetteer place on one Wikidata record: "Cambridge, Mass"), and a map link by each place.
-   ALSO WAITING FOR A RESTART: the card's search no longer shortens a name to its initials ("J. P. Thackwray" was
-   searched as "J. P."; his word, "too broad"): uncommitted until tested.
-2. SEVERAL EXPORTS INTO ONE PROJECT (his word: "a user might want to upload more than one export file before they
-   even start aligning"; after the run). The page takes several files, each more of the same catalogue or another
-   source with a name of its own; one stop for the families; a file added later from Settings. READ: a `collect`
-   job already takes an export and a system; a collect CLEARS its system's occurrences first, so two files of one
-   system need one collect over both. BEING BUILT 2026-12-23 evening on his word ("yes, build it that way"): the
-   first of a repeated record kept and the repeats counted; REPLACING a file left for "a fresh export as routine".
-   HIS QUESTION ("we can already load more than MARC though...?"): yes, by a project's OWN rules, which only a
-   command can make today; so a file that is not MARC is taken only where the project's rules already describe its
-   system, and the refusal says so. Rules for another make from the workbench stay open ("Collecting").
+BUILT the same evening (`12ea842`; Alignment 394, Api 98, Workbench 12; each seen in the browser on the trial):
+- THE CHECK "authors who had died before the book" (`dead`; `Align dead-before`): 127 people in 232 records on
+  pmc-2026 (137 when first counted: the namesake must now bear the name as the record writes it and be alive at
+  each record shown; an entity that is two people in one is left out), 2 on the trial (the planted Nash; a Cole).
+  By record, three answers, nothing chosen beforehand. OPEN: its "about 8 in 9 are right" is from 40 rows read under
+  the first condition, the 127 not read again; the front page's count of checks on pmc-2026 rises by 127; the role
+  words that order it are English only; 14 s the first time of a day.
+- THE THIN CHECK follows a join it has (his word at "Cambridge, Mass"): the one gazetteer place a Wikidata record
+  joins to an identifier the entity holds is offered, with the reason; a map link by each place.
+- THE CARD'S SEARCH no longer shortens a name to its initials (his word, "too broad").
+- SEVERAL EXPORTS INTO ONE PROJECT (his word: "yes, build it that way"): files of one source system read together
+  (a list file `<project>-<system>.exports` beside them in the exports folder), other systems beside them, one
+  build, one stop; a file added later from Settings (jobs `add-export`, `match-new`); a file that is not MARC only
+  where the project's rules describe its system. OPEN, to weigh: NOT YET RUN on a real project (tests only, the
+  pages seen empty); more of a system does not redraft the output profile; `match-new` does not carry families out
+  again or refresh the checks; no quota on a person's incoming folder; `remove-project` removes a project's files
+  only when given the exports folder, and its deleting was not run; REPLACING a file is "a fresh export as routine";
+  rules for another make from the workbench ("Collecting"); Settings still says records are loaded "by a command".
+
+NEXT:
 3. THEN STEP 4, MATCHING AGAIN, opening with list C from the run, each counted and dry-run first, his word for
    each: (1) initials against the project's people alive at the date; (2) in a publisher field bodies before
    persons, and one candidate whose place agrees; (3) imprint abbreviations and home for places of publication;

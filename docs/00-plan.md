@@ -89,6 +89,10 @@ adjusting levers in the bench that can never produce a perfect result. Need to k
 SO STEP 4 IS BOUNDED: only what a usability run suggested; each rule one count, one dry-run list, his word, applied
 or dropped, no second round for what it misses; then on to the wider goals (the training project finished with its
 pictures and archive, the parsers on the public site, Wellcome as a bench project).
+A THIRD USABILITY RUN started 2026-12-23 evening on his word ("possibly a good time to do a usability run"): a
+fresh reviewer walks the guide on a new project `training-run3`, then adds a late batch of 17 records from Settings
+(the several-exports pages' first real use); it writes to `reports/usability-run-3/`. The two files wait in
+`reports/exports/incoming/claude/`. He also said: the wider goals above are this project's; munificent has its own.
 3. THEN STEP 4, MATCHING AGAIN, opening with list C from the run, each counted and dry-run first, his word for
    each: (1) initials against the project's people alive at the date; (2) in a publisher field bodies before
    persons, and one candidate whose place agrees; (3) imprint abbreviations and home for places of publication;

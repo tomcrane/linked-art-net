@@ -315,13 +315,18 @@ public class JobsApiTests(ApiFixture fixture)
         while (root is not null && !File.Exists(Path.Combine(root.FullName, "linked-art-net.slnx"))) root = root.Parent;
         Assert.NotNull(root);
         var kept = Path.Combine(root.FullName, "api-docs", "public", "openapi", "v1.json");
-        var pretty = JsonSerializer.Serialize(document.RootElement, new JsonSerializerOptions { WriteIndented = true }).ReplaceLineEndings("\n") + "\n";
+        // A description taken from a documentation comment of several lines carries the line endings of the SOURCE FILE as it was
+        // checked out: "\r\n" on Windows, "\n" on the build server. Inside a JSON string those are the written escapes, which
+        // ReplaceLineEndings does not see, so the copy made on Windows never equalled what Linux serves (CI failed on this from
+        // 2026-12-11 to 2026-12-23). Both are brought to "\n" here, in the copy and in what is compared.
+        static string Same(string json) => json.ReplaceLineEndings("\n").Replace("\\r\\n", "\\n");
+        var pretty = Same(JsonSerializer.Serialize(document.RootElement, new JsonSerializerOptions { WriteIndented = true })) + "\n";
         if (Environment.GetEnvironmentVariable("UPDATE_OPENAPI") == "1")
         {
             Directory.CreateDirectory(Path.GetDirectoryName(kept)!);
             File.WriteAllText(kept, pretty);
         }
         Assert.True(File.Exists(kept), "api-docs/public/openapi/v1.json is missing: run the tests once with UPDATE_OPENAPI=1");
-        Assert.True(pretty == File.ReadAllText(kept).ReplaceLineEndings("\n"), "The API has changed and api-docs/public/openapi/v1.json has not: run the tests with UPDATE_OPENAPI=1, read the difference, and commit it with the documentation's pages.");
+        Assert.True(pretty == Same(File.ReadAllText(kept)), "The API has changed and api-docs/public/openapi/v1.json has not: run the tests with UPDATE_OPENAPI=1, read the difference, and commit it with the documentation's pages.");
     }
 }

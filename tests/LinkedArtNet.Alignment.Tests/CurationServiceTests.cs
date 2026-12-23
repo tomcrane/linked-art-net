@@ -183,6 +183,91 @@ public class CurationServiceTests(PostgresFixture pg)
     }
 
     [PostgresFact]
+    public async Task A_place_matched_abroad_is_decided_record_by_record()
+    {
+        // the owner, 2026-12-23, at the first page of the check: "I'd want to see the records. It may be Boston MA in one record and
+        // Boston, Lincs in another"
+        var ds = "cu-" + IdMinter.Generate(6);
+        var tag = "R" + IdMinter.Generate(8);
+        var scheme = new IdentifierScheme("https://data.example.org/" + ds);
+        var reconciler = new Reconciler(pg.Store, scheme, [], ProjectManifest.PmcDefault.ToOptions());
+        var curation = new CurationService(pg.Store, scheme, reconciler);
+        var desk = new ReviewService(pg.Store, scheme, reconciler);
+        const string home = "United Kingdom";
+        string TgnUri(string id) => $"http://vocab.getty.edu/tgn/{tag}{id}";
+        Task Tgn(string id, string label, string parent) => pg.Store.PutAuthorityAsync(new AuthorityRecord(TgnUri(id), "tgn", label, [label], "Place", null, [], $"{{\"parentString\":\"{parent}\"}}", DateTimeOffset.UtcNow, "test"));
+        var boston = "Bosto" + tag;
+        await Tgn("1", boston, "Suffolk, Massachusetts, United States, North and Central America, World");
+        await Tgn("2", boston, "Lincolnshire, England, United Kingdom, Europe, World");
+        async Task<(Entity Entity, SourceString String)> Matched(string suffix)
+        {
+            var e = await pg.Store.AddEntityAsync(ds, new NewEntity(EntityClass.Place, boston, Status: EntityStatus.Aligned), scheme);
+            await pg.Store.AddEquivalentAsync(e.Id, new Equivalent(TgnUri("1"), "tgn", DecisionMethod.Vote, 1, DateTimeOffset.UtcNow));
+            var s = await pg.Store.CollectAsync(ds, "place" + suffix, boston);
+            await pg.Store.DecideAsync(s.Id, e.Id, DecisionMethod.Vote, null);
+            var books = new[] { ("b1", "A history of the fens", "1890", "Lincolnshire Press"), ("b2", "Harvard essays", "1901", "Houghton"), ("b3", "The stump and its bells", "1875", "Lincolnshire Press") };
+            await pg.Store.PutRecordsAsync(ds, "c1", [.. books.Select(b => new SourceRecord("library", b.Item1 + suffix + tag, b.Item2, b.Item3, $"{{\"place{suffix}\":[\"{boston}\"],\"publisher\":[\"{b.Item4}\"]}}", null))]);
+            await pg.Store.PutExamplesAsync([.. books.Select(b => new StringExample(s.Id, b.Item1 + suffix + tag, "library", b.Item2, b.Item3, "place" + suffix, null))]);
+            return (e, s);
+        }
+        string Key(SourceString s, string book, string suffix) => CurationService.AbroadKey(s.Id, "library", book + suffix + tag);
+
+        // the row shows the records, read as the desk reads them, and counts them
+        var (first, written) = await Matched("");
+        var row = Assert.Single(await curation.PlacesMatchedAbroadAsync(ds, home));
+        Assert.Equal((3, false), (row.Waiting, row.ByRecord));
+        Assert.Equal(["A history of the fens", "Harvard essays", "The stump and its bells"], row.Records.Select(r => r.Record.Title));
+        Assert.Contains(row.Records[0].Record.NamingFields(), f => f.Name == "publisher" && f.Values.Contains("Lincolnshire Press"));
+
+        // a record that is not the place's, and both lists at once, are refused; nothing is decided by either
+        await Assert.ThrowsAsync<InvalidOperationException>(() => curation.DecideAbroadAsync(desk, ds, first.Id, home, TgnUri("2"), [CurationService.AbroadKey(written.Id, "library", "none")], null, "tester"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => curation.DecideAbroadAsync(desk, ds, first.Id, home, TgnUri("2"), [Key(written, "b1", "")], [Key(written, "b2", "")], "tester"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => curation.DecideAbroadAsync(desk, ds, first.Id, home, TgnUri("9"), [Key(written, "b1", "")], null, "tester"));
+
+        // two of the three are the one at home: those two move, the entity keeps its record abroad and its string, and the row stays with the third
+        var done = await curation.DecideAbroadAsync(desk, ds, first.Id, home, TgnUri("2"), null, [Key(written, "b2", "")], "tester");
+        Assert.Equal((false, 2, 1), (done.Whole, done.Records, done.Left));
+        Assert.NotEqual(first.Id, done.Entity.Id);
+        Assert.Contains(done.Entity.Equivalents, q => q.Uri == TgnUri("2"));
+        var own = await pg.Store.RecordDecisionsForStringAsync(written.Id);
+        Assert.Equal(["b1" + tag, "b3" + tag], own.Select(d => d.RecordId).Order(StringComparer.Ordinal));
+        Assert.All(own, d => Assert.Equal((done.Entity.Id, "tester"), (d.EntityId, d.Reviewer)));
+        Assert.Equal([TgnUri("1")], (await pg.Store.GetEntityAsync(first.Id))!.Equivalents.Select(q => q.Uri));
+        Assert.Equal(first.Id, (await pg.Store.DecisionForAsync(written.Id))!.EntityId);
+        row = Assert.Single(await curation.PlacesMatchedAbroadAsync(ds, home));
+        Assert.Equal((first.Id, 1, true), (row.EntityId, row.Waiting, row.ByRecord));
+        Assert.Equal("Harvard essays", Assert.Single(row.Records).Record.Title);
+        Assert.Equal(done.Entity.Id, Assert.Single(row.Homes).HolderId); // the project's entity for the place at home, made by the first press
+
+        // the third is right where it is: decided for itself onto the entity it stands on, never by changing the entity; the row is gone
+        done = await curation.DecideAbroadAsync(desk, ds, first.Id, home, null, null, null, "tester", "printed in Massachusetts");
+        Assert.Equal((false, 1, 0, first.Id), (done.Whole, done.Records, done.Left, done.Entity.Id));
+        Assert.Equal(EntityStatus.Aligned, (await pg.Store.GetEntityAsync(first.Id))!.Status);
+        Assert.Equal(first.Id, (await pg.Store.RecordDecisionsForStringAsync(written.Id)).Single(d => d.RecordId == "b2" + tag).EntityId);
+        Assert.Empty(await curation.PlacesMatchedAbroadAsync(ds, home));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => curation.DecideAbroadAsync(desk, ds, first.Id, home, null, null, null, "tester"));
+
+        // "It is right" for one record of three: that record alone is decided, and leaves the row; the entity is not confirmed
+        var (second, again) = await Matched("2");
+        done = await curation.DecideAbroadAsync(desk, ds, second.Id, home, null, [Key(again, "b2", "2")], null, "tester");
+        Assert.Equal((false, 1, 2, second.Id), (done.Whole, done.Records, done.Left, done.Entity.Id));
+        row = Assert.Single(await curation.PlacesMatchedAbroadAsync(ds, home));
+        Assert.Equal((2, true, EntityStatus.Aligned), (row.Waiting, row.ByRecord, (await pg.Store.GetEntityAsync(second.Id))!.Status));
+        // the rest are the one at home: by record still, so the record said to be right stays abroad
+        done = await curation.DecideAbroadAsync(desk, ds, second.Id, home, TgnUri("2"), null, null, "tester");
+        Assert.Equal((false, 2, 0), (done.Whole, done.Records, done.Left));
+        Assert.Equal(second.Id, (await pg.Store.RecordDecisionsForStringAsync(again.Id)).Single(d => d.RecordId == "b22" + tag).EntityId);
+        Assert.Equal([TgnUri("1")], (await pg.Store.GetEntityAsync(second.Id))!.Equivalents.Select(q => q.Uri));
+        Assert.Empty(await curation.PlacesMatchedAbroadAsync(ds, home));
+
+        // every record ticked, and none decided alone before: the entity itself, as before
+        var (third, _) = await Matched("3");
+        done = await curation.DecideAbroadAsync(desk, ds, third.Id, home, null, null, null, "tester");
+        Assert.Equal((true, EntityStatus.Confirmed), (done.Whole, done.Entity.Status));
+        Assert.Empty(await curation.PlacesMatchedAbroadAsync(ds, home));
+    }
+
+    [PostgresFact]
     public async Task The_check_lists_places_an_import_aligned_to_a_namesake_abroad()
     {
         // the owner, 2026-11-15: the project's "Glasgow" on Glasgow, Kentucky. Names unlike any real place keep the test to its own rows

@@ -2238,6 +2238,9 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
         // string that has no qualifier, 39 with a place of the name at home, 38 where a rule and not a person decided such a string
         // (a person's decision of ANOTHER string of the entity does not take it off: "New York" is listed though someone decided
         // "New York (Madison Avenue)" onto it).
+        // By record since the same day (the owner: "It may be Boston MA in one record and Boston, Lincs in another"): a string all of
+        // whose records have a decision of their own has nothing left to look at, and does not list its place. A string with no
+        // record of its own counts as before.
         // Each name is looked up on its own through TGN's label index, as the check of the import's places does.
         await using var cmd = _db.CreateCommand(
             """
@@ -2250,7 +2253,11 @@ public sealed class PostgresAlignmentStore : IAlignmentStore, IAsyncDisposable
                   and (@only::text is null or e.id = @only)
                   and a.data->>'parentString' is not null and a.data->>'parentString' not ilike @home
                   and exists (select 1 from decisions d join source_strings s on s.id = d.source_string_id
-                              where d.valid and d.entity_id = e.id and s.raw !~ '[,(\[]' and d.method <> all(@persons)))
+                              where d.valid and d.entity_id = e.id and s.raw !~ '[,(\[]' and d.method <> all(@persons)
+                                and (not exists (select 1 from occurrences o where o.string_id = s.id)
+                                     or exists (select 1 from occurrences o where o.string_id = s.id and not exists (
+                                                  select 1 from record_decisions rd where rd.dataset = o.dataset and rd.system = o.system and rd.record_id = o.record_id
+                                                                                      and rd.field = o.field and rd.normalised = s.normalised and rd.valid)))))
             select c.id, c.label, c.matched, c.matched_label, c.chain,
                    (select array_agg(s.id order by s.raw, s.id) from decisions d join source_strings s on s.id = d.source_string_id where d.valid and d.entity_id = c.id),
                    (select array_agg(s.raw order by s.raw, s.id) from decisions d join source_strings s on s.id = d.source_string_id where d.valid and d.entity_id = c.id),

@@ -112,6 +112,11 @@ where the gazetteer has a place of the same name whose chain does name the home 
 published abroad names a place abroad) and some are not; the check lists both for a person to say. `homePlace` is
 the project's; where it is null, `items` is empty.
 
+One name may be one place in one record and another in the next, so the check is decided by record. Each item
+carries the records its unqualified, rule-decided strings stand in, less any record that already has a decision of
+its own. A string all of whose records have their own decisions no longer lists its place: a place leaves the list
+when it is confirmed, mended, or has no such record waiting.
+
 | Of an item | |
 | --- | --- |
 | `id`, `label` | the entity |
@@ -119,6 +124,9 @@ the project's; where it is null, `items` is empty.
 | `matched`, `matchedLabel`, `matchedIn` | the gazetteer's record it holds, its name, and the places that is in, narrowest first |
 | `homes[]` | up to three places of the name at home, the most written about first: `uri`, `label`, `in` (its chain), `writtenAbout` (Wikipedias, 0 when not known), and `heldBy`, `heldByLabel` when an entity of the project already holds that record |
 | `homesInAll` | how many places of the name are at home in all |
+| `records[]` | up to twelve of the records that wait: `key` (names the record in a decision), `string` and `text` (the string it is under), and `record`, the record as the desk card gives it: `system`, `systemName`, `record`, `url` (the record's own page, where the project has one), `title`, `date`, `field`, and `naming[]`, the record's naming fields (`name`, `values`), the string's own field first |
+| `waiting` | how many records wait in all |
+| `byRecord` | a record of the place has been decided alone already: every further decision of this place is by record |
 
 ### `GET /v1/projects/{project}/checks/joined`
 
@@ -260,8 +268,8 @@ the back end is [in maintenance](../state/#maintenance).
 | `namesakes/mend` | `{ "id", "keep": [] }` | the identifiers named are kept and the rest removed; with none kept, the strings are decided again without the entity |
 | `namesakes/string` | `{ "id", "string" }` | the entity is right, and this one string is another person of the name: taken off and decided again |
 | `namesakes/right` | `{ "id", "why" }` | the source's date is what is wrong: off the list, with a note |
-| `abroad/right` | `{ "id", "why" }` | the place abroad is the one meant: the entity is confirmed, with a note, and leaves the list |
-| `abroad/home` | `{ "id", "home" }` | the place is the one at home: `home` is one of the row's `homes[].uri`. Every identifier the entity holds is removed, and it is merged into the project's entity that holds that record or, where none does, given it; its strings stay |
+| `abroad/right` | `{ "id", "why", "records": [], "except": [] }` | the place abroad is the one meant. `records` are the keys of the records it is said of, or `except` the keys of those it is not said of (not both); neither, and it is said of every record that waits. Of every record, where `byRecord` is false: the entity is confirmed, with a note, and leaves the list. Otherwise each record is decided for itself onto the entity it already stands on, as the desk decides one record alone, which records that a person looked at it; the rest wait, and the answer's `stillListed` says whether any does |
+| `abroad/home` | `{ "id", "home", "records": [], "except": [] }` | the place is the one at home: `home` is one of the row's `homes[].uri`; `records` and `except` as for `abroad/right`. Of every record, where `byRecord` is false: every identifier the entity holds is removed, and it is merged into the project's entity that holds that record or, where none does, given it; its strings stay. Otherwise each record is decided for itself onto the place at home (the project's entity that holds that record, made if there is none); the rest stay on the place abroad |
 | `joined/remove` | `{ "id", "uris": [] }` | the identifier is another person's of the name: taken off the entity, whose strings and other identifiers stay |
 | `joined/right` | `{ "id", "why" }` | the two records are one person's: off the list, with a note |
 | `cited/move` | `{ "moves": [{ "string", "uri" }] }` | each string decided as the record that cites its book |

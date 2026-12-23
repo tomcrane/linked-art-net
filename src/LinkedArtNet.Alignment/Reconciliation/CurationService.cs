@@ -455,7 +455,7 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
     /// row is wrong (a book published in New York says "New York"): each wants a look. Empty where the project names no home place.
     /// The store's first cut is read again here as the rules read a chain (<see cref="Qualified.Contains"/>).
     /// </summary>
-    public async Task<IReadOnlyList<AbroadPlace>> PlacesMatchedAbroadAsync(string dataset, string? homePlace, CancellationToken ct = default, string? only = null)
+    public async Task<IReadOnlyList<AbroadPlace>> PlacesMatchedAbroadAsync(string dataset, string? homePlace, CancellationToken ct = default, string? only = null, int show = AbroadRecordsShown)
     {
         if (string.IsNullOrWhiteSpace(homePlace) || Qualified.Tokens(homePlace) is not { Count: > 0 } home) return [];
         var found = new List<AbroadPlace>();
@@ -466,10 +466,86 @@ public sealed class CurationService(IAlignmentStore store, IdentifierScheme sche
                 .OrderByDescending(r => r.HomeSitelinks).ThenBy(r => r.HomeUri, StringComparer.Ordinal)
                 .Select(r => new AbroadHome(r.HomeUri, r.HomeLabel, r.HomeChain, r.HomeSitelinks, r.HolderId, r.HolderLabel)).ToList();
             if (homes.Count == 0) continue;
-            found.Add(new AbroadPlace(first.EntityId, first.Label, first.MatchedUri, first.MatchedLabel, first.MatchedChain,
-                [.. first.StringIds.Select((id, k) => (id, first.Strings[k], first.Records[k]))], homes));
+            var strings = first.StringIds.Select((id, k) => (Id: id, Raw: first.Strings[k], Records: first.Records[k])).ToList();
+            var (shown, waiting, byRecord) = await AbroadRecordsAsync(strings, show, ct);
+            found.Add(new AbroadPlace(first.EntityId, first.Label, first.MatchedUri, first.MatchedLabel, first.MatchedChain, strings, homes, shown, waiting.Count, byRecord));
         }
         return found;
+    }
+
+    /// <summary>How many records a row of the check carries; the rest are counted, and reached from the string's card.</summary>
+    public const int AbroadRecordsShown = 12;
+
+    /// <summary>The methods that are a person's decision of a string: the check lists what a rule decided.</summary>
+    private static readonly string[] ByAPerson = [DecisionMethod.Human, DecisionMethod.Override, DecisionMethod.ByRecord, DecisionMethod.Asserted, DecisionMethod.LlmProposedThenHuman];
+
+    /// <summary>Whether a string is written with nothing to say which place of the name it is, as the check's own condition reads it.</summary>
+    public static bool IsBare(string raw) => raw.IndexOfAny([',', '(', '[']) < 0;
+
+    /// <summary>
+    /// The records a listed place's strings stand in that still want a look: those of a string written with no qualifier that a rule
+    /// decided, less the records that have a decision of their own. Read as the desk reads a string's records
+    /// (<see cref="IAlignmentStore.ExamplesForAsync"/>), the first <paramref name="show"/> of them; all of them by their keys.
+    /// </summary>
+    private async Task<(List<AbroadRecord> Shown, List<(long StringId, string System, string RecordId)> Waiting, bool ByRecord)> AbroadRecordsAsync(IEnumerable<(long Id, string Raw, int Records)> strings, int show, CancellationToken ct)
+    {
+        var shown = new List<AbroadRecord>();
+        var waiting = new List<(long, string, string)>();
+        var byRecord = false;
+        foreach (var s in strings.Where(s => IsBare(s.Raw)))
+        {
+            if (await store.DecisionForAsync(s.Id, ct) is not { } decision || ByAPerson.Contains(decision.Method)) continue;
+            var have = (await store.RecordDecisionsForStringAsync(s.Id, ct)).Select(d => (d.System, d.RecordId)).ToHashSet();
+            byRecord |= have.Count > 0;
+            waiting.AddRange((await store.RecordsOfStringAsync(s.Id, null, null, ct)).Select(o => (o.System, o.RecordId)).Distinct().Where(o => !have.Contains(o)).Select(o => (s.Id, o.System, o.RecordId)));
+            if (shown.Count >= show) continue;
+            shown.AddRange((await store.ExamplesForAsync(s.Id, show - shown.Count + have.Count, ct)).Where(x => x.StringId == s.Id && !have.Contains((x.Source, x.RecordId)))
+                .DistinctBy(x => (x.Source, x.RecordId)).Take(show - shown.Count).Select(x => new AbroadRecord(s.Id, s.Raw, x)));
+        }
+        return (shown, waiting, byRecord);
+    }
+
+    /// <summary>A record of a listed place, as the list and its decisions name it: the string's id, the source system and the record's identifier.</summary>
+    public static string AbroadKey(long stringId, string system, string recordId) => $"{stringId}|{system}|{recordId}";
+
+    /// <summary>
+    /// A decision at the check, by record (the owner, 2026-12-23: "It may be Boston MA in one record and Boston, Lincs in another").
+    /// <paramref name="homeUri"/> is the place at home that is meant, one the row offers; null says the place abroad is right.
+    /// <paramref name="records"/> are the records it is for (<see cref="AbroadKey"/>), or <paramref name="except"/> the records it is
+    /// not for; neither, and it is for every record that waits.
+    /// For every record, where none of the place's records has yet been decided alone, the entity itself is decided as before
+    /// (<see cref="RightAbroadAsync"/>, <see cref="MendAbroadAsync"/>). Otherwise each record is decided for itself through the desk's
+    /// own act (<see cref="ReviewService.DecideRecordsAsync"/>): onto the place at home, or onto the entity it already stands on, which
+    /// records that a person looked at it. The rest stay where they are, and the place stays listed while any record waits.
+    /// </summary>
+    public async Task<AbroadDone> DecideAbroadAsync(ReviewService desk, string dataset, string entityId, string? homePlace, string? homeUri, IReadOnlyList<string>? records, IReadOnlyList<string>? except, string reviewer, string? why = null, CancellationToken ct = default)
+    {
+        var listed = (await PlacesMatchedAbroadAsync(dataset, homePlace, ct, entityId, show: 0)).FirstOrDefault() ?? throw new InvalidOperationException("That place is not on the list any more.");
+        AbroadHome? home = null;
+        if (homeUri is not null) home = listed.Homes.FirstOrDefault(h => h.Uri == homeUri) ?? throw new InvalidOperationException("Choose one of the places at home that the row offers.");
+        var (_, waiting, byRecord) = await AbroadRecordsAsync(listed.Strings, 0, ct);
+        var chosen = waiting;
+        if (records is { Count: > 0 })
+        {
+            if (except is { Count: > 0 }) throw new InvalidOperationException("Name the records the decision is for, or those it is not for, not both.");
+            var named = records.ToHashSet(StringComparer.Ordinal);
+            chosen = waiting.Where(w => named.Contains(AbroadKey(w.StringId, w.System, w.RecordId))).ToList();
+            if (chosen.Count < named.Count) throw new InvalidOperationException("Some of those records are not waiting at this place any more: look at the list again.");
+        }
+        else if (except is { Count: > 0 })
+        {
+            var left = except.ToHashSet(StringComparer.Ordinal);
+            chosen = waiting.Where(w => !left.Contains(AbroadKey(w.StringId, w.System, w.RecordId))).ToList();
+            if (chosen.Count == 0) throw new InvalidOperationException("Tick the records the decision is for: none is ticked.");
+        }
+        if (!byRecord && chosen.Count == waiting.Count)
+            return new AbroadDone(home is null ? await RightAbroadAsync(dataset, listed.EntityId, homePlace, reviewer, why, ct) : await MendAbroadAsync(dataset, listed.EntityId, homePlace, home.Uri, reviewer, ct), true, 0, 0);
+        var target = home is null ? listed.EntityId : home.HolderId ?? home.Uri;
+        var note = (home is null ? "At the checks, for these records the place outside the home country is the one meant" : "At the checks, for these records it is the place of its name at home") + (string.IsNullOrWhiteSpace(why) ? "." : ": " + why.Trim());
+        Entity? entity = null;
+        foreach (var group in chosen.GroupBy(c => c.StringId))
+            (entity, _, _) = await desk.DecideRecordsAsync(dataset, group.Key, [.. group.Select(c => $"rec|{c.System}|{c.RecordId}")], target, reviewer, note, ct);
+        return new AbroadDone(entity!, false, chosen.Count, waiting.Count - chosen.Count);
     }
 
     /// <summary>The place abroad is the one meant: the entity is confirmed, which takes it off the list for good, with a note saying where it was said.</summary>

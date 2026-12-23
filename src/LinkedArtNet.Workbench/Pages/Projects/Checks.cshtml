@@ -401,15 +401,19 @@ else if (Model.Check == "abroad")
     @* places matched outside the home country (the owner, 2026-12-23: "That doesn't mean overseas matches are always wrong, but they
        definitely need checking"; both buttons on each row). Counted first with this condition: 38 on the largest project, right
        and wrong among them. One act a button: the place abroad is right, or it is the one at home the row names; with several at
-       home the row has one choice and one button. Anything harder is the entity's own page. *@
+       home the row has one choice and one button. Anything harder is the entity's own page.
+       BY RECORD since the same day (the owner, at the first page: "I'd want to see the records. It may be Boston MA in one record
+       and Boston, Lincs in another"): each row carries the records its unqualified strings stand in, read as the desk card reads
+       them, each with a box ticked to begin with; the two buttons decide the ticked ones. *@
     <h2>Places matched outside the home country <span class="muted small">@Model.Abroad.Count</span></h2>
+    var abroadRecords = Model.Abroad.Sum(p => p.Waiting);
     @if (Model.HomePlace is null)
     {
         <p class="notice">The project has not said where home is, so nothing can be listed here. Whoever runs the project says where on its <a href="/p/@Model.Dataset/settings#home">Settings</a> page.</p>
     }
     else
     {
-        <p class="small muted">A place whose name was written with nothing to say which place of that name it is, and which the rules matched to one outside @Model.HomePlace, where the gazetteer also has a place of that name in @Model.HomePlace. Not every row is wrong: a book published abroad names a place abroad. Look at the records, then say which it is. A place you confirm leaves the list.</p>
+        <p class="small muted">A place whose name was written with nothing to say which place of that name it is, and which the rules matched to one outside @Model.HomePlace, where the gazetteer also has a place of that name in @Model.HomePlace. Not every row is wrong: a book published abroad names a place abroad, and one name may be one place in one record and another in the next. @(Model.Abroad.Count == 0 ? "" : $"The {Model.Abroad.Count:N0} place{(Model.Abroad.Count == 1 ? "" : "s")} listed stand{(Model.Abroad.Count == 1 ? "s" : "")} in {abroadRecords:N0} record{(abroadRecords == 1 ? "" : "s")} on such a name. ")Each row shows its records: untick those that are another place, then say which place the ticked ones are. A place leaves the list when none of its records waits.</p>
         @if (Model.Abroad.Count == 0) { <p class="notice">Nothing is listed.</p> }
         else
         {
@@ -419,6 +423,10 @@ else if (Model.Check == "abroad")
                 @foreach (var p in Model.Abroad)
                 {
                     var formId = "ab-" + p.Id.GetHashCode().ToString("x");
+                    // the records the row does not show, and whether a press for every record changes the entity itself
+                    var more = p.Waiting - p.Records.Count;
+                    var whole = !p.ByRecord;
+                    var forAll = p.Waiting == 0 ? "every record" : p.Waiting == 1 ? "the 1 ticked" : $"the {p.Waiting:N0} ticked";
                     // where a place is, for a button to name: its chain without the continent and "World", which tell nothing apart
                     Func<string, string> within = chain => string.Join(", ", chain.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
                         .Where(x => x is not ("World" or "Europe" or "Asia" or "Africa" or "Oceania" or "North and Central America" or "South America" or "Antarctica")));
@@ -444,24 +452,70 @@ else if (Model.Check == "abroad")
                             @if (p.HomesInAll > p.Homes.Count) { <div class="muted">and @(p.HomesInAll - p.Homes.Count) more of the name: on the entity's page</div> }
                         </td>
                         <td class="small">
-                            <form method="post" asp-page-handler="RightAbroad" class="inline"><input type="hidden" name="id" value="@p.Id" /><button type="submit" class="secondary small" title="Confirms the entity as it stands; it leaves the list">It is right: @(p.MatchedLabel ?? p.Label) (@within(p.MatchedIn))</button></form>
-                            <form method="post" asp-page-handler="HomeAbroad" id="@formId" class="inline" style="display:block; margin-top:.4rem">
+                            @* one form a row, two buttons: the ticked records are the same for either *@
+                            <form method="post" id="@formId" data-abroad data-more="@more">
                                 <input type="hidden" name="id" value="@p.Id" />
+                                <button type="submit" asp-page-handler="RightAbroad" formnovalidate class="secondary small" title="@(whole ? "With every record ticked, confirms the entity as it stands and it leaves the list. With some unticked, the ticked records alone are marked as looked at and right, and the row stays for the rest." : "Marks the ticked records as looked at and right; the row stays while any record waits.")">It is right, for <span data-ticked>@forAll</span>: @(p.MatchedLabel ?? p.Label) (@within(p.MatchedIn))</button>
+                                <div style="margin-top:.4rem">
                                 @if (p.Homes.Count == 1)
                                 {
                                     <input type="hidden" name="home" value="@p.Homes[0].Uri" />
-                                    <button type="submit" class="secondary small" title="Removes the identifiers of the place abroad and gives the entity the place at home">It is the one at home: @p.Homes[0].Label (@within(p.Homes[0].In))</button>
+                                    <button type="submit" asp-page-handler="HomeAbroad" class="secondary small" title="@(whole ? "With every record ticked, removes the identifiers of the place abroad and gives the entity the place at home. With some unticked, the ticked records alone are decided as the place at home, and the rest stay as they are." : "Decides the ticked records as the place at home; the rest stay as they are.")">It is the one at home, for <span data-ticked>@forAll</span>: @p.Homes[0].Label (@within(p.Homes[0].In))</button>
                                 }
                                 else
                                 {
-                                    <button type="submit" class="secondary small" style="white-space:nowrap" title="Removes the identifiers of the place abroad and gives the entity the place at home that you chose">It is the one at home that I chose</button>
+                                    <button type="submit" asp-page-handler="HomeAbroad" class="secondary small" title="@(whole ? "With every record ticked, removes the identifiers of the place abroad and gives the entity the place at home that you chose. With some unticked, the ticked records alone are decided as that place, and the rest stay as they are." : "Decides the ticked records as the place at home that you chose; the rest stay as they are.")">It is the one at home that I chose, for <span data-ticked>@forAll</span></button>
                                 }
+                                </div>
                             </form>
                         </td>
                     </tr>
+                    @if (p.Records.Count > 0)
+                    {
+                        var severalStrings = p.Records.Select(r => r.String).Distinct().Count() > 1;
+                        <tr>
+                            <td></td>
+                            <td colspan="4" class="small" style="border-top:0; padding-top:0">
+                                <div class="muted">@(p.Waiting == 1 ? "The record it stands in" : $"The {p.Waiting:N0} records it stands in"), on the name written with nothing more@(p.ByRecord ? "; some of its records have been decided already, each for itself, and are not shown" : ""). Untick any that are another place: the buttons decide the ticked ones.</div>
+                                @foreach (var r in p.Records)
+                                {
+                                    var x = r.Record;
+                                    <label style="display:block; font-weight:normal; text-transform:none; letter-spacing:0; margin:.25rem 0">
+                                        <input type="hidden" name="shown" value="@r.Key" form="@formId" />
+                                        <input type="checkbox" name="rec" value="@r.Key" form="@formId" checked data-rec />
+                                        @if (severalStrings) { <span class="muted">“@r.Text” in</span> }
+                                        <strong>@(x.Title ?? "(no title)")</strong>@(x.Date is null ? "" : $" ({x.Date})")
+                                        <span class="muted">· @if (x.Url is not null) { <a href="@x.Url" target="_blank" rel="noopener" title="This record in the @x.SystemName">@x.Record</a> } else { <span title="@x.SystemName">@x.Record</span> }</span>
+                                        @foreach (var f in x.Naming) { <span class="muted">· @f.Name:</span> @string.Join(" · ", f.Values) }
+                                    </label>
+                                }
+                                @if (more > 0)
+                                {
+                                    <label style="display:block; font-weight:normal; text-transform:none; letter-spacing:0; margin:.25rem 0">
+                                        <input type="checkbox" name="rest" value="true" form="@formId" checked data-rest />
+                                        and the @more.ToString("N0") more record@(more == 1 ? "" : "s") not shown here: on the card of @foreach (var s in p.Strings.Where(s => s.Bare).Take(3)) { <a href="/p/@Model.Dataset/review?id=@s.Id" target="_blank" rel="noopener" title="The string's card, with all its records">“@s.Text”</a> }
+                                    </label>
+                                }
+                            </td>
+                        </tr>
+                    }
                 }
                 </tbody>
             </table>
+            <script>
+                // the buttons say how many records they decide, as boxes are ticked and unticked
+                document.querySelectorAll('form[data-abroad]').forEach(function (form) {
+                    var boxes = document.querySelectorAll('input[data-rec][form="' + form.id + '"]'), rest = document.querySelector('input[data-rest][form="' + form.id + '"]');
+                    if (boxes.length === 0) return;
+                    function say() {
+                        var n = Array.prototype.filter.call(boxes, function (b) { return b.checked; }).length + (rest && rest.checked ? Number(form.dataset.more) : 0);
+                        form.querySelectorAll('[data-ticked]').forEach(function (e) { e.textContent = 'the ' + n.toLocaleString() + ' ticked'; });
+                        form.querySelectorAll('button').forEach(function (b) { b.disabled = n === 0; });
+                    }
+                    boxes.forEach(function (b) { b.addEventListener('change', say); });
+                    if (rest) rest.addEventListener('change', say);
+                });
+            </script>
         }
     }
 }

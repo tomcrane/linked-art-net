@@ -6687,7 +6687,7 @@
           "Checks"
         ],
         "summary": "Places matched outside the home country",
-        "description": "A place the rules settled, on a name written with no qualifier, onto a gazetteer\u0027s record that is not in the project\u0027s home place, where the gazetteer has a place of that name at home. Not every row is wrong: each is for a look. A place a person has decided or confirmed is not listed. Empty where the project\u0027s rules name no home place.",
+        "description": "A place the rules settled, on a name written with no qualifier, onto a gazetteer\u0027s record that is not in the project\u0027s home place, where the gazetteer has a place of that name at home. Not every row is wrong, and one name may be two places in two records: each row carries the records its unqualified strings stand in, to be decided together or record by record. A place a person has decided or confirmed is not listed, nor one whose every such record has a decision of its own. Empty where the project\u0027s rules name no home place.",
         "operationId": "ListPlacesAbroad",
         "parameters": [
           {
@@ -6749,7 +6749,7 @@
           "Checks"
         ],
         "summary": "Say a place outside the home country is the one meant",
-        "description": "The entity is confirmed as it stands, with a note, and leaves the list. Refused with 503 while the back end is in maintenance.",
+        "description": "For every record of the place (neither \u0022records\u0022 nor \u0022except\u0022 given, and no record of it decided alone before): the entity is confirmed as it stands, with a note, and leaves the list. For some of its records (\u0022records\u0022: the keys of those meant; or \u0022except\u0022: the keys of those not meant): each is decided for itself onto the entity it already stands on, as the desk decides a record alone, which records that a person looked at it; the others stay, and the place stays listed while any record waits. Refused with 503 while the back end is in maintenance.",
         "operationId": "KeepPlaceAbroad",
         "parameters": [
           {
@@ -6765,7 +6765,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RightAsItIs"
+                "$ref": "#/components/schemas/AbroadRight"
               }
             }
           },
@@ -6841,7 +6841,7 @@
           "Checks"
         ],
         "summary": "Say a place is the one of its name at home",
-        "description": "\u0022home\u0022 is the gazetteer\u0027s record of the place at home, one of those the row offers. Every identifier the entity holds is removed; the entity is merged into the project\u0027s entity that already holds that record or, where none does, given the record. Its strings stay with it. Refused with 503 while the back end is in maintenance.",
+        "description": "\u0022home\u0022 is the gazetteer\u0027s record of the place at home, one of those the row offers. For every record of the place (neither \u0022records\u0022 nor \u0022except\u0022 given, and no record of it decided alone before): every identifier the entity holds is removed; the entity is merged into the project\u0027s entity that already holds that record or, where none does, given the record; its strings stay with it. For some of its records (\u0022records\u0022: the keys of those meant; or \u0022except\u0022: the keys of those not meant): each is decided for itself onto the place at home, as the desk decides a record alone; the others stay on the place abroad, and the place stays listed while any record waits. Refused with 503 while the back end is in maintenance.",
         "operationId": "MendPlaceAbroad",
         "parameters": [
           {
@@ -10508,9 +10508,27 @@
           },
           "home": {
             "type": "string"
+          },
+          "records": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "except": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
           }
         },
-        "description": "The place at home that a listed place is: \u0060Home\u0060 is the gazetteer\u0027s record, one of those the row offers."
+        "description": "The place at home that a listed place is: \u0060Home\u0060 is the gazetteer\u0027s record, one of those the row offers. For the records\r\nnamed in \u0060Records\u0060 (each a record\u0027s \u0060Key\u0060), or for every record but those in \u0060Except\u0060; for all of them when neither is given."
       },
       "AbroadPlace": {
         "required": [
@@ -10521,7 +10539,10 @@
           "matchedLabel",
           "matchedIn",
           "homes",
-          "homesInAll"
+          "homesInAll",
+          "records",
+          "waiting",
+          "byRecord"
         ],
         "type": "object",
         "properties": {
@@ -10565,9 +10586,91 @@
               "string"
             ],
             "format": "int32"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AbroadRecord"
+            }
+          },
+          "waiting": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "byRecord": {
+            "type": "boolean"
           }
         },
-        "description": "A place the rules settled, on a name written with no qualifier, onto a gazetteer\u0027s record outside the home place (\u0060Matched\u0060,\r\n\u0060MatchedLabel\u0060, and \u0060MatchedIn\u0060, the record\u0027s chain of wider places), with the entity\u0027s strings and the places of its\r\nname at home, the most written about first. \u0060Homes\u0060 holds three at most; \u0060HomesInAll\u0060 says how many there are."
+        "description": "A place the rules settled, on a name written with no qualifier, onto a gazetteer\u0027s record outside the home place (\u0060Matched\u0060,\r\n\u0060MatchedLabel\u0060, and \u0060MatchedIn\u0060, the record\u0027s chain of wider places), with the entity\u0027s strings and the places of its\r\nname at home, the most written about first. \u0060Homes\u0060 holds three at most; \u0060HomesInAll\u0060 says how many there are.\r\n\u0060Records\u0060 are the first twelve records its unqualified strings stand in that still want a look (decided by a rule, with no\r\ndecision of their own); \u0060Waiting\u0060 says how many there are in all. \u0060ByRecord\u0060: a record of the place has been decided\r\nalone already, so every further decision here is by record too."
+      },
+      "AbroadRecord": {
+        "required": [
+          "key",
+          "string",
+          "text",
+          "record"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "string": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "text": {
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/CardSourceRecord"
+          }
+        },
+        "description": "A record a listed place\u0027s string stands in. \u0060Key\u0060 names it in a decision; \u0060String\u0060 and \u0060Text\u0060 are the string; \u0060Record\u0060 is the record as the desk card gives it."
+      },
+      "AbroadRight": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "why": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "records": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "except": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "The place abroad is the one meant, for the records named in \u0060Records\u0060, or for every record but those in \u0060Except\u0060; for all of them when neither is given."
       },
       "AbroadString": {
         "required": [

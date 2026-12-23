@@ -145,10 +145,29 @@ public sealed class ChecksModel(IAlignmentApi api) : BackendProjectPageModel(api
     public Task<IActionResult> OnPostNotANamesakeAsync(string id, string? why) => ActAsync("namesakes/right", new RightAsItIs(id, why), new { dataset = Dataset, check = "namesakes" });
 
     /// <summary>The place outside the home country is the one meant: confirmed, and off the list.</summary>
-    public Task<IActionResult> OnPostRightAbroadAsync(string id, string? why) => ActAsync("abroad/right", new RightAsItIs(id, why), new { dataset = Dataset, check = "abroad" });
+    public Task<IActionResult> OnPostRightAbroadAsync(string id, string? why, string[]? rec, string[]? shown, bool rest = false) =>
+        Ticked(rec, shown, rest) is var (records, except, none) && none ? NoneTicked()
+            : ActAsync("abroad/right", new AbroadRight(id, why, records, except), new { dataset = Dataset, check = "abroad" });
+
+    /// <summary>
+    /// The records a row's press is for (2026-12-23: the check decides by record). The row shows some of the place's records, each
+    /// with a box, and one more box for the records it does not show. With that box ticked (or nothing unshown) the press is for
+    /// every record but those unticked; without it, for the ticked ones alone.
+    /// </summary>
+    private static (IReadOnlyList<string>? Records, IReadOnlyList<string>? Except, bool None) Ticked(string[]? rec, string[]? shown, bool rest)
+    {
+        var ticked = (rec ?? []).Distinct(StringComparer.Ordinal).ToList();
+        var unticked = (shown ?? []).Except(ticked, StringComparer.Ordinal).ToList();
+        if (!rest) return (ticked, null, ticked.Count == 0 && unticked.Count > 0);
+        return (null, unticked.Count == 0 ? null : unticked, false);
+    }
+
+    private Task<IActionResult> NoneTicked() => Task.FromResult(Flash("No record was ticked: tick the records the decision is for.", new { dataset = Dataset, check = "abroad" }));
 
     /// <summary>The place is the one of its name at home that the row offered (the one chosen, where it offered several).</summary>
-    public Task<IActionResult> OnPostHomeAbroadAsync(string id, string? home) => ActAsync("abroad/home", new AbroadMend(id, home ?? ""), new { dataset = Dataset, check = "abroad" });
+    public Task<IActionResult> OnPostHomeAbroadAsync(string id, string? home, string[]? rec, string[]? shown, bool rest = false) =>
+        Ticked(rec, shown, rest) is var (records, except, none) && none ? NoneTicked()
+            : ActAsync("abroad/home", new AbroadMend(id, home ?? "", records, except), new { dataset = Dataset, check = "abroad" });
 
     /// <summary>The sixth check's mend: each string ticked is decided as the record whose source cites its book, as "Accept" on its card would decide it.</summary>
     public Task<IActionResult> OnPostMoveCitedAsync(string[]? move) =>

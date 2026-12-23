@@ -48,7 +48,7 @@ public class ChecksApiTests(ApiFixture fixture)
         var abroad = await api.CheckListAsync<AbroadList>("rita", key, "abroad");
         Assert.Empty(abroad.Items);
         Assert.Equal(summary.HomePlace, abroad.HomePlace);
-        Assert.Equal(HttpStatusCode.Conflict, await RefusedAsync(() => api.CheckActAsync("rita", key, "abroad/right", new RightAsItIs("https://data.example.org/nothing/place/none"))));
+        Assert.Equal(HttpStatusCode.Conflict, await RefusedAsync(() => api.CheckActAsync("rita", key, "abroad/right", new AbroadRight("https://data.example.org/nothing/place/none"))));
         Assert.True((await api.CheckListAsync<NamesakeList>("rita", key, "namesakes")).YearsBefore > 0);
 
         // an entity that is no name: listed with its string and the reason the string suggests, decided, and gone

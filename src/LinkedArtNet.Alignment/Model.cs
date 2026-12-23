@@ -527,8 +527,21 @@ public sealed record AbroadHome(string Uri, string Label, string Chain, int Site
 /// Devon in Pennsylvania and Belfast in Maine, and New York and Denver, which are right. <see cref="Homes"/> has the most written
 /// about first.
 /// </summary>
+/// <param name="Records">
+/// The first records its unqualified strings stand in, of those the rules decided and that have no decision of their own (the owner,
+/// 2026-12-23: "I'd want to see the records. It may be Boston MA in one record and Boston, Lincs in another").
+/// </param>
+/// <param name="Waiting">How many such records there are in all.</param>
+/// <param name="ByRecord">Some record of those strings has a decision of its own already: what is left is decided record by record too, never by changing the whole entity.</param>
 public sealed record AbroadPlace(string EntityId, string? Label, string MatchedUri, string? MatchedLabel, string MatchedChain,
-    IReadOnlyList<(long Id, string Raw, int Records)> Strings, IReadOnlyList<AbroadHome> Homes);
+    IReadOnlyList<(long Id, string Raw, int Records)> Strings, IReadOnlyList<AbroadHome> Homes,
+    IReadOnlyList<AbroadRecord> Records, int Waiting, bool ByRecord);
+
+/// <summary>A record a listed place's string stands in: the string, and the record as the desk reads it.</summary>
+public sealed record AbroadRecord(long StringId, string Raw, StringExample Record);
+
+/// <summary>What a decision at the check did: the entity the records now stand on, how many records it was for (0 when the whole entity was decided), and how many still wait.</summary>
+public sealed record AbroadDone(Entity Entity, bool Whole, int Records, int Left);
 
 /// <summary>
 /// A place entity whose imported Wikidata item may be a namesake of the place meant (a check on the store's entities; the owner,

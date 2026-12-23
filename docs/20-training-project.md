@@ -325,7 +325,9 @@ town with namesakes for the desk, a change to what the rules decide, to be count
 not yet hold places, so the four are not yet counted as wrong.
 
 WHAT FOLLOWED (2026-12-23). The owner chose the check: "Places matched outside the home country" is built
-(`checks?check=abroad`; each row offers "It is right" and "It is the one at home"). A project says where home is
+(`checks?check=abroad`; each row offers "It is right" and "It is the one at home"; by record since the same
+day: the row shows the records the name stands in, each ticked, and the buttons decide the ticked ones, so one
+"Boston" can be Massachusetts in one record and Lincolnshire in the next). A project says where home is
 at the build (`build-project --home "United Kingdom"`, which says so plainly when it is not given), afterwards
 (`Align manifest --home`), or on the workbench's Settings page ("Where home is"). The trial was built again WITH
 home, as `training-try7` (`training-try6` removed): the rules STILL settle the four abroad, because the rule that

@@ -54,9 +54,28 @@ public static class CheckEndpoints
     /// <summary>How many places at home a row carries; the rest are counted.</summary>
     private const int HomesShown = 3;
 
-    private static Wire.AbroadPlace Of(AbroadPlace p) =>
-        new(p.EntityId, p.Label, [.. p.Strings.Select(s => new Wire.AbroadString(s.Id, s.Raw, s.Records, s.Raw.IndexOfAny([',', '(', '[']) < 0))], p.MatchedUri, p.MatchedLabel, p.MatchedChain,
-            [.. p.Homes.Take(HomesShown).Select(h => new Wire.AbroadHome(h.Uri, h.Label, h.Chain, h.Sitelinks, h.HolderId, h.HolderLabel))], p.Homes.Count);
+    private static Wire.AbroadPlace Of(AbroadPlace p, ProjectManifest manifest) =>
+        new(p.EntityId, p.Label, [.. p.Strings.Select(s => new Wire.AbroadString(s.Id, s.Raw, s.Records, CurationService.IsBare(s.Raw)))], p.MatchedUri, p.MatchedLabel, p.MatchedChain,
+            [.. p.Homes.Take(HomesShown).Select(h => new Wire.AbroadHome(h.Uri, h.Label, h.Chain, h.Sitelinks, h.HolderId, h.HolderLabel))], p.Homes.Count,
+            // each record as the desk card gives a string's records: the same reading of the store, the same link to the record's own page
+            [.. p.Records.Select(r => new Wire.AbroadRecord(CurationService.AbroadKey(r.StringId, r.Record.Source, r.Record.RecordId), r.StringId, r.Raw,
+                new Wire.CardSourceRecord(r.Record.Source, manifest.SystemName(r.Record.Source), r.Record.RecordId, manifest.RecordUrl(r.Record.Source, r.Record.RecordId), r.Record.Title, r.Record.Date, r.Record.Field,
+                    [.. r.Record.NamingFields().Select(f => new Wire.NamedValues(f.Name, f.Values))], null)))], p.Waiting, p.ByRecord);
+
+    /// <summary>What a decision at the check "places matched outside the home country" did, in words.</summary>
+    private static Wire.CheckDone Said(AbroadDone done, string id, string label, bool home)
+    {
+        var n = $"{done.Records} record{(done.Records == 1 ? "" : "s")}";
+        var left = done.Left == 0 ? "No record of it waits now: it is off the list." : $"{done.Left} record{(done.Left == 1 ? " waits" : "s wait")} here still.";
+        return (done.Whole, home) switch
+        {
+            (true, false) => new($"\"{label}\" confirmed as the place it is matched to; it is off the list.", Ref(done.Entity), false),
+            (true, true) => new(done.Entity.Id != id ? $"\"{label}\": its identifiers of the place abroad removed, and it is merged into \"{done.Entity.Label}\", which is the place at home."
+                : $"\"{label}\": its identifiers of the place abroad removed, and the identifier of the place at home given to it.", Ref(done.Entity), false),
+            (false, false) => new($"\"{label}\": {n} decided as the place abroad, for {(done.Records == 1 ? "that record" : "those records")} only. {left}", Ref(done.Entity), done.Left > 0),
+            (false, true) => new($"\"{label}\": {n} decided as \"{done.Entity.Label}\", the place at home, for {(done.Records == 1 ? "that record" : "those records")} only. {left}", Ref(done.Entity), done.Left > 0),
+        };
+    }
 
     private static Wire.Namesake Of(NamesakePerson p)
     {
@@ -455,27 +474,25 @@ public static class CheckEndpoints
         {
             var (p, refused) = await ReadAsync(http, access, store, projects, project, ct);
             if (refused is not null) return refused;
-            return Results.Ok(new Wire.AbroadList(p!.Manifest.HomePlace, [.. (await p.Curation.PlacesMatchedAbroadAsync(p.Project.Dataset, p.Manifest.HomePlace, ct)).Select(Of)]));
+            return Results.Ok(new Wire.AbroadList(p!.Manifest.HomePlace, [.. (await p.Curation.PlacesMatchedAbroadAsync(p.Project.Dataset, p.Manifest.HomePlace, ct)).Select(x => Of(x, p.Manifest))]));
         })
-        .Listed<Wire.AbroadList>("ListPlacesAbroad", CheckLists.AbroadTitle, "A place the rules settled, on a name written with no qualifier, onto a gazetteer's record that is not in the project's home place, where the gazetteer has a place of that name at home. Not every row is wrong: each is for a look. A place a person has decided or confirmed is not listed. Empty where the project's rules name no home place.");
+        .Listed<Wire.AbroadList>("ListPlacesAbroad", CheckLists.AbroadTitle, "A place the rules settled, on a name written with no qualifier, onto a gazetteer's record that is not in the project's home place, where the gazetteer has a place of that name at home. Not every row is wrong, and one name may be two places in two records: each row carries the records its unqualified strings stand in, to be decided together or record by record. A place a person has decided or confirmed is not listed, nor one whose every such record has a decision of its own. Empty where the project's rules name no home place.");
 
-        checks.MapPost("/abroad/right", (string project, Wire.RightAsItIs body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
+        checks.MapPost("/abroad/right", (string project, Wire.AbroadRight body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
             ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
             {
-                var entity = await p.Curation.RightAbroadAsync(p.Project.Dataset, body.Id, p.Manifest.HomePlace, who, body.Why, ct);
-                return new($"\"{entity.Label}\" confirmed as the place it is matched to; it is off the list.", Ref(entity), false);
+                var label = (await store.GetEntityAsync(body.Id, ct))?.Label ?? body.Id;
+                return Said(await p.Curation.DecideAbroadAsync(p.Desk, p.Project.Dataset, body.Id, p.Manifest.HomePlace, null, body.Records, body.Except, who, body.Why, ct), body.Id, label, home: false);
             }, ct))
-        .Decided("KeepPlaceAbroad", "Say a place outside the home country is the one meant", "The entity is confirmed as it stands, with a note, and leaves the list.");
+        .Decided("KeepPlaceAbroad", "Say a place outside the home country is the one meant", "For every record of the place (neither \"records\" nor \"except\" given, and no record of it decided alone before): the entity is confirmed as it stands, with a note, and leaves the list. For some of its records (\"records\": the keys of those meant; or \"except\": the keys of those not meant): each is decided for itself onto the entity it already stands on, as the desk decides a record alone, which records that a person looked at it; the others stay, and the place stays listed while any record waits.");
 
         checks.MapPost("/abroad/home", (string project, Wire.AbroadMend body, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, IJobStore jobs, JobRunner runner, CancellationToken ct) =>
             ActAsync(http, access, store, projects, jobs, runner, project, async (p, who) =>
             {
                 var label = (await store.GetEntityAsync(body.Id, ct))?.Label ?? body.Id;
-                var entity = await p.Curation.MendAbroadAsync(p.Project.Dataset, body.Id, p.Manifest.HomePlace, body.Home ?? "", who, ct);
-                return new(entity.Id != body.Id ? $"\"{label}\": its identifiers of the place abroad removed, and it is merged into \"{entity.Label}\", which is the place at home."
-                    : $"\"{label}\": its identifiers of the place abroad removed, and the identifier of the place at home given to it.", Ref(entity), false);
+                return Said(await p.Curation.DecideAbroadAsync(p.Desk, p.Project.Dataset, body.Id, p.Manifest.HomePlace, body.Home ?? "", body.Records, body.Except, who, null, ct), body.Id, label, home: true);
             }, ct))
-        .Decided("MendPlaceAbroad", "Say a place is the one of its name at home", "\"home\" is the gazetteer's record of the place at home, one of those the row offers. Every identifier the entity holds is removed; the entity is merged into the project's entity that already holds that record or, where none does, given the record. Its strings stay with it.");
+        .Decided("MendPlaceAbroad", "Say a place is the one of its name at home", "\"home\" is the gazetteer's record of the place at home, one of those the row offers. For every record of the place (neither \"records\" nor \"except\" given, and no record of it decided alone before): every identifier the entity holds is removed; the entity is merged into the project's entity that already holds that record or, where none does, given the record; its strings stay with it. For some of its records (\"records\": the keys of those meant; or \"except\": the keys of those not meant): each is decided for itself onto the place at home, as the desk decides a record alone; the others stay on the place abroad, and the place stays listed while any record waits.");
 
         checks.MapGet("/joined", async (string project, HttpContext http, Access access, IAlignmentStore store, ProjectServices projects, CancellationToken ct) =>
         {

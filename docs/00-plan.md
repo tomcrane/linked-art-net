@@ -120,7 +120,15 @@ fresh reviewer walks the guide on a new project `training-run3`, then adds a lat
    family", Spire to "Apex Consultants Ltd", a schooner), which are also where the large right ones are (Methuen
    75, Cassell 70, Constable 55): 67 one-word names in 517 records, 112 longer names in 416. PROPOSED, once, no
    further tuning: A as it is; B for names of two words or more; the one-word names stay with the desk and the
-   families. HIS WORD the same evening: "yes". BEING WRITTEN into the matching code by a fork (each rule its own method name, a dry-run list, taken back by run); I back up and apply to pmc-2026 after reading its lists.
+   families. HIS WORD the same evening: "yes". WRITTEN (`7ed7abf`, `Align publisher-rule`, methods `publisher-place` and
+   `publisher-body`) and APPLIED to pmc-2026 after a backup (linkedart-20261223-1832): 129 names in 343 records
+   and 111 names in 415; waiting publishers 1,396 to 1,156 names. Measured on `pmc-families` against what a person
+   later decided for the same names: 85 of 90 agree, 1 plainly wrong (a gallery's Seoul branch for its London one),
+   4 a person's choice of a house or person over the firm. TAKEN BACK by `Align publisher-rule --dataset pmc-2026
+   --take-back` (one rule with `--method`). DONE WITH THIS RULE: no further tuning. OPEN: a command over waiting
+   names only, not part of the ordinary matching of a new project; no check page lists these decisions; the
+   publisher field is named by an option (the rules have no role that marks a publisher's field); the desk's list by
+   these methods not yet seen in the browser.
 STILL OPEN in the training project: the key's `alone` from a measured build and the "how am I doing" page (one
 reading, built together); places and publishers in the key; the archive and the third set; a button to remove a
 project; the starter of a project cannot add a colleague; invented titles repeat (the "reprint, perhaps" hint fires

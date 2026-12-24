@@ -103,15 +103,21 @@ HIS WORDS THAT GOVERN WHAT FOLLOWS:
    bare names. KNOWN: two archive sources with the same references would collide in the output's paths; a
    letter under a series carries a note of ALL the series' names; an archive of several EAD files and two
    archives in one project are untested.
-   THE THIRD SET, design AGREED 2026-12-24 ("Yes this all sounds good"): Fenn's photographs as the volunteers'
-   CSV with their own column names (about 150 rows), read through a page "How is this file read?" shown for a
-   file that is neither MARC nor EAD: each column with its count and samples from the file; the person says what
-   each is (number, title, date, person, body, place, subject, note, ignore; several names in a cell and their
-   separator); a dry run with a readable list before saving; Dublin Core's names arrive filled in as a preset;
-   NO AI. Lessons: names as a man wrote them ("Mr Lutyens"), several names in a cell, places by the nearest
-   signpost, names only in the description, a row that gives the archive's reference. Output through the
-   existing table of fields. To build: a CSV reader, the page and dry run, rules held PER SOURCE (one slot per
-   project today; the first project's output to be proved unchanged), the generator's part and key, guide step 9.
+   THE THIRD SET, DONE 2026-12-24 (00c2862, a6cbd98, 0a2a4a6): Fenn's photographs (training/photographs.json, 149
+   rows -> photographs.csv + key, lesson 16) read through the page "How is this file read?" for a file that is
+   neither MARC nor EAD (delimited text, other XML): columns with counts and samples, what each is, a dry run, a
+   Dublin Core preset, NO AI; rules held per source; the first project's records writing compared over 3,000
+   records, unchanged. Tried on training-ada through Settings: 149 records, 57 names; matched 18, queued 13, own
+   26. Guide step 9 with two pictures. STILL: (1) the column that gives the archive's reference has no kind of its
+   own (it reaches the output only through the table of fields; a link like the archive's "related" is not made);
+   (2) the photographs' output not yet written or read; (3) in Settings, typing a new source's name does not move
+   the select off "more of ..."; (4) "exact-name" joins with no authority (Miss Jekyll, Harold Fenn, Dr Whitlow,
+   Marrowfield) not read to see what they joined; (5) a semicolon-delimited or UTF-16 file, a large CSV, untried;
+   (6) the pages seen in the browser for a project's added file only, not for a NEW project from a CSV, nor the
+   change-later path. PICTURES (an experiment, reports/photos, git-ignored, not in the training set): 95 drawn
+   (real places, anything with people; captioned "a drawing, not a photograph"), 23 of 54 made by the owner with
+   an image generator for the invented places and finished to match, 31 still to make; he may give them IIIF
+   addresses, and the spreadsheet then gains a column for the address.
    FOR THE NEXT USABILITY RUN, seen in that load and not tuned: a heading with a calling added after the dates
    found nothing where the person is not already in the project (Weaver; Jekyll and Lutyens joined because the
    library had them); "Herapath family" took an authority's family of that name with no other evidence; an

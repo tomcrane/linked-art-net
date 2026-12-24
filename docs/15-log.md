@@ -1410,3 +1410,11 @@ claude). Mended from it: record-by-record decisions counted on the front page an
   into EAD with a key; added to training-ada through Settings and matched; the guide's step 8 rewritten.
   His longer-term note on what a model's reading of description could say beyond names is in doc 21.
 - Tests at the last commit: Alignment 425, Api 100, Workbench 14.
+- The archive is written to the output (sets and objects, ISAD(G) notes, links to the library's records); a page
+  for descriptions that are not written (a rule, tried, saved, taken back). Six published EAD samples read: EAD3's
+  second schema recognised, containers kept, a component's own id used where it has no reference code.
+- The third set: his word on the design; the page "How is this file read?" with a CSV reader and rules per
+  source; Fenn's photographs written (149 rows) with a key; loaded into training-ada as a learner would; guide
+  step 9. On his asking, pictures for the cards as an experiment outside the set: drawn ones for real places and
+  people, generated ones (his, by an image generator) for the invented places only.
+- Tests at the last commit: Alignment 441, Api 105, Workbench 15.

@@ -306,4 +306,22 @@ public class EadCollectTests(PostgresFixture pg)
         }
         finally { Directory.Delete(folder, true); }
     }
+
+    [Fact]
+    public void EAD3_under_its_second_schema_is_EAD_and_a_container_is_kept_with_its_kind()
+    {
+        var file = Path.Combine(Path.GetTempPath(), "ead-" + Guid.NewGuid().ToString("N") + ".xml");
+        try
+        {
+            File.WriteAllText(file, """
+                <ead xmlns="http://ead3.archivists.org/schema/undeprecated/"><archdesc level="collection"><did><unitid>X</unitid><unittitle>Papers</unittitle></did>
+                <dsc><c><did><container type="box">1</container><container type="folder">12</container><unittitle>Letters</unittitle></did></c></dsc></archdesc></ead>
+                """, new System.Text.UTF8Encoding(true));
+            Assert.True(ExportProfiler.IsEad(file));
+            var read = EadReader.Records(file).Select(r => r!).ToList();
+            Assert.Equal(2, read.Count);
+            Assert.Contains("\"container\":[\"box 1\",\"folder 12\"]", read[1].FieldsJson.Replace(" ", "").Replace("box1", "box 1").Replace("folder12", "folder 12"));
+        }
+        finally { File.Delete(file); }
+    }
 }

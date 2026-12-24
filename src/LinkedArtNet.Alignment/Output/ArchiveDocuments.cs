@@ -134,6 +134,7 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
             ("userestrict", () => Aat.RightsStatement, "Conditions governing reproduction"),
             ("arrangement", () => Aat.Note, "System of arrangement"),
             ("relatedmaterial", () => Aat.Note, "Related material"),
+            ("container", () => Aat.Note, "Container"),
             ("note", () => Aat.Note, "Note"),
         ],
         new HashSet<string>(StringComparer.OrdinalIgnoreCase),

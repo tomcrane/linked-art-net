@@ -377,7 +377,8 @@ public static class ExportProfiler
         if (RootTag.Match(text, BeforeRoot.Match(text).Length) is not { Success: true } root || root.Groups[2].Value != "ead") return false;
         var prefix = root.Groups[1].Value;
         var declared = Regex.Match(root.Groups[3].Value, (prefix.Length == 0 ? @"\sxmlns" : @"\sxmlns:" + Regex.Escape(prefix)) + @"\s*=\s*[""']([^""']*)[""']");
-        return declared.Success ? declared.Groups[1].Value is Ead2002Namespace or Ead3Namespace : prefix.Length == 0;
+        // EAD3 has two schemas (the plain one, and the one that keeps elements it deprecated), each under the same address
+        return declared.Success ? declared.Groups[1].Value == Ead2002Namespace || declared.Groups[1].Value.StartsWith(Ead3Namespace, StringComparison.Ordinal) : prefix.Length == 0;
     }
 
     /// <summary>

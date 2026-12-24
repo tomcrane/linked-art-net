@@ -180,6 +180,10 @@ public static class EadReader
         foreach (var extent in Children(did, "physdesc").Concat(Children(did, "physdescstructured"))) Field("extent", Plain(extent));
         foreach (var summary in Children(did, "abstract")) Field("abstract", Paragraphs(summary));
         foreach (var keeper in Children(did, "repository")) Field("repository", Plain(keeper));
+        // where it is kept: "box 1", "folder 12" (the kind from the type, or EAD3's local type, where one is given)
+        foreach (var box in Children(did, "container"))
+            if (Plain(box) is { Length: > 0 } number)
+                Field("container", (((string?)box.Attribute("type") ?? (string?)box.Attribute("localtype"))?.Trim() is { Length: > 0 } kind ? kind + " " : "") + number);
         // the numbers and targets the description itself gives (never those of a description below it): one that is the number
         // of a record of another of the project's sources is what makes a link to that record when the output is written
         foreach (var e in Own(description).Where(o => o.Name.LocalName != "dsc" && !Component.IsMatch(o.Name.LocalName)).SelectMany(o => o.DescendantsAndSelf()))

@@ -108,9 +108,7 @@ HIS WORDS THAT GOVERN WHAT FOLLOWS:
    neither MARC nor EAD (delimited text, other XML): columns with counts and samples, what each is, a dry run, a
    Dublin Core preset, NO AI; rules held per source; the first project's records writing compared over 3,000
    records, unchanged. Tried on training-ada through Settings: 149 records, 57 names; matched 18, queued 13, own
-   26. Guide step 9 with two pictures. STILL: (1) the column that gives the archive's reference has no kind of its
-   own (it reaches the output only through the table of fields; a link like the archive's "related" is not made);
-   (2) the photographs' output not yet written or read; (3) in Settings, typing a new source's name does not move
+   26. Guide step 9 with two pictures. STILL: (3) in Settings, typing a new source's name does not move
    the select off "more of ..."; (4) "exact-name" joins with no authority (Miss Jekyll, Harold Fenn, Dr Whitlow,
    Marrowfield) not read to see what they joined; (5) a semicolon-delimited or UTF-16 file, a large CSV, untried;
    (6) the pages seen in the browser for a project's added file only, not for a NEW project from a CSV, nor the

@@ -8,7 +8,7 @@ changes the file.
 Projects, then **New project**. (If there is no such link, whoever runs your workbench has not let people start
 projects: ask them.)
 
-Picture: the New project page, filled in.
+![The New project page, filled in](img/01-new-project.jpg)
 
 ## Do
 
@@ -34,7 +34,7 @@ and how many distinct names were found in them (about 720).
 
 It stops because what you say about families of names is read by the matching that follows. That is step 2.
 
-Picture: the build, stopped for the families.
+![The build, stopped for the families](img/01-build-stopped.png)
 
 ## Then true
 

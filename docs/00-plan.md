@@ -54,9 +54,15 @@ HIS WORDS THAT GOVERN WHAT FOLLOWS:
   data)."
 
 **NEXT, THE WIDER GOALS, in this order:**
-1. FINISH THE TRAINING PROJECT: pictures in the guide (`training/guide/`, eight pages, text only); a way to get
-   `training/library.marcxml` without the repository (a link from Help); the archive set and the third (Dublin
-   Core) set; the key's `alone` from a measured build with the "how am I doing" page (one reading, built
+1. FINISH THE TRAINING PROJECT. DONE 2026-12-24: the guide in the workbench's Help (`/help/training`, a page a
+   step, the history beside it, `library.marcxml` and `key.json` as downloads, all built in from `training/`;
+   the new-project page points there; `447d154`), and its ten PICTURES (`training/guide/img/`, taken from a
+   project made as step 1 says, `training-ada`, kept; the entity's page from `training-run3`). FOUND taking them:
+   the Families page of the training set says every family "would settle 0" and opens with "From here on, the
+   desk does as well", while step 2 of the guide sends the learner there to sort the Thackwrays (the planted
+   houses are the lesson): the line that scales to a small project needs another look, or the guide a sentence.
+   His earlier answer (doc 20, question 4) was the guide "in the docs site I think": it is not there yet.
+   STILL: the archive set and the third (Dublin Core) set; the key's `alone` from a measured build with the "how am I doing" page (one reading, built
    together); places and publishers in the key; a second file for guide 08; a button to remove a project; the
    starter of a project able to add a colleague; invented titles repeat (the "reprint, perhaps" hint fires
    falsely); the front page says no family is worth sorting on a small project.

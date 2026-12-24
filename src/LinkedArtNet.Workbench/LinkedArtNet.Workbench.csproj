@@ -23,7 +23,7 @@
     <!-- the learner's guide to the training catalogue at /help/training, with the catalogue itself and its answers to download:
          a learner has a workbench and no copy of this repository (the owner, 2026-12-24) -->
     <EmbeddedResource Include="..\..\training\guide\*.md" LogicalName="training/%(Filename)%(Extension)" />
-    <EmbeddedResource Include="..\..\training\guide\img\*.png" LogicalName="training/img/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\training\guide\img\*.png;..\..\training\guide\img\*.jpg" LogicalName="training/img/%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\training\history.md" LogicalName="training/history.md" />
     <EmbeddedResource Include="..\..\training\library.marcxml" LogicalName="training/files/library.marcxml" />
     <EmbeddedResource Include="..\..\training\key.json" LogicalName="training/files/key.json" />

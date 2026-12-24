@@ -26,7 +26,7 @@ Your own figures will differ by what you decided in steps 2 and 4. In particular
 "n.p." or a stray letter is not a name, those rows are gone from the second check: you did its work from the other
 side. The first check is different: see its section. Read both anyway.
 
-Picture: the table of checks.
+![The table of checks](img/05-checks.png)
 
 ## Do
 

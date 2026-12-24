@@ -19,7 +19,9 @@ The rules leave a name for a person in one of two states, and they are reached d
 
 Most of the cards this step names are of the second kind. Search for each.
 
-Picture: one card whole, "Barry, Charles", with its record and its candidates.
+![The card for "Barry, Charles": its record, and the first candidate](img/04-card-top.png)
+
+![Further down the same card: two more candidates](img/04-card-candidates.png)
 
 ## Notice, on any card
 

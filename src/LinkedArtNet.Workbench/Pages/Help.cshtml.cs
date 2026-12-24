@@ -75,7 +75,7 @@ public sealed class HelpModel : PageModel
     {
         if (folder is not ("files" or "img") || name.IndexOfAny(['/', '\\']) >= 0) return null;
         if (Assembly.GetExecutingAssembly().GetManifestResourceStream($"training/{folder}/{name}") is not { } stream) return null;
-        return (stream, Path.GetExtension(name).ToLowerInvariant() switch { ".png" => "image/png", ".json" => "application/json", ".marcxml" or ".xml" => "application/xml", _ => "application/octet-stream" });
+        return (stream, Path.GetExtension(name).ToLowerInvariant() switch { ".png" => "image/png", ".jpg" => "image/jpeg", ".json" => "application/json", ".marcxml" or ".xml" => "application/xml", _ => "application/octet-stream" });
     }
 
     /// <summary>A scenario's picture from the assembly, by its file name; null when there is none of the name.</summary>

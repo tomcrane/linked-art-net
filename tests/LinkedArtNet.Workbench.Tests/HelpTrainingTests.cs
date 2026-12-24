@@ -34,6 +34,12 @@ public class HelpTrainingTests(WorkbenchFixture wb)
         }
         Assert.Contains("href=\"/help#", await anyone.GetStringAsync("/help/training/04-the-desk"));   // the workbench guide's own section on the desk
 
+        // a step's pictures are served beside it
+        Assert.Contains("src=\"/help/training/img/04-card-top.png\"", await anyone.GetStringAsync("/help/training/04-the-desk"));
+        using var picture = await anyone.GetAsync("/help/training/img/04-card-top.png");
+        Assert.Equal((HttpStatusCode.OK, "image/png"), (picture.StatusCode, picture.Content.Headers.ContentType?.MediaType));
+        Assert.Null(picture.Content.Headers.ContentDisposition);
+
         // the catalogue comes as a file to keep
         using var file = await anyone.GetAsync("/help/training/files/library.marcxml");
         Assert.Equal(HttpStatusCode.OK, file.StatusCode);

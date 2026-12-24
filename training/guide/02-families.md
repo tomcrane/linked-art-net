@@ -19,7 +19,7 @@ thing. What you say is kept with the project's rules and holds for every record,
 - On a catalogue this small the workbench may say that no family is worth sorting before the desk. That is its
   arithmetic, and for real work you would follow it. Here, sort the three below anyway: they are the lesson.
 
-Picture: the list of families, with "thackwray" and "press" in sight.
+![The list of families, from "press" to "thackwray"](img/02-families.png)
 
 ## Do
 

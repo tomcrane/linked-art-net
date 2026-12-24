@@ -9,7 +9,7 @@ Open **Entities**. Every person, body, place and subject the project has, each w
 Her page shows every way she was written and every record. To see who decided each spelling and how, read the
 strings listed on her page (where there are many, the link "all the strings" shows the rest): the spellings you decided in step 4 are there.
 
-Picture: an entity's page, with its names and who decided each.
+![An entity's page: the strings it stands for, its other names, its identifiers](img/06-entity.png)
 
 ## Variants
 

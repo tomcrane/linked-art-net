@@ -23,7 +23,7 @@ Your project's front page.
 - "Where you can work": families, the desk, the checks, names nothing was found for. Each has a count. These are
   the next four steps of this walk.
 
-Picture: the front page's four figures and the bar.
+![The front page: the bar, the journey and the four ways in](img/03-front-page.png)
 
 ## Do
 

@@ -19,7 +19,7 @@ yet":
 - **008**: the coded details of a record (dates, country, language).
 - **245 $c**: the statement of responsibility: what the title page says of who the book is by ("Robert Adam.").
 
-Picture: the two undecided rows.
+![The two rows not decided yet](img/07-undecided.png)
 
 ### Do
 
@@ -55,7 +55,7 @@ minute for this catalogue.
 The page names the folder and what it holds: about 1,800 documents, among them 600 objects (the copies) and 600
 texts (the works), and the people, bodies and places.
 
-Picture: "What it holds".
+![What the written output holds](img/07-what-it-holds.png)
 
 ## Reading it
 

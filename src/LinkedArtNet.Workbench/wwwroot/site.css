@@ -69,6 +69,8 @@ details.help p { margin: 0.75rem 0 0; max-width: 60rem; color: inherit; }
 .guide { max-width: 50rem; }
 .guide h1 { margin-top: 0; }
 .guide h2 { margin-top: 2.5rem; }
+/* a picture of a page, in a guide: framed, so that it is not taken for the page itself */
+.guide img { max-width: 100%; height: auto; display: block; margin: 0.75rem 0 1.75rem; border: 1px solid #b8b8b8; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
 .guide table { border-collapse: collapse; width: 100%; margin: 1rem 0 2rem; font-size: 0.95rem; }
 
 /* ---- the desk: cards, scores, tags ----------------------------------------------------------------------------- */

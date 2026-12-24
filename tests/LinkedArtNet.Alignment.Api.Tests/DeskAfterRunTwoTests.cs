@@ -196,6 +196,8 @@ public class DeskAfterRunTwoTests(ApiFixture fixture)
         Assert.Contains("The form is on the project's list of strings that are not names", done.Said);
         Assert.Equal([.. before, "Printed for the author"], await ListedAsync());
         Assert.True((await fixture.Factory.Services.GetRequiredService<ProjectServices>().GetAsync(key))!.Reconciler.IsNotName("[printed for the author]"));
+        // and that is no saving of rules to the front page: the form decided the name it was said of (found 2026-12-24)
+        Assert.Null((await api.StandingAsync("rita", key)).Since?.RulesSaved);
 
         // a record that wants fixing is one record's slip: never listed, whatever is asked
         done = await api.DeskActAsync("rita", key, slip, "not-a-name", new DeskAct(Reason: DeskWords.RecordWantsFixing, Always: true));

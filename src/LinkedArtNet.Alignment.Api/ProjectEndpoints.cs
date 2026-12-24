@@ -290,7 +290,19 @@ public static partial class ProjectEndpoints
             // where it kept none, or they cannot be read, the day of the saving is all there is to go by.
             var rulesDiffer = true;
             if (lastRun?.ManifestJson is { Length: > 0 } ran)
-                try { rulesDiffer = !System.Text.Json.Nodes.JsonNode.DeepEquals(System.Text.Json.Nodes.JsonNode.Parse(ran), System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(context.Reconciler.Options))); }
+                try
+                {
+                    // two parts of the options change at the desk and are no saving of rules: the families (named apart, above) and the
+                    // forms a person has said are no name, each of which decided the name it was said of when it was said (found
+                    // 2026-12-24: "the rules saved" on a project where a reviewer had said "n.p." is no name)
+                    static System.Text.Json.Nodes.JsonNode? Rules(string json)
+                    {
+                        var node = System.Text.Json.Nodes.JsonNode.Parse(json);
+                        if (node is System.Text.Json.Nodes.JsonObject o) { o.Remove("Families"); o.Remove("NotNames"); }
+                        return node;
+                    }
+                    rulesDiffer = !System.Text.Json.Nodes.JsonNode.DeepEquals(Rules(ran), Rules(JsonSerializer.Serialize(context.Reconciler.Options)));
+                }
                 catch (JsonException) { }
             var since = new Wire.StandingSince(last, families.Count,
                 last is not null && rulesDiffer && p.UpdatedAt > last && (families.Count == 0 || p.UpdatedAt > families.Max(f => f.At!.Value).AddMinutes(1)) ? p.UpdatedAt : null,

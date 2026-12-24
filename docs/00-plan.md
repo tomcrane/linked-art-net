@@ -74,8 +74,24 @@ HIS WORDS THAT GOVERN WHAT FOLLOWS:
    awkward dates, a closed file left out by a rule the learner sets, names only in the prose; scope notes written
    RICH IN NAMES that the bench does not yet read (recognition by a model is later, his word; doc 21, with his
    note of the same day on what such a reading could say beyond names: correspondence, the development of ideas).
-   ORDER: the EAD reader first (tested on published samples too), the generator's archive part and key, an
-   output profile for an archive from the workbench, the leave-out rule from a page, a guide page and pictures.
+   DONE 2026-12-24 (b442532, 4a6bd76): the EAD reader (EAD 2002 and EAD3, no project rules; contexts archperson,
+   archfamily, archbody, archplace, archsubject, archgenre; a project from EAD alone, or EAD added from Settings);
+   training/archive.json (126 descriptions, 58 names) made by `make-training` into archive.ead.xml and
+   archive-key.json, both downloads in Help; guide step 8 "The archive: a second source". SEEN on training-ada,
+   added through Settings: 126 records, 49 new names, 34 matched, 3 waiting, 12 the project's own; Wynter, Jekyll,
+   both Josiahs, the firm and the Institute joined the library's entities with nobody deciding.
+   STILL, in order: (1) WRITING the archive's descriptions (the writer is tied to the first project's export:
+   take the levels and parents from what the reader stored, the system as a parameter, the button to route an
+   archive to it); (2) the leave-out rule for a closed file, set from a page; (3) the link from a description to
+   a library record (in the file as relatedmaterial/bibref/num, kept as text, not yet a link); (4) step 8's
+   pictures; (5) the reader on PUBLISHED EAD samples (needs his word for the downloads) and on a large file (it
+   loads a file whole).
+   FOR THE NEXT USABILITY RUN, seen in that load and not tuned: a heading with a calling added after the dates
+   found nothing where the person is not already in the project (Weaver; Jekyll and Lutyens joined because the
+   library had them); "Herapath family" took an authority's family of that name with no other evidence; an
+   authority number given with a name is taken at its word (the planted wrong one for Veitch of Exeter was);
+   after an archive is added the front page may say the rules were saved since the last matching until the new
+   names are matched; a description's page does not show its place in the tree.
    THEN the third (Dublin Core) set, which needs the page where a person confirms how an unknown file is read; the key's `alone` from a measured build with the "how am I doing" page (one reading, built
    together); places and publishers in the key; a second file for guide 08; a button to remove a project; the
    starter of a project able to add a colleague; invented titles repeat (the "reprint, perhaps" hint fires

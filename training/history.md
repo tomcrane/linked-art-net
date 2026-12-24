@@ -109,5 +109,5 @@ Each lesson of the guide takes one of these in turn.
 
 *Credit: the institution, its staff, donors and town were invented for this project (Claude Fable 5.2 with the
 project's owner, December 2026). Statements about real people and bodies are from general knowledge and are to be
-checked against the authority records when the lessons are written: the Horticultural Society of London became the
+checked against the authority records: the Horticultural Society of London became the
 Royal Horticultural Society; James Veitch & Sons were nurserymen; the Adam family were architects.*

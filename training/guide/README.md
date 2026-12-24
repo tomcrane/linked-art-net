@@ -1,11 +1,11 @@
 # Learning the workbench on the training catalogue
 
-SECOND DRAFT, 2026-12-23: corrected after one reviewer followed the first from end to end. Where a page of the
-workbench does not do what a step says, the guide is as likely to be wrong as the page. Say which.
-
 This is a walk through the alignment workbench on a catalogue that belongs to nobody: the 600 records of
 **The Example Library and Archive**, a made-up institution. The records are invented. The people, bodies and
 places in most of them are real, because names can only be matched against real authority files.
+
+The walk uses the library's catalogue alone. The archive and the photographs that the history speaks of are not
+part of it.
 
 It takes an afternoon, and can be done a step at a time. Nothing in it can harm another project: you make a
 project of your own, and can throw it away and make it again.
@@ -30,8 +30,7 @@ project of your own, and can throw it away and make it again.
 | 7 | [The output](07-the-output.md) | what each field becomes; writing the Linked Art; reading it |
 | | [Afterwards: adding a file](08-adding-a-file.md) | not part of the walk: what happens when more records arrive |
 
-Each step says what to OPEN, what to NOTICE, what to DO and what should THEN BE TRUE. The pictures were taken on
-2026-12-24 from a project made as step 1 says; a page may have changed a little since.
+Each step says what to OPEN, what to NOTICE, what to DO and what should THEN BE TRUE.
 
 ## The answers
 
@@ -39,9 +38,7 @@ Each step says what to OPEN, what to NOTICE, what to DO and what should THEN BE 
 it is the project's own, with a reason. It is one cataloguer's reading. Where you decided otherwise and can say
 why, you may be right. Look after deciding, not before.
 
-## What this walk does not yet have
+## One caution
 
-- The archive and the third, smaller set the history speaks of: only the library is made.
-- A page that compares your decisions with the key. Until there is one, the key is read by hand.
-- The paid helper ("Ask AI") is not part of the walk. Do not press it unless whoever runs your workbench says to:
-  each press is charged to them.
+The paid helper ("Ask AI") is not part of the walk. Do not press it unless whoever runs your workbench says to:
+each press is charged to them.

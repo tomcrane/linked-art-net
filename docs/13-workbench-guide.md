@@ -1,8 +1,7 @@
 # Using the alignment workbench
 
-Status: first draft, 2026-10-19, written for the people who will use the workbench rather than for developers.
+Written for the people who use the workbench rather than for developers.
 The design behind it is [12-workbench.md](12-workbench.md); the machinery is [11-alignment-store.md](11-alignment-store.md).
-Wording to be revised with the owner.
 
 ## 1. What the workbench is for
 

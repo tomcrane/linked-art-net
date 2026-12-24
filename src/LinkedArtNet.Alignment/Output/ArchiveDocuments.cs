@@ -187,32 +187,85 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
         }
     }
 
+    /// <summary>The descriptions of an export and the make it is of: EAD where the file is EAD, otherwise the first archive system's export.</summary>
+    public static async Task<(IReadOnlyList<ArchiveDescription> Descriptions, ArchiveMake Make)> ReadAsync(string exportPath, CancellationToken ct = default)
+    {
+        if (ExportProfiler.IsEad(exportPath)) return (OfEad(exportPath).ToList(), Ead);
+        var read = new List<ArchiveDescription>();
+        await foreach (var description in OfDScribeAsync(exportPath, ct)) read.Add(description);
+        return (read, DScribe);
+    }
+
     /// <summary>Writes the descriptions of an export: EAD where the file is EAD, otherwise the first archive system's export.</summary>
     public async Task<Report> WriteAsync(string dataset, string identifierBase, string exportPath, string folder, int? limit = null, string? under = null,
         IProgress<string>? progress = null, CancellationToken ct = default)
     {
-        if (ExportProfiler.IsEad(exportPath)) return await WriteAsync(dataset, identifierBase, OfEad(exportPath).ToList(), Ead, folder, limit, under, progress, ct);
-        var read = new List<ArchiveDescription>();
-        await foreach (var description in OfDScribeAsync(exportPath, ct)) read.Add(description);
-        return await WriteAsync(dataset, identifierBase, read, DScribe, folder, limit, under, progress, ct);
+        var (read, make) = await ReadAsync(exportPath, ct);
+        return await WriteAsync(dataset, identifierBase, read, make, folder, limit, under, progress, ct);
     }
+
+    /// <summary>A description that is not written.</summary>
+    /// <param name="Rule">The rule that leaves it out, by its place among the rules: the first that holds for it, or for a description beneath one left out, the rule of that one.</param>
+    /// <param name="Under">Null where a rule holds for the description itself; otherwise the nearest description above it that a rule leaves out, with which it goes.</param>
+    public sealed record LeftOutDescription(string Reference, int Rule, string? Under);
+
+    /// <summary>The descriptions as the writer holds them: each reference once (the last read stands), in the order first met.</summary>
+    public static (Dictionary<string, ArchiveDescription> Records, List<string> Order) Once(IEnumerable<ArchiveDescription> descriptions)
+    {
+        var records = new Dictionary<string, ArchiveDescription>(StringComparer.OrdinalIgnoreCase);
+        var order = new List<string>();
+        foreach (var record in descriptions) { var refNo = record.Reference; if (!records.ContainsKey(refNo)) order.Add(refNo); records[refNo] = record; }
+        return (records, order);
+    }
+
+    /// <summary>The levels above a description, the nearest first, as the make finds them: every reference this one's is cut from; or the one it names, and those above that.</summary>
+    public static IEnumerable<string> Above(string refNo, IReadOnlyDictionary<string, ArchiveDescription> records, ArchiveMake make)
+    {
+        if (make.ParentByReference) { for (var cut = refNo.LastIndexOf('/'); cut > 0; cut = refNo.LastIndexOf('/', cut - 1)) yield return refNo[..cut]; yield break; }
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { refNo };
+        for (var up = records.GetValueOrDefault(refNo)?.Parent; up is not null && seen.Add(up); up = records.GetValueOrDefault(up)?.Parent) yield return up;
+    }
+
+    /// <summary>
+    /// WHAT THE PROJECT'S RULES LEAVE OUT, which is what the writer does not write and what a page shows before a rule is
+    /// saved: the descriptions a rule holds for, and everything that sits under one of them (the owner, 2026-12-21, of a
+    /// catalogued file under a draft). In the order the descriptions were read, those a rule holds for first.
+    /// </summary>
+    public static IReadOnlyList<LeftOutDescription> LeftOutOf(IReadOnlyDictionary<string, ArchiveDescription> records, IReadOnlyList<string> order, ArchiveMake make, IReadOnlyList<LeaveOut> rules)
+    {
+        if (rules.Count == 0) return [];
+        var byRule = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var left = new List<LeftOutDescription>();
+        foreach (var refNo in order)
+            if (Output.LeaveOut.FirstOf(rules, field => Values(records[refNo], field)) is { } rule) { byRule[refNo] = rule; left.Add(new(refNo, rule, null)); }
+        if (byRule.Count == 0) return left;
+        foreach (var refNo in order)
+            if (!byRule.ContainsKey(refNo) && Above(refNo, records, make).FirstOrDefault(byRule.ContainsKey) is { } above) left.Add(new(refNo, byRule[above], above));
+        return left;
+    }
+
+    /// <summary>A field of a description by the heading a person knows it under, where the make gives it one.</summary>
+    public static string? HeadingOf(ArchiveMake make, string field)
+    {
+        bool Is(string? name) => name is not null && name.Equals(field, StringComparison.OrdinalIgnoreCase);
+        if (make.Prose.FirstOrDefault(p => Is(p.Field)) is { Heading: { } heading }) return heading;
+        return Is(make.Title) ? "Title" : Is(make.Date) ? "Date" : Is(make.DateNormal) ? "Date, as a machine reads it" : Is(make.Level) ? "Level" : Is(make.Repository) ? "Repository"
+            : Is(make.AlternativeReference) ? "Alternative reference" : Is(make.Reference) ? "Reference" : null;
+    }
+
+    /// <summary>The values a description has of a field, by the field's name in any case, none of them empty.</summary>
+    public static IEnumerable<string> ValuesOf(ArchiveDescription record, string field) => Values(record, field);
 
     /// <summary>Writes descriptions, however they were read, as documents: the names of their fields are the make's.</summary>
     public async Task<Report> WriteAsync(string dataset, string identifierBase, IEnumerable<ArchiveDescription> descriptions, ArchiveMake make, string folder, int? limit = null, string? under = null,
         IProgress<string>? progress = null, CancellationToken ct = default)
     {
         var @base = identifierBase.TrimEnd('/') + "/";
-        var records = new Dictionary<string, ArchiveDescription>(StringComparer.OrdinalIgnoreCase);
-        var order = new List<string>();
-        foreach (var record in descriptions) { var refNo = record.Reference; if (!records.ContainsKey(refNo)) order.Add(refNo); records[refNo] = record; }
-        // the level above, as the make finds it: every reference this one's is cut from, the longest first; or the one named, and those above it
-        var said = records.ToDictionary(r => r.Key, r => r.Value.Parent, StringComparer.OrdinalIgnoreCase);
-        IEnumerable<string> Above(string refNo)
-        {
-            if (make.ParentByReference) { for (var cut = refNo.LastIndexOf('/'); cut > 0; cut = refNo.LastIndexOf('/', cut - 1)) yield return refNo[..cut]; yield break; }
-            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { refNo };
-            for (var up = said.GetValueOrDefault(refNo); up is not null && seen.Add(up); up = said.GetValueOrDefault(up)) yield return up;
-        }
+        var (records, order) = Once(descriptions);
+        // the level above, as the make finds it. The chain is read from every description read, those left out among them:
+        // a description under one that is left out is found by it
+        var everyRead = new Dictionary<string, ArchiveDescription>(records, StringComparer.OrdinalIgnoreCase);
+        IEnumerable<string> Above(string refNo) => ArchiveOutput.Above(refNo, everyRead, make);
 
         // what the project leaves out is as if the export did not hold it: it is no document and no level above another
         var leftOutWhole = new SortedDictionary<string, int>(StringComparer.Ordinal);
@@ -220,16 +273,14 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
         if (LeaveOut.Count > 0)
         {
             var gone = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var refNo in order)
-                if (Output.LeaveOut.ReasonOf(LeaveOut, field => Values(records[refNo], field)) is { } why)
-                {
-                    gone.Add(refNo);
-                    var reason = why.Length == 0 ? "(no reason given)" : why;
-                    leftOutWhole[reason] = leftOutWhole.GetValueOrDefault(reason) + 1;
-                }
-            // what sits under a description that is left out goes with it (the owner, 2026-12-21, of a catalogued file under a draft)
-            foreach (var refNo in order.Where(r => !gone.Contains(r)).ToList())
-                if (Above(refNo).Any(gone.Contains)) { aboveLeftOut++; gone.Add(refNo); }
+            foreach (var left in LeftOutOf(records, order, make, LeaveOut))
+            {
+                gone.Add(left.Reference);
+                if (left.Under is not null) { aboveLeftOut++; continue; }
+                var why = LeaveOut[left.Rule].Reason;
+                var reason = why.Length == 0 ? "(no reason given)" : why;
+                leftOutWhole[reason] = leftOutWhole.GetValueOrDefault(reason) + 1;
+            }
             foreach (var refNo in gone) records.Remove(refNo);
             order.RemoveAll(gone.Contains);
         }

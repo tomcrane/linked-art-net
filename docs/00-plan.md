@@ -84,12 +84,17 @@ HIS WORDS THAT GOVERN WHAT FOLLOWS:
    compared byte for byte, 9,279 files, none differ); "Write the output" writes an EAD source after the records;
    a description's number of a library record is a link to that record's document. SEEN on training-ada from the
    workbench: 2,015 documents, 42 sets, 85 items, the tree under "Where to begin".
-   STILL, in order: (1) the leave-out rule for a closed file, set from a page (works by command; the field is
-   the reader's, e.g. accessrestrict); (2) step 8's pictures, and a line in it on reading the archive's output;
-   (3) the reader on PUBLISHED EAD samples (needs his word for the downloads) and on a large file (it loads a
-   file whole). KNOWN: two archive sources with the same references would collide in the output's paths; a
+   THE LEAVE-OUT PAGE (2026-12-24): "Descriptions that are not written" on the archive's page of "What each field
+   becomes": a rule on one field, a dry run with a readable list before saving, a count per rule, Remove on
+   each; the dry run and the writer share one piece of code. SEEN on training-ada: the closed file WYN/6/2 found
+   and the rule saved (it is still saved there). Step 8 has three pictures.
+   STILL: (1) the reader on PUBLISHED EAD samples (needs his word for the downloads) and on a large file (it
+   loads a file whole; the leave-out page reads the whole export on each load); (2) the first project's archive
+   has no saved export name, so its rules are shown read-only on its page and still set by command; (3) the
+   field list of the leave-out form shows the reader's inner fields (parent, names, role, identifiers) by their
+   bare names. KNOWN: two archive sources with the same references would collide in the output's paths; a
    letter under a series carries a note of ALL the series' names; an archive of several EAD files and two
-   archives in one project are untested.
+   archives in one project are untested. THEN the third (Dublin Core) set.
    FOR THE NEXT USABILITY RUN, seen in that load and not tuned: a heading with a calling added after the dates
    found nothing where the person is not already in the project (Weaver; Jekyll and Lutyens joined because the
    library had them); "Herapath family" took an authority's family of that name with no other evidence; an

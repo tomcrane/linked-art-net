@@ -38,6 +38,9 @@ public class EadPageTests(WorkbenchFixture wb)
             <dsc>
               <c01 level="series"><did><unitid>QP/1</unitid><unittitle>Correspondence</unittitle></did>
                 <scopecontent><p>Letters from <persname>Zennor Pellow</persname>.</p></scopecontent></c01>
+              <c01 level="series"><did><unitid>QP/2</unitid><unittitle>Enquiries</unittitle></did>
+                <accessrestrict><p>Closed until 2054.</p></accessrestrict>
+                <c02 level="file"><did><unitid>QP/2/1</unitid><unittitle>Letters from readers</unittitle></did></c02></c01>
             </dsc>
           </archdesc>
         </ead>
@@ -139,6 +142,53 @@ public class EadPageTests(WorkbenchFixture wb)
             var page = await lena.GetAsync($"/p/{ds}/output/{folder}?id=archive/set/QP_1");
             Assert.Equal(HttpStatusCode.OK, page.StatusCode);
             Assert.Contains("Correspondence", await page.Content.ReadAsStringAsync());
+            Assert.True(File.Exists(Path.Combine(output2, ds, folder, "archive", "set", "QP_2_1.json")));
+
+            // DESCRIPTIONS THAT ARE NOT WRITTEN, on the archive's page: no rule yet, and the fields the descriptions have
+            var rulesPage = $"/p/{ds}/output-profile?system=archive";
+            Assert.Contains("id=\"left-out\"", archive);
+            Assert.Contains("id=\"no-rules\"", archive);
+            Assert.Contains("Conditions governing access (accessrestrict) · in 1 description", archive);
+            Assert.DoesNotContain("Save this rule", archive);
+            Assert.DoesNotContain("id=\"left-out\"", table);
+            // a rule is shown before it is saved: what it holds for, and what goes with that from beneath
+            var rule = new Dictionary<string, string> { ["rule.Field"] = "accessrestrict", ["rule.Test"] = "starts", ["rule.Value"] = "Closed", ["rule.Reason"] = "closed to readers" };
+            var tried = await WorkbenchFixture.PostFormAsync(lena, $"/p/{ds}/output-profile?system=archive&handler=Try", rulesPage, new(rule));
+            Assert.Equal(HttpStatusCode.OK, tried.StatusCode);
+            var trial = await tried.Content.ReadAsStringAsync();
+            Assert.Contains("id=\"trial-counts\"", trial);
+            Assert.Contains("<strong>1 description</strong>, and <strong>1 more</strong>", trial);
+            Assert.Contains("<code>QP/2</code>", trial);
+            Assert.Contains("Closed until 2054.", trial);
+            Assert.Contains("beneath <code>QP/2</code>, and left out with it", trial);
+            Assert.Contains("Save this rule</button>", trial);
+            Assert.DoesNotContain("id=\"trial-top\"", trial);
+            Assert.Contains("id=\"no-rules\"", await lena.GetStringAsync(rulesPage));   // nothing was saved by looking
+            // a rule that would leave the whole archive out says so, and one with no reason is refused in words
+            var whole = await (await WorkbenchFixture.PostFormAsync(lena, $"/p/{ds}/output-profile?system=archive&handler=Try", rulesPage,
+                new() { ["rule.Field"] = "level", ["rule.Test"] = "is", ["rule.Value"] = "fonds", ["rule.Reason"] = "all of it" })).Content.ReadAsStringAsync();
+            Assert.Contains("id=\"trial-top\"", whole);
+            var noReason = await (await WorkbenchFixture.PostFormAsync(lena, $"/p/{ds}/output-profile?system=archive&handler=Try", rulesPage,
+                new() { ["rule.Field"] = "level", ["rule.Test"] = "is", ["rule.Value"] = "fonds", ["rule.Reason"] = "" })).Content.ReadAsStringAsync();
+            Assert.Contains("Nothing was saved.", noReason);
+            // saved: the rule is in force with its counts, and the Output page says what the rules leave out
+            Assert.Equal(HttpStatusCode.Redirect, (await WorkbenchFixture.PostFormAsync(lena, $"/p/{ds}/output-profile?system=archive&handler=SaveRule", rulesPage, new(rule))).StatusCode);
+            var inForce = await lena.GetStringAsync(rulesPage);
+            Assert.Contains("The rule is saved: 2 descriptions are left out", inForce);
+            Assert.Contains("id=\"rules-in-force\"", inForce);
+            Assert.Contains("Conditions governing access (accessrestrict) starts &quot;Closed&quot;", inForce);
+            Assert.Contains("closed to readers", inForce);
+            Assert.Contains("Remove this rule</button>", inForce);
+            var says = await lena.GetStringAsync($"/p/{ds}/output");
+            Assert.Contains("id=\"archive-left-out\"", says);
+            Assert.Contains("leave 2 of the archive", says);
+            // removed: every description is written again
+            Assert.Equal(HttpStatusCode.Redirect, (await WorkbenchFixture.PostFormAsync(lena, $"/p/{ds}/output-profile?system=archive&handler=RemoveRule", rulesPage,
+                new() { ["index"] = "0", ["removing"] = "accessrestrict starts \"Closed\"" })).StatusCode);
+            var gone = await lena.GetStringAsync(rulesPage);
+            Assert.Contains("The rule is removed", gone);
+            Assert.Contains("id=\"no-rules\"", await lena.GetStringAsync(rulesPage));
+            Assert.DoesNotContain("id=\"archive-left-out\"", await lena.GetStringAsync($"/p/{ds}/output"));
         }
         finally { options.NewProjectsBy = by; }
     }

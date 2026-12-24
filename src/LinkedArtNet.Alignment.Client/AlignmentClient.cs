@@ -40,6 +40,12 @@ public interface IAlignmentApi
     Task<OutputProfileView> OutputProfileAsync(string actingFor, string project, string? system = null, CancellationToken ct = default);
     /// <summary>Rows of the output profile decided; answers the profile as it then stands.</summary>
     Task<OutputProfileView> DecideOutputRowsAsync(string actingFor, string project, OutputProfileChange change, CancellationToken ct = default);
+    /// <summary>The project's rules for descriptions of an archive that are not written, with what they leave out now.</summary>
+    Task<ArchiveLeaveOutView> ArchiveLeaveOutAsync(string actingFor, string project, CancellationToken ct = default);
+    /// <summary>What one rule would leave out: nothing is saved.</summary>
+    Task<ArchiveLeaveOutTrial> TryArchiveLeaveOutAsync(string actingFor, string project, ArchiveLeaveOutRule rule, CancellationToken ct = default);
+    /// <summary>Adds a rule or removes one.</summary>
+    Task<ArchiveLeaveOutView> ChangeArchiveLeaveOutAsync(string actingFor, string project, ArchiveLeaveOutChange change, CancellationToken ct = default);
     /// <summary>One output folder: what it holds, where to begin, and the documents whose label holds <paramref name="q"/>.</summary>
     Task<OutputOverview> OutputAsync(string actingFor, string project, string folder, string? q = null, string? type = null, CancellationToken ct = default);
     /// <summary>One document of an output as it was written, with what it is in and what points at it.</summary>
@@ -233,6 +239,15 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<OutputProfileView> DecideOutputRowsAsync(string actingFor, string project, OutputProfileChange change, CancellationToken ct = default) =>
         SendAsync<OutputProfileView>(HttpMethod.Put, P(project) + "/output-profile", actingFor, change, ct);
+
+    public Task<ArchiveLeaveOutView> ArchiveLeaveOutAsync(string actingFor, string project, CancellationToken ct = default) =>
+        SendAsync<ArchiveLeaveOutView>(HttpMethod.Get, P(project) + "/output-leave-out", actingFor, null, ct);
+
+    public Task<ArchiveLeaveOutTrial> TryArchiveLeaveOutAsync(string actingFor, string project, ArchiveLeaveOutRule rule, CancellationToken ct = default) =>
+        SendAsync<ArchiveLeaveOutTrial>(HttpMethod.Post, P(project) + "/output-leave-out/try", actingFor, rule, ct);
+
+    public Task<ArchiveLeaveOutView> ChangeArchiveLeaveOutAsync(string actingFor, string project, ArchiveLeaveOutChange change, CancellationToken ct = default) =>
+        SendAsync<ArchiveLeaveOutView>(HttpMethod.Put, P(project) + "/output-leave-out", actingFor, change, ct);
 
     public Task<IReadOnlyList<OutputFolder>> OutputFoldersAsync(string actingFor, string project, CancellationToken ct = default) =>
         SendAsync<IReadOnlyList<OutputFolder>>(HttpMethod.Get, P(project) + "/output", actingFor, null, ct);

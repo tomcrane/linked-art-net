@@ -73,22 +73,30 @@ public sealed record LeaveOut(string Field, string? Is = null, string? StartsWit
     private static string Loose(string v) => v.ToUpperInvariant().Replace("(", "").Replace(")", "");
 
     /// <summary>The reason a record is not written, by the first of the rules that holds; null when none does. <paramref name="valuesOf"/> gives the record's values of a field.</summary>
-    public static string? ReasonOf(IReadOnlyList<LeaveOut> rules, Func<string, IEnumerable<string>> valuesOf)
+    public static string? ReasonOf(IReadOnlyList<LeaveOut> rules, Func<string, IEnumerable<string>> valuesOf) =>
+        FirstOf(rules, valuesOf) is { } first ? rules[first].Reason : null;
+
+    /// <summary>The first of the rules that holds for a record, by its place among them; null when none does.</summary>
+    public static int? FirstOf(IReadOnlyList<LeaveOut> rules, Func<string, IEnumerable<string>> valuesOf)
     {
-        foreach (var rule in rules)
+        for (var i = 0; i < rules.Count; i++)
         {
+            var rule = rules[i];
             var values = valuesOf(rule.Field).Select(v => rule.Loosely ? Loose(v.Trim()) : v.Trim()).Where(v => v.Length > 0).ToList();
             var holds = rule.Blank ? values.Count == 0
                 : rule.IsNot is { } not ? !values.Contains(not, StringComparer.Ordinal)
                 : values.Any(v => rule.Is is { } exactly ? v == exactly : rule.StartsWith is { } start && v.StartsWith(start, StringComparison.Ordinal));
             if (!holds) continue;
-            if (rule.AndField is null || valuesOf(rule.AndField).Any(v => v.Trim().StartsWith(rule.AndStartsWith ?? "", StringComparison.Ordinal))) return rule.Reason;
+            if (rule.AndField is null || valuesOf(rule.AndField).Any(v => v.Trim().StartsWith(rule.AndStartsWith ?? "", StringComparison.Ordinal))) return i;
         }
         return null;
     }
 
     /// <summary>The rule in words: "CatalogueStatus is not "Catalogued": a draft".</summary>
-    public string Text() => $"{Field} {(Blank ? "has no value" : IsNot is not null ? $"is not \"{IsNot}\"" : Is is not null ? $"is \"{Is}\"" : $"starts \"{StartsWith}\"")}{(AndField is null ? "" : $" and {AndField} starts \"{AndStartsWith}\"")}: {Reason}";
+    public string Text() => $"{Words()}: {Reason}";
+
+    /// <summary>The rule in words without its reason: "accessrestrict starts \"Closed\"".</summary>
+    public string Words() => $"{Field} {(Blank ? "has no value" : IsNot is not null ? $"is not \"{IsNot}\"" : Is is not null ? $"is \"{Is}\"" : $"starts \"{StartsWith}\"")}{(AndField is null ? "" : $" and {AndField} starts \"{AndStartsWith}\"")}";
 }
 
 /// <summary>What a medium says of the work and of the copy ("Exhibition catalogue": an exhibition catalogue, a book).</summary>

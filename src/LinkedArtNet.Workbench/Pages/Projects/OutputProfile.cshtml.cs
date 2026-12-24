@@ -17,6 +17,84 @@ public sealed class OutputProfileModel(IAlignmentApi api) : BackendProjectPageMo
     [BindProperty(SupportsGet = true)] public int? Change { get; set; }
 
     public OutputProfileView Profile { get; private set; } = null!;
+    /// <summary>The project's rules for descriptions of an archive that are not written, with what they leave out now; null where the back end did not answer.</summary>
+    public ArchiveLeaveOutView? LeaveOut { get; private set; }
+    /// <summary>What a rule a person asked to see would leave out: nothing is saved by it.</summary>
+    public ArchiveLeaveOutTrial? Trial { get; private set; }
+    /// <summary>The rule as typed, kept on the page while it is tried or refused.</summary>
+    public RuleForm Rule { get; private set; } = new();
+    /// <summary>Why a rule could not be tried or saved.</summary>
+    public string? RuleRefused { get; private set; }
+
+    public sealed class RuleForm
+    {
+        public string? Field { get; set; }
+        public string? Test { get; set; }
+        public string? Value { get; set; }
+        public string? Reason { get; set; }
+    }
+
+    /// <summary>The tests a rule may make, in the words of the form.</summary>
+    public static readonly (string Test, string Words)[] Tests = [("starts", "starts with"), ("is", "is exactly"), ("blank", "has no value"), ("is-not", "is anything but")];
+
+    private async Task ReadAsync(CancellationToken ct)
+    {
+        Profile = await Api.OutputProfileAsync(Reviewer, Dataset, string.IsNullOrWhiteSpace(System) ? null : System, ct);
+        // the rules are the project's, shown with an archive's source; a project whose archive no page can read has them listed where its profiles are
+        if (Profile.Archive || Profile.Archives is not { Count: > 0 })
+            try { LeaveOut = await Api.ArchiveLeaveOutAsync(Reviewer, Dataset, ct); } catch (AlignmentApiException) { }
+    }
+
+    private static ArchiveLeaveOutRule Given(RuleForm rule) => new((rule.Field ?? "").Trim(), (rule.Test ?? "").Trim(), string.IsNullOrWhiteSpace(rule.Value) ? null : rule.Value.Trim(), (rule.Reason ?? "").Trim());
+
+    /// <summary>"Show what this would leave out": the rule is tried and the page shown again with the list. Nothing is saved.</summary>
+    public async Task<IActionResult> OnPostTryAsync([FromForm] RuleForm rule)
+    {
+        var ct = HttpContext.RequestAborted;
+        if (!Can(Roles.Operator)) return Forbid();
+        await ReadAsync(ct);
+        Rule = rule;
+        try { Trial = await Api.TryArchiveLeaveOutAsync(Reviewer, Dataset, Given(rule), ct); }
+        catch (AlignmentApiException said) when ((int)said.Status is 400 or 404) { RuleRefused = said.Message; }
+        return Page();
+    }
+
+    /// <summary>"Save this rule", offered beside what the rule would leave out.</summary>
+    public async Task<IActionResult> OnPostSaveRuleAsync([FromForm] RuleForm rule)
+    {
+        var ct = HttpContext.RequestAborted;
+        if (!Can(Roles.Operator)) return Forbid();
+        try
+        {
+            var now = await Api.ChangeArchiveLeaveOutAsync(Reviewer, Dataset, new ArchiveLeaveOutChange(Add: Given(rule)), ct);
+            var added = now.Rules[^1];
+            var gone = (added.Itself ?? 0) + (added.Beneath ?? 0);
+            return Flash($"The rule is saved: {gone:N0} description{(gone == 1 ? " is" : "s are")} left out of the next writing of the output. Nothing already written is changed.", new { dataset = Dataset, system = System });
+        }
+        catch (AlignmentApiException said) when ((int)said.Status is 400 or 404)
+        {
+            await ReadAsync(ct);
+            Rule = rule;
+            RuleRefused = said.Message;
+            return Page();
+        }
+    }
+
+    /// <summary>"Remove this rule": the take-back.</summary>
+    public async Task<IActionResult> OnPostRemoveRuleAsync([FromForm] int index, [FromForm] string removing)
+    {
+        var ct = HttpContext.RequestAborted;
+        if (!Can(Roles.Operator)) return Forbid();
+        try
+        {
+            await Api.ChangeArchiveLeaveOutAsync(Reviewer, Dataset, new ArchiveLeaveOutChange(Remove: index, Removing: removing), ct);
+            return Flash("The rule is removed: what it left out is written again by the next writing of the output.", new { dataset = Dataset, system = System });
+        }
+        catch (AlignmentApiException said) when ((int)said.Status is 400 or 404 or 409)
+        {
+            return Flash("Nothing was removed: " + said.Message, new { dataset = Dataset, system = System });
+        }
+    }
     public string? Said { get; private set; }
     public string? Refused { get; private set; }
     /// <summary>What the person chose, kept when the back end refuses, so that nothing typed is lost.</summary>
@@ -49,7 +127,7 @@ public sealed class OutputProfileModel(IAlignmentApi api) : BackendProjectPageMo
 
     public async Task OnGetAsync()
     {
-        Profile = await Api.OutputProfileAsync(Reviewer, Dataset, string.IsNullOrWhiteSpace(System) ? null : System, HttpContext.RequestAborted);
+        await ReadAsync(HttpContext.RequestAborted);
         Said = TakeFlash();
     }
 

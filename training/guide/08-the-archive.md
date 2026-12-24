@@ -36,7 +36,9 @@ yet, and nothing you decided is touched.
 3. Press **Match the new names**.
 
 THEN IT SHOULD BE TRUE that most of the new names were matched, a few wait at the desk, and a dozen or so were
-kept as the project's own.
+kept as the project's own. Project settings now shows two sources.
+
+![The project's two sources: the archive with 126 records and the library with 600](img/08-two-sources.png)
 
 ## The same people, met again
 
@@ -45,6 +47,8 @@ OPEN **Entities** and find Adelaide Wynter.
 NOTICE that the archive's "Wynter, Adelaide, 1862-1921, garden designer" has joined the entity the library's
 forms of her name made. Nobody decided that: the name and the dates were enough. The same is true of the two
 Josiah Thackwrays, the firm under each of its names, and the Institute under both of its own.
+
+![Adelaide Wynter's entity: the archive's form of her name beside the library's](img/08-wynter.png)
 
 If you gave one of those an authority record or made two of them one in the earlier steps, the archive's name
 has that decision too. Work done once is done for every source.
@@ -62,7 +66,30 @@ has that decision too. Work done once is done for every source.
 - **Names nobody tagged.** Search for the record `WYN/2/1` and read its description. Edwin Lutyens is an index
   term there. Harold Fenn is named in the prose and is not. The workbench reads the names a description marks,
   and no others.
-- **A closed file.** Search for `WYN/6/2`. It is closed until 2054.
+
+## A file that is closed
+
+Search for `WYN/6/2`. Its description says it is closed until 2054. A closed file should not be published.
+
+OPEN **Output**, then **what each field becomes**, and choose the profile `archive`. An archive has no table of
+fields. What you decide here is which descriptions are not written.
+
+DO:
+
+1. Under **Add a rule**, choose the field "Conditions governing access (accessrestrict)", the test "starts with",
+   and the value `Closed`. Give the reason: `closed to readers`.
+2. Press **Show what this would leave out**. Nothing is saved yet.
+
+NOTICE the list: one description, `WYN/6/2`, with the words the rule held for. Had the file held items, they
+would be listed too, as going with it.
+
+![The rule tried: one description would be left out, the closed file](img/08-left-out.png)
+
+3. Press **Save this rule**.
+
+THEN IT SHOULD BE TRUE that the rule is listed with what it leaves out, and that the Output page says the
+project's rules leave one description out. Writing the output again leaves the file out, and the report of the
+writing counts it under your reason. **Remove this rule** takes it back.
 
 ## The answers
 

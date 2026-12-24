@@ -39,6 +39,8 @@ public sealed class OutputModel(IAlignmentApi api) : BackendProjectPageModel(api
     public const string WriteKind = "write-output";
     /// <summary>The project's output profile: how many rows wait, and whether the export it is written from is where the back end reads exports.</summary>
     public OutputProfileView? Profile { get; private set; }
+    /// <summary>The project's rules for descriptions of an archive that are not written, where it has an archive.</summary>
+    public ArchiveLeaveOutView? LeaveOut { get; private set; }
     /// <summary>The project's latest writing asked for, running or ended; null when none is remembered.</summary>
     public Job? Writing { get; private set; }
     public IReadOnlyList<JobLine> WritingLines { get; private set; } = [];
@@ -58,6 +60,9 @@ public sealed class OutputModel(IAlignmentApi api) : BackendProjectPageModel(api
     private async Task ReadWritingAsync(CancellationToken ct)
     {
         Profile = await Api.OutputProfileAsync(Reviewer, Dataset, null, ct);
+        // what the project's rules leave out of an archive, said beside the button that writes it
+        if (Profile is { Saved: true } && (Profile.Archive || Profile.Archives is { Count: > 0 }))
+            try { LeaveOut = await Api.ArchiveLeaveOutAsync(Reviewer, Dataset, ct); } catch (AlignmentApiException) { }
         // what still waits for a person, as the front page counts it: the checks are not waited long for
         var checks = Api.ChecksAsync(Reviewer, Dataset, ct);
         // a name set aside with a question waits for an answer, not for the desk, and is said apart (a usability run, 2026-12-23)

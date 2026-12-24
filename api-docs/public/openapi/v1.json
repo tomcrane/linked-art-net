@@ -4132,6 +4132,230 @@
         }
       }
     },
+    "/v1/projects/{project}/output-leave-out": {
+      "get": {
+        "tags": [
+          "Output"
+        ],
+        "summary": "The descriptions of an archive that are not written",
+        "description": "The project\u0027s rules for descriptions of an archive that are left out of its Linked Art (a file that is closed, a draft), in their order, each in words with its reason and with how many descriptions it leaves out NOW: those it holds for, and those that go with them because they sit beneath one. The counts are made by the code that writes the output, over the export of each of the project\u0027s sources that is an archive\u0027s descriptions, read again. One list serves every archive source of the project. \u0022fields\u0022 are the fields those descriptions have, for choosing a rule\u0027s field. A project whose archive\u0027s export the back end cannot read has its rules listed without counts.",
+        "operationId": "GetArchiveLeaveOut",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchiveLeaveOutView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Output"
+        ],
+        "summary": "Add or remove a rule for descriptions that are not written",
+        "description": "For an operator. Adds ONE rule at the end of the project\u0027s rules, or removes one by its place (with its words as read, so that a rule is not removed in place of another when the rules have changed since: 409). The other rules are left exactly as they are, those set by a command among them. A rule needs a reason. Nothing is written or removed from any output by this: the next writing of the output reads the rules as they then stand, and says in its report how many descriptions each reason left out. Removing a rule is the way to take it back. Matching is not affected. Answers the rules as they now stand, with their counts.",
+        "operationId": "ChangeArchiveLeaveOut",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveLeaveOutChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchiveLeaveOutView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/output-leave-out/try": {
+      "post": {
+        "tags": [
+          "Output"
+        ],
+        "summary": "What a rule would leave out",
+        "description": "A dry run: NOTHING IS SAVED. The rule given is tried, as the project\u0027s only rule, over the descriptions of every source of the project that is an archive\u0027s, by the code that writes the output: how many descriptions it holds for, how many more go because they sit beneath one of those, how many of all those the rules in force leave out already, and the descriptions themselves (the first 200: reference, level, title, the value the rule held for, and for one that goes with another, which). \u0022top\u0022 says the rule holds for a description with no level above it, and \u0022moreThanHalf\u0022 that over half of the descriptions would go: neither is refused.",
+        "operationId": "TryArchiveLeaveOut",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ArchiveLeaveOutRule"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchiveLeaveOutTrial"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/projects/{project}/output-profile": {
       "get": {
         "tags": [
@@ -12048,6 +12272,382 @@
           }
         },
         "description": "A string of such a place: as written, the records it is in, and whether it is written with no qualifier."
+      },
+      "ArchiveLeaveOutChange": {
+        "type": "object",
+        "properties": {
+          "add": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "A rule to add.",
+                "$ref": "#/components/schemas/ArchiveLeaveOutRule"
+              }
+            ]
+          },
+          "remove": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "The place of a rule to remove, as the rules were read.",
+            "format": "int32"
+          },
+          "removing": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "With Remove: that rule\u0027s words as read (its \u0060text\u0060), which must still be the rule at that place."
+          }
+        },
+        "description": "A change to the project\u0027s rules: one rule added at the end, or one removed. Exactly one of the two."
+      },
+      "ArchiveLeaveOutField": {
+        "required": [
+          "field",
+          "name",
+          "descriptions"
+        ],
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "The field, by the name the export gives it."
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The heading a person knows it under, where it has one."
+          },
+          "descriptions": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many descriptions have a value of it.",
+            "format": "int32"
+          }
+        },
+        "description": "A field the project\u0027s archive descriptions have."
+      },
+      "ArchiveLeaveOutRow": {
+        "required": [
+          "source",
+          "reference",
+          "level",
+          "title",
+          "matched",
+          "under"
+        ],
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "The source system it is of."
+          },
+          "reference": {
+            "type": "string",
+            "description": "Its reference."
+          },
+          "level": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Its level, as the archive words it."
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Its title."
+          },
+          "matched": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The value of the rule\u0027s field that the rule holds for; null for one that goes because it sits beneath another, and where the rule holds because there is no such value."
+          },
+          "under": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For one that sits beneath a description left out: that description\u0027s reference."
+          }
+        },
+        "description": "A description a rule would leave out."
+      },
+      "ArchiveLeaveOutRule": {
+        "required": [
+          "field",
+          "test",
+          "value",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "The field, by the name the archive\u0027s export gives it (for EAD, the reader\u0027s: \u0022accessrestrict\u0022, \u0022level\u0022)."
+          },
+          "test": {
+            "type": "string",
+            "description": "\u0022is\u0022 (a value is exactly Value), \u0022starts\u0022 (a value starts with it), \u0022blank\u0022 (the description has no value of the field), or \u0022is-not\u0022 (no value of the field is exactly it: a description without the field is left out too)."
+          },
+          "value": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What the field is compared with; not given for \u0022blank\u0022."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why such a description is not written: the report of every writing counts the descriptions left out under it."
+          }
+        },
+        "description": "A rule that leaves descriptions of an archive out of the output: a field of the description decides. Everything that sits\nunder a description left out is left out with it."
+      },
+      "ArchiveLeaveOutRuleNow": {
+        "required": [
+          "index",
+          "rule",
+          "field",
+          "text",
+          "fieldName",
+          "reason",
+          "itself",
+          "beneath"
+        ],
+        "type": "object",
+        "properties": {
+          "index": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Its place among the project\u0027s rules, counted from 0: the first rule that holds for a description is the one it is counted under.",
+            "format": "int32"
+          },
+          "rule": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "The rule; null where the rule says more than a rule set here can (a second field, a looser comparison): such a rule is set by a command, and can be removed here.",
+                "$ref": "#/components/schemas/ArchiveLeaveOutRule"
+              }
+            ]
+          },
+          "field": {
+            "type": "string",
+            "description": "The rule\u0027s field."
+          },
+          "text": {
+            "type": "string",
+            "description": "The rule in words, without its reason: given back when the rule is removed."
+          },
+          "fieldName": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The field by the heading a person knows it under, where it has one."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why such a description is not written."
+          },
+          "itself": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "How many descriptions the rule holds for now; null where no archive of the project could be read.",
+            "format": "int32"
+          },
+          "beneath": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "How many more go because they sit under one of those.",
+            "format": "int32"
+          }
+        },
+        "description": "A rule in force, with what it leaves out now."
+      },
+      "ArchiveLeaveOutTrial": {
+        "required": [
+          "rule",
+          "text",
+          "sources",
+          "descriptions",
+          "itself",
+          "beneath",
+          "alreadyLeftOut",
+          "top",
+          "moreThanHalf",
+          "rows",
+          "more"
+        ],
+        "type": "object",
+        "properties": {
+          "rule": {
+            "description": "The rule tried.",
+            "$ref": "#/components/schemas/ArchiveLeaveOutRule"
+          },
+          "text": {
+            "type": "string",
+            "description": "The rule in words."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The archive sources read."
+          },
+          "descriptions": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many descriptions were read.",
+            "format": "int32"
+          },
+          "itself": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many the rule holds for.",
+            "format": "int32"
+          },
+          "beneath": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many more go because they sit under one of those.",
+            "format": "int32"
+          },
+          "alreadyLeftOut": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many of all those the rules in force leave out already.",
+            "format": "int32"
+          },
+          "top": {
+            "type": "boolean",
+            "description": "The rule holds for a description that has no level above it: a whole archive goes."
+          },
+          "moreThanHalf": {
+            "type": "boolean",
+            "description": "More than half of the descriptions read would be left out."
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArchiveLeaveOutRow"
+            },
+            "description": "The descriptions left out, those the rule holds for first: the first 200."
+          },
+          "more": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many more there are than Rows lists.",
+            "format": "int32"
+          }
+        },
+        "description": "What one rule would leave out, were it the project\u0027s only rule. Nothing is saved by asking."
+      },
+      "ArchiveLeaveOutView": {
+        "required": [
+          "sources",
+          "unread",
+          "descriptions",
+          "leftOut",
+          "rules",
+          "fields"
+        ],
+        "type": "object",
+        "properties": {
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The project\u0027s source systems that are an archive\u0027s descriptions and were read for the counts."
+          },
+          "unread": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Archive sources whose export the back end could not read (no name saved for it, no folder of exports, no such file): they are not counted."
+          },
+          "descriptions": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many descriptions the sources read hold.",
+            "format": "int32"
+          },
+          "leftOut": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "How many of them the rules leave out now, those beneath among them; null where nothing could be read.",
+            "format": "int32"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArchiveLeaveOutRuleNow"
+            },
+            "description": "The rules, in their order."
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArchiveLeaveOutField"
+            },
+            "description": "The fields the descriptions have, those in the most descriptions first."
+          }
+        },
+        "description": "The project\u0027s rules for descriptions of an archive that are not written, as they stand, with what they leave out now."
       },
       "AuthorityFound": {
         "required": [

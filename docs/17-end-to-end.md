@@ -362,8 +362,7 @@ an auction house under five names over two centuries; "National Gallery" meaning
   the number passes the ISBN check digit, and only where the project's profile says the catalogue did so. Each run
   counts those written, those already stated, and those that fail the check.
 - `PART` Descriptions a project does not publish (a draft, one not open, a class of records) are left out of the
-  archive's output by rules kept with the project, with whatever sits under them, counted by reason at every run; set from a terminal today
-  (`Align archive-leave-out`), no page for it yet.
+  archive's output by rules kept with the project, with whatever sits under them, counted by reason at every run. For an archive read as EAD they are set on the archive's page of "What each field becomes": a rule is tried first (how many it leaves out, how many more beneath those, the list), then saved, and removed to take it back; the counts are the writer's own code. For the first archive system they are set from a terminal (`Align archive-leave-out`) and only listed on the page.
 - `PART` An archive's descriptions as Linked Art (one archive system so far; written with the records when the
   output job is given the archive's export, or alone from a terminal): every level above an item
   is a set, an item is an object, each a member of the level above. Names decided in the tool are what a level is

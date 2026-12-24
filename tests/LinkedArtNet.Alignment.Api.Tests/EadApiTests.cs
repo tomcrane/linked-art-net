@@ -271,4 +271,137 @@ public class EadApiTests(ApiFixture fixture)
         }
         finally { options.NewProjectsBy = by; }
     }
+    /// <summary>
+    /// The descriptions of an archive that are not written: the rules read with what they leave out, a rule tried before it is
+    /// saved, saved by an operator, the output written without what it leaves out, and the rule taken back.
+    /// </summary>
+    [ApiFact]
+    public async Task A_rule_for_descriptions_that_are_not_written_is_tried_saved_written_by_and_removed()
+    {
+        var api = fixture.Client();
+        var options = fixture.Factory.Services.GetRequiredService<ApiOptions>();
+        var by = options.NewProjectsBy;
+        var key = Key();
+        var lena = "lena-" + key;
+        var rita = "rita-" + key;
+        try
+        {
+            options.NewProjectsBy = "anyone";
+            var started = (await api.StartProjectAsync(lena, new(key, "A library", File: "books.xml"), Bytes(Marc(("b1", "Aardvark, Ann")))))!;
+            await fixture.EndedAsync(api, lena, started.Job, 120);
+            Assert.Equal("done", (await fixture.EndedAsync(api, lena, (await api.AskAsync(lena, new JobRequest("build-project", key, Asked(new { export = started.Export, from = "reconcile" })))).Id, 120)).State);
+            // no archive yet: no rules, nothing to count or to try a rule on
+            var none = await api.ArchiveLeaveOutAsync(lena, key);
+            Assert.Equal((0, 0, 0, null), (none.Sources.Count, none.Rules.Count, none.Fields.Count, none.LeftOut));
+            Assert.Equal(HttpStatusCode.BadRequest, (await RefusedAsync(() => api.TryArchiveLeaveOutAsync(lena, key, new("accessrestrict", "starts", "Closed", "closed")))).Status);
+
+            var ead = Ead.Replace("<c01 level=\"series\"><did><unitid>QP/2</unitid><unittitle>Notebooks</unittitle></did></c01>",
+                "<c01 level=\"series\"><did><unitid>QP/2</unitid><unittitle>Notebooks</unittitle></did><accessrestrict><p>Closed until 2054.</p></accessrestrict><c02 level=\"item\"><did><unitid>QP/2/1</unitid><unittitle>A notebook</unittitle></did></c02></c01>");
+            Assert.Contains("QP/2/1", ead);
+            var added = (await api.AddExportAsync(lena, key, "archive", "papers.xml", null, Bytes(ead)))!;
+            Assert.Equal("done", (await fixture.EndedAsync(api, lena, added.Job, 120)).State);
+            Assert.Equal("done", (await fixture.EndedAsync(api, lena, (await api.AskAsync(lena, new JobRequest("match-new", key, Asked(new { })))).Id, 120)).State);
+            var before = (await api.StandingAsync(lena, key)).Since?.RulesSaved;
+
+            // the rules read: none, the archive's five descriptions, and the fields they have with a heading where one is known
+            var empty = await api.ArchiveLeaveOutAsync(lena, key);
+            Assert.Equal(["archive"], empty.Sources);
+            Assert.Equal((0, 5, 0), (empty.Rules.Count, empty.Descriptions, empty.LeftOut));
+            var access = Assert.Single(empty.Fields, f => f.Field == "accessrestrict");
+            Assert.Equal(("Conditions governing access", 1), (access.Name, access.Descriptions));
+            Assert.Equal(5, empty.Fields.Single(f => f.Field == "title").Descriptions);
+
+            // a dry run: the count, what goes with it from beneath, and the list; nothing is saved
+            var rule = new ArchiveLeaveOutRule("accessrestrict", "starts", "Closed", "closed to readers");
+            var trial = await api.TryArchiveLeaveOutAsync(lena, key, rule);
+            Assert.Equal((5, 1, 1, 0, false, false), (trial.Descriptions, trial.Itself, trial.Beneath, trial.AlreadyLeftOut, trial.Top, trial.MoreThanHalf));
+            Assert.Equal("Conditions governing access (accessrestrict) starts \"Closed\"", trial.Text);
+            Assert.Equal([("QP/2", "series", "Notebooks", "Closed until 2054.", null), ("QP/2/1", "item", "A notebook", null, "QP/2")],
+                trial.Rows.Select(r => (r.Reference, r.Level, r.Title, r.Matched, r.Under)));
+            Assert.Empty((await api.ArchiveLeaveOutAsync(lena, key)).Rules);
+            // a rule that holds for the top description, and for more than half, is said and not refused
+            var whole = await api.TryArchiveLeaveOutAsync(lena, key, new("level", "is", "fonds", "the whole"));
+            Assert.Equal((1, 4, true, true), (whole.Itself, whole.Beneath, whole.Top, whole.MoreThanHalf));
+            var blank = await api.TryArchiveLeaveOutAsync(lena, key, new("accessrestrict", "blank", null, "nothing said of access"));
+            Assert.Equal((4, 1, true), (blank.Itself, blank.Beneath, blank.Top));
+            Assert.Null(blank.Rows[0].Matched);
+            Assert.Equal(HttpStatusCode.BadRequest, (await RefusedAsync(() => api.TryArchiveLeaveOutAsync(lena, key, rule with { Reason = " " }))).Status);
+            Assert.Equal(HttpStatusCode.BadRequest, (await RefusedAsync(() => api.TryArchiveLeaveOutAsync(lena, key, rule with { Test = "matches" }))).Status);
+
+            // a reviewer reads the rules and may try one, and may not save one
+            await fixture.Store.UpsertUserAsync(rita, null);
+            await fixture.Store.SetMembershipAsync(key, rita, ProjectRole.Reviewer);
+            Assert.Equal(1, (await api.TryArchiveLeaveOutAsync(rita, key, rule)).Itself);
+            Assert.Equal(HttpStatusCode.Forbidden, (await RefusedAsync(() => api.ChangeArchiveLeaveOutAsync(rita, key, new(Add: rule)))).Status);
+            Assert.Equal(HttpStatusCode.BadRequest, (await RefusedAsync(() => api.ChangeArchiveLeaveOutAsync(lena, key, new()))).Status);
+
+            // saved: read again with its counts; the same rule twice is refused; matching is not said to be out of date by it
+            var saved = await api.ChangeArchiveLeaveOutAsync(lena, key, new(Add: rule));
+            var inForce = Assert.Single(saved.Rules);
+            Assert.Equal((0, "accessrestrict starts \"Closed\"", "Conditions governing access", "closed to readers", 1, 1), (inForce.Index, inForce.Text, inForce.FieldName, inForce.Reason, inForce.Itself, inForce.Beneath));
+            Assert.Equal(rule, inForce.Rule);
+            Assert.Equal(2, saved.LeftOut);
+            Assert.Equal(HttpStatusCode.BadRequest, (await RefusedAsync(() => api.ChangeArchiveLeaveOutAsync(lena, key, new(Add: rule with { Reason = "again" })))).Status);
+            Assert.Equal(2, (await api.TryArchiveLeaveOutAsync(lena, key, rule)).AlreadyLeftOut);
+            Assert.Equal(before, (await api.StandingAsync(lena, key)).Since?.RulesSaved);
+
+            // the output is written without the description and what sits beneath it, and the report says why
+            var writing = await fixture.EndedAsync(api, lena, (await api.AskAsync(lena, new JobRequest("write-output", key, Asked(new { export = started.Export, folder = "without", system = "library", use = "full" })))).Id, 120);
+            Assert.Equal("done", writing.State);
+            Assert.Equal(3, writing.Result!.Value.GetProperty("archive").GetProperty("read").GetInt32());
+            var without = Path.Combine(fixture.Output, key, "without", "archive");
+            Assert.False(File.Exists(Path.Combine(without, "set", "QP_2.json")));
+            Assert.False(File.Exists(Path.Combine(without, "item", "QP_2_1.json")));
+            Assert.True(File.Exists(Path.Combine(without, "set", "QP_1.json")));
+            var lines = string.Join("\n", (await api.LinesAsync(lena, writing.Id)).Select(l => l.Text));
+            Assert.Contains("closed to readers", lines);
+            Assert.Contains("under a description that is left out", lines);
+
+            // removed, by its place and its words as read: a place that is no longer that rule's is refused
+            Assert.Equal(HttpStatusCode.Conflict, (await RefusedAsync(() => api.ChangeArchiveLeaveOutAsync(lena, key, new(Remove: 0, Removing: "accessrestrict is \"Closed\"")))).Status);
+            Assert.Equal(HttpStatusCode.Forbidden, (await RefusedAsync(() => api.ChangeArchiveLeaveOutAsync(rita, key, new(Remove: 0, Removing: inForce.Text)))).Status);
+            var removed = await api.ChangeArchiveLeaveOutAsync(lena, key, new(Remove: 0, Removing: inForce.Text));
+            Assert.Equal((0, 0), (removed.Rules.Count, removed.LeftOut));
+            var again = await fixture.EndedAsync(api, lena, (await api.AskAsync(lena, new JobRequest("write-output", key, Asked(new { export = started.Export, folder = "with", system = "library", use = "full" })))).Id, 120);
+            Assert.Equal(5, again.Result!.Value.GetProperty("archive").GetProperty("read").GetInt32());
+            Assert.True(File.Exists(Path.Combine(fixture.Output, key, "with", "archive", "set", "QP_2.json")));
+            Assert.True(File.Exists(Path.Combine(fixture.Output, key, "with", "archive", "item", "QP_2_1.json")));
+        }
+        finally { options.NewProjectsBy = by; }
+    }
+    /// <summary>
+    /// Rules set by a command for an archive whose export no page reads: they are listed as they stand, without counts, a rule
+    /// that says more than a page's rule can is not offered as one, and reading them changes nothing.
+    /// </summary>
+    [ApiFact]
+    public async Task Rules_set_by_a_command_are_listed_without_counts_and_are_not_altered_by_being_read()
+    {
+        var api = fixture.Client();
+        var key = Key();
+        LinkedArtNet.Alignment.Output.LeaveOut[] set =
+        [
+            new("CatalogueStatus", IsNot: "Catalogued", Reason: "a draft"),
+            new("Level", Is: "Item", Reason: "an uncatalogued item", AndField: "Title", AndStartsWith: "["),
+        ];
+        var rules = ProjectManifest.FromJson(null) with { ArchiveLeaveOut = [.. set] };
+        var now = DateTimeOffset.UtcNow;
+        await fixture.Store.UpsertProjectAsync(new Project(key, "An archive read by a command", null, $"https://data.example.org/{key}/", rules.ToJson(), now, now));
+        await fixture.Store.UpsertUserAsync("olga-" + key, null);
+        await fixture.Store.SetMembershipAsync(key, "olga-" + key, ProjectRole.Operator);
+        var json = (await fixture.Store.GetProjectAsync(key))!.ManifestJson;
+
+        var view = await api.ArchiveLeaveOutAsync("olga-" + key, key);
+        Assert.Empty(view.Sources);
+        Assert.Null(view.LeftOut);
+        Assert.Equal(["CatalogueStatus is not \"Catalogued\"", "Level is \"Item\" and Title starts \"[\""], view.Rules.Select(r => r.Text));
+        Assert.Equal(new ArchiveLeaveOutRule("CatalogueStatus", "is-not", "Catalogued", "a draft"), view.Rules[0].Rule);
+        Assert.Null(view.Rules[1].Rule);
+        Assert.All(view.Rules, r => Assert.Null(r.Itself));
+        Assert.Equal(json, (await fixture.Store.GetProjectAsync(key))!.ManifestJson);
+
+        // one rule removed leaves the other exactly as the command set it
+        var left = await api.ChangeArchiveLeaveOutAsync("olga-" + key, key, new(Remove: 0, Removing: view.Rules[0].Text));
+        Assert.Equal("Level is \"Item\" and Title starts \"[\"", Assert.Single(left.Rules).Text);
+        Assert.Equal(set[1], Assert.Single(ProjectManifest.FromJson((await fixture.Store.GetProjectAsync(key))!.ManifestJson).ArchiveLeaveOut));
+    }
 }

@@ -1,0 +1,130 @@
+@model OutputProfileModel
+@using LinkedArtNet.Alignment.Client
+@using LinkedArtNet.Workbench.Services
+@{
+    // DESCRIPTIONS THAT ARE NOT WRITTEN: the project's rules for leaving descriptions of an archive out of its output. Every
+    // field, count and description shown is read from the project's own archive by the back end, with the code that writes the
+    // output; the page's words are of any archive. A rule is tried before it is saved, and removing it takes it back.
+    var view = Model.LeaveOut!;
+    var readable = view.Sources.Count > 0;
+    var may = Model.Can(Roles.Operator) && readable;
+    string N(long n) => n.ToString("N0");
+    string Ds(long n) => n == 1 ? "1 description" : N(n) + " descriptions";
+    string FieldWords(string field, string? name) => name is null ? field : $"{name} ({field})";
+    var trial = Model.Trial;
+}
+<h2 id="left-out">Descriptions that are not written</h2>
+<p style="max-width:46rem">A description can be left out of the output by a rule: a file that is closed, a draft, a level that is the catalogue's own housekeeping. A rule looks at one field of a description. Everything that sits beneath a description left out is left out with it. The rules are the project's: one list, which every archive the project is read from is written by.</p>
+@if (view.Unread.Count > 0)
+{
+    <p class="notice">The back end could not read the export of @string.Join(", ", view.Unread): @(view.Unread.Count == 1 ? "it is" : "they are") not counted below.</p>
+}
+
+@if (view.Rules.Count == 0)
+{
+    <p id="no-rules">The project has no such rule: every description is written.</p>
+}
+else
+{
+    <table id="rules-in-force">
+        <thead><tr><th>A description is left out where</th><th>Why</th>@if (readable) { <th class="num">Left out now</th><th class="num">More, beneath those</th> }@if (may) { <th></th> }</tr></thead>
+        <tbody>
+        @foreach (var r in view.Rules)
+        {
+            <tr>
+                <td>@(r.FieldName is not null && r.Text.StartsWith(r.Field + " ", StringComparison.Ordinal) ? $"{r.FieldName} ({r.Field}){r.Text[r.Field.Length..]}" : r.Text)</td>
+                <td>@r.Reason</td>
+                @if (readable) { <td class="num">@N(r.Itself ?? 0)</td><td class="num">@N(r.Beneath ?? 0)</td> }
+                @if (may)
+                {
+                    <td>
+                        <form method="post" asp-page-handler="RemoveRule" asp-route-system="@Model.System" style="margin:0">
+                            <input type="hidden" name="index" value="@r.Index" />
+                            <input type="hidden" name="removing" value="@r.Text" />
+                            <button type="submit" class="secondary">Remove this rule</button>
+                        </form>
+                    </td>
+                }
+            </tr>
+        }
+        </tbody>
+    </table>
+    @if (readable)
+    {
+        <p class="small" style="max-width:46rem">Together the rules leave @Ds(view.LeftOut ?? 0) of @N(view.Descriptions) out of the next writing of the output. A description that two rules hold for is counted under the first. Removing a rule changes nothing already written: what it left out is written again by the next writing.</p>
+    }
+    else
+    {
+        <p class="small" style="max-width:46rem">This page cannot read the archive's export, so it cannot count what these rules leave out or try a new one. Whoever runs the back end sets them, by a command.</p>
+    }
+}
+
+@if (may)
+{
+    <form method="post" asp-page-handler="Try" asp-route-system="@Model.System" class="card" id="add-rule">
+        <h3>Add a rule</h3>
+        @if (Model.RuleRefused is not null) { <p class="notice"><strong>Nothing was saved.</strong> @Model.RuleRefused</p> }
+        <p style="margin-top:0">
+            <label for="rule-field">A description is left out where its</label>
+            <select id="rule-field" name="rule.Field">
+                @foreach (var f in view.Fields)
+                {
+                    <option value="@f.Field" selected="@(string.Equals(f.Field, Model.Rule.Field, StringComparison.OrdinalIgnoreCase))">@FieldWords(f.Field, f.Name) · in @Ds(f.Descriptions)</option>
+                }
+            </select>
+            <select name="rule.Test" aria-label="How the field is tested">
+                @foreach (var (test, words) in OutputProfileModel.Tests) { <option value="@test" selected="@(test == Model.Rule.Test)">@words</option> }
+            </select>
+            <input type="text" name="rule.Value" value="@Model.Rule.Value" aria-label="The value the field is compared with" style="width:16rem" />
+        </p>
+        <p class="small muted" style="max-width:46rem">The value is compared exactly as the archive writes it, capitals and all. "Has no value" needs none.</p>
+        <p>
+            <label for="rule-reason">Why such a description is not written (the report of every writing counts them under these words)</label><br />
+            <input type="text" id="rule-reason" name="rule.Reason" value="@Model.Rule.Reason" required style="width:32rem;max-width:100%" />
+        </p>
+        <button type="submit">Show what this would leave out</button>
+        <span class="small muted">Nothing is saved by this.</span>
+    </form>
+}
+
+@if (trial is not null)
+{
+    <div class="card best" id="trial">
+        <h3>What this rule would leave out</h3>
+        <p style="margin-top:0"><strong>@trial.Text</strong>, because: @trial.Rule.Reason</p>
+        @if (trial.Itself == 0)
+        {
+            <p id="trial-none">It holds for none of the @N(trial.Descriptions) descriptions: it would leave nothing out. Check the value against one as the archive writes it.</p>
+        }
+        else
+        {
+            <p id="trial-counts">It holds for <strong>@Ds(trial.Itself)</strong>@if (trial.Beneath > 0) { <text>, and <strong>@N(trial.Beneath) more</strong> go with @(trial.Itself == 1 ? "it" : "them") because they sit beneath</text> }: @N(trial.Itself + trial.Beneath) of @N(trial.Descriptions) in all.
+            @if (trial.AlreadyLeftOut > 0) { <text>The rules already in force leave @N(trial.AlreadyLeftOut) of these out.</text> }</p>
+            <table id="trial-rows">
+                <thead><tr><th>Reference</th><th>Level</th><th>Title</th><th>What the rule held for</th></tr></thead>
+                <tbody>
+                @foreach (var row in trial.Rows)
+                {
+                    <tr>
+                        <td><code>@row.Reference</code>@if (trial.Sources.Count > 1) { <span class="small muted"> @row.Source</span> }</td>
+                        <td>@row.Level</td>
+                        <td>@row.Title</td>
+                        <td>@if (row.Under is not null) { <span class="muted">beneath <code>@row.Under</code>, and left out with it</span> } else if (row.Matched is null) { <span class="muted">no value</span> } else { @(row.Matched.Length > 160 ? row.Matched[..160] + "…" : row.Matched) }</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+            @if (trial.More > 0) { <p class="small">and @N(trial.More) more, not listed.</p> }
+            @if (trial.Top) { <p class="notice" id="trial-top"><strong>This leaves out a description that has nothing above it:</strong> a whole archive, with everything in it, would not be written.</p> }
+            else if (trial.MoreThanHalf) { <p class="notice" id="trial-half"><strong>This leaves out more than half of the descriptions.</strong></p> }
+            <form method="post" asp-page-handler="SaveRule" asp-route-system="@Model.System" style="margin:0">
+                <input type="hidden" name="rule.Field" value="@trial.Rule.Field" />
+                <input type="hidden" name="rule.Test" value="@trial.Rule.Test" />
+                <input type="hidden" name="rule.Value" value="@trial.Rule.Value" />
+                <input type="hidden" name="rule.Reason" value="@trial.Rule.Reason" />
+                <button type="submit">Save this rule</button>
+                <span class="small muted">The next writing of the output leaves these out. The rule can be removed again here.</span>
+            </form>
+        }
+    </div>
+}

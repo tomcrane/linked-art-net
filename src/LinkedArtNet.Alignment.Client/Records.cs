@@ -1795,6 +1795,73 @@ public sealed record OutputFolder(string Name, DateTimeOffset? Written, bool Ind
 public sealed record OutputProfileView(bool Saved, string? System, IReadOnlyList<string> Systems, string? Export, string ExportState, int Records, int Undecided,
     IReadOnlyList<OutputProfileRow> Rows, IReadOnlyList<OutputProfileKind> Kinds, string? Credit, bool Archive = false, IReadOnlyList<string>? Archives = null);
 
+/// <summary>
+/// A rule that leaves descriptions of an archive out of the output: a field of the description decides. Everything that sits
+/// under a description left out is left out with it.
+/// </summary>
+/// <param name="Field">The field, by the name the archive's export gives it (for EAD, the reader's: "accessrestrict", "level").</param>
+/// <param name="Test">"is" (a value is exactly <paramref name="Value"/>), "starts" (a value starts with it), "blank" (the description has no value of the field), or "is-not" (no value of the field is exactly it: a description without the field is left out too).</param>
+/// <param name="Value">What the field is compared with; not given for "blank".</param>
+/// <param name="Reason">Why such a description is not written: the report of every writing counts the descriptions left out under it.</param>
+public sealed record ArchiveLeaveOutRule(string Field, string Test, string? Value, string Reason);
+
+/// <summary>A rule in force, with what it leaves out now.</summary>
+/// <param name="Index">Its place among the project's rules, counted from 0: the first rule that holds for a description is the one it is counted under.</param>
+/// <param name="Rule">The rule; null where the rule says more than a rule set here can (a second field, a looser comparison): such a rule is set by a command, and can be removed here.</param>
+/// <param name="Field">The rule's field.</param>
+/// <param name="Text">The rule in words, without its reason: given back when the rule is removed.</param>
+/// <param name="FieldName">The field by the heading a person knows it under, where it has one.</param>
+/// <param name="Reason">Why such a description is not written.</param>
+/// <param name="Itself">How many descriptions the rule holds for now; null where no archive of the project could be read.</param>
+/// <param name="Beneath">How many more go because they sit under one of those.</param>
+public sealed record ArchiveLeaveOutRuleNow(int Index, ArchiveLeaveOutRule? Rule, string Field, string Text, string? FieldName, string Reason, int? Itself, int? Beneath);
+
+/// <summary>A field the project's archive descriptions have.</summary>
+/// <param name="Field">The field, by the name the export gives it.</param>
+/// <param name="Name">The heading a person knows it under, where it has one.</param>
+/// <param name="Descriptions">How many descriptions have a value of it.</param>
+public sealed record ArchiveLeaveOutField(string Field, string? Name, int Descriptions);
+
+/// <summary>The project's rules for descriptions of an archive that are not written, as they stand, with what they leave out now.</summary>
+/// <param name="Sources">The project's source systems that are an archive's descriptions and were read for the counts.</param>
+/// <param name="Unread">Archive sources whose export the back end could not read (no name saved for it, no folder of exports, no such file): they are not counted.</param>
+/// <param name="Descriptions">How many descriptions the sources read hold.</param>
+/// <param name="LeftOut">How many of them the rules leave out now, those beneath among them; null where nothing could be read.</param>
+/// <param name="Rules">The rules, in their order.</param>
+/// <param name="Fields">The fields the descriptions have, those in the most descriptions first.</param>
+public sealed record ArchiveLeaveOutView(IReadOnlyList<string> Sources, IReadOnlyList<string> Unread, int Descriptions, int? LeftOut,
+    IReadOnlyList<ArchiveLeaveOutRuleNow> Rules, IReadOnlyList<ArchiveLeaveOutField> Fields);
+
+/// <summary>A description a rule would leave out.</summary>
+/// <param name="Source">The source system it is of.</param>
+/// <param name="Reference">Its reference.</param>
+/// <param name="Level">Its level, as the archive words it.</param>
+/// <param name="Title">Its title.</param>
+/// <param name="Matched">The value of the rule's field that the rule holds for; null for one that goes because it sits beneath another, and where the rule holds because there is no such value.</param>
+/// <param name="Under">For one that sits beneath a description left out: that description's reference.</param>
+public sealed record ArchiveLeaveOutRow(string Source, string Reference, string? Level, string? Title, string? Matched, string? Under);
+
+/// <summary>What one rule would leave out, were it the project's only rule. Nothing is saved by asking.</summary>
+/// <param name="Rule">The rule tried.</param>
+/// <param name="Text">The rule in words.</param>
+/// <param name="Sources">The archive sources read.</param>
+/// <param name="Descriptions">How many descriptions were read.</param>
+/// <param name="Itself">How many the rule holds for.</param>
+/// <param name="Beneath">How many more go because they sit under one of those.</param>
+/// <param name="AlreadyLeftOut">How many of all those the rules in force leave out already.</param>
+/// <param name="Top">The rule holds for a description that has no level above it: a whole archive goes.</param>
+/// <param name="MoreThanHalf">More than half of the descriptions read would be left out.</param>
+/// <param name="Rows">The descriptions left out, those the rule holds for first: the first 200.</param>
+/// <param name="More">How many more there are than <paramref name="Rows"/> lists.</param>
+public sealed record ArchiveLeaveOutTrial(ArchiveLeaveOutRule Rule, string Text, IReadOnlyList<string> Sources, int Descriptions, int Itself, int Beneath, int AlreadyLeftOut, bool Top, bool MoreThanHalf,
+    IReadOnlyList<ArchiveLeaveOutRow> Rows, int More);
+
+/// <summary>A change to the project's rules: one rule added at the end, or one removed. Exactly one of the two.</summary>
+/// <param name="Add">A rule to add.</param>
+/// <param name="Remove">The place of a rule to remove, as the rules were read.</param>
+/// <param name="Removing">With <paramref name="Remove"/>: that rule's words as read (its <c>text</c>), which must still be the rule at that place.</param>
+public sealed record ArchiveLeaveOutChange(ArchiveLeaveOutRule? Add = null, int? Remove = null, string? Removing = null);
+
 /// <summary>One row of an output profile.</summary>
 /// <param name="Index">The row's place among the profile's rows, counted from 0: given back with a change to it.</param>
 /// <param name="Field">The field as the export writes it (a MARC tag, "245"); or, for names, the field the alignment gathered them under ("publisher").</param>

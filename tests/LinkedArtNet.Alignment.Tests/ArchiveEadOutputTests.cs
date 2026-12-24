@@ -143,6 +143,55 @@ public sealed class ArchiveEadOutputTests : IDisposable
         Assert.True(File.Exists(Path.Combine(_folder, "out", "archive", "set", "LETTERS.json")));
     }
 
+    /// <summary>What a page shows before a rule is saved is what the writer then leaves out: one piece of code makes both.</summary>
+    [Fact]
+    public async Task What_the_rules_leave_out_is_found_by_the_code_the_writer_uses_and_the_two_agree()
+    {
+        var (read, make) = await ArchiveOutput.ReadAsync(Export());
+        var (records, order) = ArchiveOutput.Once(read);
+        IReadOnlyList<ArchiveOutput.LeftOutDescription> Left(params LeaveOut[] rules) => ArchiveOutput.LeftOutOf(records, order, make, rules);
+        string[] Refs(IEnumerable<ArchiveOutput.LeftOutDescription> left) => [.. left.Select(l => l.Under is null ? l.Reference : $"{l.Reference} under {l.Under}")];
+
+        Assert.Empty(Left());
+        // starts with: the series, and the file beneath it with it
+        var closed = new LeaveOut("accessrestrict", StartsWith: "Closed", Reason: "closed");
+        Assert.Equal(["CLOSED", "CLOSED/1 under CLOSED"], Refs(Left(closed)));
+        // is exactly: only a value that is the whole of it
+        Assert.Empty(Left(new LeaveOut("accessrestrict", Is: "Closed", Reason: "closed")));
+        Assert.Equal(["CLOSED", "CLOSED/1 under CLOSED"], Refs(Left(new LeaveOut("accessrestrict", Is: "Closed until 2054.", Reason: "closed"))));
+        // has no value: the descriptions with no date of their own, each for itself (a rule that holds for one is not "beneath")
+        var undated = Left(new LeaveOut("date", Blank: true, Reason: "undated"));
+        Assert.Equal(["L/2", "CLOSED", "CLOSED/1"], Refs(undated));
+        // is anything but: everything that is not an item, and the items go with what they sit beneath
+        var notItems = Left(new LeaveOut("level", IsNot: "item", Reason: "not an item"));
+        Assert.Contains(notItems, l => l.Reference == "QP" && l.Under is null);
+        Assert.Contains(notItems, l => l.Reference == "L/1" && l.Under is not null);
+        Assert.Equal(order.Count, notItems.Count);
+        // the top description: everything goes, each under the top or a nearer one the rule holds for
+        var top = Left(new LeaveOut("level", Is: "collection", Reason: "the whole"));
+        Assert.Equal(order.Count, top.Count);
+        Assert.Equal("QP", Assert.Single(top, l => l.Under is null).Reference);
+        Assert.DoesNotContain(ArchiveOutput.Above("QP", records, make), records.ContainsKey);
+        // of two rules, a description is counted under the first that holds for it, and what sits beneath goes with that rule
+        var two = Left(new LeaveOut("level", Is: "file", Reason: "files"), closed);
+        Assert.Equal(0, two.Single(l => l.Reference == "CLOSED/1").Rule);
+        Assert.Null(two.Single(l => l.Reference == "CLOSED/1").Under);
+        Assert.Equal(1, two.Single(l => l.Reference == "CLOSED").Rule);
+
+        // the writer's report says the same counts
+        foreach (var rules in new LeaveOut[][] { [closed], [new("date", Blank: true, Reason: "undated")], [new("level", Is: "file", Reason: "files"), closed] })
+        {
+            var left = Left(rules);
+            var report = await new ArchiveOutput(Names) { LeaveOut = rules }.WriteAsync("x", B, Export(), Path.Combine(_folder, "out-" + Guid.NewGuid().ToString("n")));
+            Assert.Equal(left.Count(l => l.Under is null), report.LeftOutWhole!.Values.Sum());
+            Assert.Equal(left.Count(l => l.Under is not null), report.AboveLeftOut);
+            Assert.Equal(order.Count - left.Count, report.Read);
+            foreach (var (reason, count) in report.LeftOutWhole) Assert.Equal(left.Count(l => l.Under is null && rules[l.Rule].Reason == reason), count);
+        }
+        Assert.Equal("Conditions governing access", ArchiveOutput.HeadingOf(make, "accessrestrict"));
+        Assert.Equal("accessrestrict starts \"Closed\"", closed.Words());
+    }
+
     [Fact]
     public void A_date_as_a_machine_reads_it_is_a_span_from_the_start_of_the_first_to_the_end_of_the_last()
     {

@@ -124,8 +124,149 @@ public static class OutputEndpoints
             kinds, profile.Credit.Length == 0 ? null : profile.Credit, profile.IsArchive, archives);
     }
 
+    /// <summary>The project's archive sources as the writer reads them: each source that is an archive's descriptions with its descriptions and the make of its export; and those that could not be read.</summary>
+    private static async Task<(List<(string System, Dictionary<string, ArchiveDescription> Records, List<string> Order, ArchiveOutput.ArchiveMake Make)> Read, List<string> Unread)> ArchivesAsync(ProjectManifest rules, ApiOptions options, CancellationToken ct)
+    {
+        var read = new List<(string, Dictionary<string, ArchiveDescription>, List<string>, ArchiveOutput.ArchiveMake)>();
+        var unread = new List<string>();
+        foreach (var (system, profile) in rules.Output.Where(kv => kv.Value.IsArchive).OrderBy(kv => kv.Key, StringComparer.Ordinal))
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(profile.ExportName)) { unread.Add(system); continue; }
+                var file = JobFolders.Below(options.Folders.Exports, "exports", profile.ExportName);
+                if (!File.Exists(file)) { unread.Add(system); continue; }
+                var (descriptions, make) = await ArchiveOutput.ReadAsync(file, ct);
+                var (records, order) = ArchiveOutput.Once(descriptions);
+                read.Add((system, records, order, make));
+            }
+            catch (Exception e) when (e is JobRefusalException or IOException or System.Xml.XmlException) { unread.Add(system); }
+        }
+        return (read, unread);
+    }
+
+    private static string? Wording(LeaveOut rule) => rule.Blank ? "blank" : rule.IsNot is not null ? "is-not" : rule.Is is not null ? "is" : rule.StartsWith is not null ? "starts" : null;
+
+    /// <summary>A rule as a page gives it, made the project's; null with the reason where it cannot stand.</summary>
+    private static (LeaveOut? Rule, string? Refused) RuleOf(Wire.ArchiveLeaveOutRule? given)
+    {
+        if (given is null || string.IsNullOrWhiteSpace(given.Field)) return (null, "Give the rule's \"field\".");
+        var field = given.Field.Trim();
+        var reason = (given.Reason ?? "").Trim();
+        if (reason.Length == 0) return (null, "Give the rule's \"reason\": the report of a writing counts the descriptions left out under it.");
+        var value = given.Value?.Trim();
+        if (given.Test is not "blank" && string.IsNullOrEmpty(value)) return (null, "Give the \"value\" the field is compared with.");
+        return given.Test switch
+        {
+            "is" => (new LeaveOut(field, Is: value, Reason: reason), null),
+            "starts" => (new LeaveOut(field, StartsWith: value, Reason: reason), null),
+            "is-not" => (new LeaveOut(field, IsNot: value, Reason: reason), null),
+            "blank" => (new LeaveOut(field, Blank: true, Reason: reason), null),
+            _ => (null, "The rule's \"test\" is one of \"is\", \"starts\", \"blank\" and \"is-not\"."),
+        };
+    }
+
+    /// <summary>The rule in words without its reason, the field under the heading a person knows where it has one.</summary>
+    private static string InWords(LeaveOut rule, string? heading)
+    {
+        var words = rule.Words();
+        return heading is null ? words : $"{heading} ({rule.Field}){words[rule.Field.Length..]}";
+    }
+
+    private static async Task<Wire.ArchiveLeaveOutView> LeaveOutViewAsync(Project project, ApiOptions options, CancellationToken ct)
+    {
+        var rules = ProjectManifest.FromJson(project.ManifestJson);
+        var (archives, unread) = await ArchivesAsync(rules, options, ct);
+        var saved = rules.ArchiveLeaveOut;
+        var itself = new int[saved.Count];
+        var beneath = new int[saved.Count];
+        foreach (var a in archives)
+            foreach (var left in ArchiveOutput.LeftOutOf(a.Records, a.Order, a.Make, saved))
+                if (left.Under is null) itself[left.Rule]++; else beneath[left.Rule]++;
+        string? Heading(string field) => archives.Select(a => ArchiveOutput.HeadingOf(a.Make, field)).FirstOrDefault(h => h is not null);
+        var fields = archives.SelectMany(a => a.Order.SelectMany(r => a.Records[r].Fields.Where(f => !string.IsNullOrWhiteSpace(f.Value)).Select(f => f.Key).Distinct(StringComparer.OrdinalIgnoreCase)))
+            .GroupBy(f => f, StringComparer.OrdinalIgnoreCase)
+            .Select(g => new Wire.ArchiveLeaveOutField(g.First(), Heading(g.Key), g.Count()))
+            .OrderByDescending(f => f.Descriptions).ThenBy(f => f.Field, StringComparer.OrdinalIgnoreCase).ToList();
+        var any = archives.Count > 0;
+        return new([.. archives.Select(a => a.System)], unread, archives.Sum(a => a.Order.Count), any ? itself.Sum() + beneath.Sum() : null,
+            [.. saved.Select((r, i) => new Wire.ArchiveLeaveOutRuleNow(i,
+                r.AndField is null && !r.Loosely && Wording(r) is { } test ? new Wire.ArchiveLeaveOutRule(r.Field, test, r.Is ?? r.StartsWith ?? r.IsNot, r.Reason) : null,
+                r.Field, r.Words(), Heading(r.Field), r.Reason, any ? itself[i] : null, any ? beneath[i] : null))],
+            fields);
+    }
+
     public static void Map(RouteGroupBuilder v1)
     {
+        v1.MapGet("/projects/{project}/output-leave-out", async (string project, HttpContext http, Access access, IAlignmentStore store, ApiOptions options, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+            return refused ?? Results.Ok(await LeaveOutViewAsync(p!, options, ct));
+        })
+        .Shown<Wire.ArchiveLeaveOutView>("GetArchiveLeaveOut", "The descriptions of an archive that are not written", "The project's rules for descriptions of an archive that are left out of its Linked Art (a file that is closed, a draft), in their order, each in words with its reason and with how many descriptions it leaves out NOW: those it holds for, and those that go with them because they sit beneath one. The counts are made by the code that writes the output, over the export of each of the project's sources that is an archive's descriptions, read again. One list serves every archive source of the project. \"fields\" are the fields those descriptions have, for choosing a rule's field. A project whose archive's export the back end cannot read has its rules listed without counts.");
+
+        v1.MapPost("/projects/{project}/output-leave-out/try", async (string project, Wire.ArchiveLeaveOutRule rule, HttpContext http, Access access, IAlignmentStore store, ApiOptions options, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
+            if (refused is not null) return refused;
+            var (proposed, why) = RuleOf(rule);
+            if (proposed is null) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "Not a rule", why!);
+            var rules = ProjectManifest.FromJson(p!.ManifestJson);
+            var (archives, _) = await ArchivesAsync(rules, options, ct);
+            if (archives.Count == 0) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "No archive to read", "The project has no source that is an archive's descriptions whose export the back end can read: there is nothing to try the rule on.");
+            const int listed = 200;
+            var rows = new List<Wire.ArchiveLeaveOutRow>();
+            int itself = 0, beneath = 0, already = 0;
+            var top = false;
+            foreach (var a in archives)
+            {
+                var inForce = ArchiveOutput.LeftOutOf(a.Records, a.Order, a.Make, rules.ArchiveLeaveOut).Select(l => l.Reference).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                foreach (var left in ArchiveOutput.LeftOutOf(a.Records, a.Order, a.Make, [proposed]))
+                {
+                    var d = a.Records[left.Reference];
+                    if (left.Under is null) { itself++; if (!ArchiveOutput.Above(left.Reference, a.Records, a.Make).Any(a.Records.ContainsKey)) top = true; } else beneath++;
+                    if (inForce.Contains(left.Reference)) already++;
+                    if (rows.Count < listed)
+                        rows.Add(new(a.System, d.Reference, ArchiveOutput.ValuesOf(d, a.Make.Level).FirstOrDefault(), ArchiveOutput.ValuesOf(d, a.Make.Title).FirstOrDefault(),
+                            left.Under is null ? ArchiveOutput.ValuesOf(d, proposed.Field).FirstOrDefault(v => proposed.Is is { } exactly ? v == exactly : proposed.StartsWith is { } start ? v.StartsWith(start, StringComparison.Ordinal) : proposed.IsNot is not null) : null,
+                            left.Under));
+                }
+            }
+            var all = archives.Sum(a => a.Order.Count);
+            var heading = archives.Select(a => ArchiveOutput.HeadingOf(a.Make, proposed.Field)).FirstOrDefault(h => h is not null);
+            return Results.Ok(new Wire.ArchiveLeaveOutTrial(rule with { Field = proposed.Field, Value = proposed.Is ?? proposed.StartsWith ?? proposed.IsNot, Reason = proposed.Reason }, InWords(proposed, heading),
+                [.. archives.Select(a => a.System)], all, itself, beneath, already, top, (itself + beneath) * 2 > all, rows, itself + beneath - rows.Count));
+        })
+        .Shown<Wire.ArchiveLeaveOutTrial>("TryArchiveLeaveOut", "What a rule would leave out", "A dry run: NOTHING IS SAVED. The rule given is tried, as the project's only rule, over the descriptions of every source of the project that is an archive's, by the code that writes the output: how many descriptions it holds for, how many more go because they sit beneath one of those, how many of all those the rules in force leave out already, and the descriptions themselves (the first 200: reference, level, title, the value the rule held for, and for one that goes with another, which). \"top\" says the rule holds for a description with no level above it, and \"moreThanHalf\" that over half of the descriptions would go: neither is refused.");
+
+        v1.MapPut("/projects/{project}/output-leave-out", async (string project, Wire.ArchiveLeaveOutChange change, HttpContext http, Access access, IAlignmentStore store, ApiOptions options, CancellationToken ct) =>
+        {
+            var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Operator, ct);
+            if (refused is not null) return refused;
+            var rules = ProjectManifest.FromJson(p!.ManifestJson);
+            var now = rules.ArchiveLeaveOut.ToList();
+            if ((change.Add is null) == (change.Remove is null)) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "One change", "Give \"add\" (a rule) or \"remove\" (a rule's place, with \"removing\", its words as read): one of the two.");
+            if (change.Add is not null)
+            {
+                var (added, why) = RuleOf(change.Add);
+                if (added is null) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "Not a rule", why!);
+                if (now.Any(r => (r with { Reason = "" }) == (added with { Reason = "" }))) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "Already a rule", "The project has this rule already.");
+                now.Add(added);
+            }
+            else
+            {
+                var at = change.Remove!.Value;
+                if (at < 0 || at >= now.Count || now[at].Words() != change.Removing)
+                    return ProjectEndpoints.Refuse(StatusCodes.Status409Conflict, "The rules have changed", "The rule at that place is not the one read: read the rules again.");
+                now.RemoveAt(at);
+            }
+            var saved = p with { ManifestJson = (rules with { ArchiveLeaveOut = now }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow };
+            await store.UpsertProjectAsync(saved, ct);
+            return Results.Ok(await LeaveOutViewAsync(saved, options, ct));
+        })
+        .Shown<Wire.ArchiveLeaveOutView>("ChangeArchiveLeaveOut", "Add or remove a rule for descriptions that are not written", "For an operator. Adds ONE rule at the end of the project's rules, or removes one by its place (with its words as read, so that a rule is not removed in place of another when the rules have changed since: 409). The other rules are left exactly as they are, those set by a command among them. A rule needs a reason. Nothing is written or removed from any output by this: the next writing of the output reads the rules as they then stand, and says in its report how many descriptions each reason left out. Removing a rule is the way to take it back. Matching is not affected. Answers the rules as they now stand, with their counts.")
+        .ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status409Conflict);
+
         v1.MapGet("/projects/{project}/output-profile", async (string project, string? system, HttpContext http, Access access, IAlignmentStore store, ApiOptions options, CancellationToken ct) =>
         {
             var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);

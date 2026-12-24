@@ -74,6 +74,11 @@ else
                     {
                         <p style="max-width:46rem" id="archive-written">The archive's descriptions (@string.Join(", ", archives)) are written too, after the other records: each level as a set that is part of the level above it, each item as an object.</p>
                     }
+                    @if (Model.LeaveOut is { Rules.Count: > 0, LeftOut: { } leftOut } rules)
+                    {
+                        var archiveOf = profile.Archive ? profile.System : profile.Archives?.FirstOrDefault();
+                        <p style="max-width:46rem" id="archive-left-out">The project's rules leave @N(leftOut) of the archive's @N(rules.Descriptions) descriptions out: <a href="/p/@Model.Dataset/output-profile?system=@Uri.EscapeDataString(archiveOf ?? "")#left-out">descriptions that are not written</a>.</p>
+                    }
                     @if (profile.Archive)
                     {
                         <p style="max-width:46rem" id="archive-written">These are an archive's descriptions: each level is written as a set that is part of the level above it, each item as an object. There is no table of fields to decide.</p>

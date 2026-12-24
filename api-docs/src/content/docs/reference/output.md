@@ -165,3 +165,64 @@ the profile's file (`Align output-profile --take`, `--put`). Nothing already wri
 
 To write the output a client asks for [`write-output`](../job-kinds/write-output/) with `export` the profile's
 `export`, where `exportState` is `ready`, and a `folder` that is not one of the project's outputs already.
+
+## Descriptions of an archive that are not written
+
+An archive's descriptions have no table of fields: they are written by their levels. What a project decides of
+them is which are NOT written (a file that is closed, a draft): a list of rules kept with the project's rules
+(`archiveLeaveOut`), each looking at one field of a description. Everything that sits beneath a description left
+out is left out with it. One list serves every source of the project that is an archive's descriptions.
+
+```http
+GET /v1/projects/{project}/output-leave-out
+```
+
+For a reviewer. The rules in their order, with what they leave out now.
+
+| Field | Meaning |
+|---|---|
+| `sources` | the project's sources that are an archive's descriptions and were read for the counts |
+| `unread` | archive sources whose export the back end could not read: they are not counted |
+| `descriptions` | how many descriptions the sources read hold |
+| `leftOut` | how many the rules leave out now, those beneath among them; `null` where nothing could be read |
+| `rules[]` | `index`, `rule` (as below; `null` for a rule that says more than one set here can, which a command set), `field`, `text` (the rule in words, without its reason), `fieldName` (the field's heading, where it has one), `reason`, `itself` (descriptions the rule holds for), `beneath` (more that go with those) |
+| `fields[]` | the fields the descriptions have: `field`, `name`, `descriptions` (how many have a value of it) |
+
+The counts are made by the code that writes the output, over each source's export read again: what this says is
+what the next writing does. A description two rules hold for is counted under the first.
+
+```http
+POST /v1/projects/{project}/output-leave-out/try
+Content-Type: application/json
+
+{ "field": "accessrestrict", "test": "starts", "value": "Closed", "reason": "closed to readers" }
+```
+
+For a reviewer. A dry run: **nothing is saved**. The rule is tried as if it were the project's only rule.
+
+| Field of the rule | Meaning |
+|---|---|
+| `field` | the field, by the name the archive's export gives it (for EAD the reader's: `level`, `accessrestrict`, `date`) |
+| `test` | `is` (a value is exactly `value`), `starts` (a value starts with it), `blank` (no value of the field), `is-not` (no value is exactly it: a description without the field is left out too) |
+| `value` | what the field is compared with, exactly as written; not given for `blank` |
+| `reason` | why such a description is not written; needed: every writing counts what it left out under it |
+
+The answer has `text` (the rule in words), `descriptions`, `itself`, `beneath`, `alreadyLeftOut` (how many of
+those the rules in force leave out already), `top` (the rule holds for a description with no level above it: a
+whole archive would go), `moreThanHalf`, and `rows`: the descriptions left out, the first 200, each with `source`,
+`reference`, `level`, `title`, `matched` (the value the rule held for) and, for one that goes with another,
+`under` (that one's reference). `more` counts those not listed. Neither `top` nor `moreThanHalf` is refused.
+`400` where the rule cannot stand, and where the project has no archive the back end can read.
+
+```http
+PUT /v1/projects/{project}/output-leave-out
+Content-Type: application/json
+
+{ "add": { "field": "accessrestrict", "test": "starts", "value": "Closed", "reason": "closed to readers" } }
+```
+
+For an operator. One change: `add` a rule (at the end of the list), or `remove` one by its `index` with
+`removing`, its `text` as read (`409` where the rule at that place is no longer that one). Every other rule is
+left exactly as it is, those set by a command among them. Nothing already written changes, and matching is not
+affected: the next `write-output` reads the rules as they then stand and counts in its report what each reason
+left out. Removing a rule is how it is taken back. Answers the rules as they now stand.

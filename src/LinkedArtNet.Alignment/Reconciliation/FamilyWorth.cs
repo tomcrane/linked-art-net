@@ -48,4 +48,23 @@ public static class FamilyWorth
 
     /// <summary>The fewest records a family must settle to be worth a person's time before the desk: what that many cards would settle, by the project's own average.</summary>
     public static int Line(double recordsACard) => Math.Max(2, (int)Math.Ceiling(CardsAFamilyCosts * Math.Max(1, recordsACard)));
+
+    /// <summary>The share of a catalogue's records a family is worth sorting for, whatever the desk's cards settle: one record in fifty. An ESTIMATE of mine (Claude), as the ten cards are.</summary>
+    public const double ShareOfTheCatalogue = 0.02;
+
+    /// <summary>
+    /// The line for a project, and whether its size set it. By its cards alone a SMALL project has no family worth sorting: of a
+    /// catalogue of 600 records one publisher's name was in 73, the average card settled 8.5, the line stood at 85 and every planted
+    /// house fell below it, though a house of 21 records is a thirtieth of that catalogue (the owner, 2026-12-24: "change how the
+    /// line scales for a small project"). So the line is never above <see cref="ShareOfTheCatalogue"/> of the project's records. A
+    /// large project is as it was: of 58,000 records the share is 1,160, far above what ten cards settle. Zero where nothing has
+    /// been matched yet: what a family would settle is then not known, and no line is drawn.
+    /// </summary>
+    public static (int Line, bool ByShare) Line(ProjectStanding s)
+    {
+        if (s.ByRules + s.ByPeople + s.Own + s.Waiting == 0) return (0, false);
+        var byCards = Line(s.Waiting > 0 ? (double)s.WaitingByField.Sum(x => x.Records) / s.Waiting : 1);
+        var byShare = Math.Max(2, (int)Math.Ceiling(ShareOfTheCatalogue * s.Records));
+        return byShare < byCards ? (byShare, true) : (byCards, false);
+    }
 }

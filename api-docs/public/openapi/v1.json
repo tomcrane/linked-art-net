@@ -2138,7 +2138,7 @@
           "Families"
         ],
         "summary": "The families found among a project\u0027s names of bodies",
-        "description": "Names that hold the same word or phrase, found from the strings alone: no authority is asked and no decision read. Those a decision would settle most in come first: \u0022settles\u0022 is the records of a family\u0027s names that still wait or had nothing found, \u0022line\u0022 what ten desk cards settle by the project\u0027s own average (an estimate of where the desk does as well), \u0022aboveLine\u0022 the families at or over it. \u0022skip\u0022 and \u0022limit\u0022 (50 unless said, 200 at most) page through them. The names are read once and held ten minutes, so the first asking of a large project takes some seconds.",
+        "description": "Names that hold the same word or phrase, found from the strings alone: no authority is asked and no decision read. Those a decision would settle most in come first: \u0022settles\u0022 is the records of a family\u0027s names that still wait or had nothing found, \u0022line\u0022 what ten desk cards settle by the project\u0027s own average (an estimate of where the desk does as well) or, where that is less, one in fifty of the project\u0027s records (\u0022lineByShare\u0022: a small project); \u0022aboveLine\u0022 the families at or over it. Before any name is matched nothing is known of what a family would settle: \u0022line\u0022 is 0 and the families are by their records. \u0022skip\u0022 and \u0022limit\u0022 (50 unless said, 200 at most) page through them. The names are read once and held ten minutes, so the first asking of a large project takes some seconds.",
         "operationId": "ListFamilies",
         "parameters": [
           {
@@ -17390,6 +17390,11 @@
             "description": "Of those, how many nobody has spoken of yet: the figure the front page gives.",
             "format": "int32",
             "default": 0
+          },
+          "lineByShare": {
+            "type": "boolean",
+            "description": "Whether the line is one in fifty of the project\u0027s records and not what ten desk cards settle: so on a small project.",
+            "default": false
           }
         },
         "description": "The families found among a project\u0027s names of bodies."
@@ -23194,9 +23199,14 @@
               "integer",
               "string"
             ],
-            "description": "The records ten desk cards settle, by the project\u0027s own average.",
+            "description": "The records ten desk cards settle, by the project\u0027s own average; or, where that is less, one in fifty of the project\u0027s records.",
             "format": "int32",
             "default": 0
+          },
+          "lineByShare": {
+            "type": "boolean",
+            "description": "Whether the line is the share of the project\u0027s records: so on a small project.",
+            "default": false
           }
         },
         "description": "The families: how many, how many a person has spoken of, and the names and records of those not yet looked at."

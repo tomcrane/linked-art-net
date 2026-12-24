@@ -222,8 +222,9 @@ public sealed record StandingField(string Context, string Field, long Strings, l
 /// <param name="WaitingRecords">The records those names are in.</param>
 /// <param name="Worth">Of those not looked at: how many would each settle as much as ten desk cards or more (null while not counted).</param>
 /// <param name="WorthRecords">The records those would settle between them (a record counted once a family).</param>
-/// <param name="Line">The records ten desk cards settle, by the project's own average.</param>
-public sealed record StandingFamilies(int Total, int Spoken, int Waiting, int WaitingNames, int WaitingRecords, int? Worth = null, int WorthRecords = 0, int Line = 0);
+/// <param name="Line">The records ten desk cards settle, by the project's own average; or, where that is less, one in fifty of the project's records.</param>
+/// <param name="LineByShare">Whether the line is the share of the project's records: so on a small project.</param>
+public sealed record StandingFamilies(int Total, int Spoken, int Waiting, int WaitingNames, int WaitingRecords, int? Worth = null, int WorthRecords = 0, int Line = 0, bool LineByShare = false);
 
 /// <summary>What one person decided on one day (UTC): the names, the records their work reached (those the names are in and those decided one by one), and how many of them were decided one by one.</summary>
 public sealed record StandingDay(DateOnly Day, string Who, long Decided, long Records, long OneByOne = 0);
@@ -621,7 +622,8 @@ public sealed record TwoThings(string Id, string Other, string? Why = null);
 /// <param name="Line">The fewest records a family must settle to be worth a person's time before the desk: what ten desk cards settle, by the project's own average. An estimate.</param>
 /// <param name="AboveLine">How many families settle that many or more, those already spoken of with them.</param>
 /// <param name="AboveLineNotLooked">Of those, how many nobody has spoken of yet: the figure the front page gives.</param>
-public sealed record FamilyList(int Total, IReadOnlyList<string> Fields, IReadOnlyList<FamilySummary> Items, int Line = 0, int AboveLine = 0, int AboveLineNotLooked = 0);
+/// <param name="LineByShare">Whether the line is one in fifty of the project's records and not what ten desk cards settle: so on a small project.</param>
+public sealed record FamilyList(int Total, IReadOnlyList<string> Fields, IReadOnlyList<FamilySummary> Items, int Line = 0, int AboveLine = 0, int AboveLineNotLooked = 0, bool LineByShare = false);
 
 /// <summary>A family, briefly.</summary>
 /// <param name="Key">Its key: the first of its words. What to ask for it by.</param>

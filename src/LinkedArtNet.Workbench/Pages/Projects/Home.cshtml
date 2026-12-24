@@ -89,8 +89,8 @@
                     @if (fam.Worth is { } worthIt)
                     {
                         <div class="n">@N(worthIt)</div>
-                        <div class="small">@(worthIt == 1 ? "recurring organisation is" : "recurring organisations are") worth sorting before the desk: each would settle @N(fam.Line) records or more, as much as ten cards at the desk, and @N(fam.WorthRecords) between them. Saying which of a family's names are one thing settles them together, for good.</div>
-                        <div class="small muted" style="margin-top:.3rem">@N(fam.Waiting) of @N(fam.Total) are not looked at in all. The rest settle less than ten cards would: leave them, the desk brings their names to you.</div>
+                        <div class="small">@(worthIt == 1 ? "recurring organisation is" : "recurring organisations are") worth sorting before the desk: each would settle @N(fam.Line) records or more, @(fam.LineByShare ? "one in fifty of the catalogue" : "as much as ten cards at the desk"), and @N(fam.WorthRecords) between them. Saying which of a family's names are one thing settles them together, for good.</div>
+                        <div class="small muted" style="margin-top:.3rem">@N(fam.Waiting) of @N(fam.Total) are not looked at in all. The rest settle less@(fam.LineByShare ? "" : " than ten cards would"): leave them, the desk brings their names to you.</div>
                     }
                     else
                     {
@@ -135,7 +135,7 @@
         </div>
         @if (furthest is not null && Model.PerCard is { } perCard)
         {
-            <p class="small muted" style="margin:.6rem 0 0">Marked by this project's own figures: a name at the desk is in @(perCard.ToString("0.#") is var each && each == "1" ? "one record" : each + " records") on average, and a family is taken to cost the time of ten cards (an estimate). Come back to the families whenever you like: the list there is in order of what each would settle.</p>
+            <p class="small muted" style="margin:.6rem 0 0">Marked by this project's own figures: a name at the desk is in @(perCard.ToString("0.#") is var each && each == "1" ? "one record" : each + " records") on average, and a family is taken to cost the time of ten cards (an estimate)@(Model.Stands.Families?.LineByShare == true ? "; in a catalogue this small, a family that would settle one record in fifty is marked worth sorting whatever the cards settle" : ""). Come back to the families whenever you like: the list there is in order of what each would settle.</p>
         }
 
         <h2 style="margin-top:1.8rem">What people have done</h2>

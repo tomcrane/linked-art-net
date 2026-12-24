@@ -314,10 +314,12 @@ public static partial class ProjectEndpoints
             {
                 var all = (await FamilyDesk.ViewAsync(context, store, null, null, ct)).All;
                 var worth = await FamilyWorth.OfAsync(store, p.Dataset, context.Manifest, all, ct, FamilyWorth.Stamp(s));
-                var line = FamilyWorth.Line(s.Waiting > 0 ? (double)s.WaitingByField.Sum(x => x.Records) / s.Waiting : 1);
+                var (line, byShare) = FamilyWorth.Line(s);
                 var saidKeys = context.Manifest.Families.Select(x => x.Key).Concat(context.Manifest.Families.SelectMany(x => x.Also ?? [])).ToHashSet(StringComparer.Ordinal);
                 var over = all.Where(x => !x.Seeds.Any(saidKeys.Contains) && worth[x.Key].Records >= line).ToList();
-                families2 = new Wire.StandingFamilies(f.Total, f.Spoken, f.Waiting, f.WaitingNames, f.WaitingRecords, over.Count, over.Sum(x => worth[x.Key].Records), line);
+                // before any name is matched what a family would settle is not known: no count of those worth sorting is given
+                families2 = line == 0 ? new Wire.StandingFamilies(f.Total, f.Spoken, f.Waiting, f.WaitingNames, f.WaitingRecords)
+                    : new Wire.StandingFamilies(f.Total, f.Spoken, f.Waiting, f.WaitingNames, f.WaitingRecords, over.Count, over.Sum(x => worth[x.Key].Records), line, byShare);
             }
             return Results.Ok(new Wire.Standing(s.Records, s.RecordsNaming, s.RecordsIdentified, s.ByRules, s.ByPeople, s.Own, s.Waiting,
                 [.. s.WaitingByField.Select(f => new Wire.StandingField(f.Context, context.Manifest.FieldName(f.Context), f.Strings, f.Records))],

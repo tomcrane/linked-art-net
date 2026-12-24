@@ -87,9 +87,9 @@ public class FamiliesApiTests(ApiFixture fixture)
         var all = await api.FamiliesAsync("owner", key);
         Assert.Equal(all.Total, all.Items.Count);
         Assert.NotEmpty(all.Fields);
-        // listed by what a decision would settle, with the line below which the desk does as well; nothing is decided here, so nothing waits
-        Assert.True(all.Line >= 2);
-        Assert.Equal(all.Items.Count(f => f.Settles >= all.Line), all.AboveLine);
+        // nothing has been matched in this project, so what a family would settle is not known: no line is drawn and none is over it
+        // (the owner at a learner's Families page, 2026-12-24: every family "would settle 0" at the stop before the matching)
+        Assert.Equal((0, 0, false), (all.Line, all.AboveLine, all.LineByShare));
         Assert.Equal(all.AboveLine, all.AboveLineNotLooked);                       // nothing spoken of yet
         Assert.Equal(all.Items.OrderByDescending(f => f.Settles).Select(f => f.Settles), all.Items.Select(f => f.Settles));
 

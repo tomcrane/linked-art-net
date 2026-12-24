@@ -57,11 +57,15 @@ HIS WORDS THAT GOVERN WHAT FOLLOWS:
 1. FINISH THE TRAINING PROJECT. DONE 2026-12-24: the guide in the workbench's Help (`/help/training`, a page a
    step, the history beside it, `library.marcxml` and `key.json` as downloads, all built in from `training/`;
    the new-project page points there; `447d154`), and its ten PICTURES (`training/guide/img/`, taken from a
-   project made as step 1 says, `training-ada`, kept; the entity's page from `training-run3`). FOUND taking them:
-   the Families page of the training set says every family "would settle 0" and opens with "From here on, the
-   desk does as well", while step 2 of the guide sends the learner there to sort the Thackwrays (the planted
-   houses are the lesson): the line that scales to a small project needs another look, or the guide a sentence.
-   His earlier answer (doc 20, question 4) was the guide "in the docs site I think": it is not there yet.
+   project made as step 1 says, `training-ada`, kept; the entity's page from `training-run3`). The guides say what
+   is: his word at the guide's "SECOND DRAFT" line, "this kind of ongoing 'change' information has no place in
+   the training material" (drafting notes and the not-yet list taken out, `93f62e0`; doc 16, the scenarios, still
+   says when its pictures were taken: to ask him). THE FAMILIES LINE on a small project (his word: "change how
+   the line scales"): never above one record in fifty of the catalogue (`FamilyWorth.Line`, `lineByShare`), and
+   NO line or "would settle" before anything is matched, which is when a learner first opens the page. Seen on
+   `training-ada`: line 12, seven families over it, the Thackwrays among them; pmc-2026 as it was (182 over).
+   NOT SEEN in the browser: the Families page at the build's stop (tests only). His earlier answer (doc 20,
+   question 4) was the guide "in the docs site I think": it is not there yet.
    STILL: the archive set and the third (Dublin Core) set; the key's `alone` from a measured build with the "how am I doing" page (one reading, built
    together); places and publishers in the key; a second file for guide 08; a button to remove a project; the
    starter of a project able to add a colleague; invented titles repeat (the "reprint, perhaps" hint fires

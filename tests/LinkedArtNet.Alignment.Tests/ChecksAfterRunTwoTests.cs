@@ -193,6 +193,28 @@ public class ChecksAfterRunTwoTests(PostgresFixture pg)
     }
 }
 
+/// <summary>Where the families' line stands: by what ten desk cards settle, by the catalogue's size where that is less, and nowhere before anything is matched (the owner, 2026-12-24).</summary>
+public class FamilyLineTests
+{
+    private static ProjectStanding Standing(long records, long waiting, long waitingRecords, long byRules = 100) =>
+        new(records, records, 0, byRules, 0, 0, waiting, waiting == 0 ? [] : [new WaitingField("publisher", waiting, waitingRecords)], []);
+
+    [Fact]
+    public void A_small_catalogue_is_marked_by_its_size_and_a_large_one_by_its_cards()
+    {
+        // 600 records, 46 names waiting in 390 records between them: ten cards settle 85, one record in fifty is 12
+        Assert.Equal((12, true), FamilyWorth.Line(Standing(600, 46, 390)));
+        // 58,000 records, two records a card: ten cards settle 20, and the share (1,160) is far above it
+        Assert.Equal((20, false), FamilyWorth.Line(Standing(58_000, 8_000, 16_000)));
+        // nothing waits: a card is taken as one record
+        Assert.Equal((10, false), FamilyWorth.Line(Standing(58_000, 0, 0)));
+        // a very small catalogue: never below two records
+        Assert.Equal((2, true), FamilyWorth.Line(Standing(40, 5, 100)));
+        // before any name is matched nothing is known of what a family would settle: no line
+        Assert.Equal((0, false), FamilyWorth.Line(Standing(600, 0, 0, byRules: 0)));
+    }
+}
+
 /// <summary>A qualifier written out for a search box: no database is asked.</summary>
 public class QualifierSpelledOutTests
 {

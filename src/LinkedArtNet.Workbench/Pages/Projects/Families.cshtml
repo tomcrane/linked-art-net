@@ -368,11 +368,11 @@ else
             if (!lineDrawn && line > 0 && fam.Settles < line && (Model.Skip == 0 || !ReferenceEquals(fam, Model.All.Items[0])))
             {
                 lineDrawn = true;
-                <tr><td colspan="5" class="notice small"><strong>From here on, the desk does as well.</strong> Each family below would settle fewer than @line.ToString("N0") records, which is what about ten cards at the desk settle in this project (an estimate: a family takes longer than a card). There is no need to work through them: the desk brings their names to you, and you can come back here for any one of them.</td></tr>
+                <tr><td colspan="5" class="notice small"><strong>From here on, the desk does as well.</strong> Each family below would settle fewer than @line.ToString("N0") records, @(Model.All.LineByShare ? "less than one record in fifty of this catalogue (an estimate of where a family stops being worth the reading)." : "which is what about ten cards at the desk settle in this project (an estimate: a family takes longer than a card).") There is no need to work through them: the desk brings their names to you, and you can come back here for any one of them.</td></tr>
             }
             <tr>
                 <td><a href="@Open(fam.Key)"><strong>@string.Join(" + ", fam.Seeds.Take(4))</strong></a>@(fam.Seeds.Count > 4 ? " …" : "")@if (fam.Said is { } was) { <span class="tag">@(was == "left" ? "left" : "spoken of")</span> }</td>
-                <td class="num"><strong>@fam.Settles.ToString("N0")</strong>@if (fam.SettleNames > 0) { <span class="small muted"> in @fam.SettleNames.ToString("N0") name@(fam.SettleNames == 1 ? "" : "s")</span> }</td>
+                <td class="num">@if (line == 0) { <span class="small muted" title="Nothing has been matched yet">not known yet</span> } else { <strong>@fam.Settles.ToString("N0")</strong>@if (fam.SettleNames > 0) { <span class="small muted"> in @fam.SettleNames.ToString("N0") name@(fam.SettleNames == 1 ? "" : "s")</span> } }</td>
                 <td class="num">@fam.Names.ToString("N0")</td>
                 <td class="num">@fam.Records.ToString("N0")</td>
                 <td class="muted">@string.Join("; ", fam.TopNames.Select(n => $"{n.Name} {n.Records:N0}"))</td>
@@ -383,6 +383,7 @@ else
     <p>
         @if (Model.Skip > 0) { <a href="/p/@Model.Dataset/families?skip=@Math.Max(0, Model.Skip - FamiliesModel.PageSize)">Earlier</a> }
         @if (Model.Skip + FamiliesModel.PageSize < Model.All.Total) { <a href="/p/@Model.Dataset/families?skip=@(Model.Skip + FamiliesModel.PageSize)">Later</a> }
-        <span class="muted">@Model.All.Total.ToString("N0") families, those a decision would settle most in first; @Model.All.AboveLine.ToString("N0") would each settle as much as ten desk cards, @Model.All.AboveLineNotLooked.ToString("N0") of them not yet looked at.</span>
+        @if (line == 0) { <span class="muted">@Model.All.Total.ToString("N0") families, those in the most records first. No name has been matched yet, so what a decision here would settle is not known: it is counted once the matching has run.</span> }
+        else { <span class="muted">@Model.All.Total.ToString("N0") families, those a decision would settle most in first; @Model.All.AboveLine.ToString("N0") would each settle @(Model.All.LineByShare ? "one record in fifty of the catalogue or more" : "as much as ten desk cards"), @Model.All.AboveLineNotLooked.ToString("N0") of them not yet looked at.</span> }
     </p>
 }

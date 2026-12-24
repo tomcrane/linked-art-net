@@ -102,7 +102,16 @@ HIS WORDS THAT GOVERN WHAT FOLLOWS:
    field list of the leave-out form shows the reader's inner fields (parent, names, role, identifiers) by their
    bare names. KNOWN: two archive sources with the same references would collide in the output's paths; a
    letter under a series carries a note of ALL the series' names; an archive of several EAD files and two
-   archives in one project are untested. THEN the third (Dublin Core) set.
+   archives in one project are untested.
+   THE THIRD SET, design AGREED 2026-12-24 ("Yes this all sounds good"): Fenn's photographs as the volunteers'
+   CSV with their own column names (about 150 rows), read through a page "How is this file read?" shown for a
+   file that is neither MARC nor EAD: each column with its count and samples from the file; the person says what
+   each is (number, title, date, person, body, place, subject, note, ignore; several names in a cell and their
+   separator); a dry run with a readable list before saving; Dublin Core's names arrive filled in as a preset;
+   NO AI. Lessons: names as a man wrote them ("Mr Lutyens"), several names in a cell, places by the nearest
+   signpost, names only in the description, a row that gives the archive's reference. Output through the
+   existing table of fields. To build: a CSV reader, the page and dry run, rules held PER SOURCE (one slot per
+   project today; the first project's output to be proved unchanged), the generator's part and key, guide step 9.
    FOR THE NEXT USABILITY RUN, seen in that load and not tuned: a heading with a calling added after the dates
    found nothing where the person is not already in the project (Weaver; Jekyll and Lutyens joined because the
    library had them); "Herapath family" took an authority's family of that name with no other evidence; an

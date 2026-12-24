@@ -22,6 +22,26 @@ public sealed record ProjectManifest
 
     /// <summary>For an export that is not MARC: the fields that name a record and give its title and year. Null for MARC, whose own fields these are.</summary>
     public LinkedArtNet.Alignment.Import.RecordReading? Record { get; init; }
+
+    /// <summary>
+    /// HOW EACH SOURCE SYSTEM'S FILE IS READ, where the file is neither MARC nor EAD and a person confirmed its reading
+    /// (<see cref="LinkedArtNet.Alignment.Import.SourceReadings"/>): by the system's name, the field that names a record, its
+    /// title and date, and the fields gathered as names. A source with rules here is read by them; one with none is read by
+    /// the project's one older slot (<see cref="Record"/> and <see cref="Readings"/>), which keeps its meaning. Null where
+    /// no source has rules of its own.
+    /// </summary>
+    public Dictionary<string, LinkedArtNet.Alignment.Import.SourceRulesJson>? SourceRules { get; init; }
+
+    /// <summary>The rules a source system has of its own; null where it has none.</summary>
+    public LinkedArtNet.Alignment.Import.SourceRulesJson? RulesOf(string system) =>
+        SourceRules?.FirstOrDefault(kv => string.Equals(kv.Key, system, StringComparison.OrdinalIgnoreCase)).Value;
+
+    /// <summary>
+    /// How a file of a source system that is neither MARC nor EAD is read: by the system's own rules where it has them, else by
+    /// the project's one older slot where that says which field names a record; null where neither says.
+    /// </summary>
+    public (LinkedArtNet.Alignment.Import.RecordReading Record, IReadOnlyList<LinkedArtNet.Alignment.Import.FieldReading> Readings, bool OfSource)? ReadingOf(string system) =>
+        RulesOf(system) is { } own ? (own.Record, own.Readings, true) : Record is { } record ? (record, Readings, false) : null;
     public double AcceptScore { get; init; } = 0.9;
     public double ReviewScore { get; init; } = 0.6;
     public int MinIndependentSources { get; init; } = 2;

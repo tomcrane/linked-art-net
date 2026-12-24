@@ -22,7 +22,9 @@ are made, **undecided**. No name is matched and no decision already made is touc
 [output profile](../../output/#the-output-profile) is drafted where it has none, and keeps the export's name
 either way: that name is what a later writing, and a build taken up again, read the system from. A system that
 is [an archive's descriptions as EAD](../collect/#an-archives-descriptions-ead) has no table of fields: its entry
-holds the export's name and no rows, and `rules` in the result is `ead`.
+holds the export's name and no rows, and `rules` in the result is `ead`. A system read
+[as a person confirmed](../../readings/) has `rules` `source`, and its profile is drafted with what the reading
+settles already decided. The job is also asked for when [such a reading is changed](../../readings/#put-v1projectsprojectsourcessystemreading).
 
 [`match-new`](../match-new/) then decides the new names.
 

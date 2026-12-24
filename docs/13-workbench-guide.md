@@ -376,6 +376,32 @@ entity that is no longer a placeholder (merged in before merges settled strings)
 Worked examples of common situations at the desk, each with pictures and what to do, are in
 [the worked scenarios](16-workbench-scenarios.md).
 
+### The files a project is read from
+
+A project is started on the "New project" page and given further files in its settings ("The files the project is
+read from"). Three makes of file are taken:
+
+- **MARC**, binary or MARCXML: read by MARC's own rules. Several files may be one source system, read together.
+- **An archive's descriptions as EAD** (EAD 2002 or EAD3): read by what is known of EAD, as a source of its own.
+- **A file that is neither**: delimited text with a first row that names its columns (a spreadsheet saved as CSV,
+  or tab-separated), or XML of another make. Such a file says nothing of what its fields are, so it is taken alone,
+  as a source of its own, and the page **"How is this file read?"** comes next. It shows each column with how many
+  rows fill it, how many different values it has and a few of them, and asks what each is: not read, the record's
+  number, its title, its date, a person, a body, a place, a subject, a kind of thing, or a note. For people and
+  bodies it asks whether names are written surname first, and for any names what divides several in one value.
+  Where the columns are named as Dublin Core's elements are, the choices arrive filled in as a starting point;
+  otherwise a title, a date and a number may be guessed from the columns' names, and the page says it is a guess.
+  **"Show what this reading gives"** tries the choices and saves nothing: the rows that would be read, those with
+  no number, the numbers that repeat (the first stands), the names of each kind, the first twenty records as read,
+  and the ten longest values of each column of names (where several names were taken for one, it shows there).
+  **"Read the file this way"** then saves the reading as the source's own rules and reads the file. The names are
+  gathered undecided and matched as any others, and the source's records are written to the output from the
+  reading, without the table of fields having to be opened.
+
+A source read this way has a link "how it is read" beside it in the settings: the same page, with the choices it
+is read by. Changing them reads the source again. Decisions already made on names the new reading no longer
+yields stay recorded, but those names are no longer in the source's records.
+
 ## 7. What is not there yet
 
 Running the commands above from the workbench with progress and history; a project wizard that chooses the source

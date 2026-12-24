@@ -374,10 +374,16 @@ public class ExportProfilerTests
     }
 
     [Fact]
-    public void A_file_that_is_neither_is_refused_plainly()
+    public void A_file_of_no_make_is_refused_plainly_and_delimited_text_is_described()
     {
-        var path = Temp("c.csv", Encoding.UTF8.GetBytes("id,name\n1,Smith\n"));
-        try { Assert.Throws<NotSupportedException>(() => ExportProfiler.Profile(path)); }
-        finally { File.Delete(path); }
+        // JSON is not read; delimited text with a row of names is (SourceReadingTests has the rest)
+        var path = Temp("c.json", Encoding.UTF8.GetBytes("[{\"id\": 1, \"name\": \"Smith\"}]"));
+        var csv = Temp("c.csv", Encoding.UTF8.GetBytes("id,name\n1,Smith\n"));
+        try
+        {
+            Assert.Throws<NotSupportedException>(() => ExportProfiler.Profile(path));
+            Assert.Equal((ExportProfiler.Delimited, 1), (ExportProfiler.Profile(csv).Format, ExportProfiler.Profile(csv).Records));
+        }
+        finally { File.Delete(path); File.Delete(csv); }
     }
 }

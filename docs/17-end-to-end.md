@@ -46,7 +46,8 @@ identifiers.
   has, how the values are written (surname first, life dates, a role in brackets), what may divide a list inside
   one value, which authority identifiers appear, and samples. It copes with the faults real exports have (a wrong
   encoding declared, stray bytes, undeclared characters) and says what it found. Terminal; tried on five files from
-  two institutions. Not yet: CSV or JSON exports, zipped files, a workbench page.
+  two institutions. Delimited text with a row of column names (CSV, or tab-separated; UTF-8 or Windows-1252) is
+  described the same way, each column a field. Not yet: JSON exports, zipped files.
 - `PART` From that description, a proposal of what to gather, for a person to confirm. For MARC it is made by
   rule: which fields name people, families, bodies, meetings, publishers, places, subjects and genres; which
   subfields make the name, say a role, or carry an identifier; each shown with real values as written and as they
@@ -64,6 +65,16 @@ identifiers.
   they were ever gathered. Terminal. `GAP` No workbench page to confirm on; XML only (no CSV or JSON); the
   reader does not send a name to another field by its role, leave records out by kind, or strip the brackets
   of a supplied value: a project's rules cannot say those yet.
+- `BUILT` A file that is neither MARC nor EAD is read as a person confirms, on a workbench page ("How is this
+  file read?"): delimited text with a row of column names, or XML of another make. The page shows each field with
+  its counts and samples from the file and asks what it is (the record's number, its title, its date, a person, a
+  body, a place, a subject, a kind of thing, a note; or not read), how names are written, and what divides several
+  in one value. Fields named as Dublin Core's elements arrive chosen, as a starting point; otherwise a little is
+  guessed from the names alone and said to be a guess. The reading is tried first (records that would be read,
+  rows with no number, numbers that repeat, the names of each kind, the first twenty records, the longest values)
+  and nothing is read until it is confirmed. It is saved as the rules of that source alone, with contexts of the
+  source's own, and can be changed later, which reads the source again. No AI is asked. `GAP` JSON is not read; a
+  reading cannot leave records out by kind, send a name to another field by its role, or take a date's range.
 - `PART` A project says what one of its own fields means, on top of the format's rules: for instance that an
   uncontrolled index field holds former owners in this catalogue, and that "Estate of ..." or "... Collection"
   round a name is a role to keep while the name within is matched. Given as a small rules file when the project
@@ -111,8 +122,9 @@ identifiers.
   chooses one waiting in their own incoming folder on the back end, for a very large file put there by other
   means), names the project, says where home is, and follows the build on a page; it stops for the families of
   names and is carried on with one button. The file is passed to the back end as it arrives, never held by the
-  workbench (tried with 1.5 GB). Who may: the back end's owners, or anyone where it is set so. `GAP` MARC or EAD only;
-  the fields found are not shown and the rules not adjusted before the build; no page for an export of another make.
+  workbench (tried with 1.5 GB). Who may: the back end's owners, or anyone where it is set so. A file that is neither MARC nor EAD
+  starts a project alone, by way of the page that asks how it is read (section 1). `GAP` For MARC and EAD the
+  fields found are not shown and the rules not adjusted before the build.
 - `BUILT` Several exports into one project (2026-12-23): the "New project" page takes several files, each said to
   be of a source system (`library` unless said). Files of one system are parts of one catalogue and are read
   together (a record two of them hold is read once, the first standing, and the repeats are counted on the build's
@@ -120,8 +132,8 @@ identifiers.
   to a built project from Settings ("The files the project is read from"): more of a system it has, read again
   whole with its earlier files, or a system new to it. The names it brings are added undecided, nothing decided is
   touched, and the build's page offers to match the new names. The project's files are kept in the back end's
-  folder of exports and removed with the project. `GAP` MARC or EAD only from the pages (a file of another make is taken
-  only where the project's rules already describe it, which no page writes); putting a newer export in an older
+  folder of exports and removed with the project. A file that is neither MARC nor EAD is added as a source
+  of its own, one file, by way of the page that asks how it is read. `GAP` Putting a newer export in an older
   one's place is not done ("a fresh export as routine"); matching the new names does not carry the families out
   again or find the checks' lists again.
 - `PART` An archive's descriptions as EAD (EAD 2002 or EAD3) are read without rules of the project's own, as MARC
@@ -294,7 +306,10 @@ an auction house under five names over two centuries; "National Gallery" meaning
   itself settles is filled in at the draft (title, publication, notes, and the fields the matching reads as
   names), leaving a library's own fields for a person. A field whose values are of several kinds (a class
   mark, a size, a housekeeping word) has a row for each kind. Two fields can be written as one (a series and
-  its number).
+  its number). For a source read as a person confirmed (delimited text, other XML) the draft has what the reading
+  settles: the number, title and date, each field of names as its matched names, a note as a note, and a place
+  for each kind of name; so its records are written without the table being opened, at addresses of the
+  source's own, and whenever the project's output is written.
 - `PART` Turning each source record into Linked Art by that profile: the export is read again and each record
   written as a work and a copy for each place it is kept, one file each. A copy that is read online is a
   digital object with the address it is read at; a series is a text of its own that its works are parts of;

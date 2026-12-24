@@ -1,0 +1,15 @@
+@page "/projects/new/reading"
+@model NewProjectReadingModel
+@{
+    ViewData["Title"] = "How is this file read?";
+}
+@if (Model.View is { } view)
+{
+    <partial name="_FileReading" model="view" />
+}
+else
+{
+    <p class="small"><a href="@Model.FormAddress">← New project</a></p>
+    <h1>How is this file read?</h1>
+    <p class="notice" id="reading-none">@Model.Said</p>
+}

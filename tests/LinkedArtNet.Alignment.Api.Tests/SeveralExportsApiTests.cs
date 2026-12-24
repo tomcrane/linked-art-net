@@ -55,7 +55,7 @@ public class SeveralExportsApiTests(ApiFixture fixture)
             Assert.Equal(("first.xml", true), (first.Name, first.Marc));
             await api.SendIncomingAsync(lena, "second.xml", Bytes(Marc(("b2", "Badger, Robert"), ("b3", "Crane, Cy"))));
             await api.SendIncomingAsync(lena, "papers.xml", Bytes(Marc(("a1", "Dormouse, Di"))));
-            Assert.Equal(HttpStatusCode.BadRequest, (await RefusedAsync(() => api.SendIncomingAsync(lena, "notes.xml", Bytes("<notes><note>no catalogue</note></notes>"), marcOnly: true))).Status);
+            Assert.Equal(HttpStatusCode.BadRequest, (await RefusedAsync(() => api.SendIncomingAsync(lena, "notes.json", Bytes("[{\"note\": \"no catalogue\"}]"), marcOnly: true))).Status);
             Assert.Equal(HttpStatusCode.BadRequest, (await RefusedAsync(() => api.SendIncomingAsync(lena, "a set.exports", Bytes("first.xml")))).Status);
             Assert.Equal(["first.xml", "papers.xml", "second.xml"], (await api.NewProjectOfferAsync(lena)).Files.Select(f => f.Name).Order(StringComparer.Ordinal));
             Assert.Empty((await api.NewProjectOfferAsync(eve)).Files);
@@ -134,10 +134,11 @@ public class SeveralExportsApiTests(ApiFixture fixture)
             Assert.Equal(HttpStatusCode.BadRequest, (await RefusedAsync(() => api.AddExportAsync(lena, key, "library", null, ["not-there.xml"], null, dryRun: true))).Status);
             Assert.Equal(HttpStatusCode.BadRequest, (await RefusedAsync(() => api.AddExportAsync(lena, key, "library", null, ["../" + lena + "/second.xml"], null, dryRun: true))).Status);
             Assert.Equal(HttpStatusCode.BadRequest, (await RefusedAsync(() => api.AddExportAsync(lena, key, "Not A Name", null, ["second.xml"], null, dryRun: true))).Status);
-            // a file that is not MARC: the project's rules do not say how to read it, as more of the library or as a source of its own
+            // a file that is neither MARC nor EAD: nobody has said how it is read (SourceReadingApiTests has the reading), as a
+            // source of its own or as more of the library
             var notMarc = await RefusedAsync(() => api.AddExportAsync(lena, key, "notes", null, ["notes.xml"], null));
             Assert.Equal(HttpStatusCode.BadRequest, notMarc.Status);
-            Assert.Contains("rules", notMarc.Message);
+            Assert.Contains("How is this file read?", notMarc.Message);
             Assert.Equal(HttpStatusCode.BadRequest, (await RefusedAsync(() => api.AddExportAsync(lena, key, "library", null, ["notes.xml"], null))).Status);
             // somebody who is not of the project adds nothing; an operator of it does not reach another's waiting file
             Assert.Equal(HttpStatusCode.NotFound, (await RefusedAsync(() => api.AddExportAsync(eve, key, "library", null, ["second.xml"], null))).Status);

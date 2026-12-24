@@ -74,7 +74,7 @@ public static class ProjectRuns
     }
 
     /// <summary>What one collect did.</summary>
-    /// <param name="Rules">"marc" (MARC's own readings), "ead" (an archive's descriptions, by what is known of EAD) or "own" (the project's own rules, for any other export).</param>
+    /// <param name="Rules">"marc" (MARC's own readings), "ead" (an archive's descriptions, by what is known of EAD), "source" (the source system's own rules: a reading a person confirmed of a file that is neither) or "own" (the project's one older slot of rules, for such a file of a source with none of its own).</param>
     /// <param name="Cleared">Occurrences of the system removed before it was read again.</param>
     public sealed record Collected(string Rules, int Cleared, MarcCollector.Report Report);
 
@@ -82,15 +82,16 @@ public static class ProjectRuns
     /// One collect of an export: the system's occurrences are cleared and the export read again. A MARC export (binary or
     /// MARCXML) is read by MARC's readings and the project's own beside them; an archive's descriptions (EAD) by what is
     /// known of EAD, the project's saved rules first given the contexts and the source system such a reading needs where
-    /// they lack them (<see cref="EadKnowledge.AddTo"/>); any other by the project's own rules, which must then say which
-    /// field names a record.
+    /// they lack them (<see cref="EadKnowledge.AddTo"/>); any other (delimited text, other XML) by the rules of its source
+    /// system, as a person confirmed them (<see cref="ProjectManifest.SourceRules"/>), else by the project's one older slot,
+    /// which must then say which field names a record.
     /// </summary>
     /// <param name="create">Make the strings the export yields that the store lacks; without it only known strings gain their records, as when collecting again after a reconcile.</param>
     public static async Task<Collected> CollectAsync(IAlignmentStore store, string dataset, ProjectManifest manifest, string file, string system, string collect, bool create,
         IProgress<string>? progress = null, CancellationToken ct = default)
     {
         if (!File.Exists(file)) throw new JobRefusalException("There is no such export file.");
-        if (CannotRead(manifest, file) is { } why) throw new JobRefusalException(why);
+        if (CannotRead(manifest, file, system) is { } why) throw new JobRefusalException(why);
         var marc = ExportProfiler.IsMarc(file);
         var ead = !marc && ExportProfiler.IsEad(file);
         if (ead) await ArchiveRulesAsync(store, dataset, system, ct);
@@ -101,7 +102,7 @@ public static class ProjectRuns
                 readings: manifest.Readings.Count == 0 ? null : [.. MarcKnowledge.Readings.Select(r => r.Reading), .. manifest.Readings], progress: progress, ct: ct)
             : ead ? await collector.CollectReadsAsync(dataset, EadReader.Records(file), system, collect, create, progress, ct)
             : await ExportCollector.CollectAsync(collector, dataset, file, system, collect, manifest, create, progress, ct);
-        return new(marc ? "marc" : ead ? "ead" : "own", cleared, report);
+        return new(marc ? "marc" : ead ? "ead" : manifest.RulesOf(system) is null ? "own" : "source", cleared, report);
     }
 
     /// <summary>
@@ -120,14 +121,16 @@ public static class ProjectRuns
     /// <summary>
     /// Why an export cannot be read by a project's rules; null when it can. A MARC export (one file or a set of them) is read
     /// by MARC's own readings, whatever the rules, and an archive's descriptions as EAD (one file or a set) by what is known
-    /// of EAD. Any other is read by the project's OWN rules, which must say which field names a record and which fields are
-    /// gathered; and several files are read together as one export only where each is MARC, or each is EAD.
+    /// of EAD. Any other is read by the rules of its SOURCE SYSTEM where it has them (a reading a person confirmed), else by
+    /// the project's one older slot, which must say which field names a record and which fields are gathered; and several
+    /// files are read together as one export only where each is MARC, or each is EAD.
     /// The one test, for the collect and for whoever takes a file before a collect is asked for.
     /// </summary>
-    public static string? CannotRead(ProjectManifest manifest, string file)
+    public static string? CannotRead(ProjectManifest manifest, string file, string? system = null)
     {
         if (ExportProfiler.IsMarc(file) || ExportProfiler.IsEad(file)) return null;
         if (ExportProfiler.IsSet(file)) return "Several files are read together as one export only where each is MARC (binary MARC, or MARCXML), or each is an archive's descriptions as EAD: these are not all of one kind.";
+        if (system is not null && manifest.RulesOf(system) is not null) return null;
         if (manifest.Record is null) return "The export is neither MARC nor EAD, and the project's rules do not say how to read it (which field names a record, and which fields are gathered).";
         if (manifest.Readings.Count == 0) return "The export is neither MARC nor EAD, and the project's rules have no readings: nothing says which fields to gather.";
         return null;

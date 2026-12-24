@@ -22,8 +22,14 @@ namespace LinkedArtNet.Alignment.Import;
 /// name within is what is matched, and the phrase is kept as a role beside it, so that "Estate of Jane Doe" and "Jane Doe" are one
 /// name (the owner, 2026-12-04). A project's own knowledge of one of its fields: none of MARC's readings has any.
 /// </param>
+/// <param name="Separator">
+/// Not MARC: one value of the field may hold SEVERAL names, divided by this mark (";", "|", " and "; a line feed for names
+/// written one to a line): each is read as a value of its own, as if the field were repeated. A person says so of a column
+/// when confirming how a file is read (<see cref="SourceReadings"/>). None: a value is one name.
+/// </param>
 public sealed record FieldReading(string From, string Context, string? Subfields = null, string? PartSubfields = null, string? RoleSubfields = null,
-    string? IdentifierSubfields = null, string? Indicator1 = null, string? Indicator2 = null, bool Each = false, IReadOnlyList<string>? Around = null, bool RoleAtEnd = false)
+    string? IdentifierSubfields = null, string? Indicator1 = null, string? Indicator2 = null, bool Each = false, IReadOnlyList<string>? Around = null, bool RoleAtEnd = false,
+    string? Separator = null)
 {
     public bool Holds(string? indicators) => indicators is not { Length: >= 2 } i || ((Indicator1 is null || Indicator1.Contains(i[0])) && (Indicator2 is null || Indicator2.Contains(i[1])));
 }

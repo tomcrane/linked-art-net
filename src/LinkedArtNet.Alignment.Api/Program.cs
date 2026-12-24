@@ -163,6 +163,7 @@ v1.MapGet("/projects", async (HttpContext http, Access access, CancellationToken
 
 ProjectEndpoints.Map(v1);
 NewProjectEndpoints.Map(v1);
+ReadingEndpoints.Map(v1);
 EntityEndpoints.Map(v1);
 EntityDetailEndpoints.Map(v1);
 ComparisonEndpoints.Map(v1);

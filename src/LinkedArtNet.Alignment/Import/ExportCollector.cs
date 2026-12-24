@@ -14,8 +14,10 @@ namespace LinkedArtNet.Alignment.Import;
 public sealed record RecordReading(string Id, string? Title = null, string? Year = null);
 
 /// <summary>
-/// The ONE general reader of an export that is not MARC: an XML export of any make, read by a project's own rules (its
-/// <see cref="ProjectManifest.Record"/> and <see cref="ProjectManifest.Readings"/>) and by nothing written for that export. What a
+/// The ONE general reader of an export that is neither MARC nor EAD: delimited text, or XML of any make
+/// (<see cref="ExportProfiler.RecordFields"/>), read by rules and by nothing written for that export. The rules are THE SOURCE
+/// SYSTEM'S OWN where the project has them (<see cref="ProjectManifest.SourceRules"/>: how a person confirmed the file is
+/// read), else the project's one older slot (<see cref="ProjectManifest.Record"/> and <see cref="ProjectManifest.Readings"/>). What a
 /// field's value is made into: the text with its spaces closed up; a role in brackets at its end set beside the name where the
 /// reading says so; a value wholly in square brackets taken as supplied by the cataloguer (<see cref="MarcKnowledge.Supplied"/>);
 /// the name within a phrase the reading knows. A list in one value and a heading's subdivisions are the context
@@ -59,17 +61,30 @@ public static class ExportCollector
         if (year is not null) Field("year", year);
         foreach (var f in record)
             foreach (var reading in readings)
-                if (string.Equals(reading.From, f.Path, StringComparison.OrdinalIgnoreCase) && Value(reading, f.Text) is { } v)
-                    MarcCollector.Yield(reading.Context, v, contexts, names, Field);
+                if (string.Equals(reading.From, f.Path, StringComparison.OrdinalIgnoreCase))
+                    foreach (var written in Divided(f.Text, reading.Separator))
+                        if (Value(reading, written) is { } v) MarcCollector.Yield(reading.Context, v, contexts, names, Field);
         return new(id, title, year, JsonSerializer.Serialize(fields), names);
     }
 
-    /// <summary>One collect of an XML export by the project's own rules; the store is written as for a MARC export.</summary>
+    /// <summary>
+    /// The names one value holds: the value itself where no mark divides it; else its parts, in order, those with nothing in
+    /// them dropped. The mark is taken as written ("\n" is a line feed; a line written with a carriage return too is the same line).
+    /// </summary>
+    public static IEnumerable<string> Divided(string value, string? separator)
+    {
+        if (string.IsNullOrEmpty(separator)) return [value];
+        if (separator == "\n") value = value.Replace("\r\n", "\n").Replace('\r', '\n');
+        return value.Split(separator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+    }
+
+    /// <summary>One collect of such an export by the rules that hold for its source system; the store is written as for a MARC export.</summary>
     public static Task<MarcCollector.Report> CollectAsync(MarcCollector collector, string dataset, string path, string system, string collect, ProjectManifest manifest, bool create,
         IProgress<string>? progress = null, CancellationToken ct = default)
     {
-        if (manifest.Record is not { } how) throw new InvalidOperationException("The project's rules do not say which field names a record (\"record\": { \"id\": ... }).");
-        if (manifest.Readings.Count == 0) throw new InvalidOperationException("The project's rules have no readings: nothing says which fields to gather.");
-        return collector.CollectReadsAsync(dataset, ExportProfiler.XmlRecordFields(path).Select(r => ReadRecord(r, how, manifest.Readings, manifest.Contexts)), system, collect, create, progress, ct);
+        if (manifest.ReadingOf(system) is not { } how) throw new InvalidOperationException("The project's rules do not say which field names a record (\"record\": { \"id\": ... }).");
+        // the project's one older slot gathers nothing without readings; a source read as a person confirmed may name no names at all
+        if (how.Readings.Count == 0 && !how.OfSource) throw new InvalidOperationException("The project's rules have no readings: nothing says which fields to gather.");
+        return collector.CollectReadsAsync(dataset, ExportProfiler.RecordFields(path).Select(r => ReadRecord(r, how.Record, how.Readings, manifest.Contexts)), system, collect, create, progress, ct);
     }
 }

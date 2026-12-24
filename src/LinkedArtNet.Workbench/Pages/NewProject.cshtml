@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "New project";
     var offer = Model.Offer;
-    var files = offer.Files.Where(f => f.Marc || f.Format == "ead").ToList();
+    var files = offer.Files.Where(f => f.Format is not null).ToList();
     var others = offer.Files.Count - files.Count;
 }
 <p class="small"><a href="/">← Projects</a></p>
@@ -19,7 +19,7 @@ else if (!offer.Folder)
 }
 else
 {
-    <p style="max-width:46rem">A project begins with an export of a catalogue: a file of MARC records, binary or MARCXML, or an archive's descriptions as EAD, or several such files. The names, places and subjects in its records are read out, matched against the authority files, and what could not be matched is left for people. Nothing here changes the export.</p>
+    <p style="max-width:46rem">A project begins with an export of a catalogue: a file of MARC records, binary or MARCXML, or an archive's descriptions as EAD, or several such files; or one file that is neither, such as a spreadsheet saved as CSV. The names, places and subjects in its records are read out, matched against the authority files, and what could not be matched is left for people. Nothing here changes the export.</p>
     <p class="small muted" style="max-width:46rem">No export to hand, or learning? <a href="/help/training">A made-up catalogue to practise on</a>, with a guide to it, is in Help.</p>
     @* the token is the form's FIRST part and the file its LAST: the words are read, and the token checked, before the file is touched *@
     <form method="post" action="@LinkedArtNet.Workbench.Services.NewProjectUpload.Route" enctype="multipart/form-data" class="card" id="new-project" asp-antiforgery="false">
@@ -57,7 +57,7 @@ else
                     var f = files[i];
                     <tr>
                         <td><input type="checkbox" name="export" value="@f.Name" id="np-w@(i)" /></td>
-                        <td><label for="np-w@(i)" style="display:inline">@f.Name</label></td>
+                        <td><label for="np-w@(i)" style="display:inline">@f.Name</label>@if (ReadingForms.IsConfirmed(f.Format)) { <span class="muted"> (@(f.Format == "delimited" ? "delimited text" : "XML that is neither MARC nor EAD"): read as you confirm, and chosen alone)</span> }</td>
                         <td>@NewProjectModel.Size(f.Bytes)</td>
                         <td>@f.Modified.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
                         <td><input type="text" name="system-of:@f.Name" value="@(f.Format == "ead" ? "archive" : "library")" size="14" pattern="[a-z0-9][a-z0-9\-]{0,30}" aria-label="Source system of @f.Name" /></td>
@@ -65,11 +65,11 @@ else
                 }
                 </tbody>
             </table>
-            @if (others > 0) { <p class="small muted">@others other @(others == 1 ? "file waits there and is" : "files wait there and are") neither MARC nor EAD: a project is started from those.</p> }
+            @if (others > 0) { <p class="small muted">@others other @(others == 1 ? "file waits there and is" : "files wait there and are") of no make that is read here.</p> }
         }
         else
         {
-            <p class="small muted" style="max-width:46rem">No file of MARC or EAD waits for you with the back end@(others > 0 ? $" ({others} other {(others == 1 ? "file does, and is" : "files do, and are")} neither)" : ""). A very large export need not be sent from this page: whoever runs the back end can put it in your own incoming folder there (<code>@offer.Incoming</code>, below its folder of exports), and it is then offered here by name. Only you are shown what is in it.</p>
+            <p class="small muted" style="max-width:46rem">No file that can be read waits for you with the back end@(others > 0 ? $" ({others} other {(others == 1 ? "file does, and is" : "files do, and are")} of no make that is read here)" : ""). A very large export need not be sent from this page: whoever runs the back end can put it in your own incoming folder there (<code>@offer.Incoming</code>, below its folder of exports), and it is then offered here by name. Only you are shown what is in it.</p>
         }
         <div id="np-sent">
             <div class="np-sent-row" style="margin:.6rem 0">
@@ -81,7 +81,7 @@ else
             </div>
         </div>
         <p class="small"><button type="button" class="secondary" id="np-more" hidden>Files of another source system</button></p>
-        <p class="small muted" style="max-width:46rem">@NewProjectModel.Size(offer.LargestUploadBytes) at most for each file. A file is passed straight on to the back end as it is sent; a large one takes as long as the connection takes, and this page waits for it. MARC is taken here (binary MARC, or MARCXML), and an archive's descriptions as EAD: a file of another make is read by rules of the project's own, which no page writes yet.</p>
+        <p class="small muted" style="max-width:46rem">@NewProjectModel.Size(offer.LargestUploadBytes) at most for each file. A file is passed straight on to the back end as it is sent; a large one takes as long as the connection takes, and this page waits for it. MARC is taken here (binary MARC, or MARCXML), and an archive's descriptions as EAD. A file that is neither (a spreadsheet saved as CSV or tab-separated text, with a first row that names its columns; or XML of another make) starts a project alone: it says nothing of what its fields are, so the next page asks you how it is read, and the project is started when you have confirmed that.</p>
         <p class="notice" id="np-wait" hidden>The files are being sent. Keep this page open until it changes.</p>
         <div class="actions"><button type="submit">Start the project</button></div>
     </form>

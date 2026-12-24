@@ -931,7 +931,7 @@
           "Projects"
         ],
         "summary": "What a person may start a project from",
-        "description": "Whether the person may start a project from an export (an owner of the back end; anyone, where the back end is set so with Api:NewProjectsBy), whether the back end has a folder of exports, the largest export it takes in a request, and the files waiting in the person\u0027s OWN incoming folder (\u0022incoming/\u003Clogin\u003E\u0022 below the folder of exports; the latest first, 200 at most), each with what it reads as (MARC, an archive\u0027s descriptions as EAD, or neither). Only that person\u0027s folder is ever listed, and the person is the one the request is made for: nobody is shown another\u0027s files, nor the folder of exports itself. Whoever runs the back end may put a very large export in a person\u0027s incoming folder by other means (sftp, a mapped share); it is then offered here. Empty for a person who may not.",
+        "description": "Whether the person may start a project from an export (an owner of the back end; anyone, where the back end is set so with Api:NewProjectsBy), whether the back end has a folder of exports, the largest export it takes in a request, and the files waiting in the person\u0027s OWN incoming folder (\u0022incoming/\u003Clogin\u003E\u0022 below the folder of exports; the latest first, 200 at most), each with what it reads as (\u0022marc\u0022; \u0022ead\u0022, an archive\u0027s descriptions; \u0022delimited\u0022, text with a header row, or \u0022xml\u0022, any other XML, each of which is read as a person confirms: GET /v1/incoming/reading; or nothing). Only that person\u0027s folder is ever listed, and the person is the one the request is made for: nobody is shown another\u0027s files, nor the folder of exports itself. Whoever runs the back end may put a very large export in a person\u0027s incoming folder by other means (sftp, a mapped share); it is then offered here. Empty for a person who may not.",
         "operationId": "GetNewProjectOffer",
         "responses": {
           "200": {
@@ -973,7 +973,7 @@
           "Projects"
         ],
         "summary": "Send a file to the person\u0027s own incoming folder",
-        "description": "The request\u0027s body, sent as it is (application/octet-stream, up to the back end\u0027s Api:LargestUploadMb), is written as it arrives to the person\u0027s OWN incoming folder (\u0022incoming/\u003Clogin\u003E\u0022 below the folder of exports) under \u0022file\u0022, its own name: whole or absent, and in place of a file of that name already waiting there. It then waits, and is named when a project is started from several files (\u0022export\u0022, given several times) or when a file is added to a project. The person is the one the request is made for; no folder is taken from the request. Allowed to whoever may start a project, and to an operator of the project named by \u0022project\u0022. With \u0022marcOnly=true\u0022 a file that is neither MARC nor an archive\u0027s descriptions as EAD, or holds no record that can be read, is refused and does not stay (a new project is started from those alone); without it the file is not read here beyond what it reads as, and what a project will take is said when it is asked to take it.",
+        "description": "The request\u0027s body, sent as it is (application/octet-stream, up to the back end\u0027s Api:LargestUploadMb), is written as it arrives to the person\u0027s OWN incoming folder (\u0022incoming/\u003Clogin\u003E\u0022 below the folder of exports) under \u0022file\u0022, its own name: whole or absent, and in place of a file of that name already waiting there. It then waits, and is named when a project is started from several files (\u0022export\u0022, given several times) or when a file is added to a project. The person is the one the request is made for; no folder is taken from the request. Allowed to whoever may start a project, and to an operator of the project named by \u0022project\u0022. With \u0022marcOnly=true\u0022 (the name is older than what it now admits) a file a project cannot be started from is refused and does not stay: one that is none of MARC, an archive\u0027s descriptions as EAD, delimited text with a header row, or other XML, or that holds no record that can be read; without it the file is not read here beyond what it reads as, and what a project will take is said when it is asked to take it.",
         "operationId": "SendIncomingFile",
         "parameters": [
           {
@@ -1068,7 +1068,7 @@
           "Projects"
         ],
         "summary": "Start a project from an export, or from several",
-        "description": "In one act: the files are taken, the project is made with the rules its files need and no others (MARC\u0027s for a system of MARC; the contexts of an archive\u0027s names for a system of EAD; and its home, where given), the person who asked becomes its first member (an operator; an owner of the back end owns it already), and ONE job \u0022build-project\u0022 is asked for with every file. A file is EITHER the request\u0027s body, sent as it is (application/octet-stream, any size up to the back end\u0027s Api:LargestUploadMb, 2,048 MB unless said), with \u0022file\u0022 its own name: it is written as it arrives, and is whole or absent; OR a file waiting in the person\u0027s own incoming folder (\u0022incoming/\u003Clogin\u003E\u0022 below the folder of exports), named by \u0022export\u0022: a name alone, and no other person\u0027s folder can be named. \u0022export\u0022 may be given SEVERAL times, and beside a file sent (several files are sent one at a time to POST /v1/incoming first, and then named here). \u0022system\u0022 says which source system each file is of, once for each file in the files\u0027 order (the one sent, then each \u0022export\u0022); left out, every file is of \u0022library\u0022. The files of ONE system are parts of one catalogue, all of one make (all MARC, or all EAD), and are read together: a record whose number an earlier file of the system had is passed over and counted (the first stands). Files of different systems are read apart, in the same build, which stops once for the families of names after every file is read. Each file becomes \u0022\u003Cproject\u003E-\u003Cfile\u003E\u0022 in the folder of exports, the project\u0027s own (a file that waited is moved there, not copied), and a system of several files has a set beside them, \u0022\u003Cproject\u003E-\u003Csystem\u003E.exports\u0022, which names them and is the system\u0027s export from then on. \u0022base\u0022 left out is an address under example.org, fit for trying and not for publishing. With \u0022dryRun=true\u0022 everything that can be refused without the file sent is, and nothing is made or moved (204). WHAT IS TAKEN: MARC (binary or MARCXML), and an archive\u0027s descriptions as EAD (EAD 2002 or EAD3: each description, at every level, becomes a record, and the names it tags its names); a project may be of either alone or of both, each a system of its own. An export of another make needs rules of the project\u0027s own, which a new project does not have. Refused: a key that is taken (409), a file over the limit (413), a file that is neither MARC nor EAD or holds no record that can be read, files of one system that are not of one make, a name that is not a file in the person\u0027s own incoming folder, a file named twice, systems that are not one for each file (400).",
+        "description": "In one act: the files are taken, the project is made with the rules its files need and no others (MARC\u0027s for a system of MARC; the contexts of an archive\u0027s names for a system of EAD; and its home, where given), the person who asked becomes its first member (an operator; an owner of the back end owns it already), and ONE job \u0022build-project\u0022 is asked for with every file. A file is EITHER the request\u0027s body, sent as it is (application/octet-stream, any size up to the back end\u0027s Api:LargestUploadMb, 2,048 MB unless said), with \u0022file\u0022 its own name: it is written as it arrives, and is whole or absent; OR a file waiting in the person\u0027s own incoming folder (\u0022incoming/\u003Clogin\u003E\u0022 below the folder of exports), named by \u0022export\u0022: a name alone, and no other person\u0027s folder can be named. \u0022export\u0022 may be given SEVERAL times, and beside a file sent (several files are sent one at a time to POST /v1/incoming first, and then named here). \u0022system\u0022 says which source system each file is of, once for each file in the files\u0027 order (the one sent, then each \u0022export\u0022); left out, every file is of \u0022library\u0022. The files of ONE system are parts of one catalogue, all of one make (all MARC, or all EAD), and are read together: a record whose number an earlier file of the system had is passed over and counted (the first stands). Files of different systems are read apart, in the same build, which stops once for the families of names after every file is read. Each file becomes \u0022\u003Cproject\u003E-\u003Cfile\u003E\u0022 in the folder of exports, the project\u0027s own (a file that waited is moved there, not copied), and a system of several files has a set beside them, \u0022\u003Cproject\u003E-\u003Csystem\u003E.exports\u0022, which names them and is the system\u0027s export from then on. \u0022base\u0022 left out is an address under example.org, fit for trying and not for publishing. With \u0022dryRun=true\u0022 everything that can be refused without the file sent is, and nothing is made or moved (204). WHAT IS TAKEN: MARC (binary or MARCXML), and an archive\u0027s descriptions as EAD (EAD 2002 or EAD3: each description, at every level, becomes a record, and the names it tags its names); a project may be of either alone or of both, each a system of its own. A FILE THAT IS NEITHER (delimited text with a header row, as a spreadsheet saves CSV or tab-separated text; or XML of any make) is read as a PERSON confirms: it is a source system of its own, of one file, it waits in the incoming folder (it is not sent as this request\u0027s body), and its reading is given as this request\u0027s JSON body (application/json): {\u0022readings\u0022: {\u0022\u003Csystem\u003E\u0022: {\u0022fields\u0022: [...]}}}, one for each such system, each as POST /v1/incoming/reading/try takes it. The project is then made with that source\u0027s own rules (\u0022sourceRules\u0022 in its rules: the field that names a record, its title and date, the fields gathered as names) and contexts of its own for its names, named from the source\u0027s name and the kind (\u0022photographsperson\u0022). With \u0022dryRun=true\u0022 the reading is not asked for yet. Refused: a key that is taken (409), a file over the limit (413), a file of none of these makes or holding no record that can be read, a file that is neither MARC nor EAD given without its reading (the refusal says where a reading is made) or with a reading that cannot stand, files of one system that are not of one make, a name that is not a file in the person\u0027s own incoming folder, a file named twice, systems that are not one for each file (400).",
         "operationId": "StartProjectFromExport",
         "parameters": [
           {
@@ -1144,6 +1144,12 @@
         "requestBody": {
           "content": {
             "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "byte"
+              }
+            },
+            "application/json": {
               "schema": {
                 "type": "string",
                 "format": "byte"
@@ -1224,7 +1230,7 @@
           "Projects"
         ],
         "summary": "The exports a project is read from",
-        "description": "The project\u0027s source systems, each with the export it is read from (one file, or a set of several read together as one catalogue), the files of that export in the order they are read, the records the project holds of the system, and whether every file is where the back end reads exports. For an operator of the project also: the files waiting in the person\u0027s OWN incoming folder, which may be added to the project (never another person\u0027s), and the largest file the back end takes in a request. \u0022ownRules\u0022 says whether the project\u0027s rules describe an export that is neither MARC nor EAD: only then is such a file taken. \u0022busy\u0022 says a job of the project waits or runs, and no file is added until it has ended.",
+        "description": "The project\u0027s source systems, each with the export it is read from (one file, or a set of several read together as one catalogue), the files of that export in the order they are read, the records the project holds of the system, and whether every file is where the back end reads exports. For an operator of the project also: the files waiting in the person\u0027s OWN incoming folder, which may be added to the project (never another person\u0027s), and the largest file the back end takes in a request. \u0022read\u0022 names the source systems that are read as a person confirmed (a file that is neither MARC nor EAD): the reading of each is at GET /v1/projects/{project}/sources/{system}/reading. \u0022ownRules\u0022 says whether the project\u0027s one older slot of rules describes an export that is neither MARC nor EAD: such a file is then taken without a reading of its own. \u0022busy\u0022 says a job of the project waits or runs, and no file is added until it has ended.",
         "operationId": "GetProjectExports",
         "parameters": [
           {
@@ -1294,7 +1300,7 @@
           "Projects"
         ],
         "summary": "Add a file to a project",
-        "description": "A file, or several, added to a project that exists, as files are given when one is started: the request\u0027s body with \u0022file\u0022 its name, and \u0022export\u0022 (given any number of times) for files waiting in the person\u0027s own incoming folder. \u0022system\u0022 is the ONE source system they are all of (\u0022library\u0022 unless said). MORE OF A SYSTEM the project has: the files join the system\u0027s export, which becomes a set (\u0022\u003Cproject\u003E-\u003Csystem\u003E.exports\u0022) of its earlier files and these, and the job \u0022add-export\u0022 reads the system again WHOLE from the set (a collect clears a system\u0027s records before it reads; the earlier files are kept in the folder of exports for this). A record whose number an earlier file had is passed over and counted: the first stands. A SYSTEM NEW to the project is read from the files given. Either way the names the project did not have are made, UNDECIDED; no name is matched and no decision already made is touched. The job \u0022match-new\u0022 then decides the new names. With \u0022dryRun=true\u0022 what can be refused without the file sent is, and nothing is moved or asked for (204). WHAT IS TAKEN: MARC (binary or MARCXML) and an archive\u0027s descriptions as EAD (EAD 2002 or EAD3) always, a file joining a system only where it is of the make the system is read from (MARC to MARC, EAD to EAD); a file of another make only where the project\u0027s rules say how to read it (which field names a record, and which fields are gathered), and then as one file to a system. A system of EAD new to the project brings the contexts its names are gathered in to the project\u0027s saved rules, and its entry among the source systems; nothing else of the rules changes. PUTTING A NEWER EXPORT IN AN OLDER ONE\u0027S PLACE is not done here: a file of a name the system already has is refused. Refused: a job of the project under way, a system whose export the project does not name or that is not whole in the folder (409), a file the rules cannot read, a name that is not a file in the person\u0027s own incoming folder (400), a file over the limit (413). For an operator of the project.",
+        "description": "A file, or several, added to a project that exists, as files are given when one is started: the request\u0027s body with \u0022file\u0022 its name, and \u0022export\u0022 (given any number of times) for files waiting in the person\u0027s own incoming folder. \u0022system\u0022 is the ONE source system they are all of (\u0022library\u0022 unless said). MORE OF A SYSTEM the project has: the files join the system\u0027s export, which becomes a set (\u0022\u003Cproject\u003E-\u003Csystem\u003E.exports\u0022) of its earlier files and these, and the job \u0022add-export\u0022 reads the system again WHOLE from the set (a collect clears a system\u0027s records before it reads; the earlier files are kept in the folder of exports for this). A record whose number an earlier file had is passed over and counted: the first stands. A SYSTEM NEW to the project is read from the files given. Either way the names the project did not have are made, UNDECIDED; no name is matched and no decision already made is touched. The job \u0022match-new\u0022 then decides the new names. With \u0022dryRun=true\u0022 what can be refused without the file sent is, and nothing is moved or asked for (204). WHAT IS TAKEN: MARC (binary or MARCXML) and an archive\u0027s descriptions as EAD (EAD 2002 or EAD3) always, a file joining a system only where it is of the make the system is read from (MARC to MARC, EAD to EAD); A FILE THAT IS NEITHER (delimited text with a header row, as a spreadsheet saves CSV or tab-separated text; or XML of any make) is read as a PERSON confirms: it is a source system of its own, of one file, it waits in the incoming folder (it is not sent as this request\u0027s body), and its reading is given as this request\u0027s JSON body (application/json): {\u0022fields\u0022: [...]}, as POST /v1/incoming/reading/try takes it. The reading becomes the source\u0027s own rules in the project\u0027s saved rules (\u0022sourceRules\u0022), with contexts of its own for its names, and its table of what each field becomes is drafted with the number, title, date, notes and names already decided. Without a reading such a file is taken only where the project\u0027s one older slot of rules says how to read it; else it is refused, and the refusal says where a reading is made (with \u0022dryRun=true\u0022 the reading is not asked for yet). A system of EAD new to the project brings the contexts its names are gathered in to the project\u0027s saved rules, and its entry among the source systems; nothing else of the rules changes. PUTTING A NEWER EXPORT IN AN OLDER ONE\u0027S PLACE is not done here: a file of a name the system already has is refused. Refused: a job of the project under way, a system whose export the project does not name or that is not whole in the folder (409), a file the rules cannot read, a name that is not a file in the person\u0027s own incoming folder (400), a file over the limit (413). For an operator of the project.",
         "operationId": "AddExportToProject",
         "parameters": [
           {
@@ -1340,6 +1346,12 @@
         "requestBody": {
           "content": {
             "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "byte"
+              }
+            },
+            "application/json": {
               "schema": {
                 "type": "string",
                 "format": "byte"
@@ -1413,6 +1425,474 @@
           },
           "413": {
             "description": "Payload Too Large",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/incoming/reading": {
+      "get": {
+        "tags": [
+          "Readings"
+        ],
+        "summary": "A waiting file described, for a person to say how it is read",
+        "description": "For a file waiting in the person\u0027s OWN incoming folder (\u0022file\u0022, its name alone) that is neither MARC nor EAD: delimited text with a header row (fields divided by commas or by tabs, quoted fields, UTF-8 or Windows-1252), each row a record and each column a field; or XML of any make, each repeated element a record and each element path a field. Answers what the file is, how many records it holds, and each field with how many records have a value, how many different values there are, a few of them, and the marks that may divide a list in one value. \u0022choices\u0022 is a reading to start from and \u0022preset\u0022 says where it came from: \u0022dublin-core\u0022 where the fields are named as Dublin Core\u0027s elements are (with \u0022dc:\u0022 or \u0022dcterms:\u0022 before the name or without, in any case; the elements of an oai_dc record): identifier the record\u0027s number, title, date or created, creator and contributor people, publisher a body, subject, coverage or spatial a place, type a kind of thing, description a note; \u0022guess\u0022 where a little was guessed from the names alone (\u0022Title\u0022, \u0022Date\u0022, a column named like a number whose every value is short and its own); \u0022none\u0022. Nothing is guessed from the values, and no model is asked. \u0022system\u0022 is the source system the file would be read as (\u0022library\u0022 when left out). Asked by someone who may start a project, or by an operator of \u0022project\u0022. MARC and EAD are refused here: they are read without telling.",
+        "operationId": "DescribeIncomingFile",
+        "parameters": [
+          {
+            "name": "file",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "system",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileReading"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/incoming/reading/try": {
+      "post": {
+        "tags": [
+          "Readings"
+        ],
+        "summary": "What a reading of a waiting file would give",
+        "description": "A DRY RUN: the waiting file is read as the reading given says and NOTHING is saved. The reading is \u0022fields\u0022: for each field that is read, \u0022field\u0022 (its name as the description gives it) and \u0022is\u0022: \u0022number\u0022 (the record\u0027s number: exactly one field), \u0022title\u0022 and \u0022date\u0022 (at most one each), \u0022person\u0022, \u0022body\u0022, \u0022place\u0022, \u0022subject\u0022, \u0022genre\u0022 (a kind of thing) or \u0022note\u0022; for a person or a body, \u0022names\u0022 says how names are written (\u0022plain\u0022, as spoken, or \u0022surname-first\u0022); for any field of names, \u0022separator\u0022 is the mark that divides several names in one value (\u0022;\u0022, \u0022|\u0022, \u0022,\u0022, \u0022 and \u0022, \u0022\\n\u0022 for a line break), left out where a value is one name. A field not listed is not read. The answer: the records in the file and those that would be read; those with no number (not read) and those whose number an earlier record has (the first stands), each counted with examples; where a field is the date, the records whose date holds no four-figure year; the names that would be gathered of each kind, how many different and how many times a record names one; the first twenty records as read; and the ten longest values of each field of names, each as read after its mark has divided it, so that a wrong mark shows. A reading that cannot stand is refused in words (no number, two titles, a field the file does not have).",
+        "operationId": "TryIncomingReading",
+        "parameters": [
+          {
+            "name": "file",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "system",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "project",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingChoices"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingTrial"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/sources/{system}/reading": {
+      "get": {
+        "tags": [
+          "Readings"
+        ],
+        "summary": "How a source of the project is read",
+        "description": "For a source system of the project that is read as a person confirmed (a file that is neither MARC nor EAD): its file described as a waiting file is, with \u0022choices\u0022 the reading it is read by now (\u0022preset\u0022: \u0022saved\u0022). 404 for a source read any other way (MARC, EAD): there is no reading of it to see.",
+        "operationId": "GetSourceReading",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "system",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileReading"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Readings"
+        ],
+        "summary": "Change how a source of the project is read",
+        "description": "For an operator. The reading given (as for a dry run) becomes the source\u0027s own rules, and the job \u0022add-export\u0022 is asked for: the source is read again WHOLE from its file by the new reading. The names it now yields that the project lacked are added undecided; nothing decided is touched. A name the source no longer yields (a field no longer read, a list now divided) stays in the project with what was decided of it, and is in no record of this source any more; a kind of name the source had and has no more keeps its context in the rules. Records the new reading does not yield (the number is now another field) are marked gone. The source\u0027s table of what each field becomes follows the reading where the reading set it, and keeps what a person decided. Matching the new names is asked for after, as when a file is added (the job \u0022match-new\u0022). 409 while a job of the project waits or runs.",
+        "operationId": "ChangeSourceReading",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "system",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingChoices"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportAdded"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/projects/{project}/sources/{system}/reading/try": {
+      "post": {
+        "tags": [
+          "Readings"
+        ],
+        "summary": "What another reading of a source would give",
+        "description": "For an operator. A DRY RUN of a reading over the file the source is read from, as for a waiting file: nothing is saved, and the source goes on being read as it is.",
+        "operationId": "TrySourceReading",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "system",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingChoices"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingTrial"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem\u002Bjson": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/problem\u002Bjson": {
                 "schema": {
@@ -17584,7 +18064,7 @@
               "null",
               "string"
             ],
-            "description": "What it reads as: \u0022marc\u0022, \u0022ead\u0022 (an archive\u0027s descriptions as EAD), or null for any other file. A project is started from a file of either make."
+            "description": "What it reads as: \u0022marc\u0022; \u0022ead\u0022 (an archive\u0027s descriptions as EAD); \u0022delimited\u0022 (text with a header row, its fields divided by commas or tabs) or \u0022xml\u0022 (any other XML), each of which is read as a person confirms (see FileReading); or null for a file that is none of these."
           }
         },
         "description": "A file waiting in a person\u0027s own incoming folder on the back end."
@@ -18506,6 +18986,38 @@
         },
         "description": "A family, briefly."
       },
+      "FieldChoice": {
+        "required": [
+          "field",
+          "is"
+        ],
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "The field as the file\u0027s description names it: a column\u0027s name, or an XML path below the record."
+          },
+          "is": {
+            "type": "string",
+            "description": "\u0022number\u0022 (the record\u0027s number: exactly one field), \u0022title\u0022 and \u0022date\u0022 (at most one each), \u0022person\u0022, \u0022body\u0022, \u0022place\u0022, \u0022subject\u0022, \u0022genre\u0022 (a kind of thing) or \u0022note\u0022."
+          },
+          "names": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a person or a body: how names are written, \u0022plain\u0022 (as spoken, forename first) or \u0022surname-first\u0022. Plain when left out."
+          },
+          "separator": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a field of names: the mark that divides several names in one value (\u0022;\u0022, \u0022|\u0022, \u0022,\u0022, \u0022 and \u0022; \u0022\\n\u0022 for a line break). Left out, a value is one name."
+          }
+        },
+        "description": "What a person says ONE field of a file is, when confirming how the file is read. A field with no choice is not read."
+      },
       "FieldSaid": {
         "required": [
           "name",
@@ -18523,6 +19035,89 @@
             ]
           }
         }
+      },
+      "FileReading": {
+        "required": [
+          "file",
+          "system",
+          "format",
+          "records",
+          "fields",
+          "recordElement",
+          "notes",
+          "preset",
+          "choices",
+          "saved",
+          "kinds"
+        ],
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "The file: a waiting file by its name in the person\u0027s incoming folder, or a source system\u0027s export by its name."
+          },
+          "system": {
+            "type": "string",
+            "description": "The source system it is, or would be, read as."
+          },
+          "format": {
+            "type": "string",
+            "description": "\u0022delimited\u0022 (text with a header row) or \u0022xml\u0022."
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The records in it: the rows after the header, or the XML\u0027s record elements.",
+            "format": "int32"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadingField"
+            },
+            "description": "Its fields, in the order met: the columns, or the XML\u0027s element paths."
+          },
+          "recordElement": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "XML: the element taken to be one record."
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What was observed of the file\u0027s make: what divides its fields, the encoding it was read in, why an element was taken to be a record."
+          },
+          "preset": {
+            "type": "string",
+            "description": "Where Choices came from: \u0022saved\u0022 (the reading the source is read by now), \u0022dublin-core\u0022 (the fields\u0027 names were recognised as Dublin Core), \u0022guess\u0022 (guessed from the fields\u0027 names alone) or \u0022none\u0022."
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldChoice"
+            },
+            "description": "The choices to start from: a person confirms or changes each."
+          },
+          "saved": {
+            "type": "boolean",
+            "description": "Whether the project reads this source by a confirmed reading already."
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadingKind"
+            },
+            "description": "What a field can be said to be."
+          }
+        },
+        "description": "A file that is neither MARC nor EAD, described so that a person can say how it is read."
       },
       "FindingRow": {
         "required": [
@@ -22572,11 +23167,21 @@
           },
           "ownRules": {
             "type": "boolean",
-            "description": "Whether the project\u0027s rules say how to read an export that is not MARC (which field names a record, which fields are gathered): only then is such a file taken."
+            "description": "Whether the project\u0027s one older slot of rules says how to read an export that is neither MARC nor EAD (which field names a record, which fields are gathered): such a file is then taken without a reading of its own. Without it, such a file is taken with the reading a person confirmed for it."
           },
           "busy": {
             "type": "boolean",
             "description": "Whether a job of the project waits or runs: no file is added until it has ended."
+          },
+          "read": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The source systems that are read as a person confirmed (a file that is neither MARC nor EAD): the reading of each can be seen, tried and changed."
           }
         },
         "description": "The exports a project is read from, and what a person may add to them."
@@ -22991,6 +23596,214 @@
           }
         },
         "description": "How many names of one context wait at the desk."
+      },
+      "ReadingChoices": {
+        "required": [
+          "fields"
+        ],
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldChoice"
+            }
+          }
+        },
+        "description": "A reading of a file that is neither MARC nor EAD: what each field that is read is."
+      },
+      "ReadingField": {
+        "required": [
+          "name",
+          "records",
+          "distinct",
+          "distinctCapped",
+          "samples",
+          "marks"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The field: a column\u0027s name, or an XML path below the record."
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Records with a value of the field.",
+            "format": "int32"
+          },
+          "distinct": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Different values; at least so many when DistinctCapped.",
+            "format": "int32"
+          },
+          "distinctCapped": {
+            "type": "boolean",
+            "description": "Whether the different values were too many to count to the end."
+          },
+          "samples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "A few of its values."
+          },
+          "marks": {
+            "type": "object",
+            "additionalProperties": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            },
+            "description": "Marks that may divide a list in one value, each with the number of values that contain it."
+          }
+        },
+        "description": "One field of a file, described for the person who says what it is."
+      },
+      "ReadingKind": {
+        "required": [
+          "is",
+          "says",
+          "name",
+          "manner"
+        ],
+        "type": "object",
+        "properties": {
+          "is": {
+            "type": "string",
+            "description": "The word a choice uses."
+          },
+          "says": {
+            "type": "string",
+            "description": "It in words for a person."
+          },
+          "name": {
+            "type": "boolean",
+            "description": "Whether such fields hold names that are gathered and matched (they may then hold several in a value)."
+          },
+          "manner": {
+            "type": "boolean",
+            "description": "Whether the person says how its names are written."
+          }
+        },
+        "description": "One thing a field can be said to be."
+      },
+      "ReadingTrial": {
+        "required": [
+          "rows",
+          "records",
+          "noNumber",
+          "noNumberExamples",
+          "repeated",
+          "repeatedExamples",
+          "noYear",
+          "noYearExamples",
+          "names",
+          "first",
+          "longest"
+        ],
+        "type": "object",
+        "properties": {
+          "rows": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Records in the file.",
+            "format": "int32"
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Records that would be read: those with a number no earlier record has.",
+            "format": "int32"
+          },
+          "noNumber": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Records with nothing in the number\u0027s field: not read.",
+            "format": "int32"
+          },
+          "noNumberExamples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Where the first of those are: \u0022row 14\u0022 (the header being row 1), or \u0022record 14\u0022 of XML."
+          },
+          "repeated": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Records whose number an earlier record has: the first stands.",
+            "format": "int32"
+          },
+          "repeatedExamples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The first such numbers."
+          },
+          "noYear": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Where a field is the date: records read whose date holds no four-figure year.",
+            "format": "int32"
+          },
+          "noYearExamples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The first such dates."
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrialKind"
+            },
+            "description": "The names that would be gathered, by kind."
+          },
+          "first": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrialRecord"
+            },
+            "description": "The first twenty records as read."
+          },
+          "longest": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrialLongest"
+            },
+            "description": "The ten longest values of each field of names."
+          }
+        },
+        "description": "What a reading would give, with nothing saved."
       },
       "RecordDecided": {
         "required": [
@@ -24380,6 +25193,118 @@
         },
         "description": "The fourth check\u0027s list: places that say too little."
       },
+      "TrialKind": {
+        "required": [
+          "kind",
+          "distinct",
+          "occurrences"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "distinct": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "occurrences": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "The names of one kind a reading would gather: how many different names, and how many times a record names one."
+      },
+      "TrialLongest": {
+        "required": [
+          "field",
+          "kind",
+          "values"
+        ],
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "The longest values of one field of names, each as read after the field\u0027s mark has divided it: a wrong mark shows here."
+      },
+      "TrialNames": {
+        "required": [
+          "kind",
+          "values"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "The names of one kind a record would yield."
+      },
+      "TrialRecord": {
+        "required": [
+          "number",
+          "title",
+          "date",
+          "year",
+          "names"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "date": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "year": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrialNames"
+            }
+          }
+        },
+        "description": "One record as a reading would read it: its date as written, and the four-figure year read from it, if one was."
+      },
       "TwoThings": {
         "required": [
           "id",
@@ -24905,6 +25830,9 @@
     },
     {
       "name": "People"
+    },
+    {
+      "name": "Readings"
     },
     {
       "name": "Entities"

@@ -362,7 +362,7 @@ public static class OutputProfiles
         {
             var counts = new Dictionary<(string Field, string Code), (int Values, string Sample)>();
             var patterns = coded.ToDictionary(c => c.Field, c => (c.Separator, Regex: new Regex(c.Pattern, RegexOptions.Compiled | RegexOptions.Singleline)), StringComparer.OrdinalIgnoreCase);
-            foreach (var record in ExportProfiler.XmlRecordFields(described.File))
+            foreach (var record in ExportProfiler.RecordFields(described.File))
                 foreach (var (path, text) in record)
                     if (patterns.TryGetValue(path, out var how))
                         foreach (var (code, value) in Parts(text, how.Separator, how.Regex))
@@ -428,6 +428,54 @@ public static class OutputProfiles
             Rows = rows,
             Credit = "which MARC field is what: from Claude's own knowledge of MARC 21 (2026-12-05), not copied from a document, to be held against the Library of Congress's MARC 21 Format for Bibliographic Data; concepts from linked.art's published terms",
         };
+    }
+
+    /// <summary>
+    /// A profile with what A CONFIRMED READING of its source settles (<see cref="SourceReadings"/>): the field the person said
+    /// is the record's number is the id, the title the title, the date the year, a note a statement of the kind "note"; a
+    /// field of names is written from what the alignment decided of them, and each of the source's contexts has a row that
+    /// says what its names are to a record (a person or a body one of its makers; a place or a subject what it is about; a
+    /// kind of thing what it is classified as). Those last are a first answer and are a person's to change on the table, as
+    /// is everything else: a field that is not read stays undecided. Said again after the reading changes, it resets only
+    /// what a reading set (a field no longer the number is undecided again) and leaves what a person decided.
+    /// </summary>
+    public static OutputProfile ForReading(OutputProfile profile, SourceRulesJson rules, IReadOnlyDictionary<string, Reconciliation.ContextRuleJson> contexts)
+    {
+        static Concept C(LinkedArtNet.Type t) => new(t.Id!, t.Label);
+        const string noteReason = "said to be a note when the file's reading was confirmed";
+        var rows = profile.Rows.ToList();
+        var named = rules.Readings.GroupBy(r => r.From, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Context, StringComparer.OrdinalIgnoreCase);
+        var notes = (rules.Fields ?? []).Where(f => f.Is == SourceReadings.Note).Select(f => f.Field).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        bool Is(string? field, OutputRow row) => field is not null && string.Equals(field, row.Field, StringComparison.OrdinalIgnoreCase);
+        for (var i = 0; i < rows.Count; i++)
+        {
+            var row = rows[i];
+            // a row for a kind of name (it is of no field of the file: no record has a value of it) is not the reading's to set;
+            // a column that only shares a name with one ("Subject", in a project that has MARC's "subject") is
+            if (row.Code is not null || row.Matches is not null || row.Then is not null || row.Records == 0 && contexts.ContainsKey(row.Field) && !named.ContainsKey(row.Field)) continue;
+            // what an earlier reading set and nothing else: a row a person decided as something else is theirs
+            var byReading = row.As is null or OutputKinds.Id or OutputKinds.Title or OutputKinds.Year or OutputKinds.Names || (row.As == OutputKinds.Statement && row.Reason == noteReason);
+            if (!byReading) continue;
+            rows[i] = Is(rules.Record.Id, row) ? row with { As = OutputKinds.Id, Kind = null, Reason = null, Sample = null }
+                : Is(rules.Record.Title, row) ? row with { As = OutputKinds.Title, Kind = null, Reason = null, Sample = null }
+                : Is(rules.Record.Year, row) ? row with { As = OutputKinds.Year, Kind = null, Reason = null, Sample = null }
+                : named.TryGetValue(row.Field, out var context) ? row with { As = OutputKinds.Names, Kind = null, Reason = $"read by the alignment as {(contexts.TryGetValue(context, out var c) && c.Label is { Length: > 0 } label ? label : context)}", Sample = null }
+                : notes.Contains(row.Field) ? row with { As = OutputKinds.Statement, Kind = C(Aat.Note), Reason = noteReason, Sample = null }
+                : row.As is null ? row : row with { As = null, Kind = null, Reason = null };
+        }
+        foreach (var context in rules.Readings.Select(r => r.Context).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            if (rows.Any(r => string.Equals(r.Field, context, StringComparison.OrdinalIgnoreCase))) continue;
+            var first = contexts.TryGetValue(context, out var rule) && rule.Classes.Count > 0 ? rule.Classes[0] : (EntityClass?)null;
+            var (kind, says) = (first, rule?.Classes.Count ?? 0) switch
+            {
+                (EntityClass.Person or EntityClass.Group, 1) => (OutputKinds.Maker, "written as one of those who made what the record describes"),
+                (EntityClass.Type, 1) => (OutputKinds.Genre, "written as what kind of thing the record describes"),
+                _ => (OutputKinds.Subject, "written as what the record is about"),
+            };
+            rows.Add(new OutputRow(context, As: kind, Reason: $"names gathered by the alignment: {says}, until a person says otherwise here"));
+        }
+        return profile with { Rows = rows };
     }
 
     /// <summary>The coded parts of one value; a part with no code is given the code "" (and is a row of its own).</summary>

@@ -63,7 +63,7 @@ public sealed record NewProject(string Project, string Name, string Base, string
 /// <param name="Bytes">Its size.</param>
 /// <param name="Modified">When it was last written.</param>
 /// <param name="Marc">Whether it reads as MARC (binary or MARCXML).</param>
-/// <param name="Format">What it reads as: "marc", "ead" (an archive's descriptions as EAD), or null for any other file. A project is started from a file of either make.</param>
+/// <param name="Format">What it reads as: "marc"; "ead" (an archive's descriptions as EAD); "delimited" (text with a header row, its fields divided by commas or tabs) or "xml" (any other XML), each of which is read as a person confirms (see <see cref="FileReading"/>); or null for a file that is none of these.</param>
 public sealed record ExportFile(string Name, long Bytes, DateTimeOffset Modified, bool Marc, string? Format = null);
 
 /// <summary>What a person may start a project from.</summary>
@@ -102,9 +102,10 @@ public sealed record SystemExport(string System, string? Export, IReadOnlyList<s
 /// <param name="Incoming">The person's own incoming folder, by its name below the folder of exports; null where the person may add none.</param>
 /// <param name="Waiting">The files waiting in that folder, the latest first. Never another person's.</param>
 /// <param name="Systems">The project's source systems, each with its export.</param>
-/// <param name="OwnRules">Whether the project's rules say how to read an export that is not MARC (which field names a record, which fields are gathered): only then is such a file taken.</param>
+/// <param name="OwnRules">Whether the project's one older slot of rules says how to read an export that is neither MARC nor EAD (which field names a record, which fields are gathered): such a file is then taken without a reading of its own. Without it, such a file is taken with the reading a person confirmed for it.</param>
+/// <param name="Read">The source systems that are read as a person confirmed (a file that is neither MARC nor EAD): the reading of each can be seen, tried and changed.</param>
 /// <param name="Busy">Whether a job of the project waits or runs: no file is added until it has ended.</param>
-public sealed record ProjectExports(bool May, bool Folder, long LargestUploadBytes, string? Incoming, IReadOnlyList<ExportFile> Waiting, IReadOnlyList<SystemExport> Systems, bool OwnRules, bool Busy);
+public sealed record ProjectExports(bool May, bool Folder, long LargestUploadBytes, string? Incoming, IReadOnlyList<ExportFile> Waiting, IReadOnlyList<SystemExport> Systems, bool OwnRules, bool Busy, IReadOnlyList<string>? Read = null);
 
 /// <summary>A file, or several, added to a project.</summary>
 /// <param name="Project">The project's key.</param>
@@ -122,6 +123,74 @@ public sealed record ExportAdded(string Project, string System, bool NewSystem, 
 /// <param name="Sent">Whether the export came with the request (false: it waited in the person's incoming folder, and was moved from it).</param>
 /// <param name="Exports">Every source system the project was started with and its export; one, where it was started from one file.</param>
 public sealed record ProjectStarted(ProjectSummary Project, string Job, string Export, bool Sent, IReadOnlyList<SystemExport>? Exports = null);
+
+/// <summary>What a person says ONE field of a file is, when confirming how the file is read. A field with no choice is not read.</summary>
+/// <param name="Field">The field as the file's description names it: a column's name, or an XML path below the record.</param>
+/// <param name="Is">"number" (the record's number: exactly one field), "title" and "date" (at most one each), "person", "body", "place", "subject", "genre" (a kind of thing) or "note".</param>
+/// <param name="Names">For a person or a body: how names are written, "plain" (as spoken, forename first) or "surname-first". Plain when left out.</param>
+/// <param name="Separator">For a field of names: the mark that divides several names in one value (";", "|", ",", " and "; "\n" for a line break). Left out, a value is one name.</param>
+public sealed record FieldChoice(string Field, string Is, string? Names = null, string? Separator = null);
+
+/// <summary>A reading of a file that is neither MARC nor EAD: what each field that is read is.</summary>
+public sealed record ReadingChoices(IReadOnlyList<FieldChoice> Fields);
+
+/// <summary>The readings confirmed for the files a project is started from, by the source system each is of.</summary>
+public sealed record ConfirmedReadings(IReadOnlyDictionary<string, ReadingChoices> Readings);
+
+/// <summary>One thing a field can be said to be.</summary>
+/// <param name="Is">The word a choice uses.</param>
+/// <param name="Says">It in words for a person.</param>
+/// <param name="Name">Whether such fields hold names that are gathered and matched (they may then hold several in a value).</param>
+/// <param name="Manner">Whether the person says how its names are written.</param>
+public sealed record ReadingKind(string Is, string Says, bool Name, bool Manner);
+
+/// <summary>One field of a file, described for the person who says what it is.</summary>
+/// <param name="Name">The field: a column's name, or an XML path below the record.</param>
+/// <param name="Records">Records with a value of the field.</param>
+/// <param name="Distinct">Different values; at least so many when <paramref name="DistinctCapped"/>.</param>
+/// <param name="DistinctCapped">Whether the different values were too many to count to the end.</param>
+/// <param name="Samples">A few of its values.</param>
+/// <param name="Marks">Marks that may divide a list in one value, each with the number of values that contain it.</param>
+public sealed record ReadingField(string Name, int Records, int Distinct, bool DistinctCapped, IReadOnlyList<string> Samples, IReadOnlyDictionary<string, int> Marks);
+
+/// <summary>A file that is neither MARC nor EAD, described so that a person can say how it is read.</summary>
+/// <param name="File">The file: a waiting file by its name in the person's incoming folder, or a source system's export by its name.</param>
+/// <param name="System">The source system it is, or would be, read as.</param>
+/// <param name="Format">"delimited" (text with a header row) or "xml".</param>
+/// <param name="Records">The records in it: the rows after the header, or the XML's record elements.</param>
+/// <param name="Fields">Its fields, in the order met: the columns, or the XML's element paths.</param>
+/// <param name="RecordElement">XML: the element taken to be one record.</param>
+/// <param name="Notes">What was observed of the file's make: what divides its fields, the encoding it was read in, why an element was taken to be a record.</param>
+/// <param name="Preset">Where <paramref name="Choices"/> came from: "saved" (the reading the source is read by now), "dublin-core" (the fields' names were recognised as Dublin Core), "guess" (guessed from the fields' names alone) or "none".</param>
+/// <param name="Choices">The choices to start from: a person confirms or changes each.</param>
+/// <param name="Saved">Whether the project reads this source by a confirmed reading already.</param>
+/// <param name="Kinds">What a field can be said to be.</param>
+public sealed record FileReading(string File, string System, string Format, int Records, IReadOnlyList<ReadingField> Fields, string? RecordElement, IReadOnlyList<string> Notes,
+    string Preset, IReadOnlyList<FieldChoice> Choices, bool Saved, IReadOnlyList<ReadingKind> Kinds);
+
+/// <summary>The names of one kind a record would yield.</summary>
+public sealed record TrialNames(string Kind, IReadOnlyList<string> Values);
+/// <summary>One record as a reading would read it: its date as written, and the four-figure year read from it, if one was.</summary>
+public sealed record TrialRecord(string Number, string? Title, string? Date, string? Year, IReadOnlyList<TrialNames> Names);
+/// <summary>The names of one kind a reading would gather: how many different names, and how many times a record names one.</summary>
+public sealed record TrialKind(string Kind, int Distinct, int Occurrences);
+/// <summary>The longest values of one field of names, each as read after the field's mark has divided it: a wrong mark shows here.</summary>
+public sealed record TrialLongest(string Field, string Kind, IReadOnlyList<string> Values);
+
+/// <summary>What a reading would give, with nothing saved.</summary>
+/// <param name="Rows">Records in the file.</param>
+/// <param name="Records">Records that would be read: those with a number no earlier record has.</param>
+/// <param name="NoNumber">Records with nothing in the number's field: not read.</param>
+/// <param name="NoNumberExamples">Where the first of those are: "row 14" (the header being row 1), or "record 14" of XML.</param>
+/// <param name="Repeated">Records whose number an earlier record has: the first stands.</param>
+/// <param name="RepeatedExamples">The first such numbers.</param>
+/// <param name="NoYear">Where a field is the date: records read whose date holds no four-figure year.</param>
+/// <param name="NoYearExamples">The first such dates.</param>
+/// <param name="Names">The names that would be gathered, by kind.</param>
+/// <param name="First">The first twenty records as read.</param>
+/// <param name="Longest">The ten longest values of each field of names.</param>
+public sealed record ReadingTrial(int Rows, int Records, int NoNumber, IReadOnlyList<string> NoNumberExamples, int Repeated, IReadOnlyList<string> RepeatedExamples,
+    int NoYear, IReadOnlyList<string> NoYearExamples, IReadOnlyList<TrialKind> Names, IReadOnlyList<TrialRecord> First, IReadOnlyList<TrialLongest> Longest);
 
 /// <summary>A project, with how much it holds and what waits for a person.</summary>
 /// <param name="Project">The project's key.</param>

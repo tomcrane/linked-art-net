@@ -93,6 +93,8 @@ public static class ExportProfiler
     public const string Xml = "XML";
     /// <summary>An archive's descriptions as Encoded Archival Description (EAD 2002 or EAD3): read by <see cref="EadReader"/>.</summary>
     public const string Ead = "EAD";
+    /// <summary>Delimited text with a header row (CSV, tab-separated): each row a record, each column a field; read by <see cref="DelimitedText"/>.</summary>
+    public const string Delimited = "Delimited text";
     private const string Ead2002Namespace = "urn:isbn:1-931666-22-9", Ead3Namespace = "http://ead3.archivists.org/schema/";
 
     /// <summary>The most different values counted for one field; past it only values already met are counted and the field says "at least".</summary>
@@ -132,7 +134,23 @@ public static class ExportProfiler
         else
         {
             var text = Encoding.UTF8.GetString(head, 0, read);
-            if (!text.TrimStart('﻿', ' ', '\r', '\n', '\t').StartsWith('<')) throw new NotSupportedException("Neither binary MARC nor XML: the file begins with neither a MARC leader nor '<'.");
+            if (!text.TrimStart('﻿', ' ', '\r', '\n', '\t').StartsWith('<'))
+            {
+                if (!DelimitedText.Is(path)) throw new NotSupportedException("Neither binary MARC, nor XML, nor delimited text with a header row: the file begins with neither a MARC leader nor '<', and its first row has fewer than two fields divided by commas or by tabs.");
+                var make = DelimitedText.Of(path);
+                notes.Add($"delimited text: fields divided by {(make.Delimiter == '\t' ? "tabs" : "commas")}; the first row names the {make.Columns.Count} columns, each row after it is a record");
+                if (make.Fallback) notes.Add("some bytes are not valid UTF-8: the file is read as Windows-1252");
+                // every column is a field, one no row fills too
+                foreach (var column in make.Columns) Field(column);
+                records = 0;
+                foreach (var record in DelimitedText.Records(path))
+                {
+                    records++;
+                    Count(record.Select(f => new Value(f.Path, f.Text)), Field, records);
+                    if (records % 50_000 == 0) progress?.Report($"{records:N0} records");
+                }
+                return new ExportProfile(path, bytes, Delimited, null, records, [.. order.Select(p => fields[p].ToProfile(p, records))], notes);
+            }
             var source = new XmlSource(path, text);
             notes.AddRange(source.Notes);
             if (text.Contains(MarcNamespace, StringComparison.Ordinal))
@@ -452,6 +470,24 @@ public static class ExportProfiler
         var text = Encoding.UTF8.GetString(head, 0, read);
         var (depth, name, _) = RecordElementOf(new XmlSource(path, text));
         foreach (var record in XmlRecords(new XmlSource(path, text), depth, name)) yield return [.. Leaves(record).Select(v => (v.Path, v.Text))];
+    }
+
+    /// <summary>
+    /// THE RECORDS OF A FILE THAT IS NEITHER MARC NOR EAD, each as its (field, value) pairs in the order written: the rows of
+    /// delimited text, each cell under its column's name (<see cref="DelimitedText"/>), or the records of any other XML, each
+    /// value under its path (<see cref="XmlRecordFields"/>). The one reading of such a file: whoever describes it, gathers
+    /// its names or writes its records reads it through here, so that a field is the same field to all three.
+    /// </summary>
+    public static IEnumerable<IReadOnlyList<(string Path, string Text)>> RecordFields(string path) =>
+        BeginsAsXml(path) || !DelimitedText.Is(path) ? XmlRecordFields(path) : DelimitedText.Records(path);
+
+    /// <summary>Whether the file's first character, a byte order mark and white space apart, is '&lt;'.</summary>
+    public static bool BeginsAsXml(string path)
+    {
+        var head = new byte[4096];
+        int read;
+        using (var f = File.OpenRead(path)) read = f.Read(head, 0, head.Length);
+        return Encoding.UTF8.GetString(head, 0, read).TrimStart('\uFEFF', ' ', '\r', '\n', '\t').StartsWith('<');
     }
 
     // ---- binary MARC ----

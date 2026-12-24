@@ -111,11 +111,16 @@ public static class OutputRuns
         var drafted = OutputProfiles.Draft(described, []);
         var marc = described.Format is Import.ExportProfiler.Marc or Import.ExportProfiler.MarcXml;
         if (marc) drafted = OutputProfiles.MarcDefaults(drafted, [.. Import.MarcKnowledge.Readings.Select(r => r.Reading), .. rules.Readings]);
+        // a source read as a person confirmed: what that reading settles is decided already, and its records have addresses
+        // of the source's own below the project's, so that two sources' records never share one
+        var confirmed = marc ? null : rules.RulesOf(system);
+        if (confirmed is not null)
+            drafted = OutputProfiles.ForReading(drafted, confirmed, rules.Contexts) with { WorkPath = $"{system}/work/", CopyPath = $"{system}/object/", SeriesPath = $"{system}/series/", DigitalPath = $"{system}/digital/" };
         // the file by its name, never by a path of the machine that built it: the profile is read by clients elsewhere
         drafted = drafted with { System = system, Export = exportName ?? Path.GetFileName(exportFile), ExportName = exportName };
         var profiles = new Dictionary<string, OutputProfile>(rules.Output, StringComparer.OrdinalIgnoreCase) { [system] = drafted };
         await store.UpsertProjectAsync(project with { ManifestJson = (rules with { Output = profiles }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow }, ct);
-        lines.Add($"output profile: drafted for \"{system}\" from {drafted.Records:N0} records: {drafted.Rows.Count} rows, {drafted.Undecided.Count()} undecided{(marc ? " (what MARC itself settles is filled in)" : " (every row: a person says what each field becomes)")}");
+        lines.Add($"output profile: drafted for \"{system}\" from {drafted.Records:N0} records: {drafted.Rows.Count} rows, {drafted.Undecided.Count()} undecided{(marc ? " (what MARC itself settles is filled in)" : confirmed is not null ? " (what the file's confirmed reading settles is filled in; a field that is not read waits for a person)" : " (every row: a person says what each field becomes)")}");
         lines.Add(exportName is null
             ? "output profile: NO NAME for the export below the back end's folder of exports was given, so the workbench cannot write the output by itself: the job \"write-output\" is asked for with the export's name"
             : $"output profile: the output is written from \"{exportName}\", below the back end's folder of exports");
@@ -164,7 +169,7 @@ public static class OutputRuns
         if (use is not ("full" or "discovery")) throw new JobRefusalException("The use is \"full\" or \"discovery\".");
         if (!File.Exists(exportFile)) throw new JobRefusalException($"No export file {Path.GetFileName(exportFile)}.");
         profile = await NamedLanguagesAsync(store, profile, ct);
-        var records = new RecordOutput(store);
+        var records = new RecordOutput(store) { FirstStands = ProjectManifest.FromJson(project.ManifestJson).RulesOf(profile.System) is not null };
         var report = await records.WriteAsync(project.Dataset, project.IdentifierBase, profile, exportFile, folder, use, limit, progress, ct);
         var lines = new List<string>
         {
@@ -303,6 +308,11 @@ public sealed class WriteOutputOperation : IJobOperation
             : ProjectManifest.FromJson(project.ManifestJson).Output.Where(kv => kv.Value.IsArchive).OrderBy(kv => kv.Key, StringComparer.Ordinal)
                 .Select(kv => (System: kv.Key, File: kv.Value.ExportName is { } its ? JobFolders.Below(run.Folders.Exports, "exports", its) : null)).ToList();
         var archiveExport = run.Text("archive") is { } named ? JobFolders.Below(run.Folders.Exports, "exports", named) : null;
+        // the project's OTHER sources of records that are read as a person confirmed (delimited text, other XML): each is
+        // written after the records asked for, from its own export by its own profile
+        var saved = ProjectManifest.FromJson(project.ManifestJson);
+        var otherRecords = profile.IsArchive ? [] : saved.Output.Where(kv => !kv.Value.IsArchive && !string.Equals(kv.Key, profile.System, StringComparison.OrdinalIgnoreCase) && saved.RulesOf(kv.Key) is not null)
+            .OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => (System: kv.Key, Profile: kv.Value)).ToList();
         Directory.CreateDirectory(folder);
 
         // a job's lines are read by clients elsewhere: they name the folder as it was asked for, never a path of this machine
@@ -319,6 +329,16 @@ public sealed class WriteOutputOperation : IJobOperation
             run.Step("records");
             records = await OutputRuns.WriteRecordsAsync(run.Store, project, profile, export, folder, use, limit, 40, run.Progress, ct);
             foreach (var line in records.Summary) Tell(line);
+        }
+        var others = new List<OutputRuns.Records>();
+        foreach (var (system, its) in otherRecords)
+        {
+            var file = its.ExportName is { Length: > 0 } itsExport ? JobFolders.Below(run.Folders.Exports, "exports", itsExport) : null;
+            if (file is null || !File.Exists(file)) { Tell($"records: those of \"{system}\" are NOT written: the project does not say which export they are read from, or it is not in the back end's folder of exports."); continue; }
+            if (its.Rows.All(r => r.As != OutputKinds.Id)) { Tell($"records: those of \"{system}\" are NOT written: its table of what each field becomes does not say which field is the record's number."); continue; }
+            Tell($"records: those of \"{system}\"");
+            others.Add(await OutputRuns.WriteRecordsAsync(run.Store, project, its, file, folder, use, limit, 40, run.Progress, ct));
+            foreach (var line in others[^1].Summary) Tell(line);
         }
 
         // the archive after the records, so that it links only to a record that was written
@@ -359,6 +379,7 @@ public sealed class WriteOutputOperation : IJobOperation
         {
             folder = name, use, system = records?.System ?? profile.System,
             records = records is null ? null : new { read = records.Report.Read, written = records.Report.Written, copies = records.Report.Copies, leftOut = records.Report.LeftOut.Values.Sum(), notPlaced = records.Report.NotPlaced.Values.Sum(v => v.Count) },
+            otherRecords = others.Count == 0 ? null : others.Select(o => new { system = o.System, read = o.Report.Read, written = o.Report.Written, copies = o.Report.Copies, leftOut = o.Report.LeftOut.Values.Sum(), notPlaced = o.Report.NotPlaced.Values.Sum(v => v.Count) }).ToList(),
             archive = archives.Count == 0 ? null : new { read = archives.Sum(a => a.Report.Read), sets = archives.Sum(a => a.Report.Sets), items = archives.Sum(a => a.Report.Items), leftOut = archives.Sum(a => a.Report.LeftOutCount) },
             entities = new { written = entities.Report.Written, withIdentifier = entities.Report.WithEquivalents, byClass = entities.Report.ByClass, relations = entities.Report.Related, waiting = entities.Report.Waiting },
             version,

@@ -96,17 +96,60 @@ public static class NewProjectEndpoints
 
     private static string Make(string? format) => format switch { "marc" => "MARC", "ead" => "an archive's descriptions (EAD)", _ => "of another make" };
 
-    /// <summary>Whether the file reads as MARC or as EAD, and holds a record that can be read.</summary>
+    /// <summary>
+    /// What a file that is neither MARC nor EAD reads as: "xml" (it begins as XML does), "delimited" (text with a header row,
+    /// its fields divided by commas or tabs), or null. Such a file is read as a person confirms (<see cref="SourceReadings"/>).
+    /// </summary>
+    internal static string? OtherMake(string path) => ExportProfiler.BeginsAsXml(path) ? "xml" : DelimitedText.Is(path) ? "delimited" : null;
+
+    /// <summary>What a waiting file is, for whoever lists it: "marc", "ead", "delimited", "xml", or null.</summary>
+    internal static string? KindOf(string path) => FormatOf(path) ?? OtherMake(path);
+
+    internal const string NoneOfTheMakes = "The file is none of the makes read here: MARC (binary MARC, or MARCXML), an archive's descriptions as EAD, delimited text with a header row (CSV, or tab-separated), or other XML.";
+
+    /// <summary>Said where a file that is neither MARC nor EAD comes with no reading: where the reading is made.</summary>
+    internal const string ReadingFirst = "The file is neither MARC nor EAD, so nothing says what its fields are: a person confirms how it is read first. In the workbench that is the page \"How is this file read?\", reached by adding the file. By this API: send the file to the incoming folder (POST /v1/incoming), ask what it holds (GET /v1/incoming/reading), try a reading (POST /v1/incoming/reading/try), and give the confirmed reading as this request's JSON body, the file named by \"export\".";
+
+    /// <summary>
+    /// A reading given with a request, held against the file it is for: the choices as they are kept, or what is wrong with
+    /// them in words. The file is described to know its fields.
+    /// </summary>
+    internal static (List<FieldChoice>? Choices, string? Wrong) Held(Wire.ReadingChoices? reading, string path)
+    {
+        var choices = SourceReadings.Tidy((reading?.Fields ?? []).Select(f => new FieldChoice(f.Field, f.Is, f.Names, f.Separator)));
+        try
+        {
+            var described = ExportProfiler.Profile(path);
+            if (described.Records == 0) return (null, "No record could be read from the file.");
+            return SourceReadings.Wrong(choices, described.Fields.Select(f => f.Path)) is { } wrong ? (null, wrong) : (choices, null);
+        }
+        catch (Exception e) when (e is System.Xml.XmlException or InvalidDataException or FormatException or IOException or NotSupportedException) { return (null, "The file could not be read: " + e.Message); }
+    }
+
+    /// <summary>The request's body as JSON, where it has one and is said to be JSON; null where it has none. Refused in words where it is not what was expected.</summary>
+    internal static async Task<(T? Body, string? Wrong)> JsonBodyAsync<T>(HttpContext http, CancellationToken ct) where T : class
+    {
+        if (http.Request.ContentType is not { } type || !type.StartsWith("application/json", StringComparison.OrdinalIgnoreCase) || http.Request.ContentLength == 0) return (null, null);
+        if (http.Request.ContentLength > 1 << 20) return (null, "The reading given is larger than a reading can be.");
+        try { return (await http.Request.ReadFromJsonAsync<T>(ct), null); }
+        catch (JsonException e) { return (null, "The reading given as the request's JSON body could not be read: " + e.Message); }
+    }
+
+    /// <summary>Whether the file is of a make read here (MARC, EAD, delimited text, other XML) and holds a record that can be read; what is wrong, where not.</summary>
     private static string? NotAnExport(string path)
     {
         try
         {
             if (ExportProfiler.IsEad(path)) return EadReader.Records(path).Take(1).Any() ? null : "No description could be read from the file.";
-            if (!ExportProfiler.IsMarc(path)) return "The file is neither MARC (binary MARC, or MARCXML) nor an archive's descriptions as EAD. A project is started here from either, which need no telling. An export of another make is read by rules of the project's own (which field names a record, which fields are gathered), and a new project has none: they are written by the command line today (rules-from-advice), and no page makes them yet.";
+            if (!ExportProfiler.IsMarc(path))
+            {
+                if (OtherMake(path) is null) return NoneOfTheMakes;
+                return ExportProfiler.RecordFields(path).Take(1).Any() ? null : "No record could be read from the file.";
+            }
             if (!ExportProfiler.MarcRecords(path).Take(1).Any()) return "No record could be read from the file.";
             return null;
         }
-        catch (Exception e) when (e is System.Xml.XmlException or InvalidDataException or FormatException or IOException) { return "The file could not be read: " + e.Message; }
+        catch (Exception e) when (e is System.Xml.XmlException or InvalidDataException or FormatException or IOException or NotSupportedException) { return "The file could not be read: " + e.Message; }
     }
 
     /// <summary>A file's own name, fit to stand below the folder: no folder of the sender's machine, no character a file system refuses.</summary>
@@ -130,7 +173,7 @@ public static class NewProjectEndpoints
         {
             if (file.Name.EndsWith(Arriving, StringComparison.OrdinalIgnoreCase)) continue;
             string? format;
-            try { format = FormatOf(file.FullName); } catch (IOException) { continue; } catch (UnauthorizedAccessException) { continue; }
+            try { format = KindOf(file.FullName); } catch (IOException) { continue; } catch (UnauthorizedAccessException) { continue; }
             files.Add(new(file.Name, file.Length, file.LastWriteTimeUtc, format == "marc", format));
             if (files.Count == 200) break;
         }
@@ -249,7 +292,7 @@ public static class NewProjectEndpoints
             return Results.Ok(new Wire.NewProjectOffer(may, has, Limit(options), incoming, files));
         })
         .WithName("GetNewProjectOffer").WithTags("Projects").WithSummary("What a person may start a project from")
-        .WithDescription("Whether the person may start a project from an export (an owner of the back end; anyone, where the back end is set so with Api:NewProjectsBy), whether the back end has a folder of exports, the largest export it takes in a request, and the files waiting in the person's OWN incoming folder (\"incoming/<login>\" below the folder of exports; the latest first, 200 at most), each with what it reads as (MARC, an archive's descriptions as EAD, or neither). Only that person's folder is ever listed, and the person is the one the request is made for: nobody is shown another's files, nor the folder of exports itself. Whoever runs the back end may put a very large export in a person's incoming folder by other means (sftp, a mapped share); it is then offered here. Empty for a person who may not.")
+        .WithDescription("Whether the person may start a project from an export (an owner of the back end; anyone, where the back end is set so with Api:NewProjectsBy), whether the back end has a folder of exports, the largest export it takes in a request, and the files waiting in the person's OWN incoming folder (\"incoming/<login>\" below the folder of exports; the latest first, 200 at most), each with what it reads as (\"marc\"; \"ead\", an archive's descriptions; \"delimited\", text with a header row, or \"xml\", any other XML, each of which is read as a person confirms: GET /v1/incoming/reading; or nothing). Only that person's folder is ever listed, and the person is the one the request is made for: nobody is shown another's files, nor the folder of exports itself. Whoever runs the back end may put a very large export in a person's incoming folder by other means (sftp, a mapped share); it is then offered here. Empty for a person who may not.")
         .Produces<Wire.NewProjectOffer>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized);
 
         v1.MapPost("/incoming", async (string? file, string? project, bool? marcOnly, HttpContext http, ApiOptions options, Access access, IAlignmentStore store, CancellationToken ct) =>
@@ -269,17 +312,17 @@ public static class NewProjectEndpoints
             var (_, incoming) = Incoming(options.Folders.Exports, login);
             var (arrived, refusal, status) = await TakeBodyAsync(http, options, incoming, plain, ct);
             if (arrived is null) return Unreadable(refusal!, status);
-            // for a new project only MARC or EAD will do: a file that is neither is refused here, and does not stay to wait
+            // for a new project only a file a project can be started from will do: any other is refused here, and does not stay to wait
             if (marcOnly == true && NotAnExport(arrived) is { } unread) { Forget(arrived); return Unreadable(unread, StatusCodes.Status400BadRequest); }
             var waiting = Path.Combine(incoming, plain);
             // the person's own folder: a file of the name already waiting there is theirs, and this takes its place
             File.Move(arrived, waiting, overwrite: true);
             var info = new FileInfo(waiting);
-            string? format; try { format = FormatOf(waiting); } catch (IOException) { format = null; }
+            string? format; try { format = KindOf(waiting); } catch (IOException) { format = null; }
             return Results.Ok(new Wire.ExportFile(info.Name, info.Length, info.LastWriteTimeUtc, format == "marc", format));
         })
         .WithName("SendIncomingFile").WithTags("Projects").WithSummary("Send a file to the person's own incoming folder")
-        .WithDescription("The request's body, sent as it is (application/octet-stream, up to the back end's Api:LargestUploadMb), is written as it arrives to the person's OWN incoming folder (\"incoming/<login>\" below the folder of exports) under \"file\", its own name: whole or absent, and in place of a file of that name already waiting there. It then waits, and is named when a project is started from several files (\"export\", given several times) or when a file is added to a project. The person is the one the request is made for; no folder is taken from the request. Allowed to whoever may start a project, and to an operator of the project named by \"project\". With \"marcOnly=true\" a file that is neither MARC nor an archive's descriptions as EAD, or holds no record that can be read, is refused and does not stay (a new project is started from those alone); without it the file is not read here beyond what it reads as, and what a project will take is said when it is asked to take it.")
+        .WithDescription("The request's body, sent as it is (application/octet-stream, up to the back end's Api:LargestUploadMb), is written as it arrives to the person's OWN incoming folder (\"incoming/<login>\" below the folder of exports) under \"file\", its own name: whole or absent, and in place of a file of that name already waiting there. It then waits, and is named when a project is started from several files (\"export\", given several times) or when a file is added to a project. The person is the one the request is made for; no folder is taken from the request. Allowed to whoever may start a project, and to an operator of the project named by \"project\". With \"marcOnly=true\" (the name is older than what it now admits) a file a project cannot be started from is refused and does not stay: one that is none of MARC, an archive's descriptions as EAD, delimited text with a header row, or other XML, or that holds no record that can be read; without it the file is not read here beyond what it reads as, and what a project will take is said when it is asked to take it.")
         .Accepts<byte[]>(true, "application/octet-stream")
         .Produces<Wire.ExportFile>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status413PayloadTooLarge);
 
@@ -307,6 +350,14 @@ public static class NewProjectEndpoints
             }
             var (asked, wrong) = AskedFor(file, export, system, null);
             if (wrong is not null) return wrong;
+            // the readings confirmed for files that are neither MARC nor EAD, by system: the request's JSON body, where no file is sent as the body
+            Wire.ConfirmedReadings? confirmed = null;
+            if (string.IsNullOrWhiteSpace(file))
+            {
+                (confirmed, var unreadBody) = await JsonBodyAsync<Wire.ConfirmedReadings>(http, ct);
+                if (unreadBody is not null) return Refuse(StatusCodes.Status400BadRequest, "Not a reading", unreadBody);
+            }
+            var readings = new Dictionary<string, List<FieldChoice>>(StringComparer.Ordinal);
             var (_, incoming) = Incoming(options.Folders.Exports, login);
             // where each file will lie as the project's own, and where it waits now
             var placed = new List<(Asked File, string ExportName, string Path, string Waiting)>();
@@ -325,6 +376,17 @@ public static class NewProjectEndpoints
             {
                 if (!File.Exists(x.Waiting)) return Refuse(StatusCodes.Status400BadRequest, "No such export", $"No file \"{x.File.Plain}\" waits in the person's incoming folder.");
                 if (NotAnExport(x.Waiting) is { } unread) return Refuse(StatusCodes.Status400BadRequest, "Not an export that can be read", $"\"{x.File.Plain}\": {unread}");
+                if (FormatOf(x.Waiting) is not null) continue;
+                // neither MARC nor EAD: a system of its own, one file, read as a person confirmed
+                if (systems.First(s => s.System == x.File.System).Files.Count > 1)
+                    return Refuse(StatusCodes.Status400BadRequest, "Not an export that can be read", $"\"{x.File.Plain}\" is neither MARC nor EAD: such a file is a source system of its own, of one file. Several files are read together as one system only where each is MARC, or each is EAD.");
+                // what can be refused without the readings has been: a front end asks so before the reading is made
+                if (dryRun == true) continue;
+                var itsReading = confirmed?.Readings?.FirstOrDefault(r => string.Equals(r.Key, x.File.System, StringComparison.OrdinalIgnoreCase)).Value;
+                if (itsReading is null) return Refuse(StatusCodes.Status400BadRequest, "No reading for the file", $"\"{x.File.Plain}\": {ReadingFirst}");
+                var (choices, wrongReading) = Held(itsReading, x.Waiting);
+                if (choices is null) return Refuse(StatusCodes.Status400BadRequest, "Not a reading that can stand", $"\"{x.File.Plain}\": {wrongReading}");
+                readings[x.File.System] = choices;
             }
             var body = placed.FirstOrDefault(x => x.File.Sent);
             if (body.File is not null && http.Request.ContentLength > Limit(options)) return Unreadable(TooLarge(options), StatusCodes.Status413PayloadTooLarge);
@@ -350,9 +412,22 @@ public static class NewProjectEndpoints
             {
                 // the file as it arrives, straight to the folder under a name of its own; whole, it takes its name. Never in memory.
                 (arrived, var refusal, var status) = await TakeBodyAsync(http, options, incoming, body.File.Plain, ct);
-                if (arrived is not null && (NotAnExport(arrived) ?? Mixed()) is { } unread) { Forget(arrived); arrived = null; refusal = unread; status = StatusCodes.Status400BadRequest; }
+                // a file that is neither MARC nor EAD cannot come as the body: its reading would have nowhere to be given
+                if (arrived is not null && (NotAnExport(arrived) ?? (FormatOf(arrived) is null ? ReadingFirst : null) ?? Mixed()) is { } unread) { Forget(arrived); arrived = null; refusal = unread; status = StatusCodes.Status400BadRequest; }
                 if (arrived is null) return Unreadable(refusal!, status);
             }
+            // the rules a project starts with: MARC's where a system is MARC, what an archive's descriptions need where one is EAD,
+            // and for a file that is neither, its source's own rules as the person confirmed them
+            var rules = formats.Values.Contains("marc") ? MarcKnowledge.Manifest() : new ProjectManifest();
+            foreach (var (archive, _) in formats.Where(f => f.Value == "ead")) { rules.Systems.Remove(archive); rules = EadKnowledge.AddTo(rules, archive); }
+            foreach (var (source, choices) in readings)
+            {
+                rules.Systems.Remove(source);
+                var (added, clash) = SourceReadings.AddTo(rules, source, choices, OtherMake(placed.First(x => x.File.System == source).Waiting) == "delimited");
+                if (added is null) { Forget(arrived); return Refuse(StatusCodes.Status400BadRequest, "Not a system's name", clash!); }
+                rules = added;
+            }
+            if (homePlace is not null) rules = rules with { HomePlace = homePlace };
             // each file leaves the person's folder for the project's name (a move, so a large file is not copied): the project's from here on
             var moved = new List<(string From, string To, bool Sent)>();
             var sets = new List<string>();
@@ -380,10 +455,6 @@ public static class NewProjectEndpoints
                     exports.Add(new(sys, exportName, names, 0, true));
                 }
 
-                // the rules a project starts with: MARC's where a system is MARC, and what an archive's descriptions need where one is EAD
-                var rules = formats.Values.Contains("marc") ? MarcKnowledge.Manifest() : new ProjectManifest();
-                foreach (var (archive, _) in formats.Where(f => f.Value == "ead")) { rules.Systems.Remove(archive); rules = EadKnowledge.AddTo(rules, archive); }
-                if (homePlace is not null) rules = rules with { HomePlace = homePlace };
                 var now = DateTimeOffset.UtcNow;
                 var made = new Project(key, name.Trim(), string.IsNullOrWhiteSpace(description) ? null : description.Trim(), address.ToString(), rules.ToJson(), now, now);
                 await store.UpsertProjectAsync(made, ct);
@@ -408,8 +479,8 @@ public static class NewProjectEndpoints
             }
         })
         .WithName("StartProjectFromExport").WithTags("Projects").WithSummary("Start a project from an export, or from several")
-        .WithDescription("In one act: the files are taken, the project is made with the rules its files need and no others (MARC's for a system of MARC; the contexts of an archive's names for a system of EAD; and its home, where given), the person who asked becomes its first member (an operator; an owner of the back end owns it already), and ONE job \"build-project\" is asked for with every file. A file is EITHER the request's body, sent as it is (application/octet-stream, any size up to the back end's Api:LargestUploadMb, 2,048 MB unless said), with \"file\" its own name: it is written as it arrives, and is whole or absent; OR a file waiting in the person's own incoming folder (\"incoming/<login>\" below the folder of exports), named by \"export\": a name alone, and no other person's folder can be named. \"export\" may be given SEVERAL times, and beside a file sent (several files are sent one at a time to POST /v1/incoming first, and then named here). \"system\" says which source system each file is of, once for each file in the files' order (the one sent, then each \"export\"); left out, every file is of \"library\". The files of ONE system are parts of one catalogue, all of one make (all MARC, or all EAD), and are read together: a record whose number an earlier file of the system had is passed over and counted (the first stands). Files of different systems are read apart, in the same build, which stops once for the families of names after every file is read. Each file becomes \"<project>-<file>\" in the folder of exports, the project's own (a file that waited is moved there, not copied), and a system of several files has a set beside them, \"<project>-<system>.exports\", which names them and is the system's export from then on. \"base\" left out is an address under example.org, fit for trying and not for publishing. With \"dryRun=true\" everything that can be refused without the file sent is, and nothing is made or moved (204). WHAT IS TAKEN: MARC (binary or MARCXML), and an archive's descriptions as EAD (EAD 2002 or EAD3: each description, at every level, becomes a record, and the names it tags its names); a project may be of either alone or of both, each a system of its own. An export of another make needs rules of the project's own, which a new project does not have. Refused: a key that is taken (409), a file over the limit (413), a file that is neither MARC nor EAD or holds no record that can be read, files of one system that are not of one make, a name that is not a file in the person's own incoming folder, a file named twice, systems that are not one for each file (400).")
-        .Accepts<byte[]>(true, "application/octet-stream")
+        .WithDescription("In one act: the files are taken, the project is made with the rules its files need and no others (MARC's for a system of MARC; the contexts of an archive's names for a system of EAD; and its home, where given), the person who asked becomes its first member (an operator; an owner of the back end owns it already), and ONE job \"build-project\" is asked for with every file. A file is EITHER the request's body, sent as it is (application/octet-stream, any size up to the back end's Api:LargestUploadMb, 2,048 MB unless said), with \"file\" its own name: it is written as it arrives, and is whole or absent; OR a file waiting in the person's own incoming folder (\"incoming/<login>\" below the folder of exports), named by \"export\": a name alone, and no other person's folder can be named. \"export\" may be given SEVERAL times, and beside a file sent (several files are sent one at a time to POST /v1/incoming first, and then named here). \"system\" says which source system each file is of, once for each file in the files' order (the one sent, then each \"export\"); left out, every file is of \"library\". The files of ONE system are parts of one catalogue, all of one make (all MARC, or all EAD), and are read together: a record whose number an earlier file of the system had is passed over and counted (the first stands). Files of different systems are read apart, in the same build, which stops once for the families of names after every file is read. Each file becomes \"<project>-<file>\" in the folder of exports, the project's own (a file that waited is moved there, not copied), and a system of several files has a set beside them, \"<project>-<system>.exports\", which names them and is the system's export from then on. \"base\" left out is an address under example.org, fit for trying and not for publishing. With \"dryRun=true\" everything that can be refused without the file sent is, and nothing is made or moved (204). WHAT IS TAKEN: MARC (binary or MARCXML), and an archive's descriptions as EAD (EAD 2002 or EAD3: each description, at every level, becomes a record, and the names it tags its names); a project may be of either alone or of both, each a system of its own. A FILE THAT IS NEITHER (delimited text with a header row, as a spreadsheet saves CSV or tab-separated text; or XML of any make) is read as a PERSON confirms: it is a source system of its own, of one file, it waits in the incoming folder (it is not sent as this request's body), and its reading is given as this request's JSON body (application/json): {\"readings\": {\"<system>\": {\"fields\": [...]}}}, one for each such system, each as POST /v1/incoming/reading/try takes it. The project is then made with that source's own rules (\"sourceRules\" in its rules: the field that names a record, its title and date, the fields gathered as names) and contexts of its own for its names, named from the source's name and the kind (\"photographsperson\"). With \"dryRun=true\" the reading is not asked for yet. Refused: a key that is taken (409), a file over the limit (413), a file of none of these makes or holding no record that can be read, a file that is neither MARC nor EAD given without its reading (the refusal says where a reading is made) or with a reading that cannot stand, files of one system that are not of one make, a name that is not a file in the person's own incoming folder, a file named twice, systems that are not one for each file (400).")
+        .Accepts<byte[]>(true, "application/octet-stream", "application/json")
         .Produces<Wire.ProjectStarted>(StatusCodes.Status201Created).Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status413PayloadTooLarge);
 
         v1.MapGet("/projects/{project}/exports", async (string project, HttpContext http, ApiOptions options, Access access, IAlignmentStore store, IJobStore jobs, CancellationToken ct) =>
@@ -424,10 +495,10 @@ public static class NewProjectEndpoints
             string? incoming = null; var waiting = new List<Wire.ExportFile>();
             if (may && has) { (incoming, var path) = Incoming(folder!, login); waiting = Waiting(path); }
             return Results.Ok(new Wire.ProjectExports(may, has, Limit(options), incoming, waiting, await SystemsAsync(store, p.Dataset, rules, folder, ct),
-                rules is { Record: not null, Readings.Count: > 0 }, await BusyAsync(jobs, p.Dataset, ct)));
+                rules is { Record: not null, Readings.Count: > 0 }, await BusyAsync(jobs, p.Dataset, ct), [.. (rules?.SourceRules?.Keys ?? Enumerable.Empty<string>()).OrderBy(k => k, StringComparer.OrdinalIgnoreCase)]));
         })
         .WithName("GetProjectExports").WithTags("Projects").WithSummary("The exports a project is read from")
-        .WithDescription("The project's source systems, each with the export it is read from (one file, or a set of several read together as one catalogue), the files of that export in the order they are read, the records the project holds of the system, and whether every file is where the back end reads exports. For an operator of the project also: the files waiting in the person's OWN incoming folder, which may be added to the project (never another person's), and the largest file the back end takes in a request. \"ownRules\" says whether the project's rules describe an export that is neither MARC nor EAD: only then is such a file taken. \"busy\" says a job of the project waits or runs, and no file is added until it has ended.")
+        .WithDescription("The project's source systems, each with the export it is read from (one file, or a set of several read together as one catalogue), the files of that export in the order they are read, the records the project holds of the system, and whether every file is where the back end reads exports. For an operator of the project also: the files waiting in the person's OWN incoming folder, which may be added to the project (never another person's), and the largest file the back end takes in a request. \"read\" names the source systems that are read as a person confirmed (a file that is neither MARC nor EAD): the reading of each is at GET /v1/projects/{project}/sources/{system}/reading. \"ownRules\" says whether the project's one older slot of rules describes an export that is neither MARC nor EAD: such a file is then taken without a reading of its own. \"busy\" says a job of the project waits or runs, and no file is added until it has ended.")
         .Produces<Wire.ProjectExports>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound);
 
         v1.MapPost("/projects/{project}/exports", async (string project, string? system, string? file, [Microsoft.AspNetCore.Mvc.FromQuery] string[]? export, bool? dryRun,
@@ -444,6 +515,14 @@ public static class NewProjectEndpoints
             var sys = string.IsNullOrWhiteSpace(system) ? "library" : system.Trim().ToLowerInvariant();
             var (asked, wrong) = AskedFor(file, export, null, sys);
             if (wrong is not null) return wrong;
+            // the reading confirmed for a file that is neither MARC nor EAD: the request's JSON body, where no file is sent as the body
+            Wire.ReadingChoices? confirmed = null;
+            if (string.IsNullOrWhiteSpace(file))
+            {
+                (confirmed, var unreadBody) = await JsonBodyAsync<Wire.ReadingChoices>(http, ct);
+                if (unreadBody is not null) return Refuse(StatusCodes.Status400BadRequest, "Not a reading", unreadBody);
+            }
+            List<FieldChoice>? reading = null; var columns = false;
             var (_, incoming) = Incoming(options.Folders.Exports, login);
             var placed = new List<(Asked File, string ExportName, string Path, string Waiting)>();
             try
@@ -482,10 +561,11 @@ public static class NewProjectEndpoints
             {
                 wanted = FormatOf(JobFolders.Below(options.Folders.Exports, "exports", hadExport));
                 if (wanted is null)
-                    return Refuse(StatusCodes.Status400BadRequest, "Not an export that can be read", $"The system \"{sys}\" is read from an export that is neither MARC nor EAD, by the project's own rules: several files are read together as one system only where each is MARC, or each is EAD. Add the file as a system of another name.");
+                    return Refuse(StatusCodes.Status400BadRequest, "Not an export that can be read", $"The system \"{sys}\" is read from an export that is neither MARC nor EAD, by rules that name its fields: several files are read together as one system only where each is MARC, or each is EAD. Add the file as a system of another name.");
             }
-            // what the project can read: MARC and EAD always; another make only by rules of the project's own, and one file to a system
-            string? Unread(string path)
+            // what the project can read: MARC and EAD always; a file that is neither as a system of its own, one file, by the
+            // reading a person confirmed for it (given with the request), or by the project's one older slot of rules
+            string? Unread(string path, bool sent)
             {
                 try
                 {
@@ -493,7 +573,17 @@ public static class NewProjectEndpoints
                     if (format is null)
                     {
                         if (several) return "Several files are read together as one system only where each is MARC (binary MARC, or MARCXML), or each is an archive's descriptions as EAD, and this one is neither. A file of another make is added as a system of its own.";
-                        return ProjectRuns.CannotRead(rules, path) is { } why ? why + " Such rules are written by the command line today (rules-from-advice); no page makes them yet." : null;
+                        if (OtherMake(path) is not { } make) return NoneOfTheMakes;
+                        if (confirmed is not null && !sent)
+                        {
+                            (reading, var wrongReading) = Held(confirmed, path);
+                            columns = make == "delimited";
+                            return wrongReading;
+                        }
+                        if (ProjectRuns.CannotRead(rules, path, sys) is null) return ExportProfiler.RecordFields(path).Take(1).Any() ? null : "No record could be read from the file.";
+                        // what can be refused without the reading has been: a front end asks so before the reading is made
+                        if (dryRun == true && !sent) return ExportProfiler.RecordFields(path).Take(1).Any() ? null : "No record could be read from the file.";
+                        return ReadingFirst;
                     }
                     if (wanted is not null && format != wanted)
                         return $"The system \"{sys}\" is read from {Make(wanted)}, and this file is {Make(format)}: the files of one system are of one make. Add the file as a system of another name{(format == "ead" ? " (\"archive\")" : "")}.";
@@ -502,12 +592,19 @@ public static class NewProjectEndpoints
                         ? EadReader.Records(path).Take(1).Any() ? null : "No description could be read from the file."
                         : ExportProfiler.MarcRecords(path).Take(1).Any() ? null : "No record could be read from the file.";
                 }
-                catch (Exception e) when (e is System.Xml.XmlException or InvalidDataException or FormatException or IOException) { return "The file could not be read: " + e.Message; }
+                catch (Exception e) when (e is System.Xml.XmlException or InvalidDataException or FormatException or IOException or NotSupportedException) { return "The file could not be read: " + e.Message; }
             }
             foreach (var x in placed.Where(x => !x.File.Sent))
             {
                 if (!File.Exists(x.Waiting)) return Refuse(StatusCodes.Status400BadRequest, "No such export", $"No file \"{x.File.Plain}\" waits in the person's incoming folder.");
-                if (Unread(x.Waiting) is { } unread) return Refuse(StatusCodes.Status400BadRequest, "Not an export that can be read", $"\"{x.File.Plain}\": {unread}");
+                if (Unread(x.Waiting, false) is { } unread) return Refuse(StatusCodes.Status400BadRequest, "Not an export that can be read", $"\"{x.File.Plain}\": {unread}");
+            }
+            // the source's own rules, as the reading confirmed makes them: saved when the reading of the file is asked for
+            ProjectManifest? withReading = null;
+            if (reading is not null)
+            {
+                (withReading, var clash) = SourceReadings.AddTo(rules, sys, reading, columns);
+                if (withReading is null) return Refuse(StatusCodes.Status400BadRequest, "Not a system's name", clash!);
             }
             if (await BusyAsync(jobs, key, ct)) return Refuse(StatusCodes.Status409Conflict, "A job of the project is under way", "A job of the project waits or runs (a build, a matching, a file being read). A file is added when it has ended.");
             var body = placed.FirstOrDefault(x => x.File.Sent);
@@ -518,10 +615,11 @@ public static class NewProjectEndpoints
             if (body.File is not null)
             {
                 (arrived, var refusal, var status) = await TakeBodyAsync(http, options, incoming, body.File.Plain, ct);
-                if (arrived is not null && Unread(arrived) is { } unread) { Forget(arrived); arrived = null; refusal = unread; status = StatusCodes.Status400BadRequest; }
+                if (arrived is not null && Unread(arrived, true) is { } unread) { Forget(arrived); arrived = null; refusal = unread; status = StatusCodes.Status400BadRequest; }
                 if (arrived is null) return Unreadable(refusal!, status);
             }
             var moved = new List<(string From, string To, bool Sent)>();
+            var rulesSaved = false;
             try
             {
                 foreach (var x in placed)
@@ -532,6 +630,7 @@ public static class NewProjectEndpoints
                 var files = earlier.Concat(placed.Select(x => x.ExportName)).ToList();
                 var exportName = files[0];
                 if (files.Count > 1) { exportName = setName; ExportProfiler.WriteSet(setPath, files); }
+                if (withReading is not null) { await store.UpsertProjectAsync(p with { ManifestJson = withReading.ToJson(), UpdatedAt = DateTimeOffset.UtcNow }, ct); rulesSaved = true; }
                 var job = await jobs.AddAsync("add-export", key, JsonSerializer.Serialize(new { export = exportName, system = sys }), login, caller.Client, ct);
                 return Results.Created($"/v1/projects/{key}/exports", new Wire.ExportAdded(key, sys, had is null, exportName, files, job.Id));
             }
@@ -541,18 +640,20 @@ public static class NewProjectEndpoints
                 foreach (var (from, to, sent) in moved)
                     try { if (sent) File.Delete(to); else File.Move(to, from, overwrite: false); } catch (IOException) { }
                 Forget(arrived);
+                // the rules as they were: no reading of the source was asked for
+                if (rulesSaved) try { await store.UpsertProjectAsync(p, CancellationToken.None); } catch (Exception) { }
                 try { if (earlier.Count > 1) ExportProfiler.WriteSet(setPath, earlier); else if (had is null || !ExportProfiler.IsSet(had.Export ?? "")) Forget(setPath); } catch (IOException) { }
                 throw;
             }
         })
         .WithName("AddExportToProject").WithTags("Projects").WithSummary("Add a file to a project")
-        .WithDescription("A file, or several, added to a project that exists, as files are given when one is started: the request's body with \"file\" its name, and \"export\" (given any number of times) for files waiting in the person's own incoming folder. \"system\" is the ONE source system they are all of (\"library\" unless said). MORE OF A SYSTEM the project has: the files join the system's export, which becomes a set (\"<project>-<system>.exports\") of its earlier files and these, and the job \"add-export\" reads the system again WHOLE from the set (a collect clears a system's records before it reads; the earlier files are kept in the folder of exports for this). A record whose number an earlier file had is passed over and counted: the first stands. A SYSTEM NEW to the project is read from the files given. Either way the names the project did not have are made, UNDECIDED; no name is matched and no decision already made is touched. The job \"match-new\" then decides the new names. With \"dryRun=true\" what can be refused without the file sent is, and nothing is moved or asked for (204). WHAT IS TAKEN: MARC (binary or MARCXML) and an archive's descriptions as EAD (EAD 2002 or EAD3) always, a file joining a system only where it is of the make the system is read from (MARC to MARC, EAD to EAD); a file of another make only where the project's rules say how to read it (which field names a record, and which fields are gathered), and then as one file to a system. A system of EAD new to the project brings the contexts its names are gathered in to the project's saved rules, and its entry among the source systems; nothing else of the rules changes. PUTTING A NEWER EXPORT IN AN OLDER ONE'S PLACE is not done here: a file of a name the system already has is refused. Refused: a job of the project under way, a system whose export the project does not name or that is not whole in the folder (409), a file the rules cannot read, a name that is not a file in the person's own incoming folder (400), a file over the limit (413). For an operator of the project.")
-        .Accepts<byte[]>(true, "application/octet-stream")
+        .WithDescription("A file, or several, added to a project that exists, as files are given when one is started: the request's body with \"file\" its name, and \"export\" (given any number of times) for files waiting in the person's own incoming folder. \"system\" is the ONE source system they are all of (\"library\" unless said). MORE OF A SYSTEM the project has: the files join the system's export, which becomes a set (\"<project>-<system>.exports\") of its earlier files and these, and the job \"add-export\" reads the system again WHOLE from the set (a collect clears a system's records before it reads; the earlier files are kept in the folder of exports for this). A record whose number an earlier file had is passed over and counted: the first stands. A SYSTEM NEW to the project is read from the files given. Either way the names the project did not have are made, UNDECIDED; no name is matched and no decision already made is touched. The job \"match-new\" then decides the new names. With \"dryRun=true\" what can be refused without the file sent is, and nothing is moved or asked for (204). WHAT IS TAKEN: MARC (binary or MARCXML) and an archive's descriptions as EAD (EAD 2002 or EAD3) always, a file joining a system only where it is of the make the system is read from (MARC to MARC, EAD to EAD); A FILE THAT IS NEITHER (delimited text with a header row, as a spreadsheet saves CSV or tab-separated text; or XML of any make) is read as a PERSON confirms: it is a source system of its own, of one file, it waits in the incoming folder (it is not sent as this request's body), and its reading is given as this request's JSON body (application/json): {\"fields\": [...]}, as POST /v1/incoming/reading/try takes it. The reading becomes the source's own rules in the project's saved rules (\"sourceRules\"), with contexts of its own for its names, and its table of what each field becomes is drafted with the number, title, date, notes and names already decided. Without a reading such a file is taken only where the project's one older slot of rules says how to read it; else it is refused, and the refusal says where a reading is made (with \"dryRun=true\" the reading is not asked for yet). A system of EAD new to the project brings the contexts its names are gathered in to the project's saved rules, and its entry among the source systems; nothing else of the rules changes. PUTTING A NEWER EXPORT IN AN OLDER ONE'S PLACE is not done here: a file of a name the system already has is refused. Refused: a job of the project under way, a system whose export the project does not name or that is not whole in the folder (409), a file the rules cannot read, a name that is not a file in the person's own incoming folder (400), a file over the limit (413). For an operator of the project.")
+        .Accepts<byte[]>(true, "application/octet-stream", "application/json")
         .Produces<Wire.ExportAdded>(StatusCodes.Status201Created).Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict).ProducesProblem(StatusCodes.Status413PayloadTooLarge);
     }
 
     /// <summary>Whether a job of the project waits or runs.</summary>
-    private static async Task<bool> BusyAsync(IJobStore jobs, string dataset, CancellationToken ct) =>
+    internal static async Task<bool> BusyAsync(IJobStore jobs, string dataset, CancellationToken ct) =>
         (await jobs.ListAsync([dataset], false, null, null, 50, ct)).Any(j => !JobState.Ended(j.State));
 
     /// <summary>A project's source systems: those its output profiles name and those it holds records of, each with its export and that export's files.</summary>

@@ -6,7 +6,8 @@ sidebar:
 ---
 
 Writes a project's Linked Art output into a folder: the records of an export as works and their copies, by the
-project's saved output profile, the descriptions of each source of the project that is an archive's (EAD) as sets and
+project's saved output profile, the records of each other source that is read [as a person confirmed](../../readings/)
+by its own profile, the descriptions of each source of the project that is an archive's (EAD) as sets and
 objects, then the project's entities. With `keep`, the folder is then kept as a version that a
 later one can be compared with.
 
@@ -55,6 +56,7 @@ A guide: [Write a project's output](../../../guides/write-an-output/).
 | `records.copies` | copies written (on a shelf, or online) |
 | `records.leftOut` | records left out whole by a rule of the profile |
 | `records.notPlaced` | values the profile has no decided place for; listed by kind in the lines |
+| `otherRecords[]` | where the project has other sources read as a person confirmed: for each, its `system` and the same counts (`read`, `written`, `copies`, `leftOut`, `notPlaced`); a record with no number, or with a number an earlier record of the file has, is among those left out. Otherwise null |
 | `archive.read`, `archive.sets`, `archive.items`, `archive.leftOut` | where an archive's descriptions were written (a source of the project's that is EAD, or with `archive`), over all of them: descriptions written, as sets and as objects, and how many the project's rules left out; otherwise null |
 | `entities.written` | entity documents written |
 | `entities.withIdentifier` | of them, those with at least one shared identifier |

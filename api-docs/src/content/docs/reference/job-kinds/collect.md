@@ -20,8 +20,9 @@ How the export is read is told from the file:
 - a **MARC** export (binary MARC or MARCXML) is read by MARC's own rules, with any readings the project's rules add;
 - **an archive's descriptions as EAD** (EAD 2002 or EAD3) are read by what is known of EAD: see
   [below](#an-archives-descriptions-ead);
-- **any other** export is read by the project's own rules, which must say which field names a record and which
-  fields are gathered.
+- **any other** export (delimited text with a row of column names, or XML of another make) is read by the rules
+  of its source system, [as a person confirmed them](../../readings/); where the system has none, by the rules at
+  the top of the project's own, which must say which field names a record and which fields are gathered.
 
 What was collected of the same `system` before is cleared and read again. Decisions already made are not touched.
 
@@ -92,7 +93,7 @@ heading it divided) that have no records yet.
 | Field | |
 | --- | --- |
 | `system`, `collect` | as asked, with what was assumed filled in |
-| `rules` | `marc`; `ead` for an archive's descriptions; `own` for an export read by the project's own rules |
+| `rules` | `marc`; `ead` for an archive's descriptions; `source` for an export read by its source system's own rules, as a person confirmed them; `own` for one read by the rules at the top of the project's |
 | `cleared` | occurrences of the system removed before it was read again |
 | `records` | records read |
 | `repeated` | records passed over because their identifier had already been read |
@@ -107,5 +108,5 @@ heading it divided) that have no records yet.
 ## It fails when
 
 - `export` is not a file below the folder of exports;
-- the export is neither MARC nor EAD and the project's rules do not say how to read it;
+- the export is neither MARC nor EAD and neither its source system's rules nor the project's say how to read it;
 - the back end has not been told where exports are kept.

@@ -21,6 +21,11 @@ namespace LinkedArtNet.Workbench.Services;
 /// and those chosen among the ones that already waited. A sending that ends in a refusal leaves the files that did arrive
 /// waiting there, so they need not be sent again. Each file is of a source system, said in the field that stands before it
 /// in the form: "sent-system" for the files sent after it, "system-of:&lt;name&gt;" for a waiting file.
+///
+/// A FILE THAT IS NEITHER MARC NOR EAD (the owner, 2026-12-24) is not read until a person has said how: when the form has
+/// been read and its one file is such a file (delimited text with a header row, or other XML), the person is sent on to the
+/// page "How is this file read?" (<see cref="ReadingForms"/>), where the reading is tried and confirmed, and the project is
+/// started, or the file added, from there. Such a file comes alone: it is a source system of its own.
 /// </summary>
 public static class NewProjectUpload
 {
@@ -46,6 +51,11 @@ public static class NewProjectUpload
         public string SentSystem => Field("sent-system") is { Length: > 0 } s ? s.ToLowerInvariant() : DefaultSystem;
         /// <summary>Every file, the ticked ones first, with its system: what the back end is asked with.</summary>
         public List<(string Name, string System)> All => [.. Chosen.Select(c => (c, SystemOf(c))), .. Sent];
+        /// <summary>What each file reads as, as the back end said: of a file sent, when it arrived; of a waiting one, when the waiting files were listed.</summary>
+        public Dictionary<string, string?> Formats { get; } = new(StringComparer.OrdinalIgnoreCase);
+        /// <summary>The files that are neither MARC nor EAD: read as a person confirms.</summary>
+        public List<string> ToConfirm => [.. All.Select(f => f.Name).Where(n => ReadingForms.IsConfirmed(Formats.GetValueOrDefault(n)))];
+        public void Know(IEnumerable<ExportFile> waiting) { foreach (var w in waiting) if (Chosen.Contains(w.Name, StringComparer.OrdinalIgnoreCase)) Formats[w.Name] = w.Format; }
     }
 
     /// <summary>
@@ -109,9 +119,10 @@ public static class NewProjectUpload
             if (await BeforeAsync(fileName) is { } refused) { await PastAsync(); return (form, refused); }
             try
             {
-                // a new project is started from MARC or EAD: a file that is neither does not stay to wait
+                // for a new project, a file no project can be started from does not stay to wait
                 var waiting = await api.SendIncomingAsync(login, fileName, section.Body, project, marcOnly: project is null, ct);
                 form.Sent.Add((waiting.Name, form.SentSystem));
+                form.Formats[waiting.Name] = waiting.Format;
             }
             catch (AlignmentApiException said) when (!said.Unreachable && said.Status != System.Net.HttpStatusCode.Unauthorized)
             {
@@ -122,6 +133,9 @@ public static class NewProjectUpload
         // a form with no file sent at all
         return (form, await BeforeAsync(null));
     }
+
+    private static string NotMore(string name, string system) =>
+        $"\"{name}\" is neither MARC nor EAD: it is read as you confirm, as a source of its own, and cannot be more of \"{system}\". Choose \"a source the project does not have yet\" and give it a short name.";
 
     /// <summary>Said with a refusal: the files that did arrive wait with the back end.</summary>
     private static string Kept(Form form) => form.Sent.Count == 0 ? "" :
@@ -160,6 +174,8 @@ public static class NewProjectUpload
             if (firstFile is null && f.Chosen.Count == 0) return "Choose the export: a file of your own to send, or one already with the back end.";
             try
             {
+                f.Know((await api.NewProjectOfferAsync(login, ct)).Files);
+                if (f.ToConfirm.Count > 0 && (firstFile is not null || f.Chosen.Count > 1)) return "The project was not started. " + Alone(f.ToConfirm[0], true);
                 // what can be refused without the files sent is asked first, before any of them is passed on
                 await api.StartProjectAsync(login, Asked(f, firstFile, [.. f.Chosen.Select(c => (c, f.SystemOf(c)))]), null, dryRun: true, ct);
                 return null;
@@ -167,6 +183,14 @@ public static class NewProjectUpload
             catch (AlignmentApiException said) when (Said(said)) { return "The project was not started. " + said.Message; }
         }, Back);
         if (refused is not null) return refused;
+        if (form.ToConfirm.Count > 0)
+        {
+            // neither MARC nor EAD: nothing is read until a person has said how, on the page for that
+            if (form.All.Count > 1) return Back(form, "The project was not started. " + Alone(form.ToConfirm[0], true) + Kept(form));
+            var (name, system) = form.All[0];
+            var carried = new[] { "project", "name", "base", "home", "description" }.Where(n => form.Field(n).Length > 0).Select(n => n + "=" + Uri.EscapeDataString(n == "project" ? form.Field(n).ToLowerInvariant() : form.Field(n)));
+            return Results.Redirect(ReadingForms.NewProjectAddress + "?file=" + Uri.EscapeDataString(name) + "&system=" + Uri.EscapeDataString(system) + "&" + string.Join("&", carried));
+        }
         try
         {
             var started = await api.StartProjectAsync(login, Asked(form, null, form.All), null, dryRun: false, ct);
@@ -177,6 +201,11 @@ public static class NewProjectUpload
             return Back(form, "The project was not started. " + said.Message + Kept(form));
         }
     }
+
+    /// <summary>Said where a file that is neither MARC nor EAD is given with others: it comes alone.</summary>
+    private static string Alone(string name, bool starting) =>
+        $"\"{name}\" is neither MARC nor EAD: nothing says what its fields are, so it is read as you confirm, on a page of its own, and it comes alone. " +
+        (starting ? "Start the project from that file alone; or start it from the other files, and add this one afterwards in the project's settings." : "Add that file alone, as a source the project does not have yet.");
 
     /// <summary>Files added to a project that exists: all of the one system named in the form's field "system" (or, where that says "+", in "new-system").</summary>
     public static async Task<IResult> AddAsync(string dataset, HttpContext http, IAlignmentApi api, IAntiforgery antiforgery, ITempDataDictionaryFactory temp)
@@ -192,12 +221,24 @@ public static class NewProjectUpload
             if (Of(f).Length == 0) return "No file was added: say which source system the file is of, or give the new one a name.";
             try
             {
+                var exports = await api.ProjectExportsAsync(login, dataset, ct);
+                f.Know(exports.Waiting);
+                f.Fields["has-system"] = exports.Systems.Any(s => string.Equals(s.System, Of(f), StringComparison.OrdinalIgnoreCase)) ? "yes" : "";
+                if (f.ToConfirm.Count > 0 && (firstFile is not null || f.Chosen.Count > 1)) return "No file was added. " + Alone(f.ToConfirm[0], false);
+                if (f.ToConfirm.Count > 0 && f.Field("has-system").Length > 0) return "No file was added. " + NotMore(f.ToConfirm[0], Of(f));
                 await api.AddExportAsync(login, dataset, Of(f), firstFile, f.Chosen, null, dryRun: true, ct);
                 return null;
             }
             catch (AlignmentApiException said) when (Said(said)) { return "No file was added. " + said.Message; }
         }, Back);
         if (refused is not null) return refused;
+        if (form.ToConfirm.Count > 0)
+        {
+            // neither MARC nor EAD: nothing is read until a person has said how, on the page for that
+            if (form.All.Count > 1) return Back(form, "No file was added. " + Alone(form.ToConfirm[0], false) + Kept(form));
+            if (form.Field("has-system").Length > 0) return Back(form, "No file was added. " + NotMore(form.ToConfirm[0], Of(form)) + Kept(form));
+            return Results.Redirect(ReadingForms.ProjectAddress(dataset, Of(form), form.ToConfirm[0]));
+        }
         try
         {
             await api.AddExportAsync(login, dataset, Of(form), null, [.. form.Chosen, .. form.Sent.Select(s => s.Name)], null, dryRun: false, ct);

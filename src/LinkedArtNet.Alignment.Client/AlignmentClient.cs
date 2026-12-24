@@ -139,13 +139,23 @@ public interface IAlignmentApi
     /// request names one already in the back end's folder). With <paramref name="dryRun"/> nothing is sent or made: what can be
     /// refused without the file is, and null is returned where nothing was.
     /// </summary>
-    Task<ProjectStarted?> StartProjectAsync(string actingFor, ProjectFromExport request, Stream? file, bool dryRun = false, CancellationToken ct = default);
+    Task<ProjectStarted?> StartProjectAsync(string actingFor, ProjectFromExport request, Stream? file, bool dryRun = false, CancellationToken ct = default, ConfirmedReadings? readings = null);
+    /// <summary>A file waiting in the person's own incoming folder that is neither MARC nor EAD, described for them to say how it is read.</summary>
+    Task<FileReading> IncomingReadingAsync(string actingFor, string file, string? system, string? project = null, CancellationToken ct = default);
+    /// <summary>What a reading of such a waiting file would give; nothing is saved.</summary>
+    Task<ReadingTrial> TryIncomingReadingAsync(string actingFor, string file, string? system, string? project, ReadingChoices reading, CancellationToken ct = default);
+    /// <summary>A source system of a project that is read as a person confirmed: its file described, with the reading it is read by.</summary>
+    Task<FileReading> SourceReadingAsync(string actingFor, string project, string system, CancellationToken ct = default);
+    /// <summary>What another reading of that source's file would give; nothing is saved.</summary>
+    Task<ReadingTrial> TrySourceReadingAsync(string actingFor, string project, string system, ReadingChoices reading, CancellationToken ct = default);
+    /// <summary>The source's reading changed: saved, and the source read again by it.</summary>
+    Task<ExportAdded> ChangeSourceReadingAsync(string actingFor, string project, string system, ReadingChoices reading, CancellationToken ct = default);
     /// <summary>Sends a file to the person's own incoming folder on the back end, as it is read: it waits there, to be named when a project is started from several files or one is added to a project.</summary>
     Task<ExportFile> SendIncomingAsync(string actingFor, string fileName, Stream file, string? project = null, bool marcOnly = false, CancellationToken ct = default);
     /// <summary>The exports a project is read from, system by system, and the person's own waiting files where they may add one.</summary>
     Task<ProjectExports> ProjectExportsAsync(string actingFor, string project, CancellationToken ct = default);
     /// <summary>Adds files to a project, all of one source system: more of a system it has, or a system new to it. Null with <paramref name="dryRun"/>, where nothing was refused.</summary>
-    Task<ExportAdded?> AddExportAsync(string actingFor, string project, string? system, string? fileName, IReadOnlyList<string>? exports, Stream? file, bool dryRun = false, CancellationToken ct = default);
+    Task<ExportAdded?> AddExportAsync(string actingFor, string project, string? system, string? fileName, IReadOnlyList<string>? exports, Stream? file, bool dryRun = false, CancellationToken ct = default, ReadingChoices? reading = null);
     Task<IReadOnlyList<JobKind>> JobKindsAsync(CancellationToken ct = default);
     Task<Job> AskAsync(string actingFor, JobRequest request, CancellationToken ct = default);
     Task<Job> JobAsync(string actingFor, string id, CancellationToken ct = default);
@@ -428,7 +438,7 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
 
     public Task<NewProjectOffer> NewProjectOfferAsync(string actingFor, CancellationToken ct = default) => SendAsync<NewProjectOffer>(HttpMethod.Get, "v1/new-project", actingFor, null, ct);
 
-    public async Task<ProjectStarted?> StartProjectAsync(string actingFor, ProjectFromExport request, Stream? file, bool dryRun = false, CancellationToken ct = default)
+    public async Task<ProjectStarted?> StartProjectAsync(string actingFor, ProjectFromExport request, Stream? file, bool dryRun = false, CancellationToken ct = default, ConfirmedReadings? readings = null)
     {
         var query = new List<string> { "project=" + Uri.EscapeDataString(request.Project), "name=" + Uri.EscapeDataString(request.Name) };
         void Add(string name, string? value) { if (!string.IsNullOrWhiteSpace(value)) query.Add(name + "=" + Uri.EscapeDataString(value)); }
@@ -436,8 +446,26 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
         foreach (var export in request.Exports ?? []) Add("export", export);
         foreach (var system in request.Systems ?? []) Add("system", system);
         if (dryRun) query.Add("dryRun=true");
-        return await SendFileAsync<ProjectStarted>("v1/projects/from-export?" + string.Join("&", query), actingFor, file, dryRun, ct);
+        return await SendFileAsync<ProjectStarted>("v1/projects/from-export?" + string.Join("&", query), actingFor, file, dryRun, ct, readings);
     }
+
+    private static string ReadingQuery(string file, string? system, string? project) =>
+        "?file=" + Uri.EscapeDataString(file) + (string.IsNullOrWhiteSpace(system) ? "" : "&system=" + Uri.EscapeDataString(system)) + (string.IsNullOrWhiteSpace(project) ? "" : "&project=" + Uri.EscapeDataString(project));
+
+    public Task<FileReading> IncomingReadingAsync(string actingFor, string file, string? system, string? project = null, CancellationToken ct = default) =>
+        SendAsync<FileReading>(HttpMethod.Get, "v1/incoming/reading" + ReadingQuery(file, system, project), actingFor, null, ct);
+
+    public Task<ReadingTrial> TryIncomingReadingAsync(string actingFor, string file, string? system, string? project, ReadingChoices reading, CancellationToken ct = default) =>
+        SendAsync<ReadingTrial>(HttpMethod.Post, "v1/incoming/reading/try" + ReadingQuery(file, system, project), actingFor, reading, ct);
+
+    public Task<FileReading> SourceReadingAsync(string actingFor, string project, string system, CancellationToken ct = default) =>
+        SendAsync<FileReading>(HttpMethod.Get, P(project) + "/sources/" + Uri.EscapeDataString(system) + "/reading", actingFor, null, ct);
+
+    public Task<ReadingTrial> TrySourceReadingAsync(string actingFor, string project, string system, ReadingChoices reading, CancellationToken ct = default) =>
+        SendAsync<ReadingTrial>(HttpMethod.Post, P(project) + "/sources/" + Uri.EscapeDataString(system) + "/reading/try", actingFor, reading, ct);
+
+    public Task<ExportAdded> ChangeSourceReadingAsync(string actingFor, string project, string system, ReadingChoices reading, CancellationToken ct = default) =>
+        SendAsync<ExportAdded>(HttpMethod.Put, P(project) + "/sources/" + Uri.EscapeDataString(system) + "/reading", actingFor, reading, ct);
 
     public async Task<ExportFile> SendIncomingAsync(string actingFor, string fileName, Stream file, string? project = null, bool marcOnly = false, CancellationToken ct = default) =>
         (await SendFileAsync<ExportFile>("v1/incoming?file=" + Uri.EscapeDataString(fileName) + (project is null ? "" : "&project=" + Uri.EscapeDataString(project)) + (marcOnly ? "&marcOnly=true" : ""), actingFor, file, false, ct))!;
@@ -445,21 +473,25 @@ public sealed class AlignmentClient(HttpClient http) : IAlignmentApi
     public Task<ProjectExports> ProjectExportsAsync(string actingFor, string project, CancellationToken ct = default) =>
         SendAsync<ProjectExports>(HttpMethod.Get, P(project) + "/exports", actingFor, null, ct);
 
-    public Task<ExportAdded?> AddExportAsync(string actingFor, string project, string? system, string? fileName, IReadOnlyList<string>? exports, Stream? file, bool dryRun = false, CancellationToken ct = default)
+    public Task<ExportAdded?> AddExportAsync(string actingFor, string project, string? system, string? fileName, IReadOnlyList<string>? exports, Stream? file, bool dryRun = false, CancellationToken ct = default, ReadingChoices? reading = null)
     {
         var query = new List<string>();
         void Add(string name, string? value) { if (!string.IsNullOrWhiteSpace(value)) query.Add(name + "=" + Uri.EscapeDataString(value)); }
         Add("system", system); Add("file", fileName);
         foreach (var export in exports ?? []) Add("export", export);
         if (dryRun) query.Add("dryRun=true");
-        return SendFileAsync<ExportAdded>(P(project) + "/exports" + (query.Count > 0 ? "?" + string.Join("&", query) : ""), actingFor, file, dryRun, ct);
+        return SendFileAsync<ExportAdded>(P(project) + "/exports" + (query.Count > 0 ? "?" + string.Join("&", query) : ""), actingFor, file, dryRun, ct, reading);
     }
 
-    /// <summary>A POST whose body, where there is one, is a file sent as it is read; null where the back end answers that nothing was made (204).</summary>
-    private async Task<T?> SendFileAsync<T>(string address, string actingFor, Stream? file, bool dryRun, CancellationToken ct) where T : class
+    /// <summary>
+    /// A POST whose body, where there is one, is a file sent as it is read; or, where no file is sent, the readings confirmed
+    /// for files that wait, as JSON. Null where the back end answers that nothing was made (204).
+    /// </summary>
+    private async Task<T?> SendFileAsync<T>(string address, string actingFor, Stream? file, bool dryRun, CancellationToken ct, object? readings = null) where T : class
     {
         using var message = new HttpRequestMessage(HttpMethod.Post, address);
         message.Headers.Add(ActingForHeader, actingFor);
+        if (file is null && readings is not null) message.Content = JsonContent.Create(readings, readings.GetType(), options: Json);
         if (file is not null && !dryRun)
         {
             // the export as a stream: sent as it is read, in pieces, and never held whole. The back end is asked first whether it

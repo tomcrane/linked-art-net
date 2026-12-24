@@ -90,7 +90,7 @@ public class EadApiTests(ApiFixture fixture)
             var waiting = await api.SendIncomingAsync(lena, "papers.xml", Bytes(Ead), key);
             Assert.Equal(("papers.xml", false, "ead"), (waiting.Name, waiting.Marc, waiting.Format));
             await api.SendIncomingAsync(lena, "notes.xml", Bytes("<notes><note>no catalogue</note></notes>"), key);
-            Assert.Equal([("notes.xml", null), ("papers.xml", "ead")], (await api.ProjectExportsAsync(lena, key)).Waiting.Select(f => (f.Name, f.Format)).Order());
+            Assert.Equal([("notes.xml", "xml"), ("papers.xml", "ead")], (await api.ProjectExportsAsync(lena, key)).Waiting.Select(f => (f.Name, f.Format)).Order());
 
             // an archive's descriptions do not join a system of MARC; XML of another make is still read by no rules
             var joined = await RefusedAsync(() => api.AddExportAsync(lena, key, "library", null, ["papers.xml"], null, dryRun: true));
@@ -99,7 +99,7 @@ public class EadApiTests(ApiFixture fixture)
             Assert.Contains("of one make", (await RefusedAsync(() => api.AddExportAsync(lena, key, "library", "sent.xml", null, Bytes(Ead)))).Message);
             var other = await RefusedAsync(() => api.AddExportAsync(lena, key, "notes", null, ["notes.xml"], null));
             Assert.Equal(HttpStatusCode.BadRequest, other.Status);
-            Assert.Contains("rules", other.Message);
+            Assert.Contains("How is this file read?", other.Message);
             Assert.Equal(HttpStatusCode.BadRequest, (await RefusedAsync(() => api.AddExportAsync(lena, key, "archive", null, ["papers.xml", "notes.xml"], null, dryRun: true))).Status);
             Assert.Null(await api.AddExportAsync(lena, key, "archive", null, ["papers.xml"], null, dryRun: true));
 
@@ -174,7 +174,7 @@ public class EadApiTests(ApiFixture fixture)
             // an archive's descriptions stay where a new project's file is sent; XML of another make does not
             var waiting = await api.SendIncomingAsync(lena, "papers.xml", Bytes(Ead), marcOnly: true);
             Assert.Equal((false, "ead"), (waiting.Marc, waiting.Format));
-            Assert.Equal(HttpStatusCode.BadRequest, (await RefusedAsync(() => api.SendIncomingAsync(lena, "notes.xml", Bytes("<notes><note>no catalogue</note></notes>"), marcOnly: true))).Status);
+            Assert.Equal(HttpStatusCode.BadRequest, (await RefusedAsync(() => api.SendIncomingAsync(lena, "notes.json", Bytes("[{\"note\": \"no catalogue\"}]"), marcOnly: true))).Status);
             await api.SendIncomingAsync(lena, "books.xml", Bytes(Marc(("b1", "Aardvark, Ann"))), marcOnly: true);
             Assert.Equal([("books.xml", "marc"), ("papers.xml", "ead")], (await api.NewProjectOfferAsync(lena)).Files.Select(f => (f.Name, f.Format!)).Order());
 

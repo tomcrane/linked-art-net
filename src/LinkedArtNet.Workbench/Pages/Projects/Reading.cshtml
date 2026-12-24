@@ -1,0 +1,15 @@
+@page "/p/{dataset}/reading"
+@model LinkedArtNet.Workbench.Pages.Projects.ReadingModel
+@{
+    ViewData["Title"] = "How is this file read?";
+}
+@if (Model.View is { } view)
+{
+    <partial name="_FileReading" model="view" />
+}
+else
+{
+    <p class="small"><a href="/p/@Model.Dataset/settings#files">← The files the project is read from</a></p>
+    <h1>How is this file read?</h1>
+    <p class="notice" id="reading-none">@Model.Said</p>
+}

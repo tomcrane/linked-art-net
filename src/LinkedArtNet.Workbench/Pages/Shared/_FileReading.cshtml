@@ -1,0 +1,192 @@
+@model FileReadingView
+@{
+    // HOW IS THIS FILE READ? (the owner, 2026-12-24). The file described field by field, each with a choice of what it is;
+    // "Show what this reading gives" tries the choices and saves nothing; on its result, "Read the file this way" reads the
+    // file by exactly the reading that was shown. The samples and the names of fields are the file's own.
+    var f = Model.File;
+    var delimited = f.Format == "delimited";
+    var field = delimited ? "column" : "field";
+    var record = delimited ? "row" : "record";
+    string N(long n) => n.ToString("N0");
+    var hidden = Model.Carried;
+    var kinds = f.Kinds;
+    string Says(string kind) => kinds.FirstOrDefault(k => k.Is == kind)?.Says ?? kind;
+    var chosen = Model.Choices.GroupBy(c => c.Field, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+}
+<p class="small"><a href="@Model.BackAddress">← @Model.BackSays</a></p>
+<h1>How is this file read?</h1>
+<p style="max-width:48rem"><code>@f.File</code> is
+    @if (delimited) { <text>delimited text with <strong>@N(f.Records)</strong> @(f.Records == 1 ? "row" : "rows") and <strong>@f.Fields.Count</strong> columns: its first row names the columns, and each row after it is a record.</text> }
+    else { <text>XML with <strong>@N(f.Records)</strong> @(f.Records == 1 ? "record" : "records")@(f.RecordElement is null ? "" : $", each a <{f.RecordElement}> element"): each element within a record is a field.</text> }
+    It is read @Model.Purpose.</p>
+@foreach (var note in f.Notes.Where(n => n.Contains("Windows-1252") || n.Contains("named characters") || n.Contains("not valid UTF-8")))
+{
+    <p class="small muted" style="max-width:48rem">@(char.ToUpper(note[0]) + note[1..]).</p>
+}
+<p style="max-width:48rem">A file like this does not say what its @(field)s are, so you say: which one is the record's number, which its title and its date, and which hold names: people, bodies, places, subjects, kinds of thing. The names are what the project gathers and matches. <strong>Nothing is read until you have confirmed the reading</strong>, and before you do, you see what it would give.</p>
+@if (Model.Changing)
+{
+    <p class="notice" style="max-width:48rem" id="reading-saved">These are the choices the source is read by now. Changing them reads the source again from its file.</p>
+}
+else if (f.Preset == "dublin-core")
+{
+    <p class="notice" style="max-width:48rem" id="reading-preset">The names of the @(field)s were recognised as <strong>Dublin Core</strong>, and the choices below are filled in from that. They are a starting point, not a decision: Dublin Core does not say whether a creator is a person or a body, nor how names are written. Check each against its samples.</p>
+}
+else if (f.Preset == "guess")
+{
+    <p class="notice" style="max-width:48rem" id="reading-preset">@(Model.Choices.Count == 1 ? "One choice below is" : "A few choices below are") filled in from the @(field)s' names alone. That is <strong>a guess</strong>: check it against the samples. Nothing was guessed from the values.</p>
+}
+@if (Model.Refused is not null) { <p class="notice" id="reading-refused"><strong>@Model.Refused</strong></p> }
+
+<form method="post" asp-page-handler="Try" id="reading-choices">
+    @foreach (var (name, value) in hidden) { <input type="hidden" name="@name" value="@value" /> }
+    <table class="small" id="reading-fields">
+        <thead><tr><th>@(char.ToUpper(field[0]) + field[1..])</th><th>@(char.ToUpper(record[0]) + record[1..])s with a value</th><th>Different values</th><th>Some of its values</th><th>What it is</th></tr></thead>
+        <tbody>
+        @for (var i = 0; i < f.Fields.Count; i++)
+        {
+            var x = f.Fields[i];
+            chosen.TryGetValue(x.Name, out var c);
+            var (posted, other) = ReadingForms.Shown(c?.Separator);
+            var kind = kinds.FirstOrDefault(k => k.Is == c?.Is);
+            <tr data-field>
+                <td><strong>@x.Name</strong><input type="hidden" name="rows[@i].Field" value="@x.Name" /></td>
+                <td>@N(x.Records)@(f.Records > 0 && x.Records < f.Records ? $" of {N(f.Records)}" : "")</td>
+                <td>@N(x.Distinct)@(x.DistinctCapped ? "+" : "")</td>
+                <td style="max-width:26rem">
+                    @foreach (var s in x.Samples) { <div style="overflow-wrap:anywhere">@s</div> }
+                    @if (x.Samples.Count == 0) { <span class="muted">no @record has a value</span> }
+                    @if (x.Marks.Count > 0) { <div class="muted">may divide a list: @string.Join(", ", x.Marks.OrderByDescending(m => m.Value).Select(m => $"{m.Key.Trim()} in {N(m.Value)}"))</div> }
+                </td>
+                <td>
+                    <select name="rows[@i].Is" aria-label="What @x.Name is" data-is>
+                        <option value="">not read</option>
+                        @foreach (var k in kinds) { <option value="@k.Is" selected="@(c?.Is == k.Is)" data-name="@(k.Name ? "1" : "")" data-manner="@(k.Manner ? "1" : "")">@k.Says</option> }
+                    </select>
+                    <span data-manner hidden="@(kind?.Manner == true ? null : "hidden")">
+                        <select name="rows[@i].Names" aria-label="How names are written in @x.Name">
+                            <option value="plain" selected="@(c?.Names != "surname-first")">names as spoken (forename first)</option>
+                            <option value="surname-first" selected="@(c?.Names == "surname-first")">surname first</option>
+                        </select>
+                    </span>
+                    <span data-several hidden="@(kind?.Name == true ? null : "hidden")">
+                        <select name="rows[@i].Sep" aria-label="Whether a value of @x.Name may hold several names" data-sep>
+                            @foreach (var (value, says) in ReadingForms.Marks) { <option value="@value" selected="@(posted == value)">@says</option> }
+                        </select>
+                        <input type="text" name="rows[@i].Other" value="@other" size="4" aria-label="The mark that divides names in @x.Name" data-other hidden="@(posted == "other" ? null : "hidden")" />
+                    </span>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <p class="small muted" style="max-width:48rem">Exactly one @field is the record's number: each record is known by it, a @record with none is not read, and of two with the same number the first stands. At most one is the title and one the date. A @field left as "not read" is not gathered; it can still be given a place in the output later, in the table of what each field becomes.</p>
+    @if (Model.May)
+    {
+        <div class="actions"><button type="submit">Show what this reading gives</button></div>
+        <p class="small muted">Nothing is saved by this.</p>
+    }
+    else { <p class="muted small">An operator of the project says how a file is read.</p> }
+</form>
+<noscript><p class="small muted">How names are written, and what divides several, matter only for a @field of names.</p></noscript>
+<script>
+    // what is asked only of names is shown only beside a field of names
+    (function () {
+        document.querySelectorAll('#reading-fields tr[data-field]').forEach(function (row) {
+            var is = row.querySelector('[data-is]'), manner = row.querySelector('span[data-manner]'), several = row.querySelector('span[data-several]'), sep = row.querySelector('[data-sep]'), other = row.querySelector('[data-other]');
+            function show() {
+                var option = is.options[is.selectedIndex];
+                manner.hidden = !option.dataset.manner;
+                several.hidden = !option.dataset.name;
+                other.hidden = sep.value !== 'other';
+            }
+            is.addEventListener('change', show); sep.addEventListener('change', show); show();
+        });
+    })();
+</script>
+
+@if (Model.Trial is { } t && Model.Tried is { } tried)
+{
+    var number = tried.Fields.FirstOrDefault(c => c.Is == "number")?.Field;
+    var date = tried.Fields.FirstOrDefault(c => c.Is == "date")?.Field;
+    <div class="card" id="reading-trial">
+        <h2 style="margin-top:0">What this reading gives</h2>
+        <p style="max-width:48rem"><strong>@N(t.Records)</strong> of the file's @N(t.Rows) @(record)s would be read, each a record known by its <strong>@number</strong>.</p>
+        <ul style="max-width:48rem">
+            @if (t.NoNumber > 0) { <li id="trial-no-number"><strong>@N(t.NoNumber)</strong> @(t.NoNumber == 1 ? $"{record} has" : $"{record}s have") nothing in <strong>@number</strong> and would <strong>not be read</strong>: @string.Join(", ", t.NoNumberExamples)@(t.NoNumber > t.NoNumberExamples.Count ? " and others" : "").@(delimited ? " (The row of column names is row 1.)" : "")</li> }
+            else { <li>Every @record has a value in <strong>@number</strong>.</li> }
+            @if (t.Repeated > 0) { <li id="trial-repeated"><strong>@N(t.Repeated)</strong> @(t.Repeated == 1 ? $"{record} has" : $"{record}s have") a number an earlier @record has: the first stands and @(t.Repeated == 1 ? "this one is" : "these are") passed over. The numbers: @string.Join(", ", t.RepeatedExamples)@(t.Repeated > t.RepeatedExamples.Count ? " and others" : "").</li> }
+            else { <li>No number is used twice.</li> }
+            @if (date is not null && t.NoYear > 0) { <li id="trial-no-year">In <strong>@N(t.NoYear)</strong> @(t.NoYear == 1 ? "record" : "records") <strong>@date</strong> holds no four-figure year, so the record has no year to show beside its names (the date is still written in the output as it stands): @string.Join(", ", t.NoYearExamples.Select(d => $"\"{d}\""))@(t.NoYear > t.NoYearExamples.Count ? " and others" : "").</li> }
+        </ul>
+        @if (t.Names.Count == 0)
+        {
+            <p style="max-width:48rem" id="trial-no-names"><strong>This reading gathers no names</strong>: no @field is said to hold people, bodies, places, subjects or kinds of thing. The records would be read and could be written, and there would be nothing to match.</p>
+        }
+        else
+        {
+            <h3>The names it would gather</h3>
+            <table class="small" id="trial-names" style="max-width:40rem">
+                <thead><tr><th>Kind</th><th>From</th><th>Different names</th><th>Times a record names one</th></tr></thead>
+                <tbody>
+                @foreach (var k in t.Names)
+                {
+                    <tr><td>@Says(k.Kind)</td>
+                        <td>@string.Join(", ", tried.Fields.Where(c => c.Is == k.Kind).Select(c => c.Field + (c.Names == "surname-first" ? " (surname first)" : "") + (string.IsNullOrEmpty(c.Separator) ? "" : $" (several, divided by {ReadingForms.MarkSays(c.Separator)})")))</td>
+                        <td>@N(k.Distinct)</td><td>@N(k.Occurrences)</td></tr>
+                }
+                </tbody>
+            </table>
+            <p class="small muted" style="max-width:48rem">These are added to the project undecided; matching them against the authority files is the next step, and what cannot be matched is left for people.</p>
+        }
+        <h3>The first @t.First.Count @(t.First.Count == 1 ? "record" : "records") as read</h3>
+        <table class="small" id="trial-records">
+            <thead><tr><th>Number</th><th>Title</th><th>Date</th><th>Names, each on a line of its own</th></tr></thead>
+            <tbody>
+            @foreach (var r in t.First)
+            {
+                <tr>
+                    <td><code>@r.Number</code></td>
+                    <td style="max-width:20rem">@(r.Title ?? "")</td>
+                    <td>@(r.Date ?? "")@if (r.Date is not null && r.Year is not null && r.Year != r.Date) { <span class="muted"> (year @r.Year)</span> }@if (r.Date is not null && r.Year is null) { <span class="muted"> (no year read)</span> }</td>
+                    <td>
+                        @foreach (var names in r.Names)
+                        {
+                            <div><span class="muted">@Says(names.Kind):</span>
+                                <ul style="margin:.1rem 0 .3rem 0">@foreach (var v in names.Values) { <li style="overflow-wrap:anywhere">@v</li> }</ul></div>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        @if (t.Longest.Any(l => l.Values.Count > 0))
+        {
+            <h3>The longest names</h3>
+            <p class="small muted" style="max-width:48rem">The ten longest values of each @field of names, each as it would be read. A value here that is plainly several names means the @field holds several in a value and the mark that divides them is not the one chosen.</p>
+            @foreach (var l in t.Longest.Where(l => l.Values.Count > 0))
+            {
+                <details class="small" open id="trial-longest-@(Array.IndexOf(t.Longest.ToArray(), l))"><summary><strong>@l.Field</strong> (@Says(l.Kind))</summary>
+                    <ol>@foreach (var v in l.Values) { <li style="overflow-wrap:anywhere">@v</li> }</ol>
+                </details>
+            }
+        }
+        @if (Model.May)
+        {
+            <form method="post" asp-page-handler="Read" id="reading-confirm">
+                @foreach (var (name, value) in hidden) { <input type="hidden" name="@name" value="@value" /> }
+                <input type="hidden" name="reading" value="@ReadingForms.Carried(tried)" />
+                @if (Model.Changing)
+                {
+                    <p style="max-width:48rem" id="reading-change-says">Reading the file this way reads the source again, whole. The names it now yields that the project did not have are added undecided, and matching them is offered when the reading has ended. <strong>Decisions already made on names this reading no longer yields stay recorded, but those names are no longer in this source's records.</strong> Records this reading no longer yields (where the number is now another @field) are marked as gone.</p>
+                }
+                else
+                {
+                    <p style="max-width:48rem">Reading the file this way saves these choices as the source's own rules and reads the file. The reading can be changed afterwards, from the project's settings.</p>
+                }
+                <div class="actions"><button type="submit">Read the file this way</button></div>
+                <p class="small muted">To read it another way, change the choices above and show what they give.</p>
+            </form>
+        }
+    </div>
+}

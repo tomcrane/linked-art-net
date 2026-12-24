@@ -163,7 +163,7 @@ What the person may start a project from.
 | `incoming` | string or null | the person's own incoming folder, by its name below the folder of exports; `null` where they may start none |
 | `files` | array | the files waiting in that folder, the latest first, 200 at most; a file still arriving is not among them |
 | `files[].marc` | boolean | whether it reads as MARC, binary or MARCXML |
-| `files[].format` | string or null | what it reads as: `marc`; `ead` (an archive's descriptions as EAD 2002 or EAD3); `null` for any other file. A project is started from a file of either make |
+| `files[].format` | string or null | what it reads as: `marc`; `ead` (an archive's descriptions as EAD 2002 or EAD3); `delimited` (delimited text with a row of column names: CSV, or tab-separated) and `xml` (XML that is neither), which are read [as a person confirms](../readings/); `null` for a file of no make that is read |
 
 ### `POST /v1/incoming`
 
@@ -183,7 +183,7 @@ Content-Type: application/octet-stream
 | --- | --- |
 | `file` | the file's own name. A folder in it is dropped; a name ending `.part` or `.exports` is refused |
 | `project` | optional: the project the file is for. An **operator** of it may send a file where they may not start a project |
-| `marcOnly` | `true`: a file that is neither MARC nor an archive's descriptions as EAD, or holds no record that can be read, is refused and does not stay |
+| `marcOnly` | `true`: a file of no make that is read (MARC, an archive's descriptions as EAD, delimited text, other XML), or one that holds no record that can be read, is refused and does not stay |
 
 The body is written as it arrives and is whole or absent; it takes the place of a file of that name already
 waiting there. Answers `200` with the file as [`GET /v1/new-project`](#get-v1new-project) lists it
@@ -212,7 +212,7 @@ Content-Type: application/octet-stream
 | `home` | optional: where home is, held against [the gazetteer's list](#home-places) as when rules are saved |
 | `file` | the export's own name, where the export is the request's body |
 | `export` | the name of a file waiting in the person's incoming folder: a name alone. Anything with a folder in it is refused. It may be given **several times**, and beside `file` |
-| `system` | optional: the source system of each file, given once for each file in the files' order (the one sent, then each `export`). Left out, every file is of `library`. The files of one system are of one make: all MARC, or all EAD |
+| `system` | optional: the source system of each file, given once for each file in the files' order (the one sent, then each `export`). Left out, every file is of `library`. The files of one system are of one make: all MARC, or all EAD; a file read as a person confirms is one file to a system |
 | `dryRun` | `true`: everything that can be refused without the file is, nothing is made or moved, and the answer is `204`. A front end asks this before it sends a large file |
 
 The body is written to the person's incoming folder as it arrives, under a name of its own, and is never held in
@@ -225,8 +225,23 @@ before the sending. One request carries one body: several files of a person's ow
 or its schema, or EAD3). A project may be of either alone, or of both, each a source system of its own
 (`system=library&system=archive`). The project is made with the rules its files need and no others: MARC's for a
 system of MARC; for a system of EAD, [the contexts an archive's names are gathered in](../job-kinds/collect/#an-archives-descriptions-ead)
-and the system's entry. The back end reads an export of another make by rules of the project's own (which field
-names a record, which fields are gathered); a new project has none, and they are written by the command line today.
+and the system's entry.
+
+**A file that is neither** (delimited text with a row of column names, or XML of another make) says nothing of
+what its fields are, and is read [as a person confirms](../readings/). It starts a project **alone**: one file,
+waiting in the person's incoming folder and named with `export`, with its **reading as the request's JSON body**,
+by system:
+
+```http
+POST /v1/projects/from-export?project=photographs&name=Photographs&export=photographs.csv&system=photographs
+Content-Type: application/json
+
+{ "readings": { "photographs": { "fields": [ { "field": "Number", "is": "number" }, { "field": "Photographer", "is": "person" } ] } } }
+```
+
+The project is made with the source's own rules and contexts and no others. Without a reading the file is
+refused, and the refusal says where one is made; sent as the request's body it is refused the same way, since no
+reading could have been made of a file that had not arrived. With `dryRun` the reading is not asked for.
 
 Answers `201`:
 
@@ -255,7 +270,7 @@ already and is made no member.
 | --- | --- |
 | `201` | started |
 | `204` | a dry run found nothing to refuse |
-| `400` | not a key, no name, `base` not an address, a home the gazetteer does not have, neither `file` nor `export`, a file named twice, systems that are not one for each file, a system's name that is not one, no folder of exports, a name that is not a file in the person's own incoming folder, a file that is neither MARC nor EAD or holds no record that can be read, files of one system that are not of one make |
+| `400` | not a key, no name, `base` not an address, a home the gazetteer does not have, neither `file` nor `export`, a file named twice, systems that are not one for each file, a system's name that is not one, no folder of exports, a name that is not a file in the person's own incoming folder, a file of no make that is read or one that holds no record that can be read, a file that is neither MARC nor EAD with no reading or with a reading that cannot stand, such a file beside others, files of one system that are not of one make |
 | `403` | the person may not start a project here |
 | `409` | there is already a project with that key, or `<project>-<file>` is already another project's export |
 | `413` | the export is larger than the back end takes in a request |
@@ -292,7 +307,8 @@ given to an `operator` and above.
 | `systems[].files` | array | the files of the export, in the order they are read |
 | `systems[].records` | integer | the records the project holds of the system |
 | `systems[].ready` | boolean | whether every file of the export is in the folder of exports |
-| `ownRules` | boolean | whether the project's rules say how to read an export that is neither MARC nor EAD |
+| `ownRules` | boolean | whether the project's rules, at their top, say how to read an export that is neither MARC nor EAD (rules written by hand, for one such export) |
+| `read` | array | the source systems that are read [as a person confirmed](../readings/#a-source-that-is-read-this-way): each has a reading that can be seen and changed |
 | `busy` | boolean | a job of the project waits or runs: no file is added until it has ended |
 
 ### `POST /v1/projects/{project}/exports`
@@ -326,8 +342,14 @@ made is touched. The job [`match-new`](../job-kinds/match-new/) then decides the
 the make the system is read from (MARC to MARC, EAD to EAD), so an archive's descriptions are added as a system of
 their own (`system=archive`). A system of EAD new to the project brings
 [the contexts its names are gathered in](../job-kinds/collect/#an-archives-descriptions-ead) to the project's saved
-rules, and its entry among the source systems; nothing else of the rules changes. A file of another make is taken
-only where the project's rules say how to read it (`ownRules`), and then as one file to a system.
+rules, and its entry among the source systems; nothing else of the rules changes.
+
+A file that is neither MARC nor EAD is added as **one file to a system the project does not have yet**, waiting
+in the person's incoming folder and named with `export`, with [its reading](../readings/#a-reading) as the
+request's JSON body (`{ "fields": [ … ] }`). The reading is saved as the source's own rules, with the contexts
+its names are gathered in, just before the job is asked for. Without a reading the file is refused, and the
+refusal says where one is made (with `dryRun` it is not asked for); where the project's rules at their top say
+how to read such an export (`ownRules`), it is read by those.
 
 **Not done here:** putting a newer export in an older one's place. A file of a name the system already has is
 refused.
@@ -349,7 +371,7 @@ Answers `201`:
 | --- | --- |
 | `201` | taken; `job` is the `add-export` to [follow](../jobs/) |
 | `204` | a dry run found nothing to refuse |
-| `400` | no file, a file named twice, a system's name that is not one, no folder of exports, no saved rules, a name that is not a file in the person's own incoming folder, a file the project's rules cannot read |
+| `400` | no file, a file named twice, a system's name that is not one, no folder of exports, no saved rules, a name that is not a file in the person's own incoming folder, a file that is neither MARC nor EAD with no reading, with a reading that cannot stand, or as more of a system, a file the project's rules cannot read |
 | `403` | the person is not an operator of the project |
 | `404` | no such project, or the person has no role in it |
 | `409` | a job of the project waits or runs; the system's export is not named by the project, or is not whole in the folder; the system already has a file of that name |

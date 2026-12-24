@@ -147,8 +147,13 @@ public static class EadReader
     {
         var did = Child(description, "did");
         var written = Children(did, "unitid").Select(Plain).FirstOrDefault(t => t.Length > 0);
-        // the reference code as written; where there is none, or the file has it already, the place among the parent's parts
-        var id = written is not null && !seen.Contains(written) ? written : parent is null ? fileId : $"{parent}/[{position}]";
+        // the reference code as written. Where there is none, or the file has it already: the component's own "id" in the
+        // file (which an archive's system keeps from one export to the next), said with the file's identifier so that two files
+        // of a set cannot share it; and only where it has neither, its place among the parent's parts, which moves when a
+        // part is put in before it (the owner, 2026-12-24)
+        var own = ((string?)description.Attribute("id"))?.Trim();
+        var id = written is not null && !seen.Contains(written) ? written : parent is null ? fileId
+            : own is { Length: > 0 } && !seen.Contains($"{fileId}#{own}") ? $"{fileId}#{own}" : $"{parent}/[{position}]";
         while (!seen.Add(id)) id += "'";
         yield return Read(description, did, id, parent);
         var parts = (description.Name.LocalName == "archdesc" ? Own(description).Where(e => e.Name.LocalName == "dsc").SelectMany(d => d.Elements()) : description.Elements())

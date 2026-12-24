@@ -94,7 +94,7 @@ HIS WORDS THAT GOVERN WHAT FOLLOWS:
    ("undeprecated") schema was not recognised; containers (box, folder) were dropped. FOUND, HIS TO DECIDE: real
    files give a reference code to the top only, so nearly every record's id is MADE from its place among its
    parent's parts ("MC 140/[1]/[2]"), which shifts if a part is inserted; four of six files give each component
-   an `id` attribute, which would hold: use it where there is one? NOT READ still: chronlist, index entries,
+   an `id` attribute, which holds: DECIDED by him and built the same day: a component with no reference code is named by the file's identifier, '#' and its own id ("MC 140#ref20"), and by its place only where it has neither. NOT READ still: chronlist, index entries,
    dao (digital objects), langmaterial, physloc, processinfo, bibliography, separatedmaterial, altformavail,
    EAD3's structured extent and date ranges, `function` and `occupation` terms.
    STILL: (1) a large file (the reader loads a file whole; the leave-out page reads the whole export on each load); (2) the first project's archive
@@ -108,7 +108,7 @@ HIS WORDS THAT GOVERN WHAT FOLLOWS:
    library had them); "Herapath family" took an authority's family of that name with no other evidence; an
    authority number given with a name is taken at its word (the planted wrong one for Veitch of Exeter was);
    after an archive is added the front page may say the rules were saved since the last matching until the new
-   names are matched; a description's page does not show its place in the tree.
+   names are matched; a description's page does not show its place in the tree (the owner, 2026-12-24: the Library of Congress's finding-aid pages, findingaids.loc.gov, render a finding aid as HTML with a collection overview, a finding-aid view and a container list, and are worth a look for ideas when this is designed; they offer a PDF and no XML).
    THEN the third (Dublin Core) set, which needs the page where a person confirms how an unknown file is read; the key's `alone` from a measured build with the "how am I doing" page (one reading, built
    together); places and publishers in the key; a second file for guide 08; a button to remove a project; the
    starter of a project able to add a colleague; invented titles repeat (the "reprint, perhaps" hint fires

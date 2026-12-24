@@ -324,4 +324,24 @@ public class EadCollectTests(PostgresFixture pg)
         }
         finally { File.Delete(file); }
     }
+
+    [Fact]
+    public void A_component_without_a_reference_code_is_named_by_its_own_id_and_by_its_place_only_without_one()
+    {
+        var file = Path.Combine(Path.GetTempPath(), "ead-" + Guid.NewGuid().ToString("N") + ".xml");
+        string Make(string extra) => $"""
+            <ead><eadheader><eadid>MC 1</eadid></eadheader><archdesc level="collection"><did><unitid>MC 1</unitid><unittitle>Papers</unittitle></did>
+            <dsc>{extra}<c id="ref7" level="series"><did><unittitle>Letters</unittitle></did>
+              <c id="ref8"><did><unittitle>A</unittitle></did></c><c><did><unittitle>B</unittitle></did></c></c></dsc></archdesc></ead>
+            """;
+        try
+        {
+            File.WriteAllText(file, Make(""));
+            Assert.Equal(["MC 1", "MC 1#ref7", "MC 1#ref8", "MC 1#ref7/[2]"], EadReader.Records(file).Select(r => r!.Id));
+            // a series put in before it: the ids from the file hold; only the one made from a place could have moved
+            File.WriteAllText(file, Make("<c id=\"ref99\" level=\"series\"><did><unittitle>New</unittitle></did></c>"));
+            Assert.Equal(["MC 1", "MC 1#ref99", "MC 1#ref7", "MC 1#ref8", "MC 1#ref7/[2]"], EadReader.Records(file).Select(r => r!.Id));
+        }
+        finally { File.Delete(file); }
+    }
 }

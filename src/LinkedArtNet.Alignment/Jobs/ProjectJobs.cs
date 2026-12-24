@@ -74,14 +74,16 @@ public static class ProjectRuns
     }
 
     /// <summary>What one collect did.</summary>
-    /// <param name="Rules">"marc" (MARC's own readings) or "own" (the project's own rules, for an export that is not MARC).</param>
+    /// <param name="Rules">"marc" (MARC's own readings), "ead" (an archive's descriptions, by what is known of EAD) or "own" (the project's own rules, for any other export).</param>
     /// <param name="Cleared">Occurrences of the system removed before it was read again.</param>
     public sealed record Collected(string Rules, int Cleared, MarcCollector.Report Report);
 
     /// <summary>
     /// One collect of an export: the system's occurrences are cleared and the export read again. A MARC export (binary or
-    /// MARCXML) is read by MARC's readings and the project's own beside them; any other by the project's own rules, which
-    /// must then say which field names a record.
+    /// MARCXML) is read by MARC's readings and the project's own beside them; an archive's descriptions (EAD) by what is
+    /// known of EAD, the project's saved rules first given the contexts and the source system such a reading needs where
+    /// they lack them (<see cref="EadKnowledge.AddTo"/>); any other by the project's own rules, which must then say which
+    /// field names a record.
     /// </summary>
     /// <param name="create">Make the strings the export yields that the store lacks; without it only known strings gain their records, as when collecting again after a reconcile.</param>
     public static async Task<Collected> CollectAsync(IAlignmentStore store, string dataset, ProjectManifest manifest, string file, string system, string collect, bool create,
@@ -90,27 +92,44 @@ public static class ProjectRuns
         if (!File.Exists(file)) throw new JobRefusalException("There is no such export file.");
         if (CannotRead(manifest, file) is { } why) throw new JobRefusalException(why);
         var marc = ExportProfiler.IsMarc(file);
+        var ead = !marc && ExportProfiler.IsEad(file);
+        if (ead) await ArchiveRulesAsync(store, dataset, system, ct);
         var cleared = await store.ClearExamplesAsync(dataset, system, ct);
         var collector = new MarcCollector(store);
         var report = marc
             ? await collector.CollectAsync(dataset, file, system, collect, manifest.Contexts, create,
                 readings: manifest.Readings.Count == 0 ? null : [.. MarcKnowledge.Readings.Select(r => r.Reading), .. manifest.Readings], progress: progress, ct: ct)
+            : ead ? await collector.CollectReadsAsync(dataset, EadReader.Records(file), system, collect, create, progress, ct)
             : await ExportCollector.CollectAsync(collector, dataset, file, system, collect, manifest, create, progress, ct);
-        return new(marc ? "marc" : "own", cleared, report);
+        return new(marc ? "marc" : ead ? "ead" : "own", cleared, report);
+    }
+
+    /// <summary>
+    /// A project's SAVED rules given what reading an archive's descriptions needs, where they lack it: the archive's contexts
+    /// and the source system's entry. Nothing else of the rules changes; rules that lack nothing are not written, and a
+    /// project with no saved rules is left without.
+    /// </summary>
+    public static async Task ArchiveRulesAsync(IAlignmentStore store, string dataset, string system, CancellationToken ct = default)
+    {
+        if (await store.GetProjectAsync(dataset, ct) is not { ManifestJson: not null } project) return;
+        var rules = ProjectManifest.FromJson(project.ManifestJson);
+        var with = EadKnowledge.AddTo(rules, system);
+        if (!ReferenceEquals(with, rules)) await store.UpsertProjectAsync(project with { ManifestJson = with.ToJson(), UpdatedAt = DateTimeOffset.UtcNow }, ct);
     }
 
     /// <summary>
     /// Why an export cannot be read by a project's rules; null when it can. A MARC export (one file or a set of them) is read
-    /// by MARC's own readings, whatever the rules. Any other is read by the project's OWN rules, which must say which field
-    /// names a record and which fields are gathered; and several files are read together as one export only where each is MARC.
+    /// by MARC's own readings, whatever the rules, and an archive's descriptions as EAD (one file or a set) by what is known
+    /// of EAD. Any other is read by the project's OWN rules, which must say which field names a record and which fields are
+    /// gathered; and several files are read together as one export only where each is MARC, or each is EAD.
     /// The one test, for the collect and for whoever takes a file before a collect is asked for.
     /// </summary>
     public static string? CannotRead(ProjectManifest manifest, string file)
     {
-        if (ExportProfiler.IsMarc(file)) return null;
-        if (ExportProfiler.IsSet(file)) return "Several files are read together as one export only where each is MARC (binary MARC, or MARCXML): one of these is not.";
-        if (manifest.Record is null) return "The export is not MARC, and the project's rules do not say how to read it (which field names a record, and which fields are gathered).";
-        if (manifest.Readings.Count == 0) return "The export is not MARC, and the project's rules have no readings: nothing says which fields to gather.";
+        if (ExportProfiler.IsMarc(file) || ExportProfiler.IsEad(file)) return null;
+        if (ExportProfiler.IsSet(file)) return "Several files are read together as one export only where each is MARC (binary MARC, or MARCXML), or each is an archive's descriptions as EAD: these are not all of one kind.";
+        if (manifest.Record is null) return "The export is neither MARC nor EAD, and the project's rules do not say how to read it (which field names a record, and which fields are gathered).";
+        if (manifest.Readings.Count == 0) return "The export is neither MARC nor EAD, and the project's rules have no readings: nothing says which fields to gather.";
         return null;
     }
 
@@ -294,7 +313,7 @@ public sealed class LoadAuthorityOperation : IJobOperation
 public sealed class CollectOperation : IJobOperation
 {
     public string Kind => "collect";
-    public string About => "Reads an export into a project: the names, places and subjects its records carry become the project's strings, each with the records it is found in. A MARC export (binary or MARCXML) is read by MARC's own rules and the project's beside them; any other export by the project's own rules. What was collected of the same system before is cleared and read again; decisions already made are not touched.";
+    public string About => "Reads an export into a project: the names, places and subjects its records carry become the project's strings, each with the records it is found in. A MARC export (binary or MARCXML) is read by MARC's own rules and the project's beside them; an archive's descriptions as EAD by what is known of EAD (each description, at every level, a record; the names it tags its strings); any other export by the project's own rules. What was collected of the same system before is cleared and read again; decisions already made are not touched.";
     public JobNature Nature => JobNature.Writes;
     public string RequiredRole => ProjectRole.Operator;
     public bool NeedsProject => true;
@@ -378,7 +397,7 @@ public sealed class AddExportOperation : IJobOperation
     public IReadOnlyList<string> Steps { get; } = ["collect", "output-profile", "counts"];
     public IReadOnlyList<JobArgument> Arguments { get; } =
     [
-        new("export", "string", true, "the system's export, by its name below the back end's folder of exports: one file, or a set of them (a file ending \".exports\" that names them, one to a line)"),
+        new("export", "string", true, "the system's export, by its name below the back end's folder of exports: one file, or a set of them (a file ending \".exports\" that names them, one to a line; all MARC, or all EAD)"),
         new("system", "string", false, "the source system the export is of, as the project names it; \"library\" when left out"),
         new("collect", "string", false, "a name for this reading of the export, kept with each record; today's date when left out"),
     ];
@@ -399,6 +418,7 @@ public sealed class AddExportOperation : IJobOperation
         run.Step("collect");
         var done = await ProjectRuns.CollectAsync(store, dataset, manifest, file, system, collect, create: true, run.Progress, ct);
         foreach (var line in ProjectRuns.Summary(done, system, collect)) run.Say(line);
+        if (done.Rules == "ead") run.Say("an archive's descriptions (EAD): each description, at every level, is a record, and the names it tags are its names");
         run.Step("output-profile");
         var profiled = await Output.OutputRuns.DraftForProjectAsync(store, dataset, file, system, name, run.Progress, ct);
         foreach (var line in profiled.Summary) run.Say(line);
@@ -558,6 +578,8 @@ public sealed class BuildProjectOperation : IJobOperation
                 all.Add((x.System, done));
             }
             collected = Of(all);
+            // the collect of an archive's descriptions gives the saved rules its contexts: what follows reads the rules as they now stand
+            if (all.Any(x => x.Item2.Rules == "ead")) (_, manifest, scheme) = await ProjectRuns.SavedAsync(store, dataset, ct);
         }
         object? profiled = null;
         if (Begin("output-profile"))
@@ -651,7 +673,7 @@ public sealed class BuildProjectOperation : IJobOperation
         if (Begin("find-cited"))
         {
             // an export read by a project's own rules has no field known to name the makers: the check is passed over for it
-            if (!marc) Say("Passed over: the export is read by the project's own rules, which do not say which field names the makers.");
+            if (!marc) Say("Passed over: no export of the project is MARC, whose fields say who made an item.");
             else
             {
                 var done = await FamilyRuns.FindCitedAsync(store, dataset, new Reconciler(store, scheme, await SourcesAsync(), manifest.ToOptions()), ["person"], run.Progress, ct);

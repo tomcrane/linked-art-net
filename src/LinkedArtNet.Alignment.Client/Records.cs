@@ -62,8 +62,9 @@ public sealed record NewProject(string Project, string Name, string Base, string
 /// <param name="Name">Its name there: what the starting of a project names it by.</param>
 /// <param name="Bytes">Its size.</param>
 /// <param name="Modified">When it was last written.</param>
-/// <param name="Marc">Whether it reads as MARC (binary or MARCXML): a project is started from such a file.</param>
-public sealed record ExportFile(string Name, long Bytes, DateTimeOffset Modified, bool Marc);
+/// <param name="Marc">Whether it reads as MARC (binary or MARCXML).</param>
+/// <param name="Format">What it reads as: "marc", "ead" (an archive's descriptions as EAD), or null for any other file. A project is started from a file of either make.</param>
+public sealed record ExportFile(string Name, long Bytes, DateTimeOffset Modified, bool Marc, string? Format = null);
 
 /// <summary>What a person may start a project from.</summary>
 /// <param name="May">Whether the person may start a project from an export.</param>
@@ -1789,8 +1790,10 @@ public sealed record OutputFolder(string Name, DateTimeOffset? Written, bool Ind
 /// <param name="Rows">The rows, in the profile's order.</param>
 /// <param name="Kinds">What a row can become, each with what it means, whether a page may choose it, and the kinds of note, number or name to choose among where it needs one.</param>
 /// <param name="Credit">Where the profile's first decisions came from.</param>
+/// <param name="Archive">The system is an archive's descriptions (EAD): it is written by its levels and has no table of fields, so there are no rows and nothing to decide; its descriptions are not written to the output yet.</param>
+/// <param name="Archives">The project's systems that are an archive's descriptions: not written to the output yet.</param>
 public sealed record OutputProfileView(bool Saved, string? System, IReadOnlyList<string> Systems, string? Export, string ExportState, int Records, int Undecided,
-    IReadOnlyList<OutputProfileRow> Rows, IReadOnlyList<OutputProfileKind> Kinds, string? Credit);
+    IReadOnlyList<OutputProfileRow> Rows, IReadOnlyList<OutputProfileKind> Kinds, string? Credit, bool Archive = false, IReadOnlyList<string>? Archives = null);
 
 /// <summary>One row of an output profile.</summary>
 /// <param name="Index">The row's place among the profile's rows, counted from 0: given back with a change to it.</param>

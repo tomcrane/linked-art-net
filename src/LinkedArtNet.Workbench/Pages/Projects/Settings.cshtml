@@ -43,7 +43,7 @@
         <form method="post" action="@LinkedArtNet.Workbench.Services.NewProjectUpload.AddAddress(Model.Dataset)" enctype="multipart/form-data" class="card" id="add-files" asp-antiforgery="false">
             @Html.AntiForgeryToken()
             <h3 style="margin-top:0">Add a file</h3>
-            <p style="max-width:46rem">More of a catalogue the project already has, or a source it does not have yet. More of a source the project has is read <strong>with</strong> its earlier files, as one catalogue: where a record is in two files, the first read stands and the rest are counted. The names, places and subjects the project did not have are added <strong>undecided</strong>; nothing already decided is touched, and matching the new names is offered when the file has been read. This adds; it does not put a newer export in an older one's place.</p>
+            <p style="max-width:46rem">More of a catalogue the project already has, or a source it does not have yet: another catalogue, or an archive's descriptions as EAD. More of a source the project has is read <strong>with</strong> its earlier files, as one catalogue: where a record is in two files, the first read stands and the rest are counted. The names, places and subjects the project did not have are added <strong>undecided</strong>; nothing already decided is touched, and matching the new names is offered when the file has been read. This adds; it does not put a newer export in an older one's place.</p>
             <p><label for="af-system">The source system the files are of</label>
                 <select id="af-system" name="system">
                     @foreach (var s in exports.Systems) { <option value="@s.System">more of "@s.System"</option> }
@@ -56,17 +56,29 @@
                 @for (var i = 0; i < waiting.Count; i++)
                 {
                     var f = waiting[i];
-                    <label style="display:block"><input type="checkbox" name="export" value="@f.Name" /> @f.Name <span class="muted small">(@LinkedArtNet.Workbench.Pages.NewProjectModel.Size(f.Bytes), @f.Modified.ToLocalTime().ToString("yyyy-MM-dd HH:mm")@(f.Marc ? "" : ", not MARC"))</span></label>
+                    <label style="display:block"><input type="checkbox" name="export" value="@f.Name" data-format="@f.Format" /> @f.Name <span class="muted small">(@LinkedArtNet.Workbench.Pages.NewProjectModel.Size(f.Bytes), @f.Modified.ToLocalTime().ToString("yyyy-MM-dd HH:mm")@(f.Marc ? "" : f.Format == "ead" ? ", an archive's descriptions (EAD)" : ", neither MARC nor EAD"))</span></label>
                 }
             }
             <p><label for="af-file">@(waiting.Count > 0 ? "Or files to send from this computer" : "The files, from this computer") (several may be chosen at once)</label>
                 <input type="file" id="af-file" name="file" multiple />
-                <span class="small muted" style="display:block;max-width:46rem">@LinkedArtNet.Workbench.Pages.NewProjectModel.Size(exports.LargestUploadBytes) at most for each. A larger one can be put in your own incoming folder with the back end (<code>@exports.Incoming</code>, below its folder of exports) by whoever runs it, and is then offered here by name. @(exports.OwnRules ? "MARC is taken (binary MARC, or MARCXML), and a file of another make as a source of its own: the project's rules say how such a file is read." : "Only MARC is taken (binary MARC, or MARCXML): the project's rules do not say how a file of another make is read, and no page writes such rules yet.")</span></p>
+                <span class="small muted" style="display:block;max-width:46rem">@LinkedArtNet.Workbench.Pages.NewProjectModel.Size(exports.LargestUploadBytes) at most for each. A larger one can be put in your own incoming folder with the back end (<code>@exports.Incoming</code>, below its folder of exports) by whoever runs it, and is then offered here by name. @(exports.OwnRules ? "MARC is taken (binary MARC, or MARCXML), an archive's descriptions as EAD, and a file of another make as a source of its own: the project's rules say how such a file is read." : "MARC is taken (binary MARC, or MARCXML), and an archive's descriptions as EAD. The project's rules do not say how a file of another make is read, and no page writes such rules yet.") A file joins a source only where it is of the same make: an archive's descriptions are a source of their own.</span></p>
             @if (exports.Busy) { <p class="notice small">A job of the project waits or runs: a file is added when it has ended. <a href="/p/@Model.Dataset/build">How it is going</a>.</p> }
             <p class="notice" id="af-wait" hidden>The files are being sent. Keep this page open until it changes.</p>
             <div class="actions"><button type="submit" @(exports.Busy ? "disabled" : "")>Add to the project</button></div>
         </form>
         <script>
+            // files that are an archive's descriptions are offered as a source the project does not have yet, named "archive", where nothing else was said
+            (function () {
+                function isEad(file) { return file.slice(0, 65536).text().then(function (t) { return /<(?:[A-Za-z_][\w.-]*:)?ead[\s>]/.test(t.replace(/<!--[\s\S]*?-->/g, '')) && t.indexOf('http://www.loc.gov/MARC21/slim') < 0; }, function () { return false; }); }
+                var form = document.getElementById('add-files'), system = document.getElementById('af-system'), named = form.querySelector('input[name=new-system]');
+                var has = Array.prototype.some.call(system.options, function (o) { return o.value === 'archive'; });
+                function suggest() { if (named.value !== '' || system.selectedIndex !== 0) return; if (has) system.value = 'archive'; else { system.value = '+'; named.value = 'archive'; } }
+                form.addEventListener('change', function (e) {
+                    if (e.target.matches('input[name=export]')) { if (e.target.checked && e.target.dataset.format === 'ead') suggest(); return; }
+                    if (!e.target.matches('input[type=file]') || !e.target.files.length) return;
+                    Promise.all(Array.prototype.map.call(e.target.files, isEad)).then(function (all) { if (all.every(Boolean)) suggest(); });
+                });
+            })();
             document.getElementById('add-files').addEventListener('submit', function (e) {
                 var wait = document.getElementById('af-wait'), files = document.getElementById('af-file').files, large = null;
                 for (var i = 0; i < files.length; i++) if (files[i].size > @exports.LargestUploadBytes) large = files[i].name;

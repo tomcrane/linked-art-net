@@ -91,6 +91,9 @@ public static class ExportProfiler
     public const string Marc = "MARC (binary, ISO 2709)";
     public const string MarcXml = "MARCXML";
     public const string Xml = "XML";
+    /// <summary>An archive's descriptions as Encoded Archival Description (EAD 2002 or EAD3): read by <see cref="EadReader"/>.</summary>
+    public const string Ead = "EAD";
+    private const string Ead2002Namespace = "urn:isbn:1-931666-22-9", Ead3Namespace = "http://ead3.archivists.org/schema/";
 
     /// <summary>The most different values counted for one field; past it only values already met are counted and the field says "at least".</summary>
     public const int MostDistinct = 100_000;
@@ -99,6 +102,7 @@ public static class ExportProfiler
 
     public static ExportProfile Profile(string path, IProgress<string>? progress = null)
     {
+        if (IsEad(path)) return ProfileEad(path, progress);
         if (IsSet(path)) return ProfileSet(path, progress);
         var bytes = new FileInfo(path).Length;
         var head = new byte[4096];
@@ -276,7 +280,7 @@ public static class ExportProfiler
     /// they even start aligning"): a small text file that names, one to a line, the files of ONE source system that are read
     /// together as one export, in the order to read them. Each is named by its own name alone and lies in the set's folder.
     /// A set is read wherever one export file is (collected, profiled, written from), so nothing that names "the export" of
-    /// a system needs to know whether it came as one file or several. Only files of MARC are read as a set yet.
+    /// a system needs to know whether it came as one file or several. The files of a set are all MARC, or all EAD.
     /// </summary>
     public const string SetEnding = ".exports";
 
@@ -329,7 +333,7 @@ public static class ExportProfiler
             using (var f = File.OpenRead(file)) read = f.Read(head, 0, head.Length);
             var text = Encoding.UTF8.GetString(head, 0, read);
             var isBinary = LooksLikeMarc(head, read);
-            if (!isBinary && !text.Contains(MarcNamespace, StringComparison.Ordinal)) throw new NotSupportedException($"Several files are read together as one export only where each is MARC: \"{Path.GetFileName(file)}\" is not.");
+            if (!isBinary && !text.Contains(MarcNamespace, StringComparison.Ordinal)) throw new NotSupportedException($"Several files are read together as one export only where each is MARC, or each is EAD: \"{Path.GetFileName(file)}\" is not MARC.");
             if (isBinary) binary++;
             foreach (var r in isBinary ? ReadMarc(file) : ReadMarcXml(new XmlSource(file, text)))
             {
@@ -352,6 +356,69 @@ public static class ExportProfiler
         int read;
         using (var f = File.OpenRead(path)) read = f.Read(head, 0, head.Length);
         return LooksLikeMarc(head, read) || Encoding.UTF8.GetString(head, 0, read).Contains("http://www.loc.gov/MARC21/slim", StringComparison.Ordinal);
+    }
+
+    private static readonly Regex BeforeRoot = new(@"\A(?:\s|\uFEFF|<\?.*?\?>|<!--.*?-->|<!DOCTYPE(?:[^>\[]|\[.*?\])*>)*", RegexOptions.Compiled | RegexOptions.Singleline);
+    private static readonly Regex RootTag = new(@"\G<(?:([A-Za-z_][\w.-]*):)?([A-Za-z_][\w.-]*)((?:[^>""']|""[^""]*""|'[^']*')*)>", RegexOptions.Compiled | RegexOptions.Singleline);
+
+    /// <summary>
+    /// Whether the file is an archive's descriptions as EAD: an XML file whose root element is "ead", in no namespace (EAD 2002
+    /// by its DTD, named or not), in EAD 2002's namespace (by its schema), or in EAD3's. Only the file's head is read, and a
+    /// DTD it names is not fetched. A set is EAD only if every file of it is.
+    /// </summary>
+    public static bool IsEad(string path)
+    {
+        if (IsSet(path)) { var files = SetFiles(path); return files.Count > 0 && files.All(IsEad); }
+        var head = new byte[1 << 16];
+        int read;
+        using (var f = File.OpenRead(path)) read = f.ReadAtLeast(head, head.Length, throwOnEndOfStream: false);
+        if (LooksLikeMarc(head, read)) return false;
+        var text = Encoding.UTF8.GetString(head, 0, read);
+        if (RootTag.Match(text, BeforeRoot.Match(text).Length) is not { Success: true } root || root.Groups[2].Value != "ead") return false;
+        var prefix = root.Groups[1].Value;
+        var declared = Regex.Match(root.Groups[3].Value, (prefix.Length == 0 ? @"\sxmlns" : @"\sxmlns:" + Regex.Escape(prefix)) + @"\s*=\s*[""']([^""']*)[""']");
+        return declared.Success ? declared.Groups[1].Value is Ead2002Namespace or Ead3Namespace : prefix.Length == 0;
+    }
+
+    /// <summary>
+    /// An XML file whole, opened as real exports need (the encoding it is really in, the named characters of HTML): for a
+    /// reader that needs the nesting of its elements. A DTD it names is neither read nor fetched.
+    /// </summary>
+    internal static XDocument LoadXml(string path)
+    {
+        var head = new byte[4096];
+        int read;
+        using (var f = File.OpenRead(path)) read = f.Read(head, 0, head.Length);
+        using var text = new XmlSource(path, Encoding.UTF8.GetString(head, 0, read)).Open();
+        using var reader = XmlReader.Create(text, Settings);
+        return XDocument.Load(reader);
+    }
+
+    /// <summary>
+    /// An archive's descriptions profiled: one record for each description (the top one and every component), and the fields
+    /// the reader keeps of each (<see cref="EadReader"/>) counted as any export's are.
+    /// </summary>
+    private static ExportProfile ProfileEad(string path, IProgress<string>? progress)
+    {
+        var files = SetFiles(path);
+        var notes = new List<string>();
+        if (IsSet(path)) notes.Add($"{files.Count} files read together as one export: {string.Join(", ", files.Select(Path.GetFileName))}");
+        notes.Add("An archive's descriptions (EAD): each description, at every level, is a record; the fields are those the reader keeps of it.");
+        var fields = new Dictionary<string, Tally>(StringComparer.Ordinal);
+        var order = new List<string>();
+        Tally Field(string p) { if (!fields.TryGetValue(p, out var t)) { fields[p] = t = new Tally(); order.Add(p); } return t; }
+        int records = 0, repeated = 0;
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var r in EadReader.Records(path))
+        {
+            if (!ids.Add(r.Id)) { repeated++; continue; }
+            records++;
+            using var json = System.Text.Json.JsonDocument.Parse(r.FieldsJson);
+            Count(json.RootElement.EnumerateObject().SelectMany(p => p.Value.EnumerateArray().Select(v => new Value(p.Name, v.GetString() ?? ""))).ToList(), Field, records);
+            if (records % 50_000 == 0) progress?.Report($"{records:N0} records");
+        }
+        if (repeated > 0) notes.Add($"{repeated:N0} descriptions passed over: their reference code was already read in another file (the first stands)");
+        return new ExportProfile(path, files.Sum(f => new FileInfo(f).Length), Ead, null, records, [.. order.Select(p => fields[p].ToProfile(p, records))], notes);
     }
 
     /// <summary>The records of a MARC file, binary or MARCXML, each as its fields in the record's order. A stretch of a binary file that is no record is passed over.</summary>

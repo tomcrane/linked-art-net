@@ -66,7 +66,8 @@ A guide: [Write a project's output](../../../guides/write-an-output/).
 
 The job ends `failed`, with the reason in `error`, when:
 
-- the project has no saved output profile, or has several and `system` does not say which;
+- the project has no saved output profile, or has several that are written by their fields and `system` does not say which;
+- `system` is an archive's descriptions (EAD), which are not written to the output yet: the project's other systems are written, and the job says which were not;
 - `export` is not a file below the folder of exports;
 - `folder` is not a plain name;
 - `keep` is asked with a `limit`;

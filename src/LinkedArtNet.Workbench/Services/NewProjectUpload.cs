@@ -109,7 +109,7 @@ public static class NewProjectUpload
             if (await BeforeAsync(fileName) is { } refused) { await PastAsync(); return (form, refused); }
             try
             {
-                // a new project is started from MARC alone: a file that is not does not stay to wait
+                // a new project is started from MARC or EAD: a file that is neither does not stay to wait
                 var waiting = await api.SendIncomingAsync(login, fileName, section.Body, project, marcOnly: project is null, ct);
                 form.Sent.Add((waiting.Name, form.SentSystem));
             }

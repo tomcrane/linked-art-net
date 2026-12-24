@@ -1,0 +1,137 @@
+extern alias backend;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Text.RegularExpressions;
+using LinkedArtNet.Alignment;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using ApiOptions = backend::LinkedArtNet.Alignment.Api.ApiOptions;
+
+namespace LinkedArtNet.Workbench.Tests;
+
+/// <summary>
+/// An archive's descriptions as EAD, from the workbench alone: a project of MARC is built, an EAD file is added from
+/// Settings as a source of its own, and the project's pages (its front page, the table of what each field becomes, the
+/// output and its writing) answer for a project that has such a source.
+/// </summary>
+[Collection("workbench")]
+public class EadPageTests(WorkbenchFixture wb)
+{
+    private const string Marc = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <collection xmlns="http://www.loc.gov/MARC21/slim">
+          <record>
+            <leader>00000nam a2200000 a 4500</leader>
+            <controlfield tag="001">b1</controlfield>
+            <datafield tag="100" ind1="1" ind2=" "><subfield code="a">Aardvark, Ann</subfield></datafield>
+            <datafield tag="245" ind1="1" ind2="0"><subfield code="a">A book /</subfield><subfield code="c">by Ann Aardvark.</subfield></datafield>
+          </record>
+        </collection>
+        """;
+
+    private const string Ead = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <ead>
+          <archdesc level="fonds">
+            <did><unitid>QP</unitid><unittitle>Papers of Quillfeather, Ottoline</unittitle><origination><persname>Quillfeather, Ottoline, 1868-1941</persname></origination></did>
+            <dsc>
+              <c01 level="series"><did><unitid>QP/1</unitid><unittitle>Correspondence</unittitle></did>
+                <scopecontent><p>Letters from <persname>Zennor Pellow</persname>.</p></scopecontent></c01>
+            </dsc>
+          </archdesc>
+        </ead>
+        """;
+
+    private static async Task<HttpResponseMessage> SendAsync(HttpClient client, string page, string to, params (string Name, string Value, string? FileName)[] parts)
+    {
+        var html = await client.GetStringAsync(page);
+        var token = Regex.Match(html, "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
+        Assert.NotEqual("", token);
+        var form = new MultipartFormDataContent { { new StringContent(token), "__RequestVerificationToken" } };
+        foreach (var (name, value, fileName) in parts)
+        {
+            if (fileName is null) { form.Add(new StringContent(value), name); continue; }
+            var part = new ByteArrayContent(Encoding.UTF8.GetBytes(value));
+            part.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+            form.Add(part, name, fileName);
+        }
+        return await client.PostAsync(to, form);
+    }
+
+    [WorkbenchFact]
+    public async Task An_archive_is_added_from_settings_and_the_output_pages_answer()
+    {
+        var options = wb.Backend.Services.GetRequiredService<ApiOptions>();
+        var by = options.NewProjectsBy;
+        var ds = "ea" + IdMinter.Generate(6).ToLowerInvariant();
+        var lena = await wb.SignedInAsync("lena-" + ds);
+        var exports = wb.Backend.Services.GetRequiredService<IConfiguration>()["Api:Folders:Exports"]!;
+        try
+        {
+            options.NewProjectsBy = "anyone";
+            Assert.Contains("an archive's descriptions as EAD", await lena.GetStringAsync("/projects/new"));
+            var started = await SendAsync(lena, "/projects/new", "/projects/new/start", ("name", "A library and its archive", null), ("project", ds, null),
+                ("sent-system", "library", null), ("file", Marc, "books.xml"));
+            Assert.Equal($"/p/{ds}/build", started.Headers.Location!.OriginalString);
+
+            async Task<string> WhenAsync(Func<string, bool> still)
+            {
+                var html = "";
+                for (var until = DateTime.UtcNow.AddSeconds(120); DateTime.UtcNow < until; await Task.Delay(500))
+                {
+                    html = await lena.GetStringAsync($"/p/{ds}/build");
+                    if (!still(html)) break;
+                }
+                return html;
+            }
+            Assert.Contains("The families of names come next", await WhenAsync(h => h.Contains("The project is being built")));
+            Assert.Equal(HttpStatusCode.Redirect, (await WorkbenchFixture.PostFormAsync(lena, $"/p/{ds}/build?handler=CarryOn", $"/p/{ds}/build", [])).StatusCode);
+            Assert.Contains("The project is built", await WhenAsync(h => h.Contains("The project is being built")));
+
+            // Settings offers an archive's descriptions, and does not join them to the library
+            Assert.Contains("an archive's descriptions as EAD", await lena.GetStringAsync($"/p/{ds}/settings"));
+            var joined = await SendAsync(lena, $"/p/{ds}/settings", $"/p/{ds}/exports/add", ("system", "library", null), ("new-system", "", null), ("file", Ead, "papers.xml"));
+            Assert.Equal($"/p/{ds}/settings#files", joined.Headers.Location!.OriginalString);
+            var refused = await lena.GetStringAsync($"/p/{ds}/settings");
+            Assert.Contains("No file was added", refused);
+            Assert.Contains("of one make", refused);
+            Assert.False(File.Exists(Path.Combine(exports, ds + "-papers.xml")));
+
+            // as a source the project does not have yet
+            var added = await SendAsync(lena, $"/p/{ds}/settings", $"/p/{ds}/exports/add", ("system", "+", null), ("new-system", "archive", null), ("file", Ead, "papers.xml"));
+            Assert.Equal($"/p/{ds}/build", added.Headers.Location!.OriginalString);
+            var read = await WhenAsync(h => h.Contains("The files added are being read"));
+            Assert.Contains("The files added are read", read);
+            Assert.True(File.Exists(Path.Combine(exports, ds + "-papers.xml")));
+            var settings = await lena.GetStringAsync($"/p/{ds}/settings");
+            Assert.Contains($"<code>{ds}-papers.xml</code>", settings);
+            Assert.Contains("more of \"archive\"", settings);
+
+            // the project's pages answer for a project with an archive
+            Assert.Equal(HttpStatusCode.OK, (await lena.GetAsync($"/p/{ds}")).StatusCode);
+            var table = await lena.GetStringAsync($"/p/{ds}/output-profile");
+            Assert.Contains("What each field becomes", table);
+            Assert.DoesNotContain("id=\"archive\"", table);
+            var archive = await lena.GetStringAsync($"/p/{ds}/output-profile?system=archive");
+            Assert.Contains("id=\"archive\"", archive);
+            Assert.Contains("has no table of fields", archive);
+            Assert.DoesNotContain("Not decided yet", archive);
+            var output = await lena.GetStringAsync($"/p/{ds}/output");
+            Assert.Contains("Write the output</button>", output);
+            Assert.Contains("id=\"archive-not-written\"", output);
+
+            // the output is written: the library's records, and the archive's descriptions said not to be
+            Assert.Equal(HttpStatusCode.Redirect, (await WorkbenchFixture.PostFormAsync(lena, $"/p/{ds}/output?handler=Write", $"/p/{ds}/output", [])).StatusCode);
+            var written = "";
+            for (var until = DateTime.UtcNow.AddSeconds(120); DateTime.UtcNow < until; await Task.Delay(500))
+            {
+                written = await lena.GetStringAsync($"/p/{ds}/output");
+                if (!written.Contains("The output is being written")) break;
+            }
+            Assert.Contains("The last writing ended at", written);
+            Assert.DoesNotContain("did not finish", written);
+        }
+        finally { options.NewProjectsBy = by; }
+    }
+}

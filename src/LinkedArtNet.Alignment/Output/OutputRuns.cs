@@ -84,7 +84,9 @@ public static class OutputRuns
         var lines = new List<string>();
         if (rules.Output.FirstOrDefault(kv => string.Equals(kv.Key, system, StringComparison.OrdinalIgnoreCase)) is { Value: { } had })
         {
-            lines.Add($"output profile: the project has one for \"{system}\" ({had.Rows.Count} rows, {had.Undecided.Count()} undecided): left as it is");
+            lines.Add(had.IsArchive
+                ? $"output profile: \"{system}\" is an archive's descriptions, which have no table of fields"
+                : $"output profile: the project has one for \"{system}\" ({had.Rows.Count} rows, {had.Undecided.Count()} undecided): left as it is");
             if (exportName is not null && had.ExportName != exportName)
             {
                 var kept = new Dictionary<string, OutputProfile>(rules.Output, StringComparer.OrdinalIgnoreCase) { [had.System] = had with { ExportName = exportName } };
@@ -92,6 +94,16 @@ public static class OutputRuns
                 lines.Add($"output profile: the export it is written from is now \"{exportName}\"");
             }
             return new(false, had.System, had.Rows.Count, had.Undecided.Count(), exportName ?? had.ExportName, lines);
+        }
+        if (Import.ExportProfiler.IsEad(exportFile))
+        {
+            // an archive is written by its levels, not by a table of fields: its entry holds the export's name and no rows
+            var descriptions = Import.EadReader.Records(exportFile).Select(r => r.Id).Distinct(StringComparer.Ordinal).Count();
+            var archive = new OutputProfile { System = system, Export = exportName ?? Path.GetFileName(exportFile), ExportName = exportName, Records = descriptions, Format = OutputProfile.ArchiveFormat };
+            var withArchive = new Dictionary<string, OutputProfile>(rules.Output, StringComparer.OrdinalIgnoreCase) { [system] = archive };
+            await store.UpsertProjectAsync(project with { ManifestJson = (rules with { Output = withArchive }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow }, ct);
+            lines.Add($"output profile: \"{system}\" is an archive's descriptions ({descriptions:N0}), which have no table of fields: nothing to decide. They are not written to the output yet.");
+            return new(true, system, 0, 0, exportName, lines);
         }
         var described = Import.ExportProfiler.Profile(exportFile, progress);
         var drafted = OutputProfiles.Draft(described, []);
@@ -108,11 +120,11 @@ public static class OutputRuns
         return new(true, system, drafted.Rows.Count, drafted.Undecided.Count(), exportName, lines);
     }
 
-    /// <summary>The project's saved output profile for a system: the only one when none is named.</summary>
+    /// <summary>The project's saved output profile for a system: when none is named, the only one, or the only one that is not an archive's descriptions.</summary>
     public static OutputProfile SavedProfile(Project project, string? system)
     {
         var saved = ProjectManifest.FromJson(project.ManifestJson).Output;
-        var which = system ?? (saved.Count == 1 ? saved.Keys.Single() : null);
+        var which = system ?? (saved.Count == 1 ? saved.Keys.Single() : saved.Count(kv => !kv.Value.IsArchive) == 1 ? saved.First(kv => !kv.Value.IsArchive).Key : null);
         if (which is null || !saved.TryGetValue(which, out var profile))
             throw new JobRefusalException($"project {project.Dataset} has {(saved.Count == 0 ? "no saved output profile: give one, or save one with output-profile --put" : $"profiles for {string.Join(", ", saved.Keys)}: say which system")}.");
         return profile;
@@ -282,6 +294,8 @@ public sealed class WriteOutputOperation : IJobOperation
         var folder = JobFolders.Below(JobFolders.Below(run.Folders.Output, "output", dataset), "output", name);
         var versions = keep ? JobFolders.Below(run.Folders.Versions, "kept versions", dataset) : null;
         var profile = OutputRuns.SavedProfile(project, run.Text("system"));
+        if (profile.IsArchive) throw new JobRefusalException($"The system \"{profile.System}\" is an archive's descriptions, which are not written to the output yet. The project's other systems are written, each by its own profile.");
+        var notWritten = ProjectManifest.FromJson(project.ManifestJson).Output.Where(kv => kv.Value.IsArchive).Select(kv => kv.Key).ToList();
         var archiveExport = run.Text("archive") is { } named ? JobFolders.Below(run.Folders.Exports, "exports", named) : null;
         Directory.CreateDirectory(folder);
 
@@ -296,6 +310,7 @@ public sealed class WriteOutputOperation : IJobOperation
         run.Step("records");
         var records = await OutputRuns.WriteRecordsAsync(run.Store, project, profile, export, folder, use, limit, 40, run.Progress, ct);
         foreach (var line in records.Summary) Tell(line);
+        if (notWritten.Count > 0) Tell($"Not written: the archive's descriptions ({string.Join(", ", notWritten)}). An archive's descriptions are not written to the output yet.");
 
         // the archive after the records, so that it links only to a record that was written
         OutputRuns.Archive? archive = null;

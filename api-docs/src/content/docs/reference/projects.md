@@ -150,7 +150,7 @@ What the person may start a project from.
   "largestUploadBytes": 2147483648,
   "incoming": "incoming/olga",
   "files": [
-    { "name": "catalogue.mrc", "bytes": 734003200, "modified": "2026-12-23T10:02:11Z", "marc": true }
+    { "name": "catalogue.mrc", "bytes": 734003200, "modified": "2026-12-23T10:02:11Z", "marc": true, "format": "marc" }
   ]
 }
 ```
@@ -162,7 +162,8 @@ What the person may start a project from.
 | `largestUploadBytes` | integer | the largest export taken in a request (`Api__LargestUploadMb`, 2,048 MB unless said) |
 | `incoming` | string or null | the person's own incoming folder, by its name below the folder of exports; `null` where they may start none |
 | `files` | array | the files waiting in that folder, the latest first, 200 at most; a file still arriving is not among them |
-| `files[].marc` | boolean | whether it reads as MARC, binary or MARCXML: a project is started from such a file |
+| `files[].marc` | boolean | whether it reads as MARC, binary or MARCXML |
+| `files[].format` | string or null | what it reads as: `marc`; `ead` (an archive's descriptions as EAD 2002 or EAD3); `null` for any other file. A project is started from a file of either make |
 
 ### `POST /v1/incoming`
 
@@ -182,11 +183,11 @@ Content-Type: application/octet-stream
 | --- | --- |
 | `file` | the file's own name. A folder in it is dropped; a name ending `.part` or `.exports` is refused |
 | `project` | optional: the project the file is for. An **operator** of it may send a file where they may not start a project |
-| `marcOnly` | `true`: a file that is not MARC, or holds no record that can be read, is refused and does not stay |
+| `marcOnly` | `true`: a file that is neither MARC nor an archive's descriptions as EAD, or holds no record that can be read, is refused and does not stay |
 
 The body is written as it arrives and is whole or absent; it takes the place of a file of that name already
 waiting there. Answers `200` with the file as [`GET /v1/new-project`](#get-v1new-project) lists it
-(`name`, `bytes`, `modified`, `marc`). `403` for a person who may neither start a project nor operates the one
+(`name`, `bytes`, `modified`, `marc`, `format`). `403` for a person who may neither start a project nor operates the one
 named; `413` for a file over the limit.
 
 ### `POST /v1/projects/from-export`
@@ -211,7 +212,7 @@ Content-Type: application/octet-stream
 | `home` | optional: where home is, held against [the gazetteer's list](#home-places) as when rules are saved |
 | `file` | the export's own name, where the export is the request's body |
 | `export` | the name of a file waiting in the person's incoming folder: a name alone. Anything with a folder in it is refused. It may be given **several times**, and beside `file` |
-| `system` | optional: the source system of each file, given once for each file in the files' order (the one sent, then each `export`). Left out, every file is of `library` |
+| `system` | optional: the source system of each file, given once for each file in the files' order (the one sent, then each `export`). Left out, every file is of `library`. The files of one system are of one make: all MARC, or all EAD |
 | `dryRun` | `true`: everything that can be refused without the file is, nothing is made or moved, and the answer is `204`. A front end asks this before it sends a large file |
 
 The body is written to the person's incoming folder as it arrives, under a name of its own, and is never held in
@@ -220,9 +221,12 @@ nothing behind. A client should send it as a stream, and may send `Expect: 100-c
 before the sending. One request carries one body: several files of a person's own machine are each sent to
 [`POST /v1/incoming`](#post-v1incoming) first and then named here with `export`.
 
-**Only MARC** is taken here (binary MARC, or MARCXML). The back end reads an export of another make by rules of
-the project's own (which field names a record, which fields are gathered); a new project is made with MARC's
-rules and has none, and they are written by the command line today.
+**What is taken:** MARC (binary MARC, or MARCXML), and an archive's descriptions as **EAD** (EAD 2002 by its DTD
+or its schema, or EAD3). A project may be of either alone, or of both, each a source system of its own
+(`system=library&system=archive`). The project is made with the rules its files need and no others: MARC's for a
+system of MARC; for a system of EAD, [the contexts an archive's names are gathered in](../job-kinds/collect/#an-archives-descriptions-ead)
+and the system's entry. The back end reads an export of another make by rules of the project's own (which field
+names a record, which fields are gathered); a new project has none, and they are written by the command line today.
 
 Answers `201`:
 
@@ -251,7 +255,7 @@ already and is made no member.
 | --- | --- |
 | `201` | started |
 | `204` | a dry run found nothing to refuse |
-| `400` | not a key, no name, `base` not an address, a home the gazetteer does not have, neither `file` nor `export`, a file named twice, systems that are not one for each file, a system's name that is not one, no folder of exports, a name that is not a file in the person's own incoming folder, a file that is not MARC or holds no record that can be read |
+| `400` | not a key, no name, `base` not an address, a home the gazetteer does not have, neither `file` nor `export`, a file named twice, systems that are not one for each file, a system's name that is not one, no folder of exports, a name that is not a file in the person's own incoming folder, a file that is neither MARC nor EAD or holds no record that can be read, files of one system that are not of one make |
 | `403` | the person may not start a project here |
 | `409` | there is already a project with that key, or `<project>-<file>` is already another project's export |
 | `413` | the export is larger than the back end takes in a request |
@@ -269,7 +273,7 @@ given to an `operator` and above.
   "folder": true,
   "largestUploadBytes": 2147483648,
   "incoming": "incoming/olga",
-  "waiting": [ { "name": "catalogue-2027.mrc", "bytes": 1048576, "modified": "2027-01-04T09:00:00Z", "marc": true } ],
+  "waiting": [ { "name": "catalogue-2027.mrc", "bytes": 1048576, "modified": "2027-01-04T09:00:00Z", "marc": true, "format": "marc" } ],
   "systems": [
     { "system": "library", "export": "library-library.exports", "files": ["library-catalogue.mrc", "library-catalogue-part-2.mrc"], "records": 41250, "ready": true }
   ],
@@ -288,7 +292,7 @@ given to an `operator` and above.
 | `systems[].files` | array | the files of the export, in the order they are read |
 | `systems[].records` | integer | the records the project holds of the system |
 | `systems[].ready` | boolean | whether every file of the export is in the folder of exports |
-| `ownRules` | boolean | whether the project's rules say how to read an export that is not MARC |
+| `ownRules` | boolean | whether the project's rules say how to read an export that is neither MARC nor EAD |
 | `busy` | boolean | a job of the project waits or runs: no file is added until it has ended |
 
 ### `POST /v1/projects/{project}/exports`
@@ -318,8 +322,12 @@ number an earlier file had is passed over and counted.
 Either way the names the project did not have are made **undecided**; no name is matched and no decision already
 made is touched. The job [`match-new`](../job-kinds/match-new/) then decides the new names.
 
-**What is taken.** MARC always. A file of another make only where the project's rules say how to read it
-(`ownRules`), and then as one file to a system: several files are one system only where each is MARC.
+**What is taken.** MARC and an archive's descriptions as EAD, always; a file joins a system only where it is of
+the make the system is read from (MARC to MARC, EAD to EAD), so an archive's descriptions are added as a system of
+their own (`system=archive`). A system of EAD new to the project brings
+[the contexts its names are gathered in](../job-kinds/collect/#an-archives-descriptions-ead) to the project's saved
+rules, and its entry among the source systems; nothing else of the rules changes. A file of another make is taken
+only where the project's rules say how to read it (`ownRules`), and then as one file to a system.
 
 **Not done here:** putting a newer export in an older one's place. A file of a name the system already has is
 refused.

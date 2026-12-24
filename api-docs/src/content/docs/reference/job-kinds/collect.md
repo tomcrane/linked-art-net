@@ -18,6 +18,8 @@ each with the records it is found in. Nothing is matched yet: that is [`reconcil
 How the export is read is told from the file:
 
 - a **MARC** export (binary MARC or MARCXML) is read by MARC's own rules, with any readings the project's rules add;
+- **an archive's descriptions as EAD** (EAD 2002 or EAD3) are read by what is known of EAD: see
+  [below](#an-archives-descriptions-ead);
 - **any other** export is read by the project's own rules, which must say which field names a record and which
   fields are gathered.
 
@@ -29,8 +31,32 @@ Because a collect clears its system first, the files of one system are read in *
 a **set**: a text file in the folder of exports whose name ends `.exports`, with the name of one file to a line
 (names alone, of files in the same folder), in the order to read them. Give the set as `export` wherever an export
 is named. A record whose number an earlier record had is passed over and counted in `repeated`: the first stands.
-Only MARC files are read as a set. The back end writes a set itself (`<project>-<system>.exports`) when a project
+The files of a set are all MARC, or all EAD. The back end writes a set itself (`<project>-<system>.exports`) when a project
 is [started from several files](../../projects/#start-a-project-from-an-export) of one system, or one is added.
+
+## An archive's descriptions (EAD)
+
+A file whose root element is `ead` (EAD 2002, with or without its DTD or in its schema's namespace; or EAD3) is
+read without rules from the project. A DTD the file names is never fetched.
+
+- **Each description is a record**: the top one (`archdesc`) and every component below it (`c`, `c01` to `c12`), to
+  any depth. A record is named by its reference code (`unitid`) as written; a component that has none, or repeats
+  one the file already has, is named by its parent and its place among the parent's parts (`TP/1/[3]`).
+- A record keeps its title, its date as written and the date's `normal` form, its level, the record it is a part
+  of (`parent`), its extent, and its prose as text (scope and content, biography or history, conditions of access
+  and use, custodial history, acquisition, arrangement, related material, notes).
+- **Its names are those the description tags**, each where it is written: who the material came from
+  (`origination`, kept under `creator`), its index terms (`controlaccess`, under `names`), and names marked in its
+  title and prose (under `text`). Prose that tags nothing is not read for names, and a name said of a series is
+  not repeated on the files and items below it.
+- An identifier on a name (`authfilenumber` with `source`, or EAD3's `identifier`) is kept as the cataloguer's
+  decision where it is a full address, or a number of the Library of Congress's names or subjects (`lcnaf`, `naf`,
+  `lcsh`), the Getty vocabularies (`ulan`, `tgn`, `aat`), VIAF or Wikidata.
+
+The names are gathered in contexts of their own, apart from a library's: `archperson`, `archfamily`, `archbody`,
+`archplace`, `archsubject` (a heading kept whole) and `archgenre`. A project's saved rules are given these, and the
+system's entry among its source systems ("Archive catalogue"), where they lack them, before the file is read;
+nothing else of the rules changes.
 
 ## Arguments
 
@@ -66,7 +92,7 @@ heading it divided) that have no records yet.
 | Field | |
 | --- | --- |
 | `system`, `collect` | as asked, with what was assumed filled in |
-| `rules` | `marc`, or `own` for an export read by the project's own rules |
+| `rules` | `marc`; `ead` for an archive's descriptions; `own` for an export read by the project's own rules |
 | `cleared` | occurrences of the system removed before it was read again |
 | `records` | records read |
 | `repeated` | records passed over because their identifier had already been read |
@@ -81,5 +107,5 @@ heading it divided) that have no records yet.
 ## It fails when
 
 - `export` is not a file below the folder of exports;
-- the export is not MARC and the project's rules do not say how to read it;
+- the export is neither MARC nor EAD and the project's rules do not say how to read it;
 - the back end has not been told where exports are kept.

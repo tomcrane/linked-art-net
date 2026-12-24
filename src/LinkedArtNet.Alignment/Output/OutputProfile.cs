@@ -124,6 +124,14 @@ public sealed record OutputProfile
     /// elsewhere): the output is then written by a job asked for with the export's name.
     /// </summary>
     public string? ExportName { get; init; }
+    /// <summary>
+    /// <see cref="ArchiveFormat"/> where the system is an archive's descriptions (EAD): such a system is written by its
+    /// levels and not by a table of fields, so its profile has no rows and nothing to decide; it keeps the export's name, from
+    /// which the system is read again. Null for a catalogue of records, written by the rows.
+    /// </summary>
+    public string? Format { get; init; }
+    public const string ArchiveFormat = "ead";
+    [System.Text.Json.Serialization.JsonIgnore] public bool IsArchive => Format == ArchiveFormat;
     public int Records { get; init; }
     /// <summary>The system the records were collected under: where the store is asked for a record's names.</summary>
     public string System { get; init; } = "library";

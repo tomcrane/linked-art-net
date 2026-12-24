@@ -54,6 +54,10 @@ else
             {
                 <p style="margin:0">The output cannot be written yet: the project has no <a href="/p/@Model.Dataset/output-profile">table of what each field becomes</a>. One is drafted when a project is built from an export.</p>
             }
+            else if (profile.Archive)
+            {
+                <p style="margin:0" id="archive-not-written">The project's records are an archive's descriptions, which are not written to the output yet: there is nothing to write from here.</p>
+            }
             else if (profile.ExportState == "no-name")
             {
                 <p style="margin:0">The output cannot be written from this page: the project's profile does not say which export file it is written from (it was not made by a build). It can be written by asking the back end for the job "write-output" with the export's name.</p>
@@ -70,6 +74,10 @@ else
             {
                 <form method="post" asp-page-handler="Write" asp-route-folder="">
                     <p style="margin-top:0;max-width:46rem">Writes the whole of the project's Linked Art, @if (Model.ExportFiles.Count > 1) { <text>from its @Model.ExportFiles.Count files (@string.Join(", ", Model.ExportFiles))</text> } else { <text>from the export <code>@(Model.ExportFiles.Count == 1 ? Model.ExportFiles[0] : profile.Export)</code></text> } and everything decided so far, into a <strong>new folder</strong> named by today's date and the time. Nothing written before is touched, and nothing in the project changes.</p>
+                    @if (profile.Archives is { Count: > 0 } archives)
+                    {
+                        <p style="max-width:46rem" id="archive-not-written">The archive's descriptions (@string.Join(", ", archives)) are <strong>not written yet</strong>: this writes the project's other records, and the people, places and subjects of the whole project.</p>
+                    }
                     @if (profile.Undecided > 0)
                     {
                         <p style="max-width:46rem"><strong>@profile.Undecided of the @profile.Rows.Count fields @(profile.Undecided == 1 ? "has" : "have") not been decided</strong> in <a href="/p/@Model.Dataset/output-profile#undecided">what each field becomes</a>. Their values will be written nowhere; the writing counts them and says so. Decide them first, or write now and write again later.</p>

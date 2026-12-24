@@ -102,9 +102,12 @@ public static class OutputEndpoints
         var saved = ProjectManifest.FromJson(project.ManifestJson).Output;
         var systems = saved.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();
         var kinds = OutputKinds.All.Select(k => new Wire.OutputProfileKind(k.Key, k.Value, OutputProfiles.Offered.Contains(k.Key), [.. OutputProfiles.ConceptsFor(k.Key).Select(c => new Wire.OutputConcept(c.Id, c.Label))])).ToList();
-        var which = system ?? (saved.Count == 1 ? saved.Keys.Single() : saved.Keys.FirstOrDefault(k => string.Equals(k, "library", StringComparison.OrdinalIgnoreCase)) ?? systems.FirstOrDefault());
+        // an archive's descriptions have no table of fields and are not written yet: where no system is named, one that is written by its fields comes first
+        var archives = systems.Where(k => saved[k].IsArchive).ToList();
+        var byFields = systems.Except(archives).ToList();
+        var which = system ?? (saved.Count == 1 ? saved.Keys.Single() : byFields.Count == 1 ? byFields[0] : byFields.FirstOrDefault(k => string.Equals(k, "library", StringComparison.OrdinalIgnoreCase)) ?? byFields.FirstOrDefault() ?? systems.FirstOrDefault());
         if (which is null || saved.FirstOrDefault(kv => string.Equals(kv.Key, which, StringComparison.OrdinalIgnoreCase)).Value is not { } profile)
-            return new(false, system, systems, null, "none", 0, 0, [], kinds, null);
+            return new(false, system, systems, null, "none", 0, 0, [], kinds, null, false, archives);
         string state;
         if (string.IsNullOrWhiteSpace(profile.ExportName)) state = "no-name";
         else if (string.IsNullOrWhiteSpace(options.Folders.Exports)) state = "no-folder";
@@ -118,7 +121,7 @@ public static class OutputEndpoints
         return new(true, profile.System, systems, profile.ExportName, state, profile.Records, profile.Undecided.Count(),
             [.. profile.Rows.Select((r, i) => new Wire.OutputProfileRow(i, r.Field, r.Code, NameOf(r), r.Records, r.Values, r.Sample, r.As, r.Kind is null ? null : new Wire.OutputConcept(r.Kind.Id, r.Kind.Label), r.Label,
                 r.On, r.Administrative, r.Reason, OutputProfiles.Changeable(r), r.Matches, r.Then))],
-            kinds, profile.Credit.Length == 0 ? null : profile.Credit);
+            kinds, profile.Credit.Length == 0 ? null : profile.Credit, profile.IsArchive, archives);
     }
 
     public static void Map(RouteGroupBuilder v1)
@@ -128,7 +131,7 @@ public static class OutputEndpoints
             var (p, _, refused) = await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct);
             return refused ?? Results.Ok(ViewOf(p!, string.IsNullOrWhiteSpace(system) ? null : system.Trim(), options));
         })
-        .Shown<Wire.OutputProfileView>("GetOutputProfile", "The project's output profile", "What each field of the project's export becomes in its Linked Art: a row for each field (for a MARC export, each subfield or group of subfields), with how many records have it, what it becomes (\"as\"), and a sample value where nobody has decided. A build drafts it, filling in what MARC itself settles; the rest is undecided, and an undecided row's values are written nowhere and counted at every writing. \"kinds\" is what a row can become. \"exportState\" says whether the output can be written from here: the export the build left, by its name below the back end's folder of exports, is there (\"ready\") or is not. With \"system\" for one of several profiles; the only one, or the library's, when left out. \"saved\" is false where the project has no profile yet.");
+        .Shown<Wire.OutputProfileView>("GetOutputProfile", "The project's output profile", "What each field of the project's export becomes in its Linked Art: a row for each field (for a MARC export, each subfield or group of subfields), with how many records have it, what it becomes (\"as\"), and a sample value where nobody has decided. A build drafts it, filling in what MARC itself settles; the rest is undecided, and an undecided row's values are written nowhere and counted at every writing. \"kinds\" is what a row can become. \"exportState\" says whether the output can be written from here: the export the build left, by its name below the back end's folder of exports, is there (\"ready\") or is not. With \"system\" for one of several profiles; the only one, or the library's, when left out. A system that is an archive's descriptions (\"archive\" true; \"archives\" names every such system of the project) is written by its levels and has no table of fields: it has no rows and nothing to decide, its descriptions are not written to the output yet, and it is passed over when no system is named and the project has another. \"saved\" is false where the project has no profile yet.");
 
         v1.MapPut("/projects/{project}/output-profile", async (string project, Wire.OutputProfileChange change, HttpContext http, Access access, IAlignmentStore store, ApiOptions options, CancellationToken ct) =>
         {
@@ -136,7 +139,8 @@ public static class OutputEndpoints
             if (refused is not null) return refused;
             if (change.Rows is not { Count: > 0 }) return ProjectEndpoints.Refuse(StatusCodes.Status400BadRequest, "Nothing to decide", "Give \"rows\": the rows decided, each with its index, field and code as the profile was read.");
             var rules = ProjectManifest.FromJson(p!.ManifestJson);
-            var which = string.IsNullOrWhiteSpace(change.System) ? (rules.Output.Count == 1 ? rules.Output.Keys.Single() : rules.Output.Keys.FirstOrDefault(k => string.Equals(k, "library", StringComparison.OrdinalIgnoreCase))) : change.System.Trim();
+            var byFields = rules.Output.Where(kv => !kv.Value.IsArchive).Select(kv => kv.Key).ToList();
+            var which = string.IsNullOrWhiteSpace(change.System) ? (rules.Output.Count == 1 ? rules.Output.Keys.Single() : byFields.Count == 1 ? byFields[0] : byFields.FirstOrDefault(k => string.Equals(k, "library", StringComparison.OrdinalIgnoreCase))) : change.System.Trim();
             if (which is null || rules.Output.FirstOrDefault(kv => string.Equals(kv.Key, which, StringComparison.OrdinalIgnoreCase)) is not { Value: { } profile } found)
                 return ProjectEndpoints.Refuse(StatusCodes.Status404NotFound, "No such profile", rules.Output.Count == 0 ? "The project has no output profile: a build drafts one." : $"The project has profiles for {string.Join(", ", rules.Output.Keys)}: say which system.");
             OutputProfile decided;

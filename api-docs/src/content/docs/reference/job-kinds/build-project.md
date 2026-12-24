@@ -31,7 +31,7 @@ The project must exist, with its rules saved, before it is built.
 | `families-check` | says where the families stand: what is still to join, to decide, to part. Changes nothing |
 | `work-records` | where the project's manifest names fields in `byWorkRecord`: decides a waiting name as the one a library's record of its own book names, under the guards the [`work` check](../../checks/) describes, and lists what it decided there. Says so and does nothing otherwise |
 | `collect-again` | reads each system's export again, without making strings: the strings the reconcile made gain their records. Each system is read from the export its output profile names **now**, so a build taken up again after a file was [added](../../projects/#the-exports-a-project-is-read-from) reads the added file too |
-| `find-cited` | makes the list of names that may stand on the wrong one of two people of the same name, from the books each record cites. Passed over for an export that is not MARC |
+| `find-cited` | makes the list of names that may stand on the wrong one of two people of the same name, from the books each record cites. Passed over where no export of the project is MARC |
 | `counts` | the project's figures |
 
 With `families` `"none"`, the five family steps are left out.
@@ -108,7 +108,7 @@ the shape.)
 ## It fails when
 
 - `export` is not a file below the folder of exports;
-- the export is not MARC and the project's rules do not say how to read it;
+- the export is neither MARC nor EAD and the project's rules do not say how to read it;
 - `families` is neither `kept` nor `none`;
 - `from` is not one of the build's steps.
 

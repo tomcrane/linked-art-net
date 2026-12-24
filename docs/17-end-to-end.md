@@ -111,7 +111,7 @@ identifiers.
   chooses one waiting in their own incoming folder on the back end, for a very large file put there by other
   means), names the project, says where home is, and follows the build on a page; it stops for the families of
   names and is carried on with one button. The file is passed to the back end as it arrives, never held by the
-  workbench (tried with 1.5 GB). Who may: the back end's owners, or anyone where it is set so. `GAP` MARC only;
+  workbench (tried with 1.5 GB). Who may: the back end's owners, or anyone where it is set so. `GAP` MARC or EAD only;
   the fields found are not shown and the rules not adjusted before the build; no page for an export of another make.
 - `BUILT` Several exports into one project (2026-12-23): the "New project" page takes several files, each said to
   be of a source system (`library` unless said). Files of one system are parts of one catalogue and are read
@@ -120,10 +120,16 @@ identifiers.
   to a built project from Settings ("The files the project is read from"): more of a system it has, read again
   whole with its earlier files, or a system new to it. The names it brings are added undecided, nothing decided is
   touched, and the build's page offers to match the new names. The project's files are kept in the back end's
-  folder of exports and removed with the project. `GAP` MARC only from the pages (a file of another make is taken
+  folder of exports and removed with the project. `GAP` MARC or EAD only from the pages (a file of another make is taken
   only where the project's rules already describe it, which no page writes); putting a newer export in an older
   one's place is not done ("a fresh export as routine"); matching the new names does not carry the families out
   again or find the checks' lists again.
+- `PART` An archive's descriptions as EAD (EAD 2002 or EAD3) are read without rules of the project's own, as MARC
+  is: every description, at each level, is a record with the one it is a part of, and the people, families,
+  bodies, places, subjects and genres it tags (as the material's creator, as index terms, or marked in its title
+  and prose) are gathered as names of their own contexts, with any authority identifier written on them. Taken on
+  "New project" and added from Settings as a source of its own. `GAP` Prose that tags no names is kept as text and
+  not read for them; the archive's descriptions are not written to the output yet.
 
 ## 3. Gather the text
 

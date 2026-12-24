@@ -15,7 +15,9 @@ the alignment workbench on a catalogue that belongs to nobody. The design is [do
 | `key.json` | MADE: the answer key, a line for every name in every record. |
 
 The two made files come from the others by `Align make-training --folder training` (the same seed makes the same
-files); they are kept here so that a learner needs no tool to get them. Change a source or a lesson, make them again,
+files); they are kept here so that a learner needs no tool to get them. A workbench carries them too: its Help
+has the guide (`guide/`) as pages at `/help/training`, with `library.marcxml` and `key.json` as downloads, built in
+from this folder, so a learner needs no copy of this repository either. Change a source or a lesson, make them again,
 and commit both.
 
 ## Credit

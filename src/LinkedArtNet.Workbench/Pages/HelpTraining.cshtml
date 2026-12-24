@@ -1,0 +1,13 @@
+@page "/help/training/{step?}"
+@model HelpTrainingModel
+@{
+    ViewData["Title"] = "Learning on a training catalogue";
+}
+<p class="small muted"><a href="/help">The guide</a> · <a href="/help/scenarios">Worked scenarios</a> · @if (Model.Top) { <strong>Learning on a training catalogue</strong> } else { <a href="/help/training">Learning on a training catalogue</a> }</p>
+<article class="guide">
+    @Html.Raw(Model.Html)
+</article>
+@if (!Model.Top)
+{
+    <p class="small"><a href="/help/training">All the steps</a></p>
+}

@@ -87,6 +87,9 @@ descriptions. Each record is planted for a lesson; a record may serve two.
    (owner) - not sure. What do you recommend? The documentation for the bench can use these sets, starting from the user starting a new project, uploading data, etc. That might influence the answer to this question.
 4. Does the guide live in the docs site, in the workbench, or both?
    (owner) - in the docs site I think
+   (2026-12-24) The text is `training/guide/`; the workbench shows it in Help (`/help/training`) with the
+   catalogue and the key as downloads, since a learner has a workbench and no repository. The docs site is not
+   yet given it.
 5. Is the answer key shown on request ("why does the key say this?") or only after a decision is made?
    (owner) - not sure, we will need to usability-test the instructions
 6. A name for the made-up institution (page text names no real project; mine would be plain: "the Example Library").

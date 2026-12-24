@@ -13,7 +13,7 @@ project of your own, and can throw it away and make it again.
 ## What you need
 
 - A workbench you can sign in to, and its address.
-- The file `library.marcxml` from the folder above this one.
+- The catalogue itself: [library.marcxml](../library.marcxml). Keep a copy on your computer; step 1 asks for it.
 - Ten minutes for [the institution's history](../history.md) first. It is short, and several steps depend on it:
   who the Thackwrays were, what the Institute was called and when, who Miss Calloway was and how she wrote a card.
 
@@ -35,7 +35,7 @@ Each step says what to OPEN, what to NOTICE, what to DO and what should THEN BE 
 
 ## The answers
 
-`key.json`, beside the catalogue, has a line for every name in every record: the authority record it is, or that
+[key.json](../key.json), beside the catalogue, has a line for every name in every record: the authority record it is, or that
 it is the project's own, with a reason. It is one cataloguer's reading. Where you decided otherwise and can say
 why, you may be right. Look after deciding, not before.
 

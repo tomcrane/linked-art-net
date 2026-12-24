@@ -20,6 +20,13 @@
     <!-- the worked scenarios and their pictures, at /help/scenarios from the committed doc 16 and docs/img/scenarios (the owner, 2026-11-13) -->
     <EmbeddedResource Include="..\..\docs\16-workbench-scenarios.md" LogicalName="scenarios.md" />
     <EmbeddedResource Include="..\..\docs\img\scenarios\*.png" LogicalName="scenarios/%(Filename)%(Extension)" />
+    <!-- the learner's guide to the training catalogue at /help/training, with the catalogue itself and its answers to download:
+         a learner has a workbench and no copy of this repository (the owner, 2026-12-24) -->
+    <EmbeddedResource Include="..\..\training\guide\*.md" LogicalName="training/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\training\guide\img\*.png" LogicalName="training/img/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\training\history.md" LogicalName="training/history.md" />
+    <EmbeddedResource Include="..\..\training\library.marcxml" LogicalName="training/files/library.marcxml" />
+    <EmbeddedResource Include="..\..\training\key.json" LogicalName="training/files/key.json" />
   </ItemGroup>
 
   <ItemGroup>

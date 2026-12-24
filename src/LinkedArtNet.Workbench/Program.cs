@@ -118,6 +118,10 @@ app.MapPost(NewProjectUpload.Route, NewProjectUpload.StartAsync).RequireAuthoriz
 app.MapPost(NewProjectUpload.AddRoute, NewProjectUpload.AddAsync).RequireAuthorization().DisableAntiforgery();
 // the scenarios' pictures, embedded with the document they illustrate (Help.cshtml.cs); open as the help is
 app.MapGet("/help/img/scenarios/{name}", (string name) => LinkedArtNet.Workbench.Pages.HelpModel.Picture(name) is { } picture ? Results.Stream(picture, "image/png") : Results.NotFound()).AllowAnonymous();
+// the training catalogue, its answers and the guide's pictures, beside the guide at /help/training: the catalogue comes as a file
+// to keep, since a learner begins by bringing a file to "New project"
+app.MapGet("/help/training/{folder}/{name}", (string folder, string name) => LinkedArtNet.Workbench.Pages.HelpModel.TrainingFile(folder, name) is { } file
+    ? (folder == "img" ? Results.Stream(file.Stream, file.Type) : Results.Stream(file.Stream, file.Type, name)) : Results.NotFound()).AllowAnonymous();
 // that this program is up; whether the back end answers is said on every page, and by the back end's own /healthz
 app.MapGet("/healthz", () => Results.Ok(new { up = true })).AllowAnonymous();
 

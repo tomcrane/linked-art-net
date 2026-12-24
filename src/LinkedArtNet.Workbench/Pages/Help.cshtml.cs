@@ -43,6 +43,41 @@ public sealed class HelpModel : PageModel
             .Replace("src=\"img/scenarios/", "src=\"/help/img/scenarios/", StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// A page of the learner's guide to the training catalogue (training/guide, with the institution's history beside it), by its
+    /// file name without ".md"; null when there is none. The pages name each other, the history, the catalogue and its answers as
+    /// the repository holds them; here those are pages and downloads under /help/training.
+    /// </summary>
+    public static string? Training(string? page)
+    {
+        var name = string.IsNullOrEmpty(page) ? "README" : page;
+        if (name.Any(c => !(char.IsAsciiLetterOrDigit(c) || c == '-'))) return null;
+        var resource = "training/" + name + ".md";
+        if (Assembly.GetExecutingAssembly().GetManifestResourceInfo(resource) is null) return null;
+        return Rendered.GetOrAdd(resource, r =>
+        {
+            using var reader = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream(r)!);
+            var html = Markdown.ToHtml(reader.ReadToEnd(), Pipeline)
+                .Replace("href=\"../../docs/13-workbench-guide.md", "href=\"/help", StringComparison.Ordinal)
+                .Replace("href=\"../history.md", "href=\"/help/training/history", StringComparison.Ordinal)
+                .Replace("href=\"guide/README.md", "href=\"/help/training", StringComparison.Ordinal)
+                .Replace("href=\"README.md", "href=\"/help/training", StringComparison.Ordinal)
+                .Replace("href=\"../library.marcxml", "href=\"/help/training/files/library.marcxml", StringComparison.Ordinal)
+                .Replace("href=\"../key.json", "href=\"/help/training/files/key.json", StringComparison.Ordinal)
+                .Replace("src=\"img/", "src=\"/help/training/img/", StringComparison.Ordinal);
+            // a step named by its file ("04-the-desk.md") is the page of that name
+            return System.Text.RegularExpressions.Regex.Replace(html, "href=\"(\\d\\d-[a-z-]+)\\.md", "href=\"/help/training/$1");
+        });
+    }
+
+    /// <summary>What goes with the training guide from the assembly: the catalogue, its answers ("files/…") or a picture ("img/…").</summary>
+    public static (Stream Stream, string Type)? TrainingFile(string folder, string name)
+    {
+        if (folder is not ("files" or "img") || name.IndexOfAny(['/', '\\']) >= 0) return null;
+        if (Assembly.GetExecutingAssembly().GetManifestResourceStream($"training/{folder}/{name}") is not { } stream) return null;
+        return (stream, Path.GetExtension(name).ToLowerInvariant() switch { ".png" => "image/png", ".json" => "application/json", ".marcxml" or ".xml" => "application/xml", _ => "application/octet-stream" });
+    }
+
     /// <summary>A scenario's picture from the assembly, by its file name; null when there is none of the name.</summary>
     public static Stream? Picture(string name) =>
         name.EndsWith(".png", StringComparison.OrdinalIgnoreCase) && name.IndexOfAny(['/', '\\']) < 0 ? Assembly.GetExecutingAssembly().GetManifestResourceStream("scenarios/" + name) : null;

@@ -20,6 +20,7 @@ else if (!offer.Folder)
 else
 {
     <p style="max-width:46rem">A project begins with an export of a catalogue: a file of MARC records, binary or MARCXML, or several such files. The names, places and subjects in its records are read out, matched against the authority files, and what could not be matched is left for people. Nothing here changes the export.</p>
+    <p class="small muted" style="max-width:46rem">No export to hand, or learning? <a href="/help/training">A made-up catalogue to practise on</a>, with a guide to it, is in Help.</p>
     @* the token is the form's FIRST part and the file its LAST: the words are read, and the token checked, before the file is touched *@
     <form method="post" action="@LinkedArtNet.Workbench.Services.NewProjectUpload.Route" enctype="multipart/form-data" class="card" id="new-project" asp-antiforgery="false">
         @Html.AntiForgeryToken()

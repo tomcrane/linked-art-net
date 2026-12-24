@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "Help";
 }
-<p class="small muted">@if (Model.Scenarios) { <a href="/help">The guide</a><text> · </text><strong>Worked scenarios</strong> } else { <strong>The guide</strong><text> · </text><a href="/help/scenarios">Worked scenarios</a> }</p>
+<p class="small muted">@if (Model.Scenarios) { <a href="/help">The guide</a><text> · </text><strong>Worked scenarios</strong> } else { <strong>The guide</strong><text> · </text><a href="/help/scenarios">Worked scenarios</a> }<text> · </text><a href="/help/training">Learning on a training catalogue</a></p>
 <article class="guide">
     @Html.Raw(Model.Html)
 </article>

@@ -88,8 +88,16 @@ HIS WORDS THAT GOVERN WHAT FOLLOWS:
    becomes": a rule on one field, a dry run with a readable list before saving, a count per rule, Remove on
    each; the dry run and the writer share one piece of code. SEEN on training-ada: the closed file WYN/6/2 found
    and the rule saved (it is still saved there). Step 8 has three pictures.
-   STILL: (1) the reader on PUBLISHED EAD samples (needs his word for the downloads) and on a large file (it
-   loads a file whole; the leave-out page reads the whole export on each load); (2) the first project's archive
+   SIX PUBLISHED SAMPLES READ (2026-12-24, a7cd493; in reports/samples/ead, from the standards body's and
+   ArchivesSpace's public repositories; the Library of Congress and the Archives Hub gave no EAD to a script or
+   to him): all read without failing, every component a record, 720 descriptions in 21 ms. Mended: EAD3's second
+   ("undeprecated") schema was not recognised; containers (box, folder) were dropped. FOUND, HIS TO DECIDE: real
+   files give a reference code to the top only, so nearly every record's id is MADE from its place among its
+   parent's parts ("MC 140/[1]/[2]"), which shifts if a part is inserted; four of six files give each component
+   an `id` attribute, which would hold: use it where there is one? NOT READ still: chronlist, index entries,
+   dao (digital objects), langmaterial, physloc, processinfo, bibliography, separatedmaterial, altformavail,
+   EAD3's structured extent and date ranges, `function` and `occupation` terms.
+   STILL: (1) a large file (the reader loads a file whole; the leave-out page reads the whole export on each load); (2) the first project's archive
    has no saved export name, so its rules are shown read-only on its page and still set by command; (3) the
    field list of the leave-out form shows the reader's inner fields (parent, names, role, identifiers) by their
    bare names. KNOWN: two archive sources with the same references would collide in the output's paths; a

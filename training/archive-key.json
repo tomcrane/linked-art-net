@@ -1,0 +1,501 @@
+[
+  {
+    "record": "WYN",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Wynter, Adelaide, 1862-1921, garden designer",
+    "answer": "own:wynter-adelaide",
+    "alone": true,
+    "why": "The library's catalogue has her as Wynter, Adelaide, 1862-1921, and without dates, and as Wynter, A.: all one woman, and the project's own."
+  },
+  {
+    "record": "WYN",
+    "lesson": 15,
+    "tag": "subject",
+    "written": "Gardens--England--Design",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053102",
+    "alone": false,
+    "why": "A heading with a place hung in the middle of it."
+  },
+  {
+    "record": "WYN",
+    "lesson": 15,
+    "tag": "subject",
+    "written": "Women landscape architects",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85147638",
+    "alone": true
+  },
+  {
+    "record": "WYN",
+    "lesson": 15,
+    "tag": "genreform",
+    "written": "Letter books",
+    "answer": "http://vocab.getty.edu/aat/300026693",
+    "alone": true
+  },
+  {
+    "record": "WYN",
+    "lesson": 15,
+    "tag": "genreform",
+    "written": "Planting plans",
+    "answer": "http://vocab.getty.edu/aat/300034145",
+    "alone": true
+  },
+  {
+    "record": "WYN",
+    "lesson": 15,
+    "tag": "corpname",
+    "written": "Marrowfield Horticultural and Architectural Institute",
+    "answer": "own:institute",
+    "alone": true,
+    "why": "Tagged in the biographical note."
+  },
+  {
+    "record": "WYN/1",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Jekyll, Gertrude, 1843-1932, garden designer",
+    "answer": "http://id.loc.gov/authorities/names/n82020050",
+    "alone": true,
+    "why": "Named once here, at the head of the series, for the thirteen letters to her below: none of those repeats it."
+  },
+  {
+    "record": "WYN/1",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Lutyens, Edwin Landseer, Sir, 1869-1944, architect",
+    "answer": "http://id.loc.gov/authorities/names/n81094255",
+    "alone": true,
+    "why": "As the library has him, with his profession added."
+  },
+  {
+    "record": "WYN/1",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Mawson, Thomas H.",
+    "answer": "http://id.loc.gov/authorities/names/n80056768",
+    "alone": false,
+    "why": "No dates and an initial: the archivist wrote the name as the letter has it. The landscape architect of Windermere, Thomas Hayton Mawson, 1861-1933."
+  },
+  {
+    "record": "WYN/1",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Peto, Harold Ainsworth, 1854-1933, architect and garden designer",
+    "answer": "http://id.loc.gov/authorities/names/nr96022053",
+    "alone": false,
+    "why": "The authority has him as Peto, Harold A. (Harold Ainsworth), 1854-1933: the archivist's fuller form finds nothing, and he is to be looked for."
+  },
+  {
+    "record": "WYN/1",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Willmott, Ellen Ann, 1858-1934, horticulturist",
+    "answer": "http://id.loc.gov/authorities/names/n81117386",
+    "alone": false,
+    "why": "The library has her as Willmott, E. A. (Ellen Ann), 1858-1934: the same woman under the fuller form."
+  },
+  {
+    "record": "WYN/1",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Tipping, Henry Avray, 1855-1933",
+    "answer": "http://id.loc.gov/authorities/names/nr95041924",
+    "alone": true
+  },
+  {
+    "record": "WYN/1",
+    "lesson": 15,
+    "tag": "corpname",
+    "written": "Thackwray and Sons, nurserymen, Marrowfield",
+    "answer": "own:thackwray-firm",
+    "alone": true,
+    "why": "The Marrowfield firm, which the library's catalogue has under half a dozen forms. In no authority file."
+  },
+  {
+    "record": "WYN/1",
+    "lesson": 15,
+    "tag": "corpname",
+    "written": "Thackwray Brothers",
+    "answer": "own:thackwray-firm",
+    "alone": true,
+    "why": "The same firm after 1907."
+  },
+  {
+    "record": "WYN/1",
+    "lesson": 15,
+    "tag": "corpname",
+    "written": "James Veitch & Sons, Chelsea",
+    "answer": "http://id.loc.gov/authorities/names/no2001073790",
+    "alone": false,
+    "why": "The London nursery, with its place added by the archivist: the authority's James Veitch & Sons."
+  },
+  {
+    "record": "WYN/1",
+    "lesson": 15,
+    "tag": "corpname",
+    "written": "Veitch, Exeter",
+    "answer": "own:veitch-exeter",
+    "alone": false,
+    "why": "WRONG NUMBER, planted: the archivist gave the Chelsea firm's number to the Exeter one. Robert Veitch & Son of Exeter was a separate business; the number belongs to James Veitch & Sons."
+  },
+  {
+    "record": "WYN/1",
+    "lesson": 15,
+    "tag": "corpname",
+    "written": "Royal Horticultural Society",
+    "answer": "http://id.loc.gov/authorities/names/n80002921",
+    "alone": false,
+    "why": "Without the qualifier the authority gives it."
+  },
+  {
+    "record": "WYN/1",
+    "lesson": 15,
+    "tag": "geogname",
+    "written": "Marrowfield (England)",
+    "answer": "own:marrowfield",
+    "alone": false,
+    "why": "The invented town. In no gazetteer."
+  },
+  {
+    "record": "WYN/1",
+    "lesson": 15,
+    "tag": "corpname",
+    "written": "Thackwray and Sons",
+    "answer": "own:thackwray-firm",
+    "alone": true,
+    "why": "Tagged in the series' description, not indexed: the firm again, in the form the library's catalogue has most often."
+  },
+  {
+    "record": "WYN/1/1/7",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Jekyll, Gertrude, 1843-1932, garden designer",
+    "answer": "http://id.loc.gov/authorities/names/n82020050",
+    "alone": true,
+    "why": "The archivist's form: the library's heading with her calling added. The same woman as the library's Jekyll, Gertrude, 1843-1932."
+  },
+  {
+    "record": "WYN/1/2/1",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Earle, C. W., Mrs., 1836-1925",
+    "answer": "http://id.loc.gov/authorities/names/nb2006019753",
+    "alone": true,
+    "why": "The archivist looked this one up and gave the authority's number with the name."
+  },
+  {
+    "record": "WYN/1/3/1",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Jekyll, Gertrude, 1843-1932, garden designer",
+    "answer": "http://id.loc.gov/authorities/names/n82020050",
+    "alone": true
+  },
+  {
+    "record": "WYN/1/4",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Dawber, E. Guy (Edward Guy), 1861-1938",
+    "answer": "http://id.loc.gov/authorities/names/n86068837",
+    "alone": true
+  },
+  {
+    "record": "WYN/1/4",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Gimson, Ernest, 1864-1919",
+    "answer": "http://id.loc.gov/authorities/names/n80138978",
+    "alone": true
+  },
+  {
+    "record": "WYN/1/4",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Barnsley, Ernest, 1863-1926",
+    "answer": "http://id.loc.gov/authorities/names/n77001284",
+    "alone": true
+  },
+  {
+    "record": "WYN/1/4/5",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Triggs, H. Inigo (Harry Inigo), 1876-1923, architect",
+    "answer": "http://id.loc.gov/authorities/names/nr89004918",
+    "alone": true
+  },
+  {
+    "record": "WYN/1/5",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Fenn, Harold, photographer",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The Marrowfield chemist whose photographs the library also holds. In no authority file."
+  },
+  {
+    "record": "WYN/1/5/6",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Weaver, Lawrence, 1876-1930, architectural writer",
+    "answer": "http://id.loc.gov/authorities/names/n82110083",
+    "alone": false,
+    "why": "The authority's heading with his calling added, which the library does not have: he is to be looked for."
+  },
+  {
+    "record": "WYN/1/6",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Marsh, Winifred",
+    "answer": "own:marsh-winifred",
+    "alone": true,
+    "why": "Her pupil from 1901 and later her assistant. In no authority file."
+  },
+  {
+    "record": "WYN/2",
+    "lesson": 15,
+    "tag": "subject",
+    "written": "Gardens--Design",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85053102",
+    "alone": true
+  },
+  {
+    "record": "WYN/2",
+    "lesson": 15,
+    "tag": "subject",
+    "written": "Landscape architecture",
+    "answer": "http://id.loc.gov/authorities/subjects/sh85074398",
+    "alone": false,
+    "why": "Two authority rows share this description; either is taken."
+  },
+  {
+    "record": "WYN/2",
+    "lesson": 15,
+    "tag": "geogname",
+    "written": "Somerset (England)",
+    "answer": "http://vocab.getty.edu/tgn/7012032",
+    "alone": true
+  },
+  {
+    "record": "WYN/2/1",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Prowse, Lavinia (Mrs.), of Otterleigh",
+    "answer": "own:prowse-lavinia",
+    "alone": true,
+    "why": "A client. Invented, and in no authority file."
+  },
+  {
+    "record": "WYN/2/1",
+    "lesson": 15,
+    "tag": "geogname",
+    "written": "Taunton (England)",
+    "answer": "http://vocab.getty.edu/tgn/7011240",
+    "alone": true,
+    "why": "The Somerset town."
+  },
+  {
+    "record": "WYN/2/1",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Lutyens, Edwin Landseer, Sir, 1869-1944, architect",
+    "answer": "http://id.loc.gov/authorities/names/n81094255",
+    "alone": true
+  },
+  {
+    "record": "WYN/2/2",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Fane, Ambrose, Colonel",
+    "answer": "own:fane-ambrose",
+    "alone": true
+  },
+  {
+    "record": "WYN/2/3",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Tallis, Godfrey, Sir, d. 1908",
+    "answer": "own:tallis-godfrey",
+    "alone": true,
+    "why": "A client. The archivist gave the year of death, which is all the papers tell of him."
+  },
+  {
+    "record": "WYN/2/3",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Newton, Ernest, 1856-1922, architect",
+    "answer": "http://id.loc.gov/authorities/names/n85049406",
+    "alone": true
+  },
+  {
+    "record": "WYN/2/4",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Whitlow (Dr.), of Hallatrow Court",
+    "answer": "own:whitlow-dr",
+    "alone": false,
+    "why": "A surname and a title: all the papers give. The project's own."
+  },
+  {
+    "record": "WYN/2/5",
+    "lesson": 15,
+    "tag": "famname",
+    "written": "Herapath family",
+    "answer": "own:herapath-family",
+    "alone": false,
+    "why": "Two sisters entered by the archivist as a family, and the project's own. The authority file has a Herapath family, and a name that matches exactly is taken: nothing says it is these two sisters of Marrowfield. A confident match that is wrong."
+  },
+  {
+    "record": "WYN/2/6",
+    "lesson": 15,
+    "tag": "geogname",
+    "written": "Bath (England)",
+    "answer": "http://vocab.getty.edu/tgn/7011197",
+    "alone": true
+  },
+  {
+    "record": "WYN/2/7",
+    "lesson": 15,
+    "tag": "geogname",
+    "written": "Exeter",
+    "answer": "http://vocab.getty.edu/tgn/7011953",
+    "alone": false,
+    "why": "No qualifier. The city in Devon, where Messrs. Veitch also were; there are Exeters in New Hampshire and Ontario."
+  },
+  {
+    "record": "WYN/2/8",
+    "lesson": 15,
+    "tag": "corpname",
+    "written": "Marrowfield Horticultural and Architectural Institute",
+    "answer": "own:institute",
+    "alone": true,
+    "why": "The institution itself under its first name."
+  },
+  {
+    "record": "WYN/2/8",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Thackwray, Josiah Pell, 1831-1907",
+    "answer": "own:thackwray-josiah-pell",
+    "alone": true,
+    "why": "The founder: the elder of the two Josiahs."
+  },
+  {
+    "record": "WYN/2/9",
+    "lesson": 15,
+    "tag": "corpname",
+    "written": "Marrowfield Urban District Council",
+    "answer": "own:marrowfield-council",
+    "alone": true
+  },
+  {
+    "record": "WYN/3/3",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Lutyens, Edwin Landseer, Sir, 1869-1944, architect",
+    "answer": "http://id.loc.gov/authorities/names/n81094255",
+    "alone": true,
+    "why": "A creator of this file beside Miss Wynter: two of its sheets are his."
+  },
+  {
+    "record": "WYN/4/1",
+    "lesson": 15,
+    "tag": "corpname",
+    "written": "J. P. Thackwray",
+    "answer": "own:thackwray-firm",
+    "alone": true,
+    "why": "The firm under its founder's name, as the earliest invoices have it; not the man."
+  },
+  {
+    "record": "WYN/4/1",
+    "lesson": 15,
+    "tag": "corpname",
+    "written": "Thackwray Brothers",
+    "answer": "own:thackwray-firm",
+    "alone": true
+  },
+  {
+    "record": "WYN/4/2",
+    "lesson": 15,
+    "tag": "corpname",
+    "written": "James Veitch and Sons",
+    "answer": "http://id.loc.gov/authorities/names/no2001073790",
+    "alone": false,
+    "why": "With 'and' for the ampersand, and no place."
+  },
+  {
+    "record": "WYN/4/3",
+    "lesson": 15,
+    "tag": "corpname",
+    "written": "Robert Veitch & Son",
+    "answer": "own:veitch-exeter",
+    "alone": true,
+    "why": "The Exeter firm under its own name."
+  },
+  {
+    "record": "WYN/4/4",
+    "lesson": 15,
+    "tag": "corpname",
+    "written": "Royal Botanic Gardens, Kew",
+    "answer": "http://id.loc.gov/authorities/names/n79128005",
+    "alone": true
+  },
+  {
+    "record": "WYN/5/1",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Fenn, Harold, photographer",
+    "answer": "own:fenn-harold",
+    "alone": true
+  },
+  {
+    "record": "WYN/5/2",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Jekyll, Gertrude, 1843-1932, garden designer",
+    "answer": "http://id.loc.gov/authorities/names/n82020050",
+    "alone": true
+  },
+  {
+    "record": "WYN/5/2",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Repton, Humphry, 1752-1818",
+    "answer": "http://id.loc.gov/authorities/names/n82045345",
+    "alone": true
+  },
+  {
+    "record": "WYN/5/2",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Loudon, J. C. (John Claudius), 1783-1843",
+    "answer": "http://id.loc.gov/authorities/names/n79143079",
+    "alone": true
+  },
+  {
+    "record": "WYN/5/4",
+    "lesson": 15,
+    "tag": "corpname",
+    "written": "Marrowfield Horticultural and Architectural Institute",
+    "answer": "own:institute",
+    "alone": true
+  },
+  {
+    "record": "WYN/5/5",
+    "lesson": 15,
+    "tag": "persname",
+    "written": "Thackwray, Josiah, 1866-1939",
+    "answer": "own:thackwray-josiah-the-younger",
+    "alone": true,
+    "why": "The executor: the younger of the two Josiahs, the founder's son."
+  },
+  {
+    "record": "WYN/6",
+    "lesson": 15,
+    "tag": "corpname",
+    "written": "Marrowfield Institute of Garden and Building Arts",
+    "answer": "own:institute",
+    "alone": true,
+    "why": "The institution under its name of 1934 to 1976, as creator of these later papers."
+  }
+]

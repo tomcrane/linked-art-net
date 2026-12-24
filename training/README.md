@@ -11,14 +11,17 @@ the alignment workbench on a catalogue that belongs to nobody. The design is [do
 | `sources/publishers.tsv` | Real publishers, with the name an imprint gives, a town and years. |
 | `lessons.json` | The planted records, written by hand: each shows one kind of decision, with the answer for every name. |
 | `houses.json` | The planted HOUSES, written by hand: a publisher, firm, society or museum under every name it was written by, each name said to be the same thing, a part of it, or another thing apart, with the reason. The generator puts each name in as many records as its line says (numbered `ELA-H`). It is the key to the Families page. |
+| `archive.json` | The ARCHIVE, written by hand: the papers of Adelaide Wynter as a collection, its series, files and items, with the answer for every name a description tags. |
 | `library.marcxml` | MADE: the library's catalogue. |
 | `key.json` | MADE: the answer key, a line for every name in every record. |
+| `archive.ead.xml` | MADE: the archive's descriptions as EAD 2002, the file an archive's system exports. |
+| `archive-key.json` | MADE: the archive's answer key, a line for every name the file tags, under the reference of its description. |
 
-The two made files come from the others by `Align make-training --folder training` (the same seed makes the same
+The made files come from the others by `Align make-training --folder training` (the same seed makes the same
 files); they are kept here so that a learner needs no tool to get them. A workbench carries them too: its Help
-has the guide (`guide/`) as pages at `/help/training`, with `library.marcxml` and `key.json` as downloads, built in
+has the guide (`guide/`) as pages at `/help/training`, with the made files as downloads, built in
 from this folder, so a learner needs no copy of this repository either. Change a source or a lesson, make them again,
-and commit both.
+and commit them.
 
 ## Credit
 
@@ -35,6 +38,13 @@ and commit both.
   dates and imprints are from general knowledge (Claude Fable 5.2), abbreviated and misspelt on purpose where the
   lesson is a cataloguer's habit; they are not a bibliography. The institution's own people and bodies in them
   (Thackwray, Wynter, Calloway, the Institute) are invented, as [the history](history.md) says.
+- **The archive** (`archive.json`): Adelaide Wynter, her papers, her clients, her pupil and every letter described
+  are invented (Claude Fable 5.2, December 2026). The designers, architects, nurseries and societies she is said to
+  have written to are real, and NO SUCH LETTERS EXIST: nothing there says a real person received or wrote anything.
+  Their identifiers are the ones the sources below give; the places, subjects and genres are records of the Getty
+  Thesaurus of Geographic Names and Art & Architecture Thesaurus (ODC-By 1.0, © J. Paul Getty Trust) and the Library
+  of Congress Subject Headings, each looked up in this project's store. One identifier is WRONG on purpose (the
+  Exeter nursery is given the Chelsea firm's number), as the key says.
 - **The people** (`sources/people.tsv`): headings and identifiers from the Library of Congress Name Authority File
   (public domain) and the Getty Union List of Artist Names (ODC-By 1.0, © J. Paul Getty Trust), as loaded into this
   project's store in 2026: those ULAN describes as architects, landscape architects or gardeners that the Library

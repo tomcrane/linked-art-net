@@ -86,4 +86,33 @@ public class TrainingSetTests
         Assert.All(society, k => { Assert.Equal("http://id.loc.gov/authorities/names/n7", k.Answer); Assert.Equal("http://id.loc.gov/authorities/names/n8", k.Or); });
         Assert.Equal(TrainingSet.Key(TrainingSet.OfHouses(houses, people, names, publishers, 1)).Select(k => k.Record + k.Written), key.Select(k => k.Record + k.Written));
     }
+
+    [Fact]
+    public void The_archive_is_made_as_EAD_the_reader_reads_with_a_key_line_for_every_name_it_tags()
+    {
+        var top = new TrainingArchive.Node("collection", "Papers of Mary Ash", "1850-1880", Ref: "ASH", Normal: "1850/1880",
+            Bioghist: "She wrote to <corpname>Oak & Sons</corpname> for forty years.",
+            Names: [new("persname", "Ash, Mary, 1800-1880", "n1", "creator"), new("corpname", "Oak & Sons", "own:oak", "text")],
+            Children: [new("series", "Letters", "1850-1860", N: 1, Names: [new("persname", "Elm, John", "n2", Cites: "lcnaf:n2"), new("geogname", "Exeter", "tgn:7011953")],
+                Children: [new("item", "To Mr. Elm", "n.d.", N: 1, Link: ["L1"]), new("item", "To the same", "3 May 1851", N: 2, Normal: "1851-05-03", Access: "Closed.")])]);
+        var key = TrainingArchive.Key(top);
+        Assert.Equal(["ASH", "ASH", "ASH/1", "ASH/1"], key.Select(k => k.Record));
+        Assert.Equal("http://vocab.getty.edu/tgn/7011953", key[3].Answer);
+        Assert.Throws<InvalidDataException>(() => TrainingArchive.Ead(top, _ => null));   // a link the library does not have
+        Assert.Throws<InvalidDataException>(() => TrainingArchive.Ead(top with { Bioghist = "Nothing tagged." }, _ => "A book."));
+
+        var file = Path.Combine(Path.GetTempPath(), "training-" + Guid.NewGuid().ToString("N") + ".xml");
+        try
+        {
+            TrainingArchive.Ead(top, _ => "A book.").Save(file);
+            Assert.True(ExportProfiler.IsEad(file));
+            var read = EadReader.Records(file).Select(r => r!).ToList();
+            Assert.Equal(["ASH", "ASH/1", "ASH/1/1", "ASH/1/2"], read.Select(r => r.Id));
+            // every name the key has is a name the reader yields from that description, written the same; nothing is copied down
+            foreach (var line in key) Assert.Contains(read.Single(r => r.Id == line.Record).Names, n => n.Text == line.Written);
+            Assert.Empty(read[2].Names);
+            Assert.Contains("L1", read[2].FieldsJson);
+        }
+        finally { File.Delete(file); }
+    }
 }

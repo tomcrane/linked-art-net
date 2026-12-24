@@ -1,37 +1,87 @@
-# Afterwards: adding a file
+# 8. The archive: a second source
 
-This is not a step of the walk: the training set has one file. Read it to know what happens when more records
-of a catalogue arrive after the project is built.
+The library is one of the institution's three catalogues. This step adds the second, the papers of Adelaide
+Wynter, to the project you have been working in. It shows what a project made from more than one source is for:
+the people you have already met are met again.
 
-## Where
+You need the archive's file: [archive.ead.xml](../archive.ead.xml). It is the list a project archivist made in
+2003, as an archive's system exports it, in a format called EAD.
 
-The project's front page, **Project settings**, then **The files the project is read from**. The table shows
-each source system the project has (yours has one, `library`), how many records it holds and the file or files
-it was read from. Beneath it is the form **Add a file**.
+## What an archive's list is
 
-## What the form does
+Open the file in a browser or a text editor and read the first screen. It is not a list of books.
 
-- Choose whether the file is MORE OF a source the project already has, or a source it does not have yet (give
-  that one a short name of its own).
-- Choose the file from your computer, or tick one that whoever runs the workbench has put with the back end for
-  you.
+- It is ONE collection, described from the top down: the collection, six series within it, files within a
+  series, and for the letter books the single letters. Each of those is a description, and each has a reference:
+  `WYN`, `WYN/1`, `WYN/1/3`, `WYN/1/3/1`.
+- A description says what its level holds, in prose. Names are in the prose, and a few are picked out as index
+  terms.
+- A name is given ONCE, at the level it belongs to. The series of letter books names Gertrude Jekyll; the
+  thirteen letters to her below it are titled "To Miss Jekyll" and name nobody.
+
+## Add it
+
+OPEN the project's front page, **Project settings**, then **The files the project is read from**. The table
+shows the one source the project has, `library`. Beneath it is the form **Add a file**.
+
+DO:
+
+1. Choose the file. The form sees that it is an archive's and chooses "a source the project does not have yet",
+   named `archive`. Leave that as it is.
+2. Press **Add to the project**.
+
+NOTICE on the build's page: 126 records are new to the project, and some dozens of names. Nothing is matched
+yet, and nothing you decided is touched.
+
+3. Press **Match the new names**.
+
+THEN IT SHOULD BE TRUE that most of the new names were matched, a few wait at the desk, and a dozen or so were
+kept as the project's own.
+
+## The same people, met again
+
+OPEN **Entities** and find Adelaide Wynter.
+
+NOTICE that the archive's "Wynter, Adelaide, 1862-1921, garden designer" has joined the entity the library's
+forms of her name made. Nobody decided that: the name and the dates were enough. The same is true of the two
+Josiah Thackwrays, the firm under each of its names, and the Institute under both of its own.
+
+If you gave one of those an authority record or made two of them one in the earlier steps, the archive's name
+has that decision too. Work done once is done for every source.
+
+## What to look at closely
+
+- **A number given with a name.** The archivist looked up Mrs. Earle and wrote the authority's number beside her
+  name. The workbench takes such a number at its word. Now find "Veitch, Exeter". It has a number too. Open the
+  record the number leads to and read its name. The history tells you there were two Veitch nurseries.
+- **A name that matched exactly.** Find "Herapath family". An authority file has a Herapath family, and the
+  workbench took it. Ask what the papers know of the Misses Herapath of Marrowfield, and whether anything says
+  they are that family.
+- **A name that found nothing.** Thomas Mawson, Harold Peto and Ellen Willmott are well known, and nothing was
+  found for them. Look at how the archivist wrote each name, then search for them from their cards.
+- **Names nobody tagged.** Search for the record `WYN/2/1` and read its description. Edwin Lutyens is an index
+  term there. Harold Fenn is named in the prose and is not. The workbench reads the names a description marks,
+  and no others.
+- **A closed file.** Search for `WYN/6/2`. It is closed until 2054.
+
+## The answers
+
+[archive-key.json](../archive-key.json) has a line for every name the file marks, under the reference of the
+description that has it.
+
+## More of a source you already have
+
+The same form adds MORE of a catalogue the project has, when records arrive later.
+
 - More of a source is read TOGETHER with its earlier files, as one catalogue. Where a record's number is in two
   files, the first one read stands and the others are passed over and counted. A record that was corrected and
   exported again under its old number is therefore NOT taken: adding is not replacing.
-- Names, places and subjects the project did not have arrive undecided. Nothing already decided is touched.
+- A file joins a source only where it is of the same make: MARC with MARC, an archive's list with an archive's.
+- If no new names came ("there is nothing new to match"), the new records are already linked through the
+  decisions you made before they arrived.
+- The page does not list the new records one by one; find one by searching for its title or number.
 
-## What the build's page then says
+## The output
 
-"The files added are read", with how many records the source now holds, how many were passed over as repeats,
-how many records are new to the project, and how many new names came with them.
-
-- If new names came, the page offers **Match the new names**. That reads only the names with no decision:
-  what the rules can settle is settled and the rest waits at the desk. Families are not carried out again by it.
-- If none came ("there is nothing new to match"), the new records are already linked through the decisions you
-  made before they arrived: a publisher you settled last week is settled in them too.
-
-The front page's count of records follows. The page does not list the new records one by one; find one by
-searching for its title or number. The same book catalogued again under a NEW number is a new record: nothing
-compares the records themselves.
-
-Write the output again (step 7) to have the new records in it.
+Writing the output again (step 7) writes the library's records and every person, body, place and subject of the
+whole project, the archive's among them. The archive's own descriptions are not written.

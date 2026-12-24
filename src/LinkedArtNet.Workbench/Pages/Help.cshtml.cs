@@ -64,6 +64,8 @@ public sealed class HelpModel : PageModel
                 .Replace("href=\"README.md", "href=\"/help/training", StringComparison.Ordinal)
                 .Replace("href=\"../library.marcxml", "href=\"/help/training/files/library.marcxml", StringComparison.Ordinal)
                 .Replace("href=\"../key.json", "href=\"/help/training/files/key.json", StringComparison.Ordinal)
+                .Replace("href=\"../archive.ead.xml", "href=\"/help/training/files/archive.ead.xml", StringComparison.Ordinal)
+                .Replace("href=\"../archive-key.json", "href=\"/help/training/files/archive-key.json", StringComparison.Ordinal)
                 .Replace("src=\"img/", "src=\"/help/training/img/", StringComparison.Ordinal);
             // a step named by its file ("04-the-desk.md") is the page of that name
             return System.Text.RegularExpressions.Regex.Replace(html, "href=\"(\\d\\d-[a-z-]+)\\.md", "href=\"/help/training/$1");

@@ -1,0 +1,1305 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ead>
+  <eadheader>
+    <eadid countrycode="GB">WYN</eadid>
+    <filedesc>
+      <titlestmt>
+        <titleproper>Papers of Adelaide Wynter, garden designer</titleproper>
+      </titlestmt>
+    </filedesc>
+  </eadheader>
+  <archdesc level="collection">
+    <did>
+      <unitid>WYN</unitid>
+      <unittitle>Papers of Adelaide Wynter, garden designer</unittitle>
+      <unitdate normal="1887/2003">1887-1921 (with additions to 2003)</unitdate>
+      <physdesc>
+        <extent>14 boxes, 14 volumes and 3 rolls</extent>
+      </physdesc>
+      <repository>The Example Library and Archive</repository>
+      <origination label="Creator">
+        <persname>Wynter, Adelaide, 1862-1921, garden designer</persname>
+      </origination>
+    </did>
+    <bioghist>
+      <p>Adelaide Wynter (1862-1921) designed gardens in Somerset, Devon and Dorset from 1894 until her death. She was self-taught, from books and from other people's gardens; her diaries record visits to English gardens from 1887 and to Italy in 1891. Her first paid work was the ground of the <corpname>Marrowfield Horticultural and Architectural Institute</corpname>, for its founder Josiah Pell Thackwray. She corresponded with Gertrude Jekyll for twenty-six years and worked with the architects Edwin Lutyens, Ernest Newton and Guy Dawber. She took one pupil, Winifred Marsh. She left her library and working papers to the Institute.</p>
+    </bioghist>
+    <scopecontent>
+      <p>The working papers of a provincial garden designer, nearly complete: letter books, client files, planting plans, nursery orders and accounts, photographs and notebooks. The letter books are press copies of what she sent; letters received are in the client files.</p>
+    </scopecontent>
+    <arrangement>
+      <p>In six series. The first five keep the order in which Miss Wynter left her papers; the sixth was added by the library.</p>
+    </arrangement>
+    <custodhist>
+      <p>Bequeathed to the Marrowfield Horticultural and Architectural Institute in 1921 and received in 1923. Kept in the trunks they arrived in until listed in 2003.</p>
+    </custodhist>
+    <controlaccess>
+      <subject>Gardens--England--Design</subject>
+      <subject>Women landscape architects</subject>
+      <genreform>Letter books</genreform>
+      <genreform>Planting plans</genreform>
+    </controlaccess>
+    <dsc type="combined">
+      <c level="series">
+        <did>
+          <unitid>WYN/1</unitid>
+          <unittitle>Letter books</unittitle>
+          <unitdate normal="1894/1920">1894-1920</unitdate>
+          <physdesc>
+            <extent>6 volumes</extent>
+          </physdesc>
+        </did>
+        <scopecontent>
+          <p>Press-copy letter books of outgoing letters, indexed by Miss Wynter at the front of each volume. The principal correspondents are her clients in Somerset, Devon and Dorset; the nurserymen who supplied her, <corpname>Thackwray and Sons</corpname> of Marrowfield above all; and other designers and architects, among them Gertrude Jekyll, Edwin Lutyens, Thomas Mawson, Harold Peto and Ellen Willmott. Letters to Miss Jekyll run through all six volumes. The letters were listed singly; names were indexed for the series and for a few letters only.</p>
+        </scopecontent>
+        <controlaccess>
+          <persname>Jekyll, Gertrude, 1843-1932, garden designer</persname>
+          <persname>Lutyens, Edwin Landseer, Sir, 1869-1944, architect</persname>
+          <persname>Mawson, Thomas H.</persname>
+          <persname>Peto, Harold Ainsworth, 1854-1933, architect and garden designer</persname>
+          <persname>Willmott, Ellen Ann, 1858-1934, horticulturist</persname>
+          <persname>Tipping, Henry Avray, 1855-1933</persname>
+          <corpname>Thackwray and Sons, nurserymen, Marrowfield</corpname>
+          <corpname>Thackwray Brothers</corpname>
+          <corpname>James Veitch &amp; Sons, Chelsea</corpname>
+          <corpname source="lcnaf" authfilenumber="no2001073790">Veitch, Exeter</corpname>
+          <corpname>Royal Horticultural Society</corpname>
+          <geogname>Marrowfield (England)</geogname>
+        </controlaccess>
+        <c level="file">
+          <did>
+            <unitid>WYN/1/1</unitid>
+            <unittitle>Letter book A</unittitle>
+            <unitdate normal="1894-03/1895">Mar. 1894-1895</unitdate>
+            <physdesc>
+              <extent>1 volume, 212 leaves</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>Begins with the laying out of the Institute's ground at Marrowfield, her first paid work.</p>
+          </scopecontent>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/1/1</unitid>
+              <unittitle>To J. P. Thackwray, accepting the laying out of the Institute's ground</unittitle>
+              <unitdate normal="1894-03-03">3 Mar. 1894</unitdate>
+            </did>
+            <scopecontent>
+              <p>The first letter in the book. She asks for the loan of two men and a boy for a fortnight.</p>
+            </scopecontent>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/1/2</unitid>
+              <unittitle>To the same, with a list of trees</unittitle>
+              <unitdate normal="1894-03-17">17 Mar. 1894</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/1/3</unitid>
+              <unittitle>To Messrs. Veitch, Chelsea, for hardy azaleas</unittitle>
+              <unitdate normal="1894-04">[Apr. 1894]</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/1/4</unitid>
+              <unittitle>To Mrs. Prowse, Otterleigh, on the lower terrace</unittitle>
+              <unitdate normal="1894-06-02">2 June 1894</unitdate>
+            </did>
+            <scopecontent>
+              <p>She will not have bedding out under the south wall and says why at length.</p>
+            </scopecontent>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/1/5</unitid>
+              <unittitle>To the same</unittitle>
+              <unitdate normal="1894-06-09">9 June 1894</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/1/6</unitid>
+              <unittitle>To Col. Fane, declining to alter the drive at Combe Sarsden</unittitle>
+              <unitdate normal="1894">n.d. [summer 1894]</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/1/7</unitid>
+              <unittitle>To Miss Jekyll, Munstead, introducing herself</unittitle>
+              <unitdate normal="1894-09-30">30 Sept. 1894</unitdate>
+            </did>
+            <scopecontent>
+              <p>She has read the articles in The Garden and asks whether she may call when next in Surrey.</p>
+            </scopecontent>
+            <controlaccess>
+              <persname>Jekyll, Gertrude, 1843-1932, garden designer</persname>
+            </controlaccess>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/1/8</unitid>
+              <unittitle>To the Secretary, Royal Horticultural Society, about the Drill Hall show</unittitle>
+              <unitdate normal="1894-10-14">14 Oct. 1894</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/1/9</unitid>
+              <unittitle>To J. Pascoe, foreman, with his wages and instructions for the winter</unittitle>
+              <unitdate normal="1894-09-29">Michaelmas 1894</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/1/10</unitid>
+              <unittitle>To Mrs. Prowse, with the account</unittitle>
+              <unitdate normal="1894-12-01">1 Dec. 1894</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/1/11</unitid>
+              <unittitle>To Thackwray and Sons, complaining of the yews sent</unittitle>
+              <unitdate normal="1895-01-12">12 Jan. 1895</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/1/12</unitid>
+              <unittitle>To the same, withdrawing the complaint</unittitle>
+              <unitdate normal="1895-01-20">20 Jan. 1895</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/1/13</unitid>
+              <unittitle>To Miss Jekyll, with thanks for the visit and a note on the grey border</unittitle>
+              <unitdate normal="1895-02">Feb. 1895</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/1/14</unitid>
+              <unittitle>To an unnamed nurseryman at Exeter, for pears on the quince</unittitle>
+              <unitdate normal="1895">[1895?]</unitdate>
+            </did>
+          </c>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/1/2</unitid>
+            <unittitle>Letter book B</unittitle>
+            <unitdate normal="1897">1897</unitdate>
+            <physdesc>
+              <extent>1 volume, 198 leaves</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>The Jubilee year. The book for 1896 is wanting and was so when the papers were received.</p>
+          </scopecontent>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/2/1</unitid>
+              <unittitle>To Mrs. Earle, Woodlands, Cobham, thanking her for her book</unittitle>
+              <unitdate normal="1897-01-04">4 Jan. 1897</unitdate>
+            </did>
+            <scopecontent>
+              <p>She disagrees about the pruning of roses and says so.</p>
+            </scopecontent>
+            <controlaccess>
+              <persname source="lcnaf" authfilenumber="nb2006019753">Earle, C. W., Mrs., 1836-1925</persname>
+            </controlaccess>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/2/2</unitid>
+              <unittitle>To Sir Godfrey Tallis, with a scheme for the water garden at Stowey Regis</unittitle>
+              <unitdate normal="1897-02-19">19 Feb. 1897</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/2/3</unitid>
+              <unittitle>To the same</unittitle>
+              <unitdate normal="1897-03-02">2 Mar. 1897</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/2/4</unitid>
+              <unittitle>To H. A. Peto, on Italian stonework and where it is to be had</unittitle>
+              <unitdate normal="1897-03-02">2 Mar. 1897</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/2/5</unitid>
+              <unittitle>To Miss Willmott, Warley Place, begging a root of the white Martagon</unittitle>
+              <unitdate normal="1897-05">May 1897</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/2/6</unitid>
+              <unittitle>To the Misses Herapath, on the Jubilee planting at Marrowfield</unittitle>
+              <unitdate normal="1897-06-11">11 June 1897</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/2/7</unitid>
+              <unittitle>To the Chairman, Marrowfield Urban District Council, on the same</unittitle>
+              <unitdate normal="1897-06-22">22 June 1897</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/2/8</unitid>
+              <unittitle>To J. Pascoe, on staking</unittitle>
+              <unitdate>n.d.</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/2/9</unitid>
+              <unittitle>To Messrs. Veitch, Exeter, for the Otterleigh order</unittitle>
+              <unitdate normal="1897-08-03">3 Aug. 1897</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/2/10</unitid>
+              <unittitle>To Mrs. Prowse</unittitle>
+              <unitdate normal="1897-08-28">28 Aug. 1897</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/2/11</unitid>
+              <unittitle>To Miss Jekyll, on the use of yucca</unittitle>
+              <unitdate normal="1897-09">Sept. 1897</unitdate>
+            </did>
+            <scopecontent>
+              <p>A long letter, six leaves, with two sketches of a border in section.</p>
+            </scopecontent>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/2/12</unitid>
+              <unittitle>To E. Newton, architect, on the forecourt at Stowey Regis</unittitle>
+              <unitdate normal="1897-11-05">5 Nov. 1897</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/2/13</unitid>
+              <unittitle>To the same, with levels</unittitle>
+              <unitdate normal="1897-11-30">30 Nov. 1897</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/2/14</unitid>
+              <unittitle>To her sister, on the year's work</unittitle>
+              <unitdate normal="1897-12-25">Christmas 1897</unitdate>
+            </did>
+            <scopecontent>
+              <p>The only family letter copied into the books.</p>
+            </scopecontent>
+          </c>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/1/3</unitid>
+            <unittitle>Letter book C</unittitle>
+            <unitdate normal="1900/1901">1900-1901</unitdate>
+            <physdesc>
+              <extent>1 volume, 240 leaves</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>Includes her letters on first reading the books of Gertrude Jekyll and Thomas Mawson.</p>
+          </scopecontent>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/3/1</unitid>
+              <unittitle>To Miss Jekyll, on reading Wood and Garden</unittitle>
+              <unitdate normal="1900-01-08">8 Jan. 1900</unitdate>
+            </did>
+            <scopecontent>
+              <p>She has annotated her copy throughout and lists her disagreements by page.</p>
+            </scopecontent>
+            <relatedmaterial>
+              <p>In the library, with her annotations: <bibref><title>Wood and garden : notes and thoughts, practical and critical, of a working amateur</title> <num type="library">ELA-L0301</num></bibref>.</p>
+            </relatedmaterial>
+            <controlaccess>
+              <persname>Jekyll, Gertrude, 1843-1932, garden designer</persname>
+            </controlaccess>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/3/2</unitid>
+              <unittitle>To E. L. Lutyens, 29 Bloomsbury Square, on the steps at Otterleigh</unittitle>
+              <unitdate normal="1900-02-03">3 Feb. 1900</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/3/3</unitid>
+              <unittitle>To the same, with a tracing</unittitle>
+              <unitdate normal="1900-02-10">10 Feb. 1900</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/3/4</unitid>
+              <unittitle>To Thackwray and Sons, for 400 lavender</unittitle>
+              <unitdate normal="1900-03">Mar. 1900</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/3/5</unitid>
+              <unittitle>To the Rev. S. Aldous, on the churchyard yews at Combe Sarsden</unittitle>
+              <unitdate normal="1900-04-17">17 Apr. 1900</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/3/6</unitid>
+              <unittitle>To T. H. Mawson, Windermere, acknowledging The Art and Craft of Garden Making</unittitle>
+              <unitdate normal="1900-05">[May 1900]</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/3/7</unitid>
+              <unittitle>To R. Blomfield, on the formal garden and its critics</unittitle>
+              <unitdate normal="1900-07-02">2 July 1900</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/3/8</unitid>
+              <unittitle>To Col. Fane</unittitle>
+              <unitdate normal="1900-07-20">20 July 1900</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/3/9</unitid>
+              <unittitle>To Miss Marsh, offering her a place as pupil</unittitle>
+              <unitdate normal="1900/1901">n.d. [1900 or 1901]</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/3/10</unitid>
+              <unittitle>To Miss Jekyll</unittitle>
+              <unitdate normal="1901-01-14">14 Jan. 1901</unitdate>
+            </did>
+            <scopecontent>
+              <p>Thanks for Home and Garden; the Queen's death; snowdrops.</p>
+            </scopecontent>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/3/11</unitid>
+              <unittitle>To the Editor, Country Life, declining to write on Otterleigh</unittitle>
+              <unitdate normal="1901-03-06">6 Mar. 1901</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/3/12</unitid>
+              <unittitle>To H. Avray Tipping, on the same subject, less politely</unittitle>
+              <unitdate normal="1901-03-09">9 Mar. 1901</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/3/13</unitid>
+              <unittitle>To Messrs. Veitch, Chelsea</unittitle>
+              <unitdate normal="1901-10">Oct. 1901</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/3/14</unitid>
+              <unittitle>To Messrs. Veitch, Exeter</unittitle>
+              <unitdate normal="1901-10">Oct. 1901</unitdate>
+            </did>
+          </c>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/1/4</unitid>
+            <unittitle>Letter book D</unittitle>
+            <unitdate normal="1904/1905">1904-1905</unitdate>
+            <physdesc>
+              <extent>1 volume, 230 leaves</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>Work with architects: Edwin Lutyens at Hallatrow Court, Guy Dawber, and the Sapperton craftsmen.</p>
+          </scopecontent>
+          <controlaccess>
+            <persname>Dawber, E. Guy (Edward Guy), 1861-1938</persname>
+            <persname>Gimson, Ernest, 1864-1919</persname>
+            <persname>Barnsley, Ernest, 1863-1926</persname>
+          </controlaccess>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/4/1</unitid>
+              <unittitle>To E. L. Lutyens, on the pergola at Hallatrow Court</unittitle>
+              <unitdate normal="1904-01-12">12 Jan. 1904</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/4/2</unitid>
+              <unittitle>To the same</unittitle>
+              <unitdate normal="1904-02-01">1 Feb. 1904</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/4/3</unitid>
+              <unittitle>To Dr. Whitlow, Hallatrow Court, with the estimate</unittitle>
+              <unitdate normal="1904-02-01">1 Feb. 1904</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/4/4</unitid>
+              <unittitle>To J. Pascoe</unittitle>
+              <unitdate normal="1904-03-25">Lady Day 1904</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/4/5</unitid>
+              <unittitle>To H. Inigo Triggs, on his measured drawings of Montacute</unittitle>
+              <unitdate normal="1904-05-07">7 May 1904</unitdate>
+            </did>
+            <controlaccess>
+              <persname>Triggs, H. Inigo (Harry Inigo), 1876-1923, architect</persname>
+            </controlaccess>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/4/6</unitid>
+              <unittitle>To Miss Willmott, on the Lindley Library appeal</unittitle>
+              <unitdate normal="1904-06-23">23 June 1904</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/4/7</unitid>
+              <unittitle>To the Secretary, Royal Horticultural Society, enclosing two guineas</unittitle>
+              <unitdate normal="1904-07">July 1904</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/4/8</unitid>
+              <unittitle>To E. Guy Dawber, on a garden house for the Misses Herapath</unittitle>
+              <unitdate normal="1904-09-03">3 Sept. 1904</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/4/9</unitid>
+              <unittitle>To the same</unittitle>
+              <unitdate>n.d.</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/4/10</unitid>
+              <unittitle>To Thackwray and Sons, on the death of the elder Mr. Thackwray's brother</unittitle>
+              <unitdate normal="1904-11-12">12 Nov. 1904</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/4/11</unitid>
+              <unittitle>To Miss Jekyll, on Some English Gardens and Mr. Elgood's drawings</unittitle>
+              <unitdate normal="1905-02-02">2 Feb. 1905</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/4/12</unitid>
+              <unittitle>To Ernest Gimson, Sapperton, for a garden seat in oak</unittitle>
+              <unitdate normal="1905-04">Apr. 1905</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/4/13</unitid>
+              <unittitle>To Ernest Barnsley, on the same</unittitle>
+              <unitdate normal="1905-04-19">19 Apr. 1905</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/4/14</unitid>
+              <unittitle>To an unknown correspondent, on the colour of gates</unittitle>
+              <unitdate normal="1905">[1905?]</unitdate>
+            </did>
+          </c>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/1/5</unitid>
+            <unittitle>Letter book E</unittitle>
+            <unitdate normal="1908/1910">1908-1910</unitdate>
+            <physdesc>
+              <extent>1 volume, 221 leaves</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>The firm of Thackwray changes its style; Harold Fenn begins to photograph her gardens.</p>
+          </scopecontent>
+          <controlaccess>
+            <persname>Fenn, Harold, photographer</persname>
+          </controlaccess>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/5/1</unitid>
+              <unittitle>To Thackwray Brothers, on the change in the firm</unittitle>
+              <unitdate normal="1908-01-15">15 Jan. 1908</unitdate>
+            </did>
+            <scopecontent>
+              <p>She congratulates the brothers on the new style and asks that her account be carried over.</p>
+            </scopecontent>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/5/2</unitid>
+              <unittitle>To Josiah Thackwray, on the Institute's library</unittitle>
+              <unitdate normal="1908-02-03">3 Feb. 1908</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/5/3</unitid>
+              <unittitle>To H. Fenn, chemist, Marrowfield, asking him to photograph the Otterleigh borders in July</unittitle>
+              <unitdate normal="1908-02">Feb. 1908</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/5/4</unitid>
+              <unittitle>To the same, with thanks and an order for twelve prints</unittitle>
+              <unitdate normal="1908-07-20">20 July 1908</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/5/5</unitid>
+              <unittitle>To Miss Jekyll, with three of Mr. Fenn's photographs</unittitle>
+              <unitdate normal="1908-08-08">8 Aug. 1908</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/5/6</unitid>
+              <unittitle>To Lawrence Weaver, Country Life, consenting at last to an article</unittitle>
+              <unitdate normal="1908-09-11">11 Sept. 1908</unitdate>
+            </did>
+            <controlaccess>
+              <persname>Weaver, Lawrence, 1876-1930, architectural writer</persname>
+            </controlaccess>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/5/7</unitid>
+              <unittitle>To the same, correcting the proof</unittitle>
+              <unitdate normal="1908-10-02">2 Oct. 1908</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/5/8</unitid>
+              <unittitle>To Sir Godfrey Tallis's executors</unittitle>
+              <unitdate normal="1908-12">Dec. 1908</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/5/9</unitid>
+              <unittitle>To R. S. Lorimer, Edinburgh, on a commission she cannot take</unittitle>
+              <unitdate normal="1909-03-06">6 Mar. 1909</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/5/10</unitid>
+              <unittitle>To Miss Marsh, in London</unittitle>
+              <unitdate normal="1909">n.d. [before 1910]</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/5/11</unitid>
+              <unittitle>To Mrs. Prowse, on the King's death and the postponed garden party</unittitle>
+              <unitdate normal="1910-05-14">14 May 1910</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/5/12</unitid>
+              <unittitle>To E. L. Lutyens, on Hestercombe, which she has seen and admires with reservations</unittitle>
+              <unitdate normal="1910-06">June 1910</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/5/13</unitid>
+              <unittitle>To the Society for the Protection of Ancient Buildings, on the wall at Combe Sarsden</unittitle>
+              <unitdate normal="1910-11-01">1 Nov. 1910</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/5/14</unitid>
+              <unittitle>To Thackwray Brothers, for roses</unittitle>
+              <unitdate normal="1910-12-28">28 Dec. 1910</unitdate>
+            </did>
+          </c>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/1/6</unitid>
+            <unittitle>Letter book F</unittitle>
+            <unitdate normal="1914-08/1920-12">Aug. 1914-Dec. 1920</unitdate>
+            <physdesc>
+              <extent>1 volume, 187 leaves</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>The war years and after. Far fewer letters were copied; the last is of December 1920, three months before her death.</p>
+          </scopecontent>
+          <controlaccess>
+            <persname>Marsh, Winifred</persname>
+          </controlaccess>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/6/1</unitid>
+              <unittitle>To Miss Marsh</unittitle>
+              <unitdate normal="1914-08-04">4 Aug. 1914</unitdate>
+            </did>
+            <scopecontent>
+              <p>Written on the day war was declared. The men will go; what is to be done with the borders.</p>
+            </scopecontent>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/6/2</unitid>
+              <unittitle>To J. Pascoe, on his son's enlisting</unittitle>
+              <unitdate normal="1914-09">Sept. 1914</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/6/3</unitid>
+              <unittitle>To Dr. Whitlow, on turning the tennis lawn at Hallatrow to potatoes</unittitle>
+              <unitdate normal="1915-01-12">12 Jan. 1915</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/6/4</unitid>
+              <unittitle>To the Secretary, Royal Horticultural Society, on the War Relief Fund</unittitle>
+              <unitdate normal="1915-03-03">3 Mar. 1915</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/6/5</unitid>
+              <unittitle>To Miss Jekyll</unittitle>
+              <unitdate>1916</unitdate>
+            </did>
+            <scopecontent>
+              <p>Undated beyond the year. On growing vegetables decently.</p>
+            </scopecontent>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/6/6</unitid>
+              <unittitle>To Mrs. Pascoe, on the death of her son</unittitle>
+              <unitdate normal="1916-07-09">9 July 1916</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/6/7</unitid>
+              <unittitle>To Miss Willmott</unittitle>
+              <unitdate normal="1917-02">Feb. 1917</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/6/8</unitid>
+              <unittitle>To Miss Marsh</unittitle>
+              <unitdate normal="1918-11-11">11 Nov. 1918</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/6/9</unitid>
+              <unittitle>To E. L. Lutyens, on the war memorial at Marrowfield</unittitle>
+              <unitdate normal="1919-01-20">20 Jan. 1919</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/6/10</unitid>
+              <unittitle>To the Chairman, Marrowfield Urban District Council, on the same</unittitle>
+              <unitdate normal="1919-02-03">3 Feb. 1919</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/6/11</unitid>
+              <unittitle>To Josiah Thackwray, on the Institute and her books</unittitle>
+              <unitdate normal="1919-05">May 1919</unitdate>
+            </did>
+            <scopecontent>
+              <p>The first mention of the bequest. She asks whether the Institute would house a designer's library and working papers.</p>
+            </scopecontent>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/6/12</unitid>
+              <unittitle>To Miss Jekyll, on being old</unittitle>
+              <unitdate normal="1920-06-17">17 June 1920</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/6/13</unitid>
+              <unittitle>To Thackwray Brothers, closing her account</unittitle>
+              <unitdate normal="1920-10">Oct. 1920</unitdate>
+            </did>
+          </c>
+          <c level="item">
+            <did>
+              <unitid>WYN/1/6/14</unitid>
+              <unittitle>To Miss Marsh, with instructions for the papers</unittitle>
+              <unitdate normal="1920-12-02">2 Dec. 1920</unitdate>
+            </did>
+            <scopecontent>
+              <p>The last letter copied. Which papers are to go to the Institute and which are to be burnt.</p>
+            </scopecontent>
+          </c>
+        </c>
+      </c>
+      <c level="series">
+        <did>
+          <unitid>WYN/2</unitid>
+          <unittitle>Client files</unittitle>
+          <unitdate normal="1890/1920">c. 1890-1920</unitdate>
+          <physdesc>
+            <extent>10 files</extent>
+          </physdesc>
+        </did>
+        <scopecontent>
+          <p>One file for each client or place, as she kept them, in her own order. Each holds the client's letters, her estimates and accounts, and planting lists; the plans themselves are in series 3.</p>
+        </scopecontent>
+        <controlaccess>
+          <subject>Gardens--Design</subject>
+          <subject>Landscape architecture</subject>
+          <geogname>Somerset (England)</geogname>
+        </controlaccess>
+        <c level="file">
+          <did>
+            <unitid>WYN/2/1</unitid>
+            <unittitle>Otterleigh, near Taunton: Mrs. Lavinia Prowse</unittitle>
+            <unitdate normal="1894/1912">1894-1912</unitdate>
+            <physdesc>
+              <extent>1 file, 96 items</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>Her longest commission: the terraces, the grey borders and the nut walk at Otterleigh for Mrs. Prowse. Includes estimates, planting lists, letters from Mrs. Prowse and from Edwin Lutyens, who designed the steps in 1900, and Harold Fenn's photographs of July 1908.</p>
+          </scopecontent>
+          <controlaccess>
+            <persname>Prowse, Lavinia (Mrs.), of Otterleigh</persname>
+            <geogname>Taunton (England)</geogname>
+            <persname>Lutyens, Edwin Landseer, Sir, 1869-1944, architect</persname>
+          </controlaccess>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/2/2</unitid>
+            <unittitle>Combe Sarsden: Col. Ambrose Fane</unittitle>
+            <unitdate normal="1894/1903">1894-1903, n.d.</unitdate>
+            <physdesc>
+              <extent>1 file, 41 items</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>The drive, which she declined to alter, and the churchyard, for which she corresponded with the rector, the Rev. Septimus Aldous. Undated sketches on the backs of envelopes.</p>
+          </scopecontent>
+          <controlaccess>
+            <persname>Fane, Ambrose, Colonel</persname>
+          </controlaccess>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/2/3</unitid>
+            <unittitle>Stowey Regis: Sir Godfrey Tallis, Bart.</unittitle>
+            <unitdate normal="1897/1908">1897-1908</unitdate>
+            <physdesc>
+              <extent>1 file, 58 items</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>The water garden and forecourt, with the architect Ernest Newton. Ends with correspondence with the executors.</p>
+          </scopecontent>
+          <controlaccess>
+            <persname>Tallis, Godfrey, Sir, d. 1908</persname>
+            <persname>Newton, Ernest, 1856-1922, architect</persname>
+          </controlaccess>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/2/4</unitid>
+            <unittitle>Hallatrow Court: Dr. Whitlow</unittitle>
+            <unitdate normal="1904/1915">1904-1915</unitdate>
+            <physdesc>
+              <extent>1 file, 37 items</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>The pergola and long walk, designed with Edwin Lutyens; the tennis lawn dug for potatoes in 1915.</p>
+          </scopecontent>
+          <controlaccess>
+            <persname>Whitlow (Dr.), of Hallatrow Court</persname>
+          </controlaccess>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/2/5</unitid>
+            <unittitle>The Misses Herapath, Marrowfield</unittitle>
+            <unitdate normal="1897/1906">1897-1906</unitdate>
+            <physdesc>
+              <extent>1 file, 22 items</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>A town garden and a garden house by Guy Dawber. The Jubilee planting of 1897 for the town was paid for by the sisters.</p>
+          </scopecontent>
+          <controlaccess>
+            <famname>Herapath family</famname>
+          </controlaccess>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/2/6</unitid>
+            <unittitle>Bath: a garden in Lansdown Crescent</unittitle>
+            <unitdate normal="1890/1899">c. 1890s</unitdate>
+            <physdesc>
+              <extent>1 file, 9 items</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>The client is not named in the papers. Before the letter books begin.</p>
+          </scopecontent>
+          <controlaccess>
+            <geogname>Bath (England)</geogname>
+          </controlaccess>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/2/7</unitid>
+            <unittitle>Exeter: the Close</unittitle>
+            <unitdate normal="1911">[1911?]</unitdate>
+            <physdesc>
+              <extent>1 file, 6 items</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>A scheme for the Dean and Chapter that was not carried out.</p>
+          </scopecontent>
+          <controlaccess>
+            <geogname>Exeter</geogname>
+          </controlaccess>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/2/8</unitid>
+            <unittitle>Marrowfield: the Institute's ground</unittitle>
+            <unitdate normal="1894/1896">1894-1896</unitdate>
+            <physdesc>
+              <extent>1 file, 30 items</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>Her first paid work, for Josiah Pell Thackwray, founder of the Institute. With his letters to her.</p>
+          </scopecontent>
+          <controlaccess>
+            <corpname>Marrowfield Horticultural and Architectural Institute</corpname>
+            <persname>Thackwray, Josiah Pell, 1831-1907</persname>
+          </controlaccess>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/2/9</unitid>
+            <unittitle>Marrowfield: the war memorial</unittitle>
+            <unitdate normal="1919/1920">1919-1920</unitdate>
+            <physdesc>
+              <extent>1 file, 18 items</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>The setting of the memorial, with Edwin Lutyens, and the committee's minutes. Her last work.</p>
+          </scopecontent>
+          <controlaccess>
+            <corpname>Marrowfield Urban District Council</corpname>
+          </controlaccess>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/2/10</unitid>
+            <unittitle>Small commissions and enquiries</unittitle>
+            <unitdate>1895-1920</unitdate>
+            <physdesc>
+              <extent>1 file, 120 items</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>Arranged by year. Mostly single letters asking her terms. Not listed singly.</p>
+          </scopecontent>
+        </c>
+      </c>
+      <c level="series">
+        <did>
+          <unitid>WYN/3</unitid>
+          <unittitle>Planting plans</unittitle>
+          <unitdate normal="1894/1919">1894-1919, n.d.</unitdate>
+          <physdesc>
+            <extent>3 rolls, 44 sheets</extent>
+          </physdesc>
+        </did>
+        <scopecontent>
+          <p>Plans in ink and watercolour on tracing linen and cartridge paper, most signed A.W. Rolled when received and since flattened.</p>
+        </scopecontent>
+        <c level="file">
+          <did>
+            <unitid>WYN/3/1</unitid>
+            <unittitle>Otterleigh: terraces, borders and nut walk</unittitle>
+            <unitdate normal="1894/1908">1894-1908</unitdate>
+            <physdesc>
+              <extent>14 sheets</extent>
+            </physdesc>
+          </did>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/3/2</unitid>
+            <unittitle>Stowey Regis: water garden</unittitle>
+            <unitdate normal="1897">1897</unitdate>
+            <physdesc>
+              <extent>5 sheets</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>One sheet is a tracing from Ernest Newton's office.</p>
+          </scopecontent>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/3/3</unitid>
+            <unittitle>Hallatrow Court: pergola and long walk</unittitle>
+            <unitdate normal="1904">1904</unitdate>
+            <physdesc>
+              <extent>7 sheets</extent>
+            </physdesc>
+            <origination label="Creator">
+              <persname role="draughtsman">Lutyens, Edwin Landseer, Sir, 1869-1944, architect</persname>
+            </origination>
+          </did>
+          <scopecontent>
+            <p>Two sheets are in the hand of Edwin Lutyens.</p>
+          </scopecontent>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/3/4</unitid>
+            <unittitle>Marrowfield: the Institute's ground</unittitle>
+            <unitdate normal="1894">1894</unitdate>
+            <physdesc>
+              <extent>3 sheets</extent>
+            </physdesc>
+          </did>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/3/5</unitid>
+            <unittitle>Marrowfield: the war memorial</unittitle>
+            <unitdate normal="1919">1919</unitdate>
+            <physdesc>
+              <extent>4 sheets</extent>
+            </physdesc>
+          </did>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/3/6</unitid>
+            <unittitle>Unidentified gardens</unittitle>
+            <unitdate>n.d.</unitdate>
+            <physdesc>
+              <extent>11 sheets</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>Borders in section and plan, without names. Some may be exercises set for Miss Marsh.</p>
+          </scopecontent>
+        </c>
+      </c>
+      <c level="series">
+        <did>
+          <unitid>WYN/4</unitid>
+          <unittitle>Nursery orders and accounts</unittitle>
+          <unitdate normal="1894/1920">1894-1920</unitdate>
+          <physdesc>
+            <extent>4 files, 3 volumes</extent>
+          </physdesc>
+        </did>
+        <scopecontent>
+          <p>What she bought, from whom, and what she charged for it.</p>
+        </scopecontent>
+        <c level="file">
+          <did>
+            <unitid>WYN/4/1</unitid>
+            <unittitle>Orders to Thackwray and Sons, later Thackwray Brothers</unittitle>
+            <unitdate normal="1894/1920">1894-1920</unitdate>
+            <physdesc>
+              <extent>1 file, 210 items</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>Carbon order books and the firm's invoices. The headings change from J. P. Thackwray to Thackwray and Sons in 1895 and to Thackwray Brothers in 1907.</p>
+          </scopecontent>
+          <controlaccess>
+            <corpname>J. P. Thackwray</corpname>
+            <corpname>Thackwray Brothers</corpname>
+          </controlaccess>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/4/2</unitid>
+            <unittitle>Orders to James Veitch and Sons, Chelsea</unittitle>
+            <unitdate normal="1894/1913">1894-1913</unitdate>
+            <physdesc>
+              <extent>1 file, 64 items</extent>
+            </physdesc>
+          </did>
+          <controlaccess>
+            <corpname>James Veitch and Sons</corpname>
+          </controlaccess>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/4/3</unitid>
+            <unittitle>Orders to Robert Veitch and Son, Exeter</unittitle>
+            <unitdate normal="1897/1914">1897-1914</unitdate>
+            <physdesc>
+              <extent>1 file, 48 items</extent>
+            </physdesc>
+          </did>
+          <controlaccess>
+            <corpname>Robert Veitch &amp; Son</corpname>
+          </controlaccess>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/4/4</unitid>
+            <unittitle>Seed lists from Kew and from private gardens</unittitle>
+            <unitdate normal="1899/1911">1899-1911</unitdate>
+            <physdesc>
+              <extent>1 file, 23 items</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>Includes lists sent by Ellen Willmott from Warley Place.</p>
+          </scopecontent>
+          <controlaccess>
+            <corpname>Royal Botanic Gardens, Kew</corpname>
+          </controlaccess>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/4/5</unitid>
+            <unittitle>Account books</unittitle>
+            <unitdate normal="1894/1920">1894-1920</unitdate>
+            <physdesc>
+              <extent>3 volumes</extent>
+            </physdesc>
+          </did>
+        </c>
+      </c>
+      <c level="series">
+        <did>
+          <unitid>WYN/5</unitid>
+          <unittitle>Photographs and personal papers</unittitle>
+          <unitdate normal="1887/1921">1887-1921</unitdate>
+          <physdesc>
+            <extent>4 files, 1 item, 5 volumes</extent>
+          </physdesc>
+        </did>
+        <scopecontent>
+          <p>What is neither business nor plan.</p>
+        </scopecontent>
+        <c level="file">
+          <did>
+            <unitid>WYN/5/1</unitid>
+            <unittitle>Photographs by Harold Fenn</unittitle>
+            <unitdate normal="1908/1920">1908-1920</unitdate>
+            <physdesc>
+              <extent>1 file, 83 prints</extent>
+            </physdesc>
+            <origination label="Creator">
+              <persname role="photographer">Fenn, Harold, photographer</persname>
+            </origination>
+          </did>
+          <scopecontent>
+            <p>Gelatin silver prints of Otterleigh, Hallatrow Court and the Institute's ground, most with her notes on the back. Fenn's own negatives and index are a separate collection of the library.</p>
+          </scopecontent>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/5/2</unitid>
+            <unittitle>Notes on her reading</unittitle>
+            <unitdate normal="1899/1919">1899-1919</unitdate>
+            <physdesc>
+              <extent>1 file, 4 notebooks</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>Notes made while reading, keyed to the pages of her own copies, which are in the library with her annotations: Jekyll's Wood and Garden, Repton's Observations and Loudon's Encyclopaedia of Gardening among them.</p>
+          </scopecontent>
+          <relatedmaterial>
+            <p>In the library, with her annotations: <bibref><title>Wood and garden : notes and thoughts, practical and critical, of a working amateur</title> <num type="library">ELA-L0301</num></bibref>; <bibref><title>Observations on the theory and practice of landscape gardening</title> <num type="library">ELA-L0314</num></bibref>; <bibref><title>An encyclopaedia of gardening</title> <num type="library">ELA-L0308</num></bibref>.</p>
+          </relatedmaterial>
+          <controlaccess>
+            <persname>Jekyll, Gertrude, 1843-1932, garden designer</persname>
+            <persname>Repton, Humphry, 1752-1818</persname>
+            <persname>Loudon, J. C. (John Claudius), 1783-1843</persname>
+          </controlaccess>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/5/3</unitid>
+            <unittitle>Diaries</unittitle>
+            <unitdate normal="1887/1893">1887-1893</unitdate>
+            <physdesc>
+              <extent>5 volumes</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>Before she practised: visits to gardens in England and, in 1891, Italy.</p>
+          </scopecontent>
+        </c>
+        <c level="item">
+          <did>
+            <unitid>WYN/5/4</unitid>
+            <unittitle>Lecture to the Institute: On the planting of small gardens</unittitle>
+            <unitdate normal="1911">1911</unitdate>
+            <physdesc>
+              <extent>1 item, 22 leaves</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>Typescript with her corrections. Printed by the Institute in 1912.</p>
+          </scopecontent>
+          <controlaccess>
+            <corpname>Marrowfield Horticultural and Architectural Institute</corpname>
+          </controlaccess>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/5/5</unitid>
+            <unittitle>Will and codicils (copies)</unittitle>
+            <unitdate normal="1919/1921">1919-1921</unitdate>
+            <physdesc>
+              <extent>1 file, 4 items</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>Her executor was the younger Josiah Thackwray.</p>
+          </scopecontent>
+          <controlaccess>
+            <persname>Thackwray, Josiah, 1866-1939</persname>
+          </controlaccess>
+        </c>
+      </c>
+      <c level="series">
+        <did>
+          <unitid>WYN/6</unitid>
+          <unittitle>Papers about the collection</unittitle>
+          <unitdate normal="1921/2003">1921-2003</unitdate>
+          <physdesc>
+            <extent>3 files</extent>
+          </physdesc>
+          <origination label="Creator">
+            <corpname>Marrowfield Institute of Garden and Building Arts</corpname>
+          </origination>
+        </did>
+        <scopecontent>
+          <p>Added by the library. Not Miss Wynter's own.</p>
+        </scopecontent>
+        <c level="file">
+          <did>
+            <unitid>WYN/6/1</unitid>
+            <unittitle>The bequest: correspondence of the Institute and the executors</unittitle>
+            <unitdate normal="1921/1923">1921-1923</unitdate>
+            <physdesc>
+              <extent>1 file, 35 items</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>Includes the list of her books made by the Institute in 1923.</p>
+          </scopecontent>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/6/2</unitid>
+            <unittitle>Enquiries about the papers</unittitle>
+            <unitdate normal="1976/2003">1976-2003</unitdate>
+            <physdesc>
+              <extent>1 file</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>Letters from researchers and the library's replies.</p>
+          </scopecontent>
+          <accessrestrict>
+            <p>Closed until 2054: contains the personal data of living persons.</p>
+          </accessrestrict>
+        </c>
+        <c level="file">
+          <did>
+            <unitid>WYN/6/3</unitid>
+            <unittitle>The archivist's working notes</unittitle>
+            <unitdate normal="2003">2003</unitdate>
+            <physdesc>
+              <extent>1 file</extent>
+            </physdesc>
+          </did>
+          <scopecontent>
+            <p>Notes made while listing. Kept as a record of how the list was made.</p>
+          </scopecontent>
+        </c>
+      </c>
+    </dsc>
+  </archdesc>
+</ead>

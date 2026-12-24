@@ -23,9 +23,11 @@ public class HelpTrainingTests(WorkbenchFixture wb)
         Assert.Contains("href=\"/help/training/history\"", top);
         Assert.Contains("href=\"/help/training/files/library.marcxml\"", top);
         Assert.Contains("href=\"/help/training/files/key.json\"", top);
+        Assert.Contains("href=\"/help/training/files/archive.ead.xml\"", top);
+        Assert.Contains("<ead>", await anyone.GetStringAsync("/help/training/files/archive.ead.xml"));
         Assert.DoesNotContain(".md\"", top);
 
-        foreach (var step in new[] { "01-a-project-from-a-file", "04-the-desk", "08-adding-a-file", "history" })
+        foreach (var step in new[] { "01-a-project-from-a-file", "04-the-desk", "08-the-archive", "history" })
         {
             var page = await anyone.GetStringAsync("/help/training/" + step);
             Assert.Contains("href=\"/help/training\"", page);

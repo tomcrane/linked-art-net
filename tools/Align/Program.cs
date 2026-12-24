@@ -286,6 +286,7 @@ switch (args[0])
         var training = Option("--folder") ?? "training";
         var made = LinkedArtNet.Alignment.Training.TrainingSet.Make(training, int.Parse(Option("--ordinary") ?? "400"), int.Parse(Option("--seed") ?? "1894"));
         Console.WriteLine($"{training}: {made.Ordinary:N0} ordinary records and {made.Planted:N0} planted; {made.Names:N0} names in the key, {made.Alone:N0} expected to be settled with no person.");
+        Console.WriteLine($"{training}: the archive, {made.Descriptions:N0} descriptions with {made.ArchiveNames:N0} names in its key.");
         return 0;
     }
 
@@ -922,7 +923,8 @@ switch (args[0])
     case "collect-export":
     {
         // one collect of an export that is not MARC (XML of any make) by the project's OWN rules: which field names a record and
-        // which fields are gathered into which contexts are in its manifest (manifest --use-rules); --create makes the strings
+        // which fields are gathered into which contexts are in its manifest (manifest --use-rules); --create makes the strings.
+        // An archive's descriptions as EAD are read by what is known of EAD, whatever the rules say (--system archive)
         var file = Option("--file") ?? throw new ArgumentException("--file <export .xml> is required");
         var system = Option("--system") ?? "library";
         var collect = Option("--collect") ?? Path.GetFileNameWithoutExtension(file);

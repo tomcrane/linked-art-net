@@ -1,0 +1,1468 @@
+{
+ "ref": "WYN",
+ "level": "collection",
+ "title": "Papers of Adelaide Wynter, garden designer",
+ "date": "1887-1921 (with additions to 2003)",
+ "normal": "1887/2003",
+ "extent": "14 boxes, 14 volumes and 3 rolls",
+ "repository": "The Example Library and Archive",
+ "bioghist": "Adelaide Wynter (1862-1921) designed gardens in Somerset, Devon and Dorset from 1894 until her death. She was self-taught, from books and from other people's gardens; her diaries record visits to English gardens from 1887 and to Italy in 1891. Her first paid work was the ground of the <corpname>Marrowfield Horticultural and Architectural Institute</corpname>, for its founder Josiah Pell Thackwray. She corresponded with Gertrude Jekyll for twenty-six years and worked with the architects Edwin Lutyens, Ernest Newton and Guy Dawber. She took one pupil, Winifred Marsh. She left her library and working papers to the Institute.",
+ "scope": "The working papers of a provincial garden designer, nearly complete: letter books, client files, planting plans, nursery orders and accounts, photographs and notebooks. The letter books are press copies of what she sent; letters received are in the client files.",
+ "custodhist": "Bequeathed to the Marrowfield Horticultural and Architectural Institute in 1921 and received in 1923. Kept in the trunks they arrived in until listed in 2003.",
+ "arrangement": "In six series. The first five keep the order in which Miss Wynter left her papers; the sixth was added by the library.",
+ "names": [
+  {
+   "el": "persname",
+   "as": "creator",
+   "written": "Wynter, Adelaide, 1862-1921, garden designer",
+   "answer": "own:wynter-adelaide",
+   "why": "The library's catalogue has her as Wynter, Adelaide, 1862-1921, and without dates, and as Wynter, A.: all one woman, and the project's own."
+  },
+  {
+   "el": "subject",
+   "as": "names",
+   "written": "Gardens--England--Design",
+   "answer": "sh85053102",
+   "alone": false,
+   "why": "A heading with a place hung in the middle of it."
+  },
+  {
+   "el": "subject",
+   "as": "names",
+   "written": "Women landscape architects",
+   "answer": "sh85147638"
+  },
+  {
+   "el": "genreform",
+   "as": "names",
+   "written": "Letter books",
+   "answer": "aat:300026693"
+  },
+  {
+   "el": "genreform",
+   "as": "names",
+   "written": "Planting plans",
+   "answer": "aat:300034145"
+  },
+  {
+   "el": "corpname",
+   "as": "text",
+   "written": "Marrowfield Horticultural and Architectural Institute",
+   "answer": "own:institute",
+   "why": "Tagged in the biographical note."
+  }
+ ],
+ "children": [
+  {
+   "n": 1,
+   "level": "series",
+   "title": "Letter books",
+   "date": "1894-1920",
+   "normal": "1894/1920",
+   "extent": "6 volumes",
+   "scope": "Press-copy letter books of outgoing letters, indexed by Miss Wynter at the front of each volume. The principal correspondents are her clients in Somerset, Devon and Dorset; the nurserymen who supplied her, <corpname>Thackwray and Sons</corpname> of Marrowfield above all; and other designers and architects, among them Gertrude Jekyll, Edwin Lutyens, Thomas Mawson, Harold Peto and Ellen Willmott. Letters to Miss Jekyll run through all six volumes. The letters were listed singly; names were indexed for the series and for a few letters only.",
+   "names": [
+    {
+     "el": "persname",
+     "as": "names",
+     "written": "Jekyll, Gertrude, 1843-1932, garden designer",
+     "answer": "n82020050",
+     "why": "Named once here, at the head of the series, for the thirteen letters to her below: none of those repeats it."
+    },
+    {
+     "el": "persname",
+     "as": "names",
+     "written": "Lutyens, Edwin Landseer, Sir, 1869-1944, architect",
+     "answer": "n81094255",
+     "why": "As the library has him, with his profession added."
+    },
+    {
+     "el": "persname",
+     "as": "names",
+     "written": "Mawson, Thomas H.",
+     "answer": "n80056768",
+     "alone": false,
+     "why": "No dates and an initial: the archivist wrote the name as the letter has it. The landscape architect of Windermere, Thomas Hayton Mawson, 1861-1933."
+    },
+    {
+     "el": "persname",
+     "as": "names",
+     "written": "Peto, Harold Ainsworth, 1854-1933, architect and garden designer",
+     "answer": "nr96022053",
+     "alone": false,
+     "why": "The authority has him as Peto, Harold A. (Harold Ainsworth), 1854-1933: the archivist's fuller form finds nothing, and he is to be looked for."
+    },
+    {
+     "el": "persname",
+     "as": "names",
+     "written": "Willmott, Ellen Ann, 1858-1934, horticulturist",
+     "answer": "n81117386",
+     "why": "The library has her as Willmott, E. A. (Ellen Ann), 1858-1934: the same woman under the fuller form.",
+     "alone": false
+    },
+    {
+     "el": "persname",
+     "as": "names",
+     "written": "Tipping, Henry Avray, 1855-1933",
+     "answer": "nr95041924"
+    },
+    {
+     "el": "corpname",
+     "as": "names",
+     "written": "Thackwray and Sons, nurserymen, Marrowfield",
+     "answer": "own:thackwray-firm",
+     "why": "The Marrowfield firm, which the library's catalogue has under half a dozen forms. In no authority file."
+    },
+    {
+     "el": "corpname",
+     "as": "names",
+     "written": "Thackwray Brothers",
+     "answer": "own:thackwray-firm",
+     "why": "The same firm after 1907."
+    },
+    {
+     "el": "corpname",
+     "as": "names",
+     "written": "James Veitch & Sons, Chelsea",
+     "answer": "no2001073790",
+     "why": "The London nursery, with its place added by the archivist: the authority's James Veitch & Sons.",
+     "alone": false
+    },
+    {
+     "el": "corpname",
+     "as": "names",
+     "written": "Veitch, Exeter",
+     "answer": "own:veitch-exeter",
+     "cites": "lcnaf:no2001073790",
+     "why": "WRONG NUMBER, planted: the archivist gave the Chelsea firm's number to the Exeter one. Robert Veitch & Son of Exeter was a separate business; the number belongs to James Veitch & Sons.",
+     "alone": false
+    },
+    {
+     "el": "corpname",
+     "as": "names",
+     "written": "Royal Horticultural Society",
+     "answer": "n80002921",
+     "alone": false,
+     "why": "Without the qualifier the authority gives it."
+    },
+    {
+     "el": "geogname",
+     "as": "names",
+     "written": "Marrowfield (England)",
+     "answer": "own:marrowfield",
+     "why": "The invented town. In no gazetteer.",
+     "alone": false
+    },
+    {
+     "el": "corpname",
+     "as": "text",
+     "written": "Thackwray and Sons",
+     "answer": "own:thackwray-firm",
+     "why": "Tagged in the series' description, not indexed: the firm again, in the form the library's catalogue has most often."
+    }
+   ],
+   "children": [
+    {
+     "n": 1,
+     "level": "file",
+     "title": "Letter book A",
+     "date": "Mar. 1894-1895",
+     "normal": "1894-03/1895",
+     "extent": "1 volume, 212 leaves",
+     "scope": "Begins with the laying out of the Institute's ground at Marrowfield, her first paid work.",
+     "children": [
+      {
+       "n": 1,
+       "level": "item",
+       "title": "To J. P. Thackwray, accepting the laying out of the Institute's ground",
+       "date": "3 Mar. 1894",
+       "normal": "1894-03-03",
+       "scope": "The first letter in the book. She asks for the loan of two men and a boy for a fortnight."
+      },
+      {
+       "n": 2,
+       "level": "item",
+       "title": "To the same, with a list of trees",
+       "date": "17 Mar. 1894",
+       "normal": "1894-03-17"
+      },
+      {
+       "n": 3,
+       "level": "item",
+       "title": "To Messrs. Veitch, Chelsea, for hardy azaleas",
+       "date": "[Apr. 1894]",
+       "normal": "1894-04"
+      },
+      {
+       "n": 4,
+       "level": "item",
+       "title": "To Mrs. Prowse, Otterleigh, on the lower terrace",
+       "date": "2 June 1894",
+       "normal": "1894-06-02",
+       "scope": "She will not have bedding out under the south wall and says why at length."
+      },
+      {
+       "n": 5,
+       "level": "item",
+       "title": "To the same",
+       "date": "9 June 1894",
+       "normal": "1894-06-09"
+      },
+      {
+       "n": 6,
+       "level": "item",
+       "title": "To Col. Fane, declining to alter the drive at Combe Sarsden",
+       "date": "n.d. [summer 1894]",
+       "normal": "1894"
+      },
+      {
+       "n": 7,
+       "level": "item",
+       "title": "To Miss Jekyll, Munstead, introducing herself",
+       "date": "30 Sept. 1894",
+       "normal": "1894-09-30",
+       "scope": "She has read the articles in The Garden and asks whether she may call when next in Surrey.",
+       "names": [
+        {
+         "el": "persname",
+         "as": "names",
+         "written": "Jekyll, Gertrude, 1843-1932, garden designer",
+         "answer": "n82020050",
+         "why": "The archivist's form: the library's heading with her calling added. The same woman as the library's Jekyll, Gertrude, 1843-1932."
+        }
+       ]
+      },
+      {
+       "n": 8,
+       "level": "item",
+       "title": "To the Secretary, Royal Horticultural Society, about the Drill Hall show",
+       "date": "14 Oct. 1894",
+       "normal": "1894-10-14"
+      },
+      {
+       "n": 9,
+       "level": "item",
+       "title": "To J. Pascoe, foreman, with his wages and instructions for the winter",
+       "date": "Michaelmas 1894",
+       "normal": "1894-09-29"
+      },
+      {
+       "n": 10,
+       "level": "item",
+       "title": "To Mrs. Prowse, with the account",
+       "date": "1 Dec. 1894",
+       "normal": "1894-12-01"
+      },
+      {
+       "n": 11,
+       "level": "item",
+       "title": "To Thackwray and Sons, complaining of the yews sent",
+       "date": "12 Jan. 1895",
+       "normal": "1895-01-12"
+      },
+      {
+       "n": 12,
+       "level": "item",
+       "title": "To the same, withdrawing the complaint",
+       "date": "20 Jan. 1895",
+       "normal": "1895-01-20"
+      },
+      {
+       "n": 13,
+       "level": "item",
+       "title": "To Miss Jekyll, with thanks for the visit and a note on the grey border",
+       "date": "Feb. 1895",
+       "normal": "1895-02"
+      },
+      {
+       "n": 14,
+       "level": "item",
+       "title": "To an unnamed nurseryman at Exeter, for pears on the quince",
+       "date": "[1895?]",
+       "normal": "1895"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "level": "file",
+     "title": "Letter book B",
+     "date": "1897",
+     "normal": "1897",
+     "extent": "1 volume, 198 leaves",
+     "scope": "The Jubilee year. The book for 1896 is wanting and was so when the papers were received.",
+     "children": [
+      {
+       "n": 1,
+       "level": "item",
+       "title": "To Mrs. Earle, Woodlands, Cobham, thanking her for her book",
+       "date": "4 Jan. 1897",
+       "normal": "1897-01-04",
+       "scope": "She disagrees about the pruning of roses and says so.",
+       "names": [
+        {
+         "el": "persname",
+         "as": "names",
+         "written": "Earle, C. W., Mrs., 1836-1925",
+         "answer": "nb2006019753",
+         "cites": "lcnaf:nb2006019753",
+         "why": "The archivist looked this one up and gave the authority's number with the name."
+        }
+       ]
+      },
+      {
+       "n": 2,
+       "level": "item",
+       "title": "To Sir Godfrey Tallis, with a scheme for the water garden at Stowey Regis",
+       "date": "19 Feb. 1897",
+       "normal": "1897-02-19"
+      },
+      {
+       "n": 3,
+       "level": "item",
+       "title": "To the same",
+       "date": "2 Mar. 1897",
+       "normal": "1897-03-02"
+      },
+      {
+       "n": 4,
+       "level": "item",
+       "title": "To H. A. Peto, on Italian stonework and where it is to be had",
+       "date": "2 Mar. 1897",
+       "normal": "1897-03-02"
+      },
+      {
+       "n": 5,
+       "level": "item",
+       "title": "To Miss Willmott, Warley Place, begging a root of the white Martagon",
+       "date": "May 1897",
+       "normal": "1897-05"
+      },
+      {
+       "n": 6,
+       "level": "item",
+       "title": "To the Misses Herapath, on the Jubilee planting at Marrowfield",
+       "date": "11 June 1897",
+       "normal": "1897-06-11"
+      },
+      {
+       "n": 7,
+       "level": "item",
+       "title": "To the Chairman, Marrowfield Urban District Council, on the same",
+       "date": "22 June 1897",
+       "normal": "1897-06-22"
+      },
+      {
+       "n": 8,
+       "level": "item",
+       "title": "To J. Pascoe, on staking",
+       "date": "n.d."
+      },
+      {
+       "n": 9,
+       "level": "item",
+       "title": "To Messrs. Veitch, Exeter, for the Otterleigh order",
+       "date": "3 Aug. 1897",
+       "normal": "1897-08-03"
+      },
+      {
+       "n": 10,
+       "level": "item",
+       "title": "To Mrs. Prowse",
+       "date": "28 Aug. 1897",
+       "normal": "1897-08-28"
+      },
+      {
+       "n": 11,
+       "level": "item",
+       "title": "To Miss Jekyll, on the use of yucca",
+       "date": "Sept. 1897",
+       "normal": "1897-09",
+       "scope": "A long letter, six leaves, with two sketches of a border in section."
+      },
+      {
+       "n": 12,
+       "level": "item",
+       "title": "To E. Newton, architect, on the forecourt at Stowey Regis",
+       "date": "5 Nov. 1897",
+       "normal": "1897-11-05"
+      },
+      {
+       "n": 13,
+       "level": "item",
+       "title": "To the same, with levels",
+       "date": "30 Nov. 1897",
+       "normal": "1897-11-30"
+      },
+      {
+       "n": 14,
+       "level": "item",
+       "title": "To her sister, on the year's work",
+       "date": "Christmas 1897",
+       "normal": "1897-12-25",
+       "scope": "The only family letter copied into the books."
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "level": "file",
+     "title": "Letter book C",
+     "date": "1900-1901",
+     "normal": "1900/1901",
+     "extent": "1 volume, 240 leaves",
+     "scope": "Includes her letters on first reading the books of Gertrude Jekyll and Thomas Mawson.",
+     "children": [
+      {
+       "n": 1,
+       "level": "item",
+       "title": "To Miss Jekyll, on reading Wood and Garden",
+       "date": "8 Jan. 1900",
+       "normal": "1900-01-08",
+       "scope": "She has annotated her copy throughout and lists her disagreements by page.",
+       "names": [
+        {
+         "el": "persname",
+         "as": "names",
+         "written": "Jekyll, Gertrude, 1843-1932, garden designer",
+         "answer": "n82020050"
+        }
+       ],
+       "link": [
+        "ELA-L0301"
+       ]
+      },
+      {
+       "n": 2,
+       "level": "item",
+       "title": "To E. L. Lutyens, 29 Bloomsbury Square, on the steps at Otterleigh",
+       "date": "3 Feb. 1900",
+       "normal": "1900-02-03"
+      },
+      {
+       "n": 3,
+       "level": "item",
+       "title": "To the same, with a tracing",
+       "date": "10 Feb. 1900",
+       "normal": "1900-02-10"
+      },
+      {
+       "n": 4,
+       "level": "item",
+       "title": "To Thackwray and Sons, for 400 lavender",
+       "date": "Mar. 1900",
+       "normal": "1900-03"
+      },
+      {
+       "n": 5,
+       "level": "item",
+       "title": "To the Rev. S. Aldous, on the churchyard yews at Combe Sarsden",
+       "date": "17 Apr. 1900",
+       "normal": "1900-04-17"
+      },
+      {
+       "n": 6,
+       "level": "item",
+       "title": "To T. H. Mawson, Windermere, acknowledging The Art and Craft of Garden Making",
+       "date": "[May 1900]",
+       "normal": "1900-05"
+      },
+      {
+       "n": 7,
+       "level": "item",
+       "title": "To R. Blomfield, on the formal garden and its critics",
+       "date": "2 July 1900",
+       "normal": "1900-07-02"
+      },
+      {
+       "n": 8,
+       "level": "item",
+       "title": "To Col. Fane",
+       "date": "20 July 1900",
+       "normal": "1900-07-20"
+      },
+      {
+       "n": 9,
+       "level": "item",
+       "title": "To Miss Marsh, offering her a place as pupil",
+       "date": "n.d. [1900 or 1901]",
+       "normal": "1900/1901"
+      },
+      {
+       "n": 10,
+       "level": "item",
+       "title": "To Miss Jekyll",
+       "date": "14 Jan. 1901",
+       "normal": "1901-01-14",
+       "scope": "Thanks for Home and Garden; the Queen's death; snowdrops."
+      },
+      {
+       "n": 11,
+       "level": "item",
+       "title": "To the Editor, Country Life, declining to write on Otterleigh",
+       "date": "6 Mar. 1901",
+       "normal": "1901-03-06"
+      },
+      {
+       "n": 12,
+       "level": "item",
+       "title": "To H. Avray Tipping, on the same subject, less politely",
+       "date": "9 Mar. 1901",
+       "normal": "1901-03-09"
+      },
+      {
+       "n": 13,
+       "level": "item",
+       "title": "To Messrs. Veitch, Chelsea",
+       "date": "Oct. 1901",
+       "normal": "1901-10"
+      },
+      {
+       "n": 14,
+       "level": "item",
+       "title": "To Messrs. Veitch, Exeter",
+       "date": "Oct. 1901",
+       "normal": "1901-10"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "level": "file",
+     "title": "Letter book D",
+     "date": "1904-1905",
+     "normal": "1904/1905",
+     "extent": "1 volume, 230 leaves",
+     "scope": "Work with architects: Edwin Lutyens at Hallatrow Court, Guy Dawber, and the Sapperton craftsmen.",
+     "children": [
+      {
+       "n": 1,
+       "level": "item",
+       "title": "To E. L. Lutyens, on the pergola at Hallatrow Court",
+       "date": "12 Jan. 1904",
+       "normal": "1904-01-12"
+      },
+      {
+       "n": 2,
+       "level": "item",
+       "title": "To the same",
+       "date": "1 Feb. 1904",
+       "normal": "1904-02-01"
+      },
+      {
+       "n": 3,
+       "level": "item",
+       "title": "To Dr. Whitlow, Hallatrow Court, with the estimate",
+       "date": "1 Feb. 1904",
+       "normal": "1904-02-01"
+      },
+      {
+       "n": 4,
+       "level": "item",
+       "title": "To J. Pascoe",
+       "date": "Lady Day 1904",
+       "normal": "1904-03-25"
+      },
+      {
+       "n": 5,
+       "level": "item",
+       "title": "To H. Inigo Triggs, on his measured drawings of Montacute",
+       "date": "7 May 1904",
+       "normal": "1904-05-07",
+       "names": [
+        {
+         "el": "persname",
+         "as": "names",
+         "written": "Triggs, H. Inigo (Harry Inigo), 1876-1923, architect",
+         "answer": "nr89004918"
+        }
+       ]
+      },
+      {
+       "n": 6,
+       "level": "item",
+       "title": "To Miss Willmott, on the Lindley Library appeal",
+       "date": "23 June 1904",
+       "normal": "1904-06-23"
+      },
+      {
+       "n": 7,
+       "level": "item",
+       "title": "To the Secretary, Royal Horticultural Society, enclosing two guineas",
+       "date": "July 1904",
+       "normal": "1904-07"
+      },
+      {
+       "n": 8,
+       "level": "item",
+       "title": "To E. Guy Dawber, on a garden house for the Misses Herapath",
+       "date": "3 Sept. 1904",
+       "normal": "1904-09-03"
+      },
+      {
+       "n": 9,
+       "level": "item",
+       "title": "To the same",
+       "date": "n.d."
+      },
+      {
+       "n": 10,
+       "level": "item",
+       "title": "To Thackwray and Sons, on the death of the elder Mr. Thackwray's brother",
+       "date": "12 Nov. 1904",
+       "normal": "1904-11-12"
+      },
+      {
+       "n": 11,
+       "level": "item",
+       "title": "To Miss Jekyll, on Some English Gardens and Mr. Elgood's drawings",
+       "date": "2 Feb. 1905",
+       "normal": "1905-02-02"
+      },
+      {
+       "n": 12,
+       "level": "item",
+       "title": "To Ernest Gimson, Sapperton, for a garden seat in oak",
+       "date": "Apr. 1905",
+       "normal": "1905-04"
+      },
+      {
+       "n": 13,
+       "level": "item",
+       "title": "To Ernest Barnsley, on the same",
+       "date": "19 Apr. 1905",
+       "normal": "1905-04-19"
+      },
+      {
+       "n": 14,
+       "level": "item",
+       "title": "To an unknown correspondent, on the colour of gates",
+       "date": "[1905?]",
+       "normal": "1905"
+      }
+     ],
+     "names": [
+      {
+       "el": "persname",
+       "as": "names",
+       "written": "Dawber, E. Guy (Edward Guy), 1861-1938",
+       "answer": "n86068837"
+      },
+      {
+       "el": "persname",
+       "as": "names",
+       "written": "Gimson, Ernest, 1864-1919",
+       "answer": "n80138978"
+      },
+      {
+       "el": "persname",
+       "as": "names",
+       "written": "Barnsley, Ernest, 1863-1926",
+       "answer": "n77001284"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "level": "file",
+     "title": "Letter book E",
+     "date": "1908-1910",
+     "normal": "1908/1910",
+     "extent": "1 volume, 221 leaves",
+     "scope": "The firm of Thackwray changes its style; Harold Fenn begins to photograph her gardens.",
+     "children": [
+      {
+       "n": 1,
+       "level": "item",
+       "title": "To Thackwray Brothers, on the change in the firm",
+       "date": "15 Jan. 1908",
+       "normal": "1908-01-15",
+       "scope": "She congratulates the brothers on the new style and asks that her account be carried over."
+      },
+      {
+       "n": 2,
+       "level": "item",
+       "title": "To Josiah Thackwray, on the Institute's library",
+       "date": "3 Feb. 1908",
+       "normal": "1908-02-03"
+      },
+      {
+       "n": 3,
+       "level": "item",
+       "title": "To H. Fenn, chemist, Marrowfield, asking him to photograph the Otterleigh borders in July",
+       "date": "Feb. 1908",
+       "normal": "1908-02"
+      },
+      {
+       "n": 4,
+       "level": "item",
+       "title": "To the same, with thanks and an order for twelve prints",
+       "date": "20 July 1908",
+       "normal": "1908-07-20"
+      },
+      {
+       "n": 5,
+       "level": "item",
+       "title": "To Miss Jekyll, with three of Mr. Fenn's photographs",
+       "date": "8 Aug. 1908",
+       "normal": "1908-08-08"
+      },
+      {
+       "n": 6,
+       "level": "item",
+       "title": "To Lawrence Weaver, Country Life, consenting at last to an article",
+       "date": "11 Sept. 1908",
+       "normal": "1908-09-11",
+       "names": [
+        {
+         "el": "persname",
+         "as": "names",
+         "written": "Weaver, Lawrence, 1876-1930, architectural writer",
+         "answer": "n82110083",
+         "alone": false,
+         "why": "The authority's heading with his calling added, which the library does not have: he is to be looked for."
+        }
+       ]
+      },
+      {
+       "n": 7,
+       "level": "item",
+       "title": "To the same, correcting the proof",
+       "date": "2 Oct. 1908",
+       "normal": "1908-10-02"
+      },
+      {
+       "n": 8,
+       "level": "item",
+       "title": "To Sir Godfrey Tallis's executors",
+       "date": "Dec. 1908",
+       "normal": "1908-12"
+      },
+      {
+       "n": 9,
+       "level": "item",
+       "title": "To R. S. Lorimer, Edinburgh, on a commission she cannot take",
+       "date": "6 Mar. 1909",
+       "normal": "1909-03-06"
+      },
+      {
+       "n": 10,
+       "level": "item",
+       "title": "To Miss Marsh, in London",
+       "date": "n.d. [before 1910]",
+       "normal": "1909"
+      },
+      {
+       "n": 11,
+       "level": "item",
+       "title": "To Mrs. Prowse, on the King's death and the postponed garden party",
+       "date": "14 May 1910",
+       "normal": "1910-05-14"
+      },
+      {
+       "n": 12,
+       "level": "item",
+       "title": "To E. L. Lutyens, on Hestercombe, which she has seen and admires with reservations",
+       "date": "June 1910",
+       "normal": "1910-06"
+      },
+      {
+       "n": 13,
+       "level": "item",
+       "title": "To the Society for the Protection of Ancient Buildings, on the wall at Combe Sarsden",
+       "date": "1 Nov. 1910",
+       "normal": "1910-11-01"
+      },
+      {
+       "n": 14,
+       "level": "item",
+       "title": "To Thackwray Brothers, for roses",
+       "date": "28 Dec. 1910",
+       "normal": "1910-12-28"
+      }
+     ],
+     "names": [
+      {
+       "el": "persname",
+       "as": "names",
+       "written": "Fenn, Harold, photographer",
+       "answer": "own:fenn-harold",
+       "why": "The Marrowfield chemist whose photographs the library also holds. In no authority file."
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "level": "file",
+     "title": "Letter book F",
+     "date": "Aug. 1914-Dec. 1920",
+     "normal": "1914-08/1920-12",
+     "extent": "1 volume, 187 leaves",
+     "scope": "The war years and after. Far fewer letters were copied; the last is of December 1920, three months before her death.",
+     "children": [
+      {
+       "n": 1,
+       "level": "item",
+       "title": "To Miss Marsh",
+       "date": "4 Aug. 1914",
+       "normal": "1914-08-04",
+       "scope": "Written on the day war was declared. The men will go; what is to be done with the borders."
+      },
+      {
+       "n": 2,
+       "level": "item",
+       "title": "To J. Pascoe, on his son's enlisting",
+       "date": "Sept. 1914",
+       "normal": "1914-09"
+      },
+      {
+       "n": 3,
+       "level": "item",
+       "title": "To Dr. Whitlow, on turning the tennis lawn at Hallatrow to potatoes",
+       "date": "12 Jan. 1915",
+       "normal": "1915-01-12"
+      },
+      {
+       "n": 4,
+       "level": "item",
+       "title": "To the Secretary, Royal Horticultural Society, on the War Relief Fund",
+       "date": "3 Mar. 1915",
+       "normal": "1915-03-03"
+      },
+      {
+       "n": 5,
+       "level": "item",
+       "title": "To Miss Jekyll",
+       "date": "1916",
+       "scope": "Undated beyond the year. On growing vegetables decently."
+      },
+      {
+       "n": 6,
+       "level": "item",
+       "title": "To Mrs. Pascoe, on the death of her son",
+       "date": "9 July 1916",
+       "normal": "1916-07-09"
+      },
+      {
+       "n": 7,
+       "level": "item",
+       "title": "To Miss Willmott",
+       "date": "Feb. 1917",
+       "normal": "1917-02"
+      },
+      {
+       "n": 8,
+       "level": "item",
+       "title": "To Miss Marsh",
+       "date": "11 Nov. 1918",
+       "normal": "1918-11-11"
+      },
+      {
+       "n": 9,
+       "level": "item",
+       "title": "To E. L. Lutyens, on the war memorial at Marrowfield",
+       "date": "20 Jan. 1919",
+       "normal": "1919-01-20"
+      },
+      {
+       "n": 10,
+       "level": "item",
+       "title": "To the Chairman, Marrowfield Urban District Council, on the same",
+       "date": "3 Feb. 1919",
+       "normal": "1919-02-03"
+      },
+      {
+       "n": 11,
+       "level": "item",
+       "title": "To Josiah Thackwray, on the Institute and her books",
+       "date": "May 1919",
+       "normal": "1919-05",
+       "scope": "The first mention of the bequest. She asks whether the Institute would house a designer's library and working papers."
+      },
+      {
+       "n": 12,
+       "level": "item",
+       "title": "To Miss Jekyll, on being old",
+       "date": "17 June 1920",
+       "normal": "1920-06-17"
+      },
+      {
+       "n": 13,
+       "level": "item",
+       "title": "To Thackwray Brothers, closing her account",
+       "date": "Oct. 1920",
+       "normal": "1920-10"
+      },
+      {
+       "n": 14,
+       "level": "item",
+       "title": "To Miss Marsh, with instructions for the papers",
+       "date": "2 Dec. 1920",
+       "normal": "1920-12-02",
+       "scope": "The last letter copied. Which papers are to go to the Institute and which are to be burnt."
+      }
+     ],
+     "names": [
+      {
+       "el": "persname",
+       "as": "names",
+       "written": "Marsh, Winifred",
+       "answer": "own:marsh-winifred",
+       "why": "Her pupil from 1901 and later her assistant. In no authority file."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "level": "series",
+   "title": "Client files",
+   "date": "c. 1890-1920",
+   "normal": "1890/1920",
+   "extent": "10 files",
+   "scope": "One file for each client or place, as she kept them, in her own order. Each holds the client's letters, her estimates and accounts, and planting lists; the plans themselves are in series 3.",
+   "names": [
+    {
+     "el": "subject",
+     "as": "names",
+     "written": "Gardens--Design",
+     "answer": "sh85053102"
+    },
+    {
+     "el": "subject",
+     "as": "names",
+     "written": "Landscape architecture",
+     "answer": "sh85074398",
+     "alone": false,
+     "why": "Two authority rows share this description; either is taken."
+    },
+    {
+     "el": "geogname",
+     "as": "names",
+     "written": "Somerset (England)",
+     "answer": "tgn:7012032"
+    }
+   ],
+   "children": [
+    {
+     "n": 1,
+     "level": "file",
+     "title": "Otterleigh, near Taunton: Mrs. Lavinia Prowse",
+     "date": "1894-1912",
+     "normal": "1894/1912",
+     "extent": "1 file, 96 items",
+     "scope": "Her longest commission: the terraces, the grey borders and the nut walk at Otterleigh for Mrs. Prowse. Includes estimates, planting lists, letters from Mrs. Prowse and from Edwin Lutyens, who designed the steps in 1900, and Harold Fenn's photographs of July 1908.",
+     "names": [
+      {
+       "el": "persname",
+       "as": "names",
+       "written": "Prowse, Lavinia (Mrs.), of Otterleigh",
+       "answer": "own:prowse-lavinia",
+       "why": "A client. Invented, and in no authority file."
+      },
+      {
+       "el": "geogname",
+       "as": "names",
+       "written": "Taunton (England)",
+       "answer": "tgn:7011240",
+       "why": "The Somerset town."
+      },
+      {
+       "el": "persname",
+       "as": "names",
+       "written": "Lutyens, Edwin Landseer, Sir, 1869-1944, architect",
+       "answer": "n81094255"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "level": "file",
+     "title": "Combe Sarsden: Col. Ambrose Fane",
+     "date": "1894-1903, n.d.",
+     "normal": "1894/1903",
+     "extent": "1 file, 41 items",
+     "scope": "The drive, which she declined to alter, and the churchyard, for which she corresponded with the rector, the Rev. Septimus Aldous. Undated sketches on the backs of envelopes.",
+     "names": [
+      {
+       "el": "persname",
+       "as": "names",
+       "written": "Fane, Ambrose, Colonel",
+       "answer": "own:fane-ambrose"
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "level": "file",
+     "title": "Stowey Regis: Sir Godfrey Tallis, Bart.",
+     "date": "1897-1908",
+     "normal": "1897/1908",
+     "extent": "1 file, 58 items",
+     "scope": "The water garden and forecourt, with the architect Ernest Newton. Ends with correspondence with the executors.",
+     "names": [
+      {
+       "el": "persname",
+       "as": "names",
+       "written": "Tallis, Godfrey, Sir, d. 1908",
+       "answer": "own:tallis-godfrey",
+       "why": "A client. The archivist gave the year of death, which is all the papers tell of him."
+      },
+      {
+       "el": "persname",
+       "as": "names",
+       "written": "Newton, Ernest, 1856-1922, architect",
+       "answer": "n85049406"
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "level": "file",
+     "title": "Hallatrow Court: Dr. Whitlow",
+     "date": "1904-1915",
+     "normal": "1904/1915",
+     "extent": "1 file, 37 items",
+     "scope": "The pergola and long walk, designed with Edwin Lutyens; the tennis lawn dug for potatoes in 1915.",
+     "names": [
+      {
+       "el": "persname",
+       "as": "names",
+       "written": "Whitlow (Dr.), of Hallatrow Court",
+       "answer": "own:whitlow-dr",
+       "alone": false,
+       "why": "A surname and a title: all the papers give. The project's own."
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "level": "file",
+     "title": "The Misses Herapath, Marrowfield",
+     "date": "1897-1906",
+     "normal": "1897/1906",
+     "extent": "1 file, 22 items",
+     "scope": "A town garden and a garden house by Guy Dawber. The Jubilee planting of 1897 for the town was paid for by the sisters.",
+     "names": [
+      {
+       "el": "famname",
+       "as": "names",
+       "written": "Herapath family",
+       "answer": "own:herapath-family",
+       "why": "Two sisters entered by the archivist as a family, and the project's own. The authority file has a Herapath family, and a name that matches exactly is taken: nothing says it is these two sisters of Marrowfield. A confident match that is wrong.",
+       "alone": false
+      }
+     ]
+    },
+    {
+     "n": 6,
+     "level": "file",
+     "title": "Bath: a garden in Lansdown Crescent",
+     "date": "c. 1890s",
+     "normal": "1890/1899",
+     "extent": "1 file, 9 items",
+     "scope": "The client is not named in the papers. Before the letter books begin.",
+     "names": [
+      {
+       "el": "geogname",
+       "as": "names",
+       "written": "Bath (England)",
+       "answer": "tgn:7011197"
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "level": "file",
+     "title": "Exeter: the Close",
+     "date": "[1911?]",
+     "normal": "1911",
+     "extent": "1 file, 6 items",
+     "scope": "A scheme for the Dean and Chapter that was not carried out.",
+     "names": [
+      {
+       "el": "geogname",
+       "as": "names",
+       "written": "Exeter",
+       "answer": "tgn:7011953",
+       "alone": false,
+       "why": "No qualifier. The city in Devon, where Messrs. Veitch also were; there are Exeters in New Hampshire and Ontario."
+      }
+     ]
+    },
+    {
+     "n": 8,
+     "level": "file",
+     "title": "Marrowfield: the Institute's ground",
+     "date": "1894-1896",
+     "normal": "1894/1896",
+     "extent": "1 file, 30 items",
+     "scope": "Her first paid work, for Josiah Pell Thackwray, founder of the Institute. With his letters to her.",
+     "names": [
+      {
+       "el": "corpname",
+       "as": "names",
+       "written": "Marrowfield Horticultural and Architectural Institute",
+       "answer": "own:institute",
+       "why": "The institution itself under its first name."
+      },
+      {
+       "el": "persname",
+       "as": "names",
+       "written": "Thackwray, Josiah Pell, 1831-1907",
+       "answer": "own:thackwray-josiah-pell",
+       "why": "The founder: the elder of the two Josiahs."
+      }
+     ]
+    },
+    {
+     "n": 9,
+     "level": "file",
+     "title": "Marrowfield: the war memorial",
+     "date": "1919-1920",
+     "normal": "1919/1920",
+     "extent": "1 file, 18 items",
+     "scope": "The setting of the memorial, with Edwin Lutyens, and the committee's minutes. Her last work.",
+     "names": [
+      {
+       "el": "corpname",
+       "as": "names",
+       "written": "Marrowfield Urban District Council",
+       "answer": "own:marrowfield-council"
+      }
+     ]
+    },
+    {
+     "n": 10,
+     "level": "file",
+     "title": "Small commissions and enquiries",
+     "date": "1895-1920",
+     "extent": "1 file, 120 items",
+     "scope": "Arranged by year. Mostly single letters asking her terms. Not listed singly."
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "level": "series",
+   "title": "Planting plans",
+   "date": "1894-1919, n.d.",
+   "normal": "1894/1919",
+   "extent": "3 rolls, 44 sheets",
+   "scope": "Plans in ink and watercolour on tracing linen and cartridge paper, most signed A.W. Rolled when received and since flattened.",
+   "children": [
+    {
+     "n": 1,
+     "level": "file",
+     "title": "Otterleigh: terraces, borders and nut walk",
+     "date": "1894-1908",
+     "normal": "1894/1908",
+     "extent": "14 sheets"
+    },
+    {
+     "n": 2,
+     "level": "file",
+     "title": "Stowey Regis: water garden",
+     "date": "1897",
+     "normal": "1897",
+     "extent": "5 sheets",
+     "scope": "One sheet is a tracing from Ernest Newton's office."
+    },
+    {
+     "n": 3,
+     "level": "file",
+     "title": "Hallatrow Court: pergola and long walk",
+     "date": "1904",
+     "normal": "1904",
+     "extent": "7 sheets",
+     "scope": "Two sheets are in the hand of Edwin Lutyens.",
+     "names": [
+      {
+       "el": "persname",
+       "as": "creator",
+       "written": "Lutyens, Edwin Landseer, Sir, 1869-1944, architect",
+       "answer": "n81094255",
+       "role": "draughtsman",
+       "why": "A creator of this file beside Miss Wynter: two of its sheets are his."
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "level": "file",
+     "title": "Marrowfield: the Institute's ground",
+     "date": "1894",
+     "normal": "1894",
+     "extent": "3 sheets"
+    },
+    {
+     "n": 5,
+     "level": "file",
+     "title": "Marrowfield: the war memorial",
+     "date": "1919",
+     "normal": "1919",
+     "extent": "4 sheets"
+    },
+    {
+     "n": 6,
+     "level": "file",
+     "title": "Unidentified gardens",
+     "date": "n.d.",
+     "extent": "11 sheets",
+     "scope": "Borders in section and plan, without names. Some may be exercises set for Miss Marsh."
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "level": "series",
+   "title": "Nursery orders and accounts",
+   "date": "1894-1920",
+   "normal": "1894/1920",
+   "extent": "4 files, 3 volumes",
+   "scope": "What she bought, from whom, and what she charged for it.",
+   "children": [
+    {
+     "n": 1,
+     "level": "file",
+     "title": "Orders to Thackwray and Sons, later Thackwray Brothers",
+     "date": "1894-1920",
+     "normal": "1894/1920",
+     "extent": "1 file, 210 items",
+     "scope": "Carbon order books and the firm's invoices. The headings change from J. P. Thackwray to Thackwray and Sons in 1895 and to Thackwray Brothers in 1907.",
+     "names": [
+      {
+       "el": "corpname",
+       "as": "names",
+       "written": "J. P. Thackwray",
+       "answer": "own:thackwray-firm",
+       "why": "The firm under its founder's name, as the earliest invoices have it; not the man."
+      },
+      {
+       "el": "corpname",
+       "as": "names",
+       "written": "Thackwray Brothers",
+       "answer": "own:thackwray-firm"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "level": "file",
+     "title": "Orders to James Veitch and Sons, Chelsea",
+     "date": "1894-1913",
+     "normal": "1894/1913",
+     "extent": "1 file, 64 items",
+     "names": [
+      {
+       "el": "corpname",
+       "as": "names",
+       "written": "James Veitch and Sons",
+       "answer": "no2001073790",
+       "alone": false,
+       "why": "With 'and' for the ampersand, and no place."
+      }
+     ]
+    },
+    {
+     "n": 3,
+     "level": "file",
+     "title": "Orders to Robert Veitch and Son, Exeter",
+     "date": "1897-1914",
+     "normal": "1897/1914",
+     "extent": "1 file, 48 items",
+     "names": [
+      {
+       "el": "corpname",
+       "as": "names",
+       "written": "Robert Veitch & Son",
+       "answer": "own:veitch-exeter",
+       "why": "The Exeter firm under its own name."
+      }
+     ]
+    },
+    {
+     "n": 4,
+     "level": "file",
+     "title": "Seed lists from Kew and from private gardens",
+     "date": "1899-1911",
+     "normal": "1899/1911",
+     "extent": "1 file, 23 items",
+     "scope": "Includes lists sent by Ellen Willmott from Warley Place.",
+     "names": [
+      {
+       "el": "corpname",
+       "as": "names",
+       "written": "Royal Botanic Gardens, Kew",
+       "answer": "n79128005"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "level": "file",
+     "title": "Account books",
+     "date": "1894-1920",
+     "normal": "1894/1920",
+     "extent": "3 volumes"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "level": "series",
+   "title": "Photographs and personal papers",
+   "date": "1887-1921",
+   "normal": "1887/1921",
+   "extent": "4 files, 1 item, 5 volumes",
+   "scope": "What is neither business nor plan.",
+   "children": [
+    {
+     "n": 1,
+     "level": "file",
+     "title": "Photographs by Harold Fenn",
+     "date": "1908-1920",
+     "normal": "1908/1920",
+     "extent": "1 file, 83 prints",
+     "scope": "Gelatin silver prints of Otterleigh, Hallatrow Court and the Institute's ground, most with her notes on the back. Fenn's own negatives and index are a separate collection of the library.",
+     "names": [
+      {
+       "el": "persname",
+       "as": "creator",
+       "written": "Fenn, Harold, photographer",
+       "answer": "own:fenn-harold",
+       "role": "photographer"
+      }
+     ]
+    },
+    {
+     "n": 2,
+     "level": "file",
+     "title": "Notes on her reading",
+     "date": "1899-1919",
+     "normal": "1899/1919",
+     "extent": "1 file, 4 notebooks",
+     "scope": "Notes made while reading, keyed to the pages of her own copies, which are in the library with her annotations: Jekyll's Wood and Garden, Repton's Observations and Loudon's Encyclopaedia of Gardening among them.",
+     "names": [
+      {
+       "el": "persname",
+       "as": "names",
+       "written": "Jekyll, Gertrude, 1843-1932, garden designer",
+       "answer": "n82020050"
+      },
+      {
+       "el": "persname",
+       "as": "names",
+       "written": "Repton, Humphry, 1752-1818",
+       "answer": "n82045345"
+      },
+      {
+       "el": "persname",
+       "as": "names",
+       "written": "Loudon, J. C. (John Claudius), 1783-1843",
+       "answer": "n79143079"
+      }
+     ],
+     "link": [
+      "ELA-L0301",
+      "ELA-L0314",
+      "ELA-L0308"
+     ]
+    },
+    {
+     "n": 3,
+     "level": "file",
+     "title": "Diaries",
+     "date": "1887-1893",
+     "normal": "1887/1893",
+     "extent": "5 volumes",
+     "scope": "Before she practised: visits to gardens in England and, in 1891, Italy."
+    },
+    {
+     "n": 4,
+     "level": "item",
+     "title": "Lecture to the Institute: On the planting of small gardens",
+     "date": "1911",
+     "normal": "1911",
+     "extent": "1 item, 22 leaves",
+     "scope": "Typescript with her corrections. Printed by the Institute in 1912.",
+     "names": [
+      {
+       "el": "corpname",
+       "as": "names",
+       "written": "Marrowfield Horticultural and Architectural Institute",
+       "answer": "own:institute"
+      }
+     ]
+    },
+    {
+     "n": 5,
+     "level": "file",
+     "title": "Will and codicils (copies)",
+     "date": "1919-1921",
+     "normal": "1919/1921",
+     "extent": "1 file, 4 items",
+     "scope": "Her executor was the younger Josiah Thackwray.",
+     "names": [
+      {
+       "el": "persname",
+       "as": "names",
+       "written": "Thackwray, Josiah, 1866-1939",
+       "answer": "own:thackwray-josiah-the-younger",
+       "why": "The executor: the younger of the two Josiahs, the founder's son."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "level": "series",
+   "title": "Papers about the collection",
+   "date": "1921-2003",
+   "normal": "1921/2003",
+   "extent": "3 files",
+   "scope": "Added by the library. Not Miss Wynter's own.",
+   "names": [
+    {
+     "el": "corpname",
+     "as": "creator",
+     "written": "Marrowfield Institute of Garden and Building Arts",
+     "answer": "own:institute",
+     "why": "The institution under its name of 1934 to 1976, as creator of these later papers."
+    }
+   ],
+   "children": [
+    {
+     "n": 1,
+     "level": "file",
+     "title": "The bequest: correspondence of the Institute and the executors",
+     "date": "1921-1923",
+     "normal": "1921/1923",
+     "extent": "1 file, 35 items",
+     "scope": "Includes the list of her books made by the Institute in 1923."
+    },
+    {
+     "n": 2,
+     "level": "file",
+     "title": "Enquiries about the papers",
+     "date": "1976-2003",
+     "normal": "1976/2003",
+     "extent": "1 file",
+     "scope": "Letters from researchers and the library's replies.",
+     "access": "Closed until 2054: contains the personal data of living persons."
+    },
+    {
+     "n": 3,
+     "level": "file",
+     "title": "The archivist's working notes",
+     "date": "2003",
+     "normal": "2003",
+     "extent": "1 file",
+     "scope": "Notes made while listing. Kept as a record of how the list was made."
+    }
+   ]
+  }
+ ]
+}

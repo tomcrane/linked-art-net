@@ -66,7 +66,17 @@ HIS WORDS THAT GOVERN WHAT FOLLOWS:
    `training-ada`: line 12, seven families over it, the Thackwrays among them; pmc-2026 as it was (182 over).
    NOT SEEN in the browser: the Families page at the build's stop (tests only). His earlier answer (doc 20,
    question 4) was the guide "in the docs site I think": it is not there yet.
-   STILL: the archive set and the third (Dublin Core) set; the key's `alone` from a measured build with the "how am I doing" page (one reading, built
+   THE ARCHIVE SET, design AGREED 2026-12-24 ("Yes, this all sounds good"): the Wynter papers as EAD, which the
+   bench learns to read WITHOUT project rules, as it reads MARC (nothing reads EAD today); added AFTER the
+   library walk as a second source from Settings (the guide's last page becomes "adding the archive"); about 120
+   descriptions (a collection, five series, about 30 files, about 85 items); lessons: names at a level above, a
+   person met in both sources under another form, an item that points at a library record, a creator as written,
+   awkward dates, a closed file left out by a rule the learner sets, names only in the prose; scope notes written
+   RICH IN NAMES that the bench does not yet read (recognition by a model is later, his word; doc 21, with his
+   note of the same day on what such a reading could say beyond names: correspondence, the development of ideas).
+   ORDER: the EAD reader first (tested on published samples too), the generator's archive part and key, an
+   output profile for an archive from the workbench, the leave-out rule from a page, a guide page and pictures.
+   THEN the third (Dublin Core) set, which needs the page where a person confirms how an unknown file is read; the key's `alone` from a measured build with the "how am I doing" page (one reading, built
    together); places and publishers in the key; a second file for guide 08; a button to remove a project; the
    starter of a project able to add a colleague; invented titles repeat (the "reprint, perhaps" hint fires
    falsely); the front page says no family is worth sorting on a small project.

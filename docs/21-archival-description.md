@@ -34,3 +34,22 @@ stopped. WHAT COMES BACK is a file of readings, uploaded like any other source: 
 a readable list, taken back whole if wrong, and coming to the desk as readings of prose, not as catalogued
 names. FIRST MEASURE before promising anything: one whole archive of about 9,000 nodes, counted in sessions and
 in errors over a read sample.
+
+WHAT THE READING COULD SAY, BEYOND NAMES (the owner, 2026-12-24; for the longer term, nothing to build now). If a
+frontier model reads an archive's description to find the people, bodies and places in it, "that process can
+also track what is actually being said and generate more linked data". Some is already in the Linked Art model:
+provenance that can be drawn out of the text, and some "influenced by". There is "potentially more rich
+information", "particularly in webs of correspondence, in the development of ideas, and more", for an
+application that reads the output; he does not know whether ontologies exist for it, nor how much Linked Art
+covers. His example: IIIF's longstanding flagship case is bringing together both sides of a correspondence held
+in different archives; IIIF gives the visual means "once you have worked out the boundaries", and this reading
+could work out much more, "especially if it's also reading the letters". Prior art he names: Mapping the
+Republic of Letters (republicofletters.net), which had neither modern models nor a Linked Art model to meet.
+TO FIND OUT before any design (mine, from memory, each to be checked): what Linked Art can already say of a
+letter (a text made by one person; an addressee has no pattern of its own that I know of), of an event several
+people took part in, and of one thing influencing another; what the wider CIDOC CRM family adds (an extension
+for argument and belief; one for social relations); what the letters community exchanges (the TEI's
+correspondence description and its interchange format; Early Modern Letters Online); and how a statement drawn
+from prose says WHO OR WHAT READ IT and from which words, so that it never passes for a cataloguer's
+(help without false authority). Reading EAD for names this way is also deferred by his word of the same day:
+the bench first learns to read EAD's own fields.

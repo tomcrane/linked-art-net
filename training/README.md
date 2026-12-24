@@ -12,10 +12,13 @@ the alignment workbench on a catalogue that belongs to nobody. The design is [do
 | `lessons.json` | The planted records, written by hand: each shows one kind of decision, with the answer for every name. |
 | `houses.json` | The planted HOUSES, written by hand: a publisher, firm, society or museum under every name it was written by, each name said to be the same thing, a part of it, or another thing apart, with the reason. The generator puts each name in as many records as its line says (numbered `ELA-H`). It is the key to the Families page. |
 | `archive.json` | The ARCHIVE, written by hand: the papers of Adelaide Wynter as a collection, its series, files and items, with the answer for every name a description tags. |
+| `photographs.json` | The PHOTOGRAPHS, written by hand: a photographer's index cards as rows, with the answer for every name in a column of names. |
 | `library.marcxml` | MADE: the library's catalogue. |
 | `key.json` | MADE: the answer key, a line for every name in every record. |
 | `archive.ead.xml` | MADE: the archive's descriptions as EAD 2002, the file an archive's system exports. |
 | `archive-key.json` | MADE: the archive's answer key, a line for every name the file tags, under the reference of its description. |
+| `photographs.csv` | MADE: the photographs as the spreadsheet volunteers kept, saved as CSV with their own column names. |
+| `photographs-key.json` | MADE: the photographs' answer key, a line for every name in the photographer, place and people columns, under the photograph's number. |
 
 The made files come from the others by `Align make-training --folder training` (the same seed makes the same
 files); they are kept here so that a learner needs no tool to get them. A workbench carries them too: its Help
@@ -45,6 +48,11 @@ and commit them.
   Thesaurus of Geographic Names and Art & Architecture Thesaurus (ODC-By 1.0, © J. Paul Getty Trust) and the Library
   of Congress Subject Headings, each looked up in this project's store. One identifier is WRONG on purpose (the
   Exeter nursery is given the Chelsea firm's number), as the key says.
+- **The photographs** (`photographs.json`): Harold Fenn, his cards and every photograph listed are invented (Claude
+  Fable 5.2, December 2026). The gardens other than those of the archive, and the people said to be shown in them, are
+  real, and NO SUCH PHOTOGRAPHS EXIST: nothing there says a real person was photographed, or was anywhere on any date.
+  The places are records of the Getty Thesaurus of Geographic Names (ODC-By 1.0, © J. Paul Getty Trust), each looked up
+  in this project's store.
 - **The people** (`sources/people.tsv`): headings and identifiers from the Library of Congress Name Authority File
   (public domain) and the Getty Union List of Artist Names (ODC-By 1.0, © J. Paul Getty Trust), as loaded into this
   project's store in 2026: those ULAN describes as architects, landscape architects or gardeners that the Library

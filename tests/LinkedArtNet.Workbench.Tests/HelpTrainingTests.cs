@@ -27,7 +27,7 @@ public class HelpTrainingTests(WorkbenchFixture wb)
         Assert.Contains("<ead>", await anyone.GetStringAsync("/help/training/files/archive.ead.xml"));
         Assert.DoesNotContain(".md\"", top);
 
-        foreach (var step in new[] { "01-a-project-from-a-file", "04-the-desk", "08-the-archive", "history" })
+        foreach (var step in new[] { "01-a-project-from-a-file", "04-the-desk", "08-the-archive", "09-the-photographs", "history" })
         {
             var page = await anyone.GetStringAsync("/help/training/" + step);
             Assert.Contains("href=\"/help/training\"", page);

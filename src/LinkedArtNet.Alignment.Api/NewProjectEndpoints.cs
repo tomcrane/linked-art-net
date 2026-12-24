@@ -116,12 +116,14 @@ public static class NewProjectEndpoints
     /// </summary>
     internal static (List<FieldChoice>? Choices, string? Wrong) Held(Wire.ReadingChoices? reading, string path)
     {
-        var choices = SourceReadings.Tidy((reading?.Fields ?? []).Select(f => new FieldChoice(f.Field, f.Is, f.Names, f.Separator)));
+        // what a record is, and what each field's names are to it, are part of the reading: nothing is assumed of either
+        var recordIs = SourceReadings.TidyRecord(reading?.RecordIs);
+        var choices = SourceReadings.Tidy((reading?.Fields ?? []).Select(f => new FieldChoice(f.Field, f.Is, f.Names, f.Separator, f.Role)), recordIs);
         try
         {
             var described = ExportProfiler.Profile(path);
             if (described.Records == 0) return (null, "No record could be read from the file.");
-            return SourceReadings.Wrong(choices, described.Fields.Select(f => f.Path)) is { } wrong ? (null, wrong) : (choices, null);
+            return SourceReadings.Wrong(choices, described.Fields.Select(f => f.Path), recordIs) is { } wrong ? (null, wrong) : (choices, null);
         }
         catch (Exception e) when (e is System.Xml.XmlException or InvalidDataException or FormatException or IOException or NotSupportedException) { return (null, "The file could not be read: " + e.Message); }
     }
@@ -358,6 +360,7 @@ public static class NewProjectEndpoints
                 if (unreadBody is not null) return Refuse(StatusCodes.Status400BadRequest, "Not a reading", unreadBody);
             }
             var readings = new Dictionary<string, List<FieldChoice>>(StringComparer.Ordinal);
+            var recordKinds = new Dictionary<string, string?>(StringComparer.Ordinal);
             var (_, incoming) = Incoming(options.Folders.Exports, login);
             // where each file will lie as the project's own, and where it waits now
             var placed = new List<(Asked File, string ExportName, string Path, string Waiting)>();
@@ -387,6 +390,7 @@ public static class NewProjectEndpoints
                 var (choices, wrongReading) = Held(itsReading, x.Waiting);
                 if (choices is null) return Refuse(StatusCodes.Status400BadRequest, "Not a reading that can stand", $"\"{x.File.Plain}\": {wrongReading}");
                 readings[x.File.System] = choices;
+                recordKinds[x.File.System] = SourceReadings.TidyRecord(itsReading.RecordIs);
             }
             var body = placed.FirstOrDefault(x => x.File.Sent);
             if (body.File is not null && http.Request.ContentLength > Limit(options)) return Unreadable(TooLarge(options), StatusCodes.Status413PayloadTooLarge);
@@ -423,7 +427,7 @@ public static class NewProjectEndpoints
             foreach (var (source, choices) in readings)
             {
                 rules.Systems.Remove(source);
-                var (added, clash) = SourceReadings.AddTo(rules, source, choices, OtherMake(placed.First(x => x.File.System == source).Waiting) == "delimited");
+                var (added, clash) = SourceReadings.AddTo(rules, source, choices, OtherMake(placed.First(x => x.File.System == source).Waiting) == "delimited", recordKinds[source]);
                 if (added is null) { Forget(arrived); return Refuse(StatusCodes.Status400BadRequest, "Not a system's name", clash!); }
                 rules = added;
             }
@@ -603,7 +607,7 @@ public static class NewProjectEndpoints
             ProjectManifest? withReading = null;
             if (reading is not null)
             {
-                (withReading, var clash) = SourceReadings.AddTo(rules, sys, reading, columns);
+                (withReading, var clash) = SourceReadings.AddTo(rules, sys, reading, columns, SourceReadings.TidyRecord(confirmed?.RecordIs));
                 if (withReading is null) return Refuse(StatusCodes.Status400BadRequest, "Not a system's name", clash!);
             }
             if (await BusyAsync(jobs, key, ct)) return Refuse(StatusCodes.Status409Conflict, "A job of the project is under way", "A job of the project waits or runs (a build, a matching, a file being read). A file is added when it has ended.");

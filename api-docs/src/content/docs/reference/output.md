@@ -131,8 +131,23 @@ that is an archive's descriptions is passed over when none is named and the proj
 | `credit` | where the profile's first decisions came from |
 | `archive` | `true` where the system is an archive's descriptions (EAD): it is written by its levels and has no table of fields, so `rows` is empty and nothing is undecided |
 | `archives` | the project's systems that are an archive's descriptions |
+| `recordIs` | for a system read [as a person confirmed](../readings/): what a record of it is, `text` (a work and its copies), `image` or `object` (one object each); `null` for any other system |
+| `others` | the project's other systems read as a person confirmed, which a writing of this system writes too: for each, `system`, `recordIs`, `fields` (the rows of its own profile) and `undecided` (those nobody has decided). Empty for an archive |
 
 A row's `as` is `null` while undecided, and `nothing` when a person has left it out, which needs a `reason`.
+
+Three kinds a row can become say what a record is to **another thing of the project**, and are `offered` for any
+system written by its fields:
+
+| `as` | |
+| --- | --- |
+| `link` | the field's value is the **number of another record of the project** (a library's record, a description of an archive, a row of another file). The two documents are linked: the record gets an attribute assignment named "Related record" that points at the other's document. A number no record of the project's other sources has is kept as a note under the field's name, and counted at every writing. Several numbers in one value are divided by the mark the source's [reading](../readings/) gives the field |
+| `shown` | for a row of names: what a picture shows. Written for a source whose records are images: the image's visual work `represents` each. For any other source the names are counted as not placed |
+| `made-at` | for a row of places: where it was made, on the record's production (`took_place_at`). Written for a source whose records are images or other objects; for a text, counted as not placed |
+
+For a source whose records are **images or other objects**, `maker` is who carried out the record's production,
+`year` its time span, and `subject` (of an image) what its visual work is `about`; what is said only of a text
+and its copies (a publisher, a language, where a copy is kept) is counted as not placed.
 
 ```http
 PUT /v1/projects/{project}/output-profile

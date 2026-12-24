@@ -99,7 +99,8 @@ public static class OutputEndpoints
     /// <summary>The profile as a page shows it, with whether the export it is written from is where the back end reads exports.</summary>
     private static Wire.OutputProfileView ViewOf(Project project, string? system, ApiOptions options)
     {
-        var saved = ProjectManifest.FromJson(project.ManifestJson).Output;
+        var manifest = ProjectManifest.FromJson(project.ManifestJson);
+        var saved = manifest.Output;
         var systems = saved.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();
         var kinds = OutputKinds.All.Select(k => new Wire.OutputProfileKind(k.Key, k.Value, OutputProfiles.Offered.Contains(k.Key), [.. OutputProfiles.ConceptsFor(k.Key).Select(c => new Wire.OutputConcept(c.Id, c.Label))])).ToList();
         // an archive's descriptions have no table of fields: where no system is named, one that is written by its fields comes first
@@ -121,7 +122,12 @@ public static class OutputEndpoints
         return new(true, profile.System, systems, profile.ExportName, state, profile.Records, profile.Undecided.Count(),
             [.. profile.Rows.Select((r, i) => new Wire.OutputProfileRow(i, r.Field, r.Code, NameOf(r), r.Records, r.Values, r.Sample, r.As, r.Kind is null ? null : new Wire.OutputConcept(r.Kind.Id, r.Kind.Label), r.Label,
                 r.On, r.Administrative, r.Reason, OutputProfiles.Changeable(r), r.Matches, r.Then))],
-            kinds, profile.Credit.Length == 0 ? null : profile.Credit, profile.IsArchive, archives);
+            kinds, profile.Credit.Length == 0 ? null : profile.Credit, profile.IsArchive, archives,
+            manifest.RulesOf(profile.System) is { } confirmed ? confirmed.RecordIs ?? Import.SourceReadings.Text : null,
+            // the other sources a writing of this one writes too: as the job "write-output" takes them (none beside an archive's own writing)
+            profile.IsArchive ? [] : [.. saved.Where(kv => !kv.Value.IsArchive && !string.Equals(kv.Key, profile.System, StringComparison.OrdinalIgnoreCase) && manifest.RulesOf(kv.Key) is not null)
+                .OrderBy(kv => kv.Key, StringComparer.Ordinal)
+                .Select(kv => new Wire.OutputOtherSource(kv.Key, manifest.RulesOf(kv.Key)!.RecordIs ?? Import.SourceReadings.Text, kv.Value.Rows.Count, kv.Value.Undecided.Count()))]);
     }
 
     /// <summary>The project's archive sources as the writer reads them: each source that is an archive's descriptions with its descriptions and the make of its export; and those that could not be read.</summary>

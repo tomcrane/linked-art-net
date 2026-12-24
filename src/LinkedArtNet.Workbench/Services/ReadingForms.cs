@@ -30,6 +30,8 @@ public static class ReadingForms
         /// <summary>"" (a value is one name), ";", "|", ",", "and", "line" (a line break) or "other" (the mark typed in <see cref="Other"/>).</summary>
         public string? Sep { get; set; }
         public string? Other { get; set; }
+        /// <summary>What the field's names are to a record ("maker", "shown", "about", "made-at"); nothing where it is not asked or not yet said.</summary>
+        public string? Role { get; set; }
     }
 
     /// <summary>The marks offered for a value that holds several names, each with the word the form posts for it.</summary>
@@ -37,12 +39,14 @@ public static class ReadingForms
         [("", "one name in each"), (";", "several, divided by ;"), ("|", "several, divided by |"), (",", "several, divided by ,"), ("and", "several, divided by \"and\""), ("line", "several, one to a line"), ("other", "several, divided by:")];
 
     /// <summary>The form's rows as the reading the back end is asked with: a row with nothing chosen is a field that is not read.</summary>
-    public static ReadingChoices Choices(IEnumerable<FieldForm>? rows) => new(
+    /// <param name="recordIs">What a record of the file is, as the form says; nothing where it is not yet said.</param>
+    public static ReadingChoices Choices(IEnumerable<FieldForm>? rows, string? recordIs = null) => new(
     [
         .. (rows ?? []).Where(r => !string.IsNullOrWhiteSpace(r.Field) && !string.IsNullOrWhiteSpace(r.Is))
             .Select(r => new FieldChoice(r.Field!, r.Is!.Trim(), string.IsNullOrWhiteSpace(r.Names) ? null : r.Names.Trim(),
-                r.Sep switch { null or "" => null, "and" => " and ", "line" => "\n", "other" => string.IsNullOrWhiteSpace(r.Other) ? null : r.Other, var mark => mark })),
-    ]);
+                r.Sep switch { null or "" => null, "and" => " and ", "line" => "\n", "other" => string.IsNullOrWhiteSpace(r.Other) ? null : r.Other, var mark => mark },
+                string.IsNullOrWhiteSpace(r.Role) ? null : r.Role.Trim())),
+    ], string.IsNullOrWhiteSpace(recordIs) ? null : recordIs.Trim());
 
     /// <summary>What the form's row shows for a choice's mark: the word posted, and the mark typed where it is none of those offered.</summary>
     public static (string Posted, string Other) Shown(string? separator) => separator switch
@@ -69,6 +73,8 @@ public sealed class FileReadingView
     public required FileReading File { get; init; }
     /// <summary>The choices the form shows: those offered, or those last posted.</summary>
     public required IReadOnlyList<FieldChoice> Choices { get; init; }
+    /// <summary>What a record of the file is, as the form shows it: as last posted, or as the source's saved reading says; nothing before a person has said.</summary>
+    public string? RecordIs { get; init; }
     /// <summary>What the reading last tried would give, and the reading itself; null before any was tried.</summary>
     public ReadingTrial? Trial { get; init; }
     public ReadingChoices? Tried { get; init; }

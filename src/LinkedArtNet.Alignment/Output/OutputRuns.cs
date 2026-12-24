@@ -35,29 +35,7 @@ public static class OutputRuns
         var lines = new List<string>();
         Dictionary<string, (string, string?)>? others = null;
         if (otherSystem is not null && workPath is not null)
-        {
-            others = new(StringComparer.Ordinal);
-            foreach (var (id, title) in await store.RecordTitlesAsync(project.Dataset, otherSystem, ct))
-                others[id.ToUpperInvariant()] = ($"{project.IdentifierBase.TrimEnd('/')}/{workPath.Trim('/')}/{id}", title);
-            var known = others.Count;
-            writtenFolder ??= Path.Combine(folder, workPath.Trim('/').Replace('/', Path.DirectorySeparatorChar));
-            if (Directory.Exists(writtenFolder))
-            {
-                var written = Directory.EnumerateFiles(writtenFolder, "*.json").ToDictionary(f => Path.GetFileNameWithoutExtension(f).ToUpperInvariant(), f => f, StringComparer.Ordinal);
-                foreach (var id in others.Keys.Where(k => !written.ContainsKey(k)).ToList()) others.Remove(id);
-                // a written record the store does not hold (the export was written without being collected) is offered too, named by its document
-                foreach (var (id, file) in written.Where(w => !others.ContainsKey(w.Key)))
-                {
-                    string? label = null;
-                    try { using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(file)); label = doc.RootElement.TryGetProperty("_label", out var l) ? l.GetString() : null; }
-                    catch (Exception e) when (e is IOException or System.Text.Json.JsonException) { }
-                    others[id] = ($"{project.IdentifierBase.TrimEnd('/')}/{workPath.Trim('/')}/{Path.GetFileNameWithoutExtension(file)}", label);
-                    known++;
-                }
-                lines.Add($"archive: of {known:N0} records of \"{otherSystem}\" a description may point at, {others.Count:N0} have a written document ({known - others.Count:N0} left out by the profile are not offered: an address for one stays a web page)");
-            }
-            else lines.Add($"archive: NOT CHECKED which of the {known:N0} records of \"{otherSystem}\" are written (no folder of them; write the records first): a link may point at a record the profile leaves out");
-        }
+            others = await RecordsOfAsync(store, project, folder, otherSystem, workPath, writtenFolder, lines, "archive", "a description may point at", "an address for one stays a web page", ct);
         else lines.Add("archive: the project has no saved output profile for other records: every address is written as a web page");
         foreach (var line in lines) progress?.Report(line);
         // what the project has decided is not written (a draft, one not open): its saved rules
@@ -65,6 +43,76 @@ public static class OutputRuns
         var report = await new ArchiveOutput(store) { OtherRecords = others, LeaveOut = leaveOut, SourceSystem = archiveSystem ?? Import.DScribeArchiveCollector.DescriptionSystem }.WriteAsync(project.Dataset, project.IdentifierBase, exportFile, folder, limit, under, progress, ct);
         lines.AddRange(report.Summary());
         return new Archive(report, lines);
+    }
+
+    /// <summary>
+    /// The records of one source system of the project's that another record may point at, by their number in capitals: each
+    /// with the address of its document (below <paramref name="workPath"/>) and its title. Only those that were WRITTEN,
+    /// where the folder of them is there to look in (<paramref name="writtenFolder"/>, or where <paramref name="folder"/>
+    /// holds them): a profile leaves some out whole, and a link to one of those would lead nowhere. What was found is said in
+    /// <paramref name="lines"/>, in the words of whoever asks.
+    /// </summary>
+    internal static async Task<Dictionary<string, (string, string?)>> RecordsOfAsync(IAlignmentStore store, Project project, string folder, string otherSystem, string workPath, string? writtenFolder,
+        List<string> lines, string who, string pointedBy, string otherwise, CancellationToken ct)
+    {
+        var others = new Dictionary<string, (string, string?)>(StringComparer.Ordinal);
+        foreach (var (id, title) in await store.RecordTitlesAsync(project.Dataset, otherSystem, ct))
+            others[id.ToUpperInvariant()] = ($"{project.IdentifierBase.TrimEnd('/')}/{workPath.Trim('/')}/{id}", title);
+        var known = others.Count;
+        writtenFolder ??= Path.Combine(folder, workPath.Trim('/').Replace('/', Path.DirectorySeparatorChar));
+        if (Directory.Exists(writtenFolder))
+        {
+            var written = Directory.EnumerateFiles(writtenFolder, "*.json").ToDictionary(f => Path.GetFileNameWithoutExtension(f).ToUpperInvariant(), f => f, StringComparer.Ordinal);
+            foreach (var id in others.Keys.Where(k => !written.ContainsKey(k)).ToList()) others.Remove(id);
+            // a written record the store does not hold (the export was written without being collected) is offered too, named by its document
+            foreach (var (id, file) in written.Where(w => !others.ContainsKey(w.Key)))
+            {
+                string? label = null;
+                try { using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(file)); label = doc.RootElement.TryGetProperty("_label", out var l) ? l.GetString() : null; }
+                catch (Exception e) when (e is IOException or System.Text.Json.JsonException) { }
+                others[id] = ($"{project.IdentifierBase.TrimEnd('/')}/{workPath.Trim('/')}/{Path.GetFileNameWithoutExtension(file)}", label);
+                known++;
+            }
+            lines.Add($"{who}: of {known:N0} records of \"{otherSystem}\" {pointedBy}, {others.Count:N0} have a written document ({known - others.Count:N0} left out by the profile are not offered: {otherwise})");
+        }
+        else lines.Add($"{who}: NOT CHECKED which of the {known:N0} records of \"{otherSystem}\" are written (no folder of them; write the records first): a link may point at a record the profile leaves out");
+        return others;
+    }
+
+    /// <summary>
+    /// THE RECORDS A FIELD MAY GIVE THE NUMBER OF, for a profile with a row that is a link (<see cref="OutputKinds.Link"/>):
+    /// the records of the project's OTHER sources, by number in capitals. Those of its other record sources (as an archive's
+    /// description is offered them: <see cref="RecordsOfAsync"/>), and the descriptions of its archive sources, each where
+    /// the archive's writer puts it (<see cref="ArchiveOutput.Addresses"/>: found from the export, the archive not having
+    /// been written yet; what the project's rules leave out is not offered). Of two sources with one number, the first by
+    /// name stands, records before descriptions. Null for a profile with no such row: nothing is read.
+    /// </summary>
+    /// <param name="exportOf">The file of an export by its saved name; null where it is not to be had.</param>
+    /// <param name="archiveExport">An export of the first archive system's descriptions written in the same run, if one is.</param>
+    public static async Task<IReadOnlyDictionary<string, LinkTarget>?> LinkTargetsAsync(IAlignmentStore store, Project project, OutputProfile profile, string folder, Func<string, string?> exportOf,
+        string? archiveExport, List<string> lines, CancellationToken ct = default)
+    {
+        if (profile.Rows.All(r => r.As != OutputKinds.Link)) return null;
+        var saved = ProjectManifest.FromJson(project.ManifestJson);
+        var targets = new Dictionary<string, LinkTarget>(StringComparer.Ordinal);
+        foreach (var (system, its) in saved.Output.Where(kv => !kv.Value.IsArchive && !string.Equals(kv.Key, profile.System, StringComparison.OrdinalIgnoreCase)).OrderBy(kv => kv.Key, StringComparer.Ordinal))
+        {
+            // a source whose records are images or other objects has one thing for each record, where its objects are written
+            var things = saved.RulesOf(system)?.RecordIs is Import.SourceReadings.Image or Import.SourceReadings.Object;
+            foreach (var (number, (address, title)) in await RecordsOfAsync(store, project, folder, system, things ? its.CopyPath : its.WorkPath, null, lines, "links", $"a field of \"{profile.System}\" may give the number of", "such a number is kept as a note", ct))
+                targets.TryAdd(number, new(address, title, things ? LinkTarget.Thing : LinkTarget.Text));
+        }
+        var archives = saved.Output.Where(kv => kv.Value.IsArchive).OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => (System: kv.Key, File: kv.Value.ExportName is { Length: > 0 } name ? exportOf(name) : null)).ToList();
+        if (archiveExport is not null) archives.Insert(0, (Import.DScribeArchiveCollector.DescriptionSystem, archiveExport));
+        foreach (var (system, file) in archives)
+        {
+            if (file is null || !File.Exists(file)) { lines.Add($"links: the descriptions of \"{system}\" are NOT offered: the project does not say which export they are read from, or it is not to be had. A number of one of them is kept as a note."); continue; }
+            var (read, make) = await ArchiveOutput.ReadAsync(file, ct);
+            var there = ArchiveOutput.Addresses(project.IdentifierBase, read, make, saved.ArchiveLeaveOut);
+            foreach (var (number, target) in there) targets.TryAdd(number, target);
+            lines.Add($"links: {there.Count:N0} descriptions of \"{system}\" a field of \"{profile.System}\" may give the reference of (what the project's rules leave out is not offered)");
+        }
+        return targets;
     }
 
     /// <summary>What <see cref="DraftForProjectAsync"/> did.</summary>
@@ -164,19 +212,28 @@ public static class OutputRuns
     /// <summary>The export's records as Linked Art documents by the profile: a work and its copies a record, the names each the entity the store decided. Reads the store; writes nothing to it.</summary>
     /// <param name="top">How many kinds of value not placed are listed in the summary.</param>
     public static async Task<Records> WriteRecordsAsync(IAlignmentStore store, Project project, OutputProfile profile, string exportFile, string folder, string use = "full",
-        int? limit = null, int top = 40, IProgress<string>? progress = null, CancellationToken ct = default)
+        int? limit = null, int top = 40, IProgress<string>? progress = null, CancellationToken ct = default, IReadOnlyDictionary<string, LinkTarget>? linked = null)
     {
         if (use is not ("full" or "discovery")) throw new JobRefusalException("The use is \"full\" or \"discovery\".");
         if (!File.Exists(exportFile)) throw new JobRefusalException($"No export file {Path.GetFileName(exportFile)}.");
         profile = await NamedLanguagesAsync(store, profile, ct);
-        var records = new RecordOutput(store) { FirstStands = ProjectManifest.FromJson(project.ManifestJson).RulesOf(profile.System) is not null };
+        var confirmed = ProjectManifest.FromJson(project.ManifestJson).RulesOf(profile.System);
+        var records = new RecordOutput(store)
+        {
+            FirstStands = confirmed is not null, OtherRecords = linked, RecordIs = confirmed?.RecordIs,
+            LinkMarks = confirmed?.Fields?.Where(f => f.Is == Import.SourceReadings.Reference && f.Separator is not null).ToDictionary(f => f.Field, f => f.Separator!, StringComparer.OrdinalIgnoreCase),
+        };
         var report = await records.WriteAsync(project.Dataset, project.IdentifierBase, profile, exportFile, folder, use, limit, progress, ct);
         var lines = new List<string>
         {
-            $"use \"{use}\": {report.Read:N0} records read, {report.Written:N0} written as a work and {report.Copies:N0} copies, to {Path.GetFullPath(folder)}",
+            confirmed?.RecordIs is Import.SourceReadings.Image or Import.SourceReadings.Object
+                ? $"use \"{use}\": {report.Read:N0} records read, {report.Written:N0} written, each as one object{(confirmed.RecordIs == Import.SourceReadings.Image ? " with what it shows" : "")}, to {Path.GetFullPath(folder)}"
+                : $"use \"{use}\": {report.Read:N0} records read, {report.Written:N0} written as a work and {report.Copies:N0} copies, to {Path.GetFullPath(folder)}",
             $"left out whole: {report.LeftOut.Values.Sum():N0}",
         };
         foreach (var (why, n) in report.LeftOut.OrderByDescending(kv => kv.Value)) lines.Add($"  {n,8:N0}  {why}");
+        if (profile.Rows.Any(r => r.As == OutputKinds.Link))
+            lines.Add($"links to the project's other records: {report.Links:N0}; numbers no record has: {report.NoRecord:N0}{(report.NoRecordExample is null ? "" : $" (kept as a note; the first: {report.NoRecordExample})")}");
         lines.Add("placed, by row of the profile (values):");
         foreach (var (row, n) in report.Placed.OrderByDescending(kv => kv.Value)) lines.Add($"  {n,8:N0}  {row}");
         File.WriteAllLines(Path.Combine(folder, "_records-" + profile.System + ".named"), records.Named.Order(StringComparer.Ordinal));
@@ -323,11 +380,21 @@ public sealed class WriteOutputOperation : IJobOperation
             run.Say(line);
         }
 
+        // the records a field of a profile may give the number of (a profile with a row that is a link): found before its records are written
+        async Task<IReadOnlyDictionary<string, LinkTarget>?> Linked(OutputProfile of)
+        {
+            var said = new List<string>();
+            string? ExportOf(string named) { try { return JobFolders.Below(run.Folders.Exports, "exports", named); } catch (JobRefusalException) { return null; } }
+            var targets = await OutputRuns.LinkTargetsAsync(run.Store, project, of, folder, ExportOf, archiveExport, said, ct);
+            foreach (var line in said) Tell(line);
+            return targets;
+        }
+
         OutputRuns.Records? records = null;
         if (!profile.IsArchive)
         {
             run.Step("records");
-            records = await OutputRuns.WriteRecordsAsync(run.Store, project, profile, export, folder, use, limit, 40, run.Progress, ct);
+            records = await OutputRuns.WriteRecordsAsync(run.Store, project, profile, export, folder, use, limit, 40, run.Progress, ct, await Linked(profile));
             foreach (var line in records.Summary) Tell(line);
         }
         var others = new List<OutputRuns.Records>();
@@ -337,7 +404,7 @@ public sealed class WriteOutputOperation : IJobOperation
             if (file is null || !File.Exists(file)) { Tell($"records: those of \"{system}\" are NOT written: the project does not say which export they are read from, or it is not in the back end's folder of exports."); continue; }
             if (its.Rows.All(r => r.As != OutputKinds.Id)) { Tell($"records: those of \"{system}\" are NOT written: its table of what each field becomes does not say which field is the record's number."); continue; }
             Tell($"records: those of \"{system}\"");
-            others.Add(await OutputRuns.WriteRecordsAsync(run.Store, project, its, file, folder, use, limit, 40, run.Progress, ct));
+            others.Add(await OutputRuns.WriteRecordsAsync(run.Store, project, its, file, folder, use, limit, 40, run.Progress, ct, await Linked(its)));
             foreach (var line in others[^1].Summary) Tell(line);
         }
 
@@ -378,8 +445,8 @@ public sealed class WriteOutputOperation : IJobOperation
         return new
         {
             folder = name, use, system = records?.System ?? profile.System,
-            records = records is null ? null : new { read = records.Report.Read, written = records.Report.Written, copies = records.Report.Copies, leftOut = records.Report.LeftOut.Values.Sum(), notPlaced = records.Report.NotPlaced.Values.Sum(v => v.Count) },
-            otherRecords = others.Count == 0 ? null : others.Select(o => new { system = o.System, read = o.Report.Read, written = o.Report.Written, copies = o.Report.Copies, leftOut = o.Report.LeftOut.Values.Sum(), notPlaced = o.Report.NotPlaced.Values.Sum(v => v.Count) }).ToList(),
+            records = records is null ? null : new { read = records.Report.Read, written = records.Report.Written, copies = records.Report.Copies, leftOut = records.Report.LeftOut.Values.Sum(), notPlaced = records.Report.NotPlaced.Values.Sum(v => v.Count), links = records.Report.Links, noRecord = records.Report.NoRecord },
+            otherRecords = others.Count == 0 ? null : others.Select(o => new { system = o.System, read = o.Report.Read, written = o.Report.Written, copies = o.Report.Copies, leftOut = o.Report.LeftOut.Values.Sum(), notPlaced = o.Report.NotPlaced.Values.Sum(v => v.Count), links = o.Report.Links, noRecord = o.Report.NoRecord }).ToList(),
             archive = archives.Count == 0 ? null : new { read = archives.Sum(a => a.Report.Read), sets = archives.Sum(a => a.Report.Sets), items = archives.Sum(a => a.Report.Items), leftOut = archives.Sum(a => a.Report.LeftOutCount) },
             entities = new { written = entities.Report.Written, withIdentifier = entities.Report.WithEquivalents, byClass = entities.Report.ByClass, relations = entities.Report.Related, waiting = entities.Report.Waiting },
             version,

@@ -74,6 +74,10 @@ else
                     {
                         <p style="max-width:46rem" id="archive-written">The archive's descriptions (@string.Join(", ", archives)) are written too, after the other records: each level as a set that is part of the level above it, each item as an object.</p>
                     }
+                    @foreach (var other in profile.Others ?? [])
+                    {
+                        <p style="max-width:46rem" data-other-source="@other.System">The records of the source <strong>@other.System</strong> are written too, by <a href="/p/@Model.Dataset/output-profile?system=@Uri.EscapeDataString(other.System)">their own table of what each field becomes</a>: @(other.RecordIs == "image" ? "each as one object, with what the image shows and what it is about" : other.RecordIs == "object" ? "each as one object" : "each as a work with its copy").</p>
+                    }
                     @if (Model.LeaveOut is { Rules.Count: > 0, LeftOut: { } leftOut } rules)
                     {
                         var archiveOf = profile.Archive ? profile.System : profile.Archives?.FirstOrDefault();
@@ -83,13 +87,25 @@ else
                     {
                         <p style="max-width:46rem" id="archive-written">These are an archive's descriptions: each level is written as a set that is part of the level above it, each item as an object. There is no table of fields to decide.</p>
                     }
-                    else if (profile.Undecided > 0)
-                    {
-                        <p style="max-width:46rem"><strong>@profile.Undecided of the @profile.Rows.Count fields @(profile.Undecided == 1 ? "has" : "have") not been decided</strong> in <a href="/p/@Model.Dataset/output-profile#undecided">what each field becomes</a>. Their values will be written nowhere; the writing counts them and says so. Decide them first, or write now and write again later.</p>
-                    }
                     else
                     {
-                        <p class="small muted">Every field is decided in <a href="/p/@Model.Dataset/output-profile">what each field becomes</a>.</p>
+                        // each source with a table of fields, named, with the fields of it nobody has decided
+                        var tables = new[] { (System: profile.System ?? "", Fields: profile.Rows.Count, profile.Undecided) }.Concat((profile.Others ?? []).Select(x => (x.System, x.Fields, x.Undecided))).ToList();
+                        var several = tables.Count > 1;
+                        @if (tables.Any(x => x.Undecided > 0))
+                        {
+                            <div style="max-width:46rem" id="undecided-fields">
+                            @foreach (var x in tables.Where(x => x.Undecided > 0))
+                            {
+                                <p data-undecided="@x.System"><strong>@x.Undecided of the @x.Fields fields@(several ? $" of the source {x.System}" : "") @(x.Undecided == 1 ? "has" : "have") not been decided</strong> in <a href="/p/@Model.Dataset/output-profile@(several ? "?system=" + Uri.EscapeDataString(x.System) : "")#undecided">what each field becomes</a>.</p>
+                            }
+                            <p>Their values will be written nowhere; the writing counts them and says so. Decide them first, or write now and write again later.</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="small muted">Every field is decided in <a href="/p/@Model.Dataset/output-profile">what each field becomes</a>@(several ? ", for each of the sources " + string.Join(", ", tables.Select(x => x.System)) : "").</p>
+                        }
                     }
                     @* what still waits for a person is said, and stops nothing (a usability run, 2026-12-23: the page did not say that names and a check row still waited) *@
                     @if (Model.WaitingAtDesk > 0 || Model.WaitingAtChecks is null or > 0)

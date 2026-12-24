@@ -29,8 +29,10 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
 {
     public RecordOutput(IAlignmentStore store) : this(store.RecordNamesAsync) { }
 
+    /// <param name="Links">Values of a field that gives another record's number, written as a link to that record's document.</param>
+    /// <param name="NoRecord">Such values that are the number of no record of the project's other sources: kept as a note, with the first of them.</param>
     public sealed record Report(int Read, int Written, int Copies, IReadOnlyDictionary<string, int> LeftOut, IReadOnlyDictionary<string, int> Placed,
-        IReadOnlyDictionary<string, (int Count, string Example)> NotPlaced);
+        IReadOnlyDictionary<string, (int Count, string Example)> NotPlaced, int Links = 0, int NoRecord = 0, string? NoRecordExample = null);
 
     /// <summary>The entities the records written by this writer named: for an output that wants only those.</summary>
     public HashSet<string> Named { get; } = new(StringComparer.Ordinal);
@@ -70,9 +72,166 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
     /// </summary>
     public bool FirstStands { get; init; }
 
+    /// <summary>
+    /// The records of the project's OTHER sources by their number in capitals (a library's records, an archive's
+    /// descriptions): a field the profile makes a link (<see cref="OutputKinds.Link"/>) gives such a number, and the two
+    /// documents are linked. Null, or a number none of them has: the value is kept as a note and counted.
+    /// </summary>
+    public IReadOnlyDictionary<string, LinkTarget>? OtherRecords { get; init; }
+
+    /// <summary>The mark that divides several numbers in one value of a field that is a link, by the field's name; a field with none holds one.</summary>
+    public IReadOnlyDictionary<string, string>? LinkMarks { get; init; }
+
+    /// <summary>
+    /// WHAT A RECORD OF THE FILE IS, as the person who confirmed its reading said (<see cref="SourceReadings.RecordKinds"/>):
+    /// "image" or "object" and each record is written as ONE thing (<see cref="WriteThingsAsync"/>); "text" or not said, as a
+    /// work and its copies, as records always were.
+    /// </summary>
+    public string? RecordIs { get; init; }
+
+    /// <summary>Where the visual content of a source's images is written: beside its objects ("photographs/object/" gives "photographs/image/").</summary>
+    public static string ImagePath(OutputProfile profile) =>
+        (profile.CopyPath.EndsWith("object/", StringComparison.Ordinal) ? profile.CopyPath[..^"object/".Length] : profile.CopyPath) + "image/";
+
+    /// <summary>
+    /// The records of a file whose records are IMAGES (a photograph, a print, a drawing) or OTHER OBJECTS, each ONE
+    /// <c>HumanMadeObject</c> at the profile's path for objects and its number: no text and no copy, for a row of such a file
+    /// describes a thing. Its number and title are on it, and its notes; its date is the time span of its production, which
+    /// those who made it carried out and which took place where it was made (linked.art/model/object/production: the shape
+    /// of this library's example <c>object/nightwatch/5</c>). An image <c>shows</c> a <c>VisualItem</c> of its own, written
+    /// beside the objects, which <c>represents</c> who and what is shown and is <c>about</c> what the image is about
+    /// (linked.art/model/object/aboutness: the examples <c>object/spring/5</c>, <c>visual/spring/1</c> and
+    /// <c>visual/spring/2</c>): what is depicted and what it is about are two things. A kind of thing classifies the object.
+    /// Another object has no such work: the model says what an object is about only through a work it shows or carries, so
+    /// names said to be shown, or what it is about, are counted as not placed, and nothing is invented for them.
+    /// What a row of the profile asks that is said only of a text and its copies (a publisher, a language, a place a copy is
+    /// kept) is counted as not placed too.
+    /// </summary>
+    private async Task<Report> WriteThingsAsync(string dataset, string identifierBase, OutputProfile profile, string exportPath, string folder, string use, int? limit, IProgress<string>? progress, CancellationToken ct)
+    {
+        var image = RecordIs == SourceReadings.Image;
+        var leftOut = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var placed = new SortedDictionary<string, int>(StringComparer.Ordinal);
+        var notPlaced = new SortedDictionary<string, (int, string)>(StringComparer.Ordinal);
+        void Not(string what, string example) => notPlaced[what] = notPlaced.TryGetValue(what, out var seen) ? (seen.Item1 + 1, seen.Item2) : (1, example.Length > 90 ? example[..90] : example);
+        var coded = profile.Coded.ToDictionary(c => c.Field, c => (c.Separator, Regex: new Regex(c.Pattern, RegexOptions.Compiled | RegexOptions.Singleline)), StringComparer.OrdinalIgnoreCase);
+        var idField = profile.Rows.FirstOrDefault(r => r.As == OutputKinds.Id)?.Field ?? throw new InvalidOperationException("The profile has no row \"as\": \"id\": nothing says which field names a record.");
+        var @base = identifierBase.TrimEnd('/') + "/";
+        var imagePath = ImagePath(profile);
+        var what = image ? "an image" : "an object";
+        int read = 0, written = 0, links = 0, noRecord = 0;
+        string? noRecordExample = null;
+        var numbersRead = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var record in ExportProfiler.RecordFields(exportPath))
+        {
+            read++;
+            if (record.FirstOrDefault(f => string.Equals(f.Path, idField, StringComparison.OrdinalIgnoreCase)).Text?.Trim() is not { Length: > 0 } id) { leftOut["no record number"] = leftOut.GetValueOrDefault("no record number") + 1; continue; }
+            if (!numbersRead.Add(id)) { leftOut["a number an earlier record has"] = leftOut.GetValueOrDefault("a number an earlier record has") + 1; continue; }
+            if (LeftOut(profile, record) is { } why) { leftOut[why] = leftOut.GetValueOrDefault(why) + 1; continue; }
+
+            var thing = new HumanMadeObject().WithContext().WithId($"{@base}{profile.CopyPath}{id}");
+            string? year = null;
+            void Apply(OutputRow? row, string field, string? code, string value)
+            {
+                var named = field + (code is null ? "" : $" ({(code.Length == 0 ? "no code" : code)})");
+                if (row is null) { Not($"{named}: not in the profile", value); return; }
+                if (row.As is null) { Not($"{named}: undecided", value); return; }
+                if (row.As == OutputKinds.Nothing || (row.Administrative && use != "full")) return;
+                switch (row.As)
+                {
+                    case OutputKinds.Id: thing.WithIdentifier(value, i => i.AsSystemAssignedNumber()); break;
+                    case OutputKinds.Title: thing.WithLabel(thing.Label ?? value).WithName(value, n => n.AsPrimaryName()); break;
+                    case OutputKinds.Name: thing.WithName(value, n => { if (row.Kind is not null) n.WithClassifiedAs(T(row.Kind)); }); break;
+                    case OutputKinds.Identifier: thing.WithIdentifier(value, i => { if (row.Kind is not null) i.WithClassifiedAs(T(row.Kind)); }); break;
+                    case OutputKinds.Statement:
+                        if (row.Kind is null) { Not($"{named}: a statement with no kind", value); return; }
+                        thing.WithStatement(T(row.Kind), value, s => { if (row.Label is not null) s.WithName(row.Label, n => n.WithClassifiedAs(Aat.DisplayName)); });
+                        break;
+                    case OutputKinds.Link:
+                        foreach (var number in ExportCollector.Divided(value, LinkMarks?.FirstOrDefault(m => string.Equals(m.Key, field, StringComparison.OrdinalIgnoreCase)).Value).Select(v => v.Trim()).Where(v => v.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase))
+                        {
+                            if (OtherRecords is not null && OtherRecords.TryGetValue(number.ToUpperInvariant(), out var there)) { ArchiveOutput.Relate(thing, there.Reference(), "Related record"); links++; }
+                            else
+                            {
+                                thing.WithStatement(Aat.Note, number, s => s.WithName(row.Label ?? field, n => n.WithClassifiedAs(Aat.DisplayName)));
+                                noRecord++; noRecordExample ??= number;
+                            }
+                        }
+                        break;
+                    case OutputKinds.Year: year ??= value; break;
+                    // the names: written below from what the store decided of them; here only counted as read
+                    case OutputKinds.Maker: case OutputKinds.Subject: case OutputKinds.Shown: case OutputKinds.MadeAt: case OutputKinds.Genre: case OutputKinds.Names: break;
+                    default: Not($"{named}: \"{row.As}\" is said of a text and its copies, and the record is {what}", value); return;
+                }
+                var key = row.Field + (row.Code is null ? "" : $" ({row.Code})");
+                placed[key] = placed.GetValueOrDefault(key) + 1;
+            }
+            foreach (var (path, text) in record)
+            {
+                if (text.Trim() is not { Length: > 0 } value) continue;
+                if (coded.TryGetValue(path, out var how))
+                    foreach (var (code, part) in OutputProfiles.Parts(value, how.Separator, how.Regex)) { if (part.Length > 0) Apply(profile.RowFor(path, code, part), path, code, part); }
+                else Apply(profile.RowFor(path, null, value), path, null, value);
+            }
+
+            // the names of the record, each the entity it was decided to be
+            Production? production = null;
+            Production Made() => production ??= new Production();
+            var visual = image ? new VisualItem().WithContext().WithId($"{@base}{imagePath}{id}") : null;
+            static void Once(List<LinkedArtObject> among, LinkedArtObject what) { if (!among.Any(a => a.Id == what.Id)) among.Add(what); }
+            foreach (var name in await namesOf(dataset, profile.System, id, ct))
+            {
+                var row = profile.Row(name.Field);
+                if (row?.As is null) { Not($"{name.Field}: names with no row of the profile saying what they are to the record", name.Raw); continue; }
+                if (row.As is OutputKinds.Publisher or OutputKinds.Place) { Not($"{name.Field}: \"{row.As}\" is said of a text and its copies, and the record is {what}", name.Raw); continue; }
+                if (row.As is not (OutputKinds.Maker or OutputKinds.Subject or OutputKinds.Shown or OutputKinds.MadeAt or OutputKinds.Genre) || (row.Administrative && use != "full")) continue;
+                if (name.Under) continue;
+                if (name.EntityId is null || name.Class is not { } cls)
+                {
+                    if (name.Method == DecisionMethod.List) continue;
+                    Not(name.Method == DecisionMethod.NotAName ? $"{name.Field}: said by a person to be no name" : $"{name.Field}: a name with no entity yet", name.Raw);
+                    continue;
+                }
+                var entity = EntityDocument.Reference(name.EntityId, cls, name.Label);
+                switch (row.As)
+                {
+                    case OutputKinds.Shown when visual is not null: Once(visual.Represents ??= [], entity); break;
+                    case OutputKinds.Subject when visual is not null: Once(visual.About ??= [], entity); break;
+                    case OutputKinds.Shown or OutputKinds.Subject:
+                        Not($"{name.Field}: what an object shows or is about is said through an image or a text of it, and the record is an object with neither", name.Raw);
+                        continue;
+                    case OutputKinds.Genre when entity is LinkedArtNet.Type kind: thing.WithClassifiedAs(kind); break;
+                    case OutputKinds.MadeAt when entity is Place at: if (!(Made().TookPlaceAt ??= []).Any(p => p.Id == at.Id)) Made().TookPlaceAt!.Add(at); break;
+                    case OutputKinds.Maker when entity is Actor maker: if (!(Made().CarriedOutBy ??= []).Any(a => a.Id == maker.Id)) Made().CarriedOutBy!.Add(maker); break;
+                    default: Not($"{name.Field}: an entity of class {cls} where the profile says {row.As}", name.Raw); continue;
+                }
+                Named.Add(name.EntityId);
+            }
+            if (year is not null)
+            {
+                var parsed = _dates.Parse(year);
+                if (parsed.TimeSpan is { } span) { Made().TimeSpan = span; span.WithName(year, n => n.WithClassifiedAs(Aat.DisplayName)); }
+                else Not("year: a date not understood", year);
+            }
+            if (production is not null) thing.ProducedBy = production;
+            if (visual is not null)
+            {
+                visual.WithLabel(thing.Label);
+                thing.Shows = [new VisualItem().WithId(visual.Id).WithLabel(thing.Label)];
+                await WriteAsync(folder, $"{imagePath}{id}", visual, ct);
+            }
+            await WriteAsync(folder, $"{profile.CopyPath}{id}", thing, ct);
+            written++;
+            if (written % 2000 == 0) progress?.Report($"{written:N0} records written");
+            if (limit is { } most && written >= most) break;
+        }
+        return new(read, written, 0, leftOut, placed, notPlaced, links, noRecord, noRecordExample);
+    }
+
     public async Task<Report> WriteAsync(string dataset, string identifierBase, OutputProfile profile, string exportPath, string folder, string use = "full",
         int? limit = null, IProgress<string>? progress = null, CancellationToken ct = default)
     {
+        if (RecordIs is SourceReadings.Image or SourceReadings.Object) return await WriteThingsAsync(dataset, identifierBase, profile, exportPath, folder, use, limit, progress, ct);
         var leftOut = new SortedDictionary<string, int>(StringComparer.Ordinal);
         var placed = new SortedDictionary<string, int>(StringComparer.Ordinal);
         var notPlaced = new SortedDictionary<string, (int, string)>(StringComparer.Ordinal);
@@ -82,7 +241,8 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
         var coded = profile.Coded.ToDictionary(c => c.Field, c => (c.Separator, Regex: new Regex(c.Pattern, RegexOptions.Compiled | RegexOptions.Singleline)), StringComparer.OrdinalIgnoreCase);
         var idField = profile.Rows.FirstOrDefault(r => r.As == OutputKinds.Id)?.Field ?? throw new InvalidOperationException("The profile has no row \"as\": \"id\": nothing says which field names a record.");
         var @base = identifierBase.TrimEnd('/') + "/";
-        int read = 0, written = 0, copiesWritten = 0;
+        int read = 0, written = 0, copiesWritten = 0, links = 0, noRecord = 0;
+        string? noRecordExample = null;
         var placesUsed = new Dictionary<string, string>(StringComparer.Ordinal);
         var seriesUsed = new Dictionary<string, (string Label, Concept? Kind)>(StringComparer.Ordinal);
 
@@ -185,12 +345,24 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                         if (!Uri.TryCreate(value, UriKind.Absolute, out var address) || address.Scheme is not ("http" or "https")) { Not($"{named}: not an address on the web", value); return; }
                         online.Add((value, second));
                         break;
+                    case OutputKinds.Link:
+                        // the number of another record of the project: a link to its document; one no record has stays, as a note named by its field
+                        foreach (var number in ExportCollector.Divided(value, LinkMarks?.FirstOrDefault(m => string.Equals(m.Key, field, StringComparison.OrdinalIgnoreCase)).Value).Select(v => v.Trim()).Where(v => v.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase))
+                        {
+                            if (OtherRecords is not null && OtherRecords.TryGetValue(number.ToUpperInvariant(), out var there)) { ArchiveOutput.Relate(work, there.Reference(), "Related record"); links++; }
+                            else
+                            {
+                                work.WithStatement(Aat.Note, number, s => s.WithName(row.Label ?? field, n => n.WithClassifiedAs(Aat.DisplayName)));
+                                noRecord++; noRecordExample ??= number;
+                            }
+                        }
+                        break;
                     case OutputKinds.Year: year ??= value; break;
                     case OutputKinds.Location: locations.Add(value); break;
                     case OutputKinds.Accession: accessions.Add(value); break;
                     case OutputKinds.AccessionNote: accessionNotes.Add(value); break;
                     // the names: written below from what the store decided of them; here only counted as read
-                    case OutputKinds.Maker: case OutputKinds.Publisher: case OutputKinds.Place: case OutputKinds.Subject: case OutputKinds.Genre: case OutputKinds.Names: break;
+                    case OutputKinds.Maker: case OutputKinds.Publisher: case OutputKinds.Place: case OutputKinds.Subject: case OutputKinds.Genre: case OutputKinds.Names: case OutputKinds.Shown: case OutputKinds.MadeAt: break;
                     default: Not($"{named}: \"{row.As}\" is not a thing a field can become", value); return;
                 }
                 Did(row);
@@ -249,6 +421,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
             {
                 var row = profile.Row(name.Field);
                 if (row?.As is null) { Not($"{name.Field}: names with no row of the profile saying what they are to the record", name.Raw); continue; }
+                if (row.As is OutputKinds.Shown or OutputKinds.MadeAt) { Not($"{name.Field}: \"{row.As}\" is said of a record that is an image{(row.As == OutputKinds.MadeAt ? " or another object" : "")}, and the record is a text", name.Raw); continue; }
                 if (row.As is not (OutputKinds.Maker or OutputKinds.Publisher or OutputKinds.Place or OutputKinds.Subject or OutputKinds.Genre) || (row.Administrative && use != "full")) continue;
                 if (name.Under) continue;
                 if (name.EntityId is null || name.Class is not { } cls)
@@ -409,7 +582,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
             await WriteAsync(folder, path, series, ct);
         }
         if (seriesUsed.Count > 0) progress?.Report($"{seriesUsed.Count:N0} series written");
-        return new(read, written, copiesWritten, leftOut, placed, notPlaced);
+        return new(read, written, copiesWritten, leftOut, placed, notPlaced, links, noRecord, noRecordExample);
     }
 
     /// <summary>

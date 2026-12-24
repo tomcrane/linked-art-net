@@ -23,19 +23,49 @@ public static class ReadingEndpoints
 {
     private static IResult Refuse(int status, string title, string detail) => ProjectEndpoints.Refuse(status, title, detail);
 
-    private static readonly IReadOnlyList<Wire.ReadingKind> Kinds = [.. SourceReadings.Kinds.Select(k => new Wire.ReadingKind(k.Is, k.Says, SourceReadings.IsName(k.Is), SourceReadings.HasManner(k.Is)))];
+    private static readonly IReadOnlyList<Wire.ReadingKind> Kinds = [.. SourceReadings.Kinds.Select(k => new Wire.ReadingKind(k.Is, k.Says, SourceReadings.IsName(k.Is), SourceReadings.HasManner(k.Is), SourceReadings.MayHoldSeveral(k.Is)))];
 
-    private static Wire.FieldChoice Wired(FieldChoice c) => new(c.Field, c.Is, c.Names, c.Separator);
+    private static Wire.FieldChoice Wired(FieldChoice c) => new(c.Field, c.Is, c.Names, c.Separator, c.Role);
 
-    private static Wire.FileReading View(string file, string system, DescribedFile described, IReadOnlyList<FieldChoice>? saved) =>
+    private static readonly IReadOnlyList<Wire.RecordKind> RecordKinds = [.. SourceReadings.RecordKinds.Select(k => new Wire.RecordKind(k.Is, k.Says))];
+
+    /// <summary>What names of each kind may be to a record of each kind, in the order offered: what the page asks, and of which fields.</summary>
+    private static readonly IReadOnlyList<Wire.ReadingRole> Roles =
+    [
+        .. SourceReadings.RecordKinds.SelectMany(r => SourceReadings.Kinds.Where(k => SourceReadings.IsName(k.Is))
+            .SelectMany(k => SourceReadings.RolesFor(k.Is, r.Is).Select(role => new Wire.ReadingRole(r.Is, k.Is, role, SourceReadings.RoleSays(role))))),
+    ];
+
+    // savedRecordIs: of a saved reading, what a record is; one saved before that was asked is a text
+    private static Wire.FileReading View(string file, string system, DescribedFile described, IReadOnlyList<FieldChoice>? saved, string? savedRecordIs = null) =>
         new(file, system, described.Format, described.Records,
             [.. described.Fields.Select(f => new Wire.ReadingField(f.Name, f.Records, f.Distinct, f.DistinctCapped, f.Samples, f.Marks))],
-            described.RecordElement, described.Notes, saved is null ? described.Preset : "saved", [.. (saved ?? described.Suggested).Select(Wired)], saved is not null, Kinds);
+            described.RecordElement, described.Notes, saved is null ? described.Preset : "saved",
+            // a saved reading is shown with what it MEANS: what its names are to a record, said or not when it was saved
+            [.. (saved?.Select(c => c with { Role = SourceReadings.RoleOf(c) }) ?? described.Suggested).Select(Wired)], saved is not null, Kinds,
+            saved is null ? null : savedRecordIs ?? SourceReadings.Text, RecordKinds, Roles);
 
     private static Wire.ReadingTrial Wired(ReadingTrial t) => new(t.Rows, t.Records, t.NoNumber, t.NoNumberExamples, t.Repeated, t.RepeatedExamples, t.NoYear, t.NoYearExamples,
-        [.. t.Names.Select(n => new Wire.TrialKind(n.Kind, n.Distinct, n.Occurrences))],
-        [.. t.First.Select(r => new Wire.TrialRecord(r.Number, r.Title, r.Date, r.Year, [.. r.Names.Select(n => new Wire.TrialNames(n.Kind, n.Values))]))],
-        [.. t.Longest.Select(l => new Wire.TrialLongest(l.Field, l.Kind, l.Values))]);
+        [.. t.Names.Select(n => new Wire.TrialKind(n.Kind, n.Distinct, n.Occurrences, n.Role))],
+        [.. t.First.Select(r => new Wire.TrialRecord(r.Number, r.Title, r.Date, r.Year, [.. r.Names.Select(n => new Wire.TrialNames(n.Kind, n.Values, n.Role))]))],
+        [.. t.Longest.Select(l => new Wire.TrialLongest(l.Field, l.Kind, l.Values))],
+        [.. t.References.Select(r => new Wire.TrialReference(r.Field, r.Records, r.Distinct, r.Examples, r.Found, r.NotFound))]);
+
+    /// <summary>
+    /// A trial with its fields of other records' numbers looked up among the records the project holds of its OTHER source
+    /// systems (by number as collected, a capital and a small letter one). Left as it is where the reading has no such
+    /// field, or the project has no other source with records: nothing is then said of whether the numbers are records'.
+    /// </summary>
+    private static async Task<ReadingTrial> LookedAsync(ReadingTrial trial, IAlignmentStore store, string dataset, string system, CancellationToken ct)
+    {
+        if (trial.References.Count == 0) return trial;
+        var numbers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var others = (await store.RecordSystemsAsync(dataset, ct)).Where(s => !string.Equals(s.System, system, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (others.Count == 0) return trial;
+        foreach (var other in others)
+            foreach (var (id, _) in await store.RecordTitlesAsync(dataset, other.System, ct)) numbers.Add(id);
+        return SourceReadings.Looked(trial, numbers.Contains);
+    }
 
     /// <summary>The source system a waiting file would be read as: as asked, "library" where not said; null where it is no system's name.</summary>
     private static string? SystemOf(string? system)
@@ -130,7 +160,7 @@ public static class ReadingEndpoints
             catch (Exception e) when (e is System.Xml.XmlException or InvalidDataException or FormatException or IOException or NotSupportedException) { return Unreadable(e); }
         })
         .WithName("DescribeIncomingFile").WithTags("Readings").WithSummary("A waiting file described, for a person to say how it is read")
-        .WithDescription("For a file waiting in the person's OWN incoming folder (\"file\", its name alone) that is neither MARC nor EAD: delimited text with a header row (fields divided by commas or by tabs, quoted fields, UTF-8 or Windows-1252), each row a record and each column a field; or XML of any make, each repeated element a record and each element path a field. Answers what the file is, how many records it holds, and each field with how many records have a value, how many different values there are, a few of them, and the marks that may divide a list in one value. \"choices\" is a reading to start from and \"preset\" says where it came from: \"dublin-core\" where the fields are named as Dublin Core's elements are (with \"dc:\" or \"dcterms:\" before the name or without, in any case; the elements of an oai_dc record): identifier the record's number, title, date or created, creator and contributor people, publisher a body, subject, coverage or spatial a place, type a kind of thing, description a note; \"guess\" where a little was guessed from the names alone (\"Title\", \"Date\", a column named like a number whose every value is short and its own); \"none\". Nothing is guessed from the values, and no model is asked. \"system\" is the source system the file would be read as (\"library\" when left out). Asked by someone who may start a project, or by an operator of \"project\". MARC and EAD are refused here: they are read without telling.")
+        .WithDescription("For a file waiting in the person's OWN incoming folder (\"file\", its name alone) that is neither MARC nor EAD: delimited text with a header row (fields divided by commas or by tabs, quoted fields, UTF-8 or Windows-1252), each row a record and each column a field; or XML of any make, each repeated element a record and each element path a field. Answers what the file is, how many records it holds, and each field with how many records have a value, how many different values there are, a few of them, and the marks that may divide a list in one value. \"choices\" is a reading to start from and \"preset\" says where it came from: \"dublin-core\" where the fields are named as Dublin Core's elements are (with \"dc:\" or \"dcterms:\" before the name or without, in any case; the elements of an oai_dc record): identifier the record's number, title, date or created, creator and contributor people, publisher a body, subject, coverage or spatial a place, type a kind of thing, description a note; \"guess\" where a little was guessed from the names alone (\"Title\", \"Date\", a column named like a number whose every value is short and its own); \"none\". Dublin Core's creator, contributor and publisher arrive as those who made the record (\"role\": \"maker\"). Nothing is guessed from the values, and no model is asked. WHAT A RECORD OF THE FILE IS is never guessed: \"recordKinds\" lists what it can be said to be (\"text\", \"image\", \"object\"), \"roles\" what names of each kind may be to a record of each kind, in the order offered, and \"recordIs\" is null until a person has said. \"system\" is the source system the file would be read as (\"library\" when left out). Asked by someone who may start a project, or by an operator of \"project\". MARC and EAD are refused here: they are read without telling.")
         .Produces<Wire.FileReading>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound);
 
         v1.MapPost("/incoming/reading/try", async (string? file, string? system, string? project, Wire.ReadingChoices reading, HttpContext http, ApiOptions options, Access access, IAlignmentStore store, CancellationToken ct) =>
@@ -140,11 +170,18 @@ public static class ReadingEndpoints
             if (SystemOf(system) is not { } sys) return Refuse(StatusCodes.Status400BadRequest, "Not a system's name", "A source system is named in lower-case letters, digits and hyphens, beginning with a letter or digit, 31 characters at most.");
             var (choices, wrong) = NewProjectEndpoints.Held(reading, path!);
             if (choices is null) return Refuse(StatusCodes.Status400BadRequest, "Not a reading that can stand", wrong!);
-            try { return Results.Ok(Wired(SourceReadings.Try(path!, sys, choices))); }
+            try
+            {
+                var trial = SourceReadings.Try(path!, sys, choices);
+                // a file for a project that exists, asked by someone of the project: its fields of other records' numbers are looked up there
+                if (!string.IsNullOrWhiteSpace(project) && trial.References.Count > 0 && (await ProjectEndpoints.InAsync(http, access, store, project, ProjectRole.Reviewer, ct)) is { Project: { } of, Refused: null })
+                    trial = await LookedAsync(trial, store, of.Dataset, sys, ct);
+                return Results.Ok(Wired(trial));
+            }
             catch (Exception e) when (e is System.Xml.XmlException or InvalidDataException or FormatException or IOException or NotSupportedException) { return Unreadable(e); }
         })
         .WithName("TryIncomingReading").WithTags("Readings").WithSummary("What a reading of a waiting file would give")
-        .WithDescription("A DRY RUN: the waiting file is read as the reading given says and NOTHING is saved. The reading is \"fields\": for each field that is read, \"field\" (its name as the description gives it) and \"is\": \"number\" (the record's number: exactly one field), \"title\" and \"date\" (at most one each), \"person\", \"body\", \"place\", \"subject\", \"genre\" (a kind of thing) or \"note\"; for a person or a body, \"names\" says how names are written (\"plain\", as spoken, or \"surname-first\"); for any field of names, \"separator\" is the mark that divides several names in one value (\";\", \"|\", \",\", \" and \", \"\\n\" for a line break), left out where a value is one name. A field not listed is not read. The answer: the records in the file and those that would be read; those with no number (not read) and those whose number an earlier record has (the first stands), each counted with examples; where a field is the date, the records whose date holds no four-figure year; the names that would be gathered of each kind, how many different and how many times a record names one; the first twenty records as read; and the ten longest values of each field of names, each as read after its mark has divided it, so that a wrong mark shows. A reading that cannot stand is refused in words (no number, two titles, a field the file does not have).")
+        .WithDescription("A DRY RUN: the waiting file is read as the reading given says and NOTHING is saved. The reading is \"recordIs\", what a record of the file is: \"text\" (a book, a document, a letter: written as a work with its copy), \"image\" (a photograph, a print, a drawing: written as one object that shows a visual work) or \"object\" (another object: written as one object); and \"fields\": for each field that is read, \"field\" (its name as the description gives it) and \"is\": \"number\" (the record's number: exactly one field), \"title\" and \"date\" (at most one each), \"person\", \"body\", \"place\", \"subject\", \"genre\" (a kind of thing), \"note\", or \"reference\" (the number of another record of the project: no names are gathered from it, and the output links the two records); for a person or a body, \"names\" says how names are written (\"plain\", as spoken, or \"surname-first\"); for any field of names or of other records' numbers, \"separator\" is the mark that divides several in one value (\";\", \"|\", \",\", \" and \", \"\\n\" for a line break), left out where a value is one; for a person, a body, a place or a subject, \"role\" says what they are to the record: \"maker\" (made it), \"shown\" (is shown in it), \"about\" (is what it is about), \"made-at\" (is where it was made). What may be said depends on what a record is. Of a text: a person or a body is \"maker\" or \"about\"; a place or a subject is \"about\". Of an image, what it shows and what it is about are two things: a person or a body is \"maker\", \"shown\" or \"about\"; a place is \"shown\", \"about\" or \"made-at\" (a building is given as a place); a subject is \"shown\" or \"about\". Of another object: a person or a body is \"maker\", a place \"made-at\", and a field of subjects is refused, for the model says what an object is about only through an image or a text of it. NOTHING IS ASSUMED: \"recordIs\" must be given, and \"role\" wherever more than one thing may be said; where only one may, it need not be given. Names of two roles are gathered in contexts of their own (\"photographsperson\", \"photographspersonshown\"), so that one row of the output's table never answers for both; one person named in both is still one entity. A field not listed is not read. The answer: the records in the file and those that would be read; those with no number (not read) and those whose number an earlier record has (the first stands), each counted with examples; where a field is the date, the records whose date holds no four-figure year; the names that would be gathered of each kind and each role, how many different and how many times a record names one; the first twenty records as read, each record's names listed by kind and role; and the ten longest values of each field of names, each as read after its mark has divided it, so that a wrong mark shows; and \"references\", for each field of other records' numbers, how many records have one, how many different numbers there are and the first few. Whether those numbers ARE records' is said only where there are records to look in: with \"project\" (a project the asker is in) that has other sources, \"found\" is how many of the different numbers are the number of a record the project holds of its other sources (as collected, a capital and a small letter one) and \"notFound\" the first ten that are not; otherwise both are null. A reading that cannot stand is refused in words (no number, two titles, a field the file does not have, what a record is not said, a role not said or not one that may be).")
         .Produces<Wire.ReadingTrial>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound);
 
         v1.MapGet("/projects/{project}/sources/{system}/reading", async (string project, string system, HttpContext http, ApiOptions options, Access access, IAlignmentStore store, CancellationToken ct) =>
@@ -153,11 +190,11 @@ public static class ReadingEndpoints
             if (refused is not null) return refused;
             var (path, sys, export, rules, saved, no) = SourceOf(p!, system, options);
             if (no is not null) return no;
-            try { return Results.Ok(View(export, sys, SourceReadings.Describe(path!), ChoicesOf(saved!, rules))); }
+            try { return Results.Ok(View(export, sys, SourceReadings.Describe(path!), ChoicesOf(saved!, rules), saved!.RecordIs)); }
             catch (Exception e) when (e is System.Xml.XmlException or InvalidDataException or FormatException or IOException or NotSupportedException) { return Unreadable(e); }
         })
         .WithName("GetSourceReading").WithTags("Readings").WithSummary("How a source of the project is read")
-        .WithDescription("For a source system of the project that is read as a person confirmed (a file that is neither MARC nor EAD): its file described as a waiting file is, with \"choices\" the reading it is read by now (\"preset\": \"saved\"). 404 for a source read any other way (MARC, EAD): there is no reading of it to see.")
+        .WithDescription("For a source system of the project that is read as a person confirmed (a file that is neither MARC nor EAD): its file described as a waiting file is, with \"choices\" the reading it is read by now (\"preset\": \"saved\") and \"recordIs\" what a record of it is. A reading saved before either was asked is shown with what it means: a record is a \"text\", people and bodies its makers, places and subjects what it is about. 404 for a source read any other way (MARC, EAD): there is no reading of it to see.")
         .Produces<Wire.FileReading>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
 
         v1.MapPost("/projects/{project}/sources/{system}/reading/try", async (string project, string system, Wire.ReadingChoices reading, HttpContext http, ApiOptions options, Access access, IAlignmentStore store, CancellationToken ct) =>
@@ -168,11 +205,11 @@ public static class ReadingEndpoints
             if (no is not null) return no;
             var (choices, wrong) = NewProjectEndpoints.Held(reading, path!);
             if (choices is null) return Refuse(StatusCodes.Status400BadRequest, "Not a reading that can stand", wrong!);
-            try { return Results.Ok(Wired(SourceReadings.Try(path!, sys, choices))); }
+            try { return Results.Ok(Wired(await LookedAsync(SourceReadings.Try(path!, sys, choices), store, p!.Dataset, sys, ct))); }
             catch (Exception e) when (e is System.Xml.XmlException or InvalidDataException or FormatException or IOException or NotSupportedException) { return Unreadable(e); }
         })
         .WithName("TrySourceReading").WithTags("Readings").WithSummary("What another reading of a source would give")
-        .WithDescription("For an operator. A DRY RUN of a reading over the file the source is read from, as for a waiting file: nothing is saved, and the source goes on being read as it is.")
+        .WithDescription("For an operator. A DRY RUN of a reading over the file the source is read from, as for a waiting file: nothing is saved, and the source goes on being read as it is. Fields of other records' numbers are looked up among the records the project holds of its other sources (\"found\", \"notFound\").")
         .Produces<Wire.ReadingTrial>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
 
         v1.MapPut("/projects/{project}/sources/{system}/reading", async (string project, string system, Wire.ReadingChoices reading, HttpContext http, ApiOptions options, Access access, IAlignmentStore store, IJobStore jobs, CancellationToken ct) =>
@@ -184,7 +221,7 @@ public static class ReadingEndpoints
             if (no is not null) return no;
             var (choices, wrong) = NewProjectEndpoints.Held(reading, path!);
             if (choices is null) return Refuse(StatusCodes.Status400BadRequest, "Not a reading that can stand", wrong!);
-            var (changed, clash) = SourceReadings.AddTo(rules, sys, choices, NewProjectEndpoints.OtherMake(path!) == "delimited");
+            var (changed, clash) = SourceReadings.AddTo(rules, sys, choices, NewProjectEndpoints.OtherMake(path!) == "delimited", SourceReadings.TidyRecord(reading.RecordIs));
             if (changed is null) return Refuse(StatusCodes.Status400BadRequest, "Not a system's name", clash!);
             if (await NewProjectEndpoints.BusyAsync(jobs, p!.Dataset, ct)) return Refuse(StatusCodes.Status409Conflict, "A job of the project is under way", "A job of the project waits or runs (a build, a matching, a file being read). The reading is changed when it has ended.");
             // the table of what each field becomes follows the reading where the reading set it: a field no longer the number is undecided again
@@ -207,7 +244,7 @@ public static class ReadingEndpoints
             }
         })
         .WithName("ChangeSourceReading").WithTags("Readings").WithSummary("Change how a source of the project is read")
-        .WithDescription("For an operator. The reading given (as for a dry run) becomes the source's own rules, and the job \"add-export\" is asked for: the source is read again WHOLE from its file by the new reading. The names it now yields that the project lacked are added undecided; nothing decided is touched. A name the source no longer yields (a field no longer read, a list now divided) stays in the project with what was decided of it, and is in no record of this source any more; a kind of name the source had and has no more keeps its context in the rules. Records the new reading does not yield (the number is now another field) are marked gone. The source's table of what each field becomes follows the reading where the reading set it, and keeps what a person decided. Matching the new names is asked for after, as when a file is added (the job \"match-new\"). 409 while a job of the project waits or runs.")
+        .WithDescription("For an operator. The reading given (as for a dry run) becomes the source's own rules, and the job \"add-export\" is asked for: the source is read again WHOLE from its file by the new reading. The names it now yields that the project lacked are added undecided; nothing decided is touched. A name the source no longer yields (a field no longer read, a list now divided) stays in the project with what was decided of it, and is in no record of this source any more; a kind of name the source had and has no more keeps its context in the rules. Records the new reading does not yield (the number is now another field) are marked gone. The source's table of what each field becomes follows the reading where the reading set it, and keeps what a person decided; names said to be something else to a record than before are gathered in another context, which has a row of its own. Matching the new names is asked for after, as when a file is added (the job \"match-new\"). 409 while a job of the project waits or runs.")
         .Produces<Wire.ExportAdded>().ProducesProblem(StatusCodes.Status400BadRequest).ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status403Forbidden).ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
     }
 }

@@ -126,13 +126,26 @@ public sealed record ProjectStarted(ProjectSummary Project, string Job, string E
 
 /// <summary>What a person says ONE field of a file is, when confirming how the file is read. A field with no choice is not read.</summary>
 /// <param name="Field">The field as the file's description names it: a column's name, or an XML path below the record.</param>
-/// <param name="Is">"number" (the record's number: exactly one field), "title" and "date" (at most one each), "person", "body", "place", "subject", "genre" (a kind of thing) or "note".</param>
+/// <param name="Is">"number" (the record's number: exactly one field), "title" and "date" (at most one each), "person", "body", "place", "subject", "genre" (a kind of thing), "note", or "reference" (the number of another record in this project: the output links the two records).</param>
 /// <param name="Names">For a person or a body: how names are written, "plain" (as spoken, forename first) or "surname-first". Plain when left out.</param>
-/// <param name="Separator">For a field of names: the mark that divides several names in one value (";", "|", ",", " and "; "\n" for a line break). Left out, a value is one name.</param>
-public sealed record FieldChoice(string Field, string Is, string? Names = null, string? Separator = null);
+/// <param name="Separator">For a field of names, or of other records' numbers: the mark that divides several in one value (";", "|", ",", " and "; "\n" for a line break). Left out, a value is one.</param>
+/// <param name="Role">For a person, a body, a place or a subject: what they are to the record. "maker" (made it), "shown" (is shown in it: of an image), "about" (is what it is about), "made-at" (a place: is where it was made). Which may be said depends on the kind and on what a record is (<see cref="FileReading.Roles"/>); where more than one may, it must be said: nothing is assumed. Where only one may, it need not be given.</param>
+public sealed record FieldChoice(string Field, string Is, string? Names = null, string? Separator = null, string? Role = null);
 
-/// <summary>A reading of a file that is neither MARC nor EAD: what each field that is read is.</summary>
-public sealed record ReadingChoices(IReadOnlyList<FieldChoice> Fields);
+/// <summary>A reading of a file that is neither MARC nor EAD: what a record of it is, and what each field that is read is.</summary>
+/// <param name="Fields">Each field that is read; a field not among them is not read.</param>
+/// <param name="RecordIs">What a record of the file is: "text" (a book, a document, a letter), "image" (a photograph, a print, a drawing) or "object" (another object). It must be said: nothing is assumed.</param>
+public sealed record ReadingChoices(IReadOnlyList<FieldChoice> Fields, string? RecordIs = null);
+
+/// <summary>One thing a record of a file can be said to be.</summary>
+public sealed record RecordKind(string Is, string Says);
+
+/// <summary>One thing names of a kind may be to a record of a kind.</summary>
+/// <param name="RecordIs">The kind of record ("text", "image", "object").</param>
+/// <param name="Kind">The kind of name ("person", "body", "place", "subject").</param>
+/// <param name="Role">The word a choice uses ("maker", "shown", "about", "made-at").</param>
+/// <param name="Says">It in words for a person ("made it").</param>
+public sealed record ReadingRole(string RecordIs, string Kind, string Role, string Says);
 
 /// <summary>The readings confirmed for the files a project is started from, by the source system each is of.</summary>
 public sealed record ConfirmedReadings(IReadOnlyDictionary<string, ReadingChoices> Readings);
@@ -142,7 +155,8 @@ public sealed record ConfirmedReadings(IReadOnlyDictionary<string, ReadingChoice
 /// <param name="Says">It in words for a person.</param>
 /// <param name="Name">Whether such fields hold names that are gathered and matched (they may then hold several in a value).</param>
 /// <param name="Manner">Whether the person says how its names are written.</param>
-public sealed record ReadingKind(string Is, string Says, bool Name, bool Manner);
+/// <param name="Several">Whether a value of such a field may hold several, divided by a mark the person says: names, and the numbers of other records.</param>
+public sealed record ReadingKind(string Is, string Says, bool Name, bool Manner, bool Several = false);
 
 /// <summary>One field of a file, described for the person who says what it is.</summary>
 /// <param name="Name">The field: a column's name, or an XML path below the record.</param>
@@ -165,17 +179,32 @@ public sealed record ReadingField(string Name, int Records, int Distinct, bool D
 /// <param name="Choices">The choices to start from: a person confirms or changes each.</param>
 /// <param name="Saved">Whether the project reads this source by a confirmed reading already.</param>
 /// <param name="Kinds">What a field can be said to be.</param>
+/// <param name="RecordIs">What a record of the file is, of a source read by a saved reading (one saved before this was asked is "text"); null for a file not yet read: it is not guessed.</param>
+/// <param name="RecordKinds">What a record can be said to be.</param>
+/// <param name="Roles">What names may be to a record, by the kind of record and the kind of name, in the order offered. A kind of name with one entry for a kind of record is not asked; one with none cannot be read in such a record.</param>
 public sealed record FileReading(string File, string System, string Format, int Records, IReadOnlyList<ReadingField> Fields, string? RecordElement, IReadOnlyList<string> Notes,
-    string Preset, IReadOnlyList<FieldChoice> Choices, bool Saved, IReadOnlyList<ReadingKind> Kinds);
+    string Preset, IReadOnlyList<FieldChoice> Choices, bool Saved, IReadOnlyList<ReadingKind> Kinds, string? RecordIs = null, IReadOnlyList<RecordKind>? RecordKinds = null, IReadOnlyList<ReadingRole>? Roles = null);
 
-/// <summary>The names of one kind a record would yield.</summary>
-public sealed record TrialNames(string Kind, IReadOnlyList<string> Values);
+/// <summary>The names of one kind a record would yield, and what they are to it (<see cref="FieldChoice.Role"/>).</summary>
+public sealed record TrialNames(string Kind, IReadOnlyList<string> Values, string? Role = null);
 /// <summary>One record as a reading would read it: its date as written, and the four-figure year read from it, if one was.</summary>
 public sealed record TrialRecord(string Number, string? Title, string? Date, string? Year, IReadOnlyList<TrialNames> Names);
 /// <summary>The names of one kind a reading would gather: how many different names, and how many times a record names one.</summary>
-public sealed record TrialKind(string Kind, int Distinct, int Occurrences);
+public sealed record TrialKind(string Kind, int Distinct, int Occurrences, string? Role = null);
 /// <summary>The longest values of one field of names, each as read after the field's mark has divided it: a wrong mark shows here.</summary>
 public sealed record TrialLongest(string Field, string Kind, IReadOnlyList<string> Values);
+
+/// <summary>
+/// One field said to hold the numbers of other records of the project, as a reading would read it. The counts say what the
+/// field holds, not that the numbers are records'; where the project's other records were looked in, <paramref name="Found"/> and <paramref name="NotFound"/> say.
+/// </summary>
+/// <param name="Field">The field.</param>
+/// <param name="Records">Records read that have a number in it.</param>
+/// <param name="Distinct">Different numbers (a capital and a small letter are one).</param>
+/// <param name="Examples">The first few.</param>
+/// <param name="Found">Null where no records were looked in (a file for a new project; a project with no other source). Else how many of the different numbers are the number of a record of the project's other sources.</param>
+/// <param name="NotFound">Where they were looked in: the first ten that are no record's number.</param>
+public sealed record TrialReference(string Field, int Records, int Distinct, IReadOnlyList<string> Examples, int? Found = null, IReadOnlyList<string>? NotFound = null);
 
 /// <summary>What a reading would give, with nothing saved.</summary>
 /// <param name="Rows">Records in the file.</param>
@@ -189,8 +218,9 @@ public sealed record TrialLongest(string Field, string Kind, IReadOnlyList<strin
 /// <param name="Names">The names that would be gathered, by kind.</param>
 /// <param name="First">The first twenty records as read.</param>
 /// <param name="Longest">The ten longest values of each field of names.</param>
+/// <param name="References">Each field said to hold the numbers of other records of the project.</param>
 public sealed record ReadingTrial(int Rows, int Records, int NoNumber, IReadOnlyList<string> NoNumberExamples, int Repeated, IReadOnlyList<string> RepeatedExamples,
-    int NoYear, IReadOnlyList<string> NoYearExamples, IReadOnlyList<TrialKind> Names, IReadOnlyList<TrialRecord> First, IReadOnlyList<TrialLongest> Longest);
+    int NoYear, IReadOnlyList<string> NoYearExamples, IReadOnlyList<TrialKind> Names, IReadOnlyList<TrialRecord> First, IReadOnlyList<TrialLongest> Longest, IReadOnlyList<TrialReference>? References = null);
 
 /// <summary>A project, with how much it holds and what waits for a person.</summary>
 /// <param name="Project">The project's key.</param>
@@ -1861,8 +1891,18 @@ public sealed record OutputFolder(string Name, DateTimeOffset? Written, bool Ind
 /// <param name="Credit">Where the profile's first decisions came from.</param>
 /// <param name="Archive">The system is an archive's descriptions (EAD): it is written by its levels and has no table of fields, so there are no rows and nothing to decide.</param>
 /// <param name="Archives">The project's systems that are an archive's descriptions: written by their levels, after the records.</param>
+/// <param name="RecordIs">For a system read as a person confirmed: what a record of it is, "text" (a work and its copies), "image" or "object" (one object each); null for a system read any other way.</param>
+/// <param name="Others">The project's OTHER systems read as a person confirmed: a writing of this system's records writes theirs too, each by its own table.</param>
 public sealed record OutputProfileView(bool Saved, string? System, IReadOnlyList<string> Systems, string? Export, string ExportState, int Records, int Undecided,
-    IReadOnlyList<OutputProfileRow> Rows, IReadOnlyList<OutputProfileKind> Kinds, string? Credit, bool Archive = false, IReadOnlyList<string>? Archives = null);
+    IReadOnlyList<OutputProfileRow> Rows, IReadOnlyList<OutputProfileKind> Kinds, string? Credit, bool Archive = false, IReadOnlyList<string>? Archives = null,
+    string? RecordIs = null, IReadOnlyList<OutputOtherSource>? Others = null);
+
+/// <summary>Another source system of the project that a writing writes too: one read as a person confirmed, with a table of its own.</summary>
+/// <param name="System">The source system.</param>
+/// <param name="RecordIs">What a record of it is: "text", "image" or "object".</param>
+/// <param name="Fields">The rows of its table of what each field becomes.</param>
+/// <param name="Undecided">How many of them nobody has decided: their values are written nowhere.</param>
+public sealed record OutputOtherSource(string System, string RecordIs, int Fields, int Undecided);
 
 /// <summary>
 /// A rule that leaves descriptions of an archive out of the output: a field of the description decides. Everything that sits

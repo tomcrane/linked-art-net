@@ -26,9 +26,9 @@ public class SourceReadingApiTests(ApiFixture fixture)
 
     private static readonly ReadingChoices Reading = new(
     [
-        new("Number", "number"), new("Title", "title"), new("Date", "date"), new("Photographer", "person", "surname-first"),
-        new("Sitters", "person", "surname-first", ";"), new("Place", "place"), new("Subject", "subject", null, ";"), new("Notes", "note"),
-    ]);
+        new("Number", "number"), new("Title", "title"), new("Date", "date"), new("Photographer", "person", "surname-first", Role: "maker"),
+        new("Sitters", "person", "surname-first", ";", "maker"), new("Place", "place", Role: "about"), new("Subject", "subject", null, ";", "about"), new("Notes", "note"),
+    ], "text");
 
     private static string Marc(params (string Id, string Author)[] records) =>
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<collection xmlns=\"http://www.loc.gov/MARC21/slim\">\n" + string.Concat(records.Select(r => $"""
@@ -94,7 +94,8 @@ public class SourceReadingApiTests(ApiFixture fixture)
             var sitters = described.Fields.Single(f => f.Name == "Sitters");
             Assert.Equal((2, 2), (sitters.Records, sitters.Distinct));
             Assert.Contains("Brook, Tom; Alder, Mary", sitters.Samples);
-            Assert.Equal(["number", "title", "date", "person", "body", "place", "subject", "genre", "note"], described.Kinds.Select(k => k.Is));
+            Assert.Equal(["number", "title", "date", "person", "body", "place", "subject", "genre", "note", "reference"], described.Kinds.Select(k => k.Is));
+            Assert.Equal(["person", "body", "place", "subject", "genre", "reference"], described.Kinds.Where(k => k.Several).Select(k => k.Is));
             // somebody else has no such file; a file that is MARC is not described this way
             Assert.Equal(HttpStatusCode.NotFound, (await RefusedAsync(() => api.IncomingReadingAsync(eve, "photographs.csv", "photographs"))).Status);
             await api.SendIncomingAsync(lena, "more.xml", Bytes(Marc(("b7", "Gnu, Guy"))), key);
@@ -107,6 +108,19 @@ public class SourceReadingApiTests(ApiFixture fixture)
             Assert.Equal(["P1"], trial.RepeatedExamples);
             Assert.Equal([("person", 4), ("place", 2), ("subject", 3)], trial.Names.Select(n => (n.Kind, n.Distinct)));
             Assert.Equal(["Fenn, Ada", "Brook, Tom", "Alder, Mary"], trial.First[0].Names.Single(n => n.Kind == "person").Values);
+            // WHAT A RECORD IS, and what its people are to it, are not assumed: a reading that does not say is refused in words
+            var noKind = await RefusedAsync(() => api.TryIncomingReadingAsync(lena, "photographs.csv", "photographs", key, Reading with { RecordIs = null }));
+            Assert.Equal(HttpStatusCode.BadRequest, noKind.Status);
+            Assert.Contains("Say what a record of the file is", noKind.Message);
+            var noRole = await RefusedAsync(() => api.TryIncomingReadingAsync(lena, "photographs.csv", "photographs", key, Reading with { Fields = [.. Reading.Fields.Select(c => c.Field == "Sitters" ? c with { Role = null } : c)] }));
+            Assert.Contains("\"Sitters\": say what the people in it are to a record: made it, or is what it is about", noRole.Message);
+            Assert.Contains("\"shown\" is none of them", (await RefusedAsync(() => api.TryIncomingReadingAsync(lena, "photographs.csv", "photographs", key, Reading with { Fields = [.. Reading.Fields.Select(c => c.Field == "Sitters" ? c with { Role = "shown" } : c)] }))).Message);
+            // what is offered, by the kind of record and of name; where one thing may be said it need not be given
+            Assert.Equal(["text", "image", "object"], described.RecordKinds!.Select(k => k.Is));
+            Assert.Null(described.RecordIs);
+            Assert.Equal(["shown", "about", "made-at"], described.Roles!.Where(r => r is { RecordIs: "image", Kind: "place" }).Select(r => r.Role));
+            Assert.Equal(["maker", "about"], described.Roles!.Where(r => r is { RecordIs: "text", Kind: "person" }).Select(r => r.Role));
+            Assert.Equal(3, (await api.TryIncomingReadingAsync(lena, "photographs.csv", "photographs", key, Reading with { Fields = [.. Reading.Fields.Select(c => c.Is is "place" or "subject" ? c with { Role = null } : c)] })).Records);
             var twoNumbers = await RefusedAsync(() => api.TryIncomingReadingAsync(lena, "photographs.csv", "photographs", key, new([new("Number", "number"), new("Title", "number")])));
             Assert.Equal(HttpStatusCode.BadRequest, twoNumbers.Status);
             Assert.Equal(HttpStatusCode.BadRequest, (await RefusedAsync(() => api.AddExportAsync(lena, key, "photographs", null, ["photographs.csv"], null, false, default, new([new("Title", "title")])))).Status);
@@ -135,7 +149,8 @@ public class SourceReadingApiTests(ApiFixture fixture)
                 var source = manifest.RootElement.GetProperty("sourceRules").GetProperty("photographs");
                 Assert.Equal("""{"id":"Number","title":"Title","year":"Date"}""", Close(source.GetProperty("record")));
                 Assert.Equal("""{"from":"Sitters","context":"photographsperson","each":false,"roleAtEnd":false,"separator":";"}""", Close(source.GetProperty("readings")[1]));
-                Assert.Equal("""{"field":"Sitters","is":"person","names":"surname-first","separator":";"}""", Close(source.GetProperty("fields")[4]));
+                Assert.Equal("""{"field":"Sitters","is":"person","names":"surname-first","separator":";","role":"maker"}""", Close(source.GetProperty("fields")[4]));
+                Assert.Equal("text", source.GetProperty("recordIs").GetString());
                 Assert.Equal("""{"field":"Number","is":"number"}""", Close(source.GetProperty("fields")[0]));
             }
 
@@ -150,6 +165,7 @@ public class SourceReadingApiTests(ApiFixture fixture)
             var saved = await api.SourceReadingAsync(lena, key, "photographs");
             Assert.Equal((true, "saved", 5), (saved.Saved, saved.Preset, saved.Records));
             Assert.Equal(Reading.Fields, saved.Choices);
+            Assert.Equal("text", saved.RecordIs);
 
             // MATCHING IS OFFERED for the new names, and decides nothing that was decided
             var matched = await fixture.EndedAsync(api, lena, (await api.AskAsync(lena, new JobRequest("match-new", key, Asked(new { })))).Id, 120);
@@ -161,6 +177,12 @@ public class SourceReadingApiTests(ApiFixture fixture)
             // THE OUTPUT: the table of what each field becomes is drafted with the reading decided, and a row is written with nobody opening it
             var table = await api.OutputProfileAsync(lena, key, "photographs");
             Assert.Equal($"{key}-photographs.csv", table.Export);
+            Assert.Equal("text", table.RecordIs);
+            // the library's own view says the photographs are written too, by a table of their own, with what of it is undecided
+            var first = await api.OutputProfileAsync(lena, key, null);
+            Assert.Equal(("library", null), (first.System, first.RecordIs));
+            Assert.Equal([("photographs", "text", table.Rows.Count, table.Undecided)], first.Others!.Select(o => (o.System, o.RecordIs, o.Fields, o.Undecided)));
+            Assert.Empty(table.Others!);   // the library is MARC: it is not one of the sources written beside another
             var writing = await fixture.EndedAsync(api, lena, (await api.AskAsync(lena, new JobRequest("write-output", key, Asked(new { export = started.Export, folder = "both", system = "library", use = "full" })))).Id, 120);
             Assert.Equal("done", writing.State);
             var wrote = writing.Result!.Value;
@@ -180,7 +202,7 @@ public class SourceReadingApiTests(ApiFixture fixture)
             await fixture.Store.SetMembershipAsync(key, eve, ProjectRole.Reviewer);
             Assert.Equal(HttpStatusCode.Forbidden, (await RefusedAsync(() => api.ChangeSourceReadingAsync(eve, key, "photographs", Reading))).Status);
             Assert.True((await api.SourceReadingAsync(eve, key, "photographs")).Saved);   // a reviewer sees how it is read
-            var whole = new ReadingChoices([.. Reading.Fields.Where(c => c.Is != "subject").Select(c => c.Field == "Sitters" ? c with { Separator = null } : c)]);
+            var whole = new ReadingChoices([.. Reading.Fields.Where(c => c.Is != "subject").Select(c => c.Field == "Sitters" ? c with { Separator = null } : c)], "text");
             Assert.Equal(4, (await api.TrySourceReadingAsync(lena, key, "photographs", whole)).Names.Single(n => n.Kind == "person").Distinct);
             var changed = await api.ChangeSourceReadingAsync(lena, key, "photographs", whole);
             Assert.Equal(("photographs", false), (changed.System, changed.NewSystem));
@@ -251,6 +273,175 @@ public class SourceReadingApiTests(ApiFixture fixture)
             Assert.Equal("done", writing.State);
             Assert.Equal(3, writing.Result!.Value.GetProperty("records").GetProperty("written").GetInt32());
             Assert.Contains("Market day", (await api.OutputDocumentAsync(lena, key, "first", "photographs/work/P2")).Json.GetRawText());
+        }
+        finally { options.NewProjectsBy = by; }
+    }
+
+    /// <summary>
+    /// A file whose records are IMAGES: said so, with what each column's names are to a record; written as one object for
+    /// each row that shows a visual work, and no text.
+    /// </summary>
+    [ApiFact]
+    public async Task A_file_of_images_is_written_as_objects_that_show_what_they_depict()
+    {
+        var api = fixture.Client();
+        var options = fixture.Factory.Services.GetRequiredService<ApiOptions>();
+        var by = options.NewProjectsBy;
+        var key = Key();
+        var lena = "lena-" + key;
+        try
+        {
+            options.NewProjectsBy = "anyone";
+            await api.SendIncomingAsync(lena, "photographs.csv", Bytes(Photographs));
+            var image = new ReadingChoices(
+            [
+                new("Number", "number"), new("Title", "title"), new("Date", "date"), new("Photographer", "person", "surname-first", Role: "maker"),
+                new("Sitters", "person", "surname-first", ";", "shown"), new("Place", "place", Role: "shown"), new("Subject", "subject", null, ";", "about"), new("Notes", "note"),
+            ], "image");
+            // the dry run lists the names by what they are to a record
+            var trial = await api.TryIncomingReadingAsync(lena, "photographs.csv", "photographs", null, image);
+            Assert.Equal([("person", "maker", 2), ("person", "shown", 3), ("place", "shown", 2), ("subject", "about", 3)], trial.Names.Select(n => (n.Kind, n.Role, n.Distinct)));
+            Assert.Equal(["Brook, Tom", "Alder, Mary"], trial.First[0].Names.Single(n => n is { Kind: "person", Role: "shown" }).Values);
+            // a place of an image is asked: shown, what it is about, or where it was made
+            Assert.Contains("\"Place\": say what the places in it are to a record", (await RefusedAsync(() => api.TryIncomingReadingAsync(lena, "photographs.csv", "photographs", null, image with { Fields = [.. image.Fields.Select(c => c.Field == "Place" ? c with { Role = null } : c)] }))).Message);
+
+            var started = (await api.StartProjectAsync(lena, new ProjectFromExport(key, "Photographs", Exports: ["photographs.csv"], Systems: ["photographs"]), null, false, default,
+                new ConfirmedReadings(new Dictionary<string, ReadingChoices> { ["photographs"] = image })))!;
+            Assert.Equal("done", (await fixture.EndedAsync(api, lena, started.Job, 120)).State);
+            var rules = ProjectManifest.FromJson((await fixture.Store.GetProjectAsync(key))!.ManifestJson!);
+            Assert.Equal("image", rules.RulesOf("photographs")!.RecordIs);
+            Assert.Equal(["photographsperson", "photographspersonshown", "photographsplaceshown", "photographssubject"], rules.Contexts.Keys.Order(StringComparer.Ordinal));
+            var saved = await api.SourceReadingAsync(lena, key, "photographs");
+            Assert.Equal("image", saved.RecordIs);
+            Assert.Equal(image.Fields, saved.Choices);
+
+            var table = await api.OutputProfileAsync(lena, key, "photographs");
+            Assert.Equal("image", table.RecordIs);
+            string? As(string field) => table.Rows.Single(r => r.Field == field).As;
+            Assert.Equal(("maker", "shown", "shown", "subject"), (As("photographsperson"), As("photographspersonshown"), As("photographsplaceshown"), As("photographssubject")));
+            Assert.Equal(0, table.Undecided);
+
+            var writing = await fixture.EndedAsync(api, lena, (await api.AskAsync(lena, new JobRequest("write-output", key, Asked(new { export = started.Export, folder = "img", system = "photographs", use = "full" })))).Id, 120);
+            Assert.Equal("done", writing.State);
+            Assert.Equal((3, 0), (writing.Result!.Value.GetProperty("records").GetProperty("written").GetInt32(), writing.Result.Value.GetProperty("records").GetProperty("copies").GetInt32()));
+            var root = Path.Combine(fixture.Output, key, "img", "photographs");
+            Assert.False(Directory.Exists(Path.Combine(root, "work")));
+            Assert.Equal(3, Directory.GetFiles(Path.Combine(root, "object")).Length);
+            Assert.Equal(3, Directory.GetFiles(Path.Combine(root, "image")).Length);
+            // the output's browsing opens both, and knows what points where
+            var thing = (await api.OutputDocumentAsync(lena, key, "img", "photographs/object/P1")).Json;
+            Assert.Equal("HumanMadeObject", thing.GetProperty("type").GetString());
+            Assert.EndsWith("/photographs/image/P1", thing.GetProperty("shows")[0].GetProperty("id").GetString());
+            Assert.StartsWith("1934", thing.GetProperty("produced_by").GetProperty("timespan").GetProperty("begin_of_the_begin").GetString());
+            var visual = await api.OutputDocumentAsync(lena, key, "img", "photographs/image/P1");
+            Assert.Equal("VisualItem", visual.Json.GetProperty("type").GetString());
+            Assert.Contains((await api.OutputAsync(lena, key, "img")).Kinds, k => k.Type == "VisualItem" && k.Count == 3);
+        }
+        finally { options.NewProjectsBy = by; }
+    }
+
+    private const string Papers = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <ead>
+          <eadheader><eadid>papers</eadid></eadheader>
+          <archdesc level="collection">
+            <did><unitid>QP</unitid><unittitle>Papers of Ottoline Quillfeather</unittitle></did>
+            <dsc>
+              <c level="series">
+                <did><unitid>QP/2</unitid><unittitle>Garden records</unittitle></did>
+                <c level="file">
+                  <did><unitid>QP/2/1</unitid><unittitle>Planting plans</unittitle></did>
+                  <c level="item"><did><unitid>QP/2/1/3</unitid><unittitle>Plan of the long border</unittitle></did></c>
+                </c>
+              </c>
+              <c level="series">
+                <did><unitid>QP/9</unitid><unittitle>Enquiries</unittitle></did>
+                <accessrestrict><p>Closed until 2054.</p></accessrestrict>
+                <c level="file"><did><unitid>QP/9/1</unitid><unittitle>Letters from researchers</unittitle></did></c>
+              </c>
+            </dsc>
+          </archdesc>
+        </ead>
+        """;
+
+    private const string Slides = "Number,Title,Kept with\r\n" +
+        "S1,The long border,QP/2/1; qp/2/1/3\r\n" +
+        "S2,The kitchen garden,QP/77\r\n" +
+        "S3,The yew walk,QP/9/1\r\n";
+
+    /// <summary>
+    /// A column said to hold the number of another record of the project: counted and looked up by the dry run, drafted as
+    /// a link in the table, and written as a link to the archive's descriptions where the archive's writer puts them.
+    /// </summary>
+    [ApiFact]
+    public async Task A_column_of_another_records_number_links_the_two_records_in_the_output()
+    {
+        var api = fixture.Client();
+        var options = fixture.Factory.Services.GetRequiredService<ApiOptions>();
+        var by = options.NewProjectsBy;
+        var key = Key();
+        var lena = "lena-" + key;
+        try
+        {
+            options.NewProjectsBy = "anyone";
+            await api.SendIncomingAsync(lena, "papers.xml", Bytes(Papers));
+            var started = (await api.StartProjectAsync(lena, new(key, "An archive", Exports: ["papers.xml"], Systems: ["archive"]), null))!;
+            Assert.Equal("done", (await fixture.EndedAsync(api, lena, started.Job, 120)).State);
+            await api.ChangeArchiveLeaveOutAsync(lena, key, new(Add: new ArchiveLeaveOutRule("accessrestrict", "starts", "Closed", "closed to readers")));
+
+            var reading = new ReadingChoices([new("Number", "number"), new("Title", "title"), new("Kept with", "reference", null, ";")], "text");
+            await api.SendIncomingAsync(lena, "slides.csv", Bytes(Slides), key);
+            // tried with no project named: counted, and nothing said of whether the numbers are records'
+            var bare = Assert.Single((await api.TryIncomingReadingAsync(lena, "slides.csv", "slides", null, reading)).References!);
+            Assert.Equal(("Kept with", 3, 4, null), (bare.Field, bare.Records, bare.Distinct, bare.Found));
+            // tried for the project: looked up among the records it holds of its other sources (the archive's descriptions, by reference)
+            var trial = await api.TryIncomingReadingAsync(lena, "slides.csv", "slides", key, reading);
+            var looked = Assert.Single(trial.References!);
+            Assert.Equal((3, 4, 3), (looked.Records, looked.Distinct, looked.Found));
+            Assert.Equal(["QP/77"], looked.NotFound);
+            Assert.Empty(trial.Names);
+
+            var added = (await api.AddExportAsync(lena, key, "slides", null, ["slides.csv"], null, false, default, reading))!;
+            Assert.Equal("done", (await fixture.EndedAsync(api, lena, added.Job, 120)).State);
+            var rules = ProjectManifest.FromJson((await fixture.Store.GetProjectAsync(key))!.ManifestJson!);
+            Assert.Empty(rules.RulesOf("slides")!.Readings);
+            Assert.DoesNotContain(rules.Contexts.Keys, c => c.StartsWith("slides", StringComparison.Ordinal));
+            Assert.Equal(["QP/77"], (await api.TrySourceReadingAsync(lena, key, "slides", reading)).References!.Single().NotFound);
+
+            // the table: drafted as a link, and a kind a person may choose
+            var table = await api.OutputProfileAsync(lena, key, "slides");
+            var row = table.Rows.Single(r => r.Field == "Kept with");
+            Assert.Equal(("link", "said to be the number of another record when the file's reading was confirmed"), (row.As, row.Reason));
+            Assert.True(table.Kinds.Single(k => k.As == "link").Offered);
+
+            // written: the slides before the archive, linked to where the archive's descriptions then are
+            var writing = await fixture.EndedAsync(api, lena, (await api.AskAsync(lena, new JobRequest("write-output", key, Asked(new { export = added.Export, folder = "linked", system = "slides" })))).Id, 120);
+            Assert.Equal("done", writing.State);
+            var wrote = writing.Result!.Value.GetProperty("records");
+            Assert.Equal((3, 2, 2), (wrote.GetProperty("written").GetInt32(), wrote.GetProperty("links").GetInt32(), wrote.GetProperty("noRecord").GetInt32()));
+            Assert.Contains(await api.LinesAsync(lena, writing.Id), l => l.ToString().Contains("links to the project's other records: 2; numbers no record has: 2"));
+            static List<(string Type, string Id, string Label)> Links(JsonElement doc) => !doc.TryGetProperty("attributed_by", out var said) ? [] :
+                [.. said.EnumerateArray().Where(a => a.GetProperty("identified_by")[0].GetProperty("content").GetString() == "Related record")
+                    .Select(a => (a.GetProperty("assigned")[0].GetProperty("type").GetString()!, a.GetProperty("assigned")[0].GetProperty("id").GetString()!, a.GetProperty("assigned")[0].GetProperty("_label").GetString()!))];
+            static List<string> Notes(JsonElement doc) => !doc.TryGetProperty("referred_to_by", out var said) ? [] :
+                [.. said.EnumerateArray().Select(s => s.GetProperty("identified_by")[0].GetProperty("content").GetString() + ": " + s.GetProperty("content").GetString())];
+            var first = (await api.OutputDocumentAsync(lena, key, "linked", "slides/work/S1")).Json;
+            var links = Links(first);
+            Assert.Equal([("Set", "Planting plans"), ("HumanMadeObject", "Plan of the long border")], links.Select(l => (l.Type, l.Label)));
+            Assert.EndsWith("/archive/set/QP_2_1", links[0].Id);
+            Assert.EndsWith("/archive/item/QP_2_1_3", links[1].Id);
+            Assert.Empty(Notes(first));
+            // each address is a document the archive's writer wrote
+            Assert.Equal("Planting plans", (await api.OutputDocumentAsync(lena, key, "linked", "archive/set/QP_2_1")).Json.GetProperty("_label").GetString());
+            Assert.Equal("HumanMadeObject", (await api.OutputDocumentAsync(lena, key, "linked", "archive/item/QP_2_1_3")).Json.GetProperty("type").GetString());
+            // a number nothing has, and the number of a description the project leaves out: kept as a note, no link
+            var stray = (await api.OutputDocumentAsync(lena, key, "linked", "slides/work/S2")).Json;
+            Assert.Empty(Links(stray));
+            Assert.Equal(["Kept with: QP/77"], Notes(stray));
+            var leftOut = (await api.OutputDocumentAsync(lena, key, "linked", "slides/work/S3")).Json;
+            Assert.Empty(Links(leftOut));
+            Assert.Equal(["Kept with: QP/9/1"], Notes(leftOut));
+            Assert.False(File.Exists(Path.Combine(fixture.Output, key, "linked", "archive", "set", "QP_9_1.json")));
         }
         finally { options.NewProjectsBy = by; }
     }

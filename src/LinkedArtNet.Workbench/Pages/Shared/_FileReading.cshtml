@@ -12,6 +12,15 @@
     var kinds = f.Kinds;
     string Says(string kind) => kinds.FirstOrDefault(k => k.Is == kind)?.Says ?? kind;
     var chosen = Model.Choices.GroupBy(c => c.Field, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+    // what names may be to a record, by the kind of record and of name: the back end's list
+    var roles = f.Roles ?? [];
+    var roleWords = roles.Select(r => (r.Role, r.Says)).Distinct().ToList();
+    string RoleSays(string? role) => role is null ? "" : roleWords.FirstOrDefault(r => r.Role == role).Says ?? role;
+    string RoleFor(string role) => string.Join(' ', roles.Where(r => r.Role == role).Select(r => r.RecordIs + ":" + r.Kind));
+    var recordKinds = f.RecordKinds ?? [];
+    // a choice's role as the back end takes it: as said, or the one thing that may be said
+    string? RoleOf(LinkedArtNet.Alignment.Client.FieldChoice c, string? rec) => roles.Where(r => r.RecordIs == rec && r.Kind == c.Is).ToList() is { Count: 1 } one ? one[0].Role : c.Role;
+    bool Asked(string? kind) => Model.RecordIs is { } rec && roles.Count(r => r.RecordIs == rec && r.Kind == kind) > 1;
 }
 <p class="small"><a href="@Model.BackAddress">← @Model.BackSays</a></p>
 <h1>How is this file read?</h1>
@@ -40,6 +49,12 @@ else if (f.Preset == "guess")
 
 <form method="post" asp-page-handler="Try" id="reading-choices">
     @foreach (var (name, value) in hidden) { <input type="hidden" name="@name" value="@value" /> }
+    <p style="max-width:48rem"><label for="record-is"><strong>What is a @record of this file?</strong></label>
+        <select name="recordIs" id="record-is" data-record-is>
+            <option value="">say which</option>
+            @foreach (var k in recordKinds) { <option value="@k.Is" selected="@(Model.RecordIs == k.Is)">@k.Says</option> }
+        </select></p>
+    <p class="small muted" style="max-width:48rem" id="record-is-says">It is not guessed. A text is written as a work with its copies. An image, or another object, is written as one object: its date is when it was made, and those who made it are its makers. Of an image you also say, for each @field of names, whether they are <strong>shown in it</strong> or are <strong>what it is about</strong>, which is not always the same thing: a portrait shows its sitter; a cartoon may be about someone it does not show. A building, or another named thing, is given as a place or as a subject, whichever its @field's values are written like.</p>
     <table class="small" id="reading-fields">
         <thead><tr><th>@(char.ToUpper(field[0]) + field[1..])</th><th>@(char.ToUpper(record[0]) + record[1..])s with a value</th><th>Different values</th><th>Some of its values</th><th>What it is</th></tr></thead>
         <tbody>
@@ -61,7 +76,7 @@ else if (f.Preset == "guess")
                 <td>
                     <select name="rows[@i].Is" aria-label="What @x.Name is" data-is>
                         <option value="">not read</option>
-                        @foreach (var k in kinds) { <option value="@k.Is" selected="@(c?.Is == k.Is)" data-name="@(k.Name ? "1" : "")" data-manner="@(k.Manner ? "1" : "")">@k.Says</option> }
+                        @foreach (var k in kinds) { <option value="@k.Is" selected="@(c?.Is == k.Is)" data-name="@(k.Several ? "1" : "")" data-manner="@(k.Manner ? "1" : "")">@k.Says</option> }
                     </select>
                     <span data-manner hidden="@(kind?.Manner == true ? null : "hidden")">
                         <select name="rows[@i].Names" aria-label="How names are written in @x.Name">
@@ -69,11 +84,17 @@ else if (f.Preset == "guess")
                             <option value="surname-first" selected="@(c?.Names == "surname-first")">surname first</option>
                         </select>
                     </span>
-                    <span data-several hidden="@(kind?.Name == true ? null : "hidden")">
+                    <span data-several hidden="@(kind?.Several == true ? null : "hidden")">
                         <select name="rows[@i].Sep" aria-label="Whether a value of @x.Name may hold several names" data-sep>
                             @foreach (var (value, says) in ReadingForms.Marks) { <option value="@value" selected="@(posted == value)">@says</option> }
                         </select>
                         <input type="text" name="rows[@i].Other" value="@other" size="4" aria-label="The mark that divides names in @x.Name" data-other hidden="@(posted == "other" ? null : "hidden")" />
+                    </span>
+                    <span data-role hidden="@(Asked(c?.Is) ? null : "hidden")">
+                        <select name="rows[@i].Role" aria-label="What the names in @x.Name are to a @record" data-role-is>
+                            <option value="">to a @record, they… (say which)</option>
+                            @foreach (var (role, says) in roleWords) { <option value="@role" selected="@(c?.Role == role)" data-for="@RoleFor(role)">@says</option> }
+                        </select>
                     </span>
                 </td>
             </tr>
@@ -88,19 +109,30 @@ else if (f.Preset == "guess")
     }
     else { <p class="muted small">An operator of the project says how a file is read.</p> }
 </form>
-<noscript><p class="small muted">How names are written, and what divides several, matter only for a @field of names.</p></noscript>
+<noscript><p class="small muted">How names are written matters only for a @field of names; what divides several, for a @field of names or of other records' numbers.</p></noscript>
 <script>
     // what is asked only of names is shown only beside a field of names
     (function () {
         document.querySelectorAll('#reading-fields tr[data-field]').forEach(function (row) {
             var is = row.querySelector('[data-is]'), manner = row.querySelector('span[data-manner]'), several = row.querySelector('span[data-several]'), sep = row.querySelector('[data-sep]'), other = row.querySelector('[data-other]');
+            var recordIs = document.querySelector('[data-record-is]'), role = row.querySelector('span[data-role]'), roleIs = row.querySelector('[data-role-is]');
             function show() {
                 var option = is.options[is.selectedIndex];
                 manner.hidden = !option.dataset.manner;
                 several.hidden = !option.dataset.name;
                 other.hidden = sep.value !== 'other';
+                // what the names are to a record: asked only where more than one thing may be said of this kind of name in this kind of record
+                var key = recordIs.value + ':' + is.value, may = 0;
+                Array.prototype.forEach.call(roleIs.options, function (o) {
+                    if (!o.value) return;
+                    var fits = (o.dataset.for || '').split(' ').indexOf(key) >= 0;
+                    o.hidden = o.disabled = !fits;
+                    if (fits) may++;
+                });
+                if (roleIs.selectedIndex > 0 && roleIs.options[roleIs.selectedIndex].disabled) roleIs.selectedIndex = 0;
+                role.hidden = may < 2;
             }
-            is.addEventListener('change', show); sep.addEventListener('change', show); show();
+            is.addEventListener('change', show); sep.addEventListener('change', show); recordIs.addEventListener('change', show); show();
         });
     })();
 </script>
@@ -111,7 +143,7 @@ else if (f.Preset == "guess")
     var date = tried.Fields.FirstOrDefault(c => c.Is == "date")?.Field;
     <div class="card" id="reading-trial">
         <h2 style="margin-top:0">What this reading gives</h2>
-        <p style="max-width:48rem"><strong>@N(t.Records)</strong> of the file's @N(t.Rows) @(record)s would be read, each a record known by its <strong>@number</strong>.</p>
+        <p style="max-width:48rem"><strong>@N(t.Records)</strong> of the file's @N(t.Rows) @(record)s would be read, each a record known by its <strong>@number</strong>@(recordKinds.FirstOrDefault(k => k.Is == tried.RecordIs) is { } isA ? $", and written as {isA.Says}" : "").</p>
         <ul style="max-width:48rem">
             @if (t.NoNumber > 0) { <li id="trial-no-number"><strong>@N(t.NoNumber)</strong> @(t.NoNumber == 1 ? $"{record} has" : $"{record}s have") nothing in <strong>@number</strong> and would <strong>not be read</strong>: @string.Join(", ", t.NoNumberExamples)@(t.NoNumber > t.NoNumberExamples.Count ? " and others" : "").@(delimited ? " (The row of column names is row 1.)" : "")</li> }
             else { <li>Every @record has a value in <strong>@number</strong>.</li> }
@@ -127,17 +159,41 @@ else if (f.Preset == "guess")
         {
             <h3>The names it would gather</h3>
             <table class="small" id="trial-names" style="max-width:40rem">
-                <thead><tr><th>Kind</th><th>From</th><th>Different names</th><th>Times a record names one</th></tr></thead>
+                <thead><tr><th>Kind</th><th>To a record</th><th>From</th><th>Different names</th><th>Times a record names one</th></tr></thead>
                 <tbody>
                 @foreach (var k in t.Names)
                 {
-                    <tr><td>@Says(k.Kind)</td>
-                        <td>@string.Join(", ", tried.Fields.Where(c => c.Is == k.Kind).Select(c => c.Field + (c.Names == "surname-first" ? " (surname first)" : "") + (string.IsNullOrEmpty(c.Separator) ? "" : $" (several, divided by {ReadingForms.MarkSays(c.Separator)})")))</td>
+                    <tr><td>@Says(k.Kind)</td><td>@RoleSays(k.Role)</td>
+                        <td>@string.Join(", ", tried.Fields.Where(c => c.Is == k.Kind && RoleOf(c, tried.RecordIs) == k.Role).Select(c => c.Field + (c.Names == "surname-first" ? " (surname first)" : "") + (string.IsNullOrEmpty(c.Separator) ? "" : $" (several, divided by {ReadingForms.MarkSays(c.Separator)})")))</td>
                         <td>@N(k.Distinct)</td><td>@N(k.Occurrences)</td></tr>
                 }
                 </tbody>
             </table>
             <p class="small muted" style="max-width:48rem">These are added to the project undecided; matching them against the authority files is the next step, and what cannot be matched is left for people.</p>
+        }
+        @if (t.References is { Count: > 0 } pointing)
+        {
+            <h3>The numbers of other records</h3>
+            <table class="small" id="trial-references" style="max-width:48rem">
+                <thead><tr><th>From</th><th>@(char.ToUpper(record[0]) + record[1..])s with one</th><th>Different numbers</th><th>The first of them</th><th>Records of this project</th></tr></thead>
+                <tbody>
+                @foreach (var r in pointing)
+                {
+                    <tr><td>@r.Field@(string.IsNullOrEmpty(tried.Fields.FirstOrDefault(c => c.Field == r.Field)?.Separator) ? "" : $" (several, divided by {ReadingForms.MarkSays(tried.Fields.First(c => c.Field == r.Field).Separator)})")</td>
+                        <td>@N(r.Records)</td><td>@N(r.Distinct)</td>
+                        <td style="overflow-wrap:anywhere">@string.Join(", ", r.Examples)</td>
+                        <td>
+                            @if (r.Found is { } found)
+                            {
+                                <text><strong>@N(found)</strong> of @N(r.Distinct) @(found == 1 && r.Distinct == 1 ? "is" : "are") the number of a record this project holds.</text>
+                                @if (r.NotFound is { Count: > 0 } stray) { <div data-not-found>No record has: @string.Join(", ", stray)@(r.Distinct - found > stray.Count ? " and others" : "")</div> }
+                            }
+                            else { <span class="muted">not looked up</span> }
+                        </td></tr>
+                }
+                </tbody>
+            </table>
+            <p class="small muted" style="max-width:48rem">No names are gathered from @(pointing.Count == 1 ? "this " + field : "these " + field + "s"). When the output is written, a number that is another record's becomes a link between the two records, whichever source that record is from; a number no record has is kept as a note. Numbers are looked up among the records the project holds of its other sources, where it has any: a source added later is not counted here, and is still linked to when the output is written.</p>
         }
         <h3>The first @t.First.Count @(t.First.Count == 1 ? "record" : "records") as read</h3>
         <table class="small" id="trial-records">
@@ -152,7 +208,7 @@ else if (f.Preset == "guess")
                     <td>
                         @foreach (var names in r.Names)
                         {
-                            <div><span class="muted">@Says(names.Kind):</span>
+                            <div><span class="muted">@Says(names.Kind)@(names.Role is null ? "" : ", " + RoleSays(names.Role)):</span>
                                 <ul style="margin:.1rem 0 .3rem 0">@foreach (var v in names.Values) { <li style="overflow-wrap:anywhere">@v</li> }</ul></div>
                         }
                     </td>

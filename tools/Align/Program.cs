@@ -474,8 +474,13 @@ switch (args[0])
                 profile = LinkedArtNet.Alignment.Output.OutputRuns.SavedProfile(project, Option("--system"));
                 Console.Error.WriteLine($"  the project's saved profile for \"{profile.System}\"");
             }
+            // a profile with a row that is a link: the project's other records, their exports looked for beside this one
+            var said = new List<string>();
+            var linked = await LinkedArtNet.Alignment.Output.OutputRuns.LinkTargetsAsync(store, project, profile, folder,
+                named => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(exportFile))!, named), null, said);
+            foreach (var line in said) Console.WriteLine(line);
             var written = await LinkedArtNet.Alignment.Output.OutputRuns.WriteRecordsAsync(store, project, profile, exportFile, folder, Option("--use") ?? "full",
-                int.TryParse(Option("--limit"), out var most) ? most : null, int.TryParse(Option("--top"), out var top) ? top : 40, new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
+                int.TryParse(Option("--limit"), out var most) ? most : null, int.TryParse(Option("--top"), out var top) ? top : 40, new Progress<string>(m => Console.Error.WriteLine($"  {m}")), linked: linked);
             foreach (var line in written.Summary) Console.WriteLine(line);
             return 0;
         }

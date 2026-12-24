@@ -1442,7 +1442,7 @@
           "Readings"
         ],
         "summary": "A waiting file described, for a person to say how it is read",
-        "description": "For a file waiting in the person\u0027s OWN incoming folder (\u0022file\u0022, its name alone) that is neither MARC nor EAD: delimited text with a header row (fields divided by commas or by tabs, quoted fields, UTF-8 or Windows-1252), each row a record and each column a field; or XML of any make, each repeated element a record and each element path a field. Answers what the file is, how many records it holds, and each field with how many records have a value, how many different values there are, a few of them, and the marks that may divide a list in one value. \u0022choices\u0022 is a reading to start from and \u0022preset\u0022 says where it came from: \u0022dublin-core\u0022 where the fields are named as Dublin Core\u0027s elements are (with \u0022dc:\u0022 or \u0022dcterms:\u0022 before the name or without, in any case; the elements of an oai_dc record): identifier the record\u0027s number, title, date or created, creator and contributor people, publisher a body, subject, coverage or spatial a place, type a kind of thing, description a note; \u0022guess\u0022 where a little was guessed from the names alone (\u0022Title\u0022, \u0022Date\u0022, a column named like a number whose every value is short and its own); \u0022none\u0022. Nothing is guessed from the values, and no model is asked. \u0022system\u0022 is the source system the file would be read as (\u0022library\u0022 when left out). Asked by someone who may start a project, or by an operator of \u0022project\u0022. MARC and EAD are refused here: they are read without telling.",
+        "description": "For a file waiting in the person\u0027s OWN incoming folder (\u0022file\u0022, its name alone) that is neither MARC nor EAD: delimited text with a header row (fields divided by commas or by tabs, quoted fields, UTF-8 or Windows-1252), each row a record and each column a field; or XML of any make, each repeated element a record and each element path a field. Answers what the file is, how many records it holds, and each field with how many records have a value, how many different values there are, a few of them, and the marks that may divide a list in one value. \u0022choices\u0022 is a reading to start from and \u0022preset\u0022 says where it came from: \u0022dublin-core\u0022 where the fields are named as Dublin Core\u0027s elements are (with \u0022dc:\u0022 or \u0022dcterms:\u0022 before the name or without, in any case; the elements of an oai_dc record): identifier the record\u0027s number, title, date or created, creator and contributor people, publisher a body, subject, coverage or spatial a place, type a kind of thing, description a note; \u0022guess\u0022 where a little was guessed from the names alone (\u0022Title\u0022, \u0022Date\u0022, a column named like a number whose every value is short and its own); \u0022none\u0022. Dublin Core\u0027s creator, contributor and publisher arrive as those who made the record (\u0022role\u0022: \u0022maker\u0022). Nothing is guessed from the values, and no model is asked. WHAT A RECORD OF THE FILE IS is never guessed: \u0022recordKinds\u0022 lists what it can be said to be (\u0022text\u0022, \u0022image\u0022, \u0022object\u0022), \u0022roles\u0022 what names of each kind may be to a record of each kind, in the order offered, and \u0022recordIs\u0022 is null until a person has said. \u0022system\u0022 is the source system the file would be read as (\u0022library\u0022 when left out). Asked by someone who may start a project, or by an operator of \u0022project\u0022. MARC and EAD are refused here: they are read without telling.",
         "operationId": "DescribeIncomingFile",
         "parameters": [
           {
@@ -1527,7 +1527,7 @@
           "Readings"
         ],
         "summary": "What a reading of a waiting file would give",
-        "description": "A DRY RUN: the waiting file is read as the reading given says and NOTHING is saved. The reading is \u0022fields\u0022: for each field that is read, \u0022field\u0022 (its name as the description gives it) and \u0022is\u0022: \u0022number\u0022 (the record\u0027s number: exactly one field), \u0022title\u0022 and \u0022date\u0022 (at most one each), \u0022person\u0022, \u0022body\u0022, \u0022place\u0022, \u0022subject\u0022, \u0022genre\u0022 (a kind of thing) or \u0022note\u0022; for a person or a body, \u0022names\u0022 says how names are written (\u0022plain\u0022, as spoken, or \u0022surname-first\u0022); for any field of names, \u0022separator\u0022 is the mark that divides several names in one value (\u0022;\u0022, \u0022|\u0022, \u0022,\u0022, \u0022 and \u0022, \u0022\\n\u0022 for a line break), left out where a value is one name. A field not listed is not read. The answer: the records in the file and those that would be read; those with no number (not read) and those whose number an earlier record has (the first stands), each counted with examples; where a field is the date, the records whose date holds no four-figure year; the names that would be gathered of each kind, how many different and how many times a record names one; the first twenty records as read; and the ten longest values of each field of names, each as read after its mark has divided it, so that a wrong mark shows. A reading that cannot stand is refused in words (no number, two titles, a field the file does not have).",
+        "description": "A DRY RUN: the waiting file is read as the reading given says and NOTHING is saved. The reading is \u0022recordIs\u0022, what a record of the file is: \u0022text\u0022 (a book, a document, a letter: written as a work with its copy), \u0022image\u0022 (a photograph, a print, a drawing: written as one object that shows a visual work) or \u0022object\u0022 (another object: written as one object); and \u0022fields\u0022: for each field that is read, \u0022field\u0022 (its name as the description gives it) and \u0022is\u0022: \u0022number\u0022 (the record\u0027s number: exactly one field), \u0022title\u0022 and \u0022date\u0022 (at most one each), \u0022person\u0022, \u0022body\u0022, \u0022place\u0022, \u0022subject\u0022, \u0022genre\u0022 (a kind of thing), \u0022note\u0022, or \u0022reference\u0022 (the number of another record of the project: no names are gathered from it, and the output links the two records); for a person or a body, \u0022names\u0022 says how names are written (\u0022plain\u0022, as spoken, or \u0022surname-first\u0022); for any field of names or of other records\u0027 numbers, \u0022separator\u0022 is the mark that divides several in one value (\u0022;\u0022, \u0022|\u0022, \u0022,\u0022, \u0022 and \u0022, \u0022\\n\u0022 for a line break), left out where a value is one; for a person, a body, a place or a subject, \u0022role\u0022 says what they are to the record: \u0022maker\u0022 (made it), \u0022shown\u0022 (is shown in it), \u0022about\u0022 (is what it is about), \u0022made-at\u0022 (is where it was made). What may be said depends on what a record is. Of a text: a person or a body is \u0022maker\u0022 or \u0022about\u0022; a place or a subject is \u0022about\u0022. Of an image, what it shows and what it is about are two things: a person or a body is \u0022maker\u0022, \u0022shown\u0022 or \u0022about\u0022; a place is \u0022shown\u0022, \u0022about\u0022 or \u0022made-at\u0022 (a building is given as a place); a subject is \u0022shown\u0022 or \u0022about\u0022. Of another object: a person or a body is \u0022maker\u0022, a place \u0022made-at\u0022, and a field of subjects is refused, for the model says what an object is about only through an image or a text of it. NOTHING IS ASSUMED: \u0022recordIs\u0022 must be given, and \u0022role\u0022 wherever more than one thing may be said; where only one may, it need not be given. Names of two roles are gathered in contexts of their own (\u0022photographsperson\u0022, \u0022photographspersonshown\u0022), so that one row of the output\u0027s table never answers for both; one person named in both is still one entity. A field not listed is not read. The answer: the records in the file and those that would be read; those with no number (not read) and those whose number an earlier record has (the first stands), each counted with examples; where a field is the date, the records whose date holds no four-figure year; the names that would be gathered of each kind and each role, how many different and how many times a record names one; the first twenty records as read, each record\u0027s names listed by kind and role; and the ten longest values of each field of names, each as read after its mark has divided it, so that a wrong mark shows; and \u0022references\u0022, for each field of other records\u0027 numbers, how many records have one, how many different numbers there are and the first few. Whether those numbers ARE records\u0027 is said only where there are records to look in: with \u0022project\u0022 (a project the asker is in) that has other sources, \u0022found\u0022 is how many of the different numbers are the number of a record the project holds of its other sources (as collected, a capital and a small letter one) and \u0022notFound\u0022 the first ten that are not; otherwise both are null. A reading that cannot stand is refused in words (no number, two titles, a field the file does not have, what a record is not said, a role not said or not one that may be).",
         "operationId": "TryIncomingReading",
         "parameters": [
           {
@@ -1622,7 +1622,7 @@
           "Readings"
         ],
         "summary": "How a source of the project is read",
-        "description": "For a source system of the project that is read as a person confirmed (a file that is neither MARC nor EAD): its file described as a waiting file is, with \u0022choices\u0022 the reading it is read by now (\u0022preset\u0022: \u0022saved\u0022). 404 for a source read any other way (MARC, EAD): there is no reading of it to see.",
+        "description": "For a source system of the project that is read as a person confirmed (a file that is neither MARC nor EAD): its file described as a waiting file is, with \u0022choices\u0022 the reading it is read by now (\u0022preset\u0022: \u0022saved\u0022) and \u0022recordIs\u0022 what a record of it is. A reading saved before either was asked is shown with what it means: a record is a \u0022text\u0022, people and bodies its makers, places and subjects what it is about. 404 for a source read any other way (MARC, EAD): there is no reading of it to see.",
         "operationId": "GetSourceReading",
         "parameters": [
           {
@@ -1710,7 +1710,7 @@
           "Readings"
         ],
         "summary": "Change how a source of the project is read",
-        "description": "For an operator. The reading given (as for a dry run) becomes the source\u0027s own rules, and the job \u0022add-export\u0022 is asked for: the source is read again WHOLE from its file by the new reading. The names it now yields that the project lacked are added undecided; nothing decided is touched. A name the source no longer yields (a field no longer read, a list now divided) stays in the project with what was decided of it, and is in no record of this source any more; a kind of name the source had and has no more keeps its context in the rules. Records the new reading does not yield (the number is now another field) are marked gone. The source\u0027s table of what each field becomes follows the reading where the reading set it, and keeps what a person decided. Matching the new names is asked for after, as when a file is added (the job \u0022match-new\u0022). 409 while a job of the project waits or runs.",
+        "description": "For an operator. The reading given (as for a dry run) becomes the source\u0027s own rules, and the job \u0022add-export\u0022 is asked for: the source is read again WHOLE from its file by the new reading. The names it now yields that the project lacked are added undecided; nothing decided is touched. A name the source no longer yields (a field no longer read, a list now divided) stays in the project with what was decided of it, and is in no record of this source any more; a kind of name the source had and has no more keeps its context in the rules. Records the new reading does not yield (the number is now another field) are marked gone. The source\u0027s table of what each field becomes follows the reading where the reading set it, and keeps what a person decided; names said to be something else to a record than before are gathered in another context, which has a row of its own. Matching the new names is asked for after, as when a file is added (the job \u0022match-new\u0022). 409 while a job of the project waits or runs.",
         "operationId": "ChangeSourceReading",
         "parameters": [
           {
@@ -1810,7 +1810,7 @@
           "Readings"
         ],
         "summary": "What another reading of a source would give",
-        "description": "For an operator. A DRY RUN of a reading over the file the source is read from, as for a waiting file: nothing is saved, and the source goes on being read as it is.",
+        "description": "For an operator. A DRY RUN of a reading over the file the source is read from, as for a waiting file: nothing is saved, and the source goes on being read as it is. Fields of other records\u0027 numbers are looked up among the records the project holds of its other sources (\u0022found\u0022, \u0022notFound\u0022).",
         "operationId": "TrySourceReading",
         "parameters": [
           {
@@ -18999,7 +18999,7 @@
           },
           "is": {
             "type": "string",
-            "description": "\u0022number\u0022 (the record\u0027s number: exactly one field), \u0022title\u0022 and \u0022date\u0022 (at most one each), \u0022person\u0022, \u0022body\u0022, \u0022place\u0022, \u0022subject\u0022, \u0022genre\u0022 (a kind of thing) or \u0022note\u0022."
+            "description": "\u0022number\u0022 (the record\u0027s number: exactly one field), \u0022title\u0022 and \u0022date\u0022 (at most one each), \u0022person\u0022, \u0022body\u0022, \u0022place\u0022, \u0022subject\u0022, \u0022genre\u0022 (a kind of thing), \u0022note\u0022, or \u0022reference\u0022 (the number of another record in this project: the output links the two records)."
           },
           "names": {
             "type": [
@@ -19013,7 +19013,14 @@
               "null",
               "string"
             ],
-            "description": "For a field of names: the mark that divides several names in one value (\u0022;\u0022, \u0022|\u0022, \u0022,\u0022, \u0022 and \u0022; \u0022\\n\u0022 for a line break). Left out, a value is one name."
+            "description": "For a field of names, or of other records\u0027 numbers: the mark that divides several in one value (\u0022;\u0022, \u0022|\u0022, \u0022,\u0022, \u0022 and \u0022; \u0022\\n\u0022 for a line break). Left out, a value is one."
+          },
+          "role": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a person, a body, a place or a subject: what they are to the record. \u0022maker\u0022 (made it), \u0022shown\u0022 (is shown in it: of an image), \u0022about\u0022 (is what it is about), \u0022made-at\u0022 (a place: is where it was made). Which may be said depends on the kind and on what a record is (IReadOnlyList\u0026lt;ReadingRole\u0026gt;? FileReading.Roles); where more than one may, it must be said: nothing is assumed. Where only one may, it need not be given."
           }
         },
         "description": "What a person says ONE field of a file is, when confirming how the file is read. A field with no choice is not read."
@@ -19115,6 +19122,33 @@
               "$ref": "#/components/schemas/ReadingKind"
             },
             "description": "What a field can be said to be."
+          },
+          "recordIs": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What a record of the file is, of a source read by a saved reading (one saved before this was asked is \u0022text\u0022); null for a file not yet read: it is not guessed."
+          },
+          "recordKinds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RecordKind"
+            },
+            "description": "What a record can be said to be."
+          },
+          "roles": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ReadingRole"
+            },
+            "description": "What names may be to a record, by the kind of record and the kind of name, in the order offered. A kind of name with one entry for a kind of record is not asked; one with none cannot be read in such a record."
           }
         },
         "description": "A file that is neither MARC nor EAD, described so that a person can say how it is read."
@@ -21875,6 +21909,44 @@
           }
         }
       },
+      "OutputOtherSource": {
+        "required": [
+          "system",
+          "recordIs",
+          "fields",
+          "undecided"
+        ],
+        "type": "object",
+        "properties": {
+          "system": {
+            "type": "string",
+            "description": "The source system."
+          },
+          "recordIs": {
+            "type": "string",
+            "description": "What a record of it is: \u0022text\u0022, \u0022image\u0022 or \u0022object\u0022."
+          },
+          "fields": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The rows of its table of what each field becomes.",
+            "format": "int32"
+          },
+          "undecided": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many of them nobody has decided: their values are written nowhere.",
+            "format": "int32"
+          }
+        },
+        "description": "Another source system of the project that a writing writes too: one read as a person confirmed, with a table of its own."
+      },
       "OutputOverview": {
         "required": [
           "folder",
@@ -22282,6 +22354,23 @@
               "type": "string"
             },
             "description": "The project\u0027s systems that are an archive\u0027s descriptions: written by their levels, after the records."
+          },
+          "recordIs": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "For a system read as a person confirmed: what a record of it is, \u0022text\u0022 (a work and its copies), \u0022image\u0022 or \u0022object\u0022 (one object each); null for a system read any other way."
+          },
+          "others": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/OutputOtherSource"
+            },
+            "description": "The project\u0027s OTHER systems read as a person confirmed: a writing of this system\u0027s records writes theirs too, each by its own table."
           }
         },
         "description": "A project\u0027s output profile for one source system, as a page shows it: each field of the export a row, with what it becomes\nin the Linked Art or that nobody has said yet."
@@ -23607,10 +23696,18 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/FieldChoice"
-            }
+            },
+            "description": "Each field that is read; a field not among them is not read."
+          },
+          "recordIs": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What a record of the file is: \u0022text\u0022 (a book, a document, a letter), \u0022image\u0022 (a photograph, a print, a drawing) or \u0022object\u0022 (another object). It must be said: nothing is assumed."
           }
         },
-        "description": "A reading of a file that is neither MARC nor EAD: what each field that is read is."
+        "description": "A reading of a file that is neither MARC nor EAD: what a record of it is, and what each field that is read is."
       },
       "ReadingField": {
         "required": [
@@ -23695,9 +23792,42 @@
           "manner": {
             "type": "boolean",
             "description": "Whether the person says how its names are written."
+          },
+          "several": {
+            "type": "boolean",
+            "description": "Whether a value of such a field may hold several, divided by a mark the person says: names, and the numbers of other records.",
+            "default": false
           }
         },
         "description": "One thing a field can be said to be."
+      },
+      "ReadingRole": {
+        "required": [
+          "recordIs",
+          "kind",
+          "role",
+          "says"
+        ],
+        "type": "object",
+        "properties": {
+          "recordIs": {
+            "type": "string",
+            "description": "The kind of record (\u0022text\u0022, \u0022image\u0022, \u0022object\u0022)."
+          },
+          "kind": {
+            "type": "string",
+            "description": "The kind of name (\u0022person\u0022, \u0022body\u0022, \u0022place\u0022, \u0022subject\u0022)."
+          },
+          "role": {
+            "type": "string",
+            "description": "The word a choice uses (\u0022maker\u0022, \u0022shown\u0022, \u0022about\u0022, \u0022made-at\u0022)."
+          },
+          "says": {
+            "type": "string",
+            "description": "It in words for a person (\u0022made it\u0022)."
+          }
+        },
+        "description": "One thing names of a kind may be to a record of a kind."
       },
       "ReadingTrial": {
         "required": [
@@ -23801,6 +23931,16 @@
               "$ref": "#/components/schemas/TrialLongest"
             },
             "description": "The ten longest values of each field of names."
+          },
+          "references": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TrialReference"
+            },
+            "description": "Each field said to hold the numbers of other records of the project."
           }
         },
         "description": "What a reading would give, with nothing saved."
@@ -23907,6 +24047,22 @@
           }
         },
         "description": "A record a search found."
+      },
+      "RecordKind": {
+        "required": [
+          "is",
+          "says"
+        ],
+        "type": "object",
+        "properties": {
+          "is": {
+            "type": "string"
+          },
+          "says": {
+            "type": "string"
+          }
+        },
+        "description": "One thing a record of a file can be said to be."
       },
       "RecordPick": {
         "required": [
@@ -25219,6 +25375,12 @@
               "string"
             ],
             "format": "int32"
+          },
+          "role": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "description": "The names of one kind a reading would gather: how many different names, and how many times a record names one."
@@ -25261,9 +25423,15 @@
             "items": {
               "type": "string"
             }
+          },
+          "role": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
-        "description": "The names of one kind a record would yield."
+        "description": "The names of one kind a record would yield, and what they are to it (string? FieldChoice.Role)."
       },
       "TrialRecord": {
         "required": [
@@ -25304,6 +25472,67 @@
           }
         },
         "description": "One record as a reading would read it: its date as written, and the four-figure year read from it, if one was."
+      },
+      "TrialReference": {
+        "required": [
+          "field",
+          "records",
+          "distinct",
+          "examples"
+        ],
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "The field."
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Records read that have a number in it.",
+            "format": "int32"
+          },
+          "distinct": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Different numbers (a capital and a small letter are one).",
+            "format": "int32"
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The first few."
+          },
+          "found": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "description": "Null where no records were looked in (a file for a new project; a project with no other source). Else how many of the different numbers are the number of a record of the project\u0027s other sources.",
+            "format": "int32"
+          },
+          "notFound": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Where they were looked in: the first ten that are no record\u0027s number."
+          }
+        },
+        "description": "One field said to hold the numbers of other records of the project, as a reading would read it. The counts say what the\nfield holds, not that the numbers are records\u0027; where the project\u0027s other records were looked in, Found and NotFound say."
       },
       "TwoThings": {
         "required": [

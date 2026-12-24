@@ -7,19 +7,22 @@ namespace LinkedArtNet.Alignment.Import;
 /// What a person said ONE field of a file is, when confirming how the file is read.
 /// </summary>
 /// <param name="Field">The field as the file's description names it: a column's name, or an XML path below the record.</param>
-/// <param name="Is">One of <see cref="SourceReadings.Kinds"/>: "number", "title", "date", "person", "body", "place", "subject", "genre", "note". A field that is not read has no choice.</param>
+/// <param name="Is">One of <see cref="SourceReadings.Kinds"/>: "number", "title", "date", "person", "body", "place", "subject", "genre", "note", "reference" (the number of another record of the project). A field that is not read has no choice.</param>
 /// <param name="Names">For a person or a body: how names are written, "plain" (as spoken: "Ada Fenn") or "surname-first" ("Fenn, Ada"). Plain where not said.</param>
-/// <param name="Separator">For a field of names: the mark that divides several names in one value (";", "|", ",", " and ", or "\n" for a line break); none where a value is one name.</param>
-public sealed record FieldChoice(string Field, string Is, string? Names = null, string? Separator = null);
+/// <param name="Separator">For a field of names, or of other records' numbers: the mark that divides several in one value (";", "|", ",", " and ", or "\n" for a line break); none where a value is one.</param>
+/// <param name="Role">For a field of people, bodies, places or subjects: what they are to the record, one of <see cref="SourceReadings.Roles"/>: "maker" (made it), "shown" (shown in it: of a record that is an image), "about" (what it is about), "made-at" (a place: where it was made). Which may be said depends on the kind and on what a record of the file is (<see cref="SourceReadings.RolesFor"/>). Not said in a reading saved before this was asked: people and bodies are then its makers, places and subjects what it is about.</param>
+public sealed record FieldChoice(string Field, string Is, string? Names = null, string? Separator = null, string? Role = null);
 
 /// <summary>
 /// THE RULES ONE SOURCE SYSTEM'S FILE IS READ BY (a file that is neither MARC nor EAD), as a project's rules keep them
 /// (<see cref="ProjectManifest.SourceRules"/>). <paramref name="Record"/> and <paramref name="Readings"/> are what the
 /// collect reads by, in the same words as the project's one older slot; <paramref name="Fields"/> is what the person
 /// confirmed, field by field, kept so that the reading can be shown again and changed. Rules written by hand may have no
-/// <paramref name="Fields"/>: they are read all the same.
+/// <paramref name="Fields"/>: they are read all the same. <paramref name="RecordIs"/> is what a record of the file IS, as
+/// the person said: "text" (a book, a document), "image" (a photograph, a print, a drawing) or "object" (another thing);
+/// not said (a reading saved before it was asked, rules written by hand), a record is a text.
 /// </summary>
-public sealed record SourceRulesJson(RecordReading Record, List<FieldReading> Readings, List<FieldChoice>? Fields = null);
+public sealed record SourceRulesJson(RecordReading Record, List<FieldReading> Readings, List<FieldChoice>? Fields = null, string? RecordIs = null);
 
 /// <summary>One field of a file as it is described to the person who says what it is.</summary>
 /// <param name="Records">Records with a value of the field.</param>
@@ -34,15 +37,30 @@ public sealed record DescribedField(string Name, int Records, int Distinct, bool
 /// <param name="Suggested">The choices offered to start from: the preset's, or the guess's. A person confirms or changes each.</param>
 public sealed record DescribedFile(string Format, int Records, IReadOnlyList<DescribedField> Fields, string? RecordElement, IReadOnlyList<string> Notes, string Preset, IReadOnlyList<FieldChoice> Suggested);
 
-/// <summary>The names of one kind a record would yield.</summary>
-public sealed record TrialNames(string Kind, IReadOnlyList<string> Values);
+/// <summary>The names of one kind a record would yield, with what they are to it (<see cref="FieldChoice.Role"/>).</summary>
+public sealed record TrialNames(string Kind, IReadOnlyList<string> Values, string? Role = null);
 /// <summary>One record as a reading would read it.</summary>
 /// <param name="Date">The date as the file writes it; <paramref name="Year"/> the four-figure year read from it, if one was.</param>
 public sealed record TrialRecord(string Number, string? Title, string? Date, string? Year, IReadOnlyList<TrialNames> Names);
-/// <summary>The names of one kind a reading would gather: how many different names, and how many times a record names one.</summary>
-public sealed record TrialKind(string Kind, int Distinct, int Occurrences);
+/// <summary>The names of one kind, and of one thing to the record (<see cref="FieldChoice.Role"/>), a reading would gather: how many different names, and how many times a record names one.</summary>
+public sealed record TrialKind(string Kind, int Distinct, int Occurrences, string? Role = null);
 /// <summary>The longest values of one field of names, each as it would be read after the field's mark has divided it: a wrong mark shows here.</summary>
 public sealed record TrialLongest(string Field, string Kind, IReadOnlyList<string> Values);
+/// <summary>
+/// One field said to hold the numbers of other records of the project, as a reading would read it. Nothing here says the
+/// numbers ARE records': the file is described before, or apart from, the sources it points at. Where the project's
+/// records were looked in (<see cref="SourceReadings.Looked"/>), <paramref name="Found"/> and <paramref name="NotFound"/> say.
+/// </summary>
+/// <param name="Records">Records read that have a number in the field.</param>
+/// <param name="Distinct">Different numbers, a capital and a small letter being one.</param>
+/// <param name="Examples">The first few of them.</param>
+/// <param name="Found">Null where the project's records were not looked in; else how many of the different numbers are the number of a record the project has.</param>
+/// <param name="NotFound">Where they were looked in: the first ten that are no record's number.</param>
+public sealed record TrialReference(string Field, int Records, int Distinct, IReadOnlyList<string> Examples, int? Found = null, IReadOnlyList<string>? NotFound = null)
+{
+    /// <summary>Every different number, as first written: for whoever looks them up. Not part of what is shown.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public IReadOnlyList<string> Numbers { get; init; } = [];
+}
 
 /// <summary>
 /// WHAT A READING WOULD GIVE, with nothing saved: the dry run a person looks at before the file is read.
@@ -53,13 +71,19 @@ public sealed record TrialLongest(string Field, string Kind, IReadOnlyList<strin
 /// <param name="Repeated">Records whose number an earlier record has: the first stands, these are passed over. <paramref name="RepeatedExamples"/> the first such numbers.</param>
 /// <param name="NoYear">Where a field is the date: records read whose date holds no four-figure year, with the first such dates.</param>
 /// <param name="First">The first twenty records as read.</param>
+/// <param name="References">Each field said to hold the numbers of other records of the project.</param>
 public sealed record ReadingTrial(int Rows, int Records, int NoNumber, IReadOnlyList<string> NoNumberExamples, int Repeated, IReadOnlyList<string> RepeatedExamples,
-    int NoYear, IReadOnlyList<string> NoYearExamples, IReadOnlyList<TrialKind> Names, IReadOnlyList<TrialRecord> First, IReadOnlyList<TrialLongest> Longest);
+    int NoYear, IReadOnlyList<string> NoYearExamples, IReadOnlyList<TrialKind> Names, IReadOnlyList<TrialRecord> First, IReadOnlyList<TrialLongest> Longest)
+{
+    public IReadOnlyList<TrialReference> References { get; init; } = [];
+}
 
 /// <summary>
 /// HOW IS THIS FILE READ? (the owner, 2026-12-24). A file that is neither MARC nor EAD (delimited text with a header row, or
 /// XML of any make) says nothing of what its fields are; a PERSON says, field by field, on a page: which one is the record's
-/// number, which its title and date, which hold people, bodies, places, subjects, kinds of thing, which a note. Nothing is
+/// number, which its title and date, which hold people, bodies, places, subjects, kinds of thing, which a note, and which
+/// the number of ANOTHER record of the project (a photograph's row that gives the reference of the archive's file its
+/// print is in): that one gathers no names, and is written in the output as a link between the two records. Nothing is
 /// collected until that reading is confirmed; before it is, the reading is tried and its result shown (<see cref="Try"/>).
 /// Confirmed, it becomes the source system's own rules (<see cref="AddTo"/>): how its records are named and read, and
 /// contexts of its own for its names. No model is asked anything here, and no value is guessed to be a name.
@@ -79,8 +103,48 @@ public sealed record ReadingTrial(int Rows, int Records, int NoNumber, IReadOnly
 /// </remarks>
 public static class SourceReadings
 {
-    public const string Number = "number", Title = "title", Date = "date", Person = "person", Body = "body", Place = "place", Subject = "subject", Genre = "genre", Note = "note";
+    public const string Number = "number", Title = "title", Date = "date", Person = "person", Body = "body", Place = "place", Subject = "subject", Genre = "genre", Note = "note", Reference = "reference";
     public const string Plain = "plain", SurnameFirst = "surname-first";
+    public const string Text = "text", Image = "image", Object = "object";
+    public const string Maker = "maker", Shown = "shown", About = "about", MadeAt = "made-at";
+
+    /// <summary>What a record of a file can be said to be, each in the words a person chooses it by.</summary>
+    public static readonly IReadOnlyList<(string Is, string Says)> RecordKinds =
+        [(Text, "a text (a book, a document, a letter)"), (Image, "an image (a photograph, a print, a drawing)"), (Object, "another object")];
+
+    /// <summary>What a name can be to a record, each in the words a person chooses it by.</summary>
+    public static readonly IReadOnlyList<(string Role, string Says)> Roles =
+        [(Maker, "made it"), (Shown, "is shown in it"), (About, "is what it is about"), (MadeAt, "is where it was made")];
+
+    public static string RoleSays(string role) => Roles.FirstOrDefault(r => r.Role == role).Says ?? role;
+
+    /// <summary>
+    /// What names of a kind may be to a record, by what a record is. Of a TEXT: a person or a body made it or is what it is
+    /// about; a place or a subject is what it is about. Of an IMAGE, what it shows and what it is about are two things: a
+    /// person or a body made it, is shown in it, or is what it is about; a place is shown in it, is what it is about, or is
+    /// where it was made; a subject is shown in it or is what it is about. Of another OBJECT only what the model has a place
+    /// for without a work the object shows or carries: a person or a body made it, a place is where it was made, and a
+    /// subject has no place (so none is offered). A kind of thing classifies the record, and is asked nothing.
+    /// </summary>
+    public static IReadOnlyList<string> RolesFor(string kind, string? recordIs) => (recordIs ?? Text, kind) switch
+    {
+        (Text, Person or Body) => [Maker, About],
+        (Text, Place or Subject) => [About],
+        (Image, Person or Body) => [Maker, Shown, About],
+        (Image, Place) => [Shown, About, MadeAt],
+        (Image, Subject) => [Shown, About],
+        (Object, Person or Body) => [Maker],
+        (Object, Place) => [MadeAt],
+        _ => [],
+    };
+
+    /// <summary>What a field's names are to a record: as said; where not said (a reading saved before it was asked), people and bodies made it, places and subjects are what it is about. Null for a kind that is asked nothing.</summary>
+    public static string? RoleOf(FieldChoice choice) => choice.Is switch
+    {
+        Person or Body => choice.Role ?? Maker,
+        Place or Subject => choice.Role ?? About,
+        _ => null,
+    };
     public const string Delimited = "delimited", Xml = "xml";
     public const string DublinCore = "dublin-core", Guess = "guess", None = "none";
 
@@ -88,13 +152,15 @@ public static class SourceReadings
     public static readonly IReadOnlyList<(string Is, string Says)> Kinds =
     [
         (Number, "the record's number"), (Title, "its title"), (Date, "its date"), (Person, "a person"), (Body, "a body"), (Place, "a place"),
-        (Subject, "a subject"), (Genre, "a kind of thing (genre)"), (Note, "a note"),
+        (Subject, "a subject"), (Genre, "a kind of thing (genre)"), (Note, "a note"), (Reference, "the number of another record in this project"),
     ];
 
     /// <summary>Whether fields of the kind hold names that are gathered and matched.</summary>
     public static bool IsName(string kind) => kind is Person or Body or Place or Subject or Genre;
     /// <summary>Whether names of the kind are written one of two ways, which the person says.</summary>
     public static bool HasManner(string kind) => kind is Person or Body;
+    /// <summary>Whether a value of a field of the kind may hold several, divided by a mark the person says: names, and the numbers of other records.</summary>
+    public static bool MayHoldSeveral(string kind) => IsName(kind) || kind == Reference;
     public static string Says(string kind) => Kinds.FirstOrDefault(k => k.Is == kind).Says ?? kind;
 
     /// <summary>
@@ -110,21 +176,53 @@ public static class SourceReadings
         return mark.Any(char.IsLetterOrDigit) ? $" {mark} " : mark;
     }
 
-    /// <summary>The choices as they are kept: fields that are not read dropped, names trimmed, what a kind has no use for left out.</summary>
-    public static List<FieldChoice> Tidy(IEnumerable<FieldChoice>? choices) =>
+    /// <summary>What a record is said to be, as it is kept: trimmed, in small letters; null where nothing is said.</summary>
+    public static string? TidyRecord(string? recordIs) => string.IsNullOrWhiteSpace(recordIs) ? null : recordIs.Trim().ToLowerInvariant();
+
+    /// <summary>
+    /// The choices as they are kept: fields that are not read dropped, names trimmed, what a kind has no use for left out.
+    /// Told what a record is, what a field's names are to it is filled in where only one thing may be said (it is then not
+    /// asked), and left out of a kind that is asked nothing.
+    /// </summary>
+    public static List<FieldChoice> Tidy(IEnumerable<FieldChoice>? choices, string? recordIs = null) =>
     [
         .. (choices ?? []).Where(c => c is not null && !string.IsNullOrWhiteSpace(c.Field) && !string.IsNullOrWhiteSpace(c.Is) && c.Is.Trim() != None)
             .Select(c =>
             {
                 var kind = c.Is.Trim().ToLowerInvariant();
-                return new FieldChoice(c.Field.Trim(), kind, HasManner(kind) ? (string.IsNullOrWhiteSpace(c.Names) ? Plain : c.Names.Trim().ToLowerInvariant()) : null, IsName(kind) ? Mark(c.Separator) : null);
+                var role = string.IsNullOrWhiteSpace(c.Role) ? null : c.Role.Trim().ToLowerInvariant();
+                var may = TidyRecord(recordIs) is { } record ? RolesFor(kind, record) : null;
+                role = kind is not (Person or Body or Place or Subject) ? null : may is { Count: 1 } ? may[0] : role;
+                return new FieldChoice(c.Field.Trim(), kind, HasManner(kind) ? (string.IsNullOrWhiteSpace(c.Names) ? Plain : c.Names.Trim().ToLowerInvariant()) : null, MayHoldSeveral(kind) ? Mark(c.Separator) : null, role);
             }),
     ];
 
     /// <summary>
     /// What is wrong with a reading, in words for the person who made it; null when it can stand. Exactly one field is the
-    /// record's number; at most one its title and one its date; each field is one the file has, said once.
+    /// record's number; at most one its title and one its date; each field is one the file has, said once. What a record of
+    /// the file is has been said, and of each field of people, bodies, places or subjects, what they are to the record,
+    /// wherever more than one thing may be said: NOTHING IS ASSUMED of either.
     /// </summary>
+    /// <param name="recordIs">What a record of the file is, as said (<see cref="RecordKinds"/>); null where it was not.</param>
+    public static string? Wrong(IReadOnlyList<FieldChoice> choices, IEnumerable<string> fields, string? recordIs)
+    {
+        if (Wrong(choices, fields) is { } wrong) return wrong;
+        if (recordIs is null) return "Say what a record of the file is: a text, an image, or another object. It decides how each record is written, and nothing is assumed.";
+        if (RecordKinds.All(k => k.Is != recordIs)) return $"A record of the file is one of {string.Join(", ", RecordKinds.Select(k => $"\"{k.Is}\""))}: \"{recordIs}\" is none of them.";
+        foreach (var c in choices.Where(c => c.Is is Person or Body or Place or Subject))
+        {
+            var may = RolesFor(c.Is, recordIs);
+            var noun = c.Is switch { Person => "the people", Body => "the bodies", Place => "the places", _ => "the subjects" };
+            if (may.Count == 0)
+                return $"\"{c.Field}\": a record that is an object with no image and no text has nowhere to say what it is about. Say that the records are images or texts, or make \"{c.Field}\" a note, or leave it unread.";
+            if (c.Role is null) return $"\"{c.Field}\": say what {noun} in it are to a record: {string.Join(", or ", may.Select(RoleSays))}. Nothing is assumed.";
+            if (!may.Contains(c.Role))
+                return $"\"{c.Field}\": of a record that is {RecordKinds.First(k => k.Is == recordIs).Says}, {noun} can be said to be: {string.Join("; ", may.Select(r => $"\"{r}\" ({RoleSays(r)})"))}. \"{c.Role}\" is none of them.";
+        }
+        return null;
+    }
+
+    /// <summary>What is wrong with the fields' choices alone, whatever a record is and whatever the names are to it.</summary>
     public static string? Wrong(IReadOnlyList<FieldChoice> choices, IEnumerable<string> fields)
     {
         var has = fields.ToHashSet(StringComparer.Ordinal);
@@ -210,7 +308,8 @@ public static class SourceReadings
             foreach (var x in elements)
             {
                 if (x.Kind is Number or Title or Date && !once.Add(x.Kind!)) continue;
-                chosen.Add(new(x.Field.Path, x.Kind!, HasManner(x.Kind!) ? Plain : null));
+                // a creator, a contributor and a publisher made it: Dublin Core's own meaning of the elements. What a record IS is not guessed.
+                chosen.Add(new(x.Field.Path, x.Kind!, HasManner(x.Kind!) ? Plain : null, Role: x.Name.ToLowerInvariant() is "creator" or "contributor" or "publisher" ? Maker : null));
             }
             return (DublinCore, chosen);
         }
@@ -233,42 +332,52 @@ public static class SourceReadings
     /// The rules and the contexts a confirmed reading becomes. The names of each kind are gathered in a context of the
     /// source's own, named from the source's name and the kind, in letters alone ("photographsperson"). Where fields of
     /// people (or of bodies) are written both ways, those written as the first such field is share that context, and those
-    /// written the other way have a second, named with the way ("photographspersonsurnamefirst").
+    /// written the other way have a second, named with the way ("photographspersonsurnamefirst"). WHAT THE NAMES ARE TO A
+    /// RECORD keeps them apart too, so that one row of the output's table never answers for two things: those who made it
+    /// (and the places and subjects it is about) are in the context named so far, and each other thing has its own, named
+    /// with it ("photographspersonshown", "photographsplacemadeat"). One person named in two of them is still one entity:
+    /// a context says how a name is read and what it is to a record, not who it is.
     /// </summary>
     /// <param name="columns">The file's fields are columns (delimited text): said so in the sentences made here.</param>
-    public static (SourceRulesJson Rules, Dictionary<string, ContextRuleJson> Contexts) Rules(string system, IReadOnlyList<FieldChoice> choices, bool columns)
+    /// <param name="recordIs">What a record of the file is, as said; kept with the rules.</param>
+    public static (SourceRulesJson Rules, Dictionary<string, ContextRuleJson> Contexts) Rules(string system, IReadOnlyList<FieldChoice> choices, bool columns, string? recordIs = null)
     {
         var letters = Letters(system);
         var readings = new List<FieldReading>();
-        var byContext = new List<(string Context, string Kind, string? Manner, bool Second, List<string> Fields)>();
+        var byContext = new List<(string Context, string Kind, string? Role, string? Manner, bool Second, List<string> Fields)>();
         var firstManner = new Dictionary<string, string?>(StringComparer.Ordinal);
         foreach (var c in choices.Where(c => IsName(c.Is)))
         {
             var manner = HasManner(c.Is) ? c.Names ?? Plain : null;
-            var second = !firstManner.TryAdd(c.Is, manner) && firstManner[c.Is] != manner;
-            var context = letters + c.Is + (second ? new string([.. manner!.Where(char.IsLetter)]) : "");
-            if (byContext.FirstOrDefault(x => x.Context == context).Fields is { } fields) fields.Add(c.Field); else byContext.Add((context, c.Is, manner, second, [c.Field]));
+            // the names said so far (makers; of places and subjects, what a record is about) keep the context they had
+            var role = RoleOf(c);
+            var apart = role is null || role == (c.Is is Person or Body ? Maker : About) ? "" : new string([.. role.Where(char.IsLetter)]);
+            var second = !firstManner.TryAdd(c.Is + apart, manner) && firstManner[c.Is + apart] != manner;
+            var context = letters + c.Is + apart + (second ? new string([.. manner!.Where(char.IsLetter)]) : "");
+            if (byContext.FirstOrDefault(x => x.Context == context).Fields is { } fields) fields.Add(c.Field); else byContext.Add((context, c.Is, apart.Length == 0 ? null : role, manner, second, [c.Field]));
             readings.Add(new FieldReading(c.Field, context, Separator: c.Separator));
         }
         var contexts = new Dictionary<string, ContextRuleJson>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (context, kind, manner, second, fields) in byContext)
+        foreach (var (context, kind, role, manner, second, fields) in byContext)
         {
             var noun = columns ? "column" : "field";
             var where = $"the {noun}{(fields.Count == 1 ? "" : "s")} {Listed(fields)} of the source \"{system}\"";
             var written = manner == SurnameFirst ? " Names are written surname first." : manner == Plain ? " Names are written as they are spoken, forename first." : "";
-            var label = $"{kind switch { Genre => "kind of thing", _ => kind }}{(second ? manner == SurnameFirst ? ", surname first" : ", forename first" : "")} ({system})";
+            var as_ = role switch { Shown => " shown", About => " a record is about", MadeAt => " of making", _ => "" };
+            var label = $"{kind switch { Genre => "kind of thing", _ => kind }}{as_}{(second ? manner == SurnameFirst ? ", surname first" : ", forename first" : "")} ({system})";
             var profile = manner == SurnameFirst ? "marc" : manner == Plain ? "default" : null;
+            var what = role switch { Shown => " shown in a record,", About => " a record is about,", MadeAt => " where a record's thing was made,", _ => "" };
             contexts[context] = kind switch
             {
-                Person => new([EntityClass.Person], profile, Label: label, About: $"A person named in {where}.{written}"),
-                Body => new([EntityClass.Group], profile, Label: label, About: $"An organisation named in {where}.{written}"),
-                Place => new([EntityClass.Place], Qualified: true, Label: label, About: $"A place named in {where}."),
-                Subject => new([EntityClass.Type, EntityClass.Person, EntityClass.Group, EntityClass.Place, EntityClass.Event], Home: "lcsh", Label: label, About: $"What a record is about, as {where} says."),
+                Person => new([EntityClass.Person], profile, Label: label, About: $"A person{what} named in {where}.{written}"),
+                Body => new([EntityClass.Group], profile, Label: label, About: $"An organisation{what} named in {where}.{written}"),
+                Place => new([EntityClass.Place], Qualified: true, Label: label, About: $"A place{what} named in {where}."),
+                Subject => new([EntityClass.Type, EntityClass.Person, EntityClass.Group, EntityClass.Place, EntityClass.Event], Home: "lcsh", Label: label, About: role == Shown ? $"What a record shows, as {where} says." : $"What a record is about, as {where} says."),
                 _ => new([EntityClass.Type], Label: label, About: $"What kind of thing a record describes, as {where} says."),
             };
         }
         var record = new RecordReading(choices.First(c => c.Is == Number).Field, choices.FirstOrDefault(c => c.Is == Title)?.Field, choices.FirstOrDefault(c => c.Is == Date)?.Field);
-        return (new SourceRulesJson(record, readings, [.. choices]), contexts);
+        return (new SourceRulesJson(record, readings, [.. choices], recordIs), contexts);
 
         static string Listed(List<string> names) => names.Count == 1 ? $"\"{names[0]}\"" : string.Join(", ", names.Take(names.Count - 1).Select(n => $"\"{n}\"")) + $" and \"{names[^1]}\"";
     }
@@ -279,9 +388,9 @@ public static class SourceReadings
     /// names gathered in it, and what was decided of them, are still the project's. Refused, in words, where a context the
     /// source needs is one the project already has for something else.
     /// </summary>
-    public static (ProjectManifest? Rules, string? Refusal) AddTo(ProjectManifest manifest, string system, IReadOnlyList<FieldChoice> choices, bool columns)
+    public static (ProjectManifest? Rules, string? Refusal) AddTo(ProjectManifest manifest, string system, IReadOnlyList<FieldChoice> choices, bool columns, string? recordIs = null)
     {
-        var (rules, needed) = Rules(system, choices, columns);
+        var (rules, needed) = Rules(system, choices, columns, recordIs);
         var before = manifest.RulesOf(system)?.Readings.Select(r => r.Context).ToHashSet(StringComparer.OrdinalIgnoreCase) ?? [];
         var contexts = new Dictionary<string, ContextRuleJson>(manifest.Contexts, StringComparer.OrdinalIgnoreCase);
         foreach (var (name, rule) in needed)
@@ -313,13 +422,18 @@ public static class SourceReadings
     {
         var columns = !ExportProfiler.BeginsAsXml(path);
         var (rules, contexts) = Rules(system, choices, columns);
-        var kindOf = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var c in choices.Where(c => IsName(c.Is))) kindOf[rules.Readings.First(r => r.From == c.Field).Context] = c.Is;
+        // names are counted and listed by their kind and what they are to a record: a maker and a sitter are not one list
+        var kindOf = new Dictionary<string, (string Kind, string? Role)>(StringComparer.OrdinalIgnoreCase);
+        foreach (var c in choices.Where(c => IsName(c.Is))) kindOf[rules.Readings.First(r => r.From == c.Field).Context] = (c.Is, c.Role);
+        static string Of((string Kind, string? Role) k) => k.Kind + "|" + k.Role;
         var nameFields = choices.Where(c => IsName(c.Is)).ToDictionary(c => c.Field, c => c, StringComparer.OrdinalIgnoreCase);
         var longest = nameFields.Keys.ToDictionary(f => f, _ => new SortedSet<string>(Comparer<string>.Create((a, b) => a.Length != b.Length ? b.Length.CompareTo(a.Length) : string.CompareOrdinal(a, b))), StringComparer.OrdinalIgnoreCase);
         var distinct = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
         var occurrences = new Dictionary<string, int>(StringComparer.Ordinal);
         var numbers = new HashSet<string>(StringComparer.Ordinal);
+        // the fields of other records' numbers: counted, and kept for whoever looks them up; no name is gathered from them
+        var referenceFields = choices.Where(c => c.Is == Reference).ToDictionary(c => c.Field, c => c, StringComparer.OrdinalIgnoreCase);
+        var pointed = referenceFields.Keys.ToDictionary(f => f, _ => (Records: 0, Seen: new HashSet<string>(StringComparer.OrdinalIgnoreCase), Order: new List<string>()), StringComparer.OrdinalIgnoreCase);
         var noNumberAt = new List<string>(); var repeatedNumbers = new List<string>(); var noYearDates = new List<string>(); var first = new List<TrialRecord>();
         int rows = 0, records = 0, noNumber = 0, repeated = 0, noYear = 0;
         foreach (var record in ExportProfiler.RecordFields(path))
@@ -341,15 +455,23 @@ public static class SourceReadings
             }
             // a record names a name once, however many times it writes it: as the collect counts
             var mine = new HashSet<(string, string)>();
-            var byKind = new List<(string Kind, List<string> Values)>();
+            var byKind = new List<((string Kind, string? Role) Kind, List<string> Values)>();
             foreach (var n in read.Names)
             {
                 if (n.Whole is not null || !kindOf.TryGetValue(n.Context, out var kind) || StringKey.Normalise(n.Text) is not { Length: > 0 } key) continue;
                 if (!mine.Add((n.Context, key))) continue;
-                if (!distinct.TryGetValue(kind, out var set)) distinct[kind] = set = new(StringComparer.Ordinal);
+                if (!distinct.TryGetValue(Of(kind), out var set)) distinct[Of(kind)] = set = new(StringComparer.Ordinal);
                 set.Add(n.Context + "|" + key);
-                occurrences[kind] = occurrences.GetValueOrDefault(kind) + 1;
+                occurrences[Of(kind)] = occurrences.GetValueOrDefault(Of(kind)) + 1;
                 if (first.Count < 20) { if (byKind.FirstOrDefault(k => k.Kind == kind).Values is { } values) values.Add(n.Text); else byKind.Add((kind, [n.Text])); }
+            }
+            foreach (var field in referenceFields.Keys)
+            {
+                var given = record.Where(f => string.Equals(f.Path, field, StringComparison.OrdinalIgnoreCase)).SelectMany(f => ExportCollector.Divided(f.Text, referenceFields[field].Separator)).Select(v => v.Trim()).Where(v => v.Length > 0).ToList();
+                if (given.Count == 0) continue;
+                var (had, seen, order) = pointed[field];
+                foreach (var number in given) if (seen.Add(number)) order.Add(number);
+                pointed[field] = (had + 1, seen, order);
             }
             foreach (var (field, text) in record)
                 if (nameFields.TryGetValue(field, out var choice))
@@ -361,11 +483,26 @@ public static class SourceReadings
                         kept.Add(value);
                         if (kept.Count > 10) kept.Remove(kept.Max!);
                     }
-            if (first.Count < 20) first.Add(new(read.Id, read.Title, dated, read.Year, [.. byKind.Select(k => new TrialNames(k.Kind, k.Values))]));
+            if (first.Count < 20) first.Add(new(read.Id, read.Title, dated, read.Year, [.. byKind.Select(k => new TrialNames(k.Kind.Kind, k.Values, k.Kind.Role))]));
         }
         return new(rows, records, noNumber, noNumberAt, repeated, repeatedNumbers, noYear, noYearDates,
-            [.. Kinds.Where(k => IsName(k.Is) && choices.Any(c => c.Is == k.Is)).Select(k => new TrialKind(k.Is, distinct.GetValueOrDefault(k.Is)?.Count ?? 0, occurrences.GetValueOrDefault(k.Is)))],
+            [.. Kinds.Where(k => IsName(k.Is)).SelectMany(k => choices.Where(c => c.Is == k.Is).Select(c => (c.Is, c.Role)).Distinct()
+                .OrderBy(x => x.Role is null ? -1 : Roles.ToList().FindIndex(r => r.Role == x.Role))
+                .Select(x => new TrialKind(x.Is, distinct.GetValueOrDefault(Of(x))?.Count ?? 0, occurrences.GetValueOrDefault(Of(x)), x.Role)))],
             first,
-            [.. choices.Where(c => IsName(c.Is)).Select(c => new TrialLongest(c.Field, c.Is, [.. longest[c.Field].Select(Short)]))]);
+            [.. choices.Where(c => IsName(c.Is)).Select(c => new TrialLongest(c.Field, c.Is, [.. longest[c.Field].Select(Short)]))])
+        {
+            References = [.. choices.Where(c => c.Is == Reference).Select(c => new TrialReference(c.Field, pointed[c.Field].Records, pointed[c.Field].Order.Count, [.. pointed[c.Field].Order.Take(5).Select(Short)]) { Numbers = pointed[c.Field].Order })],
+        };
     }
+
+    /// <summary>
+    /// A trial with its fields of other records' numbers LOOKED UP among the numbers of the records a project has
+    /// (<paramref name="has"/>: whether a number, in any case, is one of them): how many of each field's different numbers
+    /// are a record's, and the first ten that are not.
+    /// </summary>
+    public static ReadingTrial Looked(ReadingTrial trial, Func<string, bool> has) => trial.References.Count == 0 ? trial : trial with
+    {
+        References = [.. trial.References.Select(r => r with { Found = r.Numbers.Count(has), NotFound = [.. r.Numbers.Where(n => !has(n)).Take(10).Select(Short)] })],
+    };
 }

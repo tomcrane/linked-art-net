@@ -232,7 +232,7 @@ public sealed record OutputProfile
 public static class OutputKinds
 {
     public const string Id = "id", Title = "title", Name = "name", Identifier = "identifier", Statement = "statement", Language = "language", Medium = "medium",
-        Maker = "maker", Publisher = "publisher", Place = "place", Subject = "subject", Year = "year", Location = "location", Accession = "accession", AccessionNote = "accession-note", Genre = "genre", Names = "names", Joined = "joined", Series = "series", Access = "access", Nothing = "nothing";
+        Maker = "maker", Publisher = "publisher", Place = "place", Subject = "subject", Year = "year", Location = "location", Accession = "accession", AccessionNote = "accession-note", Genre = "genre", Names = "names", Joined = "joined", Series = "series", Access = "access", Link = "link", Shown = "shown", MadeAt = "made-at", Nothing = "nothing";
 
     /// <summary>What a field can become, each with what it means: the vocabulary of the profile's "as".</summary>
     public static readonly IReadOnlyDictionary<string, string> All = new Dictionary<string, string>
@@ -244,16 +244,19 @@ public static class OutputKinds
         [Statement] = "a note kept in its words: say which kind of note in kind, and a display name in label if wanted",
         [Language] = "the language of the text, by a code looked up in the profile's languages",
         [Medium] = "what kind of thing the work is and the copy is, looked up in the profile's media",
-        [Maker] = "names of those who made the work: the entity each was matched to, with the role written beside the name",
+        [Maker] = "names of those who made the work: the entity each was matched to, with the role written beside the name; of a record that is an image or another object, those who carried out its production",
         [Publisher] = "who published it: the entities, on a Publishing activity",
         [Place] = "where it was published: the entities, on the Publishing activity",
-        [Subject] = "what it is about: the entities",
-        [Year] = "when it was published: a time span on the Publishing activity",
+        [Subject] = "what it is about: the entities; of a record that is an image, what its visual content is about, which need not be shown in it",
+        [Shown] = "what a picture shows: the entities, which the image's visual content represents (of a record that is an image; of any other, counted as not placed)",
+        [MadeAt] = "where it was made: the entities, on its production (of a record that is an image or another object; of a text, counted as not placed)",
+        [Year] = "when it was published: a time span on the Publishing activity; of a record that is an image or another object, when it was made: the time span of its production",
         [Location] = "where a copy is kept: one copy for each value",
         [Accession] = "a copy's accession number, in step with the locations",
         [AccessionNote] = "accession numbers written in a note, not beside each copy: shared out among the copies where that can be told (one copy; as many numbers as copies; one number), else counted as not placed",
         [Genre] = "what kind of thing the work is, as an entity the alignment decided: the work is classified as it",
         [Names] = "names the alignment reads from this field: written from what was decided of them, by the row of the field they were gathered under",
+        [Link] = "a link to another record of the project: the value is that record's number (a library's record, a description of an archive), and the two documents are linked; a number no record of the project has is kept as a note",
         [Nothing] = "left out: say why in reason",
         [Series] = "a series the work is one of: the series is a text of its own and the work a part of it; then names the field that holds the work's number in it (MARC: the first subfield of the code is the title, the others the number)",
         [Access] = "an address where the text itself can be read online: an online copy of the work with this as its access point (a link to something else, a price list or a page about visiting, is a statement); MARC: the first subfield of the code is the address, the others a note on it",
@@ -277,7 +280,7 @@ public static class OutputProfiles
     /// (names): those are shown on the page as they are and are changed in the profile's file.
     /// </summary>
     public static readonly IReadOnlyList<string> Offered =
-        [OutputKinds.Title, OutputKinds.Name, OutputKinds.Identifier, OutputKinds.Statement, OutputKinds.Year, OutputKinds.Maker, OutputKinds.Publisher, OutputKinds.Place, OutputKinds.Subject, OutputKinds.Genre, OutputKinds.Nothing];
+        [OutputKinds.Title, OutputKinds.Name, OutputKinds.Identifier, OutputKinds.Statement, OutputKinds.Year, OutputKinds.Maker, OutputKinds.Publisher, OutputKinds.Place, OutputKinds.Subject, OutputKinds.Shown, OutputKinds.MadeAt, OutputKinds.Genre, OutputKinds.Link, OutputKinds.Nothing];
 
     /// <summary>Whether a row is one the page changes: undecided, or decided as one of <see cref="Offered"/>, and with none of what only the file says (an expression its values must match, a second field written with it).</summary>
     public static bool Changeable(OutputRow row) => (row.As is null || Offered.Contains(row.As)) && row.Matches is null && row.Then is null;
@@ -430,19 +433,25 @@ public static class OutputProfiles
         };
     }
 
+    /// <summary>The reason a row has that a confirmed reading made a link: by it the reading knows the row as its own.</summary>
+    public const string LinkReason = "said to be the number of another record when the file's reading was confirmed";
+
     /// <summary>
     /// A profile with what A CONFIRMED READING of its source settles (<see cref="SourceReadings"/>): the field the person said
     /// is the record's number is the id, the title the title, the date the year, a note a statement of the kind "note"; a
     /// field of names is written from what the alignment decided of them, and each of the source's contexts has a row that
-    /// says what its names are to a record (a person or a body one of its makers; a place or a subject what it is about; a
-    /// kind of thing what it is classified as). Those last are a first answer and are a person's to change on the table, as
-    /// is everything else: a field that is not read stays undecided. Said again after the reading changes, it resets only
+    /// says what its names are to a record, as the person said of the fields they are read from (those who made it; what it
+    /// shows; what it is about; where it was made; a kind of thing what it is classified as; of a reading that does not say,
+    /// a person or a body one of its makers and a place or a subject what it is about). Those last are a first answer and are a person's to change on the table, as
+    /// is everything else: a field that is not read stays undecided. A field said to hold the number of another record of
+    /// the project is a link to that record. Said again after the reading changes, it resets only
     /// what a reading set (a field no longer the number is undecided again) and leaves what a person decided.
     /// </summary>
     public static OutputProfile ForReading(OutputProfile profile, SourceRulesJson rules, IReadOnlyDictionary<string, Reconciliation.ContextRuleJson> contexts)
     {
         static Concept C(LinkedArtNet.Type t) => new(t.Id!, t.Label);
         const string noteReason = "said to be a note when the file's reading was confirmed";
+        var links = (rules.Fields ?? []).Where(f => f.Is == SourceReadings.Reference).Select(f => f.Field).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var rows = profile.Rows.ToList();
         var named = rules.Readings.GroupBy(r => r.From, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Context, StringComparer.OrdinalIgnoreCase);
         var notes = (rules.Fields ?? []).Where(f => f.Is == SourceReadings.Note).Select(f => f.Field).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -454,23 +463,30 @@ public static class OutputProfiles
             // a column that only shares a name with one ("Subject", in a project that has MARC's "subject") is
             if (row.Code is not null || row.Matches is not null || row.Then is not null || row.Records == 0 && contexts.ContainsKey(row.Field) && !named.ContainsKey(row.Field)) continue;
             // what an earlier reading set and nothing else: a row a person decided as something else is theirs
-            var byReading = row.As is null or OutputKinds.Id or OutputKinds.Title or OutputKinds.Year or OutputKinds.Names || (row.As == OutputKinds.Statement && row.Reason == noteReason);
+            var byReading = row.As is null or OutputKinds.Id or OutputKinds.Title or OutputKinds.Year or OutputKinds.Names || (row.As == OutputKinds.Statement && row.Reason == noteReason) || (row.As == OutputKinds.Link && row.Reason == LinkReason);
             if (!byReading) continue;
             rows[i] = Is(rules.Record.Id, row) ? row with { As = OutputKinds.Id, Kind = null, Reason = null, Sample = null }
                 : Is(rules.Record.Title, row) ? row with { As = OutputKinds.Title, Kind = null, Reason = null, Sample = null }
                 : Is(rules.Record.Year, row) ? row with { As = OutputKinds.Year, Kind = null, Reason = null, Sample = null }
                 : named.TryGetValue(row.Field, out var context) ? row with { As = OutputKinds.Names, Kind = null, Reason = $"read by the alignment as {(contexts.TryGetValue(context, out var c) && c.Label is { Length: > 0 } label ? label : context)}", Sample = null }
                 : notes.Contains(row.Field) ? row with { As = OutputKinds.Statement, Kind = C(Aat.Note), Reason = noteReason, Sample = null }
+                : links.Contains(row.Field) ? row with { As = OutputKinds.Link, Kind = null, Reason = LinkReason, Sample = null }
                 : row.As is null ? row : row with { As = null, Kind = null, Reason = null };
         }
         foreach (var context in rules.Readings.Select(r => r.Context).Distinct(StringComparer.OrdinalIgnoreCase))
         {
             if (rows.Any(r => string.Equals(r.Field, context, StringComparison.OrdinalIgnoreCase))) continue;
             var first = contexts.TryGetValue(context, out var rule) && rule.Classes.Count > 0 ? rule.Classes[0] : (EntityClass?)null;
-            var (kind, says) = (first, rule?.Classes.Count ?? 0) switch
+            // what the person said the names of its fields are to a record; of rules that do not say, by the kind of name
+            var from = rules.Readings.First(r => string.Equals(r.Context, context, StringComparison.OrdinalIgnoreCase)).From;
+            var role = (rules.Fields ?? []).FirstOrDefault(f => string.Equals(f.Field, from, StringComparison.OrdinalIgnoreCase)) is { } choice ? SourceReadings.RoleOf(choice) : null;
+            var (kind, says) = (role, first, rule?.Classes.Count ?? 0) switch
             {
-                (EntityClass.Person or EntityClass.Group, 1) => (OutputKinds.Maker, "written as one of those who made what the record describes"),
-                (EntityClass.Type, 1) => (OutputKinds.Genre, "written as what kind of thing the record describes"),
+                (SourceReadings.Shown, _, _) => (OutputKinds.Shown, "written as what the record shows"),
+                (SourceReadings.MadeAt, _, _) => (OutputKinds.MadeAt, "written as where what the record describes was made"),
+                (SourceReadings.About, _, _) => (OutputKinds.Subject, "written as what the record is about"),
+                (_, EntityClass.Person or EntityClass.Group, 1) => (OutputKinds.Maker, "written as one of those who made what the record describes"),
+                (_, EntityClass.Type, 1) => (OutputKinds.Genre, "written as what kind of thing the record describes"),
                 _ => (OutputKinds.Subject, "written as what the record is about"),
             };
             rows.Add(new OutputRow(context, As: kind, Reason: $"names gathered by the alignment: {says}, until a person says otherwise here"));

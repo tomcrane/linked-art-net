@@ -6,8 +6,9 @@ sidebar:
 ---
 
 MARC says what its fields are, and so does EAD. A spreadsheet saved as CSV does not, nor does XML of some other
-make. Such a file is read as **a person confirms**: which field is the record's number, which its title and its
-date, and which hold names, of which kind. Nothing of it is read into a project before that.
+make. Such a file is read as **a person confirms**: what a record of it is (a text, an image, another object),
+which field is the record's number, which its title and its date, which hold names, of which kind, and what
+those names are to a record. Nothing of it is read into a project before that, and nothing of it is assumed.
 
 The order of things:
 
@@ -41,26 +42,34 @@ other files, nor added as more of a system the project already has.
 
 ```json
 {
+  "recordIs": "image",
   "fields": [
     { "field": "Number", "is": "number" },
     { "field": "Title", "is": "title" },
     { "field": "Date", "is": "date" },
-    { "field": "Photographer", "is": "person", "names": "surname-first" },
-    { "field": "Sitters", "is": "person", "names": "surname-first", "separator": ";" },
-    { "field": "Place", "is": "place" },
-    { "field": "Notes", "is": "note" }
+    { "field": "Photographer", "is": "person", "names": "surname-first", "role": "maker" },
+    { "field": "Sitters", "is": "person", "names": "surname-first", "separator": ";", "role": "shown" },
+    { "field": "Place", "is": "place", "role": "shown" },
+    { "field": "Notes", "is": "note" },
+    { "field": "Archive ref", "is": "reference" }
   ]
 }
 ```
 
 A field not named is not read.
 
+| | | |
+| --- | --- | --- |
+| `recordIs` | string | [what a record of the file is](#what-a-record-is): `text`, `image` or `object`. It must be given |
+| `fields` | array | each field that is read |
+
 | Field | | |
 | --- | --- | --- |
 | `field` | string | the field, by its name as the description gives it |
-| `is` | string | what it is: `number` (the record's number), `title`, `date`, `person`, `body`, `place`, `subject`, `genre` (a kind of thing), `note` |
+| `is` | string | what it is: `number` (the record's number), `title`, `date`, `person`, `body`, `place`, `subject`, `genre` (a kind of thing), `note`, `reference` ([the number of another record of the project](#the-number-of-another-record)) |
 | `names` | string | for `person` and `body`, how names are written: `plain` (as spoken, forename first; assumed when left out) or `surname-first` |
-| `separator` | string | for a field of names, the mark that divides several names in one value: `;`, a bar, a comma, ` and `, `\n` for a line break, or any other text. Left out, a value is one name |
+| `separator` | string | for a field of names, or of other records' numbers, the mark that divides several in one value: `;`, a bar, a comma, ` and `, `\n` for a line break, or any other text. Left out, a value is one |
+| `role` | string | for `person`, `body`, `place` and `subject`: [what they are to the record](#what-the-names-are-to-a-record): `maker`, `shown`, `about` or `made-at` |
 
 **Exactly one** field is the number; **at most one** is the title and one the date; a field is named once. A
 record with nothing in its number is not read, and of two records with the same number the first stands.
@@ -69,6 +78,55 @@ The names of each kind are gathered in a **context of the source's own**, named 
 letters) and the kind: for a system `photographs`, `photographsperson`, `photographsbody`, `photographsplace`,
 `photographssubject`, `photographsgenre`. A place is read with what qualifies it ("Wells, Somerset"). Where one
 file writes people both ways, the second way has a context of its own (`photographspersonsurnamefirst`).
+
+### What a record is
+
+`recordIs` says what one record of the file is, and so how it is written:
+
+| `recordIs` | | written as |
+| --- | --- | --- |
+| `text` | a book, a document, a letter | a work, with a copy |
+| `image` | a photograph, a print, a drawing | one object, which shows a visual work of its own |
+| `object` | another object | one object |
+
+It is **not guessed**, by Dublin Core's names or otherwise: a reading without it is refused, in words.
+
+### What the names are to a record
+
+`role` says what the people, bodies, places or subjects of a field are to a record. What may be said depends on
+the kind of name and on what a record is:
+
+| | `text` | `image` | `object` |
+| --- | --- | --- | --- |
+| `person`, `body` | `maker`, `about` | `maker`, `shown`, `about` | `maker` |
+| `place` | `about` | `shown`, `about`, `made-at` | `made-at` |
+| `subject` | `about` | `shown`, `about` | refused |
+
+- `maker`: made it. `shown`: is shown in it. `about`: is what it is about. `made-at`: is where it was made.
+- For an image, **what it shows and what it is about are two things**: a portrait shows its sitter; a cartoon may
+  be about someone it does not show.
+- A building, or another named thing, is given as a place or as a subject, whichever the field's values are
+  written like, and can be said to be shown.
+- Where **more than one** may be said, `role` must be given: nothing is assumed. Where only one may, it need not
+  be. A `genre` classifies the record and is asked nothing.
+- An object that is neither an image nor a text has nowhere to say what it is about: the model says that through
+  a visual or a textual work, and none is invented. A field of subjects is refused for it, with the ways out (say
+  the records are images or texts, make the field a note, or leave it unread).
+
+Names of two roles are gathered in **contexts of their own**, so that one row of the
+[output profile](../output/#the-output-profile) never answers for both. Makers (and, of places and subjects, what
+a record is about) are in the context named above; each other role adds its word: `photographspersonshown`,
+`photographspersonabout`, `photographsplaceshown`, `photographsplacemadeat`, `photographssubjectshown`. A context
+says how a name is read and what it is to a record, not who it is: one person named as a maker and as a sitter
+is one entity.
+
+### The number of another record
+
+A field that is `reference` holds the number of **another record of the project**: a photograph's row that gives
+the reference of the archive's file its print is kept in. Any number of fields may be one, and a value may hold
+several (`separator`). No names are gathered from it and it makes no context. When the output is written, each
+number that is a record's becomes [a link between the two documents](../output/#the-output-profile); a number no
+record has is kept as a note.
 
 ## A waiting file
 
@@ -102,7 +160,10 @@ GET /v1/incoming/reading?file=photographs.csv&system=photographs&project=library
   "preset": "guess",
   "choices": [ { "field": "Title", "is": "title" }, { "field": "Date", "is": "date" } ],
   "saved": false,
-  "kinds": [ { "is": "number", "says": "the record's number", "name": false, "manner": false } ]
+  "kinds": [ { "is": "number", "says": "the record's number", "name": false, "manner": false, "several": false } ],
+  "recordIs": null,
+  "recordKinds": [ { "is": "image", "says": "an image (a photograph, a print, a drawing)" } ],
+  "roles": [ { "recordIs": "image", "kind": "person", "role": "shown", "says": "is shown in it" } ]
 }
 ```
 
@@ -116,14 +177,19 @@ GET /v1/incoming/reading?file=photographs.csv&system=photographs&project=library
 | `recordElement` | string or null | for XML, the element that is a record |
 | `preset` | string | where `choices` came from: `dublin-core`, `guess`, `none`; `saved` for a source already read |
 | `choices` | array | a reading to start from, as [above](#a-reading) |
-| `kinds` | array | what a field can be said to be, in the order to offer it, each with the words for it, whether it is a kind of name, and whether how names are written is asked of it |
+| `kinds` | array | what a field can be said to be, in the order to offer it, each with the words for it, whether it is a kind of name (`name`), whether how names are written is asked of it (`manner`), and whether a value may hold several, divided by a mark (`several`) |
+| `recordIs` | string or null | what a record is, for a source already read; `null` for a waiting file: it is not guessed |
+| `recordKinds` | array | what a record can be said to be, with the words for each |
+| `roles` | array | what names may be to a record: one entry for each kind of record, kind of name and role that may be said of them, in the order to offer, with the words for it. A kind of name with one entry for a kind of record is not asked; one with none cannot be read in such a record |
 
 **Dublin Core.** Where the fields are named as Dublin Core's elements are, the choices arrive filled in:
 `identifier` the number, `title`, `date` (or `created`), `creator` and `contributor` people, `publisher` a body,
 `subject`, `coverage` (or `spatial`) a place, `type` a kind of thing, `description` a note. The names are
 recognised with `dc:` or `dcterms:` before them, in XML that names Dublin Core's namespace (an `oai_dc` record),
 or bare where three or more are there and one is `identifier`, `creator`, `contributor` or `coverage`. They are a
-starting point: Dublin Core does not say whether a creator is a person or a body, nor how names are written.
+starting point: Dublin Core does not say whether a creator is a person or a body, nor how names are written. A
+creator, a contributor and a publisher arrive as `maker`, which is those elements' own meaning. What a record is,
+and what its subjects and places are to it, are not filled in.
 
 Otherwise **a guess** is made from the names alone, and of little: a field named `title`; one named `date` or
 `year`; and, as the number, a field named like one (`id`, `number`, `ref`, `accession`) where every record has a
@@ -149,12 +215,15 @@ A **dry run**. The same query; the body is [a reading](#a-reading). Nothing is s
   "repeatedExamples": ["P118"],
   "noYear": 14,
   "noYearExamples": ["no date", "between the wars"],
-  "names": [ { "kind": "person", "distinct": 96, "occurrences": 655 }, { "kind": "place", "distinct": 41, "occurrences": 380 } ],
+  "names": [ { "kind": "person", "role": "maker", "distinct": 3, "occurrences": 402 }, { "kind": "person", "role": "shown", "distinct": 94, "occurrences": 253 },
+             { "kind": "place", "role": "shown", "distinct": 41, "occurrences": 380 } ],
   "first": [
     { "number": "P1", "title": "Harvest", "date": "1934", "year": "1934",
-      "names": [ { "kind": "person", "values": ["Fenn, Ada", "Brook, Tom", "Alder, Mary"] }, { "kind": "place", "values": ["Bath"] } ] }
+      "names": [ { "kind": "person", "role": "maker", "values": ["Fenn, Ada"] }, { "kind": "person", "role": "shown", "values": ["Brook, Tom", "Alder, Mary"] },
+                 { "kind": "place", "role": "shown", "values": ["Bath"] } ] }
   ],
-  "longest": [ { "field": "Sitters", "kind": "person", "values": ["Waterfield, Derick Humphrey"] } ]
+  "longest": [ { "field": "Sitters", "kind": "person", "values": ["Waterfield, Derick Humphrey"] } ],
+  "references": [ { "field": "Archive ref", "records": 120, "distinct": 31, "examples": ["QP/2/1", "QP/2/4"], "found": 30, "notFound": ["QP/77"] } ]
 }
 ```
 
@@ -164,25 +233,37 @@ A **dry run**. The same query; the body is [a reading](#a-reading). Nothing is s
 | `noNumber`, `noNumberExamples` | records with nothing in the number's field, which are not read; the first few by their place (`row 57`, counting the row of names as row 1; `record 57` for XML) |
 | `repeated`, `repeatedExamples` | records whose number an earlier record has, which are passed over; the first few such numbers |
 | `noYear`, `noYearExamples` | records whose date holds no four-figure year; the first few such dates. The date is still kept as written |
-| `names[]` | the names of each kind: how many different, and how many times a record names one |
-| `first[]` | the first twenty records as read, with their names as divided |
+| `names[]` | the names of each kind and each role: how many different, and how many times a record names one |
+| `first[]` | the first twenty records as read, with their names as divided, by kind and role |
 | `longest[]` | the ten longest values of each field of names, each as it would be read: where one is plainly several names, the mark that divides them is not the one given |
 
+| `references[]` | for each field of other records' numbers: `records` with one, `distinct` different numbers (a capital and a small letter are one), the first few as `examples`; and `found` and `notFound` |
+
+`found` and `notFound` say whether the numbers **are** records', and only where there are records to look in: for
+a file tried with `project` (a project the asker is in), or a source of a project, where the project holds
+records of **other** sources. `found` is how many of the different numbers are the number of such a record, as
+collected; `notFound` the first ten that are not. Otherwise both are `null`: the counts then say what the field
+holds and claim nothing more. A source added to the project later is not counted here, and is linked to all the
+same when the output is written.
+
 `400` where the reading cannot stand (no number, two numbers, two titles or dates, a field the file lacks or named
-twice, a kind that is not one), in words.
+twice, a kind that is not one, what a record is not said, a role not said where more than one may be, or one that
+may not be said of that kind of name in that kind of record), in words.
 
 ## A source that is read this way
 
 ### `GET /v1/projects/{project}/sources/{system}/reading`
 
 For a reviewer. The source's file described [as a waiting file is](#get-v1incomingreading), with `saved` `true`,
-`preset` `saved`, and `choices` the reading it is read by. `404` where the project has no such source read as a
+`preset` `saved`, `choices` the reading it is read by and `recordIs` what a record of it is. A reading saved
+without either is shown with what it means: a record is a `text`, people and bodies are `maker`, places and
+subjects `about`. `404` where the project has no such source read as a
 person confirmed (a source of MARC or EAD is not).
 
 ### `POST /v1/projects/{project}/sources/{system}/reading/try`
 
 For an operator. A dry run of another reading over the source's file, [as above](#post-v1incomingreadingtry).
-Nothing is saved.
+Nothing is saved. Fields of other records' numbers are looked up among the project's other sources.
 
 ### `PUT /v1/projects/{project}/sources/{system}/reading`
 
@@ -194,7 +275,9 @@ answer is as for [a file added](../projects/#post-v1projectsprojectexports), wit
   decides them.
 - **Nothing decided is touched.** A name the source no longer yields (its field is no longer read, or its values
   are now divided otherwise) stays recorded with any decision made on it, and is no longer in the source's records.
-- A context the source no longer uses stays in the project's rules.
+- A context the source no longer uses stays in the project's rules. Names said to be something else to a record
+  than before (sitters once read as makers, now `shown`) are gathered in the context of that role, which has a row
+  of its own in the output profile.
 - Records the reading no longer yields (another field is now the number) are marked as gone.
 - The source's [output profile](../output/#the-output-profile) follows the reading where the reading set it; a row
   a person decided otherwise is left.
@@ -219,21 +302,40 @@ In the project's [rules](../projects/#a-projects-rules), beside the contexts:
     ],
     "fields": [
       { "field": "Number", "is": "number" },
-      { "field": "Sitters", "is": "person", "names": "surname-first", "separator": ";" }
-    ]
+      { "field": "Sitters", "is": "person", "names": "surname-first", "separator": ";", "role": "maker" }
+    ],
+    "recordIs": "text"
   }
 }
 ```
 
-`record` and `readings` are what the collect reads by; `fields` is the reading as the person confirmed it. A
+`record` and `readings` are what the collect reads by; `fields` is the reading as the person confirmed it, and
+`recordIs` what a record is. Rules saved without `recordIs`, or without a field's `role`, mean what they meant: a
+record is a text, people and bodies made it, places and subjects are what it is about. A
 project whose rules hold `record` and `readings` at their top (one export of another make, read by rules written
 by hand) is read by those as before: a source's own rules are used for that source alone.
 
 ## In the output
 
 The source's [output profile](../output/#the-output-profile) is drafted with the reading decided: the number, the
-title, the date, each field of names as the names matched from it, a note as a note; and each kind of name with a
-place (people and bodies as those who made what the record describes, places and subjects as what it is about, a
-kind of thing as what it is). So [`write-output`](../job-kinds/write-output/) writes the source's records with no
-one opening the table; a person may then decide otherwise there. The records' addresses are the source's own
-below the project's: `<system>/work/<number>` and `<system>/object/<number>/<copy>`.
+title, the date, each field of names as the names matched from it, a note as a note, a field of other records'
+numbers as a `link`; and each context with a place by its role (`maker` as those who made what the record
+describes, `shown` as what it shows, `about` as what it is about, `made-at` as where it was made, a kind of thing
+as what it is). So [`write-output`](../job-kinds/write-output/) writes the source's records with no one opening
+the table; a person may then decide otherwise there.
+
+**A text** is written as a work at `<system>/work/<number>` with a copy at `<system>/object/<number>/<copy>`: its
+makers on its creation, its date on a publishing, what it is about as `about`.
+
+**An image** is written as **one** `HumanMadeObject` at `<system>/object/<number>`, with no work and no copy: the
+number and title on it, its notes, and a kind of thing as its classification. Its date is the time span of its
+production (`produced_by`), which its makers `carried_out_by` and which `took_place_at` where it was made. It
+`shows` a `VisualItem` at `<system>/image/<number>`, which `represents` who and what is shown and is `about` what
+the image is about. These are the shapes of linked.art's pages on an object's
+[production](https://linked.art/model/object/production/) and [aboutness](https://linked.art/model/object/aboutness/).
+
+**Another object** is written as an image is, with no `VisualItem`.
+
+A field of other records' numbers resolves to a library's work, to an archive's description where the archive is
+written (`archive/set/…`, or `archive/item/…` for an item), or to `<system>/object/<number>` for a record of a
+source of images or objects.

@@ -286,8 +286,8 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
             order.RemoveAll(gone.Contains);
         }
 
-        bool IsItem(ArchiveDescription r) => string.Equals(First(r, make.Level), "Item", StringComparison.OrdinalIgnoreCase);
-        string Address(string refNo) => $"{@base}{(IsItem(records[refNo]) ? "archive/item/" : "archive/set/")}{Key(refNo)}";
+        bool IsItem(ArchiveDescription r) => ArchiveOutput.IsItem(r, make);
+        string Address(string refNo) => AddressOf(@base, refNo, records[refNo], make);
         string? ParentOf(string refNo) => Above(refNo).FirstOrDefault(records.ContainsKey);
 
         var names = new Dictionary<string, IReadOnlyList<RecordName>>(StringComparer.OrdinalIgnoreCase);
@@ -490,11 +490,41 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
 
     private static string? First(ArchiveDescription record, string field) => Values(record, field).FirstOrDefault();
 
-    private static void Relate(LinkedArtEntity doc, (string Address, string? Title) there)
+    private static void Relate(LinkedArtEntity doc, (string Address, string? Title) there) =>
+        Relate(doc, new LinguisticObject().WithId(there.Address).WithLabel(there.Title), "Related library record");
+
+    /// <summary>
+    /// One document related to another of the project's, with no more said than that they are: an assignment that names the
+    /// other, under a display name ("Related library record" of an archive's description; "Related record" of a record
+    /// whose field gave the other's number).
+    /// </summary>
+    internal static void Relate(LinkedArtEntity doc, LinkedArtObject there, string name)
     {
-        var assignment = new AttributeAssignment { Assigned = [new LinguisticObject().WithId(there.Address).WithLabel(there.Title)] };
-        assignment.WithName("Related library record", n => n.WithClassifiedAs(Aat.DisplayName));
+        var assignment = new AttributeAssignment { Assigned = [there] };
+        assignment.WithName(name, n => n.WithClassifiedAs(Aat.DisplayName));
         (doc.AttributedBy ??= []).Add(assignment);
+    }
+
+    /// <summary>Whether a description is an item (a thing), not a level that holds others: by the make's field for the level.</summary>
+    public static bool IsItem(ArchiveDescription record, ArchiveMake make) => string.Equals(First(record, make.Level), "Item", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The address of a description's document below the project's (which ends "/"): an item's among the items, any other level's among the sets, by its reference.</summary>
+    public static string AddressOf(string @base, string refNo, ArchiveDescription record, ArchiveMake make) => $"{@base}{(IsItem(record, make) ? "archive/item/" : "archive/set/")}{Key(refNo)}";
+
+    /// <summary>
+    /// WHERE EACH DESCRIPTION OF AN ARCHIVE IS WRITTEN, found from the descriptions alone and nothing written: by reference in
+    /// capitals, the address of its document, its title, and whether it is a set or a thing. What the project's rules leave
+    /// out (<see cref="LeftOutOf"/>) is not among them: it has no document. For whoever links another record to a description.
+    /// </summary>
+    public static Dictionary<string, LinkTarget> Addresses(string identifierBase, IEnumerable<ArchiveDescription> descriptions, ArchiveMake make, IReadOnlyList<LeaveOut> leaveOut)
+    {
+        var @base = identifierBase.TrimEnd('/') + "/";
+        var (records, order) = Once(descriptions);
+        var gone = LeftOutOf(records, order, make, leaveOut).Select(l => l.Reference).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var found = new Dictionary<string, LinkTarget>(StringComparer.Ordinal);
+        foreach (var refNo in order.Where(r => !gone.Contains(r)))
+            found[refNo.ToUpperInvariant()] = new(AddressOf(@base, refNo, records[refNo], make), First(records[refNo], make.Title) ?? refNo, IsItem(records[refNo], make) ? LinkTarget.Thing : LinkTarget.Set);
+        return found;
     }
 
     private static readonly global::System.Text.RegularExpressions.Regex IsoDate = new(@"^(?<y>\d{4})(-(?<m>\d{2})(-(?<d>\d{2}))?)?$", global::System.Text.RegularExpressions.RegexOptions.Compiled);
@@ -528,3 +558,20 @@ public sealed class ArchiveOutput(Func<string, string, string, CancellationToken
 /// says so itself.
 /// </summary>
 public sealed record ArchiveDescription(string Reference, IReadOnlyList<KeyValuePair<string, string>> Fields, string? Parent = null);
+
+/// <summary>
+/// A record of the project that another record's field may give the number of: where its document is, its title, and what
+/// kind of document that is (a library's record is a text; an archive's description a set, or a thing where it is an item).
+/// </summary>
+public sealed record LinkTarget(string Address, string? Title, string Type = LinkTarget.Text)
+{
+    public const string Text = "LinguisticObject", Set = "Set", Thing = "HumanMadeObject";
+
+    /// <summary>The record as another document points at it: its address and title, as the kind of thing it is.</summary>
+    public LinkedArtObject Reference() => Type switch
+    {
+        Set => new Set().WithId(Address).WithLabel(Title),
+        Thing => new HumanMadeObject().WithId(Address).WithLabel(Title),
+        _ => new LinguisticObject().WithId(Address).WithLabel(Title),
+    };
+}

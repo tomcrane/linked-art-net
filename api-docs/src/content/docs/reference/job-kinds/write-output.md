@@ -20,6 +20,14 @@ later one can be compared with.
 
 A guide: [Write a project's output](../../../guides/write-an-output/).
 
+**Links between records.** A row of a profile that is `link` holds the number of another record of the project.
+Before a source's records are written, the records it may point at are found: those of the project's other
+sources that are written by their fields (only those with a written document, where the folder already holds
+them; the lines say how many, or that it was not checked), and the descriptions of its archives, each at the
+address the `archive` step then writes it at, less what the project's rules leave out. A number found is written
+as a link named "Related record"; one not found is kept as a note under the field's name. The lines say
+`links to the project's other records: N; numbers no record has: M`.
+
 ## Arguments
 
 | Name | Type | | |
@@ -52,11 +60,12 @@ A guide: [Write a project's output](../../../guides/write-an-output/).
 | --- | --- |
 | `folder`, `use`, `system` | as asked, with what was assumed filled in |
 | `records.read` | records read from the export |
-| `records.written` | records written as a work |
-| `records.copies` | copies written (on a shelf, or online) |
+| `records.written` | records written as a work; for a source whose records are images or other objects ([how a file is read](../../readings/#what-a-record-is)), as one object each |
+| `records.copies` | copies written (on a shelf, or online); 0 for a source whose records are images or other objects |
+| `records.links`, `records.noRecord` | for a profile with a row that is `link`: values written as a link to another record of the project, and values that are the number of no record (kept as a note). 0 otherwise |
 | `records.leftOut` | records left out whole by a rule of the profile |
 | `records.notPlaced` | values the profile has no decided place for; listed by kind in the lines |
-| `otherRecords[]` | where the project has other sources read as a person confirmed: for each, its `system` and the same counts (`read`, `written`, `copies`, `leftOut`, `notPlaced`); a record with no number, or with a number an earlier record of the file has, is among those left out. Otherwise null |
+| `otherRecords[]` | where the project has other sources read as a person confirmed: for each, its `system` and the same counts (`read`, `written`, `copies`, `leftOut`, `notPlaced`, `links`, `noRecord`); a record with no number, or with a number an earlier record of the file has, is among those left out. Otherwise null |
 | `archive.read`, `archive.sets`, `archive.items`, `archive.leftOut` | where an archive's descriptions were written (a source of the project's that is EAD, or with `archive`), over all of them: descriptions written, as sets and as objects, and how many the project's rules left out; otherwise null |
 | `entities.written` | entity documents written |
 | `entities.withIdentifier` | of them, those with at least one shared identifier |

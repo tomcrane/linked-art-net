@@ -38,7 +38,7 @@ public sealed class LinkedArtView(string identifierBase, string own, Func<string
     public static string PropertyWord(string name) => name switch
     {
         "member_of" => "is in", "part_of" => "is part of", "produced_by" => "made", "created_by" => "created", "carried_out_by" => "by", "timespan" => "when",
-        "took_place_at" => "where", "equivalent" => "the same as, elsewhere", "about" => "is about", "carries" => "carries the text", "shows" => "shows",
+        "took_place_at" => "where", "represents" => "depicts", "equivalent" => "the same as, elsewhere", "about" => "is about", "carries" => "carries the text", "shows" => "shows",
         "subject_of" => "written of in", "attributed_by" => "said of it", "assigned" => "namely", "classified_as" => "of the kind", "formed_by" => "formed",
         "dissolved_by" => "dissolved", "born" => "born", "died" => "died", "caused_by" => "following from", "used_specific_object" => "using",
         "digitally_carried_by" => "carried by", "access_point" => "at", "members_exemplified_by" => "its members are like", "residence" => "lived or worked at",
@@ -56,6 +56,7 @@ public sealed class LinkedArtView(string identifierBase, string own, Func<string
         "formed_by/caused_by" => "Formed following this", "created_by/influenced_by" => "Headings that include this",
         "attributed_by/assigned" => "Said to be related to this", "current_location" => "Kept here", "about" => "About this", "carries" => "Carried by", "classified_as" => "Of this kind",
         "subject_of" => "This is written of them", "equivalent" => "Said to be the same as this",
+        "represents" => "Pictures that show this", "shows" => "Objects that show this", "produced_by/took_place_at" => "Made here",
         _ when by.EndsWith("carried_out_by", StringComparison.Ordinal) => "Made or done by this (" + Words(by) + ")",
         _ when by.EndsWith("took_place_at", StringComparison.Ordinal) => "Happened here (" + Words(by) + ")",
         _ when by.EndsWith("/about", StringComparison.Ordinal) => "With a text about this (" + Words(by) + ")",
@@ -74,6 +75,7 @@ public sealed class LinkedArtView(string identifierBase, string own, Func<string
         "Type" => "a subject, a kind, or another term things are classified by",
         "Group" => "a body of people: a firm, an institution, a family",
         "DigitalObject" => "something digital: a web page, a file",
+        "VisualItem" => "what a picture shows: who and what is in it, and what it is about, apart from the object it is on",
         _ => "",
     };
 

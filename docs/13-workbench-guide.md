@@ -387,16 +387,30 @@ read from"). Three makes of file are taken:
   or tab-separated), or XML of another make. Such a file says nothing of what its fields are, so it is taken alone,
   as a source of its own, and the page **"How is this file read?"** comes next. It shows each column with how many
   rows fill it, how many different values it has and a few of them, and asks what each is: not read, the record's
-  number, its title, its date, a person, a body, a place, a subject, a kind of thing, or a note. For people and
-  bodies it asks whether names are written surname first, and for any names what divides several in one value.
+  number, its title, its date, a person, a body, a place, a subject, a kind of thing, a note, or the number of
+  another record in this project. For people and bodies it asks whether names are written surname first, and for
+  any names what divides several in one value. Above the table it asks **what a row is**: a text (a book, a
+  document, a letter), an image (a photograph, a print, a drawing) or another object; and beside each column of
+  people, bodies, places or subjects, **what they are to a row**: made it, shown in it, what it is about, or (a
+  place) where it was made. What is offered depends on what a row is, and a choice is asked only where more than
+  one thing may be said. For an image, shown and about are two things: a portrait shows its sitter, and a
+  cartoon may be about someone it does not show. A building is given as a place. Neither question has an answer
+  filled in: the page says what is missing until each is answered. A column of other records' numbers gathers no
+  names: when the output is written, each number that is a record's (of the library, of the archive, of another
+  file) becomes a link between the two records, and one that is no record's is kept as a note.
   Where the columns are named as Dublin Core's elements are, the choices arrive filled in as a starting point;
   otherwise a title, a date and a number may be guessed from the columns' names, and the page says it is a guess.
   **"Show what this reading gives"** tries the choices and saves nothing: the rows that would be read, those with
-  no number, the numbers that repeat (the first stands), the names of each kind, the first twenty records as read,
+  no number, the numbers that repeat (the first stands), the names of each kind under what they are to a row, the
+  numbers of other records (with how many of them are a record of this project's other sources, and the first that
+  are not), the first twenty records as read,
   and the ten longest values of each column of names (where several names were taken for one, it shows there).
   **"Read the file this way"** then saves the reading as the source's own rules and reads the file. The names are
   gathered undecided and matched as any others, and the source's records are written to the output from the
-  reading, without the table of fields having to be opened.
+  reading, without the table of fields having to be opened: a text as a work with its copy; an image as one
+  object, made when and by whom the row says, that shows what is in the picture and is about what it is about.
+  The Output page says, before a writing, that such a source is written too and how many of its fields are
+  undecided.
 
 A source read this way has a link "how it is read" beside it in the settings: the same page, with the choices it
 is read by. Changing them reads the source again. Decisions already made on names the new reading no longer

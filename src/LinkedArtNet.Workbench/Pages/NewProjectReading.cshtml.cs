@@ -37,9 +37,9 @@ public sealed class NewProjectReadingModel(IAlignmentApi api) : PageModel
         catch (AlignmentApiException said) when (!said.Unreachable && said.Status != global::System.Net.HttpStatusCode.Unauthorized) { Said = said.Message; return null; }
     }
 
-    private FileReadingView Shown(FileReading file, IReadOnlyList<FieldChoice> choices, ReadingTrial? trial = null, ReadingChoices? tried = null, string? refused = null) => new()
+    private FileReadingView Shown(FileReading file, IReadOnlyList<FieldChoice> choices, ReadingTrial? trial = null, ReadingChoices? tried = null, string? refused = null, string? recordIs = null) => new()
     {
-        File = file, Choices = choices, Trial = trial, Tried = tried, Refused = refused,
+        File = file, Choices = choices, Trial = trial, Tried = tried, Refused = refused, RecordIs = recordIs ?? tried?.RecordIs ?? file.RecordIs,
         Purpose = $"to start the project \"{(string.IsNullOrWhiteSpace(Name) ? Project : Name)}\", as its source \"{file.System}\"",
         BackAddress = FormAddress, BackSays = "New project",
         Carried = new Dictionary<string, string?> { ["file"] = Waits, ["system"] = file.System, ["project"] = Project, ["name"] = Name, ["base"] = Base, ["home"] = Home, ["description"] = Description },
@@ -51,13 +51,13 @@ public sealed class NewProjectReadingModel(IAlignmentApi api) : PageModel
     }
 
     /// <summary>"Show what this reading gives": tried, and nothing saved or made.</summary>
-    public async Task<IActionResult> OnPostTryAsync([FromForm] List<ReadingForms.FieldForm> rows)
+    public async Task<IActionResult> OnPostTryAsync([FromForm] List<ReadingForms.FieldForm> rows, [FromForm] string? recordIs)
     {
         var ct = HttpContext.RequestAborted;
         if (await DescribeAsync(ct) is not { } file) return Page();
-        var reading = ReadingForms.Choices(rows);
+        var reading = ReadingForms.Choices(rows, recordIs);
         try { View = Shown(file, reading.Fields, await api.TryIncomingReadingAsync(Login, Waits!, System, null, reading, ct), reading); }
-        catch (AlignmentApiException said) when ((int)said.Status is 400 or 404) { View = Shown(file, reading.Fields, refused: said.Message); }
+        catch (AlignmentApiException said) when ((int)said.Status is 400 or 404) { View = Shown(file, reading.Fields, refused: said.Message, recordIs: reading.RecordIs); }
         return Page();
     }
 
@@ -76,7 +76,7 @@ public sealed class NewProjectReadingModel(IAlignmentApi api) : PageModel
         }
         catch (AlignmentApiException said) when (!said.Unreachable && said.Status != global::System.Net.HttpStatusCode.Unauthorized)
         {
-            View = Shown(file, confirmed.Fields, refused: "The project was not started. " + said.Message);
+            View = Shown(file, confirmed.Fields, refused: "The project was not started. " + said.Message, recordIs: confirmed.RecordIs);
             return Page();
         }
     }

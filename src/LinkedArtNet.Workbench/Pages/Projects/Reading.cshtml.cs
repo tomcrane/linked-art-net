@@ -29,9 +29,9 @@ public sealed class ReadingModel(IAlignmentApi api) : BackendProjectPageModel(ap
         catch (AlignmentApiException said) when (!said.Unreachable && said.Status != global::System.Net.HttpStatusCode.Unauthorized) { Said = said.Message; return null; }
     }
 
-    private FileReadingView Shown(FileReading file, IReadOnlyList<FieldChoice> choices, ReadingTrial? trial = null, ReadingChoices? tried = null, string? refused = null) => new()
+    private FileReadingView Shown(FileReading file, IReadOnlyList<FieldChoice> choices, ReadingTrial? trial = null, ReadingChoices? tried = null, string? refused = null, string? recordIs = null) => new()
     {
-        File = file, Choices = choices, Trial = trial, Tried = tried, Refused = refused, Changing = !Waiting,
+        File = file, Choices = choices, Trial = trial, Tried = tried, Refused = refused, RecordIs = recordIs ?? tried?.RecordIs ?? file.RecordIs, Changing = !Waiting,
         Purpose = Waiting ? $"as a source of this project that it does not have yet, named \"{file.System}\"" : $"as this project's source \"{file.System}\"",
         BackAddress = $"/p/{Dataset}/settings#files", BackSays = "The files the project is read from",
         May = Can(Roles.Operator),
@@ -44,18 +44,18 @@ public sealed class ReadingModel(IAlignmentApi api) : BackendProjectPageModel(ap
     }
 
     /// <summary>"Show what this reading gives": the choices are tried and the page shown again with what they give. Nothing is saved.</summary>
-    public async Task<IActionResult> OnPostTryAsync([FromForm] List<ReadingForms.FieldForm> rows)
+    public async Task<IActionResult> OnPostTryAsync([FromForm] List<ReadingForms.FieldForm> rows, [FromForm] string? recordIs)
     {
         var ct = HttpContext.RequestAborted;
         if (!Can(Roles.Operator)) return Forbid();
         if (await DescribeAsync(ct) is not { } file) return Page();
-        var reading = ReadingForms.Choices(rows);
+        var reading = ReadingForms.Choices(rows, recordIs);
         try
         {
             var trial = Waiting ? await Api.TryIncomingReadingAsync(Reviewer, Waits!, System, Dataset, reading, ct) : await Api.TrySourceReadingAsync(Reviewer, Dataset, file.System, reading, ct);
             View = Shown(file, reading.Fields, trial, reading);
         }
-        catch (AlignmentApiException said) when ((int)said.Status is 400 or 404 or 409) { View = Shown(file, reading.Fields, refused: said.Message); }
+        catch (AlignmentApiException said) when ((int)said.Status is 400 or 404 or 409) { View = Shown(file, reading.Fields, refused: said.Message, recordIs: reading.RecordIs); }
         return Page();
     }
 
@@ -73,7 +73,7 @@ public sealed class ReadingModel(IAlignmentApi api) : BackendProjectPageModel(ap
         }
         catch (AlignmentApiException said) when ((int)said.Status is 400 or 404 or 409 or 413)
         {
-            if (await DescribeAsync(ct) is { } file) View = Shown(file, confirmed.Fields, refused: "The file was not read. " + said.Message);
+            if (await DescribeAsync(ct) is { } file) View = Shown(file, confirmed.Fields, refused: "The file was not read. " + said.Message, recordIs: confirmed.RecordIs);
             return Page();
         }
     }

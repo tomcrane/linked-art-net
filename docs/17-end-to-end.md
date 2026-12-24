@@ -68,13 +68,18 @@ identifiers.
 - `BUILT` A file that is neither MARC nor EAD is read as a person confirms, on a workbench page ("How is this
   file read?"): delimited text with a row of column names, or XML of another make. The page shows each field with
   its counts and samples from the file and asks what it is (the record's number, its title, its date, a person, a
-  body, a place, a subject, a kind of thing, a note; or not read), how names are written, and what divides several
-  in one value. Fields named as Dublin Core's elements arrive chosen, as a starting point; otherwise a little is
+  body, a place, a subject, a kind of thing, a note, the number of another record in this project; or not read),
+  how names are written, and what divides several in one value. It asks, once, what a record of the file is (a
+  text, an image, another object), and of each field of people, bodies, places or subjects what they are to a
+  record (made it; shown in it; what it is about; where it was made), wherever more than one may be said: neither
+  is assumed, and a reading that does not say is refused in words. A building is given as a place. Fields named as Dublin Core's elements arrive chosen, as a starting point; otherwise a little is
   guessed from the names alone and said to be a guess. The reading is tried first (records that would be read,
-  rows with no number, numbers that repeat, the names of each kind, the first twenty records, the longest values)
-  and nothing is read until it is confirmed. It is saved as the rules of that source alone, with contexts of the
-  source's own, and can be changed later, which reads the source again. No AI is asked. `GAP` JSON is not read; a
-  reading cannot leave records out by kind, send a name to another field by its role, or take a date's range.
+  rows with no number, numbers that repeat, the names of each kind and of each thing they are to a record, the
+  numbers of other records with how many are a record's where the project has other sources, the first twenty
+  records, the longest values) and nothing is read until it is confirmed. It is saved as the rules of that source alone, with contexts of the
+  source's own (names of two things to a record never in one), and can be changed later, which reads the source
+  again. No AI is asked. `GAP` JSON is not read; an object that is neither an image nor a text cannot say what it
+  is about; a reading cannot leave records out by kind, send a name to another field by its role, or take a date's range.
 - `PART` A project says what one of its own fields means, on top of the format's rules: for instance that an
   uncontrolled index field holds former owners in this catalogue, and that "Estate of ..." or "... Collection"
   round a name is a role to keep while the name within is matched. Given as a small rules file when the project
@@ -308,8 +313,14 @@ an auction house under five names over two centuries; "National Gallery" meaning
   mark, a size, a housekeeping word) has a row for each kind. Two fields can be written as one (a series and
   its number). For a source read as a person confirmed (delimited text, other XML) the draft has what the reading
   settles: the number, title and date, each field of names as its matched names, a note as a note, and a place
-  for each kind of name; so its records are written without the table being opened, at addresses of the
-  source's own, and whenever the project's output is written.
+  for each kind of name by what the person said its names are to a record; so its records are written without
+  the table being opened, at addresses of the source's own, and whenever the project's output is written. A
+  record that is an image is written as one object (number, title, notes; its date and makers on its production,
+  with where it was made) that shows a visual work, which represents who and what is shown and is about what it
+  is about; another object the same with no visual work. A field that holds the number of another record of the
+  project (a library's record, a description of an archive, a row of another file) is written as a link between
+  the two documents; a number no record has is kept as a note and counted. The Output page says of each such
+  source that it is written too, and counts its undecided fields by its name.
 - `PART` Turning each source record into Linked Art by that profile: the export is read again and each record
   written as a work and a copy for each place it is kept, one file each. A copy that is read online is a
   digital object with the address it is read at; a series is a text of its own that its works are parts of;

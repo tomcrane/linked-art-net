@@ -52,15 +52,18 @@ public class FileReadingPageTests(WorkbenchFixture wb)
     }
 
     /// <summary>The page's first form as a person would fill it: each column's choice, by the column's name.</summary>
-    private static Dictionary<string, string> Chosen(string page, Dictionary<string, (string Is, string Names, string Sep)> choices)
+    /// <param name="recordIs">What a record of the file is said to be; nothing where the person has not said.</param>
+    /// <param name="roles">What a column's names are to a record, by the column's name, where the person said.</param>
+    private static Dictionary<string, string> Chosen(string page, Dictionary<string, (string Is, string Names, string Sep)> choices, string? recordIs = "image", Dictionary<string, string>? roles = null)
     {
-        var fields = new Dictionary<string, string>();
+        var fields = new Dictionary<string, string> { ["recordIs"] = recordIs ?? "" };
         foreach (Match m in Regex.Matches(page, "name=\"rows\\[(\\d+)\\]\\.Field\" value=\"([^\"]*)\""))
         {
             var (i, name) = (m.Groups[1].Value, WebUtility.HtmlDecode(m.Groups[2].Value));
             fields[$"rows[{i}].Field"] = name;
             var (kind, names, sep) = choices.GetValueOrDefault(name, ("", "plain", ""));
             fields[$"rows[{i}].Is"] = kind; fields[$"rows[{i}].Names"] = names; fields[$"rows[{i}].Sep"] = sep; fields[$"rows[{i}].Other"] = "";
+            fields[$"rows[{i}].Role"] = (roles ?? Roles).GetValueOrDefault(name, "");
         }
         foreach (Match m in Regex.Matches(Regex.Match(page, "<form[^>]*id=\"reading-choices\".*?</form>", RegexOptions.Singleline).Value, "<input type=\"hidden\" name=\"(\\w+)\" value=\"([^\"]*)\""))
             if (m.Groups[1].Value != "__RequestVerificationToken") fields[m.Groups[1].Value] = WebUtility.HtmlDecode(m.Groups[2].Value);
@@ -81,6 +84,9 @@ public class FileReadingPageTests(WorkbenchFixture wb)
         ["Number"] = ("number", "plain", ""), ["Title"] = ("title", "plain", ""), ["Date"] = ("date", "plain", ""),
         ["Photographer"] = ("person", "surname-first", ""), ["Sitters"] = ("person", "surname-first", ";"), ["Place"] = ("place", "plain", ""), ["Notes"] = ("note", "plain", ""),
     };
+
+    /// <summary>The rows are photographs: the photographer made each, the sitters and the place are shown in it.</summary>
+    private static readonly Dictionary<string, string> Roles = new() { ["Photographer"] = "maker", ["Sitters"] = "shown", ["Place"] = "shown" };
 
     [WorkbenchFact]
     public async Task A_csv_added_in_settings_is_read_as_confirmed_on_the_page()
@@ -140,6 +146,19 @@ public class FileReadingPageTests(WorkbenchFixture wb)
             Assert.Contains("id=\"reading-refused\"", refused);
             Assert.DoesNotContain("Read the file this way</button>", refused);
 
+            // WHAT A ROW IS, and what its people and places are to it, are asked and not assumed: the page offers both, and a reading that does not say is refused in words
+            Assert.Contains("What is a row of this file?", page);
+            Assert.Contains("<option value=\"image\">an image (a photograph, a print, a drawing)</option>", page);
+            Assert.Contains("data-for=\"image:person image:body image:place image:subject\">is shown in it</option>", page);
+            Assert.Contains("A building, or another named thing, is given as a place or as a subject", page);
+            var unsaid = await (await WorkbenchFixture.PostFormAsync(lena, $"/p/{ds}/reading?handler=Try", address, Chosen(page, Reading, recordIs: null))).Content.ReadAsStringAsync();
+            Assert.Contains("Say what a record of the file is", unsaid);
+            Assert.DoesNotContain("Read the file this way</button>", unsaid);
+            var noRole = await (await WorkbenchFixture.PostFormAsync(lena, $"/p/{ds}/reading?handler=Try", address, Chosen(page, Reading, roles: new() { ["Photographer"] = "maker", ["Place"] = "shown" }))).Content.ReadAsStringAsync();
+            Assert.Contains("&quot;Sitters&quot;: say what the people in it are to a record: made it, or is shown in it, or is what it is about", noRole);
+            Assert.Contains("<option value=\"image\" selected=\"selected\">", noRole);                 // what was said stays said
+            Assert.Contains("<option value=\"maker\" selected=\"selected\"", noRole);
+
             // THE DRY RUN: what would be read, what would not, the names, the first records, the longest values
             var tried = await WorkbenchFixture.PostFormAsync(lena, $"/p/{ds}/reading?handler=Try", address, Chosen(page, Reading));
             Assert.Equal(HttpStatusCode.OK, tried.StatusCode);
@@ -152,6 +171,10 @@ public class FileReadingPageTests(WorkbenchFixture wb)
             Assert.Contains("id=\"trial-no-year\"", trial);
             Assert.Contains("<li style=\"overflow-wrap:anywhere\">Alder, Mary</li>", trial);        // the two sitters, each a name
             Assert.Contains("Sitters (surname first) (several, divided by", trial);
+            Assert.Contains("and written as an image (a photograph, a print, a drawing)", trial);
+            Assert.Contains("<td>a person</td><td>made it</td>", trial);                                // the names by what they are to a record
+            Assert.Contains("<td>a person</td><td>is shown in it</td>", trial);
+            Assert.Contains("<span class=\"muted\">a person, is shown in it:</span>", trial);
             Assert.Contains("The longest names", trial);
             Assert.Contains("Read the file this way</button>", trial);
             Assert.Contains("<option value=\"surname-first\" selected=\"selected\">", trial);          // the choices stay as made
@@ -172,6 +195,13 @@ public class FileReadingPageTests(WorkbenchFixture wb)
             var saved = await lena.GetStringAsync($"/p/{ds}/reading?system=photographs");
             Assert.Contains("id=\"reading-saved\"", saved);
             Assert.Contains("<option value=\"number\" selected=\"selected\"", saved);
+            Assert.Contains("<option value=\"image\" selected=\"selected\">", saved);                  // the saved reading says what a row is, and what the sitters are to it
+            Assert.Contains("<option value=\"shown\" selected=\"selected\"", saved);
+            // THE OUTPUT PAGE says the photographs are written too, as what they are, and names each source's undecided fields
+            var output = await lena.GetStringAsync($"/p/{ds}/output");
+            Assert.Contains("data-other-source=\"photographs\"", output);
+            Assert.Contains("each as one object, with what the image shows and what it is about", output);
+            Assert.Contains($"href=\"/p/{ds}/output-profile?system=photographs\"", output);
             // changing it says what becomes of decisions already made
             var changing = await (await WorkbenchFixture.PostFormAsync(lena, $"/p/{ds}/reading?handler=Try", $"/p/{ds}/reading?system=photographs", Chosen(saved, Reading))).Content.ReadAsStringAsync();
             Assert.Contains("id=\"reading-change-says\"", changing);

@@ -159,6 +159,31 @@ public class FileReadingPageTests(WorkbenchFixture wb)
             Assert.Contains("<option value=\"image\" selected=\"selected\">", noRole);                 // what was said stays said
             Assert.Contains("<option value=\"maker\" selected=\"selected\"", noRole);
 
+            // WHAT ELSE CAN BE SAID of a column: listed under headings, what is said only of some records marked with which; and a
+            // column of web addresses is counted by the dry run, with what is no address listed, and nothing asked of any
+            Assert.Contains("<optgroup label=\"On the web\">", page);
+            Assert.Contains("data-records=\"\">another number of the record (an accession number, an old number)</option>", page);
+            Assert.Contains("data-records=\"image object\">what it is made of (materials)</option>", page);
+            Assert.Contains("data-records=\"image object\">how it was made (technique)</option>", page);
+            Assert.Contains("data-records=\"text\">the language of a text</option>", page);
+            Assert.Contains(">where it is kept (a place, a room, a box)</option>", page);
+            Assert.Contains(">the collection or series it belongs to</option>", page);
+            Assert.Contains(">a web address: a IIIF manifest of it</option>", page);
+            Assert.Contains(">a web address: a IIIF image service of it</option>", page);
+            Assert.Contains(">a web address: an image file of it</option>", page);
+            Assert.Contains(">a web address: a web page about it</option>", page);
+            var asPage = new Dictionary<string, (string Is, string Names, string Sep)>(Reading) { ["Notes"] = ("web-page", "plain", ""), ["Title"] = ("other-number", "plain", "") };
+            var addresses = await (await WorkbenchFixture.PostFormAsync(lena, $"/p/{ds}/reading?handler=Try", address, Chosen(page, asPage))).Content.ReadAsStringAsync();
+            Assert.Contains("id=\"trial-addresses\"", addresses);
+            Assert.Contains("<td>a web address: a web page about it</td><td>1</td><td>1</td>", addresses);
+            Assert.Contains("data-not-address", addresses);
+            Assert.Contains("No address is asked for", addresses);
+            Assert.Contains("<option value=\"web-page\" selected=\"selected\"", addresses);
+            Assert.Contains("<option value=\"other-number\" selected=\"selected\"", addresses);
+            var asText = await (await WorkbenchFixture.PostFormAsync(lena, $"/p/{ds}/reading?handler=Try", address, Chosen(page, new(Reading) { ["Notes"] = ("language", "plain", "") }))).Content.ReadAsStringAsync();
+            Assert.Contains("&quot;Notes&quot;: a language is said of a text, and a record of this file is an image", asText);
+            Assert.DoesNotContain("id=\"reading-trial\"", asText);
+
             // THE DRY RUN: what would be read, what would not, the names, the first records, the longest values
             var tried = await WorkbenchFixture.PostFormAsync(lena, $"/p/{ds}/reading?handler=Try", address, Chosen(page, Reading));
             Assert.Equal(HttpStatusCode.OK, tried.StatusCode);

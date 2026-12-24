@@ -126,7 +126,7 @@ else
     </table>
     @if (Model.Decided.Any(r => !r.Changeable))
     {
-        <p class="small muted" style="max-width:46rem">A row marked "in the file" is written by a rule this page does not yet change: a table of codes (languages, kinds of thing, where copies are kept), a second field written with it (a series and its number, an online copy and its note, two fields joined), names as the matching decided them, or a rule for only some of a field's values. Those are changed in the profile's file, by the command <code>output-profile</code>.</p>
+        <p class="small muted" style="max-width:46rem">A row marked "in the file" is written by a rule this page does not yet change: a table of codes for kinds of thing, a second field written with it (a series and its number, an online copy and its note, two fields joined), names as the matching decided them, or a rule for only some of a field's values. Those are changed in the profile's file, by the command <code>output-profile</code>.</p>
     }
     @if (p.Credit is not null) { <p class="small muted" style="max-width:46rem">@p.Credit</p> }
 

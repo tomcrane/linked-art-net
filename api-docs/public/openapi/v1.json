@@ -1442,7 +1442,7 @@
           "Readings"
         ],
         "summary": "A waiting file described, for a person to say how it is read",
-        "description": "For a file waiting in the person\u0027s OWN incoming folder (\u0022file\u0022, its name alone) that is neither MARC nor EAD: delimited text with a header row (fields divided by commas or by tabs, quoted fields, UTF-8 or Windows-1252), each row a record and each column a field; or XML of any make, each repeated element a record and each element path a field. Answers what the file is, how many records it holds, and each field with how many records have a value, how many different values there are, a few of them, and the marks that may divide a list in one value. \u0022choices\u0022 is a reading to start from and \u0022preset\u0022 says where it came from: \u0022dublin-core\u0022 where the fields are named as Dublin Core\u0027s elements are (with \u0022dc:\u0022 or \u0022dcterms:\u0022 before the name or without, in any case; the elements of an oai_dc record): identifier the record\u0027s number, title, date or created, creator and contributor people, publisher a body, subject, coverage or spatial a place, type a kind of thing, description a note; \u0022guess\u0022 where a little was guessed from the names alone (\u0022Title\u0022, \u0022Date\u0022, a column named like a number whose every value is short and its own); \u0022none\u0022. Dublin Core\u0027s creator, contributor and publisher arrive as those who made the record (\u0022role\u0022: \u0022maker\u0022). Nothing is guessed from the values, and no model is asked. WHAT A RECORD OF THE FILE IS is never guessed: \u0022recordKinds\u0022 lists what it can be said to be (\u0022text\u0022, \u0022image\u0022, \u0022object\u0022), \u0022roles\u0022 what names of each kind may be to a record of each kind, in the order offered, and \u0022recordIs\u0022 is null until a person has said. \u0022system\u0022 is the source system the file would be read as (\u0022library\u0022 when left out). Asked by someone who may start a project, or by an operator of \u0022project\u0022. MARC and EAD are refused here: they are read without telling.",
+        "description": "For a file waiting in the person\u0027s OWN incoming folder (\u0022file\u0022, its name alone) that is neither MARC nor EAD: delimited text with a header row (fields divided by commas or by tabs, quoted fields, UTF-8 or Windows-1252), each row a record and each column a field; or XML of any make, each repeated element a record and each element path a field. Answers what the file is, how many records it holds, and each field with how many records have a value, how many different values there are, a few of them, and the marks that may divide a list in one value. \u0022choices\u0022 is a reading to start from and \u0022preset\u0022 says where it came from: \u0022dublin-core\u0022 where the fields are named as Dublin Core\u0027s elements are (with \u0022dc:\u0022 or \u0022dcterms:\u0022 before the name or without, in any case; the elements of an oai_dc record): identifier the record\u0027s number, title, date or created, creator and contributor people, publisher a body, subject, coverage or spatial a place, type a kind of thing, description a note; \u0022guess\u0022 where a little was guessed from the names alone (\u0022Title\u0022, \u0022Date\u0022, a column named like a number whose every value is short and its own); \u0022none\u0022. Dublin Core\u0027s creator, contributor and publisher arrive as those who made the record (\u0022role\u0022: \u0022maker\u0022). Nothing is guessed from the values, and no model is asked. WHAT A RECORD OF THE FILE IS is never guessed: \u0022recordKinds\u0022 lists what it can be said to be (\u0022text\u0022, \u0022image\u0022, \u0022object\u0022), \u0022roles\u0022 what names of each kind may be to a record of each kind, in the order offered, and \u0022recordIs\u0022 is null until a person has said. \u0022kinds\u0022 lists what a field can be said to be, each with the heading it is listed under (\u0022group\u0022) and, where it may not be said of every kind of record, those it may (\u0022recordKinds\u0022). \u0022system\u0022 is the source system the file would be read as (\u0022library\u0022 when left out). Asked by someone who may start a project, or by an operator of \u0022project\u0022. MARC and EAD are refused here: they are read without telling.",
         "operationId": "DescribeIncomingFile",
         "parameters": [
           {
@@ -1527,7 +1527,7 @@
           "Readings"
         ],
         "summary": "What a reading of a waiting file would give",
-        "description": "A DRY RUN: the waiting file is read as the reading given says and NOTHING is saved. The reading is \u0022recordIs\u0022, what a record of the file is: \u0022text\u0022 (a book, a document, a letter: written as a work with its copy), \u0022image\u0022 (a photograph, a print, a drawing: written as one object that shows a visual work) or \u0022object\u0022 (another object: written as one object); and \u0022fields\u0022: for each field that is read, \u0022field\u0022 (its name as the description gives it) and \u0022is\u0022: \u0022number\u0022 (the record\u0027s number: exactly one field), \u0022title\u0022 and \u0022date\u0022 (at most one each), \u0022person\u0022, \u0022body\u0022, \u0022place\u0022, \u0022subject\u0022, \u0022genre\u0022 (a kind of thing), \u0022note\u0022, or \u0022reference\u0022 (the number of another record of the project: no names are gathered from it, and the output links the two records); for a person or a body, \u0022names\u0022 says how names are written (\u0022plain\u0022, as spoken, or \u0022surname-first\u0022); for any field of names or of other records\u0027 numbers, \u0022separator\u0022 is the mark that divides several in one value (\u0022;\u0022, \u0022|\u0022, \u0022,\u0022, \u0022 and \u0022, \u0022\\n\u0022 for a line break), left out where a value is one; for a person, a body, a place or a subject, \u0022role\u0022 says what they are to the record: \u0022maker\u0022 (made it), \u0022shown\u0022 (is shown in it), \u0022about\u0022 (is what it is about), \u0022made-at\u0022 (is where it was made). What may be said depends on what a record is. Of a text: a person or a body is \u0022maker\u0022 or \u0022about\u0022; a place or a subject is \u0022about\u0022. Of an image, what it shows and what it is about are two things: a person or a body is \u0022maker\u0022, \u0022shown\u0022 or \u0022about\u0022; a place is \u0022shown\u0022, \u0022about\u0022 or \u0022made-at\u0022 (a building is given as a place); a subject is \u0022shown\u0022 or \u0022about\u0022. Of another object: a person or a body is \u0022maker\u0022, a place \u0022made-at\u0022, and a field of subjects is refused, for the model says what an object is about only through an image or a text of it. NOTHING IS ASSUMED: \u0022recordIs\u0022 must be given, and \u0022role\u0022 wherever more than one thing may be said; where only one may, it need not be given. Names of two roles are gathered in contexts of their own (\u0022photographsperson\u0022, \u0022photographspersonshown\u0022), so that one row of the output\u0027s table never answers for both; one person named in both is still one entity. A field not listed is not read. The answer: the records in the file and those that would be read; those with no number (not read) and those whose number an earlier record has (the first stands), each counted with examples; where a field is the date, the records whose date holds no four-figure year; the names that would be gathered of each kind and each role, how many different and how many times a record names one; the first twenty records as read, each record\u0027s names listed by kind and role; and the ten longest values of each field of names, each as read after its mark has divided it, so that a wrong mark shows; and \u0022references\u0022, for each field of other records\u0027 numbers, how many records have one, how many different numbers there are and the first few. Whether those numbers ARE records\u0027 is said only where there are records to look in: with \u0022project\u0022 (a project the asker is in) that has other sources, \u0022found\u0022 is how many of the different numbers are the number of a record the project holds of its other sources (as collected, a capital and a small letter one) and \u0022notFound\u0022 the first ten that are not; otherwise both are null. A reading that cannot stand is refused in words (no number, two titles, a field the file does not have, what a record is not said, a role not said or not one that may be).",
+        "description": "A DRY RUN: the waiting file is read as the reading given says and NOTHING is saved. The reading is \u0022recordIs\u0022, what a record of the file is: \u0022text\u0022 (a book, a document, a letter: written as a work with its copy), \u0022image\u0022 (a photograph, a print, a drawing: written as one object that shows a visual work) or \u0022object\u0022 (another object: written as one object); and \u0022fields\u0022: for each field that is read, \u0022field\u0022 (its name as the description gives it) and \u0022is\u0022: \u0022number\u0022 (the record\u0027s number: exactly one field), \u0022title\u0022 and \u0022date\u0022 (at most one each), \u0022person\u0022, \u0022body\u0022, \u0022place\u0022, \u0022subject\u0022, \u0022genre\u0022 (a kind of thing), \u0022note\u0022, or \u0022reference\u0022 (the number of another record of the project: no names are gathered from it, and the output links the two records). Beside those: \u0022other-number\u0022 (another number of the record, an accession number or an old number: an identifier beside the record\u0027s own, called what its field is called; any number of fields; it gathers no names, and no link is looked up against it); \u0022material\u0022 (what it is made of) and \u0022technique\u0022 (how it was made): names, gathered and matched as a kind of thing is, each in a context of its own, said only of an image or another object (\u0022oil on canvas\u0022 is one value unless a separator is given); \u0022location\u0022 (where it is kept: a place, a room, a box); \u0022collection\u0022 (the collection or series it belongs to); \u0022language\u0022 (the language of a text: said only of a text); and a web address of the record\u0027s digital form, any number of fields: \u0022iiif-manifest\u0022 (a IIIF manifest of it), \u0022iiif-image\u0022 (a IIIF image service of it), \u0022image-file\u0022 (an image file of it), \u0022web-page\u0022 (a web page about it). A field of web addresses, of collections or of languages may hold several in a value, divided by \u0022separator\u0022. For a person or a body, \u0022names\u0022 says how names are written (\u0022plain\u0022, as spoken, or \u0022surname-first\u0022); for any field that may hold several in a value, \u0022separator\u0022 is the mark that divides several in one value (\u0022;\u0022, \u0022|\u0022, \u0022,\u0022, \u0022 and \u0022, \u0022\\n\u0022 for a line break), left out where a value is one; for a person, a body, a place or a subject, \u0022role\u0022 says what they are to the record: \u0022maker\u0022 (made it), \u0022shown\u0022 (is shown in it), \u0022about\u0022 (is what it is about), \u0022made-at\u0022 (is where it was made). What may be said depends on what a record is. Of a text: a person or a body is \u0022maker\u0022 or \u0022about\u0022; a place or a subject is \u0022about\u0022. Of an image, what it shows and what it is about are two things: a person or a body is \u0022maker\u0022, \u0022shown\u0022 or \u0022about\u0022; a place is \u0022shown\u0022, \u0022about\u0022 or \u0022made-at\u0022 (a building is given as a place); a subject is \u0022shown\u0022 or \u0022about\u0022. Of another object: a person or a body is \u0022maker\u0022, a place \u0022made-at\u0022, and a field of subjects is refused, for the model says what an object is about only through an image or a text of it. NOTHING IS ASSUMED: \u0022recordIs\u0022 must be given, and \u0022role\u0022 wherever more than one thing may be said; where only one may, it need not be given. Names of two roles are gathered in contexts of their own (\u0022photographsperson\u0022, \u0022photographspersonshown\u0022), so that one row of the output\u0027s table never answers for both; one person named in both is still one entity. A field not listed is not read. The answer: the records in the file and those that would be read; those with no number (not read) and those whose number an earlier record has (the first stands), each counted with examples; where a field is the date, the records whose date holds no four-figure year; the names that would be gathered of each kind and each role, how many different and how many times a record names one; the first twenty records as read, each record\u0027s names listed by kind and role; and the ten longest values of each field of names, each as read after its mark has divided it, so that a wrong mark shows; and \u0022references\u0022, for each field of other records\u0027 numbers, how many records have one, how many different numbers there are and the first few. Whether those numbers ARE records\u0027 is said only where there are records to look in: with \u0022project\u0022 (a project the asker is in) that has other sources, \u0022found\u0022 is how many of the different numbers are the number of a record the project holds of its other sources (as collected, a capital and a small letter one) and \u0022notFound\u0022 the first ten that are not; otherwise both are null. And \u0022addresses\u0022, for each field of web addresses: how many records have a value, how many values there are, and how many of them are not an address on the web as they stand (absolute, http or https), with the first ten; such a value is kept as a note when the output is written. NO REQUEST IS MADE to any address. A reading that cannot stand is refused in words (no number, two titles, a field the file does not have, what a record is not said, a role not said or not one that may be, a language in a file whose records are not texts, a material or a technique in a file whose records are texts).",
         "operationId": "TryIncomingReading",
         "parameters": [
           {
@@ -1710,7 +1710,7 @@
           "Readings"
         ],
         "summary": "Change how a source of the project is read",
-        "description": "For an operator. The reading given (as for a dry run) becomes the source\u0027s own rules, and the job \u0022add-export\u0022 is asked for: the source is read again WHOLE from its file by the new reading. The names it now yields that the project lacked are added undecided; nothing decided is touched. A name the source no longer yields (a field no longer read, a list now divided) stays in the project with what was decided of it, and is in no record of this source any more; a kind of name the source had and has no more keeps its context in the rules. Records the new reading does not yield (the number is now another field) are marked gone. The source\u0027s table of what each field becomes follows the reading where the reading set it, and keeps what a person decided; names said to be something else to a record than before are gathered in another context, which has a row of its own. Matching the new names is asked for after, as when a file is added (the job \u0022match-new\u0022). 409 while a job of the project waits or runs.",
+        "description": "For an operator. The reading given (as for a dry run) becomes the source\u0027s own rules, and the job \u0022add-export\u0022 is asked for: the source is read again WHOLE from its file by the new reading. The names it now yields that the project lacked are added undecided; nothing decided is touched. A name the source no longer yields (a field no longer read, a list now divided) stays in the project with what was decided of it, and is in no record of this source any more; a kind of name the source had and has no more keeps its context in the rules. Records the new reading does not yield (the number is now another field) are marked gone. The source\u0027s table of what each field becomes follows the reading where the reading set it, and keeps what a person decided; names said to be something else to a record than before are gathered in another context, which has a row of its own. A field said to be another number, where it is kept, a collection, a language or a web address is drafted in that table as what it was said to be. Matching the new names is asked for after, as when a file is added (the job \u0022match-new\u0022). 409 while a job of the project waits or runs.",
         "operationId": "ChangeSourceReading",
         "parameters": [
           {
@@ -18999,7 +18999,7 @@
           },
           "is": {
             "type": "string",
-            "description": "\u0022number\u0022 (the record\u0027s number: exactly one field), \u0022title\u0022 and \u0022date\u0022 (at most one each), \u0022person\u0022, \u0022body\u0022, \u0022place\u0022, \u0022subject\u0022, \u0022genre\u0022 (a kind of thing), \u0022note\u0022, or \u0022reference\u0022 (the number of another record in this project: the output links the two records)."
+            "description": "\u0022number\u0022 (the record\u0027s number: exactly one field), \u0022title\u0022 and \u0022date\u0022 (at most one each), \u0022person\u0022, \u0022body\u0022, \u0022place\u0022, \u0022subject\u0022, \u0022genre\u0022 (a kind of thing), \u0022note\u0022, or \u0022reference\u0022 (the number of another record in this project: the output links the two records); \u0022other-number\u0022 (another number of the record: an accession number, an old number); \u0022material\u0022 and \u0022technique\u0022 (what an image or another object is made of, and how it was made: names, gathered and matched); \u0022location\u0022 (where it is kept), \u0022collection\u0022 (the collection or series it belongs to), \u0022language\u0022 (of a text); or a web address of the record\u0027s digital form: \u0022iiif-manifest\u0022, \u0022iiif-image\u0022 (a IIIF image service), \u0022image-file\u0022, \u0022web-page\u0022 (a page about it). IReadOnlyList\u0026lt;ReadingKind\u0026gt; FileReading.Kinds lists them, with the kinds of record each may be said of."
           },
           "names": {
             "type": [
@@ -19013,7 +19013,7 @@
               "null",
               "string"
             ],
-            "description": "For a field of names, or of other records\u0027 numbers: the mark that divides several in one value (\u0022;\u0022, \u0022|\u0022, \u0022,\u0022, \u0022 and \u0022; \u0022\\n\u0022 for a line break). Left out, a value is one."
+            "description": "For a field of names, of other records\u0027 numbers, of web addresses, of collections or of languages: the mark that divides several in one value (\u0022;\u0022, \u0022|\u0022, \u0022,\u0022, \u0022 and \u0022; \u0022\\n\u0022 for a line break). Left out, a value is one."
           },
           "role": {
             "type": [
@@ -23795,8 +23795,25 @@
           },
           "several": {
             "type": "boolean",
-            "description": "Whether a value of such a field may hold several, divided by a mark the person says: names, and the numbers of other records.",
+            "description": "Whether a value of such a field may hold several, divided by a mark the person says: names, the numbers of other records, web addresses, collections, languages.",
             "default": false
+          },
+          "group": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The heading it is listed under where the kinds are set out to choose from (\u0022The record itself\u0022, \u0022Names, gathered and matched\u0022, \u0022Kept as written\u0022, \u0022On the web\u0022)."
+          },
+          "recordKinds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "The kinds of record it may be said of (\u0022text\u0022; \u0022image\u0022, \u0022object\u0022); null where it may be said of any."
           }
         },
         "description": "One thing a field can be said to be."
@@ -23941,6 +23958,16 @@
               "$ref": "#/components/schemas/TrialReference"
             },
             "description": "Each field said to hold the numbers of other records of the project."
+          },
+          "addresses": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TrialAddress"
+            },
+            "description": "Each field said to hold a web address of the record\u0027s digital form."
           }
         },
         "description": "What a reading would give, with nothing saved."
@@ -25348,6 +25375,62 @@
           }
         },
         "description": "The fourth check\u0027s list: places that say too little."
+      },
+      "TrialAddress": {
+        "required": [
+          "field",
+          "kind",
+          "records",
+          "values",
+          "notAddresses",
+          "notAddressExamples"
+        ],
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "The field."
+          },
+          "kind": {
+            "type": "string",
+            "description": "Which it was said to be: \u0022iiif-manifest\u0022, \u0022iiif-image\u0022, \u0022image-file\u0022 or \u0022web-page\u0022."
+          },
+          "records": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Records read that have a value in it.",
+            "format": "int32"
+          },
+          "values": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Its values, each counted after the field\u0027s mark has divided it.",
+            "format": "int32"
+          },
+          "notAddresses": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Values that are not an address on the web as they stand (absolute, http or https): each is kept as a note when the output is written.",
+            "format": "int32"
+          },
+          "notAddressExamples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The first ten of those."
+          }
+        },
+        "description": "One field said to hold a web address of the record\u0027s digital form, as a reading would read it. No address is asked\nfor: the values are only looked at."
       },
       "TrialKind": {
         "required": [

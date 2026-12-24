@@ -145,9 +145,25 @@ system written by its fields:
 | `shown` | for a row of names: what a picture shows. Written for a source whose records are images: the image's visual work `represents` each. For any other source the names are counted as not placed |
 | `made-at` | for a row of places: where it was made, on the record's production (`took_place_at`). Written for a source whose records are images or other objects; for a text, counted as not placed |
 
+These, too, are `offered` for any system written by its fields; a table is drafted with one only by
+[a confirmed reading](../readings/#what-else-a-field-can-be) that said so:
+
+| `as` | |
+| --- | --- |
+| `location` | where it is kept. Of a text: a copy for each value, at the place the profile's table of places gives for the value; for a source read as a person confirmed, a value the table does not have names the place itself, written at `<system>/place/<name>`. Of an image or another object: its `current_location` (one; a second value is counted as not placed) |
+| `series` | the collection or series it belongs to. Of a text: the series is a text of its own and the work `part_of` it. Of an image or another object: the collection is a `Set` at `<system>/set/<name>` and the object `member_of` it. A row with a second field for the number in the series stays the profile file's |
+| `language` | the language of a text, by the profile's table of languages; for a source read as a person confirmed, a value the table does not have is looked up by its name or its code among the languages linked.art publishes a term for. Of an image or another object, counted as not placed |
+| `material` | for a row of names: what it is made of (`made_of`). Written for a source whose records are images or other objects; for a text, counted as not placed |
+| `technique` | for a row of names: how it was made, the `technique` of the record's production. Written for a source whose records are images or other objects; for a text, counted as not placed |
+| `iiif-manifest`, `iiif-image`, `image-file`, `web-page` | the field's value is a web address of the record's digital form: a IIIF manifest of it, a IIIF image service of it, an image file of it, a web page about it. Said of the object (of a text, of each copy), [as linked.art's examples say each](../readings/#in-the-output). A value that is not an address on the web is kept as a note named by its field, and counted. No request is made to any address |
+
+An `identifier` row with a `label` writes the label as the identifier's `_label`: so another number of a record
+is called what its field is called. The label stays while the row is an identifier. `access` (an online copy of
+a text, with its note) and `medium` (a table of kinds of thing) are as they were, and are set in the profile's file.
+
 For a source whose records are **images or other objects**, `maker` is who carried out the record's production,
 `year` its time span, and `subject` (of an image) what its visual work is `about`; what is said only of a text
-and its copies (a publisher, a language, where a copy is kept) is counted as not placed.
+and its copies (a publisher, a language) is counted as not placed.
 
 ```http
 PUT /v1/projects/{project}/output-profile
@@ -167,7 +183,7 @@ For an `operator`. Decides the rows given; the others are untouched. Answers the
 | `index`, `field`, `code` | the row, as the profile was read. If the row at `index` is no longer that field and code, the whole request is refused: read the profile again |
 | `as` | one of the `kinds` that are `offered`; `null` makes the row undecided again |
 | `kind` | for a `statement` (needed), an `identifier` or a `name`: the `id` of one of that kind's `kinds` |
-| `label` | for a statement: a display name written beside it |
+| `label` | for a statement: a display name written beside it. An identifier keeps the label its row has, whatever is given |
 | `on` | `work` or `copy`; as it was when left out |
 | `administrative` | housekeeping, written only for the use `full`; as it was when left out |
 | `reason` | why it is left out (needed with `nothing`), or a note on the decision |

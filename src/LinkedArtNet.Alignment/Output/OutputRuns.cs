@@ -221,7 +221,8 @@ public static class OutputRuns
         var records = new RecordOutput(store)
         {
             FirstStands = confirmed is not null, OtherRecords = linked, RecordIs = confirmed?.RecordIs,
-            LinkMarks = confirmed?.Fields?.Where(f => f.Is == Import.SourceReadings.Reference && f.Separator is not null).ToDictionary(f => f.Field, f => f.Separator!, StringComparer.OrdinalIgnoreCase),
+            // the marks of every field that is divided when it is written (names are divided when they are gathered)
+            LinkMarks = confirmed?.Fields?.Where(f => !Import.SourceReadings.IsName(f.Is) && f.Separator is not null).ToDictionary(f => f.Field, f => f.Separator!, StringComparer.OrdinalIgnoreCase),
         };
         var report = await records.WriteAsync(project.Dataset, project.IdentifierBase, profile, exportFile, folder, use, limit, progress, ct);
         var lines = new List<string>

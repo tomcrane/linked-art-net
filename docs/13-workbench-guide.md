@@ -398,12 +398,22 @@ read from"). Three makes of file are taken:
   filled in: the page says what is missing until each is answered. A column of other records' numbers gathers no
   names: when the output is written, each number that is a record's (of the library, of the archive, of another
   file) becomes a link between the two records, and one that is no record's is kept as a note.
+  The list of what a column can be has four headings. Under **The record itself**, beside the number, the title
+  and the date: another number of the record (an accession number, an old number), written beside its own and
+  called what the column is called; any number of columns may be one. Under **Names, gathered and matched**: what
+  it is made of and how it was made, for an image or another object; "oil on canvas" is one material unless you
+  say what divides several. Under **Kept as written**: where it is kept (a place, a room, a box), the collection
+  or series it belongs to, and the language of a text. Under **On the web**: a web address of a IIIF manifest of
+  it, of a IIIF image service of it, of an image file of it, or of a web page about it; any number of columns,
+  and a value may hold several. What is said only of some rows (a language of a text; a material of a thing) is
+  offered only for those.
   Where the columns are named as Dublin Core's elements are, the choices arrive filled in as a starting point;
   otherwise a title, a date and a number may be guessed from the columns' names, and the page says it is a guess.
   **"Show what this reading gives"** tries the choices and saves nothing: the rows that would be read, those with
   no number, the numbers that repeat (the first stands), the names of each kind under what they are to a row, the
   numbers of other records (with how many of them are a record of this project's other sources, and the first that
-  are not), the first twenty records as read,
+  are not), each column of web addresses (how many values it holds, and those that are not an address on the
+  web; no address is asked for, and such a value is kept as a note), the first twenty records as read,
   and the ten longest values of each column of names (where several names were taken for one, it shows there).
   **"Read the file this way"** then saves the reading as the source's own rules and reads the file. The names are
   gathered undecided and matched as any others, and the source's records are written to the output from the

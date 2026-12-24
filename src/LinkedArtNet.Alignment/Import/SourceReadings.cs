@@ -7,9 +7,9 @@ namespace LinkedArtNet.Alignment.Import;
 /// What a person said ONE field of a file is, when confirming how the file is read.
 /// </summary>
 /// <param name="Field">The field as the file's description names it: a column's name, or an XML path below the record.</param>
-/// <param name="Is">One of <see cref="SourceReadings.Kinds"/>: "number", "title", "date", "person", "body", "place", "subject", "genre", "note", "reference" (the number of another record of the project). A field that is not read has no choice.</param>
+/// <param name="Is">One of <see cref="SourceReadings.Kinds"/>: "number", "title", "date", "person", "body", "place", "subject", "genre", "note", "reference" (the number of another record of the project); and, of what Linked Art has a place for beside those: "other-number" (another number of the record), "material" and "technique" (what an image or another object is made of, and how it was made: names, gathered and matched), "location" (where it is kept), "collection" (the collection or series it belongs to), "language" (of a text), and a web address of the record's digital form: "iiif-manifest", "iiif-image" (a IIIF image service), "image-file", "web-page". A field that is not read has no choice.</param>
 /// <param name="Names">For a person or a body: how names are written, "plain" (as spoken: "Ada Fenn") or "surname-first" ("Fenn, Ada"). Plain where not said.</param>
-/// <param name="Separator">For a field of names, or of other records' numbers: the mark that divides several in one value (";", "|", ",", " and ", or "\n" for a line break); none where a value is one.</param>
+/// <param name="Separator">For a field of names, of other records' numbers, of web addresses, of collections or of languages: the mark that divides several in one value (";", "|", ",", " and ", or "\n" for a line break); none where a value is one.</param>
 /// <param name="Role">For a field of people, bodies, places or subjects: what they are to the record, one of <see cref="SourceReadings.Roles"/>: "maker" (made it), "shown" (shown in it: of a record that is an image), "about" (what it is about), "made-at" (a place: where it was made). Which may be said depends on the kind and on what a record of the file is (<see cref="SourceReadings.RolesFor"/>). Not said in a reading saved before this was asked: people and bodies are then its makers, places and subjects what it is about.</param>
 public sealed record FieldChoice(string Field, string Is, string? Names = null, string? Separator = null, string? Role = null);
 
@@ -72,10 +72,22 @@ public sealed record TrialReference(string Field, int Records, int Distinct, IRe
 /// <param name="NoYear">Where a field is the date: records read whose date holds no four-figure year, with the first such dates.</param>
 /// <param name="First">The first twenty records as read.</param>
 /// <param name="References">Each field said to hold the numbers of other records of the project.</param>
+/// <summary>
+/// One field said to hold a web address of the record's digital form, as a reading would read it. NO ADDRESS IS ASKED
+/// FOR: the values are only looked at.
+/// </summary>
+/// <param name="Kind">Which the person said it is: "iiif-manifest", "iiif-image", "image-file" or "web-page".</param>
+/// <param name="Records">Records read that have a value in the field.</param>
+/// <param name="Values">Values, each counted after the field's mark has divided it.</param>
+/// <param name="NotAddresses">Values that are not an address on the web as they stand (absolute, http or https): each is kept as a note when the output is written. <paramref name="NotAddressExamples"/> the first ten.</param>
+public sealed record TrialAddress(string Field, string Kind, int Records, int Values, int NotAddresses, IReadOnlyList<string> NotAddressExamples);
+
 public sealed record ReadingTrial(int Rows, int Records, int NoNumber, IReadOnlyList<string> NoNumberExamples, int Repeated, IReadOnlyList<string> RepeatedExamples,
     int NoYear, IReadOnlyList<string> NoYearExamples, IReadOnlyList<TrialKind> Names, IReadOnlyList<TrialRecord> First, IReadOnlyList<TrialLongest> Longest)
 {
     public IReadOnlyList<TrialReference> References { get; init; } = [];
+    /// <summary>Each field said to hold a web address of the record's digital form.</summary>
+    public IReadOnlyList<TrialAddress> Addresses { get; init; } = [];
 }
 
 /// <summary>
@@ -104,6 +116,8 @@ public sealed record ReadingTrial(int Rows, int Records, int NoNumber, IReadOnly
 public static class SourceReadings
 {
     public const string Number = "number", Title = "title", Date = "date", Person = "person", Body = "body", Place = "place", Subject = "subject", Genre = "genre", Note = "note", Reference = "reference";
+    public const string OtherNumber = "other-number", Material = "material", Technique = "technique", Location = "location", Collection = "collection", Language = "language";
+    public const string Manifest = "iiif-manifest", ImageService = "iiif-image", ImageFile = "image-file", WebPage = "web-page";
     public const string Plain = "plain", SurnameFirst = "surname-first";
     public const string Text = "text", Image = "image", Object = "object";
     public const string Maker = "maker", Shown = "shown", About = "about", MadeAt = "made-at";
@@ -153,14 +167,48 @@ public static class SourceReadings
     [
         (Number, "the record's number"), (Title, "its title"), (Date, "its date"), (Person, "a person"), (Body, "a body"), (Place, "a place"),
         (Subject, "a subject"), (Genre, "a kind of thing (genre)"), (Note, "a note"), (Reference, "the number of another record in this project"),
+        (OtherNumber, "another number of the record (an accession number, an old number)"),
+        (Material, "what it is made of (materials)"), (Technique, "how it was made (technique)"),
+        (Location, "where it is kept (a place, a room, a box)"), (Collection, "the collection or series it belongs to"), (Language, "the language of a text"),
+        (Manifest, "a web address: a IIIF manifest of it"), (ImageService, "a web address: a IIIF image service of it"), (ImageFile, "a web address: an image file of it"), (WebPage, "a web address: a web page about it"),
     ];
 
+    /// <summary>
+    /// The heading a kind is listed under where the kinds are set out for a person to choose from: what the record is known
+    /// by, the names that are gathered and matched, what is kept as it is written, and where the record is on the web.
+    /// </summary>
+    public static string GroupOf(string kind) => kind switch
+    {
+        Number or Title or Date or OtherNumber => "The record itself",
+        Person or Body or Place or Subject or Genre or Material or Technique => "Names, gathered and matched",
+        Manifest or ImageService or ImageFile or WebPage => "On the web",
+        _ => "Kept as written",
+    };
+
+    /// <summary>
+    /// The kinds of record a kind of field may be said of; null where it may be said of any. The LANGUAGE is a text's.
+    /// What a thing is MADE OF and HOW it was made are an image's or another object's: a text is a work, and the model says
+    /// those of a thing.
+    /// </summary>
+    public static IReadOnlyList<string>? RecordsFor(string kind) => kind switch
+    {
+        Language => [Text],
+        Material or Technique => [Image, Object],
+        _ => null,
+    };
+
+    /// <summary>Whether a field of the kind holds a web address of the record's digital form.</summary>
+    public static bool IsAddress(string kind) => kind is Manifest or ImageService or ImageFile or WebPage;
+
+    /// <summary>Whether a value is an address on the web as it stands: absolute, and http or https. Nothing is asked of the address.</summary>
+    public static bool IsWebAddress(string value) => !value.Any(char.IsWhiteSpace) && Uri.TryCreate(value, UriKind.Absolute, out var address) && address.Scheme is "http" or "https";
+
     /// <summary>Whether fields of the kind hold names that are gathered and matched.</summary>
-    public static bool IsName(string kind) => kind is Person or Body or Place or Subject or Genre;
+    public static bool IsName(string kind) => kind is Person or Body or Place or Subject or Genre or Material or Technique;
     /// <summary>Whether names of the kind are written one of two ways, which the person says.</summary>
     public static bool HasManner(string kind) => kind is Person or Body;
-    /// <summary>Whether a value of a field of the kind may hold several, divided by a mark the person says: names, and the numbers of other records.</summary>
-    public static bool MayHoldSeveral(string kind) => IsName(kind) || kind == Reference;
+    /// <summary>Whether a value of a field of the kind may hold several, divided by a mark the person says: names, the numbers of other records, web addresses, collections and languages. ("Oil on canvas" is one value unless the person says a mark: nothing is divided unasked.)</summary>
+    public static bool MayHoldSeveral(string kind) => IsName(kind) || kind is Reference or Collection or Language || IsAddress(kind);
     public static string Says(string kind) => Kinds.FirstOrDefault(k => k.Is == kind).Says ?? kind;
 
     /// <summary>
@@ -209,6 +257,10 @@ public static class SourceReadings
         if (Wrong(choices, fields) is { } wrong) return wrong;
         if (recordIs is null) return "Say what a record of the file is: a text, an image, or another object. It decides how each record is written, and nothing is assumed.";
         if (RecordKinds.All(k => k.Is != recordIs)) return $"A record of the file is one of {string.Join(", ", RecordKinds.Select(k => $"\"{k.Is}\""))}: \"{recordIs}\" is none of them.";
+        foreach (var c in choices.Where(c => RecordsFor(c.Is) is { } only && !only.Contains(recordIs)))
+            return c.Is == Language
+                ? $"\"{c.Field}\": a language is said of a text, and a record of this file is {RecordKinds.First(k => k.Is == recordIs).Says}. Make \"{c.Field}\" a note, or leave it unread."
+                : $"\"{c.Field}\": what a thing is made of, and how it was made, are said of an image or another object, and a record of this file is {RecordKinds.First(k => k.Is == recordIs).Says}. Make \"{c.Field}\" a note, or leave it unread.";
         foreach (var c in choices.Where(c => c.Is is Person or Body or Place or Subject))
         {
             var may = RolesFor(c.Is, recordIs);
@@ -373,6 +425,9 @@ public static class SourceReadings
                 Body => new([EntityClass.Group], profile, Label: label, About: $"An organisation{what} named in {where}.{written}"),
                 Place => new([EntityClass.Place], Qualified: true, Label: label, About: $"A place{what} named in {where}."),
                 Subject => new([EntityClass.Type, EntityClass.Person, EntityClass.Group, EntityClass.Place, EntityClass.Event], Home: "lcsh", Label: label, About: role == Shown ? $"What a record shows, as {where} says." : $"What a record is about, as {where} says."),
+                // what a thing is made of and how it was made: terms, gathered and matched as a kind of thing is
+                Material => new([EntityClass.Type], Label: label, About: $"What the thing a record describes is made of, as {where} says."),
+                Technique => new([EntityClass.Type], Label: label, About: $"How the thing a record describes was made, as {where} says."),
                 _ => new([EntityClass.Type], Label: label, About: $"What kind of thing a record describes, as {where} says."),
             };
         }
@@ -434,6 +489,9 @@ public static class SourceReadings
         // the fields of other records' numbers: counted, and kept for whoever looks them up; no name is gathered from them
         var referenceFields = choices.Where(c => c.Is == Reference).ToDictionary(c => c.Field, c => c, StringComparer.OrdinalIgnoreCase);
         var pointed = referenceFields.Keys.ToDictionary(f => f, _ => (Records: 0, Seen: new HashSet<string>(StringComparer.OrdinalIgnoreCase), Order: new List<string>()), StringComparer.OrdinalIgnoreCase);
+        // the fields of web addresses: counted, and those that are no address listed; nothing is asked of any address
+        var addressFields = choices.Where(c => IsAddress(c.Is)).ToDictionary(c => c.Field, c => c, StringComparer.OrdinalIgnoreCase);
+        var addressed = addressFields.Keys.ToDictionary(f => f, _ => (Records: 0, Values: 0, Not: 0, Examples: new List<string>()), StringComparer.OrdinalIgnoreCase);
         var noNumberAt = new List<string>(); var repeatedNumbers = new List<string>(); var noYearDates = new List<string>(); var first = new List<TrialRecord>();
         int rows = 0, records = 0, noNumber = 0, repeated = 0, noYear = 0;
         foreach (var record in ExportProfiler.RecordFields(path))
@@ -473,6 +531,14 @@ public static class SourceReadings
                 foreach (var number in given) if (seen.Add(number)) order.Add(number);
                 pointed[field] = (had + 1, seen, order);
             }
+            foreach (var field in addressFields.Keys)
+            {
+                var given = record.Where(f => string.Equals(f.Path, field, StringComparison.OrdinalIgnoreCase)).SelectMany(f => ExportCollector.Divided(f.Text, addressFields[field].Separator)).Select(v => v.Trim()).Where(v => v.Length > 0).ToList();
+                if (given.Count == 0) continue;
+                var (had, values, not, examples) = addressed[field];
+                foreach (var value in given.Where(v => !IsWebAddress(v))) { not++; if (examples.Count < 10 && !examples.Contains(Short(value))) examples.Add(Short(value)); }
+                addressed[field] = (had + 1, values + given.Count, not, examples);
+            }
             foreach (var (field, text) in record)
                 if (nameFields.TryGetValue(field, out var choice))
                     foreach (var part in ExportCollector.Divided(text, choice.Separator))
@@ -493,6 +559,7 @@ public static class SourceReadings
             [.. choices.Where(c => IsName(c.Is)).Select(c => new TrialLongest(c.Field, c.Is, [.. longest[c.Field].Select(Short)]))])
         {
             References = [.. choices.Where(c => c.Is == Reference).Select(c => new TrialReference(c.Field, pointed[c.Field].Records, pointed[c.Field].Order.Count, [.. pointed[c.Field].Order.Take(5).Select(Short)]) { Numbers = pointed[c.Field].Order })],
+            Addresses = [.. choices.Where(c => IsAddress(c.Is)).Select(c => new TrialAddress(c.Field, c.Is, addressed[c.Field].Records, addressed[c.Field].Values, addressed[c.Field].Not, addressed[c.Field].Examples))],
         };
     }
 

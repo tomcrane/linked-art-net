@@ -68,7 +68,10 @@ identifiers.
 - `BUILT` A file that is neither MARC nor EAD is read as a person confirms, on a workbench page ("How is this
   file read?"): delimited text with a row of column names, or XML of another make. The page shows each field with
   its counts and samples from the file and asks what it is (the record's number, its title, its date, a person, a
-  body, a place, a subject, a kind of thing, a note, the number of another record in this project; or not read),
+  body, a place, a subject, a kind of thing, a note, the number of another record in this project; another number of
+  the record, what it is made of, how it was made, where it is kept, the collection or series it belongs to,
+  the language of a text, a web address of its IIIF manifest, of a IIIF image service or an image file of it, or
+  of a web page about it; or not read),
   how names are written, and what divides several in one value. It asks, once, what a record of the file is (a
   text, an image, another object), and of each field of people, bodies, places or subjects what they are to a
   record (made it; shown in it; what it is about; where it was made), wherever more than one may be said: neither
@@ -76,7 +79,8 @@ identifiers.
   guessed from the names alone and said to be a guess. The reading is tried first (records that would be read,
   rows with no number, numbers that repeat, the names of each kind and of each thing they are to a record, the
   numbers of other records with how many are a record's where the project has other sources, the first twenty
-  records, the longest values) and nothing is read until it is confirmed. It is saved as the rules of that source alone, with contexts of the
+  records, the longest values; and each field of web addresses with how many values are not an address, no
+  address being asked for) and nothing is read until it is confirmed. It is saved as the rules of that source alone, with contexts of the
   source's own (names of two things to a record never in one), and can be changed later, which reads the source
   again. No AI is asked. `GAP` JSON is not read; an object that is neither an image nor a text cannot say what it
   is about; a reading cannot leave records out by kind, send a name to another field by its role, or take a date's range.
@@ -306,8 +310,9 @@ an auction house under five names over two centuries; "National Gallery" meaning
   from the export when the project is built (2026-12-23), and a person fills it in. It is kept in the store
   with the project's other rules. The workbench page "What each field becomes" shows it as a table, the
   undecided rows first, each with a choice: a title, a note or number of a named kind, a matched name, or
-  left out with the reason. Rows that need a table of codes or a second field are shown there and are still
-  changed in the profile's file, put in and taken out by a command (terminal). For a MARC export the rows are tags and their subfields, and what MARC
+  left out with the reason; or where it is kept, the collection or series it belongs to, its language, what it
+  is made of, how it was made, a web address of its picture or page. Rows that need a table of kinds of thing or
+  a second field are shown there and are still changed in the profile's file, put in and taken out by a command (terminal). For a MARC export the rows are tags and their subfields, and what MARC
   itself settles is filled in at the draft (title, publication, notes, and the fields the matching reads as
   names), leaving a library's own fields for a person. A field whose values are of several kinds (a class
   mark, a size, a housekeeping word) has a row for each kind. Two fields can be written as one (a series and
@@ -319,7 +324,12 @@ an auction house under five names over two centuries; "National Gallery" meaning
   with where it was made) that shows a visual work, which represents who and what is shown and is about what it
   is about; another object the same with no visual work. A field that holds the number of another record of the
   project (a library's record, a description of an archive, a row of another file) is written as a link between
-  the two documents; a number no record has is kept as a note and counted. The Output page says of each such
+  the two documents; a number no record has is kept as a note and counted. What else the reading said is written
+  where linked.art's examples put it: another number as an identifier called what its field is called; of an
+  image or another object, what it is made of, the technique of its production, its current location (a place
+  written beside it), the set it is a member of; of a text, its language, the series it is part of, a copy at the
+  place it is kept; and a web page about it, a IIIF manifest, an image file or a IIIF image service, said of the
+  object (of a text, of each copy), a value that is no web address being kept as a note. No address is asked for. The Output page says of each such
   source that it is written too, and counts its undecided fields by its name.
 - `PART` Turning each source record into Linked Art by that profile: the export is read again and each record
   written as a work and a copy for each place it is kept, one file each. A copy that is read online is a

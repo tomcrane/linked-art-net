@@ -79,8 +79,62 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
     /// </summary>
     public IReadOnlyDictionary<string, LinkTarget>? OtherRecords { get; init; }
 
-    /// <summary>The mark that divides several numbers in one value of a field that is a link, by the field's name; a field with none holds one.</summary>
+    /// <summary>
+    /// The mark that divides several in one value, by the field's name, as the person who confirmed the reading said: of a
+    /// field that is a link (several numbers), a collection or series, a language, or a web address. A field with none
+    /// holds one. (Names are divided when they are gathered, not here.)
+    /// </summary>
     public IReadOnlyDictionary<string, string>? LinkMarks { get; init; }
+
+    private string? MarkOf(string field) => LinkMarks?.FirstOrDefault(m => string.Equals(m.Key, field, StringComparison.OrdinalIgnoreCase)).Value;
+
+    private static bool IsAddress(string? @as) => @as is OutputKinds.Manifest or OutputKinds.ImageService or OutputKinds.ImageFile or OutputKinds.WebPage;
+
+    /// <summary>A value as the several it holds, where its field has a mark and its row is one whose values may be several; else the value itself.</summary>
+    private IEnumerable<string> Several(string field, string value, string? @as) =>
+        (@as is OutputKinds.Series or OutputKinds.Language || IsAddress(@as)) && MarkOf(field) is { } mark
+            ? ExportCollector.Divided(value, mark).Select(v => v.Trim()).Where(v => v.Length > 0) : [value];
+
+    /// <summary>
+    /// THE THING'S PICTURE OR PAGE, said of an object by an address on the web, each in the shape of this library's example
+    /// of it (linked.art/model/digital). A WEB PAGE about it: the object is the <c>subject_of</c> a text that is
+    /// <c>digitally_carried_by</c> a digital object classified as a web page, of the format "text/html", with the address
+    /// as its <c>access_point</c> (<c>object/spring/9</c>). A IIIF MANIFEST: the same, the digital object one that
+    /// <c>conforms_to</c> the IIIF Presentation API (<c>object/spring/10</c>). AN IMAGE FILE: the object has a
+    /// <c>representation</c>, a visual item <c>digitally_shown_by</c> a digital image with the address as its
+    /// <c>access_point</c> (<c>person/rembrandt/15</c>, <c>object/spring/11</c>). A IIIF IMAGE SERVICE: the digital image
+    /// is <c>digitally_available_via</c> a service that <c>conforms_to</c> the IIIF Image API, with the address as the
+    /// service's <c>access_point</c> (<c>object/spring/11</c>).
+    /// What the examples say and a bare address cannot is left out, not guessed: the version of the IIIF API (their
+    /// "format" of a manifest and of a service), the media type of an image file, and the address of the image itself
+    /// behind a service. No address is asked for.
+    /// </summary>
+    public static void Digital(HumanMadeObject thing, string kind, string address)
+    {
+        List<DigitalObject> at = [new DigitalObject().WithId(address)];
+        switch (kind)
+        {
+            case OutputKinds.WebPage:
+                var page = new DigitalObject { Format = "text/html", AccessPoint = at }.WithClassifiedAs(Aat.WebPage);
+                (thing.SubjectOf ??= []).Add(new LinguisticObject { DigitallyCarriedBy = [page] });
+                break;
+            case OutputKinds.Manifest:
+                (thing.SubjectOf ??= []).Add(new LinguisticObject { DigitallyCarriedBy = [new DigitalObject { AccessPoint = at, ConformsTo = [new InformationObject("http://iiif.io/api/presentation/")] }] });
+                break;
+            case OutputKinds.ImageFile:
+                (thing.Representation ??= []).Add(new VisualItem { DigitallyShownBy = [new DigitalObject { AccessPoint = at }.WithClassifiedAs(Aat.DigitalImage)] });
+                break;
+            case OutputKinds.ImageService:
+                var service = new DigitalService { AccessPoint = at, ConformsTo = [new InformationObject("http://iiif.io/api/image")] };
+                (thing.Representation ??= []).Add(new VisualItem { DigitallyShownBy = [new DigitalObject { DigitallyAvailableVia = [service] }.WithClassifiedAs(Aat.DigitalImage)] });
+                break;
+        }
+    }
+
+    /// <summary>A language by its name or its code ("English", "en"), among those linked.art publishes terms for (this library's vocabulary of them); null for any other.</summary>
+    private static Language? PublishedLanguage(string said) =>
+        Aat.Terms.FirstOrDefault(t => t.Kind == VocabularyKind.Language && t.AliasOf is null && (string.Equals(t.Label, said, StringComparison.OrdinalIgnoreCase) || string.Equals(t.Notation, said, StringComparison.OrdinalIgnoreCase))) is { } term
+            ? new Language { Id = "http://vocab.getty.edu/aat/" + term.Id, Label = term.Label } : null;
 
     /// <summary>
     /// WHAT A RECORD OF THE FILE IS, as the person who confirmed its reading said (<see cref="SourceReadings.RecordKinds"/>):
@@ -90,8 +144,11 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
     public string? RecordIs { get; init; }
 
     /// <summary>Where the visual content of a source's images is written: beside its objects ("photographs/object/" gives "photographs/image/").</summary>
-    public static string ImagePath(OutputProfile profile) =>
-        (profile.CopyPath.EndsWith("object/", StringComparison.Ordinal) ? profile.CopyPath[..^"object/".Length] : profile.CopyPath) + "image/";
+    public static string ImagePath(OutputProfile profile) => Beside(profile, "image/");
+
+    /// <summary>Where what a source's records name of their own is written, beside its objects: the places they are kept ("photographs/place/"), the collections they belong to ("photographs/set/").</summary>
+    public static string Beside(OutputProfile profile, string what) =>
+        (profile.CopyPath.EndsWith("object/", StringComparison.Ordinal) ? profile.CopyPath[..^"object/".Length] : profile.CopyPath) + what;
 
     /// <summary>
     /// The records of a file whose records are IMAGES (a photograph, a print, a drawing) or OTHER OBJECTS, each ONE
@@ -104,8 +161,15 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
     /// <c>visual/spring/2</c>): what is depicted and what it is about are two things. A kind of thing classifies the object.
     /// Another object has no such work: the model says what an object is about only through a work it shows or carries, so
     /// names said to be shown, or what it is about, are counted as not placed, and nothing is invented for them.
-    /// What a row of the profile asks that is said only of a text and its copies (a publisher, a language, a place a copy is
-    /// kept) is counted as not placed too.
+    /// What it is MADE OF is on the object (<c>made_of</c>: the example <c>object/nightwatch/12</c>) and HOW it was made is
+    /// the <c>technique</c> of its production (<c>object/bust/1</c>). Where it is KEPT is its <c>current_location</c>, a
+    /// place (<c>object/spring/7</c>): the place the profile's table gives for the value, or a place named by the value
+    /// itself, written beside the objects. The COLLECTION or series it belongs to is a <c>Set</c> it is a
+    /// <c>member_of</c> (<c>object/spring/13</c>, <c>object/nightwatch/16</c>), written beside the objects too. Another
+    /// NUMBER is an identifier beside the record's own (<c>object/nightwatch/2</c>). Its picture or page:
+    /// <see cref="Digital"/>.
+    /// What a row of the profile asks that is said only of a text and its copies (a publisher, a language) is counted as
+    /// not placed too.
     /// </summary>
     private async Task<Report> WriteThingsAsync(string dataset, string identifierBase, OutputProfile profile, string exportPath, string folder, string use, int? limit, IProgress<string>? progress, CancellationToken ct)
     {
@@ -122,6 +186,8 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
         int read = 0, written = 0, links = 0, noRecord = 0;
         string? noRecordExample = null;
         var numbersRead = new HashSet<string>(StringComparer.Ordinal);
+        var placesUsed = new Dictionary<string, string>(StringComparer.Ordinal);
+        var setsUsed = new Dictionary<string, (string Label, Concept? Kind)>(StringComparer.Ordinal);
         foreach (var record in ExportProfiler.RecordFields(exportPath))
         {
             read++;
@@ -142,11 +208,31 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                     case OutputKinds.Id: thing.WithIdentifier(value, i => i.AsSystemAssignedNumber()); break;
                     case OutputKinds.Title: thing.WithLabel(thing.Label ?? value).WithName(value, n => n.AsPrimaryName()); break;
                     case OutputKinds.Name: thing.WithName(value, n => { if (row.Kind is not null) n.WithClassifiedAs(T(row.Kind)); }); break;
-                    case OutputKinds.Identifier: thing.WithIdentifier(value, i => { if (row.Kind is not null) i.WithClassifiedAs(T(row.Kind)); }); break;
+                    case OutputKinds.Identifier: thing.WithIdentifier(value, i => { if (row.Kind is not null) i.WithClassifiedAs(T(row.Kind)); if (row.Label is not null) i.WithLabel(row.Label); }); break;
                     case OutputKinds.Statement:
                         if (row.Kind is null) { Not($"{named}: a statement with no kind", value); return; }
                         thing.WithStatement(T(row.Kind), value, s => { if (row.Label is not null) s.WithName(row.Label, n => n.WithClassifiedAs(Aat.DisplayName)); });
                         break;
+                    case OutputKinds.Location:
+                        // where it is kept: the place the profile's table gives for the value, else a place the value itself names
+                        if (thing.CurrentLocation is not null) { Not($"{named}: a second place it is kept, and an object has one current location", value); return; }
+                        var (keptPath, keptLabel) = profile.Locations.FirstOrDefault(kv => string.Equals(kv.Key, value, StringComparison.Ordinal)).Value is { } known
+                            ? (known.Path, known.Label) : (Beside(profile, "place/") + SeriesKey(value), value);
+                        thing.CurrentLocation = new Place().WithId(@base + keptPath).WithLabel(keptLabel);
+                        placesUsed.TryAdd(keptPath, keptLabel);
+                        break;
+                    case OutputKinds.Series:
+                        // the collection or series is a set of its own (a document written at the end); the object is a member of it
+                        var setPath = Beside(profile, "set/") + SeriesKey(value);
+                        setsUsed.TryAdd(setPath, (value, row.Kind));
+                        if (thing.MemberOf?.Any(m => m.Id == @base + setPath) != true) (thing.MemberOf ??= []).Add(new Set().WithId(@base + setPath).WithLabel(setsUsed[setPath].Label));
+                        break;
+                    case OutputKinds.Manifest: case OutputKinds.ImageService: case OutputKinds.ImageFile: case OutputKinds.WebPage:
+                        if (SourceReadings.IsWebAddress(value)) { Digital(thing, row.As, value); break; }
+                        // not an address on the web: kept in its words, named by its field, and counted
+                        thing.WithStatement(Aat.Note, value, s => s.WithName(row.Label ?? field, n => n.WithClassifiedAs(Aat.DisplayName)));
+                        placed[$"{named}: not an address on the web, kept as a note"] = placed.GetValueOrDefault($"{named}: not an address on the web, kept as a note") + 1;
+                        return;
                     case OutputKinds.Link:
                         foreach (var number in ExportCollector.Divided(value, LinkMarks?.FirstOrDefault(m => string.Equals(m.Key, field, StringComparison.OrdinalIgnoreCase)).Value).Select(v => v.Trim()).Where(v => v.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase))
                         {
@@ -160,7 +246,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                         break;
                     case OutputKinds.Year: year ??= value; break;
                     // the names: written below from what the store decided of them; here only counted as read
-                    case OutputKinds.Maker: case OutputKinds.Subject: case OutputKinds.Shown: case OutputKinds.MadeAt: case OutputKinds.Genre: case OutputKinds.Names: break;
+                    case OutputKinds.Maker: case OutputKinds.Subject: case OutputKinds.Shown: case OutputKinds.MadeAt: case OutputKinds.Genre: case OutputKinds.Material: case OutputKinds.Technique: case OutputKinds.Names: break;
                     default: Not($"{named}: \"{row.As}\" is said of a text and its copies, and the record is {what}", value); return;
                 }
                 var key = row.Field + (row.Code is null ? "" : $" ({row.Code})");
@@ -171,7 +257,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                 if (text.Trim() is not { Length: > 0 } value) continue;
                 if (coded.TryGetValue(path, out var how))
                     foreach (var (code, part) in OutputProfiles.Parts(value, how.Separator, how.Regex)) { if (part.Length > 0) Apply(profile.RowFor(path, code, part), path, code, part); }
-                else Apply(profile.RowFor(path, null, value), path, null, value);
+                else { var row = profile.RowFor(path, null, value); foreach (var one in Several(path, value, row?.As)) Apply(row, path, null, one); }
             }
 
             // the names of the record, each the entity it was decided to be
@@ -184,7 +270,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                 var row = profile.Row(name.Field);
                 if (row?.As is null) { Not($"{name.Field}: names with no row of the profile saying what they are to the record", name.Raw); continue; }
                 if (row.As is OutputKinds.Publisher or OutputKinds.Place) { Not($"{name.Field}: \"{row.As}\" is said of a text and its copies, and the record is {what}", name.Raw); continue; }
-                if (row.As is not (OutputKinds.Maker or OutputKinds.Subject or OutputKinds.Shown or OutputKinds.MadeAt or OutputKinds.Genre) || (row.Administrative && use != "full")) continue;
+                if (row.As is not (OutputKinds.Maker or OutputKinds.Subject or OutputKinds.Shown or OutputKinds.MadeAt or OutputKinds.Genre or OutputKinds.Material or OutputKinds.Technique) || (row.Administrative && use != "full")) continue;
                 if (name.Under) continue;
                 if (name.EntityId is null || name.Class is not { } cls)
                 {
@@ -201,6 +287,8 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                         Not($"{name.Field}: what an object shows or is about is said through an image or a text of it, and the record is an object with neither", name.Raw);
                         continue;
                     case OutputKinds.Genre when entity is LinkedArtNet.Type kind: thing.WithClassifiedAs(kind); break;
+                    case OutputKinds.Material when entity is LinkedArtNet.Type of: if (!(thing.MadeOf ??= []).Any(m => m.Id == of.Id)) thing.MadeOf.Add(new Material(of.Id!, of.Label)); break;
+                    case OutputKinds.Technique when entity is LinkedArtNet.Type by: if (!(Made().Technique ??= []).Any(t => t.Id == by.Id)) Made().Technique!.Add(by); break;
                     case OutputKinds.MadeAt when entity is Place at: if (!(Made().TookPlaceAt ??= []).Any(p => p.Id == at.Id)) Made().TookPlaceAt!.Add(at); break;
                     case OutputKinds.Maker when entity is Actor maker: if (!(Made().CarriedOutBy ??= []).Any(a => a.Id == maker.Id)) Made().CarriedOutBy!.Add(maker); break;
                     default: Not($"{name.Field}: an entity of class {cls} where the profile says {row.As}", name.Raw); continue;
@@ -225,6 +313,22 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
             if (written % 2000 == 0) progress?.Report($"{written:N0} records written");
             if (limit is { } most && written >= most) break;
         }
+        // the places the objects were found to be kept in, and the collections they were found to belong to: a document each, named as first met
+        if (placesUsed.Count > 0 && profile.LocationsWithin is { } within)
+            await WriteAsync(folder, within.Path, new Place().WithContext().WithId(@base + within.Path).WithLabel(within.Label).WithName(within.Label, n => n.AsPrimaryName()), ct);
+        foreach (var (path, label) in placesUsed)
+        {
+            var place = new Place().WithContext().WithId(@base + path).WithLabel(label).WithName(label, n => n.AsPrimaryName());
+            if (profile.LocationsWithin is { } inside) place.PartOf = [new Place().WithId(@base + inside.Path).WithLabel(inside.Label)];
+            await WriteAsync(folder, path, place, ct);
+        }
+        foreach (var (path, (label, kind)) in setsUsed)
+        {
+            var set = new Set().WithContext().WithId(@base + path).WithLabel(label).WithName(label, n => n.AsPrimaryName());
+            if (kind is not null) set.WithClassifiedAs(T(kind));
+            await WriteAsync(folder, path, set, ct);
+        }
+        if (setsUsed.Count > 0) progress?.Report($"{setsUsed.Count:N0} collections written");
         return new(read, written, 0, leftOut, placed, notPlaced, links, noRecord, noRecordExample);
     }
 
@@ -266,6 +370,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
             // what is said of the copies, applied when their number is known
             var onCopies = new List<Action<LinkedArtEntity>>();
             var online = new List<(string Address, string? Note)>();
+            var digitals = new List<(string Kind, string Address, string Named)>();
             var locations = new List<string>(); var accessions = new List<string>();
             string? year = null; var hasPublishing = false; var accessionWritten = true;
             var accessionNotes = new List<string>(); var locationWritten = true;
@@ -304,8 +409,8 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                         else work.WithName(value, n => { if (row.Kind is not null) n.WithClassifiedAs(T(row.Kind)); });
                         break;
                     case OutputKinds.Identifier:
-                        if (copy) onCopies.Add(c => c.WithIdentifier(value, i => { if (row.Kind is not null) i.WithClassifiedAs(T(row.Kind)); }));
-                        else work.WithIdentifier(value, i => { if (row.Kind is not null) i.WithClassifiedAs(T(row.Kind)); });
+                        if (copy) onCopies.Add(c => c.WithIdentifier(value, i => { if (row.Kind is not null) i.WithClassifiedAs(T(row.Kind)); if (row.Label is not null) i.WithLabel(row.Label); }));
+                        else work.WithIdentifier(value, i => { if (row.Kind is not null) i.WithClassifiedAs(T(row.Kind)); if (row.Label is not null) i.WithLabel(row.Label); });
                         break;
                     case OutputKinds.Statement:
                         if (row.Kind is null) { Not($"{named}: a statement with no kind", value); return; }
@@ -313,8 +418,10 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                         if (copy) onCopies.Add(c => c.WithStatement(T(row.Kind), value, Said)); else work.WithStatement(T(row.Kind), value, Said);
                         break;
                     case OutputKinds.Language:
-                        if (profile.LanguageOf(value.Trim()) is not { } language) { Not($"{named}: a language code not in the table", value); return; }
-                        (work.Language ??= []).Add(new Language { Id = language.Id, Label = language.Label });
+                        if (profile.LanguageOf(value.Trim()) is { } language) { (work.Language ??= []).Add(new Language { Id = language.Id, Label = language.Label }); break; }
+                        // of a source read as a person confirmed, a value the table does not have is looked up among the languages linked.art publishes terms for
+                        if (!FirstStands || PublishedLanguage(value.Trim()) is not { } published) { Not($"{named}: a language code not in the table", value); return; }
+                        if (!(work.Language ??= []).Any(l => l.Id == published.Id)) work.Language.Add(published);
                         break;
                     case OutputKinds.Medium:
                         if (profile.Media.FirstOrDefault(kv => string.Equals(kv.Key, value.Trim(), StringComparison.Ordinal)).Value is not { } pair) { Not($"{named}: a medium not in the table", value); return; }
@@ -357,12 +464,18 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                             }
                         }
                         break;
+                    case OutputKinds.Manifest: case OutputKinds.ImageService: case OutputKinds.ImageFile: case OutputKinds.WebPage:
+                        // said of the thing on the shelf, as the examples say it of an object: of each copy, when the copies are known
+                        if (SourceReadings.IsWebAddress(value)) { digitals.Add((row.As, value, named)); break; }
+                        work.WithStatement(Aat.Note, value, s => s.WithName(row.Label ?? field, n => n.WithClassifiedAs(Aat.DisplayName)));
+                        Counted($"{named}: not an address on the web, kept as a note");
+                        return;
                     case OutputKinds.Year: year ??= value; break;
                     case OutputKinds.Location: locations.Add(value); break;
                     case OutputKinds.Accession: accessions.Add(value); break;
                     case OutputKinds.AccessionNote: accessionNotes.Add(value); break;
                     // the names: written below from what the store decided of them; here only counted as read
-                    case OutputKinds.Maker: case OutputKinds.Publisher: case OutputKinds.Place: case OutputKinds.Subject: case OutputKinds.Genre: case OutputKinds.Names: case OutputKinds.Shown: case OutputKinds.MadeAt: break;
+                    case OutputKinds.Maker: case OutputKinds.Publisher: case OutputKinds.Place: case OutputKinds.Subject: case OutputKinds.Genre: case OutputKinds.Names: case OutputKinds.Shown: case OutputKinds.MadeAt: case OutputKinds.Material: case OutputKinds.Technique: break;
                     default: Not($"{named}: \"{row.As}\" is not a thing a field can become", value); return;
                 }
                 Did(row);
@@ -406,7 +519,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                 if (text.Trim() is not { Length: > 0 } value) continue;
                 if (coded.TryGetValue(path, out var how))
                     foreach (var (code, part) in OutputProfiles.Parts(value, how.Separator, how.Regex)) { if (part.Length > 0) Apply(profile.RowFor(path, code, part), path, code, part); }
-                else Apply(profile.RowFor(path, null, value), path, null, value);
+                else { var row = profile.RowFor(path, null, value); foreach (var one in Several(path, value, row?.As)) Apply(row, path, null, one); }
             }
 
             // the names of the record, each the entity it was decided to be
@@ -421,7 +534,7 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
             {
                 var row = profile.Row(name.Field);
                 if (row?.As is null) { Not($"{name.Field}: names with no row of the profile saying what they are to the record", name.Raw); continue; }
-                if (row.As is OutputKinds.Shown or OutputKinds.MadeAt) { Not($"{name.Field}: \"{row.As}\" is said of a record that is an image{(row.As == OutputKinds.MadeAt ? " or another object" : "")}, and the record is a text", name.Raw); continue; }
+                if (row.As is OutputKinds.Shown or OutputKinds.MadeAt or OutputKinds.Material or OutputKinds.Technique) { Not($"{name.Field}: \"{row.As}\" is said of a record that is an image{(row.As == OutputKinds.Shown ? "" : " or another object")}, and the record is a text", name.Raw); continue; }
                 if (row.As is not (OutputKinds.Maker or OutputKinds.Publisher or OutputKinds.Place or OutputKinds.Subject or OutputKinds.Genre) || (row.Administrative && use != "full")) continue;
                 if (name.Under) continue;
                 if (name.EntityId is null || name.Class is not { } cls)
@@ -512,9 +625,22 @@ public sealed class RecordOutput(Func<string, string, string, CancellationToken,
                         copy.CurrentLocation = new Place().WithId(@base + kept.Path).WithLabel(kept.Label);
                         placesUsed.TryAdd(kept.Path, kept.Label);
                     }
+                    else if (FirstStands)
+                    {
+                        // of a source read as a person confirmed, a value the table does not have names the place itself
+                        var minted = Beside(profile, "place/") + SeriesKey(locations[i]);
+                        copy.CurrentLocation = new Place().WithId(@base + minted).WithLabel(locations[i]);
+                        placesUsed.TryAdd(minted, locations[i]);
+                    }
                     else Not("a copy's location: not in the profile's table of places", locations[i]);
                 }
                 copies.Add(copy);
+            }
+            // the record's picture or page: of each copy
+            foreach (var (kind, address, named) in digitals)
+            {
+                if (copies.Count == 0) { Not($"{named}: \"{kind}\" is said of a copy, and the record has none on a shelf", address); continue; }
+                foreach (var copy in copies) Digital(copy, kind, address);
             }
                 // accession numbers from a note: the note does not say which copy, so only where it can be told (the first converter's rule)
             if (accessionNotes.Count > 1) Not("accession numbers in more than one note: not shared out among the copies", string.Join(" || ", accessionNotes));

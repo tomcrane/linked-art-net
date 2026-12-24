@@ -126,9 +126,9 @@ public sealed record ProjectStarted(ProjectSummary Project, string Job, string E
 
 /// <summary>What a person says ONE field of a file is, when confirming how the file is read. A field with no choice is not read.</summary>
 /// <param name="Field">The field as the file's description names it: a column's name, or an XML path below the record.</param>
-/// <param name="Is">"number" (the record's number: exactly one field), "title" and "date" (at most one each), "person", "body", "place", "subject", "genre" (a kind of thing), "note", or "reference" (the number of another record in this project: the output links the two records).</param>
+/// <param name="Is">"number" (the record's number: exactly one field), "title" and "date" (at most one each), "person", "body", "place", "subject", "genre" (a kind of thing), "note", or "reference" (the number of another record in this project: the output links the two records); "other-number" (another number of the record: an accession number, an old number); "material" and "technique" (what an image or another object is made of, and how it was made: names, gathered and matched); "location" (where it is kept), "collection" (the collection or series it belongs to), "language" (of a text); or a web address of the record's digital form: "iiif-manifest", "iiif-image" (a IIIF image service), "image-file", "web-page" (a page about it). <see cref="FileReading.Kinds"/> lists them, with the kinds of record each may be said of.</param>
 /// <param name="Names">For a person or a body: how names are written, "plain" (as spoken, forename first) or "surname-first". Plain when left out.</param>
-/// <param name="Separator">For a field of names, or of other records' numbers: the mark that divides several in one value (";", "|", ",", " and "; "\n" for a line break). Left out, a value is one.</param>
+/// <param name="Separator">For a field of names, of other records' numbers, of web addresses, of collections or of languages: the mark that divides several in one value (";", "|", ",", " and "; "\n" for a line break). Left out, a value is one.</param>
 /// <param name="Role">For a person, a body, a place or a subject: what they are to the record. "maker" (made it), "shown" (is shown in it: of an image), "about" (is what it is about), "made-at" (a place: is where it was made). Which may be said depends on the kind and on what a record is (<see cref="FileReading.Roles"/>); where more than one may, it must be said: nothing is assumed. Where only one may, it need not be given.</param>
 public sealed record FieldChoice(string Field, string Is, string? Names = null, string? Separator = null, string? Role = null);
 
@@ -155,8 +155,10 @@ public sealed record ConfirmedReadings(IReadOnlyDictionary<string, ReadingChoice
 /// <param name="Says">It in words for a person.</param>
 /// <param name="Name">Whether such fields hold names that are gathered and matched (they may then hold several in a value).</param>
 /// <param name="Manner">Whether the person says how its names are written.</param>
-/// <param name="Several">Whether a value of such a field may hold several, divided by a mark the person says: names, and the numbers of other records.</param>
-public sealed record ReadingKind(string Is, string Says, bool Name, bool Manner, bool Several = false);
+/// <param name="Several">Whether a value of such a field may hold several, divided by a mark the person says: names, the numbers of other records, web addresses, collections, languages.</param>
+/// <param name="Group">The heading it is listed under where the kinds are set out to choose from ("The record itself", "Names, gathered and matched", "Kept as written", "On the web").</param>
+/// <param name="RecordKinds">The kinds of record it may be said of ("text"; "image", "object"); null where it may be said of any.</param>
+public sealed record ReadingKind(string Is, string Says, bool Name, bool Manner, bool Several = false, string? Group = null, IReadOnlyList<string>? RecordKinds = null);
 
 /// <summary>One field of a file, described for the person who says what it is.</summary>
 /// <param name="Name">The field: a column's name, or an XML path below the record.</param>
@@ -206,6 +208,18 @@ public sealed record TrialLongest(string Field, string Kind, IReadOnlyList<strin
 /// <param name="NotFound">Where they were looked in: the first ten that are no record's number.</param>
 public sealed record TrialReference(string Field, int Records, int Distinct, IReadOnlyList<string> Examples, int? Found = null, IReadOnlyList<string>? NotFound = null);
 
+/// <summary>
+/// One field said to hold a web address of the record's digital form, as a reading would read it. No address is asked
+/// for: the values are only looked at.
+/// </summary>
+/// <param name="Field">The field.</param>
+/// <param name="Kind">Which it was said to be: "iiif-manifest", "iiif-image", "image-file" or "web-page".</param>
+/// <param name="Records">Records read that have a value in it.</param>
+/// <param name="Values">Its values, each counted after the field's mark has divided it.</param>
+/// <param name="NotAddresses">Values that are not an address on the web as they stand (absolute, http or https): each is kept as a note when the output is written.</param>
+/// <param name="NotAddressExamples">The first ten of those.</param>
+public sealed record TrialAddress(string Field, string Kind, int Records, int Values, int NotAddresses, IReadOnlyList<string> NotAddressExamples);
+
 /// <summary>What a reading would give, with nothing saved.</summary>
 /// <param name="Rows">Records in the file.</param>
 /// <param name="Records">Records that would be read: those with a number no earlier record has.</param>
@@ -219,8 +233,9 @@ public sealed record TrialReference(string Field, int Records, int Distinct, IRe
 /// <param name="First">The first twenty records as read.</param>
 /// <param name="Longest">The ten longest values of each field of names.</param>
 /// <param name="References">Each field said to hold the numbers of other records of the project.</param>
+/// <param name="Addresses">Each field said to hold a web address of the record's digital form.</param>
 public sealed record ReadingTrial(int Rows, int Records, int NoNumber, IReadOnlyList<string> NoNumberExamples, int Repeated, IReadOnlyList<string> RepeatedExamples,
-    int NoYear, IReadOnlyList<string> NoYearExamples, IReadOnlyList<TrialKind> Names, IReadOnlyList<TrialRecord> First, IReadOnlyList<TrialLongest> Longest, IReadOnlyList<TrialReference>? References = null);
+    int NoYear, IReadOnlyList<string> NoYearExamples, IReadOnlyList<TrialKind> Names, IReadOnlyList<TrialRecord> First, IReadOnlyList<TrialLongest> Longest, IReadOnlyList<TrialReference>? References = null, IReadOnlyList<TrialAddress>? Addresses = null);
 
 /// <summary>A project, with how much it holds and what waits for a person.</summary>
 /// <param name="Project">The project's key.</param>

@@ -32,7 +32,7 @@
 {
     <p class="small muted" style="max-width:48rem">@(char.ToUpper(note[0]) + note[1..]).</p>
 }
-<p style="max-width:48rem">A file like this does not say what its @(field)s are, so you say: which one is the record's number, which its title and its date, and which hold names: people, bodies, places, subjects, kinds of thing. The names are what the project gathers and matches. <strong>Nothing is read until you have confirmed the reading</strong>, and before you do, you see what it would give.</p>
+<p style="max-width:48rem">A file like this does not say what its @(field)s are, so you say: which one is the record's number, which its title and its date, and which hold names: people, bodies, places, subjects, kinds of thing. The names are what the project gathers and matches. You can also say which holds another number of the record, what it is made of and how it was made, where it is kept, the collection or series it belongs to, the language of a text, and a web address of its picture or of a page about it. <strong>Nothing is read until you have confirmed the reading</strong>, and before you do, you see what it would give.</p>
 @if (Model.Changing)
 {
     <p class="notice" style="max-width:48rem" id="reading-saved">These are the choices the source is read by now. Changing them reads the source again from its file.</p>
@@ -76,7 +76,13 @@ else if (f.Preset == "guess")
                 <td>
                     <select name="rows[@i].Is" aria-label="What @x.Name is" data-is>
                         <option value="">not read</option>
-                        @foreach (var k in kinds) { <option value="@k.Is" selected="@(c?.Is == k.Is)" data-name="@(k.Several ? "1" : "")" data-manner="@(k.Manner ? "1" : "")">@k.Says</option> }
+                        @foreach (var g in kinds.GroupBy(k => k.Group ?? ""))
+                        {
+                            @* a kind said only of some kinds of record carries which: it is offered only for those *@
+                            <optgroup label="@g.Key">
+                                @foreach (var k in g) { <option value="@k.Is" selected="@(c?.Is == k.Is)" data-name="@(k.Several ? "1" : "")" data-names="@(k.Name ? "1" : "")" data-manner="@(k.Manner ? "1" : "")" data-records="@(k.RecordKinds is null ? "" : string.Join(' ', k.RecordKinds))">@k.Says</option> }
+                            </optgroup>
+                        }
                     </select>
                     <span data-manner hidden="@(kind?.Manner == true ? null : "hidden")">
                         <select name="rows[@i].Names" aria-label="How names are written in @x.Name">
@@ -85,8 +91,8 @@ else if (f.Preset == "guess")
                         </select>
                     </span>
                     <span data-several hidden="@(kind?.Several == true ? null : "hidden")">
-                        <select name="rows[@i].Sep" aria-label="Whether a value of @x.Name may hold several names" data-sep>
-                            @foreach (var (value, says) in ReadingForms.Marks) { <option value="@value" selected="@(posted == value)">@says</option> }
+                        <select name="rows[@i].Sep" aria-label="Whether a value of @x.Name may hold several" data-sep>
+                            @foreach (var (value, says) in ReadingForms.Marks) { <option value="@value" selected="@(posted == value)">@(value.Length == 0 && kind is { Name: false } ? "one in each" : says)</option> }
                         </select>
                         <input type="text" name="rows[@i].Other" value="@other" size="4" aria-label="The mark that divides names in @x.Name" data-other hidden="@(posted == "other" ? null : "hidden")" />
                     </span>
@@ -101,7 +107,7 @@ else if (f.Preset == "guess")
         }
         </tbody>
     </table>
-    <p class="small muted" style="max-width:48rem">Exactly one @field is the record's number: each record is known by it, a @record with none is not read, and of two with the same number the first stands. At most one is the title and one the date. A @field left as "not read" is not gathered; it can still be given a place in the output later, in the table of what each field becomes.</p>
+    <p class="small muted" style="max-width:48rem">Exactly one @field is the record's number: each record is known by it, a @record with none is not read, and of two with the same number the first stands. At most one is the title and one the date. Any number of @(field)s may be another number of the record, or a web address. What a thing is made of and how it was made are said of an image or another object, and a language of a text. A @field left as "not read" is not gathered; it can still be given a place in the output later, in the table of what each field becomes.</p>
     @if (Model.May)
     {
         <div class="actions"><button type="submit">Show what this reading gives</button></div>
@@ -109,7 +115,7 @@ else if (f.Preset == "guess")
     }
     else { <p class="muted small">An operator of the project says how a file is read.</p> }
 </form>
-<noscript><p class="small muted">How names are written matters only for a @field of names; what divides several, for a @field of names or of other records' numbers.</p></noscript>
+<noscript><p class="small muted">How names are written matters only for a @field of names; what divides several, for a @field of names, of other records' numbers, of web addresses, of collections or of languages.</p></noscript>
 <script>
     // what is asked only of names is shown only beside a field of names
     (function () {
@@ -117,9 +123,15 @@ else if (f.Preset == "guess")
             var is = row.querySelector('[data-is]'), manner = row.querySelector('span[data-manner]'), several = row.querySelector('span[data-several]'), sep = row.querySelector('[data-sep]'), other = row.querySelector('[data-other]');
             var recordIs = document.querySelector('[data-record-is]'), role = row.querySelector('span[data-role]'), roleIs = row.querySelector('[data-role-is]');
             function show() {
+                // what is said only of some kinds of record is offered only for those (one already chosen stays, and is refused in words)
+                Array.prototype.forEach.call(is.options, function (o) {
+                    var only = o.dataset.records;
+                    o.hidden = !!only && !!recordIs.value && only.split(' ').indexOf(recordIs.value) < 0 && !o.selected;
+                });
                 var option = is.options[is.selectedIndex];
                 manner.hidden = !option.dataset.manner;
                 several.hidden = !option.dataset.name;
+                sep.options[0].textContent = option.dataset.name && !option.dataset.names ? 'one in each' : 'one name in each';
                 other.hidden = sep.value !== 'other';
                 // what the names are to a record: asked only where more than one thing may be said of this kind of name in this kind of record
                 var key = recordIs.value + ':' + is.value, may = 0;
@@ -194,6 +206,25 @@ else if (f.Preset == "guess")
                 </tbody>
             </table>
             <p class="small muted" style="max-width:48rem">No names are gathered from @(pointing.Count == 1 ? "this " + field : "these " + field + "s"). When the output is written, a number that is another record's becomes a link between the two records, whichever source that record is from; a number no record has is kept as a note. Numbers are looked up among the records the project holds of its other sources, where it has any: a source added later is not counted here, and is still linked to when the output is written.</p>
+        }
+        @if (t.Addresses is { Count: > 0 } addresses)
+        {
+            <h3>Web addresses</h3>
+            <table class="small" id="trial-addresses" style="max-width:48rem">
+                <thead><tr><th>From</th><th>What it is</th><th>@(char.ToUpper(record[0]) + record[1..])s with one</th><th>Values</th><th>Not an address on the web</th></tr></thead>
+                <tbody>
+                @foreach (var a in addresses)
+                {
+                    <tr><td>@a.Field@(string.IsNullOrEmpty(tried.Fields.FirstOrDefault(c => c.Field == a.Field)?.Separator) ? "" : $" (several, divided by {ReadingForms.MarkSays(tried.Fields.First(c => c.Field == a.Field).Separator)})")</td>
+                        <td>@Says(a.Kind)</td><td>@N(a.Records)</td><td>@N(a.Values)</td>
+                        <td>
+                            @if (a.NotAddresses == 0) { <text>none</text> }
+                            else { <strong>@N(a.NotAddresses)</strong> <div data-not-address style="overflow-wrap:anywhere">@string.Join(", ", a.NotAddressExamples)@(a.NotAddresses > a.NotAddressExamples.Count ? " and others" : "")</div> }
+                        </td></tr>
+                }
+                </tbody>
+            </table>
+            <p class="small muted" style="max-width:48rem">No address is asked for: the values are only looked at, here and when the output is written. A value counts as an address on the web when it begins <code>http://</code> or <code>https://</code> and holds no space. One that does not is kept as a note when the output is written, so nothing is lost.</p>
         }
         <h3>The first @t.First.Count @(t.First.Count == 1 ? "record" : "records") as read</h3>
         <table class="small" id="trial-records">

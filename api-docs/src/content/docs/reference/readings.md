@@ -66,9 +66,9 @@ A field not named is not read.
 | Field | | |
 | --- | --- | --- |
 | `field` | string | the field, by its name as the description gives it |
-| `is` | string | what it is: `number` (the record's number), `title`, `date`, `person`, `body`, `place`, `subject`, `genre` (a kind of thing), `note`, `reference` ([the number of another record of the project](#the-number-of-another-record)) |
+| `is` | string | what it is: `number` (the record's number), `title`, `date`, `person`, `body`, `place`, `subject`, `genre` (a kind of thing), `note`, `reference` ([the number of another record of the project](#the-number-of-another-record)); and [what else Linked Art has a place for](#what-else-a-field-can-be): `other-number`, `material`, `technique`, `location`, `collection`, `language`, `iiif-manifest`, `iiif-image`, `image-file`, `web-page` |
 | `names` | string | for `person` and `body`, how names are written: `plain` (as spoken, forename first; assumed when left out) or `surname-first` |
-| `separator` | string | for a field of names, or of other records' numbers, the mark that divides several in one value: `;`, a bar, a comma, ` and `, `\n` for a line break, or any other text. Left out, a value is one |
+| `separator` | string | for a field of names, of other records' numbers, of web addresses, of collections or of languages, the mark that divides several in one value: `;`, a bar, a comma, ` and `, `\n` for a line break, or any other text. Left out, a value is one |
 | `role` | string | for `person`, `body`, `place` and `subject`: [what they are to the record](#what-the-names-are-to-a-record): `maker`, `shown`, `about` or `made-at` |
 
 **Exactly one** field is the number; **at most one** is the title and one the date; a field is named once. A
@@ -128,6 +128,33 @@ several (`separator`). No names are gathered from it and it makes no context. Wh
 number that is a record's becomes [a link between the two documents](../output/#the-output-profile); a number no
 record has is kept as a note.
 
+### What else a field can be
+
+Beside the number, the title, the date, the names and a note, a field can be said to be any of these, each a thing
+[Linked Art's model](https://linked.art/model/) has a place for:
+
+| `is` | Of a record that is | |
+| --- | --- | --- |
+| `other-number` | any | **another number of the record**: an accession number, an old number. Any number of fields. It is written as an identifier beside the record's own, called what its field is called. It never names the record, it gathers no names, and [a link](#the-number-of-another-record) is not looked up against it |
+| `material` | `image`, `object` | **what it is made of**. Names: gathered in a context of their own (`photographsmaterial`), matched as a kind of thing is, and written as the object's materials |
+| `technique` | `image`, `object` | **how it was made**. Names, as materials are (`photographstechnique`), written as the technique of the object's production |
+| `location` | any | **where it is kept**: a place, a room, a box |
+| `collection` | any | **the collection or series it belongs to**. A value may hold several |
+| `language` | `text` | **the language of the text**, by its name in English or its code (`English`, `en`). A value may hold several |
+| `iiif-manifest` | any | a web address: **a IIIF manifest** of it |
+| `iiif-image` | any | a web address: **a IIIF image service** of it |
+| `image-file` | any | a web address: **an image file** of it |
+| `web-page` | any | a web address: **a web page about it** |
+
+Any number of fields may be a web address, and a value may hold several (`separator`). A material and a technique
+are divided only where a `separator` is given: "oil on canvas" is one value. A kind said of some records and
+given for another is refused in words. A field that is a number, a place it is kept, a collection, a language or
+a web address gathers no names and makes no context.
+
+**No request is made to any web address**, by a dry run or by a writing: a value is looked at, and counts as an
+address when it is absolute, begins `http://` or `https://`, and holds no space. One that does not is counted by
+the dry run and kept as a note when the output is written.
+
 ## A waiting file
 
 For whoever may start a project, or an operator of the project the file is for (`project`). A person asks only of
@@ -160,7 +187,8 @@ GET /v1/incoming/reading?file=photographs.csv&system=photographs&project=library
   "preset": "guess",
   "choices": [ { "field": "Title", "is": "title" }, { "field": "Date", "is": "date" } ],
   "saved": false,
-  "kinds": [ { "is": "number", "says": "the record's number", "name": false, "manner": false, "several": false } ],
+  "kinds": [ { "is": "number", "says": "the record's number", "name": false, "manner": false, "several": false, "group": "The record itself", "recordKinds": null },
+             { "is": "material", "says": "what it is made of (materials)", "name": true, "manner": false, "several": true, "group": "Names, gathered and matched", "recordKinds": ["image", "object"] } ],
   "recordIs": null,
   "recordKinds": [ { "is": "image", "says": "an image (a photograph, a print, a drawing)" } ],
   "roles": [ { "recordIs": "image", "kind": "person", "role": "shown", "says": "is shown in it" } ]
@@ -223,7 +251,8 @@ A **dry run**. The same query; the body is [a reading](#a-reading). Nothing is s
                  { "kind": "place", "role": "shown", "values": ["Bath"] } ] }
   ],
   "longest": [ { "field": "Sitters", "kind": "person", "values": ["Waterfield, Derick Humphrey"] } ],
-  "references": [ { "field": "Archive ref", "records": 120, "distinct": 31, "examples": ["QP/2/1", "QP/2/4"], "found": 30, "notFound": ["QP/77"] } ]
+  "references": [ { "field": "Archive ref", "records": 120, "distinct": 31, "examples": ["QP/2/1", "QP/2/4"], "found": 30, "notFound": ["QP/77"] } ],
+  "addresses": [ { "field": "Scan", "kind": "image-file", "records": 300, "values": 312, "notAddresses": 2, "notAddressExamples": ["not yet scanned"] } ]
 }
 ```
 
@@ -238,6 +267,10 @@ A **dry run**. The same query; the body is [a reading](#a-reading). Nothing is s
 | `longest[]` | the ten longest values of each field of names, each as it would be read: where one is plainly several names, the mark that divides them is not the one given |
 
 | `references[]` | for each field of other records' numbers: `records` with one, `distinct` different numbers (a capital and a small letter are one), the first few as `examples`; and `found` and `notFound` |
+
+| Field | |
+| --- | --- |
+| `addresses[]` | for each field of web addresses: its `kind`, `records` with a value, `values` (each counted after the field's mark has divided it), and `notAddresses`, how many of them are not an address on the web as they stand, with the first ten as `notAddressExamples`. No address is asked for |
 
 `found` and `notFound` say whether the numbers **are** records', and only where there are records to look in: for
 a file tried with `project` (a project the asker is in), or a source of a project, where the project holds
@@ -319,9 +352,11 @@ by hand) is read by those as before: a source's own rules are used for that sour
 
 The source's [output profile](../output/#the-output-profile) is drafted with the reading decided: the number, the
 title, the date, each field of names as the names matched from it, a note as a note, a field of other records'
-numbers as a `link`; and each context with a place by its role (`maker` as those who made what the record
+numbers as a `link`, another number as an `identifier` with the field's name as its `label`, and a place it is
+kept, a collection, a language and each kind of web address as the thing of that name
+([the table's kinds](../output/#the-output-profile)); and each context with a place by its role (`maker` as those who made what the record
 describes, `shown` as what it shows, `about` as what it is about, `made-at` as where it was made, a kind of thing
-as what it is). So [`write-output`](../job-kinds/write-output/) writes the source's records with no one opening
+as what it is, a material as what it is made of, a technique as how it was made). So [`write-output`](../job-kinds/write-output/) writes the source's records with no one opening
 the table; a person may then decide otherwise there.
 
 **A text** is written as a work at `<system>/work/<number>` with a copy at `<system>/object/<number>/<copy>`: its
@@ -335,6 +370,29 @@ the image is about. These are the shapes of linked.art's pages on an object's
 [production](https://linked.art/model/object/production/) and [aboutness](https://linked.art/model/object/aboutness/).
 
 **Another object** is written as an image is, with no `VisualItem`.
+
+What else was said is written where linked.art's examples put it:
+
+| Said to be | Of an image or another object | Of a text |
+| --- | --- | --- |
+| another number | an `Identifier` on the object, beside its own, with the field's name as its `_label` | the same, on the work |
+| what it is made of | `made_of`, each a `Material` | not said of a text: refused by the reading |
+| how it was made | the `technique` of its production ([production](https://linked.art/model/object/production/)) | not said of a text: refused by the reading |
+| where it is kept | its `current_location`, a `Place` written at `<system>/place/<name>`. An object has one: a second value is counted as not placed  | a copy for each value, with that place as its `current_location` |
+| the collection or series | `member_of` a `Set` written at `<system>/set/<name>` | `part_of` a series that is a text of its own, at `series/<name>` |
+| the language | not said of an object: refused by the reading | `language` on the work, among the languages linked.art publishes a term for; another value is counted as not placed |
+| a web page about it | `subject_of` a text `digitally_carried_by` a `DigitalObject` that is a web page, of the format `text/html`, with the address as its `access_point` | the same, on each copy |
+| a IIIF manifest | `subject_of` a text `digitally_carried_by` a `DigitalObject` that `conforms_to` the IIIF Presentation API, with the address as its `access_point` | the same, on each copy |
+| an image file | `representation`: a `VisualItem` that is `digitally_shown_by` a digital image with the address as its `access_point` | the same, on each copy |
+| a IIIF image service | `representation`: a `VisualItem` `digitally_shown_by` a digital image that is `digitally_available_via` a `DigitalService` which `conforms_to` the IIIF Image API, with the address as the service's `access_point` | the same, on each copy |
+
+The four of the web are the shapes of linked.art's page on [digital integration](https://linked.art/model/digital/),
+said of the object, as that page says them: of an image, the picture of the photograph is a `representation` of
+the object, and the object's own visual work (`shows`) is not given a digital image. Of a text they are said of
+the thing on the shelf, which is the object; a record with no copy on a shelf has them counted as not placed.
+What an address alone does not say is left out and not guessed: which version of a IIIF API (the `format` of a
+manifest and of a service in linked.art's examples), the media type of an image file, and the address of the
+image itself behind a service.
 
 A field of other records' numbers resolves to a library's work, to an archive's description where the archive is
 written (`archive/set/…`, or `archive/item/…` for an item), or to `<system>/object/<number>` for a record of a

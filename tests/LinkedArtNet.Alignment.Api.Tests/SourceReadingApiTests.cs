@@ -94,8 +94,8 @@ public class SourceReadingApiTests(ApiFixture fixture)
             var sitters = described.Fields.Single(f => f.Name == "Sitters");
             Assert.Equal((2, 2), (sitters.Records, sitters.Distinct));
             Assert.Contains("Brook, Tom; Alder, Mary", sitters.Samples);
-            Assert.Equal(["number", "title", "date", "person", "body", "place", "subject", "genre", "note", "reference"], described.Kinds.Select(k => k.Is));
-            Assert.Equal(["person", "body", "place", "subject", "genre", "reference"], described.Kinds.Where(k => k.Several).Select(k => k.Is));
+            Assert.Equal(["number", "title", "date", "person", "body", "place", "subject", "genre", "note", "reference", "other-number", "material", "technique", "location", "collection", "language", "iiif-manifest", "iiif-image", "image-file", "web-page"], described.Kinds.Select(k => k.Is));
+            Assert.Equal(["person", "body", "place", "subject", "genre", "reference", "material", "technique", "collection", "language", "iiif-manifest", "iiif-image", "image-file", "web-page"], described.Kinds.Where(k => k.Several).Select(k => k.Is));
             // somebody else has no such file; a file that is MARC is not described this way
             Assert.Equal(HttpStatusCode.NotFound, (await RefusedAsync(() => api.IncomingReadingAsync(eve, "photographs.csv", "photographs"))).Status);
             await api.SendIncomingAsync(lena, "more.xml", Bytes(Marc(("b7", "Gnu, Guy"))), key);
@@ -336,6 +336,86 @@ public class SourceReadingApiTests(ApiFixture fixture)
             var visual = await api.OutputDocumentAsync(lena, key, "img", "photographs/image/P1");
             Assert.Equal("VisualItem", visual.Json.GetProperty("type").GetString());
             Assert.Contains((await api.OutputAsync(lena, key, "img")).Kinds, k => k.Type == "VisualItem" && k.Count == 3);
+        }
+        finally { options.NewProjectsBy = by; }
+    }
+
+    private const string Lantern = "Number,Title,Old no,Made of,Box,Album,Tongue,Manifest,Picture,Page\r\n" +
+        "L1,The weir,o-17,glass,Box 4,River views; Loans,English,https://iiif.example.org/m/L1,https://img.example.org/L1.jpg | https://img.example.org/L1b.jpg,see the album\r\n" +
+        "L2,The lock,,glass,Box 4,River views,,,not yet scanned,https://example.org/page/L2\r\n";
+
+    /// <summary>
+    /// What else a person can say of a file's fields: another number, what it is made of, where it is kept, the collection
+    /// it belongs to, and a web address of its picture or page: listed for the page, tried with no address asked for,
+    /// drafted in the table, and written where the examples put each.
+    /// </summary>
+    [ApiFact]
+    public async Task A_files_other_fields_are_said_tried_drafted_and_written()
+    {
+        var api = fixture.Client();
+        var options = fixture.Factory.Services.GetRequiredService<ApiOptions>();
+        var by = options.NewProjectsBy;
+        var key = Key();
+        var lena = "lena-" + key;
+        try
+        {
+            options.NewProjectsBy = "anyone";
+            await api.SendIncomingAsync(lena, "lantern.csv", Bytes(Lantern));
+            // the kinds are listed with the heading each stands under, and the kinds of record each may be said of
+            var described = await api.IncomingReadingAsync(lena, "lantern.csv", "lantern");
+            Assert.Equal(["The record itself", "Names, gathered and matched", "Kept as written", "On the web"], described.Kinds.Select(k => k.Group).Distinct().OrderBy(g => g == "The record itself" ? 0 : g == "Names, gathered and matched" ? 1 : g == "Kept as written" ? 2 : 3));
+            Assert.Equal(["iiif-manifest", "iiif-image", "image-file", "web-page"], described.Kinds.Where(k => k.Group == "On the web").Select(k => k.Is));
+            Assert.Equal(["text"], described.Kinds.Single(k => k.Is == "language").RecordKinds);
+            Assert.Equal(["image", "object"], described.Kinds.Single(k => k.Is == "material").RecordKinds);
+            Assert.Equal((true, true, false), (described.Kinds.Single(k => k.Is == "material").Name, described.Kinds.Single(k => k.Is == "collection").Several, described.Kinds.Single(k => k.Is == "other-number").Several));
+
+            var image = new ReadingChoices(
+            [
+                new("Number", "number"), new("Title", "title"), new("Old no", "other-number"), new("Made of", "material"), new("Box", "location"), new("Album", "collection", null, ";"),
+                new("Manifest", "iiif-manifest"), new("Picture", "image-file", null, "|"), new("Page", "web-page"),
+            ], "image");
+            // THE DRY RUN: the addresses counted, what is no address listed; one material, named in two records
+            var trial = await api.TryIncomingReadingAsync(lena, "lantern.csv", "lantern", null, image);
+            Assert.Equal([("Manifest", "iiif-manifest", 1, 1, 0), ("Picture", "image-file", 2, 3, 1), ("Page", "web-page", 2, 2, 1)], trial.Addresses!.Select(a => (a.Field, a.Kind, a.Records, a.Values, a.NotAddresses)));
+            Assert.Equal(["not yet scanned"], trial.Addresses![1].NotAddressExamples);
+            Assert.Equal([("material", 1, 2)], trial.Names.Select(n => (n.Kind, n.Distinct, n.Occurrences)));
+            // a language is a text's: refused of an image, in words
+            Assert.Contains("\"Tongue\": a language is said of a text", (await RefusedAsync(() => api.TryIncomingReadingAsync(lena, "lantern.csv", "lantern", null, image with { Fields = [.. image.Fields, new("Tongue", "language")] }))).Message);
+            Assert.Contains("\"Made of\": what a thing is made of", (await RefusedAsync(() => api.TryIncomingReadingAsync(lena, "lantern.csv", "lantern", null, image with { RecordIs = "text" }))).Message);
+
+            var started = (await api.StartProjectAsync(lena, new ProjectFromExport(key, "Lantern slides", Exports: ["lantern.csv"], Systems: ["lantern"]), null, false, default,
+                new ConfirmedReadings(new Dictionary<string, ReadingChoices> { ["lantern"] = image })))!;
+            Assert.Equal("done", (await fixture.EndedAsync(api, lena, started.Job, 120)).State);
+            var rules = ProjectManifest.FromJson((await fixture.Store.GetProjectAsync(key))!.ManifestJson!);
+            Assert.Equal(["lanternmaterial"], rules.Contexts.Keys);
+            Assert.Equal(image.Fields, (await api.SourceReadingAsync(lena, key, "lantern")).Choices);
+
+            // THE TABLE is drafted from what was said, each of them one of the things offered on it
+            var table = await api.OutputProfileAsync(lena, key, "lantern");
+            (string? As, string? Label, bool Changeable) Row(string field) => table.Rows.Where(r => r.Field == field).Select(r => (r.As, r.Label, r.Changeable)).Single();
+            Assert.Equal(("identifier", "Old no", true), Row("Old no"));
+            Assert.Equal((("location", null, true), ("series", null, true), ("material", null, true)), (Row("Box"), Row("Album"), Row("lanternmaterial")));
+            Assert.Equal((("iiif-manifest", null, true), ("image-file", null, true), ("web-page", null, true)), (Row("Manifest"), Row("Picture"), Row("Page")));
+            Assert.Equal(1, table.Undecided);                                   // the language, which was not read
+            Assert.All(new[] { "location", "series", "language", "material", "technique", "iiif-manifest", "iiif-image", "image-file", "web-page" }, k => Assert.True(table.Kinds.Single(x => x.As == k).Offered));
+            Assert.False(table.Kinds.Single(x => x.As == "medium").Offered);
+
+            // WRITTEN: one object a row, with its other number, where it is kept, what it belongs to, and its picture and pages
+            var writing = await fixture.EndedAsync(api, lena, (await api.AskAsync(lena, new JobRequest("write-output", key, Asked(new { export = started.Export, folder = "more", system = "lantern", use = "full" })))).Id, 120);
+            Assert.Equal("done", writing.State);
+            var root = Path.Combine(fixture.Output, key, "more", "lantern");
+            Assert.Equal((2, 1, 2), (Directory.GetFiles(Path.Combine(root, "object")).Length, Directory.GetFiles(Path.Combine(root, "place")).Length, Directory.GetFiles(Path.Combine(root, "set")).Length));
+            var thing = (await api.OutputDocumentAsync(lena, key, "more", "lantern/object/L1")).Json;
+            Assert.Contains(thing.GetProperty("identified_by").EnumerateArray(), i => i.GetProperty("content").GetString() == "o-17" && i.GetProperty("_label").GetString() == "Old no");
+            Assert.Equal(("Place", "Box 4"), (thing.GetProperty("current_location").GetProperty("type").GetString(), thing.GetProperty("current_location").GetProperty("_label").GetString()));
+            Assert.Equal(["River views", "Loans"], thing.GetProperty("member_of").EnumerateArray().Select(m => m.GetProperty("_label").GetString()));
+            Assert.Equal("https://iiif.example.org/m/L1", thing.GetProperty("subject_of")[0].GetProperty("digitally_carried_by")[0].GetProperty("access_point")[0].GetProperty("id").GetString());
+            Assert.Equal(["https://img.example.org/L1.jpg", "https://img.example.org/L1b.jpg"],
+                thing.GetProperty("representation").EnumerateArray().Select(v => v.GetProperty("digitally_shown_by")[0].GetProperty("access_point")[0].GetProperty("id").GetString()));
+            Assert.Contains(thing.GetProperty("referred_to_by").EnumerateArray(), n => n.GetProperty("content").GetString() == "see the album");
+            // the output's browsing opens the place and the collection it wrote
+            Assert.Contains((await api.OutputAsync(lena, key, "more")).Kinds, k => k.Type == "Set" && k.Count == 2);
+            Assert.Contains((await api.OutputAsync(lena, key, "more")).Kinds, k => k.Type == "Place" && k.Count >= 1);
         }
         finally { options.NewProjectsBy = by; }
     }

@@ -48,6 +48,23 @@ nothing is pushed (he pushes; then look at `gh run list` for the CI mend `7c6ad6
 me at his shutdown: start them saying so (the recipe is in this plan: search
 `dotnet run --no-build`; the back end with `env -u ANTHROPIC_API_KEY`, `Api__NewProjectsBy=anyone` and the two folders). Version 1 (`full-4`) untouched; no reconcile
 of pmc-2026, no paid AI call. Backups of the day: 17:10 and 18:32 (before the publisher rules).
+2026-12-24, MORNING: he pushed; CI GREEN on `3f381f5` (first since 2026-12-11: the mend `7c6ad67` holds). The full
+loop passes (Agents 108, Api 98, Alignment 417, Dates.Service 24, Dates 1461, Examples 947, ExamplesSite 75,
+LinkedArtNet 486, Workbench 12); backup linkedart-20261224-1133. THE BULK PAGE talked through: his word, rows
+PRE-TICKED, the corroborated candidate and the project's own entity first, and NOT the rules accepting them
+("there are enough wrong decisions here to make that dangerous"). THEN COUNTED BEFORE BUILDING, and the count
+does not carry the design (`reports/q/bulk-*.sql`): of the run's 111 decisions by a person, 67 were on names the
+matching had found nothing for and 42 on waiting names; the candidate the reviewer chose was among the STORED
+candidates in 20 of the 42, and stood alone at an exact name in about 5 (Oxford University Press, Faber, Thames
+and Hudson, the Royal Horticultural Society, Pearson); where one stored candidate stood alone the reviewer took
+it about half the time (not Earle, Houghton Mifflin, Trubner, "the Institute"). What made the presses obvious is
+found WHEN THE CARD OPENS (the search by initials, the project's own entities, the firm of the name) and is not
+kept. Waiting names with one exact candidate, as stored: the trial 12 of 46 (1 in two indexes); pmc-2026 the
+project's own 461 names in 1,347 records, in two indexes 16, in one index 1,084 in 1,797. So a bulk page from
+what is stored reaches about a tenth of the desk's work on the training set; one that reaches the rest must run
+the card's search over every name beforehand, a second matching under another name. PUT TO HIM: leave it, or
+read 40 of pmc-2026's 461 "the project's own" rows once. ALSO FOUND: "Worth running again ... the rules saved"
+shows after ANY save of a project's rules (a home place, a file added), not only one that changes matching.
 IN THE MORNING, in this order:
 1. OWED from the day's end, not done because he had to shut down: the full test loop over tests/* (last whole loop
    at `12ea842`; since then Alignment 417, Api 98, Workbench 12 pass at `8927003`), one project at a time; a backup;

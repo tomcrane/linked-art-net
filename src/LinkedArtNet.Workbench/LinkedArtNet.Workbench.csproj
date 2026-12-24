@@ -29,6 +29,8 @@
     <EmbeddedResource Include="..\..\training\key.json" LogicalName="training/files/key.json" />
     <EmbeddedResource Include="..\..\training\archive.ead.xml" LogicalName="training/files/archive.ead.xml" />
     <EmbeddedResource Include="..\..\training\archive-key.json" LogicalName="training/files/archive-key.json" />
+    <EmbeddedResource Include="..\..\training\photographs.csv" LogicalName="training/files/photographs.csv" />
+    <EmbeddedResource Include="..\..\training\photographs-key.json" LogicalName="training/files/photographs-key.json" />
   </ItemGroup>
 
   <ItemGroup>

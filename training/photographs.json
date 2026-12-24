@@ -1,0 +1,3718 @@
+[
+ {
+  "number": "FENN/0001",
+  "title": "Otterleigh. The grey border from the house",
+  "photographer": "H. Fenn",
+  "date": "July 1908",
+  "place": "Otterleigh, nr Taunton",
+  "people": "Miss Wynter; Mrs Prowse",
+  "description": "Taken for Miss Wynter. She stands at the far end with Mrs Prowse.",
+  "negative": "glass",
+  "archive": "WYN/5/1",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   },
+   {
+    "column": "People shown",
+    "written": "Miss Wynter",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "Adelaide Wynter, whose papers are the archive: the project's own."
+   },
+   {
+    "column": "People shown",
+    "written": "Mrs Prowse",
+    "answer": "own:prowse-lavinia",
+    "alone": false,
+    "why": "Her client at Otterleigh, met in the archive."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0002",
+  "title": "Otterleigh. The grey border, looking back",
+  "photographer": "H. Fenn",
+  "date": "July 1908",
+  "place": "Otterleigh, nr Taunton",
+  "description": "The same border from the yew arch.",
+  "negative": "glass",
+  "archive": "WYN/5/1",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0003",
+  "title": "Otterleigh. The upper terrace",
+  "photographer": "H. Fenn",
+  "date": "July 1908",
+  "place": "Otterleigh, nr Taunton",
+  "people": "Mrs Prowse",
+  "negative": "glass",
+  "archive": "WYN/5/1",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   },
+   {
+    "column": "People shown",
+    "written": "Mrs Prowse",
+    "answer": "own:prowse-lavinia",
+    "alone": false,
+    "why": "Her client at Otterleigh, met in the archive."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0004",
+  "title": "Otterleigh. Mr Lutyens's steps",
+  "photographer": "H. Fenn",
+  "date": "July 1908",
+  "place": "Otterleigh, nr Taunton",
+  "description": "The steps Mr Lutyens made in 1900, with Miss Wynter's planting either side.",
+  "negative": "glass",
+  "archive": "WYN/5/1",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0005",
+  "title": "Otterleigh. The nut walk",
+  "photographer": "H. Fenn",
+  "date": "July 1908",
+  "place": "Otterleigh, nr Taunton",
+  "people": "Miss Marsh",
+  "description": "Miss Marsh with a measuring rod, for scale.",
+  "negative": "glass",
+  "archive": "WYN/5/1",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   },
+   {
+    "column": "People shown",
+    "written": "Miss Marsh",
+    "answer": "own:marsh-winifred",
+    "alone": false,
+    "why": "Her pupil and assistant, met in the archive."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0006",
+  "title": "Otterleigh. The nut walk in leaf",
+  "photographer": "H. Fenn",
+  "date": "July 1908",
+  "place": "Otterleigh",
+  "negative": "glass",
+  "archive": "WYN/5/1",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh",
+    "answer": "own:otterleigh",
+    "why": "The invented house."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0007",
+  "title": "Otterleigh. Lavender under the south wall",
+  "photographer": "H. Fenn",
+  "date": "July 1908",
+  "place": "Otterleigh",
+  "description": "400 plants, from Thackwray's.",
+  "negative": "glass",
+  "archive": "WYN/5/1",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh",
+    "answer": "own:otterleigh",
+    "why": "The invented house."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0008",
+  "title": "Otterleigh. Mrs Prowse at the garden door",
+  "photographer": "H. Fenn",
+  "date": "July 1908",
+  "place": "Otterleigh, nr Taunton",
+  "people": "Mrs Prowse",
+  "negative": "glass",
+  "archive": "WYN/5/1",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   },
+   {
+    "column": "People shown",
+    "written": "Mrs Prowse",
+    "answer": "own:prowse-lavinia",
+    "alone": false,
+    "why": "Her client at Otterleigh, met in the archive."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0009",
+  "title": "Otterleigh. The men at dinner",
+  "photographer": "H. Fenn",
+  "date": "July 1908",
+  "place": "Otterleigh",
+  "people": "Pascoe",
+  "description": "Pascoe and four others whose names I did not take.",
+  "negative": "glass",
+  "archive": "WYN/5/1",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh",
+    "answer": "own:otterleigh",
+    "why": "The invented house."
+   },
+   {
+    "column": "People shown",
+    "written": "Pascoe",
+    "answer": "own:pascoe-j",
+    "alone": false,
+    "why": "Her foreman, J. Pascoe: named in her letters and indexed nowhere. The project's own, and new with this source."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0010",
+  "title": "Otterleigh. The lower lawn",
+  "photographer": "H. Fenn",
+  "date": "Aug. 1909",
+  "place": "Otterleigh, nr Taunton",
+  "people": "Miss Wynter and Miss Marsh",
+  "description": "Both with their backs to the camera, which Miss Wynter preferred.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   },
+   {
+    "column": "People shown",
+    "written": "Miss Wynter and Miss Marsh",
+    "answer": "own:wynter-adelaide",
+    "or": "own:marsh-winifred",
+    "alone": false,
+    "why": "TWO people in one cell, joined by 'and' where the volunteers elsewhere wrote a semicolon: read by the semicolon this is one name that is nobody. Each of the two is to be given her own."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0011",
+  "title": "Otterleigh. The grey border, second year",
+  "photographer": "H. Fenn",
+  "date": "Aug. 1909",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0012",
+  "title": "Otterleigh. Yuccas in flower",
+  "photographer": "H. Fenn",
+  "date": "Aug. 1909",
+  "place": "Otterleigh",
+  "description": "Miss Wynter had these from Miss Jekyll.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh",
+    "answer": "own:otterleigh",
+    "why": "The invented house."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0013",
+  "title": "Otterleigh under snow",
+  "photographer": "H. Fenn",
+  "date": "Jan. 1912",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0014",
+  "title": "Otterleigh. The garden party",
+  "photographer": "H. Fenn",
+  "date": "June 1911",
+  "place": "Otterleigh, nr Taunton",
+  "people": "Mrs Prowse; Miss Wynter; Col. Fane; the Misses Herapath",
+  "description": "Postponed from 1910 on the King's death.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   },
+   {
+    "column": "People shown",
+    "written": "Mrs Prowse",
+    "answer": "own:prowse-lavinia",
+    "alone": false,
+    "why": "Her client at Otterleigh, met in the archive."
+   },
+   {
+    "column": "People shown",
+    "written": "Miss Wynter",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "Adelaide Wynter, whose papers are the archive: the project's own."
+   },
+   {
+    "column": "People shown",
+    "written": "Col. Fane",
+    "answer": "own:fane-ambrose",
+    "alone": false,
+    "why": "Her client at Combe Sarsden, met in the archive."
+   },
+   {
+    "column": "People shown",
+    "written": "the Misses Herapath",
+    "answer": "own:herapath-family",
+    "alone": false,
+    "why": "The two sisters of Marrowfield, whom the archivist entered as a family."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0015",
+  "title": "Otterleigh. The terrace, for Country Life",
+  "photographer": "H. Fenn",
+  "date": "Sept. 1908",
+  "place": "Otterleigh, nr Taunton",
+  "people": "Mr Weaver",
+  "description": "Mr Weaver came down to see what he was to write about. His own photographer came later.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   },
+   {
+    "column": "People shown",
+    "written": "Mr Weaver",
+    "answer": "n82110083",
+    "alone": false,
+    "why": "Lawrence Weaver, of Country Life."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0016",
+  "title": "Hallatrow Court. The pergola",
+  "photographer": "H. Fenn",
+  "date": "May 1909",
+  "place": "Hallatrow Court, Hallatrow",
+  "people": "Dr Whitlow",
+  "description": "Designed with Mr Lutyens.",
+  "negative": "glass",
+  "archive": "WYN/5/1",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Hallatrow Court, Hallatrow",
+    "answer": "tgn:7449807",
+    "why": "The village; the Court is not a place a gazetteer has."
+   },
+   {
+    "column": "People shown",
+    "written": "Dr Whitlow",
+    "answer": "own:whitlow-dr",
+    "alone": false,
+    "why": "Her client at Hallatrow Court, met in the archive."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0017",
+  "title": "Hallatrow Court. The pergola in rose time",
+  "photographer": "H. Fenn",
+  "date": "June 1910",
+  "place": "Hallatrow Court, Hallatrow",
+  "negative": "glass",
+  "archive": "WYN/5/1",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Hallatrow Court, Hallatrow",
+    "answer": "tgn:7449807",
+    "why": "The village; the Court is not a place a gazetteer has."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0018",
+  "title": "Hallatrow Court. The long walk",
+  "photographer": "H. Fenn",
+  "date": "June 1910",
+  "place": "Hallatrow",
+  "people": "Miss Wynter",
+  "negative": "glass",
+  "archive": "WYN/5/1",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Hallatrow",
+    "answer": "tgn:7449807",
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+   },
+   {
+    "column": "People shown",
+    "written": "Miss Wynter",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "Adelaide Wynter, whose papers are the archive: the project's own."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0019",
+  "title": "Hallatrow Court. Dr Whitlow and his dogs",
+  "photographer": "H. Fenn",
+  "date": "June 1910",
+  "place": "Hallatrow",
+  "people": "Dr Whitlow",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Hallatrow",
+    "answer": "tgn:7449807",
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+   },
+   {
+    "column": "People shown",
+    "written": "Dr Whitlow",
+    "answer": "own:whitlow-dr",
+    "alone": false,
+    "why": "Her client at Hallatrow Court, met in the archive."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0020",
+  "title": "Hallatrow Court. The tennis lawn",
+  "photographer": "H. Fenn",
+  "date": "1913",
+  "place": "Hallatrow",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Hallatrow",
+    "answer": "tgn:7449807",
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0021",
+  "title": "Hallatrow Court. Potatoes where the tennis lawn was",
+  "photographer": "H. Fenn",
+  "date": "Aug. 1915",
+  "place": "Hallatrow",
+  "people": "Dr Whitlow",
+  "description": "Dug in the spring on Miss Wynter's advice.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Hallatrow",
+    "answer": "tgn:7449807",
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+   },
+   {
+    "column": "People shown",
+    "written": "Dr Whitlow",
+    "answer": "own:whitlow-dr",
+    "alone": false,
+    "why": "Her client at Hallatrow Court, met in the archive."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0022",
+  "title": "Hallatrow Court. The long walk, neglected",
+  "photographer": "H. Fenn",
+  "date": "1919",
+  "place": "Hallatrow",
+  "description": "Nobody to keep it in the war.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Hallatrow",
+    "answer": "tgn:7449807",
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0023",
+  "title": "Combe Sarsden. The drive",
+  "photographer": "H. Fenn",
+  "date": "1910",
+  "place": "Combe Sarsden",
+  "people": "Col. Fane",
+  "description": "Which Miss Wynter would not alter.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Combe Sarsden",
+    "answer": "own:combe-sarsden",
+    "why": "An invented village."
+   },
+   {
+    "column": "People shown",
+    "written": "Col. Fane",
+    "answer": "own:fane-ambrose",
+    "alone": false,
+    "why": "Her client at Combe Sarsden, met in the archive."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0024",
+  "title": "Combe Sarsden. The churchyard yews",
+  "photographer": "H. Fenn",
+  "date": "1910",
+  "place": "Combe Sarsden",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Combe Sarsden",
+    "answer": "own:combe-sarsden",
+    "why": "An invented village."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0025",
+  "title": "Combe Sarsden church from the rectory garden",
+  "photographer": "H. Fenn",
+  "date": "n.d.",
+  "place": "Combe Sarsden",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Combe Sarsden",
+    "answer": "own:combe-sarsden",
+    "why": "An invented village."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0026",
+  "title": "Stowey Regis. The water garden",
+  "photographer": "H. Fenn",
+  "date": "Sept. 1908",
+  "place": "Stowey Regis",
+  "people": "Sir G. Tallis",
+  "description": "Taken a few weeks before he died.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Stowey Regis",
+    "answer": "own:stowey-regis",
+    "why": "An invented village."
+   },
+   {
+    "column": "People shown",
+    "written": "Sir G. Tallis",
+    "answer": "own:tallis-godfrey",
+    "alone": false,
+    "why": "Her client at Stowey Regis, met in the archive."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0027",
+  "title": "Stowey Regis. The forecourt",
+  "photographer": "H. Fenn",
+  "date": "Sept. 1908",
+  "place": "Stowey Regis",
+  "description": "Mr Newton's work.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Stowey Regis",
+    "answer": "own:stowey-regis",
+    "why": "An invented village."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0028",
+  "title": "Stowey Regis. The water garden, empty",
+  "photographer": "H. Fenn",
+  "date": "1921",
+  "place": "Stowey Regis",
+  "description": "The house was let.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Stowey Regis",
+    "answer": "own:stowey-regis",
+    "why": "An invented village."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0029",
+  "title": "The Institute's ground from the reading room window",
+  "photographer": "H. Fenn",
+  "date": "1909",
+  "place": "Marrowfield, the Institute",
+  "description": "Miss Wynter's first work, fifteen years on.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "why": "The town; the Institute is a body, not a place."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0030",
+  "title": "The Institute. The committee",
+  "photographer": "H. Fenn",
+  "date": "1909",
+  "place": "Marrowfield, the Institute",
+  "people": "Mr Thackwray",
+  "description": "Mr Thackwray in the chair, the committee about him. I have not their names.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "why": "The town; the Institute is a body, not a place."
+   },
+   {
+    "column": "People shown",
+    "written": "Mr Thackwray",
+    "answer": "own:thackwray-josiah-the-younger",
+    "alone": false,
+    "why": "The younger Josiah. The photograph is of 1909 or later and the founder died in 1907: the date on the card decides between the two."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0031",
+  "title": "The Institute. Mr Thackwray at the door",
+  "photographer": "H. Fenn",
+  "date": "1912",
+  "place": "Marrowfield, the Institute",
+  "people": "Mr J. Thackwray",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "why": "The town; the Institute is a body, not a place."
+   },
+   {
+    "column": "People shown",
+    "written": "Mr J. Thackwray",
+    "answer": "own:thackwray-josiah-the-younger",
+    "alone": false,
+    "why": "The younger Josiah, for the same reason."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0032",
+  "title": "Thackwray's nursery. The rose ground",
+  "photographer": "H. Fenn",
+  "date": "July 1910",
+  "place": "Marrowfield",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "why": "The invented town."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0033",
+  "title": "Thackwray's nursery. The packing shed",
+  "photographer": "H. Fenn",
+  "date": "July 1910",
+  "place": "Marrowfield",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "why": "The invented town."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0034",
+  "title": "Thackwray's nursery. Loading for Otterleigh",
+  "photographer": "H. Fenn",
+  "date": "Oct. 1910",
+  "place": "Marrowfield",
+  "people": "Pascoe",
+  "description": "Pascoe come to fetch the roses.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "why": "The invented town."
+   },
+   {
+    "column": "People shown",
+    "written": "Pascoe",
+    "answer": "own:pascoe-j",
+    "alone": false,
+    "why": "Her foreman, J. Pascoe: named in her letters and indexed nowhere. The project's own, and new with this source."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0035",
+  "title": "The Misses Herapath's garden house",
+  "photographer": "H. Fenn",
+  "date": "1911",
+  "place": "Marrowfield",
+  "people": "the Misses Herapath",
+  "description": "Mr Dawber's design.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "why": "The invented town."
+   },
+   {
+    "column": "People shown",
+    "written": "the Misses Herapath",
+    "answer": "own:herapath-family",
+    "alone": false,
+    "why": "The two sisters of Marrowfield, whom the archivist entered as a family."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0036",
+  "title": "The Misses Herapath's garden. The Jubilee thorn",
+  "photographer": "H. Fenn",
+  "date": "1911",
+  "place": "Marrowfield",
+  "description": "Planted 1897.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "why": "The invented town."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0037",
+  "title": "High Street, Marrowfield, market day",
+  "photographer": "Harold Fenn",
+  "date": "1913",
+  "place": "Marrowfield",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "why": "The invented town."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0038",
+  "title": "The chemist's shop",
+  "photographer": "Harold Fenn",
+  "date": "1913",
+  "place": "Marrowfield",
+  "people": "Mrs Fenn",
+  "description": "My wife at the door.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "why": "The invented town."
+   },
+   {
+    "column": "People shown",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "alone": false,
+    "why": "The photographer's wife. The project's own."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0039",
+  "title": "The war memorial. The ground before work began",
+  "photographer": "H. Fenn",
+  "date": "Mar. 1919",
+  "place": "Marrowfield",
+  "people": "Miss Wynter",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "why": "The invented town."
+   },
+   {
+    "column": "People shown",
+    "written": "Miss Wynter",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "Adelaide Wynter, whose papers are the archive: the project's own."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0040",
+  "title": "The war memorial. Sir Edwin Lutyens and Miss Wynter",
+  "photographer": "H. Fenn",
+  "date": "Apr. 1919",
+  "place": "Marrowfield",
+  "people": "Sir Edwin Lutyens; Miss Wynter",
+  "description": "He came for one afternoon.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "why": "The invented town."
+   },
+   {
+    "column": "People shown",
+    "written": "Sir Edwin Lutyens",
+    "answer": "n81094255",
+    "alone": false,
+    "why": "The same man after 1918: Fenn changed how he wrote him, and the cards with him."
+   },
+   {
+    "column": "People shown",
+    "written": "Miss Wynter",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "Adelaide Wynter, whose papers are the archive: the project's own."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0041",
+  "title": "The war memorial. Setting out",
+  "photographer": "H. Fenn",
+  "date": "1919",
+  "place": "Marrowfield",
+  "people": "Miss Marsh; J. Pascoe, foreman",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "why": "The invented town."
+   },
+   {
+    "column": "People shown",
+    "written": "Miss Marsh",
+    "answer": "own:marsh-winifred",
+    "alone": false,
+    "why": "Her pupil and assistant, met in the archive."
+   },
+   {
+    "column": "People shown",
+    "written": "J. Pascoe, foreman",
+    "answer": "own:pascoe-j",
+    "alone": false,
+    "why": "The same man, more fully."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0042",
+  "title": "The war memorial. The unveiling",
+  "photographer": "H. Fenn",
+  "date": "11 Nov. 1920",
+  "place": "Marrowfield",
+  "description": "The whole town.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "why": "The invented town."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0043",
+  "title": "The war memorial. Miss Wynter's planting, first summer",
+  "photographer": "H. Fenn",
+  "date": "1921",
+  "place": "Marrowfield",
+  "description": "She did not live to see it.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "why": "The invented town."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0044",
+  "title": "Miss Wynter's funeral",
+  "photographer": "H. Fenn",
+  "date": "Mar. 1921",
+  "place": "Marrowfield",
+  "people": "Miss Marsh; Mr J. Thackwray; Mrs Prowse",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "why": "The invented town."
+   },
+   {
+    "column": "People shown",
+    "written": "Miss Marsh",
+    "answer": "own:marsh-winifred",
+    "alone": false,
+    "why": "Her pupil and assistant, met in the archive."
+   },
+   {
+    "column": "People shown",
+    "written": "Mr J. Thackwray",
+    "answer": "own:thackwray-josiah-the-younger",
+    "alone": false,
+    "why": "The younger Josiah, for the same reason."
+   },
+   {
+    "column": "People shown",
+    "written": "Mrs Prowse",
+    "answer": "own:prowse-lavinia",
+    "alone": false,
+    "why": "Her client at Otterleigh, met in the archive."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0045",
+  "title": "The Institute. Unpacking Miss Wynter's books",
+  "photographer": "H. Fenn",
+  "date": "1923",
+  "place": "Marrowfield, the Institute",
+  "people": "Mr J. Thackwray",
+  "description": "Her bequest. The trunks behind are her papers.",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "why": "The town; the Institute is a body, not a place."
+   },
+   {
+    "column": "People shown",
+    "written": "Mr J. Thackwray",
+    "answer": "own:thackwray-josiah-the-younger",
+    "alone": false,
+    "why": "The younger Josiah, for the same reason."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0046",
+  "title": "Hestercombe. The great plat from the east",
+  "photographer": "H. Fenn",
+  "date": "1910",
+  "place": "Hestercombe, Cheddon Fitzpaine",
+  "description": "Mr Lutyens's new garden for Mr Portman, planted by Miss Jekyll.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, Cheddon Fitzpaine",
+    "answer": "tgn:8698006",
+    "why": "The parish Hestercombe is in."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0047",
+  "title": "Hestercombe. The east rill",
+  "photographer": "H. Fenn",
+  "date": "Sept. 1910",
+  "place": "Hestercombe, Cheddon Fitzpaine",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, Cheddon Fitzpaine",
+    "answer": "tgn:8698006",
+    "why": "The parish Hestercombe is in."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0048",
+  "title": "Hestercombe. The west rill",
+  "photographer": "H. Fenn",
+  "date": "Sept. 1910",
+  "place": "Hestercombe, Cheddon Fitzpaine",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, Cheddon Fitzpaine",
+    "answer": "tgn:8698006",
+    "why": "The parish Hestercombe is in."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0049",
+  "title": "Hestercombe. The pergola",
+  "photographer": "H. Fenn",
+  "date": "1910",
+  "place": "Hestercombe, Cheddon Fitzpaine",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, Cheddon Fitzpaine",
+    "answer": "tgn:8698006",
+    "why": "The parish Hestercombe is in."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0050",
+  "title": "Hestercombe. The rotunda",
+  "photographer": "H. Fenn",
+  "date": "Sept. 1910",
+  "place": "Hestercombe, Cheddon Fitzpaine",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, Cheddon Fitzpaine",
+    "answer": "tgn:8698006",
+    "why": "The parish Hestercombe is in."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0051",
+  "title": "Hestercombe. The Dutch garden",
+  "photographer": "H. Fenn",
+  "date": "Sept. 1910",
+  "place": "Hestercombe, Cheddon Fitzpaine",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, Cheddon Fitzpaine",
+    "answer": "tgn:8698006",
+    "why": "The parish Hestercombe is in."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0052",
+  "title": "Hestercombe. The orangery",
+  "photographer": "H. Fenn",
+  "date": "1910",
+  "place": "Hestercombe, Cheddon Fitzpaine",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, Cheddon Fitzpaine",
+    "answer": "tgn:8698006",
+    "why": "The parish Hestercombe is in."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0053",
+  "title": "Hestercombe. The great plat in June",
+  "photographer": "H. Fenn",
+  "date": "1914",
+  "place": "Hestercombe, nr Taunton",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "tgn:8698006",
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0054",
+  "title": "Hestercombe. The grey walk",
+  "photographer": "H. Fenn",
+  "date": "June 1914",
+  "place": "Hestercombe, nr Taunton",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "tgn:8698006",
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0055",
+  "title": "Hestercombe. Steps to the rotunda",
+  "photographer": "H. Fenn",
+  "date": "June 1914",
+  "place": "Hestercombe, nr Taunton",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "tgn:8698006",
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0056",
+  "title": "Hestercombe. The rill, irises",
+  "photographer": "H. Fenn",
+  "date": "1914",
+  "place": "Hestercombe, nr Taunton",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "tgn:8698006",
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0057",
+  "title": "Munstead Wood. Miss Jekyll in the spring garden",
+  "photographer": "H. Fenn",
+  "date": "1912",
+  "place": "Munstead, Godalming",
+  "people": "Miss Jekyll",
+  "description": "She allowed one exposure.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Munstead, Godalming",
+    "answer": "tgn:7011743",
+    "why": "Godalming, in Surrey."
+   },
+   {
+    "column": "People shown",
+    "written": "Miss Jekyll",
+    "answer": "n82020050",
+    "alone": false,
+    "why": "Gertrude Jekyll, as a man who had met her wrote her name. No forename and no dates: no authority file can say which Miss Jekyll, and the library and the archive already have her."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0058",
+  "title": "Munstead Wood. The main border",
+  "photographer": "H. Fenn",
+  "date": "June 1912",
+  "place": "Munstead, Godalming",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Munstead, Godalming",
+    "answer": "tgn:7011743",
+    "why": "Godalming, in Surrey."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0059",
+  "title": "Munstead Wood. The nut walk",
+  "photographer": "H. Fenn",
+  "date": "June 1912",
+  "place": "Munstead, Godalming",
+  "description": "Longer than Miss Wynter's.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Munstead, Godalming",
+    "answer": "tgn:7011743",
+    "why": "Godalming, in Surrey."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0060",
+  "title": "Munstead Wood. The house from the wood",
+  "photographer": "H. Fenn",
+  "date": "1912",
+  "place": "Munstead, Godalming",
+  "description": "Mr Lutyens's house.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Munstead, Godalming",
+    "answer": "tgn:7011743",
+    "why": "Godalming, in Surrey."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0061",
+  "title": "Munstead Wood. The hut",
+  "photographer": "H. Fenn",
+  "date": "June 1912",
+  "place": "Munstead, Godalming",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Munstead, Godalming",
+    "answer": "tgn:7011743",
+    "why": "Godalming, in Surrey."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0062",
+  "title": "Munstead Wood. The workshop",
+  "photographer": "H. Fenn",
+  "date": "June 1912",
+  "place": "Munstead, Godalming",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Munstead, Godalming",
+    "answer": "tgn:7011743",
+    "why": "Godalming, in Surrey."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0063",
+  "title": "Munstead Wood. Miss Jekyll and Miss Wynter",
+  "photographer": "H. Fenn",
+  "date": "June 1912",
+  "place": "Godalming",
+  "people": "Miss G. Jekyll; Miss A. Wynter",
+  "description": "The only photograph of the two together.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Godalming",
+    "answer": "tgn:7011743",
+    "why": "Godalming, in Surrey."
+   },
+   {
+    "column": "People shown",
+    "written": "Miss G. Jekyll",
+    "answer": "n82020050",
+    "alone": false,
+    "why": "The same woman with her initial."
+   },
+   {
+    "column": "People shown",
+    "written": "Miss A. Wynter",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "The same woman with her initial."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0064",
+  "title": "Montacute. The east court",
+  "photographer": "H. Fenn",
+  "date": "1911",
+  "place": "Montacute",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Montacute",
+    "answer": "tgn:7457938",
+    "why": "The village in Somerset."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0065",
+  "title": "Montacute. The pavilions",
+  "photographer": "H. Fenn",
+  "date": "1911",
+  "place": "Montacute",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Montacute",
+    "answer": "tgn:7457938",
+    "why": "The village in Somerset."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0066",
+  "title": "Montacute. The north garden",
+  "photographer": "H. Fenn",
+  "date": "1911",
+  "place": "Montacute",
+  "description": "Measured by Mr Triggs for his book.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Montacute",
+    "answer": "tgn:7457938",
+    "why": "The village in Somerset."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0067",
+  "title": "Montacute. The yew hedges",
+  "photographer": "H. Fenn",
+  "date": "1911",
+  "place": "Montacute",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Montacute",
+    "answer": "tgn:7457938",
+    "why": "The village in Somerset."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0068",
+  "title": "Montacute. The village from the park",
+  "photographer": "H. Fenn",
+  "date": "1911",
+  "place": "Montacute",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Montacute",
+    "answer": "tgn:7457938",
+    "why": "The village in Somerset."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0069",
+  "title": "Barrington Court. The house before the lily garden",
+  "photographer": "Harold Fenn",
+  "date": "1925",
+  "place": "Barrington Court, Ilminster",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Barrington Court, Ilminster",
+    "answer": "tgn:1029662",
+    "why": "Ilminster, the nearest town."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0070",
+  "title": "Barrington Court. The lily garden",
+  "photographer": "Harold Fenn",
+  "date": "1925",
+  "place": "Barrington Court, Ilminster",
+  "description": "Planted to Miss Jekyll's plans, sent by post: she never saw it.",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Barrington Court, Ilminster",
+    "answer": "tgn:1029662",
+    "why": "Ilminster, the nearest town."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0071",
+  "title": "Barrington Court. The rose and iris garden",
+  "photographer": "Harold Fenn",
+  "date": "1925",
+  "place": "Barrington Court, Ilminster",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Barrington Court, Ilminster",
+    "answer": "tgn:1029662",
+    "why": "Ilminster, the nearest town."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0072",
+  "title": "Barrington Court. The ox stalls",
+  "photographer": "Harold Fenn",
+  "date": "1925",
+  "place": "Barrington Court, Ilminster",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Barrington Court, Ilminster",
+    "answer": "tgn:1029662",
+    "why": "Ilminster, the nearest town."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0073",
+  "title": "Iford Manor. Mr Peto on the great terrace",
+  "photographer": "H. Fenn",
+  "date": "1913",
+  "place": "Iford, Bradford-on-Avon",
+  "people": "Mr Peto",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Iford, Bradford-on-Avon",
+    "answer": "tgn:7011223",
+    "why": "Bradford-on-Avon, in Wiltshire, the nearest town to Iford Manor."
+   },
+   {
+    "column": "People shown",
+    "written": "Mr Peto",
+    "answer": "nr96022053",
+    "alone": false,
+    "why": "Harold Peto of Iford Manor."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0074",
+  "title": "Iford Manor. The colonnade",
+  "photographer": "H. Fenn",
+  "date": "May 1913",
+  "place": "Iford, Bradford-on-Avon",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Iford, Bradford-on-Avon",
+    "answer": "tgn:7011223",
+    "why": "Bradford-on-Avon, in Wiltshire, the nearest town to Iford Manor."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0075",
+  "title": "Iford Manor. The cloister, building",
+  "photographer": "H. Fenn",
+  "date": "May 1913",
+  "place": "Iford, Bradford-on-Avon",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Iford, Bradford-on-Avon",
+    "answer": "tgn:7011223",
+    "why": "Bradford-on-Avon, in Wiltshire, the nearest town to Iford Manor."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0076",
+  "title": "Iford Manor. The casita",
+  "photographer": "H. Fenn",
+  "date": "1913",
+  "place": "Iford, Bradford-on-Avon",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Iford, Bradford-on-Avon",
+    "answer": "tgn:7011223",
+    "why": "Bradford-on-Avon, in Wiltshire, the nearest town to Iford Manor."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0077",
+  "title": "Iford Manor. Statuary on the terrace",
+  "photographer": "H. Fenn",
+  "date": "May 1913",
+  "place": "Iford, Bradford-on-Avon",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Iford, Bradford-on-Avon",
+    "answer": "tgn:7011223",
+    "why": "Bradford-on-Avon, in Wiltshire, the nearest town to Iford Manor."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0078",
+  "title": "Gravetye. Mr Robinson in his chair",
+  "photographer": "H. Fenn",
+  "date": "1922",
+  "place": "Gravetye, East Grinstead",
+  "people": "Mr Robinson",
+  "description": "He is 84 and is wheeled about the garden.",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Gravetye, East Grinstead",
+    "answer": "tgn:1029119",
+    "why": "East Grinstead, the nearest town to Gravetye Manor."
+   },
+   {
+    "column": "People shown",
+    "written": "Mr Robinson",
+    "answer": "n82028465",
+    "alone": false,
+    "why": "William Robinson of Gravetye. A common surname with nothing else: the place on the card is what says which."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0079",
+  "title": "Gravetye. The west garden",
+  "photographer": "H. Fenn",
+  "date": "1922",
+  "place": "Gravetye, East Grinstead",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Gravetye, East Grinstead",
+    "answer": "tgn:1029119",
+    "why": "East Grinstead, the nearest town to Gravetye Manor."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0080",
+  "title": "Gravetye. The heath garden",
+  "photographer": "H. Fenn",
+  "date": "1922",
+  "place": "Gravetye, East Grinstead",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Gravetye, East Grinstead",
+    "answer": "tgn:1029119",
+    "why": "East Grinstead, the nearest town to Gravetye Manor."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0081",
+  "title": "Gravetye. The alpine meadow",
+  "photographer": "H. Fenn",
+  "date": "1922",
+  "place": "Gravetye, East Grinstead",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Gravetye, East Grinstead",
+    "answer": "tgn:1029119",
+    "why": "East Grinstead, the nearest town to Gravetye Manor."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0082",
+  "title": "Warley Place. Miss Willmott among the daffodils",
+  "photographer": "H. Fenn",
+  "date": "1914",
+  "place": "Warley Place, Great Warley",
+  "people": "Miss Willmott",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Warley Place, Great Warley",
+    "answer": "tgn:1029392",
+    "why": "Great Warley, in Essex."
+   },
+   {
+    "column": "People shown",
+    "written": "Miss Willmott",
+    "answer": "n81117386",
+    "alone": false,
+    "why": "Ellen Willmott of Warley Place."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0083",
+  "title": "Warley Place. The alpine ravine",
+  "photographer": "H. Fenn",
+  "date": "Apr. 1914",
+  "place": "Warley Place, Great Warley",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Warley Place, Great Warley",
+    "answer": "tgn:1029392",
+    "why": "Great Warley, in Essex."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0084",
+  "title": "Warley Place. The walled garden",
+  "photographer": "H. Fenn",
+  "date": "Apr. 1914",
+  "place": "Warley Place, Great Warley",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Warley Place, Great Warley",
+    "answer": "tgn:1029392",
+    "why": "Great Warley, in Essex."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0085",
+  "title": "Rodmarton. Mr E. Barnsley at the long borders",
+  "photographer": "Harold Fenn",
+  "date": "1924",
+  "place": "Rodmarton",
+  "people": "Mr E. Barnsley",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Rodmarton",
+    "answer": "tgn:7026719",
+    "why": "The village in Gloucestershire."
+   },
+   {
+    "column": "People shown",
+    "written": "Mr E. Barnsley",
+    "answer": "n77001284",
+    "alone": false,
+    "why": "Ernest Barnsley, at Rodmarton."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0086",
+  "title": "Rodmarton. The troughery",
+  "photographer": "Harold Fenn",
+  "date": "1924",
+  "place": "Rodmarton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Rodmarton",
+    "answer": "tgn:7026719",
+    "why": "The village in Gloucestershire."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0087",
+  "title": "Rodmarton. The house, still building",
+  "photographer": "Harold Fenn",
+  "date": "1924",
+  "place": "Rodmarton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Rodmarton",
+    "answer": "tgn:7026719",
+    "why": "The village in Gloucestershire."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0088",
+  "title": "Sapperton. Mr Gimson's workshop",
+  "photographer": "H. Fenn",
+  "date": "1913",
+  "place": "Sapperton",
+  "people": "Mr Gimson",
+  "description": "Where Miss Wynter had her garden seat made.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Sapperton",
+    "answer": "tgn:4010098",
+    "why": "Three English villages have this name. Gimson and the Barnsleys worked at the one in Gloucestershire."
+   },
+   {
+    "column": "People shown",
+    "written": "Mr Gimson",
+    "answer": "n80138978",
+    "alone": false,
+    "why": "Ernest Gimson, at Sapperton."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0089",
+  "title": "Sapperton. The oak seat",
+  "photographer": "H. Fenn",
+  "date": "1913",
+  "place": "Sapperton",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Sapperton",
+    "answer": "tgn:4010098",
+    "why": "Three English villages have this name. Gimson and the Barnsleys worked at the one in Gloucestershire."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0090",
+  "title": "Athelhampton. The great court",
+  "photographer": "Harold Fenn",
+  "date": "1926",
+  "place": "Athelhampton, Puddletown",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Athelhampton, Puddletown",
+    "answer": "tgn:7011283",
+    "why": "Puddletown, in Dorset."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0091",
+  "title": "Athelhampton. The corona",
+  "photographer": "Harold Fenn",
+  "date": "1926",
+  "place": "Athelhampton, Puddletown",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Athelhampton, Puddletown",
+    "answer": "tgn:7011283",
+    "why": "Puddletown, in Dorset."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0092",
+  "title": "Athelhampton. The pyramids of yew",
+  "photographer": "Harold Fenn",
+  "date": "1926",
+  "place": "Athelhampton, Puddletown",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Athelhampton, Puddletown",
+    "answer": "tgn:7011283",
+    "why": "Puddletown, in Dorset."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0093",
+  "title": "Wells. The Bishop's garden",
+  "photographer": "Harold Fenn",
+  "date": "1927",
+  "place": "Wells",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Wells",
+    "answer": "tgn:7011241",
+    "why": "The city in Somerset: the name alone, and there are others."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0094",
+  "title": "Wells. The moat",
+  "photographer": "Harold Fenn",
+  "date": "1927",
+  "place": "Wells",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Wells",
+    "answer": "tgn:7011241",
+    "why": "The city in Somerset: the name alone, and there are others."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0095",
+  "title": "Dorchester. The Borough Gardens",
+  "photographer": "Harold Fenn",
+  "date": "1928",
+  "place": "Dorchester",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Dorchester",
+    "answer": "tgn:7011284",
+    "why": "The county town of Dorset, not the Oxfordshire village: Fenn worked in the western counties."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0096",
+  "title": "Sherborne. The castle garden",
+  "photographer": "Harold Fenn",
+  "date": "1928",
+  "place": "Sherborne",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Sherborne",
+    "answer": "tgn:7011277",
+    "why": "The Dorset town, not the Gloucestershire village, for the same reason."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0097",
+  "title": "Bath. A garden in Lansdown Crescent",
+  "photographer": "H. Fenn",
+  "date": "1909",
+  "place": "Bath",
+  "description": "Said to be Miss Wynter's earliest. The owner did not know.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Bath",
+    "answer": "tgn:7011197",
+    "why": "The city in Somerset."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0098",
+  "title": "Exeter. Messrs Veitch's nursery",
+  "photographer": "H. Fenn",
+  "date": "1910",
+  "place": "Exeter",
+  "description": "The Exeter firm, not the Chelsea one.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Exeter",
+    "answer": "tgn:7011953",
+    "why": "The city in Devon."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0099",
+  "title": "Kew. The rock garden",
+  "photographer": "H. Fenn",
+  "date": "1912",
+  "place": "Kew",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Kew",
+    "answer": "tgn:4005652",
+    "why": "Kew, where the Royal Botanic Gardens are."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0100",
+  "title": "Kew. The Palm House",
+  "photographer": "H. Fenn",
+  "date": "1912",
+  "place": "Kew",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Kew",
+    "answer": "tgn:4005652",
+    "why": "Kew, where the Royal Botanic Gardens are."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0101",
+  "title": "Taunton. Vivary Park",
+  "photographer": "H. Fenn",
+  "date": "1909",
+  "place": "Taunton",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Taunton",
+    "answer": "tgn:7011240",
+    "why": "The Somerset town."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0102",
+  "title": "Dunster. The castle terraces",
+  "photographer": "Mrs Fenn",
+  "date": "1930",
+  "place": "Dunster",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "why": "His wife took some of the later photographs."
+   },
+   {
+    "column": "Place",
+    "written": "Dunster",
+    "answer": "tgn:1029095",
+    "why": "The village in Somerset."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0103",
+  "title": "Dunster. The yarn market",
+  "photographer": "Mrs Fenn",
+  "date": "1930",
+  "place": "Dunster",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "why": "His wife took some of the later photographs."
+   },
+   {
+    "column": "Place",
+    "written": "Dunster",
+    "answer": "tgn:1029095",
+    "why": "The village in Somerset."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0104",
+  "title": "Lyme Regis. The Cobb",
+  "photographer": "Fenn",
+  "date": "1931",
+  "place": "Lyme Regis",
+  "people": "Mrs Fenn",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man, surname alone."
+   },
+   {
+    "column": "Place",
+    "written": "Lyme Regis",
+    "answer": "tgn:7011292",
+    "why": "The town in Dorset."
+   },
+   {
+    "column": "People shown",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "alone": false,
+    "why": "The photographer's wife. The project's own."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0105",
+  "title": "Mr Tipping photographing at Otterleigh",
+  "photographer": "H. Fenn",
+  "date": "1912",
+  "place": "Otterleigh",
+  "people": "Mr Tipping",
+  "description": "For Country Life at last.",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh",
+    "answer": "own:otterleigh",
+    "why": "The invented house."
+   },
+   {
+    "column": "People shown",
+    "written": "Mr Tipping",
+    "answer": "nr95041924",
+    "alone": false,
+    "why": "H. Avray Tipping, of Country Life."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0106",
+  "title": "Mr Mawson's lecture at the Institute",
+  "photographer": "H. Fenn",
+  "date": "1913",
+  "place": "Marrowfield, the Institute",
+  "people": "Mr Mawson; Mr Thackwray",
+  "negative": "glass",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "why": "The town; the Institute is a body, not a place."
+   },
+   {
+    "column": "People shown",
+    "written": "Mr Mawson",
+    "answer": "n80056768",
+    "alone": false,
+    "why": "Thomas Mawson."
+   },
+   {
+    "column": "People shown",
+    "written": "Mr Thackwray",
+    "answer": "own:thackwray-josiah-the-younger",
+    "alone": false,
+    "why": "The younger Josiah. The photograph is of 1909 or later and the founder died in 1907: the date on the card decides between the two."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0107",
+  "title": "Otterleigh. The grey border, 1927",
+  "photographer": "Harold Fenn",
+  "date": "1927",
+  "place": "Otterleigh, nr Taunton",
+  "description": "Mrs Prowse's daughter has kept it as it was.",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0108",
+  "title": "Otterleigh. The upper terrace, 1927",
+  "photographer": "Harold Fenn",
+  "date": "1927",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0109",
+  "title": "Otterleigh. The nut walk, 1927",
+  "photographer": "Harold Fenn",
+  "date": "1927",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0110",
+  "title": "Otterleigh. The steps, 1927",
+  "photographer": "Harold Fenn",
+  "date": "1927",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0111",
+  "title": "Otterleigh. The south wall, 1927",
+  "photographer": "Harold Fenn",
+  "date": "1927",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0112",
+  "title": "Otterleigh. The grey border, 1931",
+  "photographer": "Harold Fenn",
+  "date": "1931",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0113",
+  "title": "Otterleigh. The upper terrace, 1931",
+  "photographer": "Harold Fenn",
+  "date": "1931",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0114",
+  "title": "Otterleigh. The nut walk, 1931",
+  "photographer": "Harold Fenn",
+  "date": "1931",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0115",
+  "title": "Otterleigh. The steps, 1931",
+  "photographer": "Harold Fenn",
+  "date": "1931",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0116",
+  "title": "Otterleigh. The south wall, 1931",
+  "photographer": "Harold Fenn",
+  "date": "1931",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0117",
+  "title": "Otterleigh. The grey border, 1935",
+  "photographer": "Harold Fenn",
+  "date": "1935",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0118",
+  "title": "Otterleigh. The upper terrace, 1935",
+  "photographer": "Harold Fenn",
+  "date": "1935",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0119",
+  "title": "Otterleigh. The nut walk, 1935",
+  "photographer": "Harold Fenn",
+  "date": "1935",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0120",
+  "title": "Otterleigh. The steps, 1935",
+  "photographer": "Harold Fenn",
+  "date": "1935",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0121",
+  "title": "Otterleigh. The south wall, 1935",
+  "photographer": "Harold Fenn",
+  "date": "1935",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0122",
+  "title": "Otterleigh. The grey border, 1938",
+  "photographer": "Mrs Fenn",
+  "date": "1938",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "why": "His wife took some of the later photographs."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0123",
+  "title": "Otterleigh. The upper terrace, 1938",
+  "photographer": "Mrs Fenn",
+  "date": "1938",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "why": "His wife took some of the later photographs."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0124",
+  "title": "Otterleigh. The nut walk, 1938",
+  "photographer": "Mrs Fenn",
+  "date": "1938",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "why": "His wife took some of the later photographs."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0125",
+  "title": "Otterleigh. The steps, 1938",
+  "photographer": "Mrs Fenn",
+  "date": "1938",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "why": "His wife took some of the later photographs."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0126",
+  "title": "Otterleigh. The south wall, 1938",
+  "photographer": "Mrs Fenn",
+  "date": "1938",
+  "place": "Otterleigh, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "why": "His wife took some of the later photographs."
+   },
+   {
+    "column": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0127",
+  "title": "Hallatrow Court. The pergola, 1928",
+  "photographer": "Harold Fenn",
+  "date": "1928",
+  "place": "Hallatrow",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Hallatrow",
+    "answer": "tgn:7449807",
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0128",
+  "title": "Hallatrow Court. The long walk, 1928",
+  "photographer": "Harold Fenn",
+  "date": "1928",
+  "place": "Hallatrow",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Hallatrow",
+    "answer": "tgn:7449807",
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0129",
+  "title": "Hallatrow Court. The tennis lawn restored, 1928",
+  "photographer": "Harold Fenn",
+  "date": "1928",
+  "place": "Hallatrow",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Hallatrow",
+    "answer": "tgn:7449807",
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0130",
+  "title": "Hallatrow Court. The pergola, 1934",
+  "photographer": "Harold Fenn",
+  "date": "1934",
+  "place": "Hallatrow",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Hallatrow",
+    "answer": "tgn:7449807",
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0131",
+  "title": "Hallatrow Court. The long walk, 1934",
+  "photographer": "Harold Fenn",
+  "date": "1934",
+  "place": "Hallatrow",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Hallatrow",
+    "answer": "tgn:7449807",
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0132",
+  "title": "Hallatrow Court. The tennis lawn restored, 1934",
+  "photographer": "Harold Fenn",
+  "date": "1934",
+  "place": "Hallatrow",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Hallatrow",
+    "answer": "tgn:7449807",
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0133",
+  "title": "Hestercombe. The great plat, 1929",
+  "photographer": "Harold Fenn",
+  "date": "1929",
+  "place": "Hestercombe, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "tgn:8698006",
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0134",
+  "title": "Hestercombe. The pergola, 1929",
+  "photographer": "Harold Fenn",
+  "date": "1929",
+  "place": "Hestercombe, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "tgn:8698006",
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0135",
+  "title": "Hestercombe. The east rill, 1929",
+  "photographer": "Harold Fenn",
+  "date": "1929",
+  "place": "Hestercombe, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "tgn:8698006",
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0136",
+  "title": "Hestercombe. The orangery, 1929",
+  "photographer": "Harold Fenn",
+  "date": "1929",
+  "place": "Hestercombe, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "tgn:8698006",
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0137",
+  "title": "Hestercombe. The great plat, 1936",
+  "photographer": "Mrs Fenn",
+  "date": "1936",
+  "place": "Hestercombe, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "why": "His wife took some of the later photographs."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "tgn:8698006",
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0138",
+  "title": "Hestercombe. The pergola, 1936",
+  "photographer": "Mrs Fenn",
+  "date": "1936",
+  "place": "Hestercombe, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "why": "His wife took some of the later photographs."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "tgn:8698006",
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0139",
+  "title": "Hestercombe. The east rill, 1936",
+  "photographer": "Mrs Fenn",
+  "date": "1936",
+  "place": "Hestercombe, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "why": "His wife took some of the later photographs."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "tgn:8698006",
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0140",
+  "title": "Hestercombe. The orangery, 1936",
+  "photographer": "Mrs Fenn",
+  "date": "1936",
+  "place": "Hestercombe, nr Taunton",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "why": "His wife took some of the later photographs."
+   },
+   {
+    "column": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "tgn:8698006",
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "tgn:7011240"
+   }
+  ]
+ },
+ {
+  "number": "FENN/0141",
+  "title": "The Institute's ground. From the reading room, 1926",
+  "photographer": "Harold Fenn",
+  "date": "1926",
+  "place": "Marrowfield, the Institute",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "why": "The town; the Institute is a body, not a place."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0142",
+  "title": "The Institute's ground. The yew walk, 1926",
+  "photographer": "Harold Fenn",
+  "date": "1926",
+  "place": "Marrowfield, the Institute",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "why": "The town; the Institute is a body, not a place."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0143",
+  "title": "The Institute's ground. The cedar, 1926",
+  "photographer": "Harold Fenn",
+  "date": "1926",
+  "place": "Marrowfield, the Institute",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "why": "The town; the Institute is a body, not a place."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0144",
+  "title": "The Institute's ground. From the reading room, 1934",
+  "photographer": "Harold Fenn",
+  "date": "1934",
+  "place": "Marrowfield, the Institute",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "why": "The town; the Institute is a body, not a place."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0145",
+  "title": "The Institute's ground. The yew walk, 1934",
+  "photographer": "Harold Fenn",
+  "date": "1934",
+  "place": "Marrowfield, the Institute",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "why": "The town; the Institute is a body, not a place."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0146",
+  "title": "The Institute's ground. The cedar, 1934",
+  "photographer": "Harold Fenn",
+  "date": "1934",
+  "place": "Marrowfield, the Institute",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "why": "The same man in full."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "why": "The town; the Institute is a body, not a place."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0147",
+  "title": "The Institute's ground. From the reading room, 1939",
+  "photographer": "Mrs Fenn",
+  "date": "1939",
+  "place": "Marrowfield, the Institute",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "why": "His wife took some of the later photographs."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "why": "The town; the Institute is a body, not a place."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0148",
+  "title": "The Institute's ground. The yew walk, 1939",
+  "photographer": "Mrs Fenn",
+  "date": "1939",
+  "place": "Marrowfield, the Institute",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "why": "His wife took some of the later photographs."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "why": "The town; the Institute is a body, not a place."
+   }
+  ]
+ },
+ {
+  "number": "FENN/0149",
+  "title": "The Institute's ground. The cedar, 1939",
+  "photographer": "Mrs Fenn",
+  "date": "1939",
+  "place": "Marrowfield, the Institute",
+  "negative": "film",
+  "answers": [
+   {
+    "column": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "why": "His wife took some of the later photographs."
+   },
+   {
+    "column": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "why": "The town; the Institute is a body, not a place."
+   }
+  ]
+ }
+]

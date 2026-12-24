@@ -267,8 +267,9 @@ public static class TrainingSet
             .Select(f => new KeyLine(r.Id, r.Lesson, f.Tag, f.Name, f.Answer!, f.Alone, f.Why, f.Or)))];
 
     /// <summary>Makes the catalogue's files in <paramref name="folder"/> from the sources and lessons beside them: <c>library.marcxml</c> and <c>key.json</c>,
-    /// and the archive's (<see cref="TrainingArchive"/>), whose descriptions point at records of the library by their numbers.</summary>
-    public static (int Ordinary, int Planted, int Names, int Alone, int Descriptions, int ArchiveNames) Make(string folder, int ordinary, int seed)
+    /// the archive's (<see cref="TrainingArchive"/>), whose descriptions point at records of the library by their numbers, and the photographs'
+    /// (<see cref="TrainingPhotographs"/>), whose rows point at descriptions of the archive by their references.</summary>
+    public static (int Ordinary, int Planted, int Names, int Alone, int Descriptions, int ArchiveNames, int Photographs, int PhotographNames) Make(string folder, int ordinary, int seed)
     {
         var people = People(Path.Combine(folder, "sources", "people.tsv"));
         var names = Names(Path.Combine(folder, "sources", "names.tsv"));
@@ -282,6 +283,8 @@ public static class TrainingSet
         File.WriteAllText(Path.Combine(folder, "key.json"), JsonSerializer.Serialize(key, Json));
         var titles = records.ToDictionary(r => r.Id, r => r.Fields.FirstOrDefault(f => f.Tag == "245")?.Sub.FirstOrDefault(s => s[0] == "a")?[1], StringComparer.Ordinal);
         var archive = TrainingArchive.Make(folder, id => titles.GetValueOrDefault(id));
-        return (ordinary, planted.Count, key.Count, key.Count(k => k.Alone), archive.Descriptions, archive.Names);
+        var references = TrainingArchive.Walk(TrainingArchive.Read(Path.Combine(folder, "archive.json"))).Select(d => d.Ref).ToHashSet(StringComparer.Ordinal);
+        var photographs = TrainingPhotographs.Make(folder, references.Contains);
+        return (ordinary, planted.Count, key.Count, key.Count(k => k.Alone), archive.Descriptions, archive.Names, photographs.Rows, photographs.Names);
     }
 }

@@ -1,0 +1,3124 @@
+[
+  {
+    "record": "FENN/0001",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0001",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0001",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Miss Wynter",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "Adelaide Wynter, whose papers are the archive: the project's own."
+  },
+  {
+    "record": "FENN/0001",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mrs Prowse",
+    "answer": "own:prowse-lavinia",
+    "alone": false,
+    "why": "Her client at Otterleigh, met in the archive."
+  },
+  {
+    "record": "FENN/0002",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0002",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0003",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0003",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0003",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mrs Prowse",
+    "answer": "own:prowse-lavinia",
+    "alone": false,
+    "why": "Her client at Otterleigh, met in the archive."
+  },
+  {
+    "record": "FENN/0004",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0004",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0005",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0005",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0005",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Miss Marsh",
+    "answer": "own:marsh-winifred",
+    "alone": false,
+    "why": "Her pupil and assistant, met in the archive."
+  },
+  {
+    "record": "FENN/0006",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0006",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "The invented house."
+  },
+  {
+    "record": "FENN/0007",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0007",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "The invented house."
+  },
+  {
+    "record": "FENN/0008",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0008",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0008",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mrs Prowse",
+    "answer": "own:prowse-lavinia",
+    "alone": false,
+    "why": "Her client at Otterleigh, met in the archive."
+  },
+  {
+    "record": "FENN/0009",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0009",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "The invented house."
+  },
+  {
+    "record": "FENN/0009",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Pascoe",
+    "answer": "own:pascoe-j",
+    "alone": false,
+    "why": "Her foreman, J. Pascoe: named in her letters and indexed nowhere. The project's own, and new with this source."
+  },
+  {
+    "record": "FENN/0010",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0010",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0010",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Miss Wynter and Miss Marsh",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "TWO people in one cell, joined by 'and' where the volunteers elsewhere wrote a semicolon: read by the semicolon this is one name that is nobody. Each of the two is to be given her own.",
+    "or": "own:marsh-winifred"
+  },
+  {
+    "record": "FENN/0011",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0011",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0012",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0012",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "The invented house."
+  },
+  {
+    "record": "FENN/0013",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0013",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0014",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0014",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0014",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mrs Prowse",
+    "answer": "own:prowse-lavinia",
+    "alone": false,
+    "why": "Her client at Otterleigh, met in the archive."
+  },
+  {
+    "record": "FENN/0014",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Miss Wynter",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "Adelaide Wynter, whose papers are the archive: the project's own."
+  },
+  {
+    "record": "FENN/0014",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Col. Fane",
+    "answer": "own:fane-ambrose",
+    "alone": false,
+    "why": "Her client at Combe Sarsden, met in the archive."
+  },
+  {
+    "record": "FENN/0014",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "the Misses Herapath",
+    "answer": "own:herapath-family",
+    "alone": false,
+    "why": "The two sisters of Marrowfield, whom the archivist entered as a family."
+  },
+  {
+    "record": "FENN/0015",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0015",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0015",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mr Weaver",
+    "answer": "http://id.loc.gov/authorities/names/n82110083",
+    "alone": false,
+    "why": "Lawrence Weaver, of Country Life."
+  },
+  {
+    "record": "FENN/0016",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0016",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hallatrow Court, Hallatrow",
+    "answer": "http://vocab.getty.edu/tgn/7449807",
+    "alone": true,
+    "why": "The village; the Court is not a place a gazetteer has."
+  },
+  {
+    "record": "FENN/0016",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Dr Whitlow",
+    "answer": "own:whitlow-dr",
+    "alone": false,
+    "why": "Her client at Hallatrow Court, met in the archive."
+  },
+  {
+    "record": "FENN/0017",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0017",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hallatrow Court, Hallatrow",
+    "answer": "http://vocab.getty.edu/tgn/7449807",
+    "alone": true,
+    "why": "The village; the Court is not a place a gazetteer has."
+  },
+  {
+    "record": "FENN/0018",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0018",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hallatrow",
+    "answer": "http://vocab.getty.edu/tgn/7449807",
+    "alone": true,
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+  },
+  {
+    "record": "FENN/0018",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Miss Wynter",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "Adelaide Wynter, whose papers are the archive: the project's own."
+  },
+  {
+    "record": "FENN/0019",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0019",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hallatrow",
+    "answer": "http://vocab.getty.edu/tgn/7449807",
+    "alone": true,
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+  },
+  {
+    "record": "FENN/0019",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Dr Whitlow",
+    "answer": "own:whitlow-dr",
+    "alone": false,
+    "why": "Her client at Hallatrow Court, met in the archive."
+  },
+  {
+    "record": "FENN/0020",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0020",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hallatrow",
+    "answer": "http://vocab.getty.edu/tgn/7449807",
+    "alone": true,
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+  },
+  {
+    "record": "FENN/0021",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0021",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hallatrow",
+    "answer": "http://vocab.getty.edu/tgn/7449807",
+    "alone": true,
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+  },
+  {
+    "record": "FENN/0021",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Dr Whitlow",
+    "answer": "own:whitlow-dr",
+    "alone": false,
+    "why": "Her client at Hallatrow Court, met in the archive."
+  },
+  {
+    "record": "FENN/0022",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0022",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hallatrow",
+    "answer": "http://vocab.getty.edu/tgn/7449807",
+    "alone": true,
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+  },
+  {
+    "record": "FENN/0023",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0023",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Combe Sarsden",
+    "answer": "own:combe-sarsden",
+    "alone": true,
+    "why": "An invented village."
+  },
+  {
+    "record": "FENN/0023",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Col. Fane",
+    "answer": "own:fane-ambrose",
+    "alone": false,
+    "why": "Her client at Combe Sarsden, met in the archive."
+  },
+  {
+    "record": "FENN/0024",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0024",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Combe Sarsden",
+    "answer": "own:combe-sarsden",
+    "alone": true,
+    "why": "An invented village."
+  },
+  {
+    "record": "FENN/0025",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0025",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Combe Sarsden",
+    "answer": "own:combe-sarsden",
+    "alone": true,
+    "why": "An invented village."
+  },
+  {
+    "record": "FENN/0026",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0026",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Stowey Regis",
+    "answer": "own:stowey-regis",
+    "alone": true,
+    "why": "An invented village."
+  },
+  {
+    "record": "FENN/0026",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Sir G. Tallis",
+    "answer": "own:tallis-godfrey",
+    "alone": false,
+    "why": "Her client at Stowey Regis, met in the archive."
+  },
+  {
+    "record": "FENN/0027",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0027",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Stowey Regis",
+    "answer": "own:stowey-regis",
+    "alone": true,
+    "why": "An invented village."
+  },
+  {
+    "record": "FENN/0028",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0028",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Stowey Regis",
+    "answer": "own:stowey-regis",
+    "alone": true,
+    "why": "An invented village."
+  },
+  {
+    "record": "FENN/0029",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0029",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The town; the Institute is a body, not a place."
+  },
+  {
+    "record": "FENN/0030",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0030",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The town; the Institute is a body, not a place."
+  },
+  {
+    "record": "FENN/0030",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mr Thackwray",
+    "answer": "own:thackwray-josiah-the-younger",
+    "alone": false,
+    "why": "The younger Josiah. The photograph is of 1909 or later and the founder died in 1907: the date on the card decides between the two."
+  },
+  {
+    "record": "FENN/0031",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0031",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The town; the Institute is a body, not a place."
+  },
+  {
+    "record": "FENN/0031",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mr J. Thackwray",
+    "answer": "own:thackwray-josiah-the-younger",
+    "alone": false,
+    "why": "The younger Josiah, for the same reason."
+  },
+  {
+    "record": "FENN/0032",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0032",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The invented town."
+  },
+  {
+    "record": "FENN/0033",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0033",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The invented town."
+  },
+  {
+    "record": "FENN/0034",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0034",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The invented town."
+  },
+  {
+    "record": "FENN/0034",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Pascoe",
+    "answer": "own:pascoe-j",
+    "alone": false,
+    "why": "Her foreman, J. Pascoe: named in her letters and indexed nowhere. The project's own, and new with this source."
+  },
+  {
+    "record": "FENN/0035",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0035",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The invented town."
+  },
+  {
+    "record": "FENN/0035",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "the Misses Herapath",
+    "answer": "own:herapath-family",
+    "alone": false,
+    "why": "The two sisters of Marrowfield, whom the archivist entered as a family."
+  },
+  {
+    "record": "FENN/0036",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0036",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The invented town."
+  },
+  {
+    "record": "FENN/0037",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0037",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The invented town."
+  },
+  {
+    "record": "FENN/0038",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0038",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The invented town."
+  },
+  {
+    "record": "FENN/0038",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "alone": false,
+    "why": "The photographer's wife. The project's own."
+  },
+  {
+    "record": "FENN/0039",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0039",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The invented town."
+  },
+  {
+    "record": "FENN/0039",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Miss Wynter",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "Adelaide Wynter, whose papers are the archive: the project's own."
+  },
+  {
+    "record": "FENN/0040",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0040",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The invented town."
+  },
+  {
+    "record": "FENN/0040",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Sir Edwin Lutyens",
+    "answer": "http://id.loc.gov/authorities/names/n81094255",
+    "alone": false,
+    "why": "The same man after 1918: Fenn changed how he wrote him, and the cards with him."
+  },
+  {
+    "record": "FENN/0040",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Miss Wynter",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "Adelaide Wynter, whose papers are the archive: the project's own."
+  },
+  {
+    "record": "FENN/0041",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0041",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The invented town."
+  },
+  {
+    "record": "FENN/0041",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Miss Marsh",
+    "answer": "own:marsh-winifred",
+    "alone": false,
+    "why": "Her pupil and assistant, met in the archive."
+  },
+  {
+    "record": "FENN/0041",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "J. Pascoe, foreman",
+    "answer": "own:pascoe-j",
+    "alone": false,
+    "why": "The same man, more fully."
+  },
+  {
+    "record": "FENN/0042",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0042",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The invented town."
+  },
+  {
+    "record": "FENN/0043",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0043",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The invented town."
+  },
+  {
+    "record": "FENN/0044",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0044",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The invented town."
+  },
+  {
+    "record": "FENN/0044",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Miss Marsh",
+    "answer": "own:marsh-winifred",
+    "alone": false,
+    "why": "Her pupil and assistant, met in the archive."
+  },
+  {
+    "record": "FENN/0044",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mr J. Thackwray",
+    "answer": "own:thackwray-josiah-the-younger",
+    "alone": false,
+    "why": "The younger Josiah, for the same reason."
+  },
+  {
+    "record": "FENN/0044",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mrs Prowse",
+    "answer": "own:prowse-lavinia",
+    "alone": false,
+    "why": "Her client at Otterleigh, met in the archive."
+  },
+  {
+    "record": "FENN/0045",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0045",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The town; the Institute is a body, not a place."
+  },
+  {
+    "record": "FENN/0045",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mr J. Thackwray",
+    "answer": "own:thackwray-josiah-the-younger",
+    "alone": false,
+    "why": "The younger Josiah, for the same reason."
+  },
+  {
+    "record": "FENN/0046",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0046",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, Cheddon Fitzpaine",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "The parish Hestercombe is in."
+  },
+  {
+    "record": "FENN/0047",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0047",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, Cheddon Fitzpaine",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "The parish Hestercombe is in."
+  },
+  {
+    "record": "FENN/0048",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0048",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, Cheddon Fitzpaine",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "The parish Hestercombe is in."
+  },
+  {
+    "record": "FENN/0049",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0049",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, Cheddon Fitzpaine",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "The parish Hestercombe is in."
+  },
+  {
+    "record": "FENN/0050",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0050",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, Cheddon Fitzpaine",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "The parish Hestercombe is in."
+  },
+  {
+    "record": "FENN/0051",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0051",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, Cheddon Fitzpaine",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "The parish Hestercombe is in."
+  },
+  {
+    "record": "FENN/0052",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0052",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, Cheddon Fitzpaine",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "The parish Hestercombe is in."
+  },
+  {
+    "record": "FENN/0053",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0053",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0054",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0054",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0055",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0055",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0056",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0056",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0057",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0057",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Munstead, Godalming",
+    "answer": "http://vocab.getty.edu/tgn/7011743",
+    "alone": true,
+    "why": "Godalming, in Surrey."
+  },
+  {
+    "record": "FENN/0057",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Miss Jekyll",
+    "answer": "http://id.loc.gov/authorities/names/n82020050",
+    "alone": false,
+    "why": "Gertrude Jekyll, as a man who had met her wrote her name. No forename and no dates: no authority file can say which Miss Jekyll, and the library and the archive already have her."
+  },
+  {
+    "record": "FENN/0058",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0058",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Munstead, Godalming",
+    "answer": "http://vocab.getty.edu/tgn/7011743",
+    "alone": true,
+    "why": "Godalming, in Surrey."
+  },
+  {
+    "record": "FENN/0059",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0059",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Munstead, Godalming",
+    "answer": "http://vocab.getty.edu/tgn/7011743",
+    "alone": true,
+    "why": "Godalming, in Surrey."
+  },
+  {
+    "record": "FENN/0060",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0060",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Munstead, Godalming",
+    "answer": "http://vocab.getty.edu/tgn/7011743",
+    "alone": true,
+    "why": "Godalming, in Surrey."
+  },
+  {
+    "record": "FENN/0061",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0061",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Munstead, Godalming",
+    "answer": "http://vocab.getty.edu/tgn/7011743",
+    "alone": true,
+    "why": "Godalming, in Surrey."
+  },
+  {
+    "record": "FENN/0062",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0062",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Munstead, Godalming",
+    "answer": "http://vocab.getty.edu/tgn/7011743",
+    "alone": true,
+    "why": "Godalming, in Surrey."
+  },
+  {
+    "record": "FENN/0063",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0063",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Godalming",
+    "answer": "http://vocab.getty.edu/tgn/7011743",
+    "alone": true,
+    "why": "Godalming, in Surrey."
+  },
+  {
+    "record": "FENN/0063",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Miss G. Jekyll",
+    "answer": "http://id.loc.gov/authorities/names/n82020050",
+    "alone": false,
+    "why": "The same woman with her initial."
+  },
+  {
+    "record": "FENN/0063",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Miss A. Wynter",
+    "answer": "own:wynter-adelaide",
+    "alone": false,
+    "why": "The same woman with her initial."
+  },
+  {
+    "record": "FENN/0064",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0064",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Montacute",
+    "answer": "http://vocab.getty.edu/tgn/7457938",
+    "alone": true,
+    "why": "The village in Somerset."
+  },
+  {
+    "record": "FENN/0065",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0065",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Montacute",
+    "answer": "http://vocab.getty.edu/tgn/7457938",
+    "alone": true,
+    "why": "The village in Somerset."
+  },
+  {
+    "record": "FENN/0066",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0066",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Montacute",
+    "answer": "http://vocab.getty.edu/tgn/7457938",
+    "alone": true,
+    "why": "The village in Somerset."
+  },
+  {
+    "record": "FENN/0067",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0067",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Montacute",
+    "answer": "http://vocab.getty.edu/tgn/7457938",
+    "alone": true,
+    "why": "The village in Somerset."
+  },
+  {
+    "record": "FENN/0068",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0068",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Montacute",
+    "answer": "http://vocab.getty.edu/tgn/7457938",
+    "alone": true,
+    "why": "The village in Somerset."
+  },
+  {
+    "record": "FENN/0069",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0069",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Barrington Court, Ilminster",
+    "answer": "http://vocab.getty.edu/tgn/1029662",
+    "alone": true,
+    "why": "Ilminster, the nearest town."
+  },
+  {
+    "record": "FENN/0070",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0070",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Barrington Court, Ilminster",
+    "answer": "http://vocab.getty.edu/tgn/1029662",
+    "alone": true,
+    "why": "Ilminster, the nearest town."
+  },
+  {
+    "record": "FENN/0071",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0071",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Barrington Court, Ilminster",
+    "answer": "http://vocab.getty.edu/tgn/1029662",
+    "alone": true,
+    "why": "Ilminster, the nearest town."
+  },
+  {
+    "record": "FENN/0072",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0072",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Barrington Court, Ilminster",
+    "answer": "http://vocab.getty.edu/tgn/1029662",
+    "alone": true,
+    "why": "Ilminster, the nearest town."
+  },
+  {
+    "record": "FENN/0073",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0073",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Iford, Bradford-on-Avon",
+    "answer": "http://vocab.getty.edu/tgn/7011223",
+    "alone": true,
+    "why": "Bradford-on-Avon, in Wiltshire, the nearest town to Iford Manor."
+  },
+  {
+    "record": "FENN/0073",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mr Peto",
+    "answer": "http://id.loc.gov/authorities/names/nr96022053",
+    "alone": false,
+    "why": "Harold Peto of Iford Manor."
+  },
+  {
+    "record": "FENN/0074",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0074",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Iford, Bradford-on-Avon",
+    "answer": "http://vocab.getty.edu/tgn/7011223",
+    "alone": true,
+    "why": "Bradford-on-Avon, in Wiltshire, the nearest town to Iford Manor."
+  },
+  {
+    "record": "FENN/0075",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0075",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Iford, Bradford-on-Avon",
+    "answer": "http://vocab.getty.edu/tgn/7011223",
+    "alone": true,
+    "why": "Bradford-on-Avon, in Wiltshire, the nearest town to Iford Manor."
+  },
+  {
+    "record": "FENN/0076",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0076",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Iford, Bradford-on-Avon",
+    "answer": "http://vocab.getty.edu/tgn/7011223",
+    "alone": true,
+    "why": "Bradford-on-Avon, in Wiltshire, the nearest town to Iford Manor."
+  },
+  {
+    "record": "FENN/0077",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0077",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Iford, Bradford-on-Avon",
+    "answer": "http://vocab.getty.edu/tgn/7011223",
+    "alone": true,
+    "why": "Bradford-on-Avon, in Wiltshire, the nearest town to Iford Manor."
+  },
+  {
+    "record": "FENN/0078",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0078",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Gravetye, East Grinstead",
+    "answer": "http://vocab.getty.edu/tgn/1029119",
+    "alone": true,
+    "why": "East Grinstead, the nearest town to Gravetye Manor."
+  },
+  {
+    "record": "FENN/0078",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mr Robinson",
+    "answer": "http://id.loc.gov/authorities/names/n82028465",
+    "alone": false,
+    "why": "William Robinson of Gravetye. A common surname with nothing else: the place on the card is what says which."
+  },
+  {
+    "record": "FENN/0079",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0079",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Gravetye, East Grinstead",
+    "answer": "http://vocab.getty.edu/tgn/1029119",
+    "alone": true,
+    "why": "East Grinstead, the nearest town to Gravetye Manor."
+  },
+  {
+    "record": "FENN/0080",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0080",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Gravetye, East Grinstead",
+    "answer": "http://vocab.getty.edu/tgn/1029119",
+    "alone": true,
+    "why": "East Grinstead, the nearest town to Gravetye Manor."
+  },
+  {
+    "record": "FENN/0081",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0081",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Gravetye, East Grinstead",
+    "answer": "http://vocab.getty.edu/tgn/1029119",
+    "alone": true,
+    "why": "East Grinstead, the nearest town to Gravetye Manor."
+  },
+  {
+    "record": "FENN/0082",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0082",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Warley Place, Great Warley",
+    "answer": "http://vocab.getty.edu/tgn/1029392",
+    "alone": true,
+    "why": "Great Warley, in Essex."
+  },
+  {
+    "record": "FENN/0082",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Miss Willmott",
+    "answer": "http://id.loc.gov/authorities/names/n81117386",
+    "alone": false,
+    "why": "Ellen Willmott of Warley Place."
+  },
+  {
+    "record": "FENN/0083",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0083",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Warley Place, Great Warley",
+    "answer": "http://vocab.getty.edu/tgn/1029392",
+    "alone": true,
+    "why": "Great Warley, in Essex."
+  },
+  {
+    "record": "FENN/0084",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0084",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Warley Place, Great Warley",
+    "answer": "http://vocab.getty.edu/tgn/1029392",
+    "alone": true,
+    "why": "Great Warley, in Essex."
+  },
+  {
+    "record": "FENN/0085",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0085",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Rodmarton",
+    "answer": "http://vocab.getty.edu/tgn/7026719",
+    "alone": true,
+    "why": "The village in Gloucestershire."
+  },
+  {
+    "record": "FENN/0085",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mr E. Barnsley",
+    "answer": "http://id.loc.gov/authorities/names/n77001284",
+    "alone": false,
+    "why": "Ernest Barnsley, at Rodmarton."
+  },
+  {
+    "record": "FENN/0086",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0086",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Rodmarton",
+    "answer": "http://vocab.getty.edu/tgn/7026719",
+    "alone": true,
+    "why": "The village in Gloucestershire."
+  },
+  {
+    "record": "FENN/0087",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0087",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Rodmarton",
+    "answer": "http://vocab.getty.edu/tgn/7026719",
+    "alone": true,
+    "why": "The village in Gloucestershire."
+  },
+  {
+    "record": "FENN/0088",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0088",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Sapperton",
+    "answer": "http://vocab.getty.edu/tgn/4010098",
+    "alone": true,
+    "why": "Three English villages have this name. Gimson and the Barnsleys worked at the one in Gloucestershire."
+  },
+  {
+    "record": "FENN/0088",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mr Gimson",
+    "answer": "http://id.loc.gov/authorities/names/n80138978",
+    "alone": false,
+    "why": "Ernest Gimson, at Sapperton."
+  },
+  {
+    "record": "FENN/0089",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0089",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Sapperton",
+    "answer": "http://vocab.getty.edu/tgn/4010098",
+    "alone": true,
+    "why": "Three English villages have this name. Gimson and the Barnsleys worked at the one in Gloucestershire."
+  },
+  {
+    "record": "FENN/0090",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0090",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Athelhampton, Puddletown",
+    "answer": "http://vocab.getty.edu/tgn/7011283",
+    "alone": true,
+    "why": "Puddletown, in Dorset."
+  },
+  {
+    "record": "FENN/0091",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0091",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Athelhampton, Puddletown",
+    "answer": "http://vocab.getty.edu/tgn/7011283",
+    "alone": true,
+    "why": "Puddletown, in Dorset."
+  },
+  {
+    "record": "FENN/0092",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0092",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Athelhampton, Puddletown",
+    "answer": "http://vocab.getty.edu/tgn/7011283",
+    "alone": true,
+    "why": "Puddletown, in Dorset."
+  },
+  {
+    "record": "FENN/0093",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0093",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Wells",
+    "answer": "http://vocab.getty.edu/tgn/7011241",
+    "alone": true,
+    "why": "The city in Somerset: the name alone, and there are others."
+  },
+  {
+    "record": "FENN/0094",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0094",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Wells",
+    "answer": "http://vocab.getty.edu/tgn/7011241",
+    "alone": true,
+    "why": "The city in Somerset: the name alone, and there are others."
+  },
+  {
+    "record": "FENN/0095",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0095",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Dorchester",
+    "answer": "http://vocab.getty.edu/tgn/7011284",
+    "alone": true,
+    "why": "The county town of Dorset, not the Oxfordshire village: Fenn worked in the western counties."
+  },
+  {
+    "record": "FENN/0096",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0096",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Sherborne",
+    "answer": "http://vocab.getty.edu/tgn/7011277",
+    "alone": true,
+    "why": "The Dorset town, not the Gloucestershire village, for the same reason."
+  },
+  {
+    "record": "FENN/0097",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0097",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Bath",
+    "answer": "http://vocab.getty.edu/tgn/7011197",
+    "alone": true,
+    "why": "The city in Somerset."
+  },
+  {
+    "record": "FENN/0098",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0098",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Exeter",
+    "answer": "http://vocab.getty.edu/tgn/7011953",
+    "alone": true,
+    "why": "The city in Devon."
+  },
+  {
+    "record": "FENN/0099",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0099",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Kew",
+    "answer": "http://vocab.getty.edu/tgn/4005652",
+    "alone": true,
+    "why": "Kew, where the Royal Botanic Gardens are."
+  },
+  {
+    "record": "FENN/0100",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0100",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Kew",
+    "answer": "http://vocab.getty.edu/tgn/4005652",
+    "alone": true,
+    "why": "Kew, where the Royal Botanic Gardens are."
+  },
+  {
+    "record": "FENN/0101",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0101",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Taunton",
+    "answer": "http://vocab.getty.edu/tgn/7011240",
+    "alone": true,
+    "why": "The Somerset town."
+  },
+  {
+    "record": "FENN/0102",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "alone": true,
+    "why": "His wife took some of the later photographs."
+  },
+  {
+    "record": "FENN/0102",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Dunster",
+    "answer": "http://vocab.getty.edu/tgn/1029095",
+    "alone": true,
+    "why": "The village in Somerset."
+  },
+  {
+    "record": "FENN/0103",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "alone": true,
+    "why": "His wife took some of the later photographs."
+  },
+  {
+    "record": "FENN/0103",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Dunster",
+    "answer": "http://vocab.getty.edu/tgn/1029095",
+    "alone": true,
+    "why": "The village in Somerset."
+  },
+  {
+    "record": "FENN/0104",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man, surname alone."
+  },
+  {
+    "record": "FENN/0104",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Lyme Regis",
+    "answer": "http://vocab.getty.edu/tgn/7011292",
+    "alone": true,
+    "why": "The town in Dorset."
+  },
+  {
+    "record": "FENN/0104",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "alone": false,
+    "why": "The photographer's wife. The project's own."
+  },
+  {
+    "record": "FENN/0105",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0105",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "The invented house."
+  },
+  {
+    "record": "FENN/0105",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mr Tipping",
+    "answer": "http://id.loc.gov/authorities/names/nr95041924",
+    "alone": false,
+    "why": "H. Avray Tipping, of Country Life."
+  },
+  {
+    "record": "FENN/0106",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "H. Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The photographer, as the volunteers copied him from most cards. Met in the archive as Fenn, Harold, photographer."
+  },
+  {
+    "record": "FENN/0106",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The town; the Institute is a body, not a place."
+  },
+  {
+    "record": "FENN/0106",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mr Mawson",
+    "answer": "http://id.loc.gov/authorities/names/n80056768",
+    "alone": false,
+    "why": "Thomas Mawson."
+  },
+  {
+    "record": "FENN/0106",
+    "lesson": 16,
+    "tag": "People shown",
+    "written": "Mr Thackwray",
+    "answer": "own:thackwray-josiah-the-younger",
+    "alone": false,
+    "why": "The younger Josiah. The photograph is of 1909 or later and the founder died in 1907: the date on the card decides between the two."
+  },
+  {
+    "record": "FENN/0107",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0107",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0108",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0108",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0109",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0109",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0110",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0110",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0111",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0111",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0112",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0112",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0113",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0113",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0114",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0114",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0115",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0115",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0116",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0116",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0117",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0117",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0118",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0118",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0119",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0119",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0120",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0120",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0121",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0121",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0122",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "alone": true,
+    "why": "His wife took some of the later photographs."
+  },
+  {
+    "record": "FENN/0122",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0123",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "alone": true,
+    "why": "His wife took some of the later photographs."
+  },
+  {
+    "record": "FENN/0123",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0124",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "alone": true,
+    "why": "His wife took some of the later photographs."
+  },
+  {
+    "record": "FENN/0124",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0125",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "alone": true,
+    "why": "His wife took some of the later photographs."
+  },
+  {
+    "record": "FENN/0125",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0126",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "alone": true,
+    "why": "His wife took some of the later photographs."
+  },
+  {
+    "record": "FENN/0126",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Otterleigh, nr Taunton",
+    "answer": "own:otterleigh",
+    "alone": true,
+    "why": "An invented house: no gazetteer has it. Taunton is the signpost, not the place; the key takes either, so long as you can say which you meant.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0127",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0127",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hallatrow",
+    "answer": "http://vocab.getty.edu/tgn/7449807",
+    "alone": true,
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+  },
+  {
+    "record": "FENN/0128",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0128",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hallatrow",
+    "answer": "http://vocab.getty.edu/tgn/7449807",
+    "alone": true,
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+  },
+  {
+    "record": "FENN/0129",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0129",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hallatrow",
+    "answer": "http://vocab.getty.edu/tgn/7449807",
+    "alone": true,
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+  },
+  {
+    "record": "FENN/0130",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0130",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hallatrow",
+    "answer": "http://vocab.getty.edu/tgn/7449807",
+    "alone": true,
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+  },
+  {
+    "record": "FENN/0131",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0131",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hallatrow",
+    "answer": "http://vocab.getty.edu/tgn/7449807",
+    "alone": true,
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+  },
+  {
+    "record": "FENN/0132",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0132",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hallatrow",
+    "answer": "http://vocab.getty.edu/tgn/7449807",
+    "alone": true,
+    "why": "A real village in Somerset, where the invented Hallatrow Court is put."
+  },
+  {
+    "record": "FENN/0133",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0133",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0134",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0134",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0135",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0135",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0136",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0136",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0137",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "alone": true,
+    "why": "His wife took some of the later photographs."
+  },
+  {
+    "record": "FENN/0137",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0138",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "alone": true,
+    "why": "His wife took some of the later photographs."
+  },
+  {
+    "record": "FENN/0138",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0139",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "alone": true,
+    "why": "His wife took some of the later photographs."
+  },
+  {
+    "record": "FENN/0139",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0140",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "alone": true,
+    "why": "His wife took some of the later photographs."
+  },
+  {
+    "record": "FENN/0140",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Hestercombe, nr Taunton",
+    "answer": "http://vocab.getty.edu/tgn/8698006",
+    "alone": true,
+    "why": "Hestercombe is in Cheddon Fitzpaine; Taunton is the signpost.",
+    "or": "http://vocab.getty.edu/tgn/7011240"
+  },
+  {
+    "record": "FENN/0141",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0141",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The town; the Institute is a body, not a place."
+  },
+  {
+    "record": "FENN/0142",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0142",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The town; the Institute is a body, not a place."
+  },
+  {
+    "record": "FENN/0143",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0143",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The town; the Institute is a body, not a place."
+  },
+  {
+    "record": "FENN/0144",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0144",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The town; the Institute is a body, not a place."
+  },
+  {
+    "record": "FENN/0145",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0145",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The town; the Institute is a body, not a place."
+  },
+  {
+    "record": "FENN/0146",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Harold Fenn",
+    "answer": "own:fenn-harold",
+    "alone": true,
+    "why": "The same man in full."
+  },
+  {
+    "record": "FENN/0146",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The town; the Institute is a body, not a place."
+  },
+  {
+    "record": "FENN/0147",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "alone": true,
+    "why": "His wife took some of the later photographs."
+  },
+  {
+    "record": "FENN/0147",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The town; the Institute is a body, not a place."
+  },
+  {
+    "record": "FENN/0148",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "alone": true,
+    "why": "His wife took some of the later photographs."
+  },
+  {
+    "record": "FENN/0148",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The town; the Institute is a body, not a place."
+  },
+  {
+    "record": "FENN/0149",
+    "lesson": 16,
+    "tag": "Photographer",
+    "written": "Mrs Fenn",
+    "answer": "own:fenn-mrs",
+    "alone": true,
+    "why": "His wife took some of the later photographs."
+  },
+  {
+    "record": "FENN/0149",
+    "lesson": 16,
+    "tag": "Place",
+    "written": "Marrowfield, the Institute",
+    "answer": "own:marrowfield",
+    "alone": true,
+    "why": "The town; the Institute is a body, not a place."
+  }
+]

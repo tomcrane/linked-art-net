@@ -287,6 +287,7 @@ switch (args[0])
         var made = LinkedArtNet.Alignment.Training.TrainingSet.Make(training, int.Parse(Option("--ordinary") ?? "400"), int.Parse(Option("--seed") ?? "1894"));
         Console.WriteLine($"{training}: {made.Ordinary:N0} ordinary records and {made.Planted:N0} planted; {made.Names:N0} names in the key, {made.Alone:N0} expected to be settled with no person.");
         Console.WriteLine($"{training}: the archive, {made.Descriptions:N0} descriptions with {made.ArchiveNames:N0} names in its key.");
+        Console.WriteLine($"{training}: the photographs, {made.Photographs:N0} rows with {made.PhotographNames:N0} names in their key.");
         return 0;
     }
 

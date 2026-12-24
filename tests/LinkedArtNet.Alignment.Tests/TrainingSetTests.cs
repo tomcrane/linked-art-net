@@ -115,4 +115,37 @@ public class TrainingSetTests
         }
         finally { File.Delete(file); }
     }
+
+    [Fact]
+    public void The_photographs_are_made_as_a_spreadsheet_a_confirmed_reading_reads_with_a_key_line_for_every_name()
+    {
+        List<TrainingPhotographs.Row> rows =
+        [
+            new("F/1", "The border, \"grey\"", "H. Fenn", "July 1908", "Otterleigh, nr Taunton", "Miss Wynter; Mrs Prowse", Archive: "ASH/1",
+                Answers: [new("Photographer", "H. Fenn", "own:fenn"), new("Place", "Otterleigh, nr Taunton", "own:otterleigh", Or: "tgn:7011240"),
+                    new("People shown", "Miss Wynter", "own:wynter", false), new("People shown", "Mrs Prowse", "own:prowse", false)]),
+            new("F/2", "The lawn", "H. Fenn", "1909", "Bath", "Miss Wynter and Miss Marsh",
+                Answers: [new("Photographer", "H. Fenn", "own:fenn"), new("Place", "Bath", "tgn:7011197"), new("People shown", "Miss Wynter and Miss Marsh", "own:wynter", false, Or: "own:marsh")]),
+        ];
+        var key = TrainingPhotographs.Key(rows);
+        Assert.Equal(["F/1", "F/1", "F/1", "F/1", "F/2", "F/2", "F/2"], key.Select(k => k.Record));
+        Assert.Equal(("http://vocab.getty.edu/tgn/7011197", TrainingPhotographs.Lesson), (key[5].Answer, key[5].Lesson));
+        Assert.Throws<InvalidDataException>(() => TrainingPhotographs.Key([rows[0] with { People = "Miss Wynter" }]));   // an answer for a name the cell does not have
+
+        var file = Path.Combine(Path.GetTempPath(), "training-" + Guid.NewGuid().ToString("N") + ".csv");
+        try
+        {
+            File.WriteAllText(file, TrainingPhotographs.Csv(rows));
+            var described = SourceReadings.Describe(file);
+            Assert.Equal((SourceReadings.Delimited, 2), (described.Format, described.Records));
+            Assert.Equal(TrainingPhotographs.Columns, described.Fields.Select(f => f.Name));
+            var trial = SourceReadings.Try(file, "photographs", [new("Number", "number"), new("Title", "title"), new("Date", "date"),
+                new("Photographer", "person"), new("People shown", "person", Separator: ";"), new("Place", "place")]);
+            Assert.Equal((2, 0, 0), (trial.Records, trial.NoNumber, trial.Repeated));
+            Assert.Equal("The border, \"grey\"", trial.First[0].Title);
+            // every name the key has is a name the reading yields from that row, written the same: the cell joined by "and" comes whole
+            foreach (var line in key) Assert.Contains(trial.First.Single(r => r.Number == line.Record).Names.SelectMany(n => n.Values), v => v == line.Written);
+        }
+        finally { File.Delete(file); }
+    }
 }

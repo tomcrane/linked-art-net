@@ -118,15 +118,17 @@ HIS WORDS THAT GOVERN WHAT FOLLOWS:
    (real places, anything with people; captioned "a drawing, not a photograph"), 23 of 54 made by the owner with
    an image generator for the invented places and finished to match, 31 still to make; he may give them IIIF
    addresses, and the spreadsheet then gains a column for the address.
-   THE PHOTOGRAPHS' OUTPUT READ (training-ada, 2026-12-24-165716), his word on (a) and (b), 2026-12-24: "yes that makes sense"; BEING BUILT with the link: (a) the
-   people SHOWN are written as MAKERS beside the photographer (one "person" kind, and a person's first answer is
-   maker): untrue as written; proposed: a person or body column says what they are to the record, "made it" or
-   "is shown or spoken of"; (b) a row is written in the library's shape, a text (LinguisticObject) with a copy:
-   proposed: the page asks once what a record of the file is (a text, an image, another object), an image being an
-   object that shows a visual work, its people and places what the image shows; (c) the date is written as a
-   publishing; with (b) it is when the thing was made; (d) the Output page speaks of the archive but not of such a
-   source, and its count of undecided fields is the library's alone. Being built meanwhile: a column as the number
-   of another record of the project (the Archive ref).
+   WHAT A RECORD IS AND WHAT A NAME IS TO IT, DONE 2026-12-24 (7ea3ed1), after the photographs' first output wrote
+   the people shown as makers, a row as a text and its date as a publishing: the page asks what a row is (text,
+   image, object) and, of each column of names, what they are to the record (made it, is shown in it, is what it
+   is about, where it was made; his word: shown and about are different, a building is a place); a column can be
+   the number of another record of the project and is written as a link (Archive ref -> the archive's file). Seen
+   on training-ada by changing the saved reading: FENN/0014 is an object made by Fenn in June 1911 that shows an
+   image representing the place and the four people; FENN/0001 links to archive/set/WYN_5_1. The Output page names
+   the source and its undecided fields. Guide step 9 and both pictures changed. STILL: an "object" record has no
+   place for what it shows or is about (the examples give none without a visual or textual work), so a subject
+   column is refused for it; changing a reading's roles moves the names to new contexts, matched again, and the
+   old contexts' strings stay (not read at the desk); bracketed roles on makers are not read for an image.
    HIS WORD, 2026-12-24: the choices a person has for a file's fields should cover WHAT LINKED ART CAN SAY, checked
    against its examples (a building is a place; an image can be ABOUT a thing as well as show it); going beyond
    Linked Art (richer statements read from description, doc 21) comes later: Linked Art is meant to be simpler than

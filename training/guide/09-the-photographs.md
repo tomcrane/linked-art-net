@@ -31,11 +31,17 @@ DO:
 
 The page **How is this file read?** opens. Nothing has been read yet.
 
-![The page that asks what each column is, with samples from the file](img/09-how-read.png)
-
 NOTICE what the page gives you for each column: how many rows have a value, how many different values, and a few
 of the values themselves. Three choices are already made, from the columns' names alone, and the page says they
 are a guess.
+
+## Say what a row is
+
+DO: under **What is a row of this file?** choose "an image (a photograph, a print, a drawing)".
+
+The page does not guess this, and it matters. A book is written as a text with its copies. A photograph is
+written as one object: its date is when it was taken, and whoever made it is its maker. And a photograph SHOWS
+things, which a column of names can then say.
 
 ## Say what each column is
 
@@ -43,23 +49,33 @@ DO, in the column **What it is**:
 
 - `Number`: the record's number. `Title`: its title. `Date`: its date. Check the three guesses against the
   samples and leave them.
-- `Photographer`: a person. Leave "names as spoken (forename first)": Fenn did not write "Fenn, Harold".
-- `Place`: a place.
+- `Photographer`: a person. Leave "names as spoken (forename first)": Fenn did not write "Fenn, Harold". Then say
+  what the person is to the photograph: "made it".
+- `Place`: a place, and "is shown in it". A house or a garden is given as a place.
 - `People shown`: a person. Look at its samples: "Miss Wynter; Mrs Prowse" is two people in one cell. The page has
-  seen the semicolons too ("may divide a list: ; in 7"). Choose "several, divided by ;".
+  seen the semicolons too ("may divide a list: ; in 7"). Choose "several, divided by ;", and "is shown in it".
 - `Description`: a note.
-- `Negative` and `Archive ref`: leave as not read.
+- `Archive ref`: the number of another record in this project.
+- `Negative`: leave as not read.
+
+![What a row is, and what each column is, with samples from the file](img/09-how-read.png)
+
+Each column of names has to say what its names are to the record, and the page will not go on until it does.
+Say "made it" of the people shown and Mrs Prowse would be written as having taken her own photograph.
+"Is shown in it" and "is what it is about" are different things: a portrait shows its sitter; a cartoon may be
+about a man it does not show. These photographs only show.
 
 ## See what it would give, before anything is saved
 
 DO: press **Show what this reading gives**.
 
-![What the reading would give: the counts, and the first records as they would be read](img/09-dry-run.png)
+![What the reading would give: the counts, the names by what they are to a record, and the numbers of other records](img/09-dry-run.png)
 
 NOTICE:
 
 - All 149 rows would be read, no number is missing and none is used twice. One date holds no year ("n.d.").
-- 28 different people and 29 different places would be gathered.
+- 4 different people made the photographs, 25 are shown in them, and 29 places are shown.
+- `Archive ref` holds one number, WYN/5/1, in twelve rows, and it IS the number of a record the project holds.
 - The first twenty records are listed as they would be read, each name on a line of its own. Read down them.
   FENN/0001 has three people, as it should.
 
@@ -79,7 +95,7 @@ read**, which shows the choices you made and lets you change them.
 
 ## What the rules could do with a man's own shorthand
 
-The file brought 57 new names. About a third were settled by the rules, about a quarter wait at the desk, and
+The file brought nearly sixty new names. About a third were settled by the rules, about a quarter wait at the desk, and
 the rest were kept as the project's own with nothing found. That is a much smaller share than the library's, and
 the reason is on the cards.
 
@@ -111,7 +127,18 @@ OPEN **The desk** again and choose the places.
 
 Twelve rows have something in `Archive ref`: `WYN/5/1`. Search the project for that reference. It is a file in
 Miss Wynter's papers: "Photographs by Harold Fenn". The prints she was sent and the negatives he kept
-are the same photographs, in two catalogues, and only this column says so.
+are the same photographs, in two catalogues, and only this column says so. Because you said what the column is,
+the output links each of the twelve to that file.
+
+## The output
+
+OPEN **Output**. The page now says the photographs are written too, each as one object, and names the one
+column still undecided (`Negative`). Press **Write the output**, then find FENN/0014, "Otterleigh. The garden
+party".
+
+NOTICE: it is an object, made by H. Fenn in June 1911. It shows an image, and the image shows Otterleigh, Mrs
+Prowse, Miss Wynter, Col. Fane and the Misses Herapath. Nobody but Fenn made it. Now open FENN/0001 and follow
+its related record into the archive.
 
 ## Check yourself
 

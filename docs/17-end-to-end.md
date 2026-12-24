@@ -128,8 +128,12 @@ identifiers.
   is: every description, at each level, is a record with the one it is a part of, and the people, families,
   bodies, places, subjects and genres it tags (as the material's creator, as index terms, or marked in its title
   and prose) are gathered as names of their own contexts, with any authority identifier written on them. Taken on
-  "New project" and added from Settings as a source of its own. `GAP` Prose that tags no names is kept as text and
-  not read for them; the archive's descriptions are not written to the output yet.
+  "New project" and added from Settings as a source of its own. Written to the output by its levels:
+  a set for each level that is part of the level above, an object for each item, the prose as notes under the
+  archive's headings, a creator as who made or gathered it, the other names as what it is about, and a number it
+  gives of a record of another of the project's sources as a link to that record. `GAP` Prose that tags no names
+  is kept as text and not read for them; which descriptions are left out (a closed file) is set by a command,
+  not from a page.
 
 ## 3. Gather the text
 

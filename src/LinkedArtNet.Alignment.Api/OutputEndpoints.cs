@@ -102,7 +102,7 @@ public static class OutputEndpoints
         var saved = ProjectManifest.FromJson(project.ManifestJson).Output;
         var systems = saved.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();
         var kinds = OutputKinds.All.Select(k => new Wire.OutputProfileKind(k.Key, k.Value, OutputProfiles.Offered.Contains(k.Key), [.. OutputProfiles.ConceptsFor(k.Key).Select(c => new Wire.OutputConcept(c.Id, c.Label))])).ToList();
-        // an archive's descriptions have no table of fields and are not written yet: where no system is named, one that is written by its fields comes first
+        // an archive's descriptions have no table of fields: where no system is named, one that is written by its fields comes first
         var archives = systems.Where(k => saved[k].IsArchive).ToList();
         var byFields = systems.Except(archives).ToList();
         var which = system ?? (saved.Count == 1 ? saved.Keys.Single() : byFields.Count == 1 ? byFields[0] : byFields.FirstOrDefault(k => string.Equals(k, "library", StringComparison.OrdinalIgnoreCase)) ?? byFields.FirstOrDefault() ?? systems.FirstOrDefault());

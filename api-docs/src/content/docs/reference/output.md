@@ -129,7 +129,7 @@ that is an archive's descriptions is passed over when none is named and the proj
 | `rows` | each row: `index`, `field`, `code`, `name` (the field in plain words, where known), `records`, `values`, `sample`, `as`, `kind`, `label`, `on` (`work` or `copy`), `administrative`, `reason`, `changeable`, `matches`, `then` |
 | `kinds` | what a row can become: `as`, `means`, `offered` (a row may be changed to it by the request below), and `kinds`, the concepts to choose among where it needs one |
 | `credit` | where the profile's first decisions came from |
-| `archive` | `true` where the system is an archive's descriptions (EAD): it is written by its levels and has no table of fields, so `rows` is empty and nothing is undecided. Its descriptions are not written to the output yet |
+| `archive` | `true` where the system is an archive's descriptions (EAD): it is written by its levels and has no table of fields, so `rows` is empty and nothing is undecided |
 | `archives` | the project's systems that are an archive's descriptions |
 
 A row's `as` is `null` while undecided, and `nothing` when a person has left it out, which needs a `reason`.

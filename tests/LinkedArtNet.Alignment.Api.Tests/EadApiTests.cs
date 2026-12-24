@@ -210,10 +210,64 @@ public class EadApiTests(ApiFixture fixture)
             Assert.Equal([("archive", 4, true)], (await api.ProjectExportsAsync(lena, key)).Systems.Select(s => (s.System, s.Records, s.Ready)));
             var profile = await api.OutputProfileAsync(lena, key, null);
             Assert.True(profile is { Saved: true, System: "archive", Archive: true, Undecided: 0, Rows.Count: 0 });
-            // nothing is written of an archive's descriptions yet, and the job says so
+            // its output is its descriptions and the entities they name: no records step
             var writing = await fixture.EndedAsync(api, lena, (await api.AskAsync(lena, new JobRequest("write-output", key, Asked(new { export = started.Export, folder = "try", system = "archive" })))).Id, 120);
-            Assert.NotEqual("done", writing.State);
-            Assert.Contains("not written to the output yet", writing.Error);
+            Assert.Equal("done", writing.State);
+            var wrote = writing.Result!.Value;
+            Assert.Equal(JsonValueKind.Null, wrote.GetProperty("records").ValueKind);
+            Assert.Equal((4, 4, 0), (wrote.GetProperty("archive").GetProperty("read").GetInt32(), wrote.GetProperty("archive").GetProperty("sets").GetInt32(), wrote.GetProperty("archive").GetProperty("items").GetInt32()));
+            var folder = Path.Combine(fixture.Output, key, "try");
+            using var top = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "archive", "set", "QP.json")));
+            Assert.Equal("Set", top.RootElement.GetProperty("type").GetString());
+            Assert.True(top.RootElement.TryGetProperty("created_by", out _));
+            Assert.True(File.Exists(Path.Combine(folder, "archive", "set", "QP_1.json")));
+        }
+        finally { options.NewProjectsBy = by; }
+    }
+
+    [ApiFact]
+    public async Task A_library_and_an_archive_are_written_together_and_a_description_links_to_the_record_it_gives_the_number_of()
+    {
+        var api = fixture.Client();
+        var options = fixture.Factory.Services.GetRequiredService<ApiOptions>();
+        var by = options.NewProjectsBy;
+        var key = Key();
+        var lena = "lena-" + key;
+        try
+        {
+            options.NewProjectsBy = "anyone";
+            var started = (await api.StartProjectAsync(lena, new(key, "A library", File: "books.xml"), Bytes(Marc(("b1", "Aardvark, Ann"), ("b2", "Badger, Bob")))))!;
+            await fixture.EndedAsync(api, lena, started.Job, 120);
+            Assert.Equal("done", (await fixture.EndedAsync(api, lena, (await api.AskAsync(lena, new JobRequest("build-project", key, Asked(new { export = started.Export, from = "reconcile" })))).Id, 120)).State);
+            var ead = Ead.Replace("<did><unitid>QP/2</unitid><unittitle>Notebooks</unittitle></did>",
+                "<did><unitid>QP/2</unitid><unittitle>Notebooks</unittitle></did><relatedmaterial><p>Her copy is in the library: <bibref><title>A book</title> <num type=\"library\">b2</num></bibref>.</p></relatedmaterial><c02 level=\"item\"><did><unitid>QP/2/1</unitid><unittitle>A notebook</unittitle><unitdate normal=\"1903-04\">April 1903</unitdate></did></c02>");
+            var added = (await api.AddExportAsync(lena, key, "archive", "papers.xml", null, Bytes(ead)))!;
+            Assert.Equal("done", (await fixture.EndedAsync(api, lena, added.Job, 120)).State);
+            Assert.Equal("done", (await fixture.EndedAsync(api, lena, (await api.AskAsync(lena, new JobRequest("match-new", key, Asked(new { })))).Id, 120)).State);
+
+            // asked for as the workbench asks: the library's export and system; the archive is written after the records
+            var writing = await fixture.EndedAsync(api, lena, (await api.AskAsync(lena, new JobRequest("write-output", key, Asked(new { export = started.Export, folder = "both", system = "library", use = "full" })))).Id, 120);
+            Assert.Equal("done", writing.State);
+            var wrote = writing.Result!.Value;
+            Assert.Equal(2, wrote.GetProperty("records").GetProperty("written").GetInt32());
+            Assert.Equal((5, 4, 1), (wrote.GetProperty("archive").GetProperty("read").GetInt32(), wrote.GetProperty("archive").GetProperty("sets").GetInt32(), wrote.GetProperty("archive").GetProperty("items").GetInt32()));
+
+            var folder = Path.Combine(fixture.Output, key, "both");
+            var project = (await fixture.Store.GetProjectAsync(key))!;
+            string FileOf(string address) => Path.Combine(folder, address[project.IdentifierBase.TrimEnd('/').Length..].Trim('/').Replace('/', Path.DirectorySeparatorChar) + ".json");
+            using var notebooks = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "archive", "set", "QP_2.json")));
+            var link = Assert.Single(notebooks.RootElement.GetProperty("attributed_by").EnumerateArray()).GetProperty("assigned")[0].GetProperty("id").GetString()!;
+            Assert.EndsWith("/b2", link);
+            Assert.True(File.Exists(FileOf(link)), link);   // the library's record was written, and is what the link leads to
+            using var item = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "archive", "item", "QP_2_1.json")));
+            Assert.Equal("HumanMadeObject", item.RootElement.GetProperty("type").GetString());
+            Assert.EndsWith("archive/set/QP_2", item.RootElement.GetProperty("member_of")[0].GetProperty("id").GetString());
+            // who the top description names as its creator is an entity of the project's with a document of its own
+            using var top = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "archive", "set", "QP.json")));
+            Assert.True(File.Exists(FileOf(top.RootElement.GetProperty("created_by").GetProperty("carried_out_by")[0].GetProperty("id").GetString()!)));
+
+            // what was written is looked through: the sets and the object are counted with the rest
+            Assert.DoesNotContain("NOT written", string.Join("\n", (await api.LinesAsync(lena, writing.Id)).Select(l => l.Text)));
         }
         finally { options.NewProjectsBy = by; }
     }

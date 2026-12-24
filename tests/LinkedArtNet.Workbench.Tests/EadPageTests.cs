@@ -119,9 +119,9 @@ public class EadPageTests(WorkbenchFixture wb)
             Assert.DoesNotContain("Not decided yet", archive);
             var output = await lena.GetStringAsync($"/p/{ds}/output");
             Assert.Contains("Write the output</button>", output);
-            Assert.Contains("id=\"archive-not-written\"", output);
+            Assert.Contains("id=\"archive-written\"", output);
 
-            // the output is written: the library's records, and the archive's descriptions said not to be
+            // the output is written: the library's records, then the archive's descriptions
             Assert.Equal(HttpStatusCode.Redirect, (await WorkbenchFixture.PostFormAsync(lena, $"/p/{ds}/output?handler=Write", $"/p/{ds}/output", [])).StatusCode);
             var written = "";
             for (var until = DateTime.UtcNow.AddSeconds(120); DateTime.UtcNow < until; await Task.Delay(500))
@@ -131,6 +131,14 @@ public class EadPageTests(WorkbenchFixture wb)
             }
             Assert.Contains("The last writing ended at", written);
             Assert.DoesNotContain("did not finish", written);
+            // what it holds counts the archive's sets with the rest, and a set's page answers
+            var output2 = wb.Backend.Services.GetRequiredService<IConfiguration>()["Api:Folders:Output"]!;
+            var set = Directory.EnumerateFiles(Path.Combine(output2, ds), "QP_1.json", SearchOption.AllDirectories).Single();
+            var folder = Path.GetFileName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(set)!)!)!);
+            Assert.Matches(@"set \(\d+\)", written);
+            var page = await lena.GetAsync($"/p/{ds}/output/{folder}?id=archive/set/QP_1");
+            Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+            Assert.Contains("Correspondence", await page.Content.ReadAsStringAsync());
         }
         finally { options.NewProjectsBy = by; }
     }

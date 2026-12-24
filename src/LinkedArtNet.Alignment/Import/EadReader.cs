@@ -179,6 +179,16 @@ public static class EadReader
         Field("parent", parent);
         foreach (var extent in Children(did, "physdesc").Concat(Children(did, "physdescstructured"))) Field("extent", Plain(extent));
         foreach (var summary in Children(did, "abstract")) Field("abstract", Paragraphs(summary));
+        foreach (var keeper in Children(did, "repository")) Field("repository", Plain(keeper));
+        // the numbers and targets the description itself gives (never those of a description below it): one that is the number
+        // of a record of another of the project's sources is what makes a link to that record when the output is written
+        foreach (var e in Own(description).Where(o => o.Name.LocalName != "dsc" && !Component.IsMatch(o.Name.LocalName)).SelectMany(o => o.DescendantsAndSelf()))
+        {
+            if (e.Name.LocalName == "num") Field("related", Plain(e));
+            else if (e.Name.LocalName is "ref" or "extref" or "archref" or "bibref" or "ptr" or "extptr")
+                foreach (var attribute in e.Attributes().Where(x => x.Name.LocalName is "href" or "target"))
+                    Field("related", attribute.Value.Trim());
+        }
         var prose = Own(description).Where(e => Prose.Any(p => p.Element == e.Name.LocalName)).ToList();
         foreach (var e in prose) Field(Prose.First(p => p.Element == e.Name.LocalName).Field, Paragraphs(e));
 

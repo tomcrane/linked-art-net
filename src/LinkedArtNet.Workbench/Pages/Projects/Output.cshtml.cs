@@ -86,7 +86,7 @@ public sealed class OutputModel(IAlignmentApi api) : BackendProjectPageModel(api
         if (!Can(Roles.Operator)) return Forbid();
         await ReadWritingAsync(ct);
         if (Writing is { Ended: false }) return Flash("A writing is already under way.", new { dataset = Dataset, folder = (string?)null });
-        if (Profile is not { Saved: true, Archive: false, ExportState: "ready", Export: { } export, System: { } system }) return Flash("The output cannot be written from here yet: see below.", new { dataset = Dataset, folder = (string?)null });
+        if (Profile is not { Saved: true, ExportState: "ready", Export: { } export, System: { } system }) return Flash("The output cannot be written from here yet: see below.", new { dataset = Dataset, folder = (string?)null });
         var folder = DateTime.Now.ToString("yyyy-MM-dd-HHmmss");
         if ((await Api.OutputFoldersAsync(Reviewer, Dataset, ct)).Any(f => string.Equals(f.Name, folder, StringComparison.OrdinalIgnoreCase)))
             return Flash($"There is already a folder {folder}: press again in a moment.", new { dataset = Dataset, folder = (string?)null });

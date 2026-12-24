@@ -1790,8 +1790,8 @@ public sealed record OutputFolder(string Name, DateTimeOffset? Written, bool Ind
 /// <param name="Rows">The rows, in the profile's order.</param>
 /// <param name="Kinds">What a row can become, each with what it means, whether a page may choose it, and the kinds of note, number or name to choose among where it needs one.</param>
 /// <param name="Credit">Where the profile's first decisions came from.</param>
-/// <param name="Archive">The system is an archive's descriptions (EAD): it is written by its levels and has no table of fields, so there are no rows and nothing to decide; its descriptions are not written to the output yet.</param>
-/// <param name="Archives">The project's systems that are an archive's descriptions: not written to the output yet.</param>
+/// <param name="Archive">The system is an archive's descriptions (EAD): it is written by its levels and has no table of fields, so there are no rows and nothing to decide.</param>
+/// <param name="Archives">The project's systems that are an archive's descriptions: written by their levels, after the records.</param>
 public sealed record OutputProfileView(bool Saved, string? System, IReadOnlyList<string> Systems, string? Export, string ExportState, int Records, int Undecided,
     IReadOnlyList<OutputProfileRow> Rows, IReadOnlyList<OutputProfileKind> Kinds, string? Credit, bool Archive = false, IReadOnlyList<string>? Archives = null);
 

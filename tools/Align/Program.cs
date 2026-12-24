@@ -525,7 +525,9 @@ switch (args[0])
             }
             catch (LinkedArtNet.Alignment.Jobs.JobRefusalException) { Console.Error.WriteLine("  the project has no saved output profile for other records (and none was named with --links-to and --works): every address is written as a web page"); }
         var archive = await LinkedArtNet.Alignment.Output.OutputRuns.WriteArchiveAsync(store, archiveProject, descriptions, archiveFolder, otherSystem, workPath, Option("--written"),
-            int.TryParse(Option("--limit"), out var some) ? some : null, Option("--under"), new Progress<string>(m => Console.Error.WriteLine($"  {m}")));
+            int.TryParse(Option("--limit"), out var some) ? some : null, Option("--under"), new Progress<string>(m => Console.Error.WriteLine($"  {m}")),
+            // --archive-system <name>: the project's name for the source the descriptions are of (EAD: the name it was added under)
+            archiveSystem: Option("--archive-system"));
         foreach (var line in archive.Summary) Console.WriteLine(line);
         return 0;
     }

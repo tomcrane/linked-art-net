@@ -25,10 +25,12 @@ public static class OutputRuns
     /// of the project's other records (<paramref name="otherSystem"/>, whose documents are at <paramref name="workPath"/> below the
     /// project's address) becomes a link between the two documents, but only to a record that was WRITTEN: a profile leaves some
     /// out whole, and a link to one of those would lead nowhere, so the folder of the written works is looked in
-    /// (<paramref name="writtenFolder"/>, or where this folder already holds them). Write the records first.
+    /// (<paramref name="writtenFolder"/>, or where this folder already holds them). Write the records first. The export is EAD, or
+    /// the first archive system's; <paramref name="archiveSystem"/> is the source system the descriptions are of, by the
+    /// project's name for it (the first archive system's own name when none is given).
     /// </summary>
     public static async Task<Archive> WriteArchiveAsync(IAlignmentStore store, Project project, string exportFile, string folder, string? otherSystem, string? workPath,
-        string? writtenFolder = null, int? limit = null, string? under = null, IProgress<string>? progress = null, CancellationToken ct = default)
+        string? writtenFolder = null, int? limit = null, string? under = null, IProgress<string>? progress = null, CancellationToken ct = default, string? archiveSystem = null)
     {
         var lines = new List<string>();
         Dictionary<string, (string, string?)>? others = null;
@@ -60,7 +62,7 @@ public static class OutputRuns
         foreach (var line in lines) progress?.Report(line);
         // what the project has decided is not written (a draft, one not open): its saved rules
         var leaveOut = project.ManifestJson is null ? [] : ProjectManifest.FromJson(project.ManifestJson).ArchiveLeaveOut;
-        var report = await new ArchiveOutput(store) { OtherRecords = others, LeaveOut = leaveOut }.WriteAsync(project.Dataset, project.IdentifierBase, exportFile, folder, limit, under, progress, ct);
+        var report = await new ArchiveOutput(store) { OtherRecords = others, LeaveOut = leaveOut, SourceSystem = archiveSystem ?? Import.DScribeArchiveCollector.DescriptionSystem }.WriteAsync(project.Dataset, project.IdentifierBase, exportFile, folder, limit, under, progress, ct);
         lines.AddRange(report.Summary());
         return new Archive(report, lines);
     }
@@ -102,7 +104,7 @@ public static class OutputRuns
             var archive = new OutputProfile { System = system, Export = exportName ?? Path.GetFileName(exportFile), ExportName = exportName, Records = descriptions, Format = OutputProfile.ArchiveFormat };
             var withArchive = new Dictionary<string, OutputProfile>(rules.Output, StringComparer.OrdinalIgnoreCase) { [system] = archive };
             await store.UpsertProjectAsync(project with { ManifestJson = (rules with { Output = withArchive }).ToJson(), UpdatedAt = DateTimeOffset.UtcNow }, ct);
-            lines.Add($"output profile: \"{system}\" is an archive's descriptions ({descriptions:N0}), which have no table of fields: nothing to decide. They are not written to the output yet.");
+            lines.Add($"output profile: \"{system}\" is an archive's descriptions ({descriptions:N0}), which have no table of fields: nothing to decide. They are written by their levels.");
             return new(true, system, 0, 0, exportName, lines);
         }
         var described = Import.ExportProfiler.Profile(exportFile, progress);
@@ -263,7 +265,7 @@ public static class OutputRuns
 public sealed class WriteOutputOperation : IJobOperation
 {
     public string Kind => "write-output";
-    public string About => "Writes a project's Linked Art output into a folder: the records of an export as works and their copies by the project's saved output profile, an archive's descriptions as sets and objects when an export of them is named, then the project's entities. With \"keep\", the folder is then kept as a version that a later one can be compared with. Reads the store and changes nothing in it.";
+    public string About => "Writes a project's Linked Art output into a folder: the records of an export as works and their copies by the project's saved output profile, an archive's descriptions as sets and objects (each source of the project that is an archive's descriptions as EAD, and an export of the first archive system's when one is named), then the project's entities. With \"keep\", the folder is then kept as a version that a later one can be compared with. Reads the store and changes nothing in it.";
     public JobNature Nature => JobNature.Reads;
     public string RequiredRole => ProjectRole.Operator;
     public bool NeedsProject => true;
@@ -294,8 +296,12 @@ public sealed class WriteOutputOperation : IJobOperation
         var folder = JobFolders.Below(JobFolders.Below(run.Folders.Output, "output", dataset), "output", name);
         var versions = keep ? JobFolders.Below(run.Folders.Versions, "kept versions", dataset) : null;
         var profile = OutputRuns.SavedProfile(project, run.Text("system"));
-        if (profile.IsArchive) throw new JobRefusalException($"The system \"{profile.System}\" is an archive's descriptions, which are not written to the output yet. The project's other systems are written, each by its own profile.");
-        var notWritten = ProjectManifest.FromJson(project.ManifestJson).Output.Where(kv => kv.Value.IsArchive).Select(kv => kv.Key).ToList();
+        // the project's sources that are an archive's descriptions (EAD): each is written after the records, from its own export.
+        // Where the profile asked for is itself an archive's, there are no records to write and the export named is that archive's.
+        var ownArchives = profile.IsArchive
+            ? [(System: profile.System, File: (string?)export)]
+            : ProjectManifest.FromJson(project.ManifestJson).Output.Where(kv => kv.Value.IsArchive).OrderBy(kv => kv.Key, StringComparer.Ordinal)
+                .Select(kv => (System: kv.Key, File: kv.Value.ExportName is { } its ? JobFolders.Below(run.Folders.Exports, "exports", its) : null)).ToList();
         var archiveExport = run.Text("archive") is { } named ? JobFolders.Below(run.Folders.Exports, "exports", named) : null;
         Directory.CreateDirectory(folder);
 
@@ -307,18 +313,29 @@ public sealed class WriteOutputOperation : IJobOperation
             run.Say(line);
         }
 
-        run.Step("records");
-        var records = await OutputRuns.WriteRecordsAsync(run.Store, project, profile, export, folder, use, limit, 40, run.Progress, ct);
-        foreach (var line in records.Summary) Tell(line);
-        if (notWritten.Count > 0) Tell($"Not written: the archive's descriptions ({string.Join(", ", notWritten)}). An archive's descriptions are not written to the output yet.");
+        OutputRuns.Records? records = null;
+        if (!profile.IsArchive)
+        {
+            run.Step("records");
+            records = await OutputRuns.WriteRecordsAsync(run.Store, project, profile, export, folder, use, limit, 40, run.Progress, ct);
+            foreach (var line in records.Summary) Tell(line);
+        }
 
         // the archive after the records, so that it links only to a record that was written
-        OutputRuns.Archive? archive = null;
+        var archives = new List<OutputRuns.Archive>();
+        string? linksTo = profile.IsArchive ? null : profile.System, works = profile.IsArchive ? null : profile.WorkPath;
+        if (archiveExport is not null || ownArchives.Count > 0) run.Step("archive");
         if (archiveExport is not null)
         {
-            run.Step("archive");
-            archive = await OutputRuns.WriteArchiveAsync(run.Store, project, archiveExport, folder, profile.System, profile.WorkPath, null, limit, null, run.Progress, ct);
-            foreach (var line in archive.Summary) Tell(line);
+            archives.Add(await OutputRuns.WriteArchiveAsync(run.Store, project, archiveExport, folder, linksTo, works, null, limit, null, run.Progress, ct));
+            foreach (var line in archives[^1].Summary) Tell(line);
+        }
+        foreach (var (system, file) in ownArchives)
+        {
+            if (file is null || !File.Exists(file)) { Tell($"archive: the descriptions of \"{system}\" are NOT written: the project does not say which export they are read from, or it is not in the back end's folder of exports."); continue; }
+            Tell($"archive: the descriptions of \"{system}\"");
+            archives.Add(await OutputRuns.WriteArchiveAsync(run.Store, project, file, folder, linksTo, works, null, limit, null, run.Progress, ct, system));
+            foreach (var line in archives[^1].Summary) Tell(line);
         }
 
         run.Step("entities");
@@ -340,9 +357,9 @@ public sealed class WriteOutputOperation : IJobOperation
         }
         return new
         {
-            folder = name, use, system = records.System,
-            records = new { read = records.Report.Read, written = records.Report.Written, copies = records.Report.Copies, leftOut = records.Report.LeftOut.Values.Sum(), notPlaced = records.Report.NotPlaced.Values.Sum(v => v.Count) },
-            archive = archive is null ? null : new { read = archive.Report.Read, sets = archive.Report.Sets, items = archive.Report.Items, leftOut = archive.Report.LeftOutCount },
+            folder = name, use, system = records?.System ?? profile.System,
+            records = records is null ? null : new { read = records.Report.Read, written = records.Report.Written, copies = records.Report.Copies, leftOut = records.Report.LeftOut.Values.Sum(), notPlaced = records.Report.NotPlaced.Values.Sum(v => v.Count) },
+            archive = archives.Count == 0 ? null : new { read = archives.Sum(a => a.Report.Read), sets = archives.Sum(a => a.Report.Sets), items = archives.Sum(a => a.Report.Items), leftOut = archives.Sum(a => a.Report.LeftOutCount) },
             entities = new { written = entities.Report.Written, withIdentifier = entities.Report.WithEquivalents, byClass = entities.Report.ByClass, relations = entities.Report.Related, waiting = entities.Report.Waiting },
             version,
         };

@@ -6,7 +6,8 @@ sidebar:
 ---
 
 Writes a project's Linked Art output into a folder: the records of an export as works and their copies, by the
-project's saved output profile, then the project's entities. With `keep`, the folder is then kept as a version that a
+project's saved output profile, the descriptions of each source of the project that is an archive's (EAD) as sets and
+objects, then the project's entities. With `keep`, the folder is then kept as a version that a
 later one can be compared with.
 
 | | |
@@ -14,7 +15,7 @@ later one can be compared with.
 | Nature | `reads`: it reads the store and changes nothing in it |
 | Role | `operator` |
 | Of a project | yes |
-| Steps | `records`, `archive` (only with `archive`: an archive's descriptions as sets and objects, written after the records so that a description links only to a record that was written), `entities`, `index` (the links between the documents, for [looking through them](../../output/)), `keep` (only with `keep`) |
+| Steps | `records` (not where `system` is itself an archive's descriptions), `archive` (where the project has a source that is an archive's descriptions as EAD, or with `archive`: the descriptions as sets and objects, written after the records so that a description links only to a record that was written), `entities`, `index` (the links between the documents, for [looking through them](../../output/)), `keep` (only with `keep`) |
 
 A guide: [Write a project's output](../../../guides/write-an-output/).
 
@@ -54,7 +55,7 @@ A guide: [Write a project's output](../../../guides/write-an-output/).
 | `records.copies` | copies written (on a shelf, or online) |
 | `records.leftOut` | records left out whole by a rule of the profile |
 | `records.notPlaced` | values the profile has no decided place for; listed by kind in the lines |
-| `archive.read`, `archive.sets`, `archive.items`, `archive.leftOut` | with `archive`: descriptions written, as sets and as objects, and how many the project's rules left out; otherwise null |
+| `archive.read`, `archive.sets`, `archive.items`, `archive.leftOut` | where an archive's descriptions were written (a source of the project's that is EAD, or with `archive`), over all of them: descriptions written, as sets and as objects, and how many the project's rules left out; otherwise null |
 | `entities.written` | entity documents written |
 | `entities.withIdentifier` | of them, those with at least one shared identifier |
 | `entities.byClass` | how many of each class |
@@ -67,7 +68,6 @@ A guide: [Write a project's output](../../../guides/write-an-output/).
 The job ends `failed`, with the reason in `error`, when:
 
 - the project has no saved output profile, or has several that are written by their fields and `system` does not say which;
-- `system` is an archive's descriptions (EAD), which are not written to the output yet: the project's other systems are written, and the job says which were not;
 - `export` is not a file below the folder of exports;
 - `folder` is not a plain name;
 - `keep` is asked with a `limit`;

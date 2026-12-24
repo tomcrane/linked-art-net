@@ -83,5 +83,13 @@ The same form adds MORE of a catalogue the project has, when records arrive late
 
 ## The output
 
-Writing the output again (step 7) writes the library's records and every person, body, place and subject of the
-whole project, the archive's among them. The archive's own descriptions are not written.
+Write the output again (step 7). It now holds the archive too.
+
+- Every level is a **set** that is part of the level above it: the collection, a series, a file. A single letter
+  is an **object**.
+- A description's prose is there as notes under the archive's own headings, and its date as a span of time.
+- Adelaide Wynter is who created the collection. The names a description marks are what it is about.
+- OPEN the letter `WYN/1/3/1` in the output. It points at the library's record of the book she annotated: the
+  two catalogues are joined at that book.
+- A letter that names nobody carries a note of the names given at the nearest level above that has any, and
+  says that is where they are from. Nothing is claimed of the letter itself.

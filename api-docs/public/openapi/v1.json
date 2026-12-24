@@ -21075,7 +21075,7 @@
           },
           "archive": {
             "type": "boolean",
-            "description": "The system is an archive\u0027s descriptions (EAD): it is written by its levels and has no table of fields, so there are no rows and nothing to decide; its descriptions are not written to the output yet.",
+            "description": "The system is an archive\u0027s descriptions (EAD): it is written by its levels and has no table of fields, so there are no rows and nothing to decide.",
             "default": false
           },
           "archives": {
@@ -21086,7 +21086,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The project\u0027s systems that are an archive\u0027s descriptions: not written to the output yet."
+            "description": "The project\u0027s systems that are an archive\u0027s descriptions: written by their levels, after the records."
           }
         },
         "description": "A project\u0027s output profile for one source system, as a page shows it: each field of the export a row, with what it becomes\nin the Linked Art or that nobody has said yet."

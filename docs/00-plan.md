@@ -118,7 +118,7 @@ HIS WORDS THAT GOVERN WHAT FOLLOWS:
    (real places, anything with people; captioned "a drawing, not a photograph"), 23 of 54 made by the owner with
    an image generator for the invented places and finished to match, 31 still to make; he may give them IIIF
    addresses, and the spreadsheet then gains a column for the address.
-   THE PHOTOGRAPHS' OUTPUT READ (training-ada, 2026-12-24-165716), FOR HIS WORD before anything is built: (a) the
+   THE PHOTOGRAPHS' OUTPUT READ (training-ada, 2026-12-24-165716), his word on (a) and (b), 2026-12-24: "yes that makes sense"; BEING BUILT with the link: (a) the
    people SHOWN are written as MAKERS beside the photographer (one "person" kind, and a person's first answer is
    maker): untrue as written; proposed: a person or body column says what they are to the record, "made it" or
    "is shown or spoken of"; (b) a row is written in the library's shape, a text (LinguisticObject) with a copy:

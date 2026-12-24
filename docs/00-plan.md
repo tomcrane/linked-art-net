@@ -118,6 +118,15 @@ HIS WORDS THAT GOVERN WHAT FOLLOWS:
    (real places, anything with people; captioned "a drawing, not a photograph"), 23 of 54 made by the owner with
    an image generator for the invented places and finished to match, 31 still to make; he may give them IIIF
    addresses, and the spreadsheet then gains a column for the address.
+   THE PHOTOGRAPHS' OUTPUT READ (training-ada, 2026-12-24-165716), FOR HIS WORD before anything is built: (a) the
+   people SHOWN are written as MAKERS beside the photographer (one "person" kind, and a person's first answer is
+   maker): untrue as written; proposed: a person or body column says what they are to the record, "made it" or
+   "is shown or spoken of"; (b) a row is written in the library's shape, a text (LinguisticObject) with a copy:
+   proposed: the page asks once what a record of the file is (a text, an image, another object), an image being an
+   object that shows a visual work, its people and places what the image shows; (c) the date is written as a
+   publishing; with (b) it is when the thing was made; (d) the Output page speaks of the archive but not of such a
+   source, and its count of undecided fields is the library's alone. Being built meanwhile: a column as the number
+   of another record of the project (the Archive ref).
    FOR THE NEXT USABILITY RUN, seen in that load and not tuned: a heading with a calling added after the dates
    found nothing where the person is not already in the project (Weaver; Jekyll and Lutyens joined because the
    library had them); "Herapath family" took an authority's family of that name with no other evidence; an

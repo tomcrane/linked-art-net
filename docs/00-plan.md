@@ -131,7 +131,13 @@ HIS WORDS THAT GOVERN WHAT FOLLOWS:
    against its examples (a building is a place; an image can be ABOUT a thing as well as show it); going beyond
    Linked Art (richer statements read from description, doc 21) comes later: Linked Art is meant to be simpler than
    CIDOC-CRM. An audit of what the examples show and neither page offers (medium, dimensions, location, credit,
-   image address and the like) is being made; what to add from it is his to choose.
+   image address and the like) was made (27 capabilities against src/LinkedArtNet.Examples). Offered by neither page today, most useful first: the
+   thing's picture or IIIF manifest or web page (Digital.cs); made when and where for an image or object (in the
+   build now); what an image shows as a KIND of thing, not a named one; materials and technique as matched terms;
+   dimensions as numbers; current location, owner, collection, language (location, series, language, medium exist
+   in the profile file only, on no page); also parts, style, attribution qualifiers, copy-after, destruction. Text
+   only today: rights, condition, exhibitions, provenance. Small: a Signature statement; "another number" on the
+   reading page. What to add is his to choose.
    FOR THE NEXT USABILITY RUN, seen in that load and not tuned: a heading with a calling added after the dates
    found nothing where the person is not already in the project (Weaver; Jekyll and Lutyens joined because the
    library had them); "Herapath family" took an authority's family of that name with no other evidence; an

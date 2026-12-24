@@ -17,7 +17,7 @@
   parts, NOT reconciled against each other: an item there may have been done later). Section 3 below is the selection
   that matters now. Before building something from the past, search that file.
 
-## 0. Where things stand (2026-12-23)
+## 0. Where things stand (2026-12-24)
 
 **What this is.** A .NET library for Linked Art (model, dates parser, examples site: released, deployed at
 linkedart.net) and, on the branch `de-pmc`, a tool that aligns the names in a collection's catalogue records to
@@ -36,170 +36,88 @@ count: [archive/00-plan-to-2026-12-19.md](archive/00-plan-to-2026-12-19.md) and
 [archive/00-plan-to-2026-12-22.md](archive/00-plan-to-2026-12-22.md) (the read-through of 2026-12-21 in full), and
 [archive/00-plan-to-2026-12-22-evening.md](archive/00-plan-to-2026-12-22-evening.md) (the desk's open items in full).
 
-**WHERE TO RESUME (2026-12-23, evening).** Steps 1 and 2 of the order below are done: pmc-2026 is written
-(`reports/output/pmc-2026/full-4`, 193,753 documents), was read through with the owner and KEPT as VERSION 1 on
-2026-12-22. `full-4` is not written into again. STEP 3, THE TRAINING PROJECT ([20-training-project.md](20-training-project.md)),
-has its walk whole: a learner starts a project from a file in the workbench, sorts families where the build stops,
-works the desk and the checks, decides what each field becomes and writes the output. The day in full, with every
-count: [archive/00-plan-to-2026-12-23.md](archive/00-plan-to-2026-12-23.md) and the log.
+**WHERE TO RESUME (2026-12-24).** Steps 1 and 2 of the order below are done: pmc-2026 is written
+(`reports/output/pmc-2026/full-4`, 193,753 documents), read through with the owner and KEPT as VERSION 1 on
+2026-12-22; `full-4` is not written into again. Step 3, THE TRAINING PROJECT ([20-training-project.md](20-training-project.md)),
+has its walk whole and has had two usability runs on it. Step 4, matching again, is CLOSED FOR NOW by his word.
+The days in full, with every count: [archive/00-plan-to-2026-12-23.md](archive/00-plan-to-2026-12-23.md),
+[archive/00-plan-to-2026-12-24.md](archive/00-plan-to-2026-12-24.md) (the publisher counts, the third run, the
+bulk page's count) and the log.
 
-**STOPPED FOR THE NIGHT, 2026-12-23 (the owner: "we'll talk it through tomorrow").** Everything below is committed;
-nothing is pushed (he pushes; then look at `gh run list` for the CI mend `7c6ad67`). Both programs were stopped by
-me at his shutdown: start them saying so (the recipe is in this plan: search
-`dotnet run --no-build`; the back end with `env -u ANTHROPIC_API_KEY`, `Api__NewProjectsBy=anyone` and the two folders). Version 1 (`full-4`) untouched; no reconcile
-of pmc-2026, no paid AI call. Backups of the day: 17:10 and 18:32 (before the publisher rules).
-2026-12-24, MORNING: he pushed; CI GREEN on `3f381f5` (first since 2026-12-11: the mend `7c6ad67` holds). The full
-loop passes (Agents 108, Api 98, Alignment 417, Dates.Service 24, Dates 1461, Examples 947, ExamplesSite 75,
-LinkedArtNet 486, Workbench 12); backup linkedart-20261224-1133. THE BULK PAGE talked through: his word, rows
-PRE-TICKED, the corroborated candidate and the project's own entity first, and NOT the rules accepting them
-("there are enough wrong decisions here to make that dangerous"). THEN COUNTED BEFORE BUILDING, and the count
-does not carry the design (`reports/q/bulk-*.sql`): of the run's 111 decisions by a person, 67 were on names the
-matching had found nothing for and 42 on waiting names; the candidate the reviewer chose was among the STORED
-candidates in 20 of the 42, and stood alone at an exact name in about 5 (Oxford University Press, Faber, Thames
-and Hudson, the Royal Horticultural Society, Pearson); where one stored candidate stood alone the reviewer took
-it about half the time (not Earle, Houghton Mifflin, Trubner, "the Institute"). What made the presses obvious is
-found WHEN THE CARD OPENS (the search by initials, the project's own entities, the firm of the name) and is not
-kept. Waiting names with one exact candidate, as stored: the trial 12 of 46 (1 in two indexes); pmc-2026 the
-project's own 461 names in 1,347 records, in two indexes 16, in one index 1,084 in 1,797. So a bulk page from
-what is stored reaches about a tenth of the desk's work on the training set; one that reaches the rest must run
-the card's search over every name beforehand, a second matching under another name. PUT TO HIM: leave it, or
-read 40 of pmc-2026's 461 "the project's own" rows once. ALSO FOUND: "Worth running again ... the rules saved"
-shows after ANY save of a project's rules (a home place, a file added), not only one that changes matching.
-IN THE MORNING, in this order:
-1. OWED from the day's end, not done because he had to shut down: the full test loop over tests/* (last whole loop
-   at `12ea842`; since then Alignment 417, Api 98, Workbench 12 pass at `8927003`), one project at a time; a backup;
-   this plan's tidy (about 760 lines: the publisher counts and the run's detail go to the archive).
-2. TO TALK THROUGH with him, from the third run (the list "FOR HIM" below): first THE BULK PAGE OF OBVIOUS
-   PROPOSALS, a design to discuss before anything is built (about 60 of the run's 98 desk decisions were one
-   obvious press; it touches "help without false authority": tick and confirm, a readable list, a take-back, a
-   stated error rate); then the smaller ones (a title's difference from an authority's heading, home ordering
-   places at the desk, "Same as" against contradicting initials, the duplicates pair, the family page's own
-   entity, the jargon). Each needs his word; a matching rule gets one count, one dry run, then done.
-3. TO LOOK AT myself: "Worth running again ... the rules saved" still on `training-run3`'s front page; the age
-   warning on a real card (Earle, C. W., id 3371402 on `training-try11`, is undecided: his to open, or mine on his
-   word); the desk's list by `publisher-place` / `publisher-body` on pmc-2026 in the browser; a page listing the
-   records a file added.
-4. THEN the wider goals he agreed: finish the training project (pictures in the guide, the archive set, the
-   training file without the repo), the parsers on the public site, Wellcome as a bench project. Of step 4 only
-   the death-date rule he chose remains (one count, one dry run, his word).
+HIS WORDS THAT GOVERN WHAT FOLLOWS:
+- 2026-12-23: "I don't want to spend too long on fine-tuning with counts unless the usability runs are actually
+  testing them (and suggesting them). We could get stuck forever adjusting levers in the bench that can never
+  produce a perfect result. Need to keep an eye on the wider goals." A matching rule gets one count, one dry-run
+  list, his word, applied or dropped; no second round.
+- 2026-12-24, after the bulk page was counted and did not carry its design: "Let's move to the wider goals, and
+  come back to this with more usability runs (including on a fresh PMC and on Wellcome as well as the training
+  data)."
 
-What stands (2026-12-23):
-- **The training set**: `training/` (600 records, 65 planted, a key of 1,940 names; lesson 12's four wrong identifiers
-  from "an earlier catalogue"), the guide in `training/guide/` (seven steps, second draft, text only: pictures after
-  the pages settle). Trial project `training-try11`; the reviewer's `training-run2` kept for reference. Each new
-  trial removes the one before (`Align remove-project --dataset X --remove --confirm X`).
-- **Built this day**: a project's home place (build, command, Settings; chosen from the gazetteer's 202 nations and
-  countries, kept 90 days in a file); the check "places matched outside the home country", by record, with every
-  place at home of the name offered and "the records do not say which"; the cited check fed by a record's own
-  identifiers; the output profile drafted at the build, a page to decide its rows, "Write the output"; NEW PROJECT
-  from the workbench (`/projects/new`, the build's page; each person's own incoming folder below the exports
-  folder; `Api:NewProjectsBy=anyone` for others than owners); a string's count of records KEPT (it stood at 1 on
-  every project: `Align count-records`; pmc-2026 corrected); list A after the second usability run (the card's
-  search by surname and initials, set-aside out of the waiting count, a third reason for no name, plain words, the
-  wait for the next card traced to one query; the thin check by the name's own qualifier; families' years).
-- **The second usability run** (`reports/usability-run-2/findings.md`): the walk can be completed. Its five "why
-  couldn't the bench": initials; publishers (bodies before persons, one candidate whose place agrees); imprint
-  abbreviations and home; conventions that are no name; one sense of dates.
-- **CI** was red on every push from 2026-12-11 (line endings inside the API description's copy); the test is mended
-  (`7c6ad67`), to confirm at his next push.
+**NEXT, THE WIDER GOALS, in this order:**
+1. FINISH THE TRAINING PROJECT: pictures in the guide (`training/guide/`, eight pages, text only); a way to get
+   `training/library.marcxml` without the repository (a link from Help); the archive set and the third (Dublin
+   Core) set; the key's `alone` from a measured build with the "how am I doing" page (one reading, built
+   together); places and publishers in the key; a second file for guide 08; a button to remove a project; the
+   starter of a project able to add a colleague; invented titles repeat (the "reprint, perhaps" hint fires
+   falsely); the front page says no family is worth sorting on a small project.
+2. THE PARSERS ON THE PUBLIC SITE (section 3, "Parsers, the public site, release").
+3. WELLCOME AS A BENCH PROJECT, and names recognised in archival description (section 3, "Collecting").
+THEN MORE USABILITY RUNS, his word above: the training data again, a FRESH PMC project, Wellcome. The list below
+"waiting for a run" is read against what those runs say; nothing on it is built before.
 
-BUILT the same evening (`12ea842`; Alignment 394, Api 98, Workbench 12; each seen in the browser on the trial):
-- THE CHECK "authors who had died before the book" (`dead`; `Align dead-before`): 127 people in 232 records on
-  pmc-2026 (137 when first counted: the namesake must now bear the name as the record writes it and be alive at
-  each record shown; an entity that is two people in one is left out), 2 on the trial (the planted Nash; a Cole).
-  By record, three answers, nothing chosen beforehand. OPEN: its "about 8 in 9 are right" is from 40 rows read under
-  the first condition, the 127 not read again; the front page's count of checks on pmc-2026 rises by 127; the role
-  words that order it are English only; 14 s the first time of a day.
-- THE THIN CHECK follows a join it has (his word at "Cambridge, Mass"): the one gazetteer place a Wikidata record
-  joins to an identifier the entity holds is offered, with the reason; a map link by each place.
-- THE CARD'S SEARCH no longer shortens a name to its initials (his word, "too broad").
-- SEVERAL EXPORTS INTO ONE PROJECT (his word: "yes, build it that way"): files of one source system read together
-  (a list file `<project>-<system>.exports` beside them in the exports folder), other systems beside them, one
-  build, one stop; a file added later from Settings (jobs `add-export`, `match-new`); a file that is not MARC only
-  where the project's rules describe its system. OPEN, to weigh: NOT YET RUN on a real project (tests only, the
-  pages seen empty); more of a system does not redraft the output profile; `match-new` does not carry families out
-  again or refresh the checks; no quota on a person's incoming folder; `remove-project` removes a project's files
-  only when given the exports folder, and its deleting was not run; REPLACING a file is "a fresh export as routine";
-  rules for another make from the workbench ("Collecting"); Settings still says records are loaded "by a command".
+What stands (2026-12-24):
+- **The training set**: `training/` (600 records, 65 planted, a key of 1,940 names), the guide (eight pages; 08 is
+  adding a file). Trial project `training-try11`; the reviewer's `training-run3` kept for reference (`training-run2`
+  too). Each new trial removes the one before (`Align remove-project --dataset X --remove --confirm X`).
+- **Built 2026-12-23** (in the log): a project's home place and the check of places outside it, by record; the
+  cited check fed by a record's own identifiers; the output profile drafted at the build and "Write the output";
+  a NEW PROJECT from the workbench (`/projects/new`; a person's own incoming folder; `Api:NewProjectsBy=anyone`);
+  a string's count of records kept (`Align count-records`); the card's search by surname and initials; THE CHECK
+  "authors who had died before the book" (`dead`, `Align dead-before`: 127 people in 232 records on pmc-2026);
+  the thin check following a join it has, with a map link; SEVERAL EXPORTS INTO ONE PROJECT (a list file
+  `<project>-<system>.exports`, a file added later from Settings, jobs `add-export` and `match-new`).
+- **THE PUBLISHER RULES** (`7ed7abf`, `Align publisher-rule`, methods `publisher-place` and `publisher-body`),
+  APPLIED to pmc-2026 on his "yes" after backup linkedart-20261223-1832: 129 names in 343 records and 111 names in
+  415; waiting publishers 1,396 to 1,156 names. On `pmc-families` against a person's later decisions 85 of 90
+  agree. Taken back by `Align publisher-rule --dataset pmc-2026 --take-back` (one rule with `--method`). DONE: no
+  further tuning. Open: a command over waiting names, not part of ordinary matching; no check page lists these
+  decisions; the publisher field is named by an option; the desk's list by these methods not seen in the browser.
+- **THE THIRD USABILITY RUN** (`reports/usability-run-3/findings.md`): the walk and a late batch of records
+  completed without error; 98 desk decisions, 3 of about 85 differ from the key. Mended from it (`8927003`,
+  `5312fca`): the guide, counts that agree after a file is added, set-aside out of what waits, the ticked-count
+  button, a candidate's age at the records with a warning, "Worth running again" no longer said for a form added
+  to the not-names or a save that changes no matching. NOT SEEN: the age warning on a real card (Earle, C. W., id
+  3371402 on the trial, is undecided: his to open, or mine on his word).
+- **THE BULK PAGE OF OBVIOUS PROPOSALS, counted and left** (2026-12-24; `reports/q/bulk-*.sql`). His design
+  answers, should it return: rows PRE-TICKED; the corroborated candidate and the project's own entity first; NOT
+  the rules accepting them ("there are enough wrong decisions here to make that dangerous"). The count: of the
+  run's 111 decisions 67 were on names nothing was found for; the chosen candidate was among those STORED for 20
+  of the 42 waiting names and alone at an exact name for about 5; a lone stored candidate was taken about half the
+  time. What made the presses obvious is found when the card opens and is not kept. Stored, one exact candidate:
+  the trial 12 of 46 waiting; pmc-2026 the project's own 461 names in 1,347 records (not read), two indexes 16,
+  one index 1,084.
+- **CI** green from `3f381f5` (red 2026-12-11 to 12-23: line endings in the API description's copy, `7c6ad67`).
 
-NEXT:
-HIS WORD 2026-12-23, evening, as step 4's counting began: "I don't want to spend too long on fine-tuning with
-counts unless the usability runs are actually testing them (and suggesting them). We could get stuck forever
-adjusting levers in the bench that can never produce a perfect result. Need to keep an eye on the wider goals."
-SO STEP 4 IS BOUNDED: only what a usability run suggested; each rule one count, one dry-run list, his word, applied
-or dropped, no second round for what it misses; then on to the wider goals (the training project finished with its
-pictures and archive, the parsers on the public site, Wellcome as a bench project).
-THE THIRD USABILITY RUN, 2026-12-23 evening (`reports/usability-run-3/findings.md`; project `training-run3` kept
-for reference): the walk and the late-batch exercise completed with no error; 98 names decided, 12 check answers,
-3 of about 85 differ from the key (Earle 1852 again; two set aside that the key answers). MENDED since run 2, by
-its reading: the next card's wait (0.25 to 0.6 s), the Nash check, Cambridge, Mass, dated labels, the third reason
-for no name, Kingston's answer, the output's kinds and what waits. NOT: publishers and places at the desk (rules),
-Earle, the "for the 3 ticked" button, jargon. ITS WORST THREE: (1) about 60 of 98 desk decisions were one obvious
-press (one candidate in two or three indexes, alive at the date; the project's own entity): it asks for these
-PROPOSED IN BULK on one page to tick and confirm; (2) Earle accepted for both records with no warning; (3) after a
-file is added the front page still says 600 records and no page lists what was added.
-MENDED the same evening (`8927003`; Alignment 417, Api 98, Workbench 12): the guide's stale sentences and a page
-on adding a file (`training/guide/08`); the front page's records after an addition and the build page's count of
-what was added; set-aside out of every count of what waits; the ticked-count button (CAUSE FOUND in the browser:
-the forms hold a field named `id`, which hid the form's own id from the script); the third answer says the match
-stays; a candidate's row states the age at the records and warns under eighteen or records far apart (no rule).
-SEEN in the browser: the front page (612 records, set aside named apart) and the button. NOT SEEN: the age warning
-on a real card (Earle is undecided on the trial, so its card is not mine to open); "Worth running again ... the
-rules saved" still showed on `training-run3` after the mend (to look at); no page lists the records a file added.
-FOR HIM, from the run (rules or designs, none begun): the bulk page of obvious proposals (the largest); headings
-identical to an authority's but for a title ("Baron", "Sir") left as nothing found; the home country ordering
-places at the desk ("Lond" offered Pakistan); "Same as" offered for a project entity whose initials contradict;
-the duplicates pair that leaves its check when one half is relabelled; keeping a thing as the project's own from
-the family page; the pages' jargon ("minted", "vote", "single", "Cluster", "tray").
-3. THEN STEP 4, MATCHING AGAIN, opening with list C from the run, each counted and dry-run first, his word for
-   each: (1) initials against the project's people alive at the date; (2) in a publisher field bodies before
-   persons, and one candidate whose place agrees; (3) imprint abbreviations and home for places of publication;
-   (4) conventions that are no name, and "the Institute" as the record's own body; (5) never past a death date
-   where a namesake was alive (the rule beside check 1); (6) titles ("Mrs") kept as evidence. COUNTED on pmc-2026
-   2026-12-23: surname-and-initial authors waiting or unfound are 479 strings in 574 records (small there: its
-   headings are fuller); PUBLISHERS waiting are 1,396 strings in 4,963 records and unfound 4,150 in 6,581 (H.M.S.O.
-   206, Colnaghi 84, Methuen 75): on that project (2) is the large one.
-   THE WAITING PUBLISHERS BY THEIR CANDIDATES (pmc-2026, `reports/q/pub-waiting.sql`): one body and no person 327
-   strings in 846 records; one body and persons 196 in 1,078; several bodies 572 in 2,347; persons only 274 in 638;
-   none from an authority 27 in 54. READ, 22 of the first kind: taking the lone body alone would be wrong about 4
-   times in 22 (SPCK Australia for the Society in London; "Aurum Producciones" for Aurum, 32 records); where the
-   heading's own place agrees with the record's place (8 of the 22) all read right. So the rule needs the place,
-   as proposed. READ, 22 of "one body and persons": the body is right in 19 (Constable the firm, 55 records; Harry N.
-   Abrams; Bernard Quaritch; Taylor & Francis); the 3 wrong are a string that begins "Mr" (a seller, a person) or a
-   bare personal name whose "body" is a ULAN record of the same inverted name ("Taylor, John"). So: the body leads
-   where its heading is a firm's form (not surname-comma-forename) and the string has no personal title. NOTICED:
-   ULAN types some firms as persons ("Colnaghi's", "Dowdeswell and Dowdeswell, Ltd."). NEXT: a dry run of both
-   rules over pmc-2026 with their lists, then his word.
-   THE DRY RUN, 2026-12-23 (lists in `reports/dryrun-publishers/*.tsv`, nothing changed; the conditions applied to
-   the stored candidates by a script, not yet a rule in code): (A) a lone body whose heading names the place of at
-   least half the name's records: 129 names in 343 records; of 40 read, none plainly wrong, one arguable. (B) one
-   body before persons, the heading a firm's form, the name without a personal title: 179 names in 933 records; of
-   40 read, 4 wrong and about 5 I cannot tell. The wrong are nearly all ONE-WORD names (Macdonald to "Macdonald
-   family", Spire to "Apex Consultants Ltd", a schooner), which are also where the large right ones are (Methuen
-   75, Cassell 70, Constable 55): 67 one-word names in 517 records, 112 longer names in 416. PROPOSED, once, no
-   further tuning: A as it is; B for names of two words or more; the one-word names stay with the desk and the
-   families. HIS WORD the same evening: "yes". WRITTEN (`7ed7abf`, `Align publisher-rule`, methods `publisher-place` and
-   `publisher-body`) and APPLIED to pmc-2026 after a backup (linkedart-20261223-1832): 129 names in 343 records
-   and 111 names in 415; waiting publishers 1,396 to 1,156 names. Measured on `pmc-families` against what a person
-   later decided for the same names: 85 of 90 agree, 1 plainly wrong (a gallery's Seoul branch for its London one),
-   4 a person's choice of a house or person over the firm. TAKEN BACK by `Align publisher-rule --dataset pmc-2026
-   --take-back` (one rule with `--method`). DONE WITH THIS RULE: no further tuning. OPEN: a command over waiting
-   names only, not part of the ordinary matching of a new project; no check page lists these decisions; the
-   publisher field is named by an option (the rules have no role that marks a publisher's field); the desk's list by
-   these methods not yet seen in the browser.
-STILL OPEN in the training project: the key's `alone` from a measured build and the "how am I doing" page (one
-reading, built together); places and publishers in the key; the archive and the third set; a button to remove a
-project; the starter of a project cannot add a colleague; invented titles repeat (the "reprint, perhaps" hint fires
-falsely); the front page says no family is worth sorting on a small project.
-LEFT from list A: the front page's table by field counts set-aside names; a form added to the project's not-names
-comes off only in Settings; doc 16's pictures of the card are stale; `authority_records` has two identical indexes
-on `same_as`; the real desk pages not yet timed after the mend; from the findings, to weigh: a family split by
-place, "Longman" and "Longmans" as one family, Boston pre-split by publisher.
-ABROAD check, open: two places at home with one chain (Antrim); a profile of names for a collection ("Cambridge
-in, say, Wellcome"). NOTICED: MeSH is loaded and not yet a searchable source or credited in the footer; the
-home-places file is deleted by hand after a new TGN load; the older projects' counts of records are not corrected.
-RAISED BY HIM 2026-12-22, placed after step 3 unless he says otherwise: Wellcome as a bench project, and names
-recognised in archival description (section 3, "Collecting").
+WAITING FOR A RUN to ask again (none begun): the bulk page; headings identical to an authority's but for a title
+("Baron", "Sir") left as nothing found; the home country ordering places at the desk ("Lond" offered Pakistan);
+"Same as" offered for a project entity whose initials contradict; the duplicates pair that leaves its check when
+one half is relabelled; keeping a thing as the project's own from the family page; the pages' jargon ("minted",
+"vote", "single", "Cluster", "tray"); of list C: initials against the project's people alive at the date,
+imprint abbreviations, conventions that are no name and "the Institute", the death-date rule beside the dead
+check (he chose it, "3"; one count, one dry run when a run asks), titles ("Mrs") kept as evidence.
+OPEN, small, by what was built:
+- Several exports: never used with a file bringing NEW names (the "Match the new names" offer unseen); more of a
+  system does not redraft the output profile; `match-new` does not carry families out or refresh the checks; no
+  quota on an incoming folder; `remove-project`'s deleting of files not run; replacing a file; rules for another
+  make from the workbench; no page lists the records a file added.
+- The dead check: "about 8 in 9 are right" is from 40 rows under the first condition; role words English only.
+- List A: the front page's table by field counts set-aside names; a form on the not-names comes off only in
+  Settings (and nothing now says matching again would apply it to other fields); doc 16's pictures of the card
+  are stale; `authority_records` has two identical indexes on `same_as`; a family split by place, "Longman" and
+  "Longmans" as one family.
+- Abroad check: two places at home with one chain (Antrim); a profile of names for a collection ("Cambridge in,
+  say, Wellcome"). MeSH is loaded and not yet a searchable source or credited in the footer; the home-places file
+  is deleted by hand after a new TGN load; the older projects' counts of records are not corrected.
 THE MAP below is the review of 2026-12-21; THE ORDER he agreed the same day. The plan before that review:
 [archive/00-plan-to-2026-12-21.md](archive/00-plan-to-2026-12-21.md).
 

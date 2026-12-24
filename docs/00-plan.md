@@ -127,6 +127,11 @@ HIS WORDS THAT GOVERN WHAT FOLLOWS:
    publishing; with (b) it is when the thing was made; (d) the Output page speaks of the archive but not of such a
    source, and its count of undecided fields is the library's alone. Being built meanwhile: a column as the number
    of another record of the project (the Archive ref).
+   HIS WORD, 2026-12-24: the choices a person has for a file's fields should cover WHAT LINKED ART CAN SAY, checked
+   against its examples (a building is a place; an image can be ABOUT a thing as well as show it); going beyond
+   Linked Art (richer statements read from description, doc 21) comes later: Linked Art is meant to be simpler than
+   CIDOC-CRM. An audit of what the examples show and neither page offers (medium, dimensions, location, credit,
+   image address and the like) is being made; what to add from it is his to choose.
    FOR THE NEXT USABILITY RUN, seen in that load and not tuned: a heading with a calling added after the dates
    found nothing where the person is not already in the project (Weaver; Jekyll and Lutyens joined because the
    library had them); "Herapath family" took an authority's family of that name with no other evidence; an

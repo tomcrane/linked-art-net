@@ -80,12 +80,16 @@ HIS WORDS THAT GOVERN WHAT FOLLOWS:
    archive-key.json, both downloads in Help; guide step 8 "The archive: a second source". SEEN on training-ada,
    added through Settings: 126 records, 49 new names, 34 matched, 3 waiting, 12 the project's own; Wynter, Jekyll,
    both Josiahs, the firm and the Institute joined the library's entities with nobody deciding.
-   STILL, in order: (1) WRITING the archive's descriptions (the writer is tied to the first project's export:
-   take the levels and parents from what the reader stored, the system as a parameter, the button to route an
-   archive to it); (2) the leave-out rule for a closed file, set from a page; (3) the link from a description to
-   a library record (in the file as relatedmaterial/bibref/num, kept as text, not yet a link); (4) step 8's
-   pictures; (5) the reader on PUBLISHED EAD samples (needs his word for the downloads) and on a large file (it
-   loads a file whole).
+   WRITTEN TOO (0f2ef4c): the writer takes a description of either make (the first project's archive output
+   compared byte for byte, 9,279 files, none differ); "Write the output" writes an EAD source after the records;
+   a description's number of a library record is a link to that record's document. SEEN on training-ada from the
+   workbench: 2,015 documents, 42 sets, 85 items, the tree under "Where to begin".
+   STILL, in order: (1) the leave-out rule for a closed file, set from a page (works by command; the field is
+   the reader's, e.g. accessrestrict); (2) step 8's pictures, and a line in it on reading the archive's output;
+   (3) the reader on PUBLISHED EAD samples (needs his word for the downloads) and on a large file (it loads a
+   file whole). KNOWN: two archive sources with the same references would collide in the output's paths; a
+   letter under a series carries a note of ALL the series' names; an archive of several EAD files and two
+   archives in one project are untested.
    FOR THE NEXT USABILITY RUN, seen in that load and not tuned: a heading with a calling added after the dates
    found nothing where the person is not already in the project (Weaver; Jekyll and Lutyens joined because the
    library had them); "Herapath family" took an authority's family of that name with no other evidence; an

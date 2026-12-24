@@ -137,12 +137,12 @@ HIS WORDS THAT GOVERN WHAT FOLLOWS:
    dimensions as numbers; current location, owner, collection, language (location, series, language, medium exist
    in the profile file only, on no page); also parts, style, attribution qualifiers, copy-after, destruction. Text
    only today: rights, condition, exhibitions, provenance. Small: a Signature statement; "another number" on the
-   reading page. HIS WORD, 2026-12-24: add FOUR, after the build in hand lands, in order: (1) the picture's
+   reading page. The FOUR he chose are BUILT (2026-12-24, tests and the first-project comparison pass; NOT yet seen in a browser or tried on a project, and the page's script for them is untested): (1) the picture's
    address or IIIF resource (a manifest or an image service) as a kind; (2) location, collection and language
    offered on the page; (3) materials and technique as matched terms; (4) "another number" on the reading page.
    Dimensions stay text; the rest waits for a gallery's file. LATER, his note: a IIIF column would often be part of
    such a spreadsheet, though perhaps not of the training one, which is about meaning and not production workflow:
-   come back to whether Fenn's spreadsheet carries one.
+   come back to whether Fenn's spreadsheet carries one. LEFT OUT, the examples giving no shape: the IIIF version and an image file's media type; a picture on an image record's own visual work (it is on the object); a second current location. CHOSEN BY THE BUILD, his to overrule: four web kinds rather than one with a sub-choice; `medium` not offered (it is a lookup of kinds of thing, not materials); material and technique contexts have no home vocabulary, as genre has none; another number carries its column's name as _label and no classification until the table gives one; on a text the web addresses go on each copy. NEXT SESSION FIRST: see the page with the four in a browser and add a column of each to a trial file.
    FOR THE NEXT USABILITY RUN, seen in that load and not tuned: a heading with a calling added after the dates
    found nothing where the person is not already in the project (Weaver; Jekyll and Lutyens joined because the
    library had them); "Herapath family" took an authority's family of that name with no other evidence; an
